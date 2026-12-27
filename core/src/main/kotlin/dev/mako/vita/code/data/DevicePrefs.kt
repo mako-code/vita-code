@@ -182,16 +182,34 @@ data class WritingHelp(
 
 /** How often each feature wrote in the last days, by "day/feature". Kept on this phone, and only to show it to the user. */
 @Serializable
-data class HelpUses(val counts: Map<String, Int> = emptyMap()) {
+data class HelpUses(
+    val counts: Map<String, Int> = emptyMap(),
+    val usage: Map<String, List<HelperUsage>> = emptyMap(),
+) {
     private fun day(key: String) = key.substringBefore('/').toLongOrNull() ?: 0
 
     /** One more on [today], counted in days since 1970. Older days than the last [Days] are dropped. */
-    fun plus(feature: SmartFeature, today: Long): HelpUses =
-        "$today/${feature.key}".let { key -> HelpUses(counts.filterKeys { day(it) > today - Days } + (key to (counts[key] ?: 0) + 1)) }
+    fun plus(feature: SmartFeature, today: Long, use: HelperUsage? = null): HelpUses {
+        val key = "$today/${feature.key}"
+        val kept = usage.filterKeys { day(it) > today - Days }.toMutableMap()
+        if (use != null) {
+            val rows = kept[key].orEmpty().toMutableList()
+            val index = rows.indexOfFirst { it.machine == use.machine && it.model == use.model && it.estimated == use.estimated }
+            if (index < 0) rows += use else {
+                val old = rows[index]
+                rows[index] = use.copy(tokens = old.tokens + use.tokens, requests = old.requests + use.requests)
+            }
+            kept[key] = rows
+        }
+        return HelpUses(counts.filterKeys { day(it) > today - Days } + (key to (counts[key] ?: 0) + 1), kept)
+    }
+
+    fun details(today: Long, feature: SmartFeature): List<HelperUsage> =
+        usage.filterKeys { day(it) in (today - Days + 1)..today && it.substringAfter('/') == feature.key }.values.flatten()
 
     /** The last [Days] days, what wrote most first. */
     fun recent(today: Long): List<Pair<SmartFeature, Int>> = SmartFeature.entries
-        .map { feature -> feature to counts.entries.sumOf { (key, count) -> if (day(key) > today - Days && key.substringAfter('/') == feature.key) count else 0 } }
+        .map { feature -> feature to counts.entries.sumOf { (key, count) -> if (day(key) in (today - Days + 1)..today && key.substringAfter('/') == feature.key) count else 0 } }
         .filter { it.second > 0 }.sortedByDescending { it.second }
 
     companion object {

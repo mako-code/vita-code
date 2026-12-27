@@ -1066,8 +1066,18 @@
     <string name="settings_language">언어</string>
     <string name="settings_language_system">시스템 기본값</string>
     <!-- Writing help -->
-    <string name="settings_page_help">글쓰기 도움</string>
-    <string name="settings_terms_help">다듬기,다시 쓰기,답장 초안 작성,지금까지의 흐름,정리,요약,실시간 진행 상황,모델,노력,AI,어시스턴트,도우미 스레드</string>
+    <string name="settings_helpers_enable">도우미 사용</string>
+    <string name="settings_helpers_conversations">대화</string>
+    <string name="settings_helpers_workspace">작업 공간</string>
+    <string name="settings_helpers_personal">개인 설정</string>
+    <string name="settings_helpers_app">앱</string>
+    <string name="settings_helpers_total">합계</string>
+    <string name="settings_helpers_tokens">토큰</string>
+    <string name="settings_helpers_cost">API 비용</string>
+    <string name="settings_helpers_requests">요청</string>
+    <string name="settings_helpers_note">토큰 수가 없으면 텍스트 크기로 추정합니다. 각 컴퓨터의 최근 모델 요금을 사용합니다. 대시는 정보 없음, 분수는 집계된 요청 비율입니다. 실제 청구 금액과 다릅니다.</string>
+    <string name="settings_page_help">도우미</string>
+    <string name="settings_terms_help">글쓰기 도움,토큰,API 비용,요청,다듬기,다시 쓰기,답장 초안 작성,지금까지의 흐름,정리,요약,실시간 진행 상황,모델,노력,AI,어시스턴트,도우미 스레드</string>
     <string name="settings_help_nobody">지금 도울 수 있는 컴퓨터가 없습니다</string>
     <string name="settings_help_nobody_detail">이 휴대폰에서 작업을 시작할 수 있는 컴퓨터를 연결하세요.</string>
     <string name="settings_help_runs_on">%1$s에서 내 계정으로 실행</string>

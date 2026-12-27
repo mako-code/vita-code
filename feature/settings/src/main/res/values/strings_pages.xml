@@ -9,7 +9,7 @@
     <string name="settings_unfolded">Open</string>
     <string name="settings_about_computers">Connect this phone to T3 Code on your computer</string>
     <string name="settings_about_agents">Accounts, what they may do, limits</string>
-    <string name="settings_about_chat">Sending, dictation, read aloud, writing help</string>
+    <string name="settings_about_chat">Sending, dictation, read aloud</string>
     <string name="settings_about_threads">Swipes, settling, what a row shows</string>
     <string name="settings_about_code">Code hosts, branches, merging</string>
     <string name="settings_about_notifications">When an agent needs you or is done</string>
@@ -17,7 +17,7 @@
     <string name="settings_about_about">Tour, privacy, storage, experiments</string>
     <string name="settings_about_connect">Reach your computers from anywhere</string>
     <string name="settings_about_tools">Services your agents can use</string>
-    <string name="settings_about_help">Polish, draft a reply, catch me up, recaps</string>
+    <string name="settings_about_help">Prompt polish, replies, recaps, usage and cost</string>
     <string name="settings_about_hosts">Where your repositories live, such as GitHub</string>
     <string name="settings_about_trackers">Linear, Jira and others</string>
     <string name="settings_page_code">Projects and Git</string>

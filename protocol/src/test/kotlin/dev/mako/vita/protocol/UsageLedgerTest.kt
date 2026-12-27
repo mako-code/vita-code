@@ -11,6 +11,14 @@ import org.junit.Test
 
 /** A small log written by hand. Every sum here was added up on paper. */
 class UsageLedgerTest {
+    @Test fun helperPricesRequireEveryUsedCategory() {
+        val bucket = UsageBucket("2026-01-01", provider = "codex", model = "m", totals = TokenCounts(100, outputTokens = 20),
+            categoryCostUsd = CostByType(input = 0.1, output = 0.2))
+        val price = TokenPrices.of(listOf(UsageEntry("s", "f", UsageAgent.Codex, bucket))).getValue("m")
+        assertEquals(0.06, price.coveredWorth(TokenCounts(10, outputTokens = 5))!!, 0.000001)
+        org.junit.Assert.assertNull(price.coveredWorth(TokenCounts(10, cachedInputTokens = 5)))
+    }
+
     private val utc = ZoneId.of("UTC")
     private val noon = Instant.parse("2026-12-22T12:00:00Z")
 

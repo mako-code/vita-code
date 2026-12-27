@@ -1084,8 +1084,18 @@
     <string name="settings_language">Språk</string>
     <string name="settings_language_system">Systemstandard</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Skrivhjälp</string>
-    <string name="settings_terms_help">putsa,skriva om,skriv utkast till svar,sätt mig in i läget,återblick,sammanfattning,förlopp i realtid,modell,insats,ai,assistent,hjälptrådar</string>
+    <string name="settings_helpers_enable">Aktivera hjälpare</string>
+    <string name="settings_helpers_conversations">Konversationer</string>
+    <string name="settings_helpers_workspace">Arbetsyta</string>
+    <string name="settings_helpers_personal">Anpassning</string>
+    <string name="settings_helpers_app">App</string>
+    <string name="settings_helpers_total">Totalt</string>
+    <string name="settings_helpers_tokens">Token</string>
+    <string name="settings_helpers_cost">API-kostnad</string>
+    <string name="settings_helpers_requests">Förfrågningar</string>
+    <string name="settings_helpers_note">Saknade tokenantal uppskattas från textstorleken och kostnaden från varje dators senaste modellpriser. Streck betyder att data saknas och bråk visar andelen täckta förfrågningar. Detta är ingen faktura.</string>
+    <string name="settings_page_help">Hjälpare</string>
+    <string name="settings_terms_help">Skrivhjälp,Token,API-kostnad,Förfrågningar,putsa,skriva om,skriv utkast till svar,sätt mig in i läget,återblick,sammanfattning,förlopp i realtid,modell,insats,ai,assistent,hjälptrådar</string>
     <string name="settings_help_nobody">Ingen dator kan hjälpa till just nu</string>
     <string name="settings_help_nobody_detail">Anslut en där den här telefonen får starta arbete.</string>
     <string name="settings_help_runs_on">Körs på %1$s, med ditt konto</string>

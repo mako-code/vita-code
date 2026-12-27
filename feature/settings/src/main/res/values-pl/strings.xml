@@ -1120,8 +1120,18 @@
     <string name="settings_language">Język</string>
     <string name="settings_language_system">Taki jak w systemie</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Pomoc w pisaniu</string>
-    <string name="settings_terms_help">dopracuj,przeredaguj,przygotuj odpowiedź,wprowadź mnie,podsumowanie,postęp na żywo,model,wysiłek,ai,sztuczna inteligencja,asystent,wątki pomocnicze</string>
+    <string name="settings_helpers_enable">Włącz asystentów</string>
+    <string name="settings_helpers_conversations">Rozmowy</string>
+    <string name="settings_helpers_workspace">Obszar roboczy</string>
+    <string name="settings_helpers_personal">Personalizacja</string>
+    <string name="settings_helpers_app">Aplikacja</string>
+    <string name="settings_helpers_total">Razem</string>
+    <string name="settings_helpers_tokens">Tokeny</string>
+    <string name="settings_helpers_cost">Koszt API</string>
+    <string name="settings_helpers_requests">Żądania</string>
+    <string name="settings_helpers_note">Brakujące tokeny szacujemy na podstawie rozmiaru tekstu, a koszty według ostatnich cen modeli na komputerze. Kreska oznacza brak danych, a ułamki udział uwzględnionych żądań. To nie jest rachunek.</string>
+    <string name="settings_page_help">Asystenci</string>
+    <string name="settings_terms_help">Pomoc w pisaniu,Tokeny,Koszt API,Żądania,dopracuj,przeredaguj,przygotuj odpowiedź,wprowadź mnie,podsumowanie,postęp na żywo,model,wysiłek,ai,sztuczna inteligencja,asystent,wątki pomocnicze</string>
     <string name="settings_help_nobody">Żaden komputer nie może teraz pomóc</string>
     <string name="settings_help_nobody_detail">Połącz taki, na którym ten telefon może rozpoczynać pracę.</string>
     <string name="settings_help_runs_on">Działa na: %1$s, na Twoim koncie</string>

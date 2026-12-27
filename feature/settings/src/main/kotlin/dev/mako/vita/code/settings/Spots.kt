@@ -345,7 +345,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         HelpSample -> help.on && state.available.isNotEmpty()
         HelpCleanup -> help.on && state.available.any { it.offersCleanup() }
         HelpPace -> help.on && help.chosen(SmartFeature.Progress)
-        HelpOtherwise -> state.available.size > 1
+        HelpOtherwise -> help.on && state.available.size > 1
         AgentAdd -> state.available.any { host -> instanceDrivers.any { host.canConfigure(it) } }
         AgentEdit -> state.available.any { it.editableAgents().isNotEmpty() }
         QuotaSource -> state.available.any { it.canEdit(ServiceGroup.Limits) }

@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Развёрнуто</string>
     <string name="settings_about_computers">Подключите этот телефон к T3 Code на компьютере</string>
     <string name="settings_about_agents">Аккаунты, что им можно, лимиты</string>
-    <string name="settings_about_chat">Отправка, диктовка, чтение вслух, помощь с текстом</string>
+    <string name="settings_about_chat">Отправка, диктовка, чтение вслух</string>
     <string name="settings_about_threads">Свайпы, разбор, содержимое строки</string>
     <string name="settings_about_code">Хостинги кода, ветки, слияние</string>
     <string name="settings_about_notifications">Когда вы нужны агенту или он закончил</string>

@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Aufgeklappt</string>
     <string name="settings_about_computers">Verbinde dieses Telefon mit T3 Code auf deinem Computer</string>
     <string name="settings_about_agents">Konten, was sie dürfen, Limits</string>
-    <string name="settings_about_chat">Senden, Diktieren, Vorlesen, Schreibhilfe</string>
+    <string name="settings_about_chat">Senden, Diktieren, Vorlesen</string>
     <string name="settings_about_threads">Wischen, Erledigen, was eine Zeile zeigt</string>
     <string name="settings_about_code">Code-Hosts, Branches, Mergen</string>
     <string name="settings_about_notifications">Wenn dich ein Agent braucht</string>

@@ -1102,8 +1102,18 @@
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Langue du système</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Aide à l’écriture</string>
-    <string name="settings_terms_help">peaufiner,réécrire,rédiger une réponse,me mettre à jour,récapitulatif,résumé,progression en direct,modèle,effort,ia,assistant,fils auxiliaires</string>
+    <string name="settings_helpers_enable">Activer les assistants</string>
+    <string name="settings_helpers_conversations">Conversations</string>
+    <string name="settings_helpers_workspace">Espace de travail</string>
+    <string name="settings_helpers_personal">Personnalisation</string>
+    <string name="settings_helpers_app">Application</string>
+    <string name="settings_helpers_total">Total</string>
+    <string name="settings_helpers_tokens">Jetons</string>
+    <string name="settings_helpers_cost">Coût API</string>
+    <string name="settings_helpers_requests">Requêtes</string>
+    <string name="settings_helpers_note">La taille du texte sert à estimer les jetons manquants. Coûts selon les tarifs récents de chaque ordinateur. Un tiret indique une valeur inconnue et les fractions la part des requêtes couvertes. Ceci ne constitue pas une facture.</string>
+    <string name="settings_page_help">Assistants</string>
+    <string name="settings_terms_help">Aide à l’écriture,Jetons,Coût API,Requêtes,peaufiner,réécrire,rédiger une réponse,me mettre à jour,récapitulatif,résumé,progression en direct,modèle,effort,ia,assistant,fils auxiliaires</string>
     <string name="settings_help_nobody">Aucun ordinateur ne peut aider pour l’instant</string>
     <string name="settings_help_nobody_detail">Connectez-en un sur lequel ce téléphone peut lancer du travail.</string>
     <string name="settings_help_runs_on">Fonctionne sur %1$s, avec votre compte</string>

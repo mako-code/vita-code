@@ -6,7 +6,7 @@
     <string name="settings_unfolded">펼침</string>
     <string name="settings_about_computers">이 휴대전화를 컴퓨터의 T3 Code에 연결하세요</string>
     <string name="settings_about_agents">계정, 허용할 일, 한도</string>
-    <string name="settings_about_chat">보내기, 받아쓰기, 읽기, 글쓰기 도움</string>
+    <string name="settings_about_chat">보내기, 받아쓰기, 읽기</string>
     <string name="settings_about_threads">스와이프, 정리, 행에 표시할 내용</string>
     <string name="settings_about_code">코드 호스트, 브랜치, 병합</string>
     <string name="settings_about_notifications">에이전트가 나를 필요로 하거나 끝났을 때</string>

@@ -69,6 +69,7 @@ import kotlinx.coroutines.launch
 internal enum class Entry(val page: String, val title: Int, val terms: Int, val note: Int = 0, vararg val old: Int) {
     Computers(SettingsPages.Computers, R.string.settings_group_machines, R.string.settings_terms_maintenance, old = intArrayOf(R.string.settings_page_maintenance, R.string.settings_updates)),
     Agents(SettingsPages.Agents, R.string.settings_group_agents, R.string.settings_terms_threads, R.string.settings_about_agents, R.string.settings_threads_new),
+    Help(SettingsPages.Help, R.string.settings_page_help, R.string.settings_terms_help, R.string.settings_about_help),
     Chat(SettingsPages.Chat, R.string.settings_page_chat, R.string.settings_terms_chat, R.string.settings_about_chat),
     Threads(SettingsPages.ThreadList, R.string.settings_page_threads, R.string.settings_terms_thread_rows, R.string.settings_about_threads, R.string.settings_page_thread_rows),
     Code(SettingsPages.Code, R.string.settings_page_code, R.string.settings_terms_source_control, R.string.settings_about_code, R.string.settings_page_source_control),
@@ -83,7 +84,6 @@ internal enum class Entry(val page: String, val title: Int, val terms: Int, val 
     Tools(SettingsPages.Tools, R.string.settings_page_tools, R.string.settings_terms_tools),
     Dictation(SettingsPages.Voice, R.string.settings_dictation, R.string.settings_terms_voice),
     ReadAloud(SettingsPages.ReadAloud, R.string.settings_read_aloud, R.string.settings_terms_aloud),
-    Help(SettingsPages.Help, R.string.settings_page_help, R.string.settings_terms_help),
     Usage(SettingsPages.Usage, R.string.settings_tab_usage, R.string.settings_terms_limits, old = intArrayOf(R.string.settings_limits, R.string.usage_by_tokens, R.string.usage_by_worth)),
     Archive(SettingsPages.Archive, R.string.settings_page_archive, R.string.settings_terms_archive),
     Projects(SettingsPages.Projects, R.string.settings_page_projects, R.string.settings_terms_projects),
@@ -97,7 +97,12 @@ internal enum class Entry(val page: String, val title: Int, val terms: Int, val 
     fun words(text: Resources): List<String> = listOf(text.getString(title)) + old.map(text::getString) + text.getString(terms).split(',')
 
     companion object {
-        val First = entries.subList(0, Connect.ordinal)
+        val groups = listOf(
+            R.string.settings_helpers_conversations to listOf(Chat, Threads, Help, Notifications),
+            R.string.settings_helpers_workspace to listOf(Computers, Agents, Code),
+            R.string.settings_helpers_personal to listOf(Appearance),
+            R.string.settings_helpers_app to listOf(About),
+        )
     }
 }
 
@@ -193,11 +198,14 @@ fun SettingsList(open: String?, onBack: (() -> Unit)?, place: PaddingValues? = n
         }
         // Said once here. On its page, each locked setting names who locked it.
         val organizations = state.available.mapNotNull { machine -> machine.policy?.takeIf { it.locked.isNotEmpty() }?.organization }.distinct()
-        section("first", note = if (organizations.isEmpty()) null else resources.getQuantityString(R.plurals.settings_managed_notice, organizations.size, listed(organizations))) {
-            Entry.First.forEach { entry ->
-                PageRow(entry, if (entry == Entry.Computers) state.computersNow(resources) else stringResource(entry.note), entry.value(state))
-                if (entry == Entry.Appearance) PetRow(chosen = current == SettingsPages.Play)
-                if (entry == Entry.About) UpdatesRow(current == SettingsPages.Updates)
+        val notice = if (organizations.isEmpty()) null else resources.getQuantityString(R.plurals.settings_managed_notice, organizations.size, listed(organizations))
+        Entry.groups.forEachIndexed { index, (heading, entries) ->
+            section("pages:$heading", resources.getString(heading), if (index == 0) notice else null) {
+                entries.forEach { entry ->
+                    PageRow(entry, if (entry == Entry.Computers) state.computersNow(resources) else stringResource(entry.note), entry.value(state))
+                    if (entry == Entry.Appearance) PetRow(chosen = current == SettingsPages.Play)
+                    if (entry == Entry.About) UpdatesRow(current == SettingsPages.Updates)
+                }
             }
         }
     }
@@ -254,6 +262,7 @@ private fun Entry.value(state: ScopeState): String? {
     return when (this) {
         Entry.Computers -> state.machines.count { it.link == Link.Online }.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.settings_connected, it, it) }
         Entry.Code -> state.offered.size.takeIf { it > 0 }?.let { number(it.toDouble()) }
+        Entry.Help -> Spot.Help.value(state)
         Entry.Notifications -> Spot.Alerts.value(state)
         Entry.Appearance -> Spot.Mode.value(state)
         Entry.About -> Spot.Version.value(state)

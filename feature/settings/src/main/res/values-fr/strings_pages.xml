@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Déplié</string>
     <string name="settings_about_computers">Connectez ce téléphone à T3 Code sur votre ordinateur</string>
     <string name="settings_about_agents">Comptes, ce qu’ils peuvent faire, limites</string>
-    <string name="settings_about_chat">Envoi, dictée, lecture, aide à l’écriture</string>
+    <string name="settings_about_chat">Envoi, dictée, lecture</string>
     <string name="settings_about_threads">Balayages, clôture, contenu d’une ligne</string>
     <string name="settings_about_code">Hébergeurs de code, branches, merge</string>
     <string name="settings_about_notifications">Quand un agent a besoin de vous ou a terminé</string>

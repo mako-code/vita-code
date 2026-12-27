@@ -30,7 +30,7 @@ Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/
 
 ## Install
 
-You need Android 12 or later and a computer running T3 Code. Choose **Look around first** to try the app with sample threads before connecting.
+You need Android 12 or later and a computer running T3 Code. Choose **Try a sample workspace** to try the app with sample threads before connecting.
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.
@@ -69,7 +69,9 @@ Pin frequently used prompts to bring them to the top of matching results. In a s
 
 ### Polish a prompt
 
-Press and hold **Send** to polish a draft. Review the result before sending it. Select a model in **Settings → Writing help → Model for each task → Polish**.
+Press and hold **Send** to polish a draft. Review the result before sending it. Select a model in **Settings → Helpers → Model for each task → Polish**.
+
+**Settings → Helpers** also lets you disable all six helpers together and see seven days of requests, tokens and estimated API costs on this phone. Open **Details** for a breakdown. If the computer omits token counts, Vita estimates one token per four bytes of prompt and reply text. This excludes hidden instructions, reasoning and earlier context. Prices come from recent usage on that computer. A dash means unavailable, and a fraction shows how many requests are covered. Estimates are not charges.
 
 To use Codex without starting a chat, select the same account and model as the computer’s **Text cleanup model**. **Automatic** also uses cleanup when the computer supports it. Changing the cleanup model requires confirmation because it affects dictation and automatic writing help for everyone on that computer. With a different model or an older server, the provider may keep a chat.
 

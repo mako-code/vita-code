@@ -1084,8 +1084,18 @@
     <string name="settings_language">Sprache</string>
     <string name="settings_language_system">Systemstandard</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Schreibhilfe</string>
-    <string name="settings_terms_help">überarbeiten,umschreiben,antwort entwerfen,auf den stand bringen,zusammenfassung,live-fortschritt,modell,aufwand,ki,assistent,hilfs-threads</string>
+    <string name="settings_helpers_enable">Assistenten aktivieren</string>
+    <string name="settings_helpers_conversations">Unterhaltungen</string>
+    <string name="settings_helpers_workspace">Arbeitsbereich</string>
+    <string name="settings_helpers_personal">Personalisierung</string>
+    <string name="settings_helpers_app">App</string>
+    <string name="settings_helpers_total">Gesamt</string>
+    <string name="settings_helpers_tokens">Token</string>
+    <string name="settings_helpers_cost">API-Kosten</string>
+    <string name="settings_helpers_requests">Anfragen</string>
+    <string name="settings_helpers_note">Fehlende Tokenzahlen werden anhand der Textgröße geschätzt. Kosten basieren auf aktuellen Modellpreisen des Computers. Ein Strich steht für fehlende Daten, Brüche zeigen den Anteil erfasster Anfragen. Keine Abrechnung.</string>
+    <string name="settings_page_help">Assistenten</string>
+    <string name="settings_terms_help">Schreibhilfe,Token,API-Kosten,Anfragen,überarbeiten,umschreiben,antwort entwerfen,auf den stand bringen,zusammenfassung,live-fortschritt,modell,aufwand,ki,assistent,hilfs-threads</string>
     <string name="settings_help_nobody">Gerade kann kein Computer helfen</string>
     <string name="settings_help_nobody_detail">Verbinde einen, auf dem dieses Handy Arbeit starten darf.</string>
     <string name="settings_help_runs_on">Läuft auf %1$s, mit deinem Konto</string>

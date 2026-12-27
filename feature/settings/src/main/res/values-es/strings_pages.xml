@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Abierto</string>
     <string name="settings_about_computers">Conecta este teléfono con T3 Code en tu equipo</string>
     <string name="settings_about_agents">Cuentas, qué pueden hacer, límites</string>
-    <string name="settings_about_chat">Envío, dictado, lectura, ayuda para escribir</string>
+    <string name="settings_about_chat">Envío, dictado, lectura</string>
     <string name="settings_about_threads">Deslizar, resolver, qué muestra una fila</string>
     <string name="settings_about_code">Hosts de código, ramas, merge</string>
     <string name="settings_about_notifications">Cuando un agente te necesita o termina</string>

@@ -49,6 +49,16 @@ class TokenPrices private constructor(private val each: CostByType) {
     fun worth(tokens: TokenCounts): Double =
         tokens.uncachedInputTokens * each.input + tokens.cachedInputTokens * each.cacheRead + tokens.cacheCreationTokens * each.cacheWrite + tokens.outputTokens * each.output
 
+    /** A missing category rate must not make part of a helper request look free. */
+    fun coveredWorth(tokens: TokenCounts): Double? {
+        if (tokens.uncachedInputTokens > 0 && each.input <= 0 ||
+            tokens.cachedInputTokens > 0 && each.cacheRead <= 0 ||
+            tokens.cacheCreationTokens > 0 && each.cacheWrite <= 0 ||
+            tokens.outputTokens > 0 && each.output <= 0
+        ) return null
+        return worth(tokens).takeIf { it.isFinite() && it > 0 }
+    }
+
     companion object {
         /** By model. One whose use has no price is not in it. */
         fun of(entries: List<UsageEntry>): Map<String, TokenPrices> = entries.groupBy { it.bucket.model }.mapNotNull { (model, all) ->

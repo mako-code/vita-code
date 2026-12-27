@@ -11,6 +11,7 @@ import dev.mako.vita.protocol.NotificationSummaries
 import dev.mako.vita.protocol.ProgressThread
 import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.TaskPlace
+import dev.mako.vita.protocol.TokenCounts
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.WireJson
@@ -142,13 +143,28 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
 
     /** Has [feature] answer [prompt] on [computer]. [onText] gets the answer so far, where it can be seen to grow. */
     suspend fun write(computer: EnvironmentConnection, feature: SmartFeature, prompt: WritingPrompt, slot: ProgressSlot? = null, onText: (String) -> Unit = {}): String = turns(computer).take(feature) {
+        if (!prefs[DevicePrefs.writingHelp].on) throw SmartHopeless(sentence(R.string.core_smart_off))
         val way = computer.helpWay(feature, prefs[DevicePrefs.writingHelp]) ?: throw SmartHopeless(sentence(R.string.core_smart_no_model, computer.saved.label))
         // What nobody asked for waits until the text model is well again.
         if (way == HelpWay.TextModel && !feature.asked && pausing.holds(computer)) throw IOException(sentence(R.string.core_smart_unread))
-        synchronized(prefs) { prefs[DevicePrefs.helpUses] = prefs[DevicePrefs.helpUses].plus(feature, LocalDate.now().toEpochDay()) }
-        if (way != HelpWay.TextModel) return@take byAgent(computer, feature, prompt, slot, onText)
-        // A failure must never silently turn a cleanup request into a persistent agent chat.
+        val day = LocalDate.now().toEpochDay()
+        var use: HelperUsage? = null
         try {
+            if (way == HelpWay.TextModel) {
+                val model = computer.textModel()?.key.orEmpty().substringAfter('/')
+                val result = textAnswer(computer, feature, prompt)
+                val tokens = TokenCounts(textTokens(prompt.instructions) + textTokens(prompt.material), outputTokens = textTokens(result))
+                use = HelperUsage(computer.id, model, tokens, estimated = true)
+                result
+            } else byAgent(computer, feature, prompt, slot, onText) { use = it }
+        } finally {
+            synchronized(prefs) { prefs[DevicePrefs.helpUses] = prefs[DevicePrefs.helpUses].plus(feature, day, use) }
+        }
+    }
+
+    private suspend fun textAnswer(computer: EnvironmentConnection, feature: SmartFeature, prompt: WritingPrompt): String {
+        // A failure must never silently turn a cleanup request into a persistent agent chat.
+        return try {
             byTextModel(computer, prompt).also { pausing -= computer.id }
         } catch (error: HttpStatusException) {
             if (!feature.asked) pausing.hold(computer, limits.restMs)
@@ -184,7 +200,7 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
         return said
     }
 
-    private suspend fun byAgent(computer: EnvironmentConnection, feature: SmartFeature, prompt: WritingPrompt, slot: ProgressSlot?, onText: (String) -> Unit): String {
+    private suspend fun byAgent(computer: EnvironmentConnection, feature: SmartFeature, prompt: WritingPrompt, slot: ProgressSlot?, onText: (String) -> Unit, record: (HelperUsage) -> Unit): String {
         val help = prefs[DevicePrefs.writingHelp]
         val config = computer.config.value
         val catalog = ModelCatalog.of(config, null, null)
@@ -224,6 +240,9 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
             } ?: throw SmartException(sentence(R.string.core_smart_slow))
             if (acted) throw SmartActed(sentence(R.string.core_smart_acted))
             ended = done
+            val usage = done.helperUsage(computer.id, model.slug, held?.runs.orEmpty())
+            if (usage != null) record(usage)
+            else if (said.isNotBlank()) record(HelperUsage(computer.id, model.slug, TokenCounts(textTokens(prompt.whole), outputTokens = textTokens(said)), estimated = true))
             if (said.isBlank()) throw SmartException(if (turn.failed(done)) sentence(R.string.core_smart_failed, model.provider, computer.saved.label) else sentence(R.string.core_smart_empty))
             if (slot != null && !slot.closed) {
                 // From here on whoever closes the slot ends the thread. While it counts as written in, closing leaves that to this turn.

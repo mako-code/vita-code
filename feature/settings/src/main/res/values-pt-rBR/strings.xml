@@ -1102,8 +1102,18 @@
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Padrão do sistema</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Ajuda para escrever</string>
-    <string name="settings_terms_help">aprimorar,reescrever,rascunhar uma resposta,me atualizar,recapitulação,resumo,progresso ao vivo,modelo,esforço,ia,assistente,threads auxiliares</string>
+    <string name="settings_helpers_enable">Ativar assistentes</string>
+    <string name="settings_helpers_conversations">Conversas</string>
+    <string name="settings_helpers_workspace">Espaço de trabalho</string>
+    <string name="settings_helpers_personal">Personalização</string>
+    <string name="settings_helpers_app">Aplicativo</string>
+    <string name="settings_helpers_total">Total</string>
+    <string name="settings_helpers_tokens">Tokens</string>
+    <string name="settings_helpers_cost">Custo de API</string>
+    <string name="settings_helpers_requests">Solicitações</string>
+    <string name="settings_helpers_note">Estimamos tokens ausentes pelo tamanho do texto e custos pelos preços recentes de cada computador. Um traço indica dados ausentes e as frações mostram as solicitações incluídas. Não é uma fatura.</string>
+    <string name="settings_page_help">Assistentes</string>
+    <string name="settings_terms_help">Ajuda para escrever,Tokens,Custo de API,Solicitações,aprimorar,reescrever,rascunhar uma resposta,me atualizar,recapitulação,resumo,progresso ao vivo,modelo,esforço,ia,assistente,threads auxiliares</string>
     <string name="settings_help_nobody">Nenhum computador pode ajudar agora</string>
     <string name="settings_help_nobody_detail">Conecte um em que este celular possa iniciar trabalho.</string>
     <string name="settings_help_runs_on">Funciona em %1$s, com a sua conta</string>

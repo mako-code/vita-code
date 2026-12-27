@@ -6,7 +6,7 @@
     <string name="settings_unfolded">開いています</string>
     <string name="settings_about_computers">このスマートフォンをコンピューターの T3 Code に接続</string>
     <string name="settings_about_agents">アカウント、許可すること、上限</string>
-    <string name="settings_about_chat">送信、音声入力、読み上げ、文章サポート</string>
+    <string name="settings_about_chat">送信、音声入力、読み上げ</string>
     <string name="settings_about_threads">スワイプ、対応済み、行の表示内容</string>
     <string name="settings_about_code">コードホスト、ブランチ、マージ</string>
     <string name="settings_about_notifications">エージェントがあなたを必要とするとき、完了したとき</string>

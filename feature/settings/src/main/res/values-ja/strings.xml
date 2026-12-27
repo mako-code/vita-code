@@ -1066,8 +1066,18 @@
     <string name="settings_language">言語</string>
     <string name="settings_language_system">システムのデフォルト</string>
     <!-- Writing help -->
-    <string name="settings_page_help">文章サポート</string>
-    <string name="settings_terms_help">推敲,書き直し,返信を下書き,これまでの流れ,まとめ,要約,リアルタイムの進捗,モデル,思考の深さ,AI,アシスタント,補助スレッド</string>
+    <string name="settings_helpers_enable">ヘルパーを有効にする</string>
+    <string name="settings_helpers_conversations">会話</string>
+    <string name="settings_helpers_workspace">ワークスペース</string>
+    <string name="settings_helpers_personal">カスタマイズ</string>
+    <string name="settings_helpers_app">アプリ</string>
+    <string name="settings_helpers_total">合計</string>
+    <string name="settings_helpers_tokens">トークン</string>
+    <string name="settings_helpers_cost">API 費用</string>
+    <string name="settings_helpers_requests">リクエスト</string>
+    <string name="settings_helpers_note">トークン数が不明な場合はテキストのサイズから推定します。費用は各コンピュータの最近のモデル単価に基づく概算です。ダッシュは不明、分数は対象の割合です。請求額とは異なります。</string>
+    <string name="settings_page_help">ヘルパー</string>
+    <string name="settings_terms_help">文章サポート,トークン,API 費用,リクエスト,推敲,書き直し,返信を下書き,これまでの流れ,まとめ,要約,リアルタイムの進捗,モデル,思考の深さ,AI,アシスタント,補助スレッド</string>
     <string name="settings_help_nobody">今は使えるコンピューターがありません</string>
     <string name="settings_help_nobody_detail">このスマートフォンから作業を開始できるコンピューターを接続してください。</string>
     <string name="settings_help_runs_on">%1$s で、あなたのアカウントを使って動作</string>

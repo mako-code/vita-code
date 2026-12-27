@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Rozwinięte</string>
     <string name="settings_about_computers">Połącz ten telefon z T3 Code na komputerze</string>
     <string name="settings_about_agents">Konta, uprawnienia, limity</string>
-    <string name="settings_about_chat">Wysyłanie, dyktowanie, czytanie, pomoc w pisaniu</string>
+    <string name="settings_about_chat">Wysyłanie, dyktowanie, czytanie</string>
     <string name="settings_about_threads">Przesunięcia, dokańczanie, zawartość wiersza</string>
     <string name="settings_about_code">Hosty kodu, gałęzie, scalanie</string>
     <string name="settings_about_notifications">Gdy agent cię potrzebuje albo skończył</string>
