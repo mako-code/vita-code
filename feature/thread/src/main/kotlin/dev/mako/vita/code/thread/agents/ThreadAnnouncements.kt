@@ -1,14 +1,17 @@
 package dev.mako.vita.code.thread
 
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -45,18 +48,34 @@ internal fun activityOf(state: ThreadState, shell: ThreadShell?): ActivityInput?
     )
 }
 
+/** Services can start or stop while the conversation is still open. */
+@Composable
+private fun listening(): Boolean {
+    val manager = LocalContext.current.getSystemService(AccessibilityManager::class.java) ?: return false
+    var enabled by remember(manager) { mutableStateOf(manager.isEnabled) }
+    DisposableEffect(manager) {
+        val listener = AccessibilityManager.AccessibilityStateChangeListener { enabled = it }
+        manager.addAccessibilityStateChangeListener(listener)
+        enabled = manager.isEnabled
+        onDispose { manager.removeAccessibilityStateChangeListener(listener) }
+    }
+    return enabled
+}
+
 /** Tells a screen reader when the open thread starts working, needs the user or is done. It draws nothing. */
 @Composable
 fun ThreadAnnouncements(host: ThreadHost) {
+    if (!LocalOnTop.current || !listening()) return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val onTop = LocalOnTop.current
+    // A cancelled effect can outlive its page. Only capture the two streams it reads.
+    val states = host.states
+    val shells = host.parts.shell
     var words by remember(host) { mutableStateOf("") }
-    LaunchedEffect(host, onTop, lifecycle) {
-        if (!onTop) return@LaunchedEffect
+    LaunchedEffect(host, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             // Coming back starts from silence, so nothing that happened meanwhile is replayed.
             val voice = StatusAnnouncer()
-            combine(host.states, host.parts.shell, ::activityOf).filterNotNull().distinctUntilChanged().flowOn(Dispatchers.Default).collect { input ->
+            combine(states, shells, ::activityOf).filterNotNull().distinctUntilChanged().flowOn(Dispatchers.Default).collect { input ->
                 val next = voice.next(input) ?: return@collect
                 // The same words twice would not count as a change.
                 words = if (words == next) "$next " else next

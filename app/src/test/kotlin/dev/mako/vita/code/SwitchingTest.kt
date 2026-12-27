@@ -216,7 +216,12 @@ class SwitchingSmallTest {
             until("Home", 10_000) { sees("rm -rf build dist") }; turn(800)
             val film = Film(this, "small-large-text")
             workspace.choose(Place.PullRequests)
-            watch(film, 32, "ms"); film.save()
+            val frames = watch(film, 32, "ms")
+            frames.steady("Small screen to Pull requests")
+            // The page can take a frame to become ready before the spring starts.
+            assertTrue("the new page is in front", frames.last().getValue(Place.PullRequests) > 0.9f)
+            until("the tab settles", 1_000) { !workspace.passage.moving }
+            film.save()
             assertEquals(1f, share(Place.PullRequests), 0f)
             end()
         }

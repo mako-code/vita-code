@@ -365,6 +365,9 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
 
     private fun nodes(): List<SemanticsNode> = roots().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
 
+    fun announcements() = nodes().filter { SemanticsProperties.LiveRegion in it.config }
+        .flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+
     private fun said(node: SemanticsNode): List<String> = with(node.config) { getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
 
     /** What a screen reader is told about the thing that says [text]: its words, its state and what a touch does. */

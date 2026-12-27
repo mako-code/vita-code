@@ -1,6 +1,7 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import android.view.accessibility.AccessibilityManager
 import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.MarkdownStream
@@ -17,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -42,6 +44,30 @@ class ChatNavigationTest {
     private fun ThreadStage.until(what: String, holds: () -> Boolean) {
         repeat(300) { if (holds()) return; turn(30) }
         assertTrue("$what: $toasts ${words()}", holds())
+    }
+
+    @Test fun `the open chat follows a screen reader turning on and off`() = with(stage) {
+        val manager = root.context.getSystemService(AccessibilityManager::class.java)!!
+        val enabled = manager.isEnabled
+        val chat = Script()
+        try {
+            shadowOf(manager).setEnabled(false)
+            show(Script.shell(), chat.state())
+            assertTrue("no idle announcement node", announcements().isEmpty())
+            shadowOf(manager).setEnabled(true)
+            until("starts silently") { "" in announcements() }
+            chat.turn("Check the draft")
+            state(chat.state())
+            until("working") { "Working" in announcements() }
+            chat.say("Ready.")
+            chat.done()
+            state(chat.state())
+            until("finished") { "Done" in announcements() }
+            shadowOf(manager).setEnabled(false)
+            until("stops listening") { announcements().isEmpty() }
+        } finally {
+            shadowOf(manager).setEnabled(enabled)
+        }
     }
 
     @Test fun `closing a long message far down in it brings back its beginning`() = with(stage) {

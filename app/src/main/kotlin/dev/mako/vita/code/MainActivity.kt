@@ -268,8 +268,12 @@ class MainActivity : ComponentActivity() {
      */
     private fun rest(rests: Boolean) {
         window.decorView.removeCallbacks(fast)
-        // Ask on the first frame of a gesture. A fixed delay here drops the first few frames on a fast screen.
-        if (!rests) return window.decorView.postOnAnimation(fast)
+        // A touch arrives before the first animation frame. Give the display that extra
+        // frame to switch back. A layer removed during layout must wait for layout to end.
+        if (!rests) {
+            if (window.decorView.isInLayout) window.decorView.postOnAnimation(fast) else preferFastestDisplayMode()
+            return
+        }
         val current = runCatching { display }.getOrNull() ?: return
         val rate = Beat.shown(Beat.of.most, Beat.of.displayRest)
         if (rate <= 0) return

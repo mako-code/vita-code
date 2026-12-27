@@ -164,11 +164,14 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
         }
     }, { key -> indexOf(key)?.let { (lines.getOrNull(it) as? Line.Sent)?.joinsNext } == true }, indexOf)
     val activity = LocalActivity.current
-    DisposableEffect(guard, scroll) {
-        guard.place = scroll::place
+    DisposableEffect(guard, scroll, activity) {
+        val here = scroll::place
+        guard.place = here
         onDispose {
-            if (activity?.isChangingConfigurations == true) guard.leaves(scroll.place())
-            guard.place = null
+            if (guard.place === here) {
+                if (activity?.isChangingConfigurations == true) guard.leaves(here())
+                guard.place = null
+            }
         }
     }
 
