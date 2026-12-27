@@ -1,5 +1,6 @@
 name: Security
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -46,7 +47,21 @@ jobs:
         run: |
           ndk=$(awk -F'"' '/^ndk = / {print $2}' gradle/libs.versions.toml)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" "ndk;$ndk" "cmake;3.22.1"
-          ./gradlew --no-build-cache --no-configuration-cache :app:assembleDebug
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+          # CodeQL 2.27.7 rejects Kotlin >= 2.4.30. Keep this override in the
+          # scanner checkout only, and retry the native compiler on the next upgrade.
+          catalog=gradle/libs.versions.toml
+          trap 'git restore -- "$catalog"' EXIT
+          sed -i 's/^kotlin = "2[.]5[.]0"$/kotlin = "2.4.21"/' "$catalog"
+          # Compile all app modules without invoking CMake or packaging an APK under tracing.
+          # A Kotlin daemon started outside tracing can leave CodeQL with no Kotlin sources.
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks \
+            -Pkotlin.compiler.execution.strategy=in-process :app:compileDebugJavaWithJavac
+      - id: analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
+      - name: Verify Kotlin extraction
+        if: matrix.language == 'java-kotlin'
+        env:
+          DATABASE: ${{ fromJSON(steps.analyze.outputs.db-locations).java }}
+        run: python3 tools/github/check-codeql-kotlin.py "$DATABASE"
