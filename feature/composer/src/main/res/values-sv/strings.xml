@@ -690,6 +690,7 @@
     <string name="composer_left_until">%1$s kvar till %2$s</string>
     <string name="composer_send_later">Skicka senare</string>
     <string name="composer_when_should_it_start">När ska det börja?</string>
+    <string name="composer_live_progress">Förlopp i realtid</string>
     <string name="composer_now">Nu</string>
     <string name="composer_when_back">När %1$s är tillbaka</string>
     <string name="composer_choose_a_time">Välj en tid</string>

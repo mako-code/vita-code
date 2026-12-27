@@ -47,7 +47,7 @@ internal class PlayedSmart : Smart by NoSmart {
     private var told by androidx.compose.runtime.mutableStateOf<dev.mako.vita.code.data.ProgressLine?>(null)
     /** The summary of the turn that runs, as Live progress writes it. */
     fun tells(now: String?, short: String? = null) { told = now?.let { dev.mako.vita.code.data.ProgressLine(it, short) } }
-    override fun progress(thread: ThreadKey) = told
+    override fun progress(thread: ThreadKey, runId: String?) = told
 
     private fun begin(key: String, what: String) = task(key).also { asked += key to what; it.put("error", null as String?); it.put("running", true) }
     fun writes(key: String, text: String) = task(key).put("text", text)

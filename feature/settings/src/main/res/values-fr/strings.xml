@@ -1140,7 +1140,7 @@
     <string name="settings_help_recap_detail">Résume chaque tour terminé en quelques lignes.</string>
     <string name="settings_help_recap_sent">Votre prompt, les étapes de l’agent et sa dernière réponse dans ce tour.</string>
     <string name="settings_help_progress">Progression en direct</string>
-    <string name="settings_help_progress_detail">Dit en une ligne ce que fait un agent au travail.</string>
+    <string name="settings_help_progress_detail">Ajoute un résumé en direct à la discussion. Si l’agent partage un plan, les étapes restent accessibles même sans résumé.</string>
     <string name="settings_help_progress_sent">Votre prompt et un court journal du tour jusqu’ici.</string>
     <string name="settings_help_summary">Résumés dans les notifications</string>
     <string name="settings_help_summary_detail">Une phrase au lieu de la réponse entière de l’agent.</string>

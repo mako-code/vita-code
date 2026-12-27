@@ -726,6 +726,7 @@
     <string name="composer_left_until">Pozostało %1$s do: %2$s</string>
     <string name="composer_send_later">Wyślij później</string>
     <string name="composer_when_should_it_start">Kiedy ma się zacząć?</string>
+    <string name="composer_live_progress">Postęp na żywo</string>
     <string name="composer_now">Teraz</string>
     <string name="composer_when_back">Gdy %1$s wróci</string>
     <string name="composer_choose_a_time">Wybierz porę</string>

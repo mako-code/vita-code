@@ -87,6 +87,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.tour.TourSpot
 import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.protocol.ContextWindow
+import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
@@ -115,6 +116,10 @@ internal class Rest(val line: NowLine, val action: String?, val run: () -> Unit)
 /** The agents of a chat, working or done: how many there are, how many work and how many wait for the user. */
 @Immutable
 data class DockAgents(val total: Int, val running: Int = 0, val asks: Int = 0)
+
+/** The current turn's plan and localized labels shared with the thread. */
+@Immutable
+data class DockSteps(val plan: TaskList, val heading: String, val label: String, val count: String)
 
 /** What the conversation tells the dock under it, and the other way round. */
 @Stable
@@ -149,9 +154,9 @@ class NowState {
     internal val memoryOrigin = Origin(24.dp, 12.dp)
     internal var openMemory: () -> Unit by mutableStateOf({})
 
-    /** The box says what the agent does and what comes next, so nothing else needs to. */
-    var tells by mutableStateOf(false)
-        internal set
+    /** Direct access to real steps requires no writing helper. */
+    var steps by mutableStateOf<DockSteps?>(null)
+    var openSteps: (Origin) -> Unit by mutableStateOf({})
 
     /** How many messages wait their turn. */
     var queued by mutableIntStateOf(0)
@@ -423,9 +428,9 @@ private class EdgeAfter {
     }
 }
 
-/** What there is to say about now: the summary of the turn in up to two lines, anything else in one. [tall] keeps the room of two while the turn has a summary. */
+/** A single line in the collapsed box or when an alert replaces the progress display. */
 @Composable
-internal fun NowRow(line: NowLine, queued: Int, slim: Boolean, tall: Boolean, onClick: ((Origin) -> Unit)?) {
+internal fun NowRow(line: NowLine, queued: Int, slim: Boolean, onClick: ((Origin) -> Unit)?) {
     val colors = Vita.colors
     val told = line.kind == NowLine.Kind.Told
     val origin = rememberOrigin(20.dp, 0.dp)
@@ -448,8 +453,6 @@ internal fun NowRow(line: NowLine, queued: Int, slim: Boolean, tall: Boolean, on
             }, Modifier.width(SignWidth),
         )
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            // The room of two lines is always there, so the box holds still whether one or both are needed.
-            if (tall) BasicText("", Modifier.clearAndSetSemantics {}, Vita.type.body, minLines = 2)
             AnimatedContent(
                 line, Modifier, { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "now",
                 contentKey = { it.kind to it.text },

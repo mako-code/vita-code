@@ -1,7 +1,5 @@
 package dev.mako.vita.code.thread
 
-import dev.mako.vita.code.ui.Icon
-import dev.mako.vita.code.ui.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -32,12 +33,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.composer.DockAgents
+import dev.mako.vita.code.composer.DockSteps
 import dev.mako.vita.code.composer.NowLine
 import dev.mako.vita.code.composer.NowState
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.ui.Haptics
+import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.IconButton
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WithRowLines
@@ -48,6 +53,7 @@ import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.rememberThreadLive
 import dev.mako.vita.code.ui.softEnds
 import dev.mako.vita.code.ui.strand.asks
+import dev.mako.vita.code.ui.strand.of
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.ProgressLine
@@ -56,12 +62,8 @@ import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.backgroundWorkTitle
 import dev.mako.vita.protocol.label
+import dev.mako.vita.protocol.running
 import dev.mako.vita.protocol.spokenProgress
-import dev.mako.vita.protocol.taskList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 
 /**
  * Keeps what happens now current. The conversation shows it at its end, so the dock has a line for it only while
@@ -83,6 +85,12 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
     val current by remember(host) { derivedStateOf { view.value.live } }
     val shell by host.parts.shell.collectAsStateWithLifecycle()
     val agents by host.parts.list.collectAsStateWithLifecycle()
+    val plan by remember(view) { derivedStateOf { view.value.activeSteps } }
+    val runId by remember(view) { derivedStateOf { view.value.latest?.runId } }
+    val steps = plan?.takeUnless { waits }?.let {
+        DockSteps(it, say(if (it.current?.running == true) R.string.thread_detail_current_step else R.string.thread_detail_next_step),
+            say(R.string.thread_steps), it.countLabel())
+    }
     val tasks = shell?.pendingBackgroundTasks.orEmpty()
     val asked = remember(tasks, LocalConfiguration.current.locales) { backgroundWorkTitle(tasks.filter { it.needsUserAction }) }
     val background = remember(tasks, LocalConfiguration.current.locales) { tasks.singleOrNull()?.label ?: backgroundWorkTitle(tasks) }
@@ -94,6 +102,8 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
     val crew = agents?.cards?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0) }
         ?.let { known -> DockAgents(maxOf(known, running), running, waiting) }
     SideEffect {
+        now.steps = steps
+        now.openSteps = { host.openTasks(it, steps?.plan?.runId) }
         now.agents = crew
         now.openAgents = { host.openAgents() }
     }
@@ -102,7 +112,7 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
         trouble != null -> NowLine(NowLine.Kind.Trouble, trouble)
         started != null && waits -> NowLine(NowLine.Kind.Waiting, ThreadWords.current.waitingForYou(), started, running)
         asked != null -> NowLine(NowLine.Kind.Waiting, asked, started, running)
-        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key), doing) ?: ThreadWords.current.thinking(), started, running)
+        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key, runId), steps?.plan?.current?.text ?: doing) ?: ThreadWords.current.thinking(), started, running)
         background != null -> NowLine(NowLine.Kind.Working, background, null, running)
         running > 0 -> NowLine(NowLine.Kind.Working, many(R.plurals.thread_active_agents, running), null, running)
         else -> null
@@ -171,13 +181,16 @@ internal const val LineFits = 32
 internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     DisposableEffect(host) { onDispose { host.nowCard.close() } }
     val title = say(R.string.thread_now)
-    OverCardHost(host.nowCard, title) {
+    OverCardHost(host.nowCard, if (host.nowCard.level == 1) say(R.string.thread_steps) else title, enough = 228.dp, second = {
+        StepsPanel(view, back = host.nowCard::back, close = host.nowCard::close)
+    }) {
         val since by remember(view) { derivedStateOf { view.value.since } }
         val scroll = rememberScrollState()
         Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() })
                 Elapsed(host, since, null, running = true)
+                IconButton(Icons.Close, say(R.string.thread_close), tint = Vita.colors.muted, onClick = host.nowCard::close)
             }
             Box(Modifier.weight(1f, fill = false).softEnds(Vita.colors.sheet, scroll).verticalScroll(scroll).padding(horizontal = 4.dp)) { NowRows(host, view, now, host.nowCard::close) }
         }
@@ -189,14 +202,17 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
     val colors = Vita.colors
     val doing by remember { derivedStateOf { view.value.doing } }
     val since by remember { derivedStateOf { view.value.since } }
-    val progress = host.graph.smart.progress(host.key)
+    val runId by remember(view) { derivedStateOf { view.value.latest?.runId } }
+    val progress = if (since != null) host.graph.smart.progress(host.key, runId) else null
+    val earlier = runId?.takeIf { progress != null }?.let { host.graph.smart.earlierProgress(host.key, it) }.orEmpty()
     val shell by host.parts.shell.collectAsStateWithLifecycle()
     val agents by host.parts.list.collectAsStateWithLifecycle()
     val chats by host.parts.chats.collectAsStateWithLifecycle()
     val asks by host.parts.asks.collectAsStateWithLifecycle()
     val setup = rememberSetup(host)
     val live = rememberThreadLive(host.connection, host.threadId, withTerminals = true)
-    val plan by remember(host) { host.states.map { it.taskList() }.distinctUntilChanged().flowOn(Dispatchers.Default) }.collectAsStateWithLifecycle(null)
+    val plan by remember(view) { derivedStateOf { view.value.tasks } }
+    val activeSteps by remember(view) { derivedStateOf { view.value.activeSteps != null && !view.value.waitsForUser } }
     val tasks = shell?.pendingBackgroundTasks.orEmpty().filter { it.kind != "subagent" }
     val cards = agents?.cards.orEmpty()
     val asking = remember(asks, LocalConfiguration.current.locales) {
@@ -211,9 +227,6 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
         act()
     }
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        // What the box below says is not said again.
-        val told = now.line?.text
-        val current = if (now.tells) null else (progress?.current ?: doing)?.takeIf { it != told }
         // The box has one line for it. A saved conversation can be read while its live stream is down.
         val trouble = now.line?.takeIf { it.kind == NowLine.Kind.Trouble }
         trouble?.let {
@@ -222,15 +235,18 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
             val link by host.connection.link.collectAsStateWithLifecycle()
             if (link == Link.Online && error != null) ValueRow(say(R.string.thread_try_again), onClick = { go(host.session::retry) })
         }
-        if (since != null && current != null) Column(Modifier.fillMaxWidth().padding(horizontal = Edge, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Sentence(current, color = colors.ink, maxLines = 4, style = Vita.type.body)
+        if (since != null && trouble == null) {
+            val main = host.doing
+            val waits = main?.kind == NowLine.Kind.Waiting
+            val current = if (waits) main.text else progress?.current ?: doing ?: main?.text ?: ThreadWords.current.thinking()
+            ProgressStory(current, earlier, waits)
         }
         val list = plan
         val nothing = since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
         if (nothing && trouble == null) Text(say(R.string.thread_nothing_goes_on), Vita.type.body, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.muted)
-        if (list != null && !list.finished) Kind(say(R.string.thread_steps), say(R.string.thread_of_done, list.done, list.steps.size)) { list.steps.forEach { TaskRow(it, Edge) } }
-        // A finished plan is one row, and its steps are behind it.
-        if (list != null && list.finished) ValueRow(say(R.string.thread_steps), say(R.string.thread_of_done, list.done, list.steps.size), onClick = { go { host.openTasks() } })
+        if (list != null) PlanSummary(list, activeSteps, Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+            host.nowCard.deeper()
+        }
         if (people.isNotEmpty()) Kind(say(R.string.thread_agents_2), active.size.takeIf { it > 0 }?.toString()) {
             active.take(3).forEach { card ->
                 NowAgent(host, card, asking[card.place?.key]) {
@@ -263,6 +279,33 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
 
 /** Where text starts in a row of the card. */
 private val Edge = 20.dp
+
+/** The latest line is readable in full. Earlier descriptions are context, not completed tasks. */
+@Composable
+private fun ProgressStory(current: String, earlier: List<String>, waits: Boolean) {
+    val colors = Vita.colors
+    val accent = if (waits) Vita.asks else Vita.of(ThreadStatus.Working)
+    val rail = colors.muted.copy(alpha = 0.26f)
+    val line = with(LocalDensity.current) { Vita.type.body.lineHeight.toDp() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = Edge, vertical = 6.dp)) {
+        fun Modifier.mark(first: Boolean, last: Boolean) = drawBehind {
+            val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) 7.dp.toPx() else size.width - 7.dp.toPx()
+            val y = 6.dp.toPx() + line.toPx() / 2
+            val space = 9.dp.toPx()
+            if (!first) drawLine(rail, Offset(x, 0f), Offset(x, y - space), 1.25.dp.toPx())
+            if (!last) drawLine(rail, Offset(x, y + space), Offset(x, size.height), 1.25.dp.toPx())
+            if (first) {
+                drawCircle(accent.copy(alpha = 0.16f), 7.dp.toPx(), Offset(x, y))
+                drawCircle(accent, 3.5.dp.toPx(), Offset(x, y))
+            } else drawCircle(colors.faint, 3.dp.toPx(), Offset(x, y), style = Stroke(1.5.dp.toPx()))
+        }
+        Text(current, Vita.type.body, Modifier.fillMaxWidth().mark(true, earlier.isEmpty()).padding(start = 26.dp, top = 6.dp, bottom = 8.dp))
+        earlier.forEachIndexed { index, text ->
+            Text(text, Vita.type.row, Modifier.fillMaxWidth().mark(false, index == earlier.lastIndex)
+                .padding(start = 26.dp, top = 6.dp, bottom = 8.dp), color = colors.muted, maxLines = 2)
+        }
+    }
+}
 
 /** Things of one kind under their name, parted by hairlines. */
 @Composable

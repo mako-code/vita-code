@@ -306,6 +306,14 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         roots().forEach { it.measureAndLayoutForTest() }
     }
 
+    /** The same words can also occur in the conversation or the message field. */
+    fun placeInPane(title: String, text: String): Rect = nodes().single { node ->
+        node.layoutInfo.isPlaced && text in said(node) && node.inPane(title)
+    }.boundsInRoot
+
+    private fun SemanticsNode.inPane(title: String) =
+        generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }
+
     /** Where everything that says [text] stands now. */
     fun places(text: String): List<Rect> = nodes().filter { it.layoutInfo.isPlaced && text in said(it) }.map { it.boundsInRoot }
 
@@ -377,9 +385,9 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun words(): List<String> = nodes().flatMap(::said).filter { it.isNotBlank() }
 
     /** Taps the last thing with these words, or whatever around it can be tapped. */
-    fun tap(text: String, long: Boolean = false, wait: Long = 900) {
+    fun tap(text: String, long: Boolean = false, wait: Long = 900, pane: String? = null) {
         val act = if (long) SemanticsActions.OnLongClick else SemanticsActions.OnClick
-        val node = nodes().filter { text in said(it) }.asReversed().firstNotNullOfOrNull { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(act)?.action != null } } ?: error("Nothing to tap says “$text”: ${words()}")
+        val node = nodes().filter { text in said(it) && (pane == null || it.inPane(pane)) }.asReversed().firstNotNullOfOrNull { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(act)?.action != null } } ?: error("Nothing to tap says “$text”: ${words()}")
         node.config[act].action!!()
         if (wait > 0) turn(wait)
     }
@@ -400,8 +408,14 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     }
 
     /** Moves the conversation, or the page over it, as a screen reader would. */
-    fun scroll(by: Float) {
-        (if (over == null) nodes() else nodes().asReversed()).first { it.config.getOrNull(SemanticsActions.ScrollBy) != null && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }.config[SemanticsActions.ScrollBy].action!!(0f, by)
+    fun scroll(by: Float, inside: String? = null) {
+        val candidates = when {
+            inside != null -> generateSequence(nodes().last { it.layoutInfo.isPlaced && inside in said(it) }) { it.parent }
+            over == null -> nodes().asSequence()
+            else -> nodes().asReversed().asSequence()
+        }
+        val list = candidates.first { SemanticsActions.ScrollBy in it.config && SemanticsProperties.VerticalScrollAxisRange in it.config }
+        check(list.config[SemanticsActions.ScrollBy].action!!(0f, by))
         turn(900)
     }
 

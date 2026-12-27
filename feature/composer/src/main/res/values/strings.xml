@@ -932,6 +932,7 @@
     <!-- Title. "It" is a new task. -->
     <string name="composer_when_should_it_start">When should it start?</string>
     <!-- A new task starts at once. -->
+    <string name="composer_live_progress">Live progress</string>
     <string name="composer_now">Now</string>
     <!-- A new task waits until a computer is connected again. %1$s is the computer's name. -->
     <string name="composer_when_back">When %1$s is back</string>

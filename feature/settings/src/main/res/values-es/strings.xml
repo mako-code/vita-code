@@ -1140,7 +1140,7 @@
     <string name="settings_help_recap_detail">Resume cada turno terminado en unas líneas.</string>
     <string name="settings_help_recap_sent">Tu prompt, los pasos del agente y su última respuesta en ese turno.</string>
     <string name="settings_help_progress">Progreso en vivo</string>
-    <string name="settings_help_progress_detail">Dice en una línea en qué está un agente que trabaja.</string>
+    <string name="settings_help_progress_detail">Añade un resumen en directo al chat. Si el agente comparte un plan, puedes ver los pasos incluso sin el resumen.</string>
     <string name="settings_help_progress_sent">Tu prompt y un registro breve del turno hasta el momento.</string>
     <string name="settings_help_summary">Resúmenes en notificaciones</string>
     <string name="settings_help_summary_detail">Una frase en lugar de toda la respuesta del agente.</string>

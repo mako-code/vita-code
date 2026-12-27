@@ -1104,7 +1104,7 @@
     <string name="settings_help_recap_detail">用几行文字总结每个已完成的轮次。</string>
     <string name="settings_help_recap_sent">你的提示词、智能体的步骤，以及它在该轮次的最后一条回复。</string>
     <string name="settings_help_progress">实时进展</string>
-    <string name="settings_help_progress_detail">用一行话说明正在工作的智能体在做什么。</string>
+    <string name="settings_help_progress_detail">在对话中实时总结工作进展。即使关闭此选项，也能查看智能体所分享计划中的步骤。</string>
     <string name="settings_help_progress_sent">你的提示词，以及该轮次到目前为止的简短记录。</string>
     <string name="settings_help_summary">通知摘要</string>
     <string name="settings_help_summary_detail">用一句话代替智能体的完整回复。</string>

@@ -672,6 +672,7 @@
     <string name="composer_left_until">%2$s まで残り %1$s</string>
     <string name="composer_send_later">後で送信</string>
     <string name="composer_when_should_it_start">いつ開始しますか？</string>
+    <string name="composer_live_progress">リアルタイムの進捗</string>
     <string name="composer_now">今すぐ</string>
     <string name="composer_when_back">%1$s が復帰したら</string>
     <string name="composer_choose_a_time">時刻を選ぶ</string>

@@ -672,6 +672,7 @@
     <string name="composer_left_until">%2$s 前剩余 %1$s</string>
     <string name="composer_send_later">稍后发送</string>
     <string name="composer_when_should_it_start">何时开始？</string>
+    <string name="composer_live_progress">实时进展</string>
     <string name="composer_now">现在</string>
     <string name="composer_when_back">%1$s 恢复连接后</string>
     <string name="composer_choose_a_time">选择时间</string>

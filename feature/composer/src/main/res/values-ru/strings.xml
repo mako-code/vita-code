@@ -726,6 +726,7 @@
     <string name="composer_left_until">Осталось %1$s до %2$s</string>
     <string name="composer_send_later">Отправить позже</string>
     <string name="composer_when_should_it_start">Когда начать?</string>
+    <string name="composer_live_progress">Ход работы</string>
     <string name="composer_now">Сейчас</string>
     <string name="composer_when_back">Когда %1$s снова будет на связи</string>
     <string name="composer_choose_a_time">Выбрать время</string>

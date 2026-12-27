@@ -166,7 +166,6 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     HoldsOpening(!ready && readError == null)
     val loaded by remember(host) { derivedStateOf { view.value.loaded } }
     val live by remember(host) { derivedStateOf { view.value.live } }
-    val tasks by remember(host) { derivedStateOf { view.value.tasks } }
     val now = remember(host) { NowState() }
     val words = rememberLinkWords(host, loaded, here)
     val phase by host.session.phase.collectAsStateWithLifecycle()
@@ -297,7 +296,7 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
             Column(Modifier.fillMaxSize().statusBarsPadding().clipToBounds(), horizontalAlignment = Alignment.CenterHorizontally) {
                 AnimatedContent(find.open, Modifier.besideHead(aside), transitionSpec = { fadeIn(Springs.settle()) togetherWith fadeOut(Springs.quick()) }, label = "header") { finding ->
                     if (finding) FindBar(find, view.value) { show(it, find.share) }
-                    else ThreadHeader(host, screen, shell ?: unlisted, first[0], status, (shell ?: unlisted)?.title ?: screen.title, shell == null && !starting, words.quiet, asked, { scroll.letGo(); jumpTo(it.line) }, tasks, now, if (requests.canReturn) ({ requests.restore() }) else (navigator::back).takeIf { !beside }) { find.start() }
+                    else ThreadHeader(host, screen, shell ?: unlisted, first[0], status, (shell ?: unlisted)?.title ?: screen.title, shell == null && !starting, words.quiet, asked, { scroll.letGo(); jumpTo(it.line) }, view, now, if (requests.canReturn) ({ requests.restore() }) else (navigator::back).takeIf { !beside }) { find.start() }
                 }
                 OverDock(
                     Modifier.weight(1f).fillMaxWidth().tourAccess().besideWords(aside),
@@ -323,14 +322,20 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
                         ReadAloudBar(host)
                         ThreadNotices(host)
                     }
-                    if (gone || shell?.isProviderSubagent == true) Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
-                        above()
-                        if (!gone) ProviderSubagentBar(host)
-                    } else Column {
-                        // Its place is the upper edge of the message box.
+                    // OverCardHost uses its own position when there's no shared bar. Keep all
+                    // three origins on the upper edge of the composer, including in read-only chats.
+                    Column {
                         NowCard(host, view, now)
-                        AgentsCard(host, now.agentsOrigin)
-                        ChatDock(host.environmentId, host.threadId, host.paced, now, onNow = { host.openNow(it) }, above = above)
+                        StepsCard(host, view)
+                        if (gone || shell?.isProviderSubagent == true) {
+                            Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+                                above()
+                                if (!gone) ProviderSubagentBar(host)
+                            }
+                        } else {
+                            AgentsCard(host, now.agentsOrigin)
+                            ChatDock(host.environmentId, host.threadId, host.paced, now, onNow = { host.openNow(it) }, above = above)
+                        }
                     }
                 }
             }

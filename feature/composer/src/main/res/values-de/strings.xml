@@ -690,6 +690,7 @@
     <string name="composer_left_until">Noch %1$s bis %2$s</string>
     <string name="composer_send_later">Später senden</string>
     <string name="composer_when_should_it_start">Wann soll es losgehen?</string>
+    <string name="composer_live_progress">Live-Fortschritt</string>
     <string name="composer_now">Jetzt</string>
     <string name="composer_when_back">Sobald %1$s wieder da ist</string>
     <string name="composer_choose_a_time">Zeit wählen</string>

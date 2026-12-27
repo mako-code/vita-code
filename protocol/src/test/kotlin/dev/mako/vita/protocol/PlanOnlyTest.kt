@@ -1,6 +1,8 @@
 package dev.mako.vita.protocol
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,5 +21,47 @@ class PlanOnlyTest {
         assertEquals("r", state.activeRun!!.id)
         assertEquals(listOf("todo"), state.items.map { it.id })
         assertTrue(state.rows.isEmpty() && state.messages.isEmpty())
+    }
+
+    @Test
+    fun `updates are tied to the right turn, replaced in wire order and never resurrected by a rollback`() {
+        fun plan(run: String?, number: Long, at: Long, vararg labels: String) = TurnItem(
+            "list$number", "todo_list", "t", run, ordinal = number, updatedAt = at, status = "completed",
+            steps = labels.mapIndexed { i, label -> PlanStep("s$i", label, "pending") },
+        )
+        val old = plan("a", 1, 21, "Draft")
+        val run = Run("b", 2, "running", requestedAt = 30, startedAt = 31)
+        val state = ThreadState(runs = listOf(run), items = listOf(old))
+        val first = ThreadPlans.read(state)
+        assertNull(first.active)
+        assertSame(first, ThreadPlans.read(state.copy(items = listOf(old, old.copy(type = "assistant_message", text = "Streaming"))), first))
+        assertEquals("Draft", ThreadPlans.read(state.copy(runs = listOf(run.copy(id = "a"))), first).active?.current?.text)
+        val more = state.copy(items = listOf(old, plan("a", 2, 32, "Edit")))
+        assertEquals("Edit", ThreadPlans.read(more, first).active?.current?.text)
+        val later = listOf(old, plan("b", 4, 33, "Check"), plan("b", 3, 33, "Wrong"), plan("c", 5, 37, "Gone"))
+        val next = state.copy(runs = listOf(run, Run("c", 3, "rolled_back", requestedAt = 34)), items = later)
+        val view = ThreadPlans.read(next, first)
+        assertNull(view["c"])
+        assertSame(first.latest, view["a"])
+        assertSame(view["b"], view.active)
+        assertEquals("Check", view.active?.current?.text)
+        assertEquals(next.taskList(), view.latest)
+        val clear = ThreadPlans.read(next.copy(items = later + plan("b", 6, 39)), view)
+        assertNull(clear.latest)
+        assertNull(clear["b"])
+        assertSame(first.latest, clear["a"])
+        val noRun = ThreadPlans.read(state.copy(items = listOf(plan(null, 7, 40, "Review"))))
+        assertEquals("Review", noRun.active?.current?.text)
+        assertNull(noRun["b"])
+    }
+
+    @Test
+    fun `a failed or cancelled step is never promoted to the next task`() {
+        val steps = listOf("completed", "failed", "cancelled", "pending", "in_progress").map { PlanStep(it, it, it) }
+        val list = TaskList("a", steps, null, 1)
+        assertEquals(1, list.done)
+        assertEquals("in_progress", list.current?.id)
+        assertEquals("pending", list.copy(steps = steps.dropLast(1)).current?.id)
+        assertNull(list.copy(steps = steps.take(3)).current)
     }
 }

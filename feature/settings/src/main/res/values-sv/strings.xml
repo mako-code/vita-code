@@ -1122,7 +1122,7 @@
     <string name="settings_help_recap_detail">Sammanfattar varje avslutad tur på några rader.</string>
     <string name="settings_help_recap_sent">Din prompt, agentens steg och dess sista svar i turen.</string>
     <string name="settings_help_progress">Förlopp i realtid</string>
-    <string name="settings_help_progress_detail">Säger på en rad vad en agent håller på med.</string>
+    <string name="settings_help_progress_detail">Visar en löpande sammanfattning i chatten. Om agenten delar en plan kan du se stegen även utan sammanfattningen.</string>
     <string name="settings_help_progress_sent">Din prompt och en kort logg över turen hittills.</string>
     <string name="settings_help_summary">Sammanfattningar i aviseringar</string>
     <string name="settings_help_summary_detail">En mening i stället för agentens hela svar.</string>

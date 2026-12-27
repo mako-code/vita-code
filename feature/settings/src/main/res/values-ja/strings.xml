@@ -1104,7 +1104,7 @@
     <string name="settings_help_recap_detail">完了した各ターンを数行にまとめます。</string>
     <string name="settings_help_recap_sent">あなたのプロンプト、エージェントの手順、そのターンの最後の返信。</string>
     <string name="settings_help_progress">リアルタイムの進捗</string>
-    <string name="settings_help_progress_detail">作業中のエージェントが何をしているかを1行で伝えます。</string>
+    <string name="settings_help_progress_detail">チャットで進捗をリアルタイムに要約します。オフにしても、エージェントが共有した計画のステップは確認できます。</string>
     <string name="settings_help_progress_sent">あなたのプロンプトと、これまでのターンの短い記録。</string>
     <string name="settings_help_summary">通知の要約</string>
     <string name="settings_help_summary_detail">エージェントの返信全体の代わりに 1 文で表示します。</string>

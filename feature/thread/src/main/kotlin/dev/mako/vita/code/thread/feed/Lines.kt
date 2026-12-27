@@ -14,6 +14,7 @@ import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.MessageAttribution
 import dev.mako.vita.protocol.TaskList
+import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ToolCallVisibility
 import kotlinx.serialization.json.JsonObject
 
@@ -71,6 +72,7 @@ internal sealed interface Line {
     data class Merged(override val key: String) : Line
 
     data class PlanActions(override val key: String, val itemId: String) : Line
+    data class Steps(override val key: String, val plan: TaskList, val live: Boolean) : Line
 
     /** Something the user, or something in the user's place, sent. */
     data class Sent(
@@ -141,7 +143,7 @@ internal data class FeedView(
     val live: Boolean = false,
     val working: Boolean = false,
     val latest: FeedRun? = null,
-    val tasks: TaskList? = null,
+    val plans: ThreadPlans? = null,
     val visibility: ToolCallVisibility = ToolCallVisibility.showAll,
     val hasFolds: Boolean = false,
     /** The newest message of the user, for opening there and for following a sent one. */
@@ -160,6 +162,9 @@ internal data class FeedView(
     /** From when the page is seen again until the computer has told what was missed. What is new in it came while nobody saw it. */
     val late: Boolean = false,
 ) {
+    val tasks: TaskList? get() = plans?.latest
+    val activeSteps: TaskList? get() = if (live && working) plans?.active else null
+
     private val places by lazy(LazyThreadSafetyMode.PUBLICATION) { HashMap<String, Int>(lines.size * 2).also { map -> lines.forEachIndexed { index, line -> map[line.key] = index } } }
 
     fun indexOf(key: String): Int? = places[key]
@@ -184,6 +189,7 @@ internal data class FeedView(
         is Line.Template -> with(line.messageId)
         is Line.Files -> with(line.key.removeSuffix(":files"))
         is Line.PlanActions -> with(line.itemId)
+        is Line.Steps -> of(line.plan.runId)
         is Line.Actions -> of(line.runId)
         is Line.Step -> of(line.activity.runId)
         is Line.Inspections -> of(line.members.first().runId)

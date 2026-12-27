@@ -1158,7 +1158,7 @@
     <string name="settings_help_recap_detail">Streszcza każdą zakończoną turę w kilku wierszach.</string>
     <string name="settings_help_recap_sent">Twój prompt, kroki agenta i jego ostatnia odpowiedź w tej turze.</string>
     <string name="settings_help_progress">Postęp na żywo</string>
-    <string name="settings_help_progress_detail">Mówi w jednym wierszu, nad czym pracuje agent.</string>
+    <string name="settings_help_progress_detail">Pokazuje bieżące podsumowanie na czacie. Jeśli agent udostępni plan, kroki będą dostępne także bez podsumowania.</string>
     <string name="settings_help_progress_sent">Twój prompt i krótki zapis dotychczasowej tury.</string>
     <string name="settings_help_summary">Streszczenia w powiadomieniach</string>
     <string name="settings_help_summary_detail">Jedno zdanie zamiast całej odpowiedzi agenta.</string>

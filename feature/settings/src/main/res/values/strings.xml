@@ -1177,7 +1177,7 @@
     <string name="settings_help_recap_detail">Sums up each finished turn in a few lines.</string>
     <string name="settings_help_recap_sent">Your prompt, the agent’s steps and its last reply in that turn.</string>
     <string name="settings_help_progress">Live progress</string>
-    <string name="settings_help_progress_detail">Says in one line what a working agent is about.</string>
+    <string name="settings_help_progress_detail">Summarizes work as it happens. Steps stay available in the chat whenever the agent shares a plan, even with summaries off.</string>
     <string name="settings_help_progress_sent">Your prompt and a short log of the turn so far.</string>
     <string name="settings_help_summary">Notification summaries</string>
     <string name="settings_help_summary_detail">One sentence instead of the agent’s whole reply.</string>

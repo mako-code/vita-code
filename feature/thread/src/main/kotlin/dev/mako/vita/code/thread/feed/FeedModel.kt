@@ -36,6 +36,7 @@ import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ServerProvider
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.ToolCallVisibility
 import dev.mako.vita.protocol.TurnFolder
@@ -68,7 +69,6 @@ import dev.mako.vita.protocol.saysNothing
 import dev.mako.vita.protocol.splitReviewComments
 import dev.mako.vita.protocol.splitUserMessageFileQuotes
 import dev.mako.vita.protocol.str
-import dev.mako.vita.protocol.taskList
 import dev.mako.vita.protocol.turnsOf
 import dev.mako.vita.protocol.withoutFolders
 import dev.mako.vita.protocol.withoutVoiceReferences
@@ -186,6 +186,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private val texts = HashMap<String, Reply>()
     private val typed = HashMap<String, Typed>()
     private var before = HashMap<String, Line>()
+    private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
     /** [feed] is there. What a chat showed the last time stands before it. */
     private val read = CompletableDeferred<Unit>()
@@ -405,6 +406,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val opening = workflowOpeningOf(state)
         // A workspace is prepared for one turn, and its card belongs under that turn's message.
         val preparing = state.runs.lastOrNull { it.workspacePreparation != null }?.id
+        val progress = ThreadPlans.read(state, plans).also { plans = it }
+        val withSteps = HashSet<String>()
         val prepared = rows.firstOrNull { it is FeedEntry.Message && it.fromUser && it.runId == preparing && preparing != null }?.id ?: rows.firstOrNull { it is FeedEntry.Turn || it is FeedEntry.Message && it.fromUser }?.id
 
         if (state.historyCursor != null) lines += Line.Earlier("earlier", null)
@@ -422,6 +425,12 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 entry is FeedEntry.Message && entry.fromUser -> {
                     lines += sent(entry, rows.getOrNull(index - 1), rows.getOrNull(index + 1), entry.id == opening, entry === lastSaid)
                     if (entry.id == prepared) lines += Line.Setup("setup")
+                    // A follow-up sent while the agent works does not start a second list.
+                    val run = entry.runId
+                    val plan = progress[run]
+                    if (run != null && plan != null && withSteps.add(run)) {
+                        lines += Line.Steps("steps:$run", plan, state.live && since != null && !display.waitsForUser && plan === progress.active)
+                    }
                 }
                 entry is FeedEntry.Message -> {
                     val item = entry.item
@@ -530,7 +539,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
-            shown, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, tasks = state.taskList(),
+            shown, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, plans = progress,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
             doing = if (since == null) null else doing(rows), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,

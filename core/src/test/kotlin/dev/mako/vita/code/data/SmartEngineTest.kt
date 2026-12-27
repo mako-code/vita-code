@@ -427,6 +427,32 @@ class SmartEngineTest {
     }
 
     @Test
+    fun `turning helpers off releases the writer and forgets the line even while the screen stays open`() = HelperComputer().use { mac ->
+        val work = mac.thread("work", "Check the fix", reply = null, ageMs = HelperComputer.UnderWayMs)
+        work.turns.last().say("Running tests.")
+        mac.agent = { it.answer("Currently: Running tests") }
+        engine(mac) { smart, _ ->
+            val key = ThreadKey("mac", "work")
+            val settings = this[DevicePrefs.writingHelp]
+            this[DevicePrefs.writingHelp] = settings.copy(on = false)
+            val leave = smart.follow(key)
+            try {
+                assertNull(smart.progress(key))
+                this[DevicePrefs.writingHelp] = settings
+                until("a line", 20_000) { smart.progress(key) == ProgressLine("Running tests") }
+                this[DevicePrefs.writingHelp] = settings.copy(on = false)
+                assertNull(smart.progress(key))
+                until("put away") { mac.leftBehind().isEmpty() }
+                this[DevicePrefs.writingHelp] = settings
+                assertNull(smart.progress(key))
+                assertEquals(1, mac.helpers.size)
+            } finally {
+                leave()
+            }
+        }
+    }
+
+    @Test
     fun `news that came after a shared look still get their line`() = HelperComputer().use { mac ->
         val row = mac.thread("work", "Fix the crash", reply = null, ageMs = HelperComputer.UnderWayMs)
         mac.agent = { it.answer("Currently: Reading the parser\nNext: Run the tests") }

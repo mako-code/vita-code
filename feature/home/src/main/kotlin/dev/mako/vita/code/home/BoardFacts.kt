@@ -99,5 +99,5 @@ internal class BoardFacts(private val store: HomeStore) {
 /** The list the running turn works on. It may go on with one an earlier turn wrote, and then only the time tells. */
 private fun ThreadState.currentPlan(): TaskList? {
     val run = activeRun ?: return null
-    return taskList()?.takeIf { it.runId == null || it.runId == run.id || it.updatedAt >= (run.startedAt ?: run.requestedAt) }
+    return taskList()?.takeIf { it.belongsTo(run) }
 }

@@ -2,6 +2,7 @@ package dev.mako.vita.code.thread
 
 import dev.mako.vita.protocol.BackgroundTask
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +38,63 @@ class NowCardTest {
         show(Script.shell(listOf(BackgroundTask("b", command = "tools/measure.sh pixel --every 5", description = "Measure scrolling"))), Script().apply { turn("Measure it"); say("It runs."); done() }.state())
         assertTrue("${words()}", sees("Measure scrolling"))
         tap("Measure scrolling"); assertTrue("${words()}", sees("Now"))
+    }
+
+    @Test
+    fun `the plan belongs to its request, stays live without a helper and survives the next turn`() = with(stage) {
+        val script = Script().apply {
+            turn("Prepare search")
+            plan("Index chats" to "completed", "Match words" to "running", "Check results" to "pending")
+            read("/project/Search.kt", "running")
+        }
+        show(Script.shell(), script.state())
+        val first = say(R.string.thread_of_done, 1, 3)
+        assertTrue("${words()}", sees(first))
+        assertTrue(places(first).first().top > places("Prepare search").first().top)
+        shot("steps-conversation")
+        tap(first)
+        assertTrue(host.stepsCard.shown)
+        assertTrue("${words()}", sees("Check results"))
+        val dockTop = places(say(R.string.thread_detail_current_step)).maxOf { it.top }
+        assertTrue("Checklist ${places("Check results")} above composer at $dockTop",
+            places("Check results").any { it.height > 0 && it.bottom <= dockTop })
+        shot("steps-direct")
+        script.plan("Index chats" to "completed", "Match words" to "completed", "Check results" to "running")
+        state(script.state())
+        assertTrue("${words()}", sees(say(R.string.thread_of_done, 2, 3)))
+        goBack()
+        assertFalse(host.stepsCard.shown)
+        tap("Reading Search.kt")
+        assertTrue(host.nowCard.shown)
+        shot("steps-now")
+        tap(say(R.string.thread_of_done, 2, 3))
+        assertEquals(1, host.nowCard.level)
+        goBack()
+        assertTrue(host.nowCard.shown)
+        assertEquals(0, host.nowCard.level)
+        goBack()
+
+        script.plan("Index chats" to "completed", "Match words" to "completed", "Check results" to "completed")
+        script.done()
+        script.turn("Publish")
+        script.plan("Confirm tag" to "running")
+        state(script.state())
+        val finished = say(R.string.thread_of_done, 3, 3)
+        assertTrue("${words()}", sees(finished))
+        tap(finished)
+        assertTrue("${words()}", sees("Index chats"))
+        assertTrue("${words()}", sees("Match words"))
+        assertEquals("r1", host.stepsRun)
+        goBack()
+        val menu = "Smooth chats list"
+        val steps = say(R.string.thread_steps)
+        tap(menu)
+        assertTrue(placeInPane(menu, steps).height > 0)
+        tap(steps, pane = menu)
+        assertFalse("The header has its own panel", host.stepsCard.shown)
+        assertTrue(placeInPane(steps, "Confirm tag").height > 0)
+        shot("steps-header")
+        goBack()
+        goBack()
     }
 }

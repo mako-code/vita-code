@@ -83,6 +83,8 @@ class ThreadHost(
     /** The last line of the conversation while something goes on, whichever step has that place. The window about now grows out of it. */
     internal val nowOrigin = Origin(16.dp, 12.dp)
     internal val nowCard = OverCard()
+    internal val stepsCard = OverCard()
+    internal var stepsRun by mutableStateOf<String?>(null)
     internal val agentsCard = OverCard()
     internal var agentsFrom: Origin? = null
     internal var agentsStart: AgentFilter? = null

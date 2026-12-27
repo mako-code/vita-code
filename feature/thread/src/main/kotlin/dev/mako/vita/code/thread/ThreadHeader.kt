@@ -1,6 +1,5 @@
 package dev.mako.vita.code.thread
 
-import dev.mako.vita.code.ui.menu.Menu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -20,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +65,7 @@ import dev.mako.vita.code.ui.chats.key
 import dev.mako.vita.code.ui.chats.pushesChat
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.LocalOrigin
+import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.OriginPart
@@ -82,7 +83,6 @@ import dev.mako.vita.code.ui.tour.LightShape
 import dev.mako.vita.code.ui.tour.TourSpot
 import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.code.ui.tour.tourSpot
-import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadOrigin
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadStatus
@@ -105,7 +105,7 @@ import kotlinx.serialization.json.put
  * starts it, and the tile is the one it will have, at rest.
  */
 @Composable
-internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadShell?, first: OutgoingMessage?, status: ThreadStatus?, title: String, unlisted: Boolean, quiet: String?, asked: Asked?, onAsked: (Asked) -> Unit, tasks: TaskList?, now: NowState, onBack: (() -> Unit)?, onFind: () -> Unit) {
+internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadShell?, first: OutgoingMessage?, status: ThreadStatus?, title: String, unlisted: Boolean, quiet: String?, asked: Asked?, onAsked: (Asked) -> Unit, feed: State<FeedView>, now: NowState, onBack: (() -> Unit)?, onFind: () -> Unit) {
     val colors = Vita.colors
     val project = (shell?.projectId ?: first?.place?.projectId)?.let { id ->
         key(host, id) {
@@ -139,7 +139,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
     val bare = LocalGraph.current.tiles.look.show == TileShow.Nothing
     fun open() {
         val tile: (@Composable () -> Unit)? = project?.let { { ThreadTile(sign, doing, 36.dp) } }
-        menus.open(host.threadMenu(colors, MenuHead(name.ifEmpty { host.machine }, place.takeIf { name.isNotEmpty() }, host.facts(git, colors), tile = tile), shell, git, tasks, ground, onFind), ground)
+        menus.open(host.threadMenu(colors, MenuHead(name.ifEmpty { host.machine }, place.takeIf { name.isNotEmpty() }, host.facts(git, colors), tile = tile), shell, git, feed, ground, onFind), ground)
     }
     val chats = LocalChatsBeside.current
     if (chats != null && LocalOnTop.current) {

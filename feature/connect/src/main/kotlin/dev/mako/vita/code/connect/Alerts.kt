@@ -254,7 +254,7 @@ private fun childRequests(shell: Shell): Map<String, ThreadShell> {
     return waiting.sortedByDescending { it.pendingRuntimeRequest!!.createdAt }.associateBy { it.lineage.rootThreadId ?: it.lineage.parentThreadId.orEmpty() }
 }
 
-data class ActivityRow(val environmentId: String, val threadId: String, val title: String, val project: String, val phase: Phase, val since: Long?)
+data class ActivityRow(val environmentId: String, val threadId: String, val title: String, val project: String, val phase: Phase, val since: Long?, val runId: String? = null)
 
 /** Every running agent in one place, for the ongoing notification and the widget. */
 data class ActivityCard(val rows: List<ActivityRow>, val active: Int, val attention: Int) {
@@ -290,7 +290,8 @@ fun activityCard(shells: Map<String, Shell>, now: Long, most: Int = CardRows): A
             val finished = thread.latestRunCompletedAt ?: 0
             if (phase.finished && now - finished > FinishedStaysMs) return@mapNotNull null
             val since = if (phase.finished) finished else thread.activityRunStartedAt ?: thread.latestRunStartedAt
-            ActivityRow(environmentId, thread.id, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), phase, since)
+            ActivityRow(environmentId, thread.id, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), phase, since,
+                if (phase.finished) thread.latestRunId else thread.activeRunId)
         }
     }
     val active = rows.filter { !it.phase.finished }.sortedWith(compareBy({ it.phase.priority }, { it.since ?: Long.MAX_VALUE }))

@@ -20,8 +20,6 @@ import dev.mako.vita.code.data.Alertness
 import dev.mako.vita.code.data.alertness
 import dev.mako.vita.code.thread.AloudService
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.onStart
 import dev.mako.vita.code.connect.activityCard
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -86,7 +84,20 @@ data class OngoingState(
     private val spoken: LocaleList? = null,
     /** What the only working agent does right now, when the app writes such lines. */
     val progress: String? = null,
-)
+) {
+    internal fun progressSource(): ProgressSource? {
+        val row = card?.rows?.singleOrNull()?.takeIf { it.phase == Phase.Running } ?: return null
+        return ProgressSource(ThreadKey(row.environmentId, row.threadId), row.runId, row.since)
+    }
+
+    /** Source and text can change on separate turns of the event loop. Never attach the last
+     * line from one chat to another chat or to a request for approval. */
+    internal fun withProgress(line: OngoingLine?): OngoingState =
+        if (line == null || line.source != progressSource()) this else copy(progress = line.text)
+}
+
+internal data class ProgressSource(val thread: ThreadKey, val runId: String?, val since: Long?)
+internal data class OngoingLine(val source: ProgressSource, val text: String)
 
 /**
  * Listens to every machine for as long as the process lives, posts what the user should know, and
@@ -178,25 +189,32 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     /** Set by the service while its notification is up. Nobody reads a line before, and each costs the user something. */
     val serving = MutableStateFlow(false)
 
-    private val progress: Flow<String?> = combine(serving, prefs.flow(AlertPrefs.ongoing), card) { serving, wanted, card ->
-        card?.rows?.singleOrNull()?.takeIf { serving && wanted && it.phase == Phase.Running }?.let { ThreadKey(it.environmentId, it.threadId) }
-    }.distinctUntilChanged().flatMapLatest { thread ->
-        if (thread == null) flowOf<String?>(null) else channelFlow<String?> {
-            val stop = graph.smart.follow(thread, background = true)
-            launch { snapshotFlow { graph.smart.progress(thread)?.current }.collect { send(it) } }
-            awaitClose(stop)
-        }
-    }.distinctUntilChanged()
-
-    private val state: Flow<OngoingState> = combine(overview, hidden, prefs.flow(AlertPrefs.ongoing), machines, Language.locales) { now, hidden, wanted, machines, locales ->
+    private val state = combine(overview, hidden, prefs.flow(AlertPrefs.ongoing), machines, Language.locales) { now, hidden, wanted, machines, locales ->
         val shown = now.card?.takeIf { wanted && !hidden.containsAll(it.runs()) }?.few()
         val (here, away) = machines.partition { it.reach == Reach.Here }
         OngoingState(shown, here.map { it.label }, away.map { it.label }, locales)
+    }.stateIn(scope, SharingStarted.Eagerly, OngoingState())
+
+    // Follow only the run actually shown in a notification. Swiping the card away releases
+    // the background writer, even if the foreground service stays up for the connection.
+    private val progress = combine(serving, state) { serving, state ->
+        if (serving) state.progressSource() else null
+    }.distinctUntilChanged().flatMapLatest { source ->
+        if (source == null) flowOf<OngoingLine?>(null) else flow {
+            val stop = graph.smart.follow(source.thread, background = true)
+            try {
+                snapshotFlow { graph.smart.progress(source.thread, source.runId)?.current }.collect { text ->
+                    emit(text?.let { OngoingLine(source, it) })
+                }
+            } finally {
+                stop()
+            }
+        }
     }
 
     val ongoing: StateFlow<OngoingState> = combine(state, progress.onStart { emit(null) }) { state, line ->
-        if (state.card == null) state else state.copy(progress = line)
-    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, OngoingState())
+        state.withProgress(line)
+    }.stateIn(scope, SharingStarted.Eagerly, OngoingState())
 
     private val working: Flow<Boolean> = graph.environments.connections.filterNotNull().flatMapLatest { all ->
         if (all.isEmpty()) flowOf(false) else combine(all.map { it.working() }) { working -> true in working }

@@ -207,6 +207,14 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     /** What TalkBack goes through, each with all of its words. */
     fun spoken(): List<String> = roots().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true) }.filter { it.layoutInfo.isPlaced }.map { said(it).joinToString(", ") }.filter { it.isNotBlank() }
 
+    fun entireTextVisible(text: String): Boolean {
+        val node = find(text, exact = true) ?: return false
+        val layouts = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        val layout = layouts.singleOrNull() ?: return false
+        return !layout.hasVisualOverflow && !layout.isLineEllipsized(0) && layout.getLineEnd(0, visibleEnd = true) == text.length
+    }
+
     /** Where these words are on the screen, in pixels. */
     fun place(text: String): Rect = find(text, exact = false)!!.boundsInRoot
 

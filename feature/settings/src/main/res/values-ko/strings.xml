@@ -1104,7 +1104,7 @@
     <string name="settings_help_recap_detail">끝난 턴을 몇 줄로 정리합니다.</string>
     <string name="settings_help_recap_sent">내 프롬프트, 에이전트의 단계, 그 턴의 마지막 답장입니다.</string>
     <string name="settings_help_progress">실시간 진행 상황</string>
-    <string name="settings_help_progress_detail">작업 중인 에이전트가 무엇을 하는지 한 줄로 알려 줍니다.</string>
+    <string name="settings_help_progress_detail">채팅에서 진행 상황을 실시간으로 요약합니다. 이 기능을 꺼도 에이전트가 공유한 계획의 단계는 볼 수 있습니다.</string>
     <string name="settings_help_progress_sent">내 프롬프트와 지금까지의 턴을 짧게 기록한 내용입니다.</string>
     <string name="settings_help_summary">알림 요약</string>
     <string name="settings_help_summary_detail">에이전트의 답장 전체 대신 한 문장을 보여 줍니다.</string>

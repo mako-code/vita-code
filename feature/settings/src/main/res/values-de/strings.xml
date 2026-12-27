@@ -1122,7 +1122,7 @@
     <string name="settings_help_recap_detail">Fasst jeden abgeschlossenen Durchgang in ein paar Zeilen zusammen.</string>
     <string name="settings_help_recap_sent">Dein Prompt, die Schritte des Agenten und seine letzte Antwort in diesem Durchgang.</string>
     <string name="settings_help_progress">Live-Fortschritt</string>
-    <string name="settings_help_progress_detail">Sagt in einer Zeile, woran ein Agent gerade arbeitet.</string>
+    <string name="settings_help_progress_detail">Zeigt eine laufende Zusammenfassung im Chat. Teilt der Agent einen Plan, bleiben die Schritte auch ohne Zusammenfassung verfügbar.</string>
     <string name="settings_help_progress_sent">Dein Prompt und ein kurzes Protokoll des bisherigen Durchgangs.</string>
     <string name="settings_help_summary">Kurzmeldungen</string>
     <string name="settings_help_summary_detail">Benachrichtigungen mit einem Satz statt der ganzen Antwort des Agenten.</string>

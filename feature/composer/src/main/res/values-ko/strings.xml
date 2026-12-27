@@ -672,6 +672,7 @@
     <string name="composer_left_until">%2$s까지 %1$s 남음</string>
     <string name="composer_send_later">나중에 보내기</string>
     <string name="composer_when_should_it_start">언제 시작할까요?</string>
+    <string name="composer_live_progress">실시간 진행 상황</string>
     <string name="composer_now">지금</string>
     <string name="composer_when_back">%1$s이(가) 다시 연결되면</string>
     <string name="composer_choose_a_time">시간 선택</string>

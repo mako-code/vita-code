@@ -103,7 +103,10 @@ interface Smart {
     fun wantRecap(thread: ThreadKey, runId: String, state: ThreadState)
 
     /** The line for the turn that is running in [thread]. A Compose state read. */
-    fun progress(thread: ThreadKey): ProgressLine?
+    fun progress(thread: ThreadKey, runId: String? = null): ProgressLine?
+
+    /** Recent distinct updates for this run, newest first. Available only while followed. */
+    fun earlierProgress(thread: ThreadKey, runId: String): List<String> = emptyList()
 
     /**
      * Follows a working thread for as long as it is on screen. Call the result to stop. A notification follows in
@@ -129,7 +132,7 @@ object NoSmart : Smart {
     override fun wantRecap(thread: ThreadKey) = Unit
     override fun recap(thread: ThreadKey, runId: String): String? = null
     override fun wantRecap(thread: ThreadKey, runId: String, state: ThreadState) = Unit
-    override fun progress(thread: ThreadKey): ProgressLine? = null
+    override fun progress(thread: ThreadKey, runId: String?): ProgressLine? = null
     override fun follow(thread: ThreadKey, background: Boolean, state: StateFlow<ThreadState>?): () -> Unit = {}
     override suspend fun summary(environmentId: String, reply: String): String? = null
 }

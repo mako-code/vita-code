@@ -14,11 +14,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Writes in one line what a working thread is about that somebody looks at, and only when something happened since. */
@@ -30,8 +35,6 @@ internal class SmartProgress(
     /** Whether the phone's screen is on. */
     private val awake: () -> Boolean,
 ) {
-    private class Line(val runId: String, val line: ProgressLine)
-
     private class Follow(val thread: ThreadKey) {
         var screens = 0
         var background = 0
@@ -50,7 +53,7 @@ internal class SmartProgress(
         @Volatile var given: String? = null
     }
 
-    private val lines = mutableStateMapOf<ThreadKey, Line>()
+    private val lines = mutableStateMapOf<ThreadKey, ProgressUpdates>()
     private val follows = HashMap<ThreadKey, Follow>()
     private var loop: Job? = null
 
@@ -59,7 +62,9 @@ internal class SmartProgress(
 
     private val help get() = prefs[DevicePrefs.writingHelp]
 
-    fun line(thread: ThreadKey): ProgressLine? = lines[thread]?.line
+    fun line(thread: ThreadKey, runId: String?): ProgressLine? = lines[thread]?.forRun(runId)?.line
+
+    fun earlier(thread: ThreadKey, runId: String): List<String> = lines[thread]?.forRun(runId)?.earlier.orEmpty()
 
     @Synchronized
     fun follow(thread: ThreadKey, background: Boolean, state: StateFlow<ThreadState>?): () -> Unit {
@@ -67,7 +72,15 @@ internal class SmartProgress(
         if (background) follow.background++ else follow.screens++
         if (!background) seen.trySend(Unit)
         if (state != null) follow.fed += state
-        if (loop?.isActive != true) loop = scope.launch(Dispatchers.Default) { pace() }
+        if (loop?.isActive != true) loop = scope.launch(Dispatchers.Default) {
+            // While helpers are off, a chat on screen costs no periodic wakeups here.
+            prefs.flow(DevicePrefs.writingHelp).map { it.allows(SmartFeature.Progress) }.distinctUntilChanged().collectLatest { enabled ->
+                if (enabled) pace() else {
+                    val context = currentCoroutineContext()
+                    synchronized(this@SmartProgress) { if (context.isActive) follows.values.forEach(::stop) }
+                }
+            }
+        }
         val open = AtomicBoolean(true)
         return { if (open.getAndSet(false)) leave(follow, background, state) }
     }
@@ -77,19 +90,25 @@ internal class SmartProgress(
         if (background) follow.background-- else follow.screens--
         if (state != null) follow.fed.remove(state)
         if (follow.screens + follow.background > 0) return
+        stop(follow)
+        follows.remove(follow.thread, follow)
+        if (follows.isEmpty()) {
+            loop?.cancel()
+            loop = null
+        }
+    }
+
+    private fun stop(follow: Follow) {
         follow.asking?.cancel()
         closeSlot(follow)
         lines.remove(follow.thread)
-        follows.remove(follow.thread, follow)
     }
 
     private suspend fun pace() {
-        while (true) {
+        val context = currentCoroutineContext()
+        while (context.isActive) {
             synchronized(this) {
-                if (follows.isEmpty()) {
-                    loop = null
-                    return
-                }
+                if (!context.isActive || follows.isEmpty()) return
                 follows.values.toList().forEach(::tick)
             }
             if (computers.away()) withTimeoutOrNull(AwayPaceMs) { seen.receive() } else delay(PaceMs)
@@ -103,7 +122,7 @@ internal class SmartProgress(
         val computer = computers.find(follow.thread.environmentId) ?: return
         val inFront = follow.screens > 0 && !computers.away()
         val writer = helper.computer(computer.id, SmartFeature.Progress)
-        val on = help.allows(SmartFeature.Progress) && (inFront || follow.background > 0 && awake()) && writer != null
+        val on = (inFront || follow.background > 0 && awake()) && writer != null
         val fed = fed(follow)
         val row = computer.shell.value.threads[follow.thread.threadId]
         if (fed == null && row == null) return
@@ -130,7 +149,8 @@ internal class SmartProgress(
                 val glance = computer.glance(follow.thread.threadId) ?: return@launch
                 synchronized(this@SmartProgress) {
                     follow.asking = null
-                    if (follows[follow.thread] !== follow || runNow(follow) != runId || glance.state.activeRun?.id != runId) return@synchronized
+                    if (!help.allows(SmartFeature.Progress) || follows[follow.thread] !== follow ||
+                        runNow(follow) != runId || glance.state.activeRun?.id != runId) return@synchronized
                     consider(follow, glance.state, now, every)
                     // Still due after that, so there was nothing new in it. A shared look can be older than the row is now.
                     follow.seen = glance.row.takeIf { follow.pacer.due(now, runId, startedAt, every) }
@@ -146,7 +166,7 @@ internal class SmartProgress(
         if (run.id in TurnRecaps.waiting(state)) return
         val log = ProgressLines.log(state, run.id)
         if (!follow.pacer.ask(now, run.id, run.startedAt, log, every)) return
-        val previous = lines[follow.thread]?.line
+        val previous = line(follow.thread, run.id)
         val prompt = WritingPrompts.progress(ProgressLines.request(state, run.id), log, previous)
         val slot = follow.slot?.takeIf { it.runId == run.id } ?: ProgressSlot(run.id).also { closeSlot(follow); follow.slot = it }
         follow.asking = scope.launch(Dispatchers.Default) { ask(follow, slot, prompt, previous) }
@@ -169,7 +189,7 @@ internal class SmartProgress(
             withTimeout(LineMs) {
                 // Shown once it is whole. Words that grow while they are read are what makes it restless.
                 val reply = helper.write(computer, SmartFeature.Progress, prompt, slot) { }
-                show(follow, slot.runId, ProgressLines.after(reply, previous))
+                show(follow, slot, ProgressLines.after(reply, previous))
             }
         } catch (error: SmartException) {
             if (error is SmartHopeless || error is SmartActed) follow.given = slot.runId
@@ -180,10 +200,13 @@ internal class SmartProgress(
         }
     }
 
-    private fun show(follow: Follow, runId: String, line: ProgressLine?) = synchronized(this) {
-        // The turn can end, or everybody look away, while its line is being written.
-        if (line == null || follows[follow.thread] !== follow || runNow(follow) != runId || lines[follow.thread]?.line == line) return@synchronized
-        lines[follow.thread] = Line(runId, line)
+    private fun show(follow: Follow, slot: ProgressSlot, line: ProgressLine?) = synchronized(this) {
+        // The user can turn off progress, leave the chat or start a different run during a request.
+        val runId = slot.runId
+        if (line == null || !help.allows(SmartFeature.Progress) || follows[follow.thread] !== follow ||
+            follow.slot !== slot || runNow(follow) != runId) return@synchronized
+        val last = lines[follow.thread]?.forRun(runId)
+        if (last?.line != line) lines[follow.thread] = last?.next(line) ?: ProgressUpdates(runId, line)
     }
 
     private companion object {
@@ -194,5 +217,16 @@ internal class SmartProgress(
         /** A thread whose news were not worth a line is not looked at again before, in front and out of sight. */
         const val LookMs = 10_000L
         const val AwayLookMs = 60_000L
+    }
+}
+
+/** Keep only what the Now card can display. No links back to a helper, a thread or older snapshots. */
+internal class ProgressUpdates(val runId: String, val line: ProgressLine, val earlier: List<String> = emptyList()) {
+    fun forRun(id: String?) = takeIf { id == null || id == runId }
+
+    fun next(update: ProgressLine): ProgressUpdates {
+        val history = if (line.current == update.current) earlier else
+            (listOf(line.current) + earlier).filterNot { it == update.current }.take(2)
+        return ProgressUpdates(runId, update, history)
     }
 }

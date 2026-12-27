@@ -10,11 +10,16 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.runComposition
+import dev.mako.vita.code.connect.ActivityCard
+import dev.mako.vita.code.connect.ActivityRow
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.Phase
 import dev.mako.vita.code.connect.Keep
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.watch.Answer
 import dev.mako.vita.code.watch.Notices
+import dev.mako.vita.code.watch.OngoingLine
+import dev.mako.vita.code.watch.OngoingState
 import dev.mako.vita.code.watch.WatchService
 import dev.mako.vita.code.watch.canLeave
 import dev.mako.vita.code.widget.AgentsWidget
@@ -310,6 +315,20 @@ class BackgroundTest {
             org.junit.Assert.assertTrue("$ms ms", ms < 2_000)
             end()
         }
+    }
+
+    @Test
+    fun `a notification cannot show an earlier run or another computer's progress`() {
+        val row = ActivityRow("one", "t", "Build", "Project", Phase.Running, 42, runId = "r1")
+        fun state(vararg agents: ActivityRow) = OngoingState(ActivityCard(agents.toList(), agents.size, 0))
+        val line = OngoingLine(requireNotNull(state(row).progressSource()), "Building")
+        assertEquals("Building", state(row.copy(title = "Release")).withProgress(line).progress)
+        for (next in listOf(
+            row.copy(environmentId = "two"), row.copy(threadId = "u"), row.copy(runId = "r2"),
+            row.copy(since = 43), row.copy(phase = Phase.Approval),
+        )) assertNull(next.toString(), state(next).withProgress(line).progress)
+        assertNull(state(row, row.copy(threadId = "u")).withProgress(line).progress)
+        assertNull(OngoingState().withProgress(line).progress)
     }
 
     /** What the service would show now. */

@@ -503,6 +503,7 @@ private fun LazyItemScope.LineRow(
         is Line.Handover -> Aside(say(R.string.thread_your_next_message_hands_this_conversation, line.to), modifier)
         is Line.Merged -> Aside(say(R.string.thread_merge_waits), modifier)
         is Line.PlanActions -> DisableSelection { PlanActionsRow(host, model, line, modifier) }
+        is Line.Steps -> DisableSelection { PlanRow(host, line.plan, line.live, modifier) }
         // Holding a message opens its menu, which copies it.
         is Line.Sent -> DisableSelection { SentRow(host, line, open, found, { turns.toggle(line, open) }, turns, modifier) }
         is Line.Room -> Spacer(modifier.height(CardGap))

@@ -1158,7 +1158,7 @@
     <string name="settings_help_recap_detail">Кратко подводит итог каждого завершённого хода.</string>
     <string name="settings_help_recap_sent">Ваш промпт, шаги агента и его последний ответ в этом ходе.</string>
     <string name="settings_help_progress">Ход работы</string>
-    <string name="settings_help_progress_detail">Одной строкой говорит, чем занят работающий агент.</string>
+    <string name="settings_help_progress_detail">Показывает сводку в чате по ходу работы. Если агент поделится планом, шаги будут доступны и без сводки.</string>
     <string name="settings_help_progress_sent">Ваш промпт и краткий журнал текущего хода.</string>
     <string name="settings_help_summary">Сводки в уведомлениях</string>
     <string name="settings_help_summary_detail">Одно предложение вместо всего ответа агента.</string>

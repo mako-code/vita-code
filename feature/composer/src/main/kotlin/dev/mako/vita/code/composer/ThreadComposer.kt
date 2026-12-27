@@ -767,13 +767,17 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     }
     val key = remember(connection.id, threadId) { ThreadKey(connection.id, threadId) }
     // Whoever has begun to read a line can finish it, however quickly the work moves on.
-    val telling by produceState(graph.smart.progress(key), key) {
-        var since = 0L
-        snapshotFlow { graph.smart.progress(key) }.collectLatest { next ->
-            if (next == value) return@collectLatest
-            if (next != null && value != null) delay(since + StandsMs - SystemClock.uptimeMillis())
-            value = next
-            since = SystemClock.uptimeMillis()
+    val activeRun = control.activeRun
+    val telling by androidx.compose.runtime.key(key, activeRun?.id) {
+        produceState(activeRun?.let { graph.smart.progress(key, it.id) }) {
+            if (activeRun == null) return@produceState
+            var since = if (value == null) 0L else SystemClock.uptimeMillis()
+            snapshotFlow { graph.smart.progress(key, activeRun.id) }.collectLatest { next ->
+                if (next == value) return@collectLatest
+                if (next != null && value != null) delay(since + StandsMs - SystemClock.uptimeMillis())
+                value = next
+                since = SystemClock.uptimeMillis()
+            }
         }
     }
     val asks = missing.value || first != null || (facts.limit != null && !control.running)
@@ -828,8 +832,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         now.openQueue = { showQueue() }
         shape.free = !asks && offer == null && edit == null && own.notice == null && blocked == null && feedback == null && control.stop == null && may
     }
-    val summary = telling?.takeIf { !asks && control.running }?.let { NowLine(NowLine.Kind.Told, it.current) }
-    SideEffect { now.tells = summary != null }
+    val steps = now.steps?.takeIf { !asks && activeRun != null && it.plan.belongsTo(activeRun) }
+    val summary = if (asks || !control.running) null else telling?.let { NowLine(NowLine.Kind.Told, it.current) }
+        ?: steps?.plan?.current?.text?.takeIf { it.isNotBlank() }?.let { NowLine(NowLine.Kind.Working, it) }
     // What is asked of the user has the place of these lines.
     val line = now.line.takeIf { !asks }
     val queue = if (asks || queued == 0 || control.held) null else NowLine(NowLine.Kind.Queued, pluralStringResource(R.plurals.composer_queued, queued, queued))
@@ -914,7 +919,11 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             MessageComposer(
                 draft, place, catalog, selection, boundTo, mode, plan, primary, idle, dock = shape, line = line, summary = summary, queue = queue, rest = rest,
                 now = { shown ->
-                    NowRow(shown, queued, shape.slim, tall = summary != null && !shape.slim, if (shape.slim || shown === rest?.line) null else ({ if (shown.kind == NowLine.Kind.Queued) openQueue() else onNow(it) }))
+                    if (!shape.slim && summary != null && shown !== rest?.line && shown.kind != NowLine.Kind.Queued) {
+                        LiveProgress(shown, steps, queued, onNow, now.openSteps)
+                    } else NowRow(shown, queued, shape.slim, if (shape.slim || shown === rest?.line) null else ({
+                        if (shown.kind == NowLine.Kind.Queued) openQueue() else onNow(it)
+                    }))
                 },
                 canSend = may && !leavingNow && !missing.value && (problem == null || !online || edit != null),
                 placeholder = when {

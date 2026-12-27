@@ -3,6 +3,8 @@ package dev.mako.vita.code.composer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.TaskList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,7 +86,20 @@ internal class ToldTest : ToldLook("+w412dp-h892dp")
 internal class ToldSmallTest : ToldLook("+w320dp-h640dp")
 internal class ToldWideTest : ToldLook("+w448dp-h997dp-480dpi")
 internal class ToldLargeTest : ToldLook("2.0")
-internal class ToldSmallLargeTest : ToldLook("+w320dp-h640dp,2.0,light")
+internal class ToldSmallLargeTest : ToldLook("+w320dp-h640dp,2.0,light") {
+    @Test
+    fun `the steps button never cuts off the denominator at double text size`() = with(stage) {
+        starts()
+        for (total in listOf(4, 37, 125)) {
+            val steps = List(total) { i -> PlanStep("$i", "Check the latest changes", if (i == total - 1) "running" else "completed") }
+            film.now.steps = DockSteps(TaskList(null, steps, null, Long.MAX_VALUE), "Current step", "Steps", "${total - 1} of $total done")
+            turn(500)
+            shot("steps-count-$total")
+            val count = "${total - 1}/$total"
+            assertTrue("The whole count $count must fit in the button", entireTextVisible(count))
+        }
+    }
+}
 
 /** It is there to be glanced at: it does not move, and it does not hurry. */
 internal class ToldStandsTest : Told("+w320dp-h640dp") {
@@ -103,5 +118,33 @@ internal class ToldTouchTest : Told("+w320dp-h640dp") {
     @Test
     fun `a touch opens the window about now`() = with(stage) {
         starts(); tells(); finger(Now.take(20), 3f, 2f); assertEquals(1, nowOpened)
+    }
+    @Test
+    fun `a local plan offers a separate button with and without a live summary`() = with(stage) {
+        starts()
+        var stepsOpened = 0
+        val plan = TaskList(null, listOf(PlanStep("a", "Prepare", "completed"), PlanStep("b", "Validate the screenshots", "running")), null, Long.MAX_VALUE)
+        film.now.openSteps = { stepsOpened++ }
+        film.now.steps = DockSteps(plan, "Current step", "Steps", "1 of 2 done")
+        turn(800)
+        assertTrue("${words()}", sees("Validate the screenshots"))
+        assertFalse(sees("Live progress"))
+        shot("progress-local")
+        finger("Steps", 1f, 1f)
+        assertEquals(1, stepsOpened)
+        assertEquals(0, nowOpened)
+        tells()
+        assertTrue("${words()}", sees("Live progress"))
+        shot("progress-with-plan")
+        finger(Now.take(20), 1f, 1f)
+        assertEquals(1, nowOpened)
+        finger("Steps", 1f, 1f)
+        assertEquals(2, stepsOpened)
+        smart.tells(null)
+        turn(800)
+        assertTrue("${words()}", sees("Validate the screenshots"))
+        film.now.steps = null
+        turn(800)
+        assertFalse(sees("Validate the screenshots"))
     }
 }

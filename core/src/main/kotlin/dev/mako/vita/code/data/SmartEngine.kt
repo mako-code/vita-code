@@ -190,7 +190,11 @@ class SmartEngine internal constructor(
         if (canRecap(thread)) recaps.want(thread, state, runId)
     }
 
-    override fun progress(thread: ThreadKey): ProgressLine? = lines.line(thread)?.takeIf { allows(SmartFeature.Progress) }
+    override fun progress(thread: ThreadKey, runId: String?): ProgressLine? =
+        if (allows(SmartFeature.Progress)) lines.line(thread, runId) else null
+
+    override fun earlierProgress(thread: ThreadKey, runId: String): List<String> =
+        if (allows(SmartFeature.Progress)) lines.earlier(thread, runId) else emptyList()
 
     override fun follow(thread: ThreadKey, background: Boolean, state: StateFlow<ThreadState>?): () -> Unit = lines.follow(thread, background, state)
 

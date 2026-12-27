@@ -43,7 +43,7 @@ class ScriptedSmart(private val scope: CoroutineScope, private val doing: (Threa
     private val tasks = ConcurrentHashMap<String, SmartTask>()
     private val jobs = ConcurrentHashMap<String, Job>()
 
-    override fun progress(thread: ThreadKey) = doing(thread)
+    override fun progress(thread: ThreadKey, runId: String?) = doing(thread)
     override fun task(key: String) = tasks.getOrPut(key) { SmartTask(key) }
     override fun cancel(key: String) {
         jobs.remove(key)?.cancel()

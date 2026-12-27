@@ -3,7 +3,6 @@ package dev.mako.vita.code.home
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,9 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalConfiguration
@@ -53,7 +49,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -74,6 +69,7 @@ import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.uncovered
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.strand.of
+import dev.mako.vita.code.ui.StepTrack
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.formatDuration
@@ -290,35 +286,11 @@ private fun Running(since: Long, color: Color, clock: () -> Long, fine: Boolean)
     Figures(if (fine) formatDuration(seconds * 1000) else sayElapsed(seconds), Vita.type.value.copy(fontWeight = FontWeight(500)), up = true, color = color, clock = true, room = room, on = Vita.colors.raised)
 }
 
-/** So many steps are told apart. More would be splinters, so they become one line with a share. */
-internal const val MostSteps = 8
-
-/** The agent's own list: what is done, the step it is at, and what is still to come. */
+/** The agent's own list, using the same scale as the conversation. */
 @Composable
 internal fun StepsBar(plan: PlanProgress, works: Boolean, modifier: Modifier = Modifier) {
     val words = stringResource(R.string.home_spoken_steps, plan.done, plan.total)
-    val color = if (works) Vita.of(ThreadStatus.Working) else Vita.colors.faint
-    val quiet = Vita.colors.ink.copy(alpha = 0.12f)
-    val done = animateFloatAsState(plan.done / plan.total.toFloat(), Springs.settle(), label = "steps")
-    Spacer(
-        modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = words }.drawBehind {
-            val pieces = if (plan.total > MostSteps) 1 else plan.total
-            val gap = 4.dp.toPx()
-            val wide = (size.width - gap * (pieces - 1)) / pieces
-            val round = CornerRadius(size.height / 2)
-            fun piece(from: Float, share: Float, ink: Color, alpha: Float = 1f) {
-                val long = wide * share
-                drawRoundRect(ink, Offset(if (layoutDirection == LayoutDirection.Ltr) from else size.width - from - long, 0f), Size(long, size.height), round, alpha = alpha)
-            }
-            for (index in 0..<pieces) {
-                val from = index * (wide + gap)
-                val here = (done.value * pieces - index).coerceIn(0f, 1f)
-                piece(from, 1f, quiet)
-                if (pieces == plan.total && index == plan.done) piece(from, 1f, color, 0.36f)
-                if (here > 0f) piece(from, here, color)
-            }
-        },
-    )
+    StepTrack(plan.done, plan.total, works, modifier.semantics { contentDescription = words })
 }
 
 /** Seconds since then, looked at again whenever the words for them would change. */
