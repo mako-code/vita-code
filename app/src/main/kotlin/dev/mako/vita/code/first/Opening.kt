@@ -49,7 +49,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.mako.vita.code.R
 import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.first.film.FilmMoment
@@ -201,10 +200,10 @@ private fun CheckoutPreview(modifier: Modifier, now: () -> FilmMoment) {
     ) {
         Text(stringResource(R.string.film_there), Vita.type.row, maxLines = 2)
         Text("Cart.kt · " + stringResource(R.string.first_examples), Vita.type.small, color = colors.muted, maxLines = 1)
-        val code = Vita.type.code.copy(fontSize = 12.sp, lineHeight = 18.sp)
+        val code = Vita.type.code
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Text("−  cart.sumOf { round(it) }", code, Modifier.graphicsLayer { alpha = now().headline }, color = colors.rose, maxLines = 1)
-            Text("+  round(cart.sum())", code, Modifier.graphicsLayer { alpha = now().about }, color = colors.mint, maxLines = 1)
+            Text("− cart.sumOf(::round)", code, Modifier.graphicsLayer { alpha = now().headline }, color = colors.rose, maxLines = 1)
+            Text("+ round(cart.sum())", code, Modifier.graphicsLayer { alpha = now().about }, color = colors.mint, maxLines = 1)
         }
         Row(
             Modifier.padding(top = 5.dp).graphicsLayer { alpha = now().second },
