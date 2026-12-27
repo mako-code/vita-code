@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.timePattern
@@ -53,6 +54,7 @@ import dev.mako.vita.code.ui.PictureMemory
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.edgeFade
+import dev.mako.vita.code.ui.learn
 import dev.mako.vita.code.ui.loadFrom
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.menuOrigin
@@ -191,7 +193,14 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
                     PictureImage(
                         remember(copy) { copy.request(context, graph) }, null, Modifier.fillMaxSize().then(if (cut && !small) Modifier.edgeFade(colors.ground, bottom = 36.dp) else Modifier),
                         alignment = if (cut || tile.pile.size > 1) Alignment.TopCenter else Alignment.Center, contentScale = TileScale,
-                        onSuccess = { seen = Shown.There },
+                        onSuccess = { result ->
+                            seen = Shown.There
+                            // A hit on an older disk or memory copy bypasses thumbnail creation.
+                            if (picture.size == null && memory.look(copy.name) == null) {
+                                val image = result.result.image
+                                memory.learn(copy.name, image, IntSize(image.width, image.height))
+                            }
+                        },
                         onError = {
                             val read = copy.read
                             if (it.result.throwable is PictureGone) seen = Shown.Gone

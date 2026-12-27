@@ -16,6 +16,7 @@ import dev.mako.vita.code.data.KnownPictures
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.ThreadRead
+import dev.mako.vita.code.ui.PictureLook
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
@@ -411,6 +412,46 @@ class WallLayoutTest {
         assertEquals(200, wall.items.filterIsInstance<WallItem.All>().single().count)
         assertEquals(200, wall.pictures.size)
         assertEquals("the newest leads", "p200", wall.items.filterIsInstance<WallItem.Row>().first().tiles.first().top.picture.entry)
+    }
+
+    @Test
+    fun `a remembered panorama fits its row without resizing other chats or claiming an original size`() {
+        val banner = picture("same", at(3, 5), size = null)
+        val phone = banner.copy(thread = ThreadKey("other", "t"))
+        val layout = WallLayout({ one ->
+            if (one.thread == banner.thread) PictureLook(1960, 360, IntArray(24)) else PictureLook(450, 1000, IntArray(24))
+        }, zone)
+        fun row(one: WallPicture) = layout.ofChat(listOf(one), emptyMap(), room).items.filterIsInstance<WallItem.Row>().single()
+        val wide = row(banner)
+        assertEquals(room.width, wide.tiles.single().width)
+        assertTrue("height of the banner: ${wide.height}", wide.height in 180..320)
+        assertEquals("a cached thumbnail is only a hint for the wall", null, wide.tiles.single().top.picture.size)
+        layout.seen(wide.tiles.single())
+        assertEquals("a different computer can use the same picture id", 243, row(phone).tiles.single().width)
+        val actual = MediaSize(1440, 900)
+        val fromComputer = phone.copy(picture = phone.picture.copy(size = actual))
+        assertEquals("known sizes take precedence over thumbnails", 864, row(fromComputer).tiles.single().width)
+        assertEquals("a visible row does not jump", wide.height, row(banner.copy(picture = banner.picture.copy(size = actual))).height)
+    }
+
+    @Test
+    fun `a child and its parent can reuse the same ids without losing a picture or retrying both`() {
+        val chat = picture("same", at(3, 5))
+        val child = chat.copy(thread = ThreadKey("mac", "child"))
+        val layout = WallLayout({ null }, zone)
+        val both = layout.ofChat(listOf(chat, child), emptyMap(), room)
+        assertEquals(setOf(chat, child), both.pictures.toSet())
+        assertEquals(both.items.size, both.items.map { it.key }.toSet().size)
+
+        fun batch() = listOf(chat, child).flatMap {
+            listOf(it.copy(lost = true), picture("different", at(3, 10), moment = "same").copy(thread = it.thread))
+        }
+        val visible = layout.ofChat(batch(), emptyMap(), room)
+        visible.items.filterIsInstance<WallItem.Row>().forEach { layout.seen(it.tiles.single()) }
+        layout.again(listOf(child))
+        val after = layout.ofChat(batch(), emptyMap(), room)
+        assertEquals(listOf(child.thread), after.pictures.filter { it.lost }.map { it.thread })
+        assertEquals(chat.thread, after.items.filterIsInstance<WallItem.Lost>().single().pictures.single().thread)
     }
 
     @Test
