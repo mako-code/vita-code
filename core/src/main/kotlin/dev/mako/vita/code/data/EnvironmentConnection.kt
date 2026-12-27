@@ -425,6 +425,14 @@ class EnvironmentConnection internal constructor(
         _route.value = null
         reducer.markStale()
         showShell()
+        retire(live)
+    }
+
+    /** Stop accepting new work before letting a socket close as soon as its last call finishes. */
+    private fun retire(previous: Live) {
+        retiring += previous
+        previous.socket.closed.invokeOnCompletion { retiring -= previous }
+        previous.socket.retire()
     }
 
     private suspend fun supervise() {
@@ -456,12 +464,8 @@ class EnvironmentConnection internal constructor(
                         last = opened.route.id
                         if (saved.lastRoute != opened.route.id) save { it.copy(lastRoute = opened.route.id) }
                     }
-                    // The better route is already open and answers, so the switch shows nowhere. Without one the phone goes
-                    // to sleep. What was under way here, such as a commit or an answer that is being read, still comes to its end.
+                    // Sleep disconnects here. On an upgrade, hold installs the replacement before retiring this socket.
                     if (next == null) leave(opened)
-                    retiring += opened
-                    opened.socket.closed.invokeOnCompletion { retiring -= opened }
-                    opened.socket.retire()
                     continue
                 } catch (error: TimeoutCancellationException) {
                     error
@@ -675,14 +679,15 @@ class EnvironmentConnection internal constructor(
      * Null when the phone may sleep.
      */
     private suspend fun hold(live: Live, onOnline: () -> Unit): Live? = coroutineScope {
+        val previous = this@EnvironmentConnection.live
         this@EnvironmentConnection.live = live
         live.socket.quiet = quiet
         _descriptor.value = live.descriptor
-        _route.value = live.route
         val previousLogin = assetLogin
         assetLogin = Any()
         Assets.forget(previousLogin, null)
         _socket.value = live.socket
+        if (previous != null) retire(previous)
         if (live.descriptor.label != saved.label) save { it.copy(label = live.descriptor.label) }
         val work = listOf(
             launch { followShell(live.socket, live.descriptor) },
@@ -693,6 +698,8 @@ class EnvironmentConnection internal constructor(
         val lost = async { throw live.socket.closed.await() }
         _shell.first { it.live }
         onOnline()
+        // Link stays Online across upgrades. Route observers (including awaitDirect) can send immediately.
+        _route.value = live.route
         _link.value = Link.Online
         val looking = async { watchRoutes(live) }
         val sleep = async { _alertness.first { it == Alertness.Asleep } }

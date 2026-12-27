@@ -432,6 +432,36 @@ class DirectRoutesTest {
     }
 
     @Test
+    fun `a route change publishes the new socket and remembered address together`() = run {
+        // Same computer, distinct endpoints so a request on the old socket cannot pass.
+        StandInMac(Roads.Capabilities).use { home ->
+            lanLeadsTo = home.url.toHttpUrl().port
+            home.answers["git.status"] = { json("""{"via":"lan"}""") }
+            tail.open()
+            val phone = phone(overLan, overTail)
+            phone.start()
+            phone.online(RouteKind.Tailnet)
+            val login = phone.assetLogin
+            // Read at publication, without giving the connection time to catch up on another dispatcher.
+            val observed = scope.async(Dispatchers.Unconfined) {
+                phone.route.first { it?.kind == RouteKind.Lan }
+                val remembered = phone.saved.lastRoute
+                val signing = phone.assetLogin
+                val via = phone.call("git.status").obj()!!["via"].str()
+                assertEquals(overLan.id, remembered)
+                assertTrue("the signing session changed", signing !== login)
+                via
+            }
+            lan.open()
+            phone.wake()
+            assertEquals("lan", withTimeout(10_000) { observed.await() })
+            assertTrue(mac.asked("git.status").isEmpty())
+            assertEquals(1, home.asked("git.status").size)
+            phone.stop()
+        }
+    }
+
+    @Test
     fun `the way dies during a turn and the turn goes on over another`() = run {
         mac.thread("t", parts = "{${StandInMac.Running}}")
         lan.open(); tail.open()
