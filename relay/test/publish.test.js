@@ -68,19 +68,19 @@ test("it prints the address and no secret, and a second run keeps all it was giv
   assert.deepEqual(state().secrets, kept);
 });
 
-test("a password that is no good stops it, an empty one is made and shown once, and --password changes it", async (t) => {
+test("unattended setup requires a valid password and never logs it", async (t) => {
   const { publish, state } = await cloudflare(t);
   const files = ["-", servicesFile];
-  for (const bad of ["short", "with a space in it"]) {
+  for (const bad of ["", "short", "with a space in it"]) {
     const { code, said } = await publish(files, keyFile, bad);
     assert.equal(code, 1);
-    assert.ok(/12 to 64/.test(said) && !said.includes(bad));
+    assert.ok(/12 to 64/.test(said) && (!bad || !said.includes(bad)));
     assert.deepEqual(state().secrets, {});
   }
-  const { said } = await publish(files, keyFile, "");
-  const made = state().secrets.PASSWORD;
-  assert.match(made, /^[\w-]{24}$/);
-  assert.ok(said.includes(`shown only now:\n\n${made}\n`));
+  const made = "example-test-password";
+  const { code, said } = await publish(files, keyFile, made);
+  assert.equal(code, 0);
+  assert.ok(!said.includes(made));
   assert.ok(!(await publish([], undefined, "")).said.includes(made));
   assert.equal(state().secrets.PASSWORD, made, "a later run keeps it");
   assert.equal((await publish(["--password"], undefined, "another-password")).code, 0);
