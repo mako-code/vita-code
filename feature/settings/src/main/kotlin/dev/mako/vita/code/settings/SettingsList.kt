@@ -55,6 +55,7 @@ import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.aboveDock
 import dev.mako.vita.code.ui.chats.WaveRoom
 import dev.mako.vita.code.ui.dock.dockPadding
+import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.SearchField
 import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.motion.placeHeadline
@@ -200,11 +201,16 @@ fun SettingsList(open: String?, onBack: (() -> Unit)?, place: PaddingValues? = n
         val organizations = state.available.mapNotNull { machine -> machine.policy?.takeIf { it.locked.isNotEmpty() }?.organization }.distinct()
         val notice = if (organizations.isEmpty()) null else resources.getQuantityString(R.plurals.settings_managed_notice, organizations.size, listed(organizations))
         Entry.groups.forEachIndexed { index, (heading, entries) ->
-            section("pages:$heading", resources.getString(heading), if (index == 0) notice else null) {
-                entries.forEach { entry ->
-                    PageRow(entry, if (entry == Entry.Computers) state.computersNow(resources) else stringResource(entry.note), entry.value(state))
-                    if (entry == Entry.Appearance) PetRow(chosen = current == SettingsPages.Play)
-                    if (entry == Entry.About) UpdatesRow(current == SettingsPages.Updates)
+            item(key = "pages:$heading", contentType = "navigation") {
+                Column(Modifier.animateItem().padding(bottom = 8.dp)) {
+                    Rows(title = stringResource(heading), compact = true) {
+                        entries.forEach { entry ->
+                            PageRow(entry, if (entry == Entry.Computers) state.computersNow(resources) else stringResource(entry.note), entry.value(state))
+                            if (entry == Entry.Appearance) PetRow(chosen = current == SettingsPages.Play)
+                            if (entry == Entry.About) UpdatesRow(current == SettingsPages.Updates)
+                        }
+                    }
+                    if (index == 0 && notice != null) Note(notice)
                 }
             }
         }
