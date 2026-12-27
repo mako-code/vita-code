@@ -305,7 +305,7 @@ class Outbox internal constructor(
     suspend fun forget(environmentId: String) {
         _entries.update { list -> list.filter { it.environmentId != environmentId } }
         _delivered.update { list -> list.filter { it.environmentId != environmentId } }
-        drafts.forget(environmentId)
+        drafts.forgetAndSave(environmentId)
         persist()
     }
 

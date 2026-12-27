@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -678,6 +679,15 @@ class Drafts(
     }
 
     fun forget(environmentId: String) = forget(Removal(environmentId))
+
+    /** Computer removal must survive a restart even inside the normal edit debounce. */
+    internal suspend fun forgetAndSave(environmentId: String) {
+        awaitLoaded()
+        forget(environmentId)
+        if (whole) withContext(Dispatchers.IO) {
+            vault.save(FileName, serializer) { saved.value }
+        }
+    }
 
     /** Move unsent tasks once the final set of successful removals is known. A checkout on
      * the same computer can still use the chosen base branch and the existing uploaded files. */
