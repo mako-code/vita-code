@@ -13,6 +13,7 @@ import dev.mako.vita.code.data.AssetUrl
 import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.KnownPictures
 import dev.mako.vita.code.data.ThreadKey
+import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.ThreadRead
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.MediaSize
@@ -175,8 +176,11 @@ abstract class GalleryScene {
 
     internal fun ThreadStage.shop() {
         val now = System.currentTimeMillis()
-        show(shells(), checkout().state())
-        photographed(checkout())
+        // The reply and Gallery should see the same files on the first frame.
+        val chat = checkout()
+        begin(shells(), chat.state(), ThreadPhase.Live)
+        photographed(chat)
+        turn(1_200)
         photographed(Script(now - 5_400_000).apply { turn("Draw the week"); say("Here it is.\n\n![Orders by day](/tmp/chart.png)", sizes = mapOf("/tmp/chart.png" to MediaSize(1200, 760))); done() }, "u")
         photographed(Script(now - 93_000_000).apply {
             turn("Make a dark theme")
@@ -292,6 +296,7 @@ class GalleryNowTest : GalleryScene() {
     @Test
     fun `the card about now and the strip for Home`() = with(stage()) {
         shop()
+        assertFalse("The same sample is available in chat and in the picture strip", sees("Image unavailable"))
         over = { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) { CardPictures(host.environmentId, "t", androidx.compose.ui.Modifier) } }
         turn(1_500); shot("strip")
         over = null; turn(200)

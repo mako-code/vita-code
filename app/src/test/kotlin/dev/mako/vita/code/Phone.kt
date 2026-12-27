@@ -25,6 +25,7 @@ import dev.mako.vita.code.first.FirstPrefs
 import dev.mako.vita.code.first.Step
 import dev.mako.vita.code.first.film.FilmPrefs
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.withTestWindows
 import dev.mako.vita.protocol.ClientIdentity
 import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.SavedRoute
@@ -320,7 +321,7 @@ fun Phone.join(mac: StandInMac, vararg others: SavedRoute, /** Another address o
 }
 
 /** For tests that own the entire application. Cancel delayed writes before Robolectric deletes its files. */
-internal fun withTestPhone(test: Phone.() -> Unit) {
+internal fun withTestPhone(test: Phone.() -> Unit) = withTestWindows {
     val phone = Phone()
     try {
         phone.test()

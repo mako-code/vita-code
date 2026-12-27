@@ -230,14 +230,18 @@ class SwitchingSmallTest {
 class SwitchingLandscapeTest {
     @Test
     fun `the list of the settings stands in the middle`() = workday().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             join(mac)
             until("Home", 10_000) { sees("rm -rf build dist") }; turn(500)
             go("Settings"); turn(700); shot("landscape-settings")
-            val row = stops().first { it.says().startsWith("Computers") }.boundsInRoot
+            // The first group is Conversations. Workspace is below the fold in landscape.
             val wide = activity.window.decorView.width
-            assertTrue("in the middle: $row of $wide", abs(row.left - (wide - row.right)) < 4f && row.left > wide / 10)
-            end()
+            val visible = stops()
+            for (name in listOf("Chat", "Threads")) {
+                val row = visible.firstOrNull { it.says().substringBefore(", ") == name }?.boundsInRoot
+                    ?: throw AssertionError("Missing $name in ${spoken()}")
+                assertTrue("$name in the middle: $row of $wide", abs(row.left - (wide - row.right)) < 4f && row.left > wide / 10)
+            }
         }
     }
 }
