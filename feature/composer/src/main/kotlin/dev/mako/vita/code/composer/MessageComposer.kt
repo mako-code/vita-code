@@ -194,7 +194,7 @@ private enum class ToolSet { Tools, Voice }
 private const val ReadFirstMs = 400L
 
 /** What the help with writing has beside the model just now. */
-private enum class HelpTool { None, Offers, Undo, UndoAndAgain }
+private enum class HelpTool { None, Offers, Polish, Undo, UndoAndAgain }
 
 /**
  * Writing a message, whatever it is for. It owns the text, the chips, files, menus, pastes and
@@ -384,7 +384,9 @@ internal fun MessageComposer(
     val density = LocalDensity.current
     val coming = WindowInsets.imeAnimationTarget
     val keyboardOpen = remember(coming, density) { derivedStateOf { coming.getBottom(density) > 0 } }
-    SideEffect { dock.keyboard = { keyboardOpen.value } }
+    // The parent reads dock.typing while focused. Publishing a new callback after every
+    // composition would invalidate the parent again, even with no change in the IME.
+    SideEffect { dock.keyboard = keyboardOpen }
     val typing = dock.focused && keyboardOpen.value
     val settings = dock.settings
     // A thread that is settled or sleeps needs no box yet. One line says how it stands, and a touch makes it the box.
@@ -842,6 +844,7 @@ internal fun MessageComposer(
         task?.lines?.invoke()
         if (about != null) CatchUpCard(about, toTell ?: catchUp, last = shownTools == ToolSet.Tools) { step -> draft.setText(about.with(step.message, draft.string)) }
     }
+    val offerPolish = canPolish && !listening && !importing && !help.turn.moving
     val shelf: (@Composable () -> Unit)? = if (strip.isEmpty() && draft.importing == 0 && extraFiles == null) null else ({
         Column {
             extraFiles?.invoke()
@@ -884,7 +887,7 @@ internal fun MessageComposer(
                     if (secretsAllowed) PlusItem(stringResource(R.string.composer_secret), ComposerIcons.Key) { addSecret() } else null,
                 ),
                 rows = task?.starts.orEmpty().map { start -> PlusItem(start.label, start.icon) { start.sign?.let(::begin) ?: start.onClick() } } + listOfNotNull(
-                    if (!canPolish || listening || importing || help.turn.moving) null else PlusItem(stringResource(R.string.composer_polish), ComposerIcons.Polish) { polish() },
+                    if (!offerPolish) null else PlusItem(stringResource(R.string.composer_polish), ComposerIcons.Polish) { polish() },
                     // Switched on, it does at once what it says. The project remembers it.
                     if (!canPolish || !otherLanguage) null else PlusItem(stringResource(R.string.composer_polish_in_english), ComposerIcons.Polish, stringResource(if (inEnglish) CoreR.string.core_on else CoreR.string.core_off)) { setEnglish(!inEnglish); if (!inEnglish) polish(english = true) },
                     if (!worded || readOnly) null else PlusItem(stringResource(CoreR.string.core_prompt_save), Icons.SaveView) { say(Language.resources.getString(if (SavedPrompts.save(graph.prefs, draft.string)) CoreR.string.core_prompt_saved else CoreR.string.core_prompt_there)) },
@@ -929,7 +932,9 @@ internal fun MessageComposer(
                     ToolSet.Tools -> DockTools(stops = idle == Primary.Stop) {
                         PlusButton(plus.shown, Modifier.layoutId(Tool.Add).tourAccess(TourSpot.Send).onGloballyPositioned { plus.plus = it.boundsInRoot() }.slidesInto(plus, !readOnly), enabled = !readOnly) { plus.toggle() }
                         val model = catalog.model(selection)
-                        val options = remember(catalog, selection, draft.text.text, LocalConfiguration.current.locales) { catalog.summary(selection, draft.string) }
+                        val options by remember(catalog, selection, draft, LocalConfiguration.current.locales) {
+                            derivedStateOf { catalog.summary(selection) { draft.string } }
+                        }
                         val name = remember(model, selection, LocalConfiguration.current.locales) { model?.let(::modelChipName) ?: selection?.model?.let { formatModelSlugName(it).removePrefix("Claude ") } ?: Language.resources.getString(R.string.composer_choose_a_model) }
                         ModelChip(
                             name, if (plan) stringResource(R.string.composer_plans_first) else options.substringBefore(" · "), model?.driver, settings.shown,
@@ -941,6 +946,9 @@ internal fun MessageComposer(
                             !helpReady -> HelpTool.None
                             help.canUndo -> if (help.replied) HelpTool.UndoAndAgain else HelpTool.Undo
                             blank && !help.busy && offers.isNotEmpty() -> HelpTool.Offers
+                            // Keep the pen within reach as the user writes. Agents and Stop take precedence
+                            // on busy threads, where Polish is also in Add and on a long press of Send.
+                            offerPolish && !help.offered && idle != Primary.Stop && dock.now.agents == null -> HelpTool.Polish
                             else -> HelpTool.None
                         }
                         // It takes its room at once and is seen a moment later, and the model's button has given way by then.
@@ -948,6 +956,7 @@ internal fun MessageComposer(
                             helpTool, Modifier.layoutId(Tool.Help).tourAccess(TourSpot.Send), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterEnd, label = "help",
                         ) { shown -> when (shown) {
                             HelpTool.None -> Unit
+                            HelpTool.Polish -> DockGlyph(ComposerIcons.Polish, stringResource(R.string.composer_polish)) { if (offerPolish) polish() }
                             HelpTool.Undo, HelpTool.UndoAndAgain -> AfterHelp(shown == HelpTool.UndoAndAgain, { undoHelp() }, help.original?.let { mine -> { showChanges(mine) } }) { scope.launch { help.again() } }
                             HelpTool.Offers -> offers.singleOrNull()?.takeIf { it.blocked == null }?.let { DockGlyph(it.icon, it.name) { it.run() } } ?: DockGlyph(
                                 ComposerIcons.Help, stringResource(R.string.composer_help_with_writing), Modifier.onGloballyPositioned { helps.plus = it.boundsInRoot() }.slidesInto(helps, true),

@@ -62,8 +62,23 @@ internal fun matchingCaptures(paths: List<String>): Pair<String, String>? {
     return before.entries.mapNotNull { (key, path) -> after[key]?.let { path to it } }.singleOrNull()
 }
 
+/**
+ * The results made last, and what they were made of, so that an answer that grows does not have every command read again.
+ * One per open conversation, used from one thread at a time. Only the newest are kept.
+ */
+internal class TurnResultsCache {
+    internal var visibility: ToolCallVisibility? = null
+    internal var thread: String? = null
+    internal var steps: Map<String, List<FeedActivity>> = emptyMap()
+    internal var results: Map<String, TurnResults> = emptyMap()
+}
+
+/** A step or its row that changed in any way is another instance, so nothing in them has to be compared. */
+private fun sameSteps(before: List<FeedActivity>, now: List<FeedActivity>): Boolean =
+    before.size == now.size && before.indices.all { before[it] === now[it] }
+
 /** Build on the feed worker. The UI never searches the transcript while drawing an answer. */
-internal fun turnResults(state: ThreadState, feed: List<FeedEntry>, visibility: ToolCallVisibility): Map<String, TurnResults> {
+internal fun turnResults(state: ThreadState, feed: List<FeedEntry>, visibility: ToolCallVisibility, cache: TurnResultsCache = TurnResultsCache()): Map<String, TurnResults> {
     val steps = HashMap<String, MutableList<FeedActivity>>()
     if (visibility != ToolCallVisibility.hideAll && visibility != ToolCallVisibility.zen) {
         for (row in feed) if (row is FeedEntry.Group) {
@@ -80,12 +95,15 @@ internal fun turnResults(state: ThreadState, feed: List<FeedEntry>, visibility: 
         val run = point.runId ?: continue
         if (point.capturedAt > (checkpoints[run]?.capturedAt ?: Long.MIN_VALUE)) checkpoints[run] = point
     }
-    return (checkpoints.keys + steps.keys).associateWith { run ->
+    val thread = state.thread["id"].str()
+    val known: Map<String, TurnResults> = if (cache.visibility == visibility && cache.thread == thread) cache.results else emptyMap()
+    val results = (checkpoints.keys + steps.keys).associateWith { run ->
         val all = steps[run].orEmpty()
+        known[run]?.takeIf { it.checkpoint === checkpoints[run] && sameSteps(cache.steps[run].orEmpty(), all) }?.let { return@associateWith it }
         val files = visibility == ToolCallVisibility.showAll
         val edits = all.filter { files && it.item.type == "file_change" && it.lifecycle == WorkStatus.Completed && !it.unsuccessful && !it.item.diffStr.isNullOrBlank() }
         val captures = if (files) matchingCaptures(all.mapNotNull {
-            it.item.viewedImagePath?.takeIf { _ -> it.lifecycle == WorkStatus.Completed && !it.unsuccessful && it.row.sourceThreadId == state.thread["id"].str() }
+            it.item.viewedImagePath?.takeIf { _ -> it.lifecycle == WorkStatus.Completed && !it.unsuccessful && it.row.sourceThreadId == thread }
         }) else null
         val commands = ArrayList<FeedActivity>()
         val pending = HashMap<CheckTarget, MutableList<String>>()
@@ -105,4 +123,9 @@ internal fun turnResults(state: ThreadState, feed: List<FeedEntry>, visibility: 
         }
         TurnResults(checkpoints[run], edits, commands, unresolved, recovered, captures)
     }
+    cache.visibility = visibility
+    cache.thread = thread
+    cache.steps = steps
+    cache.results = results
+    return results
 }

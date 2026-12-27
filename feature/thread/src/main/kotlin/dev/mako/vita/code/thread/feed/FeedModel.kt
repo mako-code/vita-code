@@ -16,6 +16,7 @@ import dev.mako.vita.code.data.providers
 import dev.mako.vita.code.thread.withWakes
 import dev.mako.vita.code.ui.prepareMarkdown
 import dev.mako.vita.code.ui.theme.VitaColors
+import dev.mako.vita.protocol.DirectiveStream
 import dev.mako.vita.protocol.DirectiveText
 import dev.mako.vita.protocol.FeedActivity
 import dev.mako.vita.protocol.FeedCache
@@ -177,8 +178,9 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     val ready = MutableStateFlow(0)
 
     private var cache = FeedCache()
+    private var resultsCache = TurnResultsCache()
 
-    /** What the words in [cache] are written in. */
+    /** What the words in [cache] and the steps in [resultsCache] are written in. */
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     private val texts = HashMap<String, Reply>()
@@ -194,6 +196,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private class Reply(options: MdOptions) {
         val math = options.math
         private var stream: MarkdownStream? = MarkdownStream(options)
+        private var directives: DirectiveStream? = DirectiveStream()
         private var text: String? = null
         private var done = false
         var blocks: List<MdBlock> = emptyList()
@@ -204,12 +207,15 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         fun read(next: String, finished: Boolean, options: MdOptions): List<MdBlock> {
             if (next == text && finished == done) return blocks
             val reader = stream ?: MarkdownStream(options).also { stream = it }
-            shown = readDirectives(next, finished)
+            shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
             blocks = reader.update(shown.text, finished)
             text = next
             done = finished
             // A finished text is kept as its blocks alone.
-            if (finished) stream = null
+            if (finished) {
+                stream = null
+                directives = null
+            }
             return blocks
         }
     }
@@ -351,7 +357,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         if (state.sequence < 0 && around.unsent.isEmpty()) return FeedView()
         val latest = state.feedRun(around.names)
         val since = if (around.online) state.workingSince() else null
-        if (around.locales != language) { language = around.locales; cache = FeedCache() }
+        if (around.locales != language) { language = around.locales; cache = FeedCache(); resultsCache = TurnResultsCache() }
         val whole = buildThreadFeed(state, cache)
         feed = whole
         read.complete(Unit)
@@ -387,7 +393,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val reasons = compactionReasons(shows)
         val failed = failedRuns(whole, latest)
         val active = latest?.takeIf { since != null && it.unsettled }?.runId
-        val results = turnResults(state, shows, around.visibility)
+        val results = turnResults(state, shows, around.visibility, resultsCache)
         val tallies = tallies(state, results)
         val answers = HashMap<String, String>()
         for (entry in shows) if (entry is FeedEntry.Message && !entry.fromUser && entry.item?.delivery != "async") entry.runId?.let { answers[it] = entry.id }
@@ -663,13 +669,20 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         view.first { it.loaded }
         withTimeoutOrNull(8_000) { host.session.phase.first { it == ThreadPhase.Live || it == ThreadPhase.Missing } }
         if (!host.session.reveal(entryId, runId)) return null
-        opened.update { it.copy(revealed = entryId) }
         return opens(entryId)
     }
 
     /** Opens whatever hides an entry that is on this phone. Returns the key of its line. */
     suspend fun opens(entryId: String): String? = withTimeoutOrNull(4_000) {
-        view.map { view -> lineOf(view, entryId) ?: run { unfold(entryId, view); null } }.first { it != null }
+        // Gallery and older links keep the timeline item's id. The fold, the lines and
+        // the search highlight all use its message id, which can be different.
+        val item = host.states.value.rows.firstOrNull { it.sourceItemId == entryId || it.item.id == entryId }?.item
+        val owner = when (item?.type) {
+            "user_message", "assistant_message" -> item.messageId ?: item.id
+            else -> entryId
+        }
+        opened.update { it.copy(revealed = owner) }
+        view.map { view -> lineOf(view, owner) ?: run { unfold(owner, view); null } }.first { it != null }
     }
 
     /** What would be read in a folded turn, each text with the id of its message. */
@@ -689,8 +702,9 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         when (line) {
             is Line.Block -> line.messageId == entryId
             is Line.Pictures -> line.messageId == entryId
+            is Line.Template -> line.messageId == entryId
             is Line.Sent -> line.message.id == entryId || line.message.item?.id == entryId
-            is Line.Actions -> line.itemId == entryId
+            is Line.Actions -> line.itemId == entryId || line.messageId == entryId
             is Line.Step -> line.activity.item.id == entryId
             is Line.Entry -> (line.entry as? FeedEntry.Group)?.activities?.any { it.item.id == entryId || it.item.requestId == entryId } == true
             else -> false

@@ -17,7 +17,7 @@
     <string name="composer_show_changes">显示更改</string>
     <string name="composer_original">原文</string>
     <string name="composer_suggested">建议</string>
-    <string name="composer_apply">应用</string>
+    <string name="composer_use_suggestion">使用建议</string>
     <string name="composer_use_original">使用原文</string>
     <string name="composer_mode_words">语音转文字</string>
     <string name="composer_mode_sound">音频附件</string>

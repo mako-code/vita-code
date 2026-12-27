@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Quadros por segundo da onda</string>
     <string name="settings_wave_rate_auto">Automático</string>
-    <string name="settings_wave_rate_auto_detail">%1$d por segundo em repouso, todos os da tela enquanto a página se move e %2$d quando o celular economiza energia.</string>
+    <string name="settings_wave_rate_auto_detail">A onda acompanha a taxa da tela durante o uso. Em repouso, usa %1$d fps. Após 8 segundos ou na economia de bateria, passa para %2$d fps.</string>
     <string name="settings_wave_rate_of">%1$d por segundo</string>
     <string name="settings_wave_rate_least">Gasta menos bateria.</string>
     <string name="settings_wave_rate_most">A mais fluida. É a que mais gasta bateria.</string>

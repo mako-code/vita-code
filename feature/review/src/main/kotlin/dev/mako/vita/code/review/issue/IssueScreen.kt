@@ -46,6 +46,7 @@ import dev.mako.vita.code.composer.DictationButton
 import dev.mako.vita.code.composer.DictationStatus
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
+import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.review.Answer
 import dev.mako.vita.code.review.Avatar
 import dev.mako.vita.code.review.ForgePlace
@@ -83,6 +84,7 @@ import dev.mako.vita.code.review.pull.PullSkeletons
 import dev.mako.vita.code.review.pull.ReactionRow
 import dev.mako.vita.code.review.pull.WorkflowRuns
 import dev.mako.vita.code.review.pull.place
+import dev.mako.vita.code.review.pull.sendReaction
 import dev.mako.vita.code.review.pullState
 import dev.mako.vita.code.review.rememberAnswer
 import dev.mako.vita.code.review.rememberFromBar
@@ -149,7 +151,6 @@ import dev.mako.vita.protocol.review.trackerLabel
 import dev.mako.vita.protocol.take
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -178,7 +179,7 @@ private class IssueActs(
     val answer: Answer<IssueDetail>,
     private val busy: MutableList<String>,
     val pending: MutableList<PendingAct>,
-    private val scope: CoroutineScope,
+    private val graph: Graph,
     private val onChanged: () -> Unit,
     private val say: (String) -> Unit,
 ) {
@@ -212,10 +213,21 @@ private class IssueActs(
         busy += name
         val act = label?.let { pending.begin(PendingAct(it, "${ref.scope.substringAfterLast('/')} ${issue?.displayKey ?: ref.key}  ·  ${machine.saved.label}")) }
         act?.send()
-        scope.launch {
+        graph.scope.launch {
             val problem = attempt { machine.request(method, payload) }
             busy -= name
             if (act != null) if (problem == null) pending -= act else act.fail(problem)
+            if (problem != null) say(problem) else onChanged()
+            answer.refresh()
+            onDone(problem == null)
+        }
+    }
+
+    /** Shows at once where it was tapped, so nothing else on the page waits for it or says that it is being saved. */
+    fun react(subject: String?, content: String, on: Boolean, onDone: (Boolean) -> Unit) {
+        val machine = connection ?: return
+        val payload = ref.json("subjectId" to subject?.let(::JsonPrimitive), "content" to JsonPrimitive(content), "reacted" to JsonPrimitive(on))
+        graph.sendReaction("issue ${issueKey(machine.id, ref)}", subject, content, { machine.request("issues.react", payload) }) { problem ->
             if (problem != null) say(problem) else onChanged()
             answer.refresh()
             onDone(problem == null)
@@ -245,7 +257,7 @@ fun IssueScreen(route: Route.Issue) {
     val issue = answer.value
     val known = store.issues[key]
     val busy = remember { mutableStateListOf<String>() }
-    val acts = IssueActs(ref, machine, online, online && machine.may(Scope.SourceControlWrite), issue, answer, busy, store.pending("issue $key"), graph.scope, { store.issueChanges++ }) { navigator.toast(it) }
+    val acts = IssueActs(ref, machine, online, online && machine.may(Scope.SourceControlWrite), issue, answer, busy, store.pending("issue $key"), graph, { store.issueChanges++ }) { navigator.toast(it) }
     val threads = rememberAnswer(machine, "issues.linkedThreads", remember(ref, issue?.host) { buildJsonObject { put("tracker", ref.tracker); put("host", issue?.host ?: ref.host.orEmpty()); put("scope", ref.scope); put("key", ref.key) } }, LinkedThreads.serializer(), enabled = machine.has("issueLinkedThreads") && issue != null, keep = false)
     val older = remember(ref) { MorePages<IssueComment>() }
     val readOlder: suspend (String) -> Pair<List<IssueComment>, String?> = { at -> machine!!.ask("issues.comments", ref.json("cursor" to JsonPrimitive(at)), IssueCommentsPage.serializer()).let { it.comments to it.nextCursor } }
@@ -396,9 +408,7 @@ private fun IssueFacts(acts: IssueActs, state: IssueState, issue: IssueDetail?, 
 }
 
 @Composable
-private fun IssueReactions(acts: IssueActs, subject: String?, reactions: List<dev.mako.vita.protocol.review.Reaction>?) = ReactionRow(reactions, acts.reacts) { content, on, done ->
-    acts.change("react", "issues.react", acts.ref.json("subjectId" to subject?.let(::JsonPrimitive), "content" to JsonPrimitive(content), "reacted" to JsonPrimitive(on)), onDone = done)
-}
+private fun IssueReactions(acts: IssueActs, subject: String?, reactions: List<dev.mako.vita.protocol.review.Reaction>?) = ReactionRow(reactions, acts.reacts) { content, on, done -> acts.react(subject, content, on, done) }
 
 @Composable
 private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {

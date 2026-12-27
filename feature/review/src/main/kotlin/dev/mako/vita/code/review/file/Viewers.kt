@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.text.format.DateUtils
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -65,6 +66,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -223,13 +225,21 @@ fun WebDocument(
     theme: PageTheme? = null,
      stays: (String) -> Boolean = { it.substringBefore('#') == url.substringBefore('#') }, onPdf: ((String) -> Unit)? = null, onFailed: () -> Unit,
 ) {
-    val told = remember(url) { arrayOf(theme) }
-    var progress by remember(url) { mutableFloatStateOf(0f) }
     val ink = Vita.colors.ink
-    // A page that runs its own code may not, while a preview has a way into a computer's localhost.
-    val page = remember { arrayOfNulls<WebView>(1) }
-    Box(modifier) {
-        OffTheLocalRoute(end = { page[0]?.destroy(); page[0] = null }) { AndroidView(
+    // Each address has its own web view, so nothing late from the one before reaches it.
+    Box(modifier) { key(url) {
+        val told = remember { arrayOf(theme) }
+        var progress by remember { mutableFloatStateOf(0f) }
+        var lost by remember { mutableStateOf(false) }
+        val page = remember { arrayOfNulls<WebView>(1) }
+        fun release(view: WebView) {
+            if (page[0] !== view) return
+            page[0] = null
+            view.destroy()
+        }
+        if (lost) Trouble(say(R.string.review_page_failed)) { lost = false }
+        // A page that runs its own code may not, while a preview has a way into a computer's localhost.
+        else OffTheLocalRoute(end = { page[0]?.let { release(it) } }) { AndroidView(
             factory = { context ->
                 WebView(context).also { page[0] = it }.apply {
                     setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -243,10 +253,11 @@ fun WebDocument(
                     settings.loadWithOverviewMode = true
                     settings.useWideViewPort = true
                     webChromeClient = object : WebChromeClient() {
-                        override fun onProgressChanged(view: WebView, value: Int) { progress = value / 100f }
+                        override fun onProgressChanged(view: WebView, value: Int) { if (page[0] === view) progress = value / 100f }
                     }
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                            if (page[0] !== view) return true
                             val target = request.url.toString()
                             if (onPdf != null && request.url.path?.endsWith(".pdf", ignoreCase = true) == true && request.url.host == android.net.Uri.parse(url).host) { onPdf(target); return true }
                             if (stays(target) || target == "about:blank" || target == "about:srcdoc") return false
@@ -254,8 +265,17 @@ fun WebDocument(
                             return true
                         }
 
-                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) { if (request.isForMainFrame) onFailed() }
-                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) { if (request.isForMainFrame) onFailed() }
+                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) { if (page[0] === view && request.isForMainFrame) onFailed() }
+                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: android.webkit.WebResourceResponse) { if (page[0] === view && request.isForMainFrame) onFailed() }
+
+                        // Unhandled, Android ends the whole app with the page.
+                        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                            if (page[0] !== view) return true
+                            release(view)
+                            progress = 0f
+                            lost = true
+                            return true
+                        }
                     }
                 }
             },
@@ -267,10 +287,10 @@ fun WebDocument(
                     it.evaluateJavascript("window.postMessage(${theme.message}, \"*\")", null)
                 }
                 told[0] = theme
-            }, onRelease = { it.destroy(); page[0] = null },
+            }, onRelease = { release(it) },
         ) }
-        if (progress < 1f) Spacer(Modifier.fillMaxWidth().height(2.dp).drawBehind { drawRect(ink, size = Size(size.width * progress, size.height)) })
-    }
+        if (!lost && progress < 1f) Spacer(Modifier.fillMaxWidth().height(2.dp).drawBehind { drawRect(ink, size = Size(size.width * progress, size.height)) })
+    } }
 }
 
 /** A PDF, page below page. Pages are drawn when they come near and at the size they are looked at. */
@@ -383,6 +403,8 @@ private fun KeepPdfPlace(place: PdfPlace, pages: PdfPages, list: LazyListState, 
         val tall = attemptOr(null) { pages.shape(page) }?.let { shape -> pdfWidth(shape, target).takeIf { it > 0 }?.let { it / shape } }
         fun fits() = list.layoutInfo.visibleItemsInfo.find { it.index == page }?.let { abs(it.size - (tall ?: return@let false)) <= 2f } == true
         try {
+            // Even a cached page must wait until the new list is applied before forcing a measure.
+            withFrameNanos { }
             list.scrollToItem(page, ((tall ?: 0f) * part).toInt())
             if (tall != null && part > 0f && !fits()) {
                 // A page has another height until its own is known, and the place in it would be another one.
@@ -434,6 +456,7 @@ private fun rememberPdfHits(find: PageFind, pages: PdfPages, list: LazyListState
     }
     LaunchedEffect(hits, find.steps) {
         val hit = hits.all.getOrNull(find.index) ?: return@LaunchedEffect
+        withFrameNanos { }
         list.scrollToItem(hit.page)
         val tall = list.layoutInfo.visibleItemsInfo.find { it.index == hit.page }?.size ?: return@LaunchedEffect
         // What leads up to it stays in sight.

@@ -49,7 +49,7 @@ internal object RibbonMesh {
         set("call", course.call, pose.callAt, course.sun, course.other)
         set("touch", pose.touch, pose.touchAt, pose.touchCalls, course.threads)
         set("run", pose.run, pose.runAt, if (stage.dark) 1f else 0f, if (stage.mirrored) 1f else 0f)
-        set("rest", count.toFloat(), course.long, 0f, 0f)
+        set("rest", count.toFloat(), course.long, pose.surging.toFloat(), 0f)
     }
 
     /** Every corner in the order of [Ribbon.build]. A thread has only its two edges here, since its light is worked out between them. */
@@ -139,6 +139,7 @@ internal object RibbonMesh {
         float called(float u) { return call.x * bell((u - call.y) / 0.16); }
         float touched(float u) { return touch.x * bell((u - touch.y) / 0.13); }
         float2 steps(float u) {
+            if (rest.z == 0.0) { return float2(0.0); }
             float light = 0.0; float swell = 0.0;
             for (int i = 0; i < 6; i++) {
                 float d = u - heads[i].x;
@@ -189,7 +190,9 @@ internal object RibbonMesh {
             float2 p = float2(0.0);
             v.spot = float3(0.0);
             v.shade = float4(0.0);
-            if (kind < 1.5) {
+            // A short header uses fewer threads. Collapse invisible strips before
+            // calculating their curves or shading any of their pixels.
+            if (kind < 0.5 || (kind < 1.5 && at.a.z < touch.w)) {
                 float u = at.a.y;
                 float2 going = steps(u);
                 float2 line = axis(u, going.y);
@@ -238,7 +241,7 @@ internal object RibbonMesh {
                     v.spot = float3(at.a.w, 0.0, 1.0);
                 }
                 p.x = u * size.x;
-            } else if (at.a.y < rest.x) {
+            } else if (kind > 1.5 && at.a.y < rest.x) {
                 float s0 = at.b.x; float s1 = at.b.y; float s2 = at.b.z; float s3 = at.b.w; float s4 = at.c.x; float s5 = at.c.y;
                 bool blurred = kind > 2.5;
                 float t = moment.x;

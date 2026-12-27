@@ -17,7 +17,7 @@
     <string name="composer_show_changes">Показать изменения</string>
     <string name="composer_original">Исходный</string>
     <string name="composer_suggested">Предложенный</string>
-    <string name="composer_apply">Применить</string>
+    <string name="composer_use_suggestion">Принять правку</string>
     <string name="composer_use_original">Вернуть исходный</string>
     <string name="composer_mode_words">Речь в текст</string>
     <string name="composer_mode_sound">Аудиовложение</string>

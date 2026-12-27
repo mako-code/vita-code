@@ -66,6 +66,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** A page that nobody looks at goes on through the tunnel. It ends after so long, which is time enough to look something up elsewhere. */
 private const val StaysMs = 5 * 60_000L
@@ -115,35 +117,39 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
     var attempt by remember { mutableIntStateOf(0) }
     val onTop = LocalOnTop.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val turn = remember { Mutex() }
     // The route applies to every page view of the app, so it is held only while this one is in front.
     LaunchedEffect(onTop, attempt, missing) {
         if (!onTop || missing != null) return@LaunchedEffect
-        val tunnel = TunnelRoute(connection, graph.media)
-        try {
-            tunnel.engage()
-            val shown = LocalPage(
-                context, "preview-${connection.id}", tunnel,
-                onPickFiles = { accept, several, callback ->
-                    picking?.onReceiveValue(null)
-                    picking = callback
-                    if (several) many.launch(acceptedTypes(accept)) else one.launch(acceptedTypes(accept))
-                },
-                onFile = { file ->
-                    navigator.offerFile(context, scope, file.name, file.mimeType, file.size.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }, source = file.source, fetch = file.fetch)
-                },
-                onScrolled = { down -> expanded = !down },
-            )
-            page = shown
-            if (address.isNotEmpty()) shown.load(address)
-            lifecycle.awaitAway(StaysMs) { picking != null || shown.fetches > 0 }
-        } finally {
-            // The page goes first. Without the route its localhost would be this phone's.
-            page?.let {
-                if (it.url.isNotEmpty()) address = it.url
-                it.close()
+        // The attempt before takes the route down when it ends, which may be only after this one has begun.
+        turn.withLock {
+            val tunnel = TunnelRoute(connection, graph.media)
+            try {
+                tunnel.engage()
+                val shown = LocalPage(
+                    context, "preview-${connection.id}", tunnel,
+                    onPickFiles = { accept, several, callback ->
+                        picking?.onReceiveValue(null)
+                        picking = callback
+                        if (several) many.launch(acceptedTypes(accept)) else one.launch(acceptedTypes(accept))
+                    },
+                    onFile = { file ->
+                        navigator.offerFile(context, scope, file.name, file.mimeType, file.size.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) }, source = file.source, fetch = file.fetch)
+                    },
+                    onScrolled = { down -> expanded = !down },
+                )
+                page = shown
+                if (address.isNotEmpty()) shown.load(address)
+                lifecycle.awaitAway(StaysMs) { picking != null || shown.fetches > 0 }
+            } finally {
+                // The page goes first. Without the route its localhost would be this phone's.
+                page?.let {
+                    if (it.url.isNotEmpty()) address = it.url
+                    it.close()
+                }
+                page = null
+                tunnel.close()
             }
-            page = null
-            tunnel.close()
         }
         // It opens where it was as soon as somebody looks again.
         lifecycle.withStarted { attempt++ }
@@ -151,8 +157,8 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
 
     val shown = page
     if (shown != null) LifecycleStartEffect(shown) {
-        shown.view.onResume()
-        onStopOrDispose { shown.view.onPause() }
+        shown.resume()
+        onStopOrDispose { shown.pause() }
     }
     // Kept as the page goes along, so that it opens there again even after Android has ended the app.
     LaunchedEffect(shown) { if (shown != null) snapshotFlow { shown.url }.collect { if (it.isNotEmpty()) address = it } }
@@ -166,15 +172,18 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
     // The address stays as it is. The effect above loads it again once the computer is there.
     fun reconnect() = if (link == Link.Online) shown?.reload() ?: Unit else connection.wake()
 
+    // A page that crashed has no view left to reload, so another one takes its place.
+    fun reload() { if (shown?.crashed == true) attempt++ else shown?.reload() }
+
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(bottom = Resting)) {
-            if (shown != null) key(shown) { AndroidView({ shown.view }, Modifier.fillMaxSize()) }
+            if (shown != null && !shown.crashed) key(shown) { AndroidView({ shown.view }, Modifier.fillMaxSize()) }
             val failure = shown?.failure
             when {
                 missing != null -> Cover { Notice(stringResource(R.string.live_no_localhost), stringResource(missing)) }
                 local && !shared -> Cover { Notice(stringResource(R.string.live_not_shared, name), stringResource(R.string.live_not_shared_detail)) }
                 shown == null -> Waiting(stringResource(R.string.live_opening_page))
-                shown.crashed -> Cover { Notice(stringResource(R.string.live_page_crashed), stringResource(R.string.live_page_crashed_detail), action = stringResource(R.string.live_try_again)) { attempt++ } }
+                shown.crashed -> Cover { Notice(stringResource(R.string.live_page_crashed), stringResource(R.string.live_page_crashed_detail), action = stringResource(R.string.live_try_again)) { reload() } }
                 failure != null -> Cover {
                     when (failure.trouble) {
                         TunnelTrouble.Port -> Notice(
@@ -204,11 +213,12 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
             BrowserBar(
                 url = url, machine = name.takeIf { local }, linked = link == Link.Online, expanded = expanded || away || shown?.failure != null || shown == null || exploring, onExpand = { expanded = true },
                 editable = shown != null, canGoBack = shown?.canGoBack == true, onClose = navigator::back,
-                onBack = { shown?.back() }, onReload = { shown?.reload() },
+                onBack = { shown?.back() }, onReload = { reload() },
                 onSubmit = { typed ->
                     // Another site's address is handed to the phone's browser by the page.
                     val next = webAddress(typed)?.let { loopbackAddress(it) ?: it }
                     if (next == null) navigator.toast(context.getString(R.string.live_not_an_address)) else shown?.load(next)
+                    if (next != null && shown?.crashed == true && loopbackAddress(next) != null) reload()
                 },
             ) { PaneButton() }
         }

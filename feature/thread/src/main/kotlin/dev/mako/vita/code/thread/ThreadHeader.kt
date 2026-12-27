@@ -21,6 +21,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -106,9 +107,16 @@ import kotlinx.serialization.json.put
 @Composable
 internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadShell?, first: OutgoingMessage?, status: ThreadStatus?, title: String, unlisted: Boolean, quiet: String?, asked: Asked?, onAsked: (Asked) -> Unit, tasks: TaskList?, now: NowState, onBack: (() -> Unit)?, onFind: () -> Unit) {
     val colors = Vita.colors
-    val projects by host.connection.shell.collectAsStateWithLifecycle()
-    val project = (shell?.projectId ?: first?.place?.projectId)?.let { projects.projects[it] }
-    val origin by remember(host) { host.states.map { threadOrigin(host.shell, it.thread) }.distinctUntilChanged() }.collectAsStateWithLifecycle(null)
+    val project = (shell?.projectId ?: first?.place?.projectId)?.let { id ->
+        key(host, id) {
+            remember { host.connection.shell.map { it.projects[id] }.distinctUntilChanged() }
+                .collectAsStateWithLifecycle(host.connection.shell.value.projects[id]).value
+        }
+    }
+    val metadata by host.parts.metadata.collectAsStateWithLifecycle()
+    val origin = remember(shell?.lineage, shell?.forkedFrom, shell?.delegatedFrom, metadata) {
+        threadOrigin(shell, metadata)
+    }
     val launcher = origin?.takeIf { it.kind == ThreadOrigin.Kind.Launched }?.thread
     val from = shell?.delegatedFrom?.let { say(R.string.thread_subagent_of, it.title) } ?: launcher?.let { say(R.string.thread_started_by, rememberName(it)) }
     // Where it is now counts more than the computer it was moved from.

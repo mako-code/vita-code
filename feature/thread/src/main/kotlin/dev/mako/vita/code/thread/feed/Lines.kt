@@ -128,9 +128,9 @@ internal sealed interface Line {
 
 /** Where a message is that the thread does not know yet. */
 @Immutable
-internal data class Pending(val entryId: String, val sending: Boolean, val waiting: Boolean) {
+internal data class Pending(val entryId: String, val createdAt: Long, val sending: Boolean, val waiting: Boolean) {
     companion object {
-        fun of(entry: Outgoing, sending: Boolean, offline: Boolean) = Pending(entry.id, sending, offline)
+        fun of(entry: Outgoing, sending: Boolean, offline: Boolean) = Pending(entry.id, entry.createdAt, sending, offline)
     }
 }
 
@@ -163,6 +163,8 @@ internal data class FeedView(
     private val places by lazy(LazyThreadSafetyMode.PUBLICATION) { HashMap<String, Int>(lines.size * 2).also { map -> lines.forEachIndexed { index, line -> map[line.key] = index } } }
 
     fun indexOf(key: String): Int? = places[key]
+
+    fun ownerOf(key: String): String? = indexOf(key)?.let { keyOwner(lines[it]) }
 
     /** The first line of what the agent said in the message, or the plan, [id]. */
     fun beginningOf(id: String): String? = lines.firstOrNull { it is Line.Block && it.messageId == id || it is Line.Pictures && it.messageId == id || it is Line.Template && it.messageId == id }?.key

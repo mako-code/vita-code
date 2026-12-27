@@ -121,7 +121,7 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
     val closed = remember(host) { mutableStateMapOf<String, Boolean>() }
     val sections = remember(board, filter, query, asking) { board?.visible(filter, query, asking.keys).orEmpty() }
     val rows = rememberLazyListState()
-    LaunchedEffect(query, filter) { rows.scrollToItem(0) }
+    LaunchedEffect(query, filter) { rows.requestScrollToItem(0) }
     // A list keeps the row at its top in place, wherever that row goes. At the very top it is the top that stays.
     SideEffect { if (rows.firstVisibleItemIndex == 0 && rows.firstVisibleItemScrollOffset == 0) rows.requestScrollToItem(0) }
     fun open(card: AgentCard) {

@@ -19,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +43,9 @@ internal class PageView(private val wrapper: MutableContextWrapper) : WebView(wr
     private var downY = 0f
     private var decided = false
     private var across = false
+    private var activeSlot: Any? = null
+    private var paused = false
+    private var ended = false
 
     init {
         setBackgroundColor(Color.TRANSPARENT)
@@ -65,6 +69,28 @@ internal class PageView(private val wrapper: MutableContextWrapper) : WebView(wr
     fun moveTo(context: Context) {
         wrapper.baseContext = context
     }
+
+    // The full-screen layer can be disposed a frame after the inline slot reclaimed this
+    // WebView. A late pause from the old slot would leave a live DOM with a blank surface.
+    fun resumeIn(slot: Any) {
+        if (ended || activeSlot === slot) return
+        activeSlot = slot
+        paused = false
+        onResume()
+    }
+
+    fun pauseIn(slot: Any) {
+        if (activeSlot == null || activeSlot === slot) pause()
+    }
+
+    fun pause() {
+        if (ended || paused) return
+        paused = true
+        activeSlot = null
+        onPause()
+    }
+
+    val resumed: Boolean get() = activeSlot != null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -101,14 +127,20 @@ internal class PageView(private val wrapper: MutableContextWrapper) : WebView(wr
     }
 
     /** Destroyed a moment later, since the page itself may be what calls. */
-    fun end() {
+    fun end(rendererGone: Boolean = false) {
+        if (ended) return
+        ended = true
+        activeSlot = null
         leaveParent()
-        stopLoading()
+        if (!rendererGone) stopLoading()
         Handler(Looper.getMainLooper()).post(::destroy)
     }
 
     /** Destroyed before this returns. Never called by the page. */
     fun endNow() {
+        if (ended) return
+        ended = true
+        activeSlot = null
         leaveParent()
         stopLoading()
         destroy()
@@ -166,7 +198,9 @@ internal class PageShelf {
         session.lastSeen = ++moment
         if (session.attached) return
         // One that is still on its way would start out of sight, where nothing pauses it.
-        if (session.view == null) session.opening?.cancel() else session.view?.onPause()
+        // A web view may have been created since the last composition, before its
+        // lifecycle observer saw it. The final slot still owns pausing it.
+        session.view?.pause() ?: session.opening?.cancel()
         sessions.values.filter { it.view != null && !it.attached }.sortedBy { it.lastSeen }.dropLast(MostIdle).forEach(PageSession::sleep)
     }
 
@@ -199,9 +233,10 @@ internal fun PageSlot(session: PageSession, shelf: PageShelf, modifier: Modifier
         onDispose { shelf.detach(session) }
     }
     val onTop = LocalOnTop.current
-    LifecycleResumeEffect(view, onTop) {
-        if (onTop) view?.onResume() else view?.onPause()
-        onPauseOrDispose { view?.onPause() }
+    val slot = remember(session) { Any() }
+    LifecycleResumeEffect(view, onTop, slot) {
+        if (onTop) view?.resumeIn(slot) else view?.pauseIn(slot)
+        onPauseOrDispose { view?.pauseIn(slot) }
     }
     AndroidView(
         factory = { context -> FrameLayout(context) },

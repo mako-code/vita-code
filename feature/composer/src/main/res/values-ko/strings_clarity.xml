@@ -17,7 +17,7 @@
     <string name="composer_show_changes">변경 사항 보기</string>
     <string name="composer_original">원문</string>
     <string name="composer_suggested">제안</string>
-    <string name="composer_apply">적용</string>
+    <string name="composer_use_suggestion">제안 사용</string>
     <string name="composer_use_original">원문 사용</string>
     <string name="composer_mode_words">음성을 텍스트로</string>
     <string name="composer_mode_sound">오디오 첨부</string>

@@ -299,7 +299,7 @@ internal fun UsageContent(padding: PaddingValues, first: UsageView, list: LazyLi
             if (first != UsageView.Limits && read.use != null) LaunchedEffect(Unit) {
                 val used = if (wide) 1 else 2
                 framesUntil { list.layoutInfo.totalItemsCount.takeIf { it > used } }
-                list.scrollToItem(used)
+                list.requestScrollToItem(used)
             }
             LazyColumn(Modifier.fillMaxSize().aboveDock(list, padding), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
                 item(key = "head", contentType = "head") {

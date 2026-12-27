@@ -31,6 +31,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -174,10 +175,11 @@ internal class DockShape(val now: NowState) {
     var focused by mutableStateOf(false)
 
     /** Whether a keyboard is there or on its way, so that the box changes with it and not after it. */
-    var keyboard: () -> Boolean by mutableStateOf({ false })
+    var keyboard: State<Boolean>? by mutableStateOf(null)
+    val keyboardOpen: Boolean get() = keyboard?.value == true
 
     /** Somebody writes the message, with the keyboard open. */
-    val typing: Boolean get() = focused && keyboard()
+    val typing: Boolean get() = focused && keyboardOpen
 
     /** What stands in the field, to be lifted out of it when it is sent. */
     val words = FieldWords()

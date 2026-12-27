@@ -17,7 +17,7 @@
     <string name="composer_show_changes">Visa ändringar</string>
     <string name="composer_original">Original</string>
     <string name="composer_suggested">Förslag</string>
-    <string name="composer_apply">Använd</string>
+    <string name="composer_use_suggestion">Använd förslaget</string>
     <string name="composer_use_original">Använd originalet</string>
     <string name="composer_mode_words">Tal till text</string>
     <string name="composer_mode_sound">Ljudbilaga</string>

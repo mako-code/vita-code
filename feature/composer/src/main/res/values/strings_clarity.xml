@@ -17,7 +17,7 @@
     <string name="composer_show_changes">Show changes</string>
     <string name="composer_original">Original</string>
     <string name="composer_suggested">Suggested</string>
-    <string name="composer_apply">Apply</string>
+    <string name="composer_use_suggestion">Use suggestion</string>
     <string name="composer_use_original">Use original</string>
     <string name="composer_mode_words">Speech to text</string>
     <string name="composer_mode_sound">Audio attachment</string>

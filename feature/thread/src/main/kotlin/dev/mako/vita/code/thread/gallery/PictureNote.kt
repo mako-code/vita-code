@@ -40,13 +40,11 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.motion.Springs
-import dev.mako.vita.code.ui.picture
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.OnPicture
 import dev.mako.vita.code.ui.theme.Vita
@@ -177,7 +175,7 @@ private fun Whole(note: PictureNote, modifier: Modifier) {
     val key = asset.key ?: target.key
     val request = remember(model, key) {
         if (model == null) note.copy.request(context, note.host.graph)
-        else ImageRequest.Builder(context).picture(model, key, asset.round > 0).placeholderMemoryCacheKey(note.copy.name).build()
+        else viewerPicture(context, model, key, asset.round > 0, standIn = note.copy.name).build()
     }
     AsyncImage(request, null, modifier.fillMaxSize(), contentScale = ContentScale.Fit, onSuccess = { if (model != null) asset.loaded() }, onError = { if (model != null) asset.failed() })
 }

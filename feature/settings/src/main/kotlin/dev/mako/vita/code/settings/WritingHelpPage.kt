@@ -126,8 +126,10 @@ fun WritingHelpPage(onBack: (() -> Unit)?) {
     val helpers = rememberHelpers(state)
     fun set(change: (WritingHelp) -> WritingHelp) { prefs[DevicePrefs.writingHelp] = change(prefs[DevicePrefs.writingHelp]) }
     val open = openSettings()
+    // A link from Notifications can lead here while the master switch is off.
+    val pending = LocalAim.current?.spot?.takeUnless { help.on || it == Spot.Help || it == Spot.HelpUsed }
     SettingPage(stringResource(R.string.settings_page_help), onBack) {
-        section("main") {
+        section("main", title = pending?.let { resources.getString(it.title) }) {
             ToggleRow(stringResource(R.string.settings_helpers_enable), help.on, Modifier.spot(Spot.Help)) { on -> set { it.copy(on = on) } }
             if (help.on) Where(helpers, state, help) { set(it) }
         }

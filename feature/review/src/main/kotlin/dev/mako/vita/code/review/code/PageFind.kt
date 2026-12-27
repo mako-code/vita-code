@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.review.R
@@ -157,6 +158,8 @@ internal fun rememberFoundInText(find: PageFind, blocks: List<MdBlock>?, list: L
         val (at, range) = hits.getOrNull(find.index) ?: return@LaunchedEffect
         val block = blocks?.getOrNull(at) ?: return@LaunchedEffect
         MarkdownFolds.reveal(block)
+        // The fold and its list may still be applying changes. Measure the revealed text next frame.
+        withFrameNanos { }
         list.scrollToItem(before + at)
         // A long block is gone into as far as the hit stands in it, and what leads up to it stays in sight.
         val info = list.layoutInfo

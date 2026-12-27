@@ -3,7 +3,7 @@ package dev.mako.vita.code.review.pull
 import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -15,6 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.providers
@@ -25,6 +29,7 @@ import dev.mako.vita.code.review.request
 import dev.mako.vita.code.review.review
 import dev.mako.vita.code.review.said
 import dev.mako.vita.code.review.say
+import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.protocol.ProjectShell
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.review.ForgeLabel
@@ -99,6 +104,9 @@ class PullListModel(private val store: ReviewStore, private val scope: Coroutine
 
     /** Changed again while it was being read, so that what is on its way is old already. */
     private val again = HashSet<String>()
+
+    /** Computers whose news nobody listened to for a while, so that their lists may be old. */
+    private val unheard = HashSet<String>()
 
     /** The rows as they lay when news came. They stay in their places until the reader asks for the list anew. */
     private var before by mutableStateOf(emptyList<String>())
@@ -234,10 +242,19 @@ store.repositoriesSeen.toList() + choice.named,
         if (!isOnline) replied.keys.filter { it.startsWith("$environmentId\n") }.forEach { replied.remove(it) }
         val was = online[environmentId]
         online[environmentId] = isOnline
-        if (isOnline && was != true) {
+        val missed = isOnline && unheard.remove(environmentId)
+        // What came meanwhile moves no row, as if it had been heard.
+        if (missed && was == true) before = rows.map { it.key }
+        if (isOnline && (was != true || missed)) {
             targets.filter { it.environmentId == environmentId }.forEach { load(it) }
             if (moreError != null) loadMore(retry = true)
         }
+    }
+
+    /** Nobody looks any more. All stays as it is, and is read again once [reach] tells of a computer after that. */
+    fun leave() {
+        unheard += online.keys
+        again.clear()
     }
 
     private suspend fun restore(target: Target) {
@@ -413,13 +430,18 @@ fun rememberPullList(connections: List<EnvironmentConnection>, controls: PullLis
     val store = review()
     val scope = rememberCoroutineScope()
     val model = remember { PullListModel(store, scope) }
-    // A project that joins or gets another repository changes what there is to choose from, and who is asked about.
-    LaunchedEffect(connections, controls, query, choice) { projectsOf(connections).collect { model.show(connections, controls, query, choice, it) } }
-    LaunchedEffect(store, model) { snapshotFlow { store.pullChanges }.drop(1).collect { model.connected().forEach(model::touch) } }
-    LaunchedEffect(connections) {
-        for (connection in connections) {
-            launch { connection.link.collectLatest { model.reach(connection.id, it) } }
-            launch { runCatchingStream { connection.follow("pullRequests.subscribeRefreshes", buildJsonObject { put("scoped", true) }).debounce(400).collect { model.touch(connection.id) } } }
+    // A computer can stay connected while the app is out of sight, and then nobody needs the list. The bar tells of it beside
+    // the other places too, so it goes by the window and not by its own tab, whose life stops with every other place.
+    CompositionLocalProvider(LocalLifecycleOwner provides (LocalView.current.findViewTreeLifecycleOwner() ?: LocalLifecycleOwner.current)) {
+        LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
+        // A project that joins or gets another repository changes what there is to choose from, and who is asked about.
+        WhileSeen(connections, controls, query, choice) { projectsOf(connections).collect { model.show(connections, controls, query, choice, it) } }
+        WhileSeen(store, model) { snapshotFlow { store.pullChanges }.drop(1).collect { model.connected().forEach(model::touch) } }
+        WhileSeen(connections) {
+            for (connection in connections) {
+                launch { connection.link.collectLatest { model.reach(connection.id, it) } }
+                launch { runCatchingStream { connection.follow("pullRequests.subscribeRefreshes", buildJsonObject { put("scoped", true) }).debounce(400).collect { model.touch(connection.id) } } }
+            }
         }
     }
     return model

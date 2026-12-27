@@ -1,10 +1,13 @@
 package dev.mako.vita.code.first
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -178,9 +181,15 @@ private fun Leads(tour: Tour, workspace: Workspace, computer: ExampleComputer, g
 /** Stands where the examples end: what is really on a computer. */
 @Composable
 fun NeedsComputer(modifier: Modifier = Modifier) {
-    val examples = LocalExamples.current ?: return
+    if (LocalExamples.current == null) return
+    // SampleLine already offers to connect. Go back within the sample, whether this is a tab or a page.
+    val back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
     Box(modifier.fillMaxSize().background(Vita.colors.ground).statusBarsPadding(), contentAlignment = Alignment.Center) {
-        Empty(stringResource(R.string.first_needs), stringResource(R.string.first_needs_computer), Modifier.widthIn(max = 480.dp), action = stringResource(if (examples.alone) R.string.first_connect else R.string.first_leave)) { examples.leave(Rect.Zero) }
+        Empty(
+            stringResource(R.string.first_needs), stringResource(R.string.first_needs_computer),
+            Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
+            action = stringResource(R.string.app_back), onAction = back::onBackPressed,
+        )
     }
 }
 

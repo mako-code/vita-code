@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Images par seconde de la vague</string>
     <string name="settings_wave_rate_auto">Automatique</string>
-    <string name="settings_wave_rate_auto_detail">%1$d par seconde au repos, toutes celles de votre écran quand la page bouge, et %2$d quand votre téléphone économise l’énergie.</string>
+    <string name="settings_wave_rate_auto_detail">L’onde suit la fréquence de l’écran pendant les interactions. Au repos, elle passe à %1$d images par seconde, puis à %2$d après 8 secondes ou en mode économie d’énergie.</string>
     <string name="settings_wave_rate_of">%1$d par seconde</string>
     <string name="settings_wave_rate_least">Consomme le moins de batterie.</string>
     <string name="settings_wave_rate_most">La plus fluide. Consomme le plus de batterie.</string>

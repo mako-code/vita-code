@@ -2,21 +2,27 @@ package dev.mako.vita.code.thread
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil3.SingletonImageLoader
 import coil3.request.Options
+import dev.mako.vita.code.data.AssetRef
 import dev.mako.vita.code.data.AssetUrl
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.ThreadPhase
+import dev.mako.vita.code.data.canReadChats
 import dev.mako.vita.protocol.PictureSource
 import dev.mako.vita.protocol.SeenPicture
+import dev.mako.vita.protocol.str
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -92,6 +98,45 @@ private class RunPreviews(private val host: ThreadHost, private val run: String)
 
 private suspend fun PictureCopy.saved(graph: Graph): Boolean =
     read != null && graph.environments.pictures.hasCopy(read, file) && PictureFiles.hasHeader(file)
+
+/** Reuse the same private copy from chat and Gallery. Never guess by filename, send
+ * another request or show a copy from an earlier pairing of this computer. */
+@Composable
+internal fun ThreadHost.savedPreview(ref: AssetRef?, known: PictureCopy? = null): PictureCopy? {
+    if (known == null && ref == null) return null
+    val scopes by connection.scopes.collectAsStateWithLifecycle()
+    if (!session.source.current() || !scopes.canReadChats() || ref?.readable(scopes) == false) return null
+    var preview by remember(this, ref, known) { mutableStateOf<PictureCopy?>(null) }
+    LaunchedEffect(this, ref, known) {
+        preview = withContext(Dispatchers.IO) {
+            val copy = known ?: run {
+                val picture = mediaParts.seen.displayedPicture(ref ?: return@withContext null)
+                PictureCopy(graph, ThreadKey(environmentId, threadId), picture)
+            }
+            copy.takeIf {
+                it.target.asset == ref && it.read?.cacheTag == session.source.cacheTag && it.current() && it.saved(graph)
+            }
+        }
+    }
+    return preview?.takeIf { it.current(scopes) }
+}
+
+private suspend fun StateFlow<List<SeenPicture>>.displayedPicture(ref: AssetRef): SeenPicture {
+    val resource = ref.resource
+    val tag = resource["_tag"].str()
+    // The visible row owns this wait. A cold offline index can take several seconds,
+    // and leaving the row cancels the lookup. Compare the full ref before using a copy.
+    return mapNotNull { pictures ->
+        pictures.lastOrNull { picture ->
+            !picture.film && when (val from = picture.source) {
+                is PictureSource.File -> tag == "media-file" && from.path == resource["path"].str()
+                is PictureSource.Sent -> tag == "attachment" && from.id == resource["attachmentId"].str()
+                is PictureSource.Output -> tag == "tool-output-image" && from.itemId == resource["itemId"].str()
+                is PictureSource.Web -> false
+            } && picture.target(ref.environmentId).asset == ref
+        }
+    }.first()
+}
 
 /** An image can finish drawing before the conversation index catches up, especially from
  * memory. Some inline images never belong to Gallery, so don't keep a collector for those. */

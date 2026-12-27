@@ -40,7 +40,7 @@
     <string name="audit_hops">Do computador ao celular</string>
     <string name="audit_hop_phone">Este celular</string>
     <string name="audit_hop_waits">Vem depois</string>
-    <string name="audit_hop_none">Nenhum computador foi adicionado ainda.</string>
+    <string name="audit_hop_none">Adicione ou ative um computador para receber alertas.</string>
     <string name="audit_hop_without">Não é possível enviar push para este celular: %1$s.</string>
     <string name="audit_hop_relay">O motivo está abaixo do endereço.</string>
     <string name="audit_hop_push">O push está desativado.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Versão %1$s</string>
     <string name="audit_report_preview">Ver prévia do relatório</string>
     <string name="audit_report_about">É exatamente isto que será copiado. Endereços, e-mails e chaves reconhecidos já estão ocultos. Nomes de arquivos podem permanecer.</string>
+    <string name="audit_delivery_waiting">As notificações push estão sendo configuradas. Os alertas chegam enquanto o celular está conectado.</string>
+    <string name="audit_delivery_restart">Para concluir a troca de relay, abra as configurações do Android abaixo, toque em “Forçar parada” e abra o Vita Code de novo. Até lá, os alertas chegam enquanto o celular está conectado.</string>
+    <string name="audit_delivery_failed">As notificações push estão indisponíveis. O Vita Code tentará de novo. Os alertas chegam enquanto o celular está conectado.</string>
+    <string name="audit_delivery_away">Os computadores offline voltarão a enviar notificações push assim que se reconectarem.</string>
 </resources>

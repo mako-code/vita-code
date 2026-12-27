@@ -37,10 +37,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Draft
 import dev.mako.vita.code.data.Drafts
@@ -59,8 +63,6 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.confirm
 import dev.mako.vita.code.ui.theme.Vita
-import dev.mako.vita.protocol.GitStatus
-import dev.mako.vita.protocol.GitStatusReducer
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectShell
@@ -190,15 +192,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
     val catalog by produceState(ModelCatalog.Empty, config, project?.id, cwd) { value = withContext(Dispatchers.Default) { ModelCatalog.of(config, project?.id, cwd) } }
     val file by produceState<JsonObject?>(null, connection.id, project?.workspaceRoot, online) { value = if (online && project != null) projectFile(connection, project.workspaceRoot) else null }
     val defaults = remember(config, project, file, shell.threads.size) { taskDefaults(config, project, file, shell.threads.values.any { it.projectId == project?.id }) }
-    val status by produceState<GitStatus?>(null, connection.id, cwd) {
-        value = null
-        val reducer = GitStatusReducer()
-        if (cwd != null) try {
-            connection.follow("subscribeVcsStatus", buildJsonObject { put("cwd", cwd) }).collect { event -> event.obj()?.let(reducer::apply)?.let { value = it } }
-        } catch (_: RpcException) {
-            value = null
-        }
-    }
+    val status = rememberGitStatus(connection, cwd)
     val repositories by produceState<List<Repository>>(emptyList(), connection.id, project?.id, online) { value = if (online && project != null) trackedRepositories(connection, project.id) else emptyList() }
     val isGit = status?.isRepository == true || project?.repositoryIdentity != null
     val branches = isGit || repositories.isNotEmpty()
@@ -378,7 +372,9 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
 
     // Read apart, so that a key pressed in the field does not draw the whole page again.
     val carries by remember(draft) { derivedStateOf { draft.liveFiles().isNotEmpty() || draft.liveRecords().isNotEmpty() } }
-    val tuning by remember(draft, catalog, selection) { derivedStateOf { catalog.summary(selection, draft.string) } }
+    val tuning by remember(draft, catalog, selection, LocalConfiguration.current.locales) {
+        derivedStateOf { catalog.summary(selection) { draft.string } }
+    }
     val laterProblem = when {
         // A plan names what the agent may do, which is the computer's to say first.
         !online || config == null -> stringResource(R.string.composer_later_needs, connection.saved.label)
@@ -579,19 +575,23 @@ internal class Clone(val projectId: String, val phase: String, val stage: String
 
 @Composable
 internal fun rememberClone(connection: EnvironmentConnection, projectId: String?): Clone? {
-    val clone by produceState<Clone?>(null, connection.id, projectId) {
+    val owner = LocalLifecycleOwner.current
+    val clone by produceState<Clone?>(null, connection.id, projectId, owner) {
         value = null
         if (projectId == null || connection.descriptor.value?.has("projectCloneTracking") != true) return@produceState
-        try {
-            connection.follow("subscribeProjectClones").collect { list ->
-                value = list.arr().orEmpty().mapNotNull { it.obj() }.find { it["projectId"].str() == projectId }?.let {
-                    Clone(projectId, it["phase"].str() ?: "running", it["stage"].str(), it["percent"].long(), it["stalled"].toString() == "true", it["error"].str())
-                }?.takeIf { it.phase != "done" }
+        // Each time it begins with all clones there are, so whoever comes back sees how far it is.
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                connection.follow("subscribeProjectClones").collect { list ->
+                    value = list.arr().orEmpty().mapNotNull { it.obj() }.find { it["projectId"].str() == projectId }?.let {
+                        Clone(projectId, it["phase"].str() ?: "running", it["stage"].str(), it["percent"].long(), it["stalled"].toString() == "true", it["error"].str())
+                    }?.takeIf { it.phase != "done" }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: RpcException) {
+                value = null
             }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: RpcException) {
-            value = null
         }
     }
     return clone

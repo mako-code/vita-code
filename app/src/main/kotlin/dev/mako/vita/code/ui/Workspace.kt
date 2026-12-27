@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.settings.SettingsPages
 import dev.mako.vita.code.ui.chats.ChatsBeside
 import dev.mako.vita.code.ui.motion.PageTrail
@@ -411,8 +412,20 @@ internal fun Workspace.newTask(graph: Graph, useHome: Boolean = place == Place.H
         val id = shell?.threads?.get(open.threadId)?.projectId
         val project = id?.let { shell.projects[it] }
         if (project != null && !project.isScratch && project.archivedAt == null) {
-            return Route.NewThread(open.environmentId, project.id)
+            return Route.NewThread(open.environmentId, project.id).fromBar(graph)
         }
     }
-    return if (useHome) frame.newThread else Route.NewThread()
+    return if (useHome) frame.newThread.fromBar(graph) else Route.NewThread()
+}
+
+/** The plus in the rail and in the bottom bar reopens the same editor. A visible chat
+ * suggests a destination, but must never move a draft written for a different one. */
+private fun Route.NewThread.fromBar(graph: Graph): Route.NewThread {
+    if (environmentId == null || projectId == null || !graph.drafts.whole) return this
+    val key = Drafts.task()
+    val draft = graph.drafts.open(key)
+    if (draft.underway != null) return this
+    val where = draft.place
+    if (where != null && (where.environmentId != environmentId || where.projectId != projectId)) return this
+    return copy(draftId = key)
 }

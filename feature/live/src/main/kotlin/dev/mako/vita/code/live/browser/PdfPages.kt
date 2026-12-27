@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -36,13 +36,14 @@ import dev.mako.vita.code.live.R
 import dev.mako.vita.code.live.Waiting
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.LiveWords
-import dev.mako.vita.protocol.await
-import java.io.Closeable
+import dev.mako.vita.protocol.readResponse
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -55,65 +56,61 @@ private class Piece(val page: Int, val top: Int, val height: Int)
 /** Android refuses to draw a picture of more than 100 MB, and a graphics chip one that is longer than its textures. */
 private const val TallestPicture = 4096
 
-/** An open document. The system can draw only one page of it at a time. */
-private class Pdf(private val file: File) : Closeable {
+/** An open document. The system can draw only one page of it at a time. Whoever opened it has to close it. */
+private class Pdf(private val descriptor: ParcelFileDescriptor, private val renderer: PdfRenderer, val ratios: List<Float>) {
     private val turn = Mutex()
-    private val renderer = PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY))
-    val ratios: List<Float> = List(renderer.pageCount) { index -> renderer.openPage(index).use { it.width.toFloat() / it.height } }
-    @Volatile private var closed = false
-    private val freed = AtomicBoolean()
+    private var closed = false
 
     fun pieces(width: Int): List<Piece> = ratios.flatMapIndexed { index, ratio ->
         val tall = (width / ratio).roundToInt().coerceAtLeast(1)
         (0 until tall step TallestPicture).map { Piece(index, it, minOf(TallestPicture, tall - it)) }
     }
 
-    suspend fun draw(piece: Piece, width: Int): Bitmap? = try {
+    suspend fun draw(piece: Piece, width: Int): Bitmap? = withContext(Dispatchers.IO) {
         turn.withLock {
-            withContext(Dispatchers.IO) {
-                if (closed) return@withContext null
-                renderer.openPage(piece.page).use { page ->
-                    val scale = width / page.width.toFloat()
-                    val place = Matrix().apply { setScale(scale, scale); postTranslate(0f, -piece.top.toFloat()) }
-                    Bitmap.createBitmap(width, piece.height, Bitmap.Config.ARGB_8888).also {
-                        it.eraseColor(android.graphics.Color.WHITE)
-                        page.render(it, null, place, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    }
+            if (closed) return@withLock null
+            renderer.openPage(piece.page).use { page ->
+                val scale = width / page.width.toFloat()
+                val place = Matrix().apply { setScale(scale, scale); postTranslate(0f, -piece.top.toFloat()) }
+                Bitmap.createBitmap(width, piece.height, Bitmap.Config.ARGB_8888).also {
+                    it.eraseColor(android.graphics.Color.WHITE)
+                    page.render(it, null, place, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 }
             }
         }
-    } finally {
-        if (closed) free()
     }
 
-    /** Whoever is last lets go: a page may still be drawn when the document is closed. */
-    private fun free() {
-        if (!turn.tryLock()) return
-        if (freed.compareAndSet(false, true)) renderer.close()
-        turn.unlock()
-    }
-
-    override fun close() {
+    /** A page being drawn finishes first. */
+    suspend fun close() = turn.withLock {
         closed = true
-        free()
-        file.delete()
+        runCatching { renderer.close() }
+        runCatching { descriptor.close() }
+        Unit
     }
 
     companion object {
-        suspend fun open(context: Context, http: OkHttpClient, url: String): Pdf = withContext(Dispatchers.IO) {
+        /** Called off the main thread. */
+        suspend fun open(context: Context, http: OkHttpClient, url: String): Pdf {
             val file = File.createTempFile("document", ".pdf", context.cacheDir)
-            http.newCall(Request.Builder().url(url).build()).await().use { response ->
-                if (!response.isSuccessful) throw IOException(LiveWords.current.answeredError(response.code))
-                file.outputStream().use { response.body.byteStream().copyTo(it) }
+            val descriptor = try {
+                http.newCall(Request.Builder().url(url).build()).readResponse { response ->
+                    if (!response.isSuccessful) throw IOException(LiveWords.current.answeredError(response.code))
+                    file.outputStream().use { response.body.byteStream().copyTo(it) }
+                }
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            } finally {
+                // An open descriptor keeps the content without the name, so nothing is left behind however this ends.
+                file.delete()
             }
+            var renderer: PdfRenderer? = null
             try {
-                Pdf(file)
-            } catch (error: IOException) {
-                file.delete()
-                throw error
-            } catch (error: SecurityException) {
-                file.delete()
-                throw IOException(context.getString(R.string.live_document_password), error)
+                val opened = PdfRenderer(descriptor)
+                renderer = opened
+                return Pdf(descriptor, opened, List(opened.pageCount) { index -> opened.openPage(index).use { it.width.toFloat() / it.height } })
+            } catch (error: Throwable) {
+                runCatching { renderer?.close() }
+                runCatching { descriptor.close() }
+                throw if (error is SecurityException) IOException(context.getString(R.string.live_document_password), error) else error
             }
         }
     }
@@ -124,16 +121,24 @@ private class Pdf(private val file: File) : Closeable {
 internal fun PdfPages(url: String, http: OkHttpClient, bottom: PaddingValues, modifier: Modifier = Modifier, /** Another one fetches the document again. */ round: Int = 0) {
     val context = LocalContext.current
     var attempt by remember { mutableIntStateOf(0) }
-    val document by produceState<Result<Pdf>?>(null, url, attempt, round) {
-        value = null
-        value = try {
-            Result.success(Pdf.open(context, http, url))
-        } catch (error: IOException) {
-            Result.failure(error)
+    val document by key(url, attempt, round) {
+        produceState<Result<Pdf>?>(null) {
+            var owned: Pdf? = null
+            try {
+                // The page can be left after the document was opened but before it gets here.
+                val pdf = withContext(Dispatchers.IO) { Pdf.open(context, http, url).also { owned = it } }
+                value = Result.success(pdf)
+                awaitCancellation()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                value = Result.failure(error)
+            } finally {
+                owned?.let { withContext(NonCancellable + Dispatchers.IO) { it.close() } }
+            }
         }
     }
     val pdf = document?.getOrNull()
-    DisposableEffect(pdf) { onDispose { pdf?.close() } }
     Box(modifier.fillMaxSize().background(Vita.colors.ground)) {
         when {
             pdf != null -> BoxWithConstraints {

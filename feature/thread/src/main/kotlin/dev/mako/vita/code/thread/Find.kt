@@ -96,6 +96,7 @@ internal class FindState(private val host: ThreadHost, private val model: FeedMo
         occurrence = match?.get("occurrence").long()?.toInt() ?: 0
         val target = entry ?: return null.also { mark() }
         val line = model.reveal(target, match?.get("runId").str())
+        if (line != null) entry = model.view.value.ownerOf(line) ?: target
         mark()
         return active() ?: line
     }

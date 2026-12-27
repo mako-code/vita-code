@@ -173,7 +173,9 @@ fun HomePane(padding: PaddingValues) {
         val at = snapshotFlow { latest.value.takeIf { it.state.openThread == returning }?.placeOf(returning) }.first { it != null } ?: return@LaunchedEffect
         val shown = list.layoutInfo.visibleItemsInfo.find { it.key == returning }
         if (shown == null || shown.offset < ui.toolsHeight || shown.offset + shown.size > list.layoutInfo.viewportEndOffset) {
-            list.scrollToItem(at, if (at > (latest.value.placeOf(Tools) ?: at)) -ui.toolsHeight else 0)
+            // Opening a link can also replace the board in this composition. Forcing a measure
+            // from this effect re-enters a row before Compose applies it. Anchor the next layout.
+            list.requestScrollToItem(at, if (at > (latest.value.placeOf(Tools) ?: at)) -ui.toolsHeight else 0)
         }
     }
     LaunchedEffect(frame.wish, front) {
@@ -247,13 +249,13 @@ private suspend fun grant(wish: HomeWish, store: HomeStore, ui: HomeUi, list: La
             store.filter { HomeFilter(wish.environmentId.takeIf { project == null }, project) }
         }
         HomeWish.Threads -> withTimeoutOrNull(4_000) {
-            snapshotFlow { page().placeOf(Tools) }.first { it != null }?.let { list.scrollToItem(it) }
+            snapshotFlow { page().placeOf(Tools) }.first { it != null }?.let { list.requestScrollToItem(it) }
         }
         HomeWish.Settled -> withTimeoutOrNull(4_000) {
             store.sections { it.copy(shelves = it.shelves + ThreadSection.Settled) }
             val shelf = snapshotFlow { page().items.find { it is HomeItem.Shelf && it.section == ThreadSection.Settled && it.open } }.first { it != null }
             // Below the field, which stays at the upper edge.
-            shelf?.let { page().placeOf(it.key) }?.let { list.scrollToItem(it, -ui.toolsHeight) }
+            shelf?.let { page().placeOf(it.key) }?.let { list.requestScrollToItem(it, -ui.toolsHeight) }
         }
     }
 }

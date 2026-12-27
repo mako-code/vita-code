@@ -367,6 +367,7 @@ internal fun ThreadRow.spoken(plan: PlanProgress? = null): String = listOfNotNul
     if (pending) say(R.string.home_spoken_syncing) else status?.text ?: time.takeIf { it.isNotEmpty() }?.let { if (section == ThreadSection.Snoozed) say(R.string.home_spoken_wakes, it) else it },
     plan?.takeIf { status?.kind == ThreadStatus.Working }?.let { say(R.string.home_spoken_steps, it.done, it.total) },
     note ?: said.takeIf { unread }, project.takeIf { it.isNotEmpty() }, machine, providers.lastOrNull()?.takeIf { it.isNotEmpty() },
+    draft?.let { say(R.string.home_unsent_draft) + Between + it },
     pull?.let {
         val sentence = when (it.state) {
             "draft" -> R.string.home_spoken_pull_draft

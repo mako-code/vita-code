@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Frame rate of the wave</string>
     <string name="settings_wave_rate_auto">Automatic</string>
-    <string name="settings_wave_rate_auto_detail">%1$d a second at rest, every frame of your screen while the page moves, and %2$d while your phone saves power.</string>
+    <string name="settings_wave_rate_auto_detail">The wave follows your display during interaction. At rest it runs at %1$d fps, then %2$d after 8 seconds or in Battery Saver.</string>
     <string name="settings_wave_rate_of">%1$d a second</string>
     <string name="settings_wave_rate_least">Uses the least battery.</string>
     <string name="settings_wave_rate_most">The smoothest. Uses the most battery.</string>

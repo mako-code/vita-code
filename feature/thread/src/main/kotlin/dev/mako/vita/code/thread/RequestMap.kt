@@ -240,7 +240,7 @@ private fun Requests(map: RequestMap, close: () -> Unit) {
     val at by remember(map, view) { derivedStateOf { map.current(view) } }
     val list = rememberLazyListState((at - 2).coerceAtLeast(0))
     val unloaded = live.lines.firstOrNull() is Line.Earlier
-    LaunchedEffect(found.query) { if (found.query.isNotEmpty()) list.scrollToItem(0) }
+    LaunchedEffect(found.query) { if (found.query.isNotEmpty()) list.requestScrollToItem(0) }
     SheetBody(say(R.string.thread_requests_map)) {
         if (query.isNotEmpty() || live.requests.size >= WorthAFilter) TextBox(
             query, { query = it }, say(R.string.thread_detail_filter), Modifier.padding(bottom = 10.dp),

@@ -17,7 +17,7 @@
     <string name="composer_show_changes">Änderungen anzeigen</string>
     <string name="composer_original">Original</string>
     <string name="composer_suggested">Vorschlag</string>
-    <string name="composer_apply">Übernehmen</string>
+    <string name="composer_use_suggestion">Vorschlag übernehmen</string>
     <string name="composer_use_original">Original verwenden</string>
     <string name="composer_mode_words">Sprache wird Text</string>
     <string name="composer_mode_sound">Audioanhang</string>

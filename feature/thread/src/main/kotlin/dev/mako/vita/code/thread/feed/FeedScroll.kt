@@ -644,7 +644,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     private fun near(goal: Goal) {
         val info = list.layoutInfo
         val at = (if (goal is Goal.At) find(goal.line) else count - 1) ?: return
-        if (at < 0 || goal == Goal.End && (info.lastLine()?.index ?: 0) >= at) return put(goal)
+        // A restored list can show only the space reserved below a sent message.
+        // Adding a third of a screen to a short exchange would land in that same space again.
+        val last = info.lastLine() ?: return put(goal)
+        if (at < 0 || goal == Goal.End && last.index >= at) return put(goal)
         // Far down in a line that is in sight already.
         if (goal is Goal.At && goal.share > 0f) seen(goal.line)?.let {
             val to = within(goal) - goal.down

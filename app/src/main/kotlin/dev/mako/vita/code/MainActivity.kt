@@ -40,6 +40,7 @@ import dev.mako.vita.code.links.Incoming
 import dev.mako.vita.code.links.takeIncoming
 import dev.mako.vita.code.ui.App
 import dev.mako.vita.code.ui.Keys
+import dev.mako.vita.code.ui.keepWindowFocus
 import dev.mako.vita.code.ui.motion.Beat
 import dev.mako.vita.code.ui.motion.Below
 import dev.mako.vita.code.ui.motion.LocalBelow
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
         shown = true
         // Home is put together off the main thread, so that can begin before there is a page to ask for it.
         lifecycleScope.launch(Dispatchers.Default) { warmHome(vita.graph) }
+        keepWindowFocus()
         setContent {
             VitaTheme(vita.graph.prefs) {
                 CompositionLocalProvider(LocalUriHandler provides links, LocalBelow provides below, LocalOpening provides opening, LocalWaits provides splash?.waits) {
@@ -198,6 +200,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Beat.of.resume()
         vita.outside = false
         // Whoever comes for something else has not seen the chat that was open last.
         if (incoming.value == null) vita.watch.seen()
@@ -265,12 +268,15 @@ class MainActivity : ComponentActivity() {
      */
     private fun rest(rests: Boolean) {
         window.decorView.removeCallbacks(fast)
-        // Not in the frame in which the window takes the wave back, which has enough to do.
-        if (!rests) return window.decorView.postOnAnimationDelayed(fast, 32)
+        // Ask on the first frame of a gesture. A fixed delay here drops the first few frames on a fast screen.
+        if (!rests) return window.decorView.postOnAnimation(fast)
         val current = runCatching { display }.getOrNull() ?: return
-        val rate = Beat.shown(Beat.of.most, Beat.of.rest)
+        val rate = Beat.shown(Beat.of.most, Beat.of.displayRest)
+        if (rate <= 0) return
         val slow = current.supportedModes.filter { it.physicalWidth == current.mode.physicalWidth && it.refreshRate.roundToInt() % rate == 0 }.minByOrNull { it.refreshRate } ?: return
-        window.attributes = window.attributes.apply { preferredDisplayModeId = slow.modeId }
+        if (window.attributes.preferredDisplayModeId != slow.modeId) {
+            window.attributes = window.attributes.apply { preferredDisplayModeId = slow.modeId }
+        }
     }
 
     /** Some phones hold apps at 60 Hz until they ask for more. */
@@ -279,6 +285,8 @@ class MainActivity : ComponentActivity() {
         val best = current.supportedModes
             .filter { it.physicalWidth == current.mode.physicalWidth }
             .maxByOrNull { it.refreshRate } ?: return
+        if (window.attributes.preferredDisplayModeId == best.modeId &&
+            window.attributes.layoutInDisplayCutoutMode == WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS) return
         window.attributes = window.attributes.apply {
             preferredDisplayModeId = best.modeId
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -294,6 +302,14 @@ class MainActivity : ComponentActivity() {
 
         /** There has been a screen since the app runs. */
         var shown = false
+
+        /** As in a new process, for a test that starts another app in this one. */
+        fun forget() {
+            reopenedAt = 0L
+            failures = 0
+            startsOver = false
+            shown = false
+        }
 
         /** On the mark of what a test lays over the page in place of Android's own splash screen, which only Android can make. */
         const val Mark = "mark"

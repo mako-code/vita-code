@@ -348,5 +348,5 @@ internal fun rememberFilling(draft: Draft, help: Help, dock: DockShape): Filling
     val scope = rememberCoroutineScope()
     val graph = LocalGraph.current
     val marks = rememberMarks(draft)
-    return remember(draft, help, dock) { Filling(draft, graph, help, marks, dock.words, { dock.keyboard() }, scope) }
+    return remember(draft, help, dock) { Filling(draft, graph, help, marks, dock.words, { dock.keyboardOpen }, scope) }
 }

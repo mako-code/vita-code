@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -66,6 +69,7 @@ import dev.mako.vita.protocol.promptLink
 import dev.mako.vita.protocol.replaceReferences
 import dev.mako.vita.protocol.rewindBefore
 import dev.mako.vita.protocol.str
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -231,7 +235,10 @@ private fun Below(host: ThreadHost, line: Line.Sent, origin: Origin, turns: Turn
         // Nothing else says that a message can be held.
         if (line.newest && pending == null) IconButton(Icons.More, say(R.string.thread_more_about_message), Modifier.besideWords(), tint = colors.muted, enabled = landed) { host.messageMenu(line, origin, turns) }
         // The guard of the second tap runs by the clock, and a slow phone can still be on the way then.
-        if (pending != null && !pending.sending) IconButton(Icons.Pencil, say(R.string.thread_edit_this_message), Modifier.besideWords(), tint = colors.muted, enabled = landed) { host.recall(pending) }
+        if (pending != null && !pending.sending) {
+            val ready = rememberRecallReady(pending)
+            IconButton(Icons.Pencil, say(R.string.thread_edit_this_message), Modifier.besideWords(), tint = colors.muted, enabled = landed && ready) { host.recall(pending) }
+        }
     }
     line.message.item?.modelSwitch?.let { change ->
         val name = remember(change) { host.modelName(change.to) }
@@ -265,10 +272,23 @@ internal fun ThreadHost.modelName(selection: dev.mako.vita.protocol.ModelSelecti
  */
 private const val JustSentMs = 800L
 
+/** Keep the pencil visibly disabled for the same interval that prevents a second tap on Send. */
+@Composable
+private fun rememberRecallReady(pending: Pending): Boolean {
+    val wait = remember(pending.entryId, pending.createdAt) {
+        val age = System.currentTimeMillis() - pending.createdAt
+        if (age in 0 until JustSentMs) JustSentMs - age else 0L
+    }
+    var ready by remember(pending.entryId, wait) { mutableStateOf(wait == 0L) }
+    if (!ready) LaunchedEffect(pending.entryId, wait) {
+        delay(wait)
+        ready = true
+    }
+    return ready
+}
+
 /** Takes an unsent message back into the composer. */
 private fun ThreadHost.recall(pending: Pending) = act {
-    val sent = graph.outbox.entries.value.find { it.id == pending.entryId }?.createdAt
-    if (sent != null && System.currentTimeMillis() - sent in 0 until JustSentMs) return@act
     if (graph.outbox.recall(pending.entryId) == null) navigator.toast(say(R.string.thread_that_message_is_already_on_its))
 }
 

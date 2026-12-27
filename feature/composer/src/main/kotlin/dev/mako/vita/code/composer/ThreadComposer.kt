@@ -163,7 +163,8 @@ internal fun ThreadComposer(environmentId: String, threadId: String, states: Flo
     val scope = rememberCoroutineScope()
     val facts = remember(connection, threadId, states) {
         val history = ComposerHistory()
-        combine(states, connection.shell.map { it.threads[threadId] }.distinctUntilChanged(), connection.config) { state, shell, config -> Triple(state, shell, config) }
+        val row = connection.shell.map { it.threads[threadId] }.distinctUntilChanged(::sameWritingState)
+        combine(states, row, connection.config) { state, shell, config -> Triple(state, shell, config) }
             .conflate().map { (state, shell, config) -> factsOf(state, shell, config, System.currentTimeMillis(), history) }
             .distinctUntilChanged().flowOn(Dispatchers.Default)
             // Nobody types while the app is out of sight.
@@ -204,7 +205,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val starts = unseen.firstOrNull { it.startsThread }?.message ?: opening.value
     SideEffect { opening.value = starts }
     val projectId = shell?.projectId ?: starts?.place?.projectId
-    val project = remember(projectId, connection.shell.collectAsStateWithLifecycle().value.projects) { projectId?.let { connection.shell.value.projects[it] } }
+    // A word in any other conversation changes the shared shell. Only changes to this project
+    // and the title of a side chat's parent affect the field.
+    val workspace = connection.shell.collectAsStateWithLifecycle()
+    val project by remember(workspace, projectId) { derivedStateOf { projectId?.let { workspace.value.projects[it] } } }
     val cwd = shell?.worktreePath ?: project?.workspaceRoot
     val catalog = remember(config, projectId, cwd) { ModelCatalog.of(config, projectId, cwd) }
     val focus = remember { FocusRequester() }
@@ -674,11 +678,17 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     }
     val idle = if (edit != null) null else if (control.running) Primary.Stop else if (control.canResume) Primary.Resume else null
 
-    val suggestion by produceState<Pair<String, String>?>(null, connection, threadId, config?.settings?.get("promptSuggestionsEnabled").bool(), facts.hasRuns) {
+    val life = LocalLifecycleOwner.current
+    val suggestion by produceState<Pair<String, String>?>(null, connection, threadId, config?.settings?.get("promptSuggestionsEnabled").bool(), facts.hasRuns, life) {
         value = null
-        if (config?.settings?.get("promptSuggestionsEnabled").bool() == true && facts.hasRuns) {
-            connection.follow("orchestration.subscribePromptSuggestion", buildJsonObject { put("threadId", threadId) }).collect { next ->
-                value = next.obj()?.let { row -> row["runId"].str()?.let { run -> row["text"].str()?.let { run to it } } }
+        if (config?.settings?.get("promptSuggestionsEnabled").bool() == true && facts.hasRuns) life.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                connection.follow("orchestration.subscribePromptSuggestion", buildJsonObject { put("threadId", threadId) }).collect { next ->
+                    value = next.obj()?.let { row -> row["runId"].str()?.let { run -> row["text"].str()?.let { run to it } } }
+                }
+            } catch (_: RpcException) {
+                // It is asked for again on every return, and by then the computer may refuse it.
+                value = null
             }
         }
     }
@@ -712,7 +722,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     // A side chat that asked something is where the user was sent. Once it has its answer, the way back is at hand.
     var answered by remember(threadId) { mutableStateOf(false) }
     LaunchedEffect(answering, answering.done) { if (answering.here && answering.done != null) answered = true }
-    val parent = shell?.lineage?.parentThreadId?.takeIf { shell.lineage.sideChat }?.let { connection.shell.collectAsStateWithLifecycle().value.threads[it] }
+    val parentId = shell?.lineage?.parentThreadId?.takeIf { shell.lineage.sideChat }
+    val parent by remember(workspace, parentId) { derivedStateOf { parentId?.let { workspace.value.threads[it]?.title } } }
     val requestChat = rememberWaiting(connection, threadId, facts, answering.done != null, shape.typing || own.focusAsked != 0).takeUnless { missing.value }
     // Swiping between chats while writing transfers focus to the message, never to an answer.
     if (requestChat != null && own.focusAsked != 0) SideEffect { requestChat.folded = true }
@@ -839,9 +850,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             answered && parent != null && first == null && !shape.slim,
             enter = fadeIn(Springs.quick()) + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
         ) {
-            if (parent != null) StatusLine(stringResource(R.string.composer_side_chat_of, parent.title.ifBlank { stringResource(R.string.composer_thread) }), stringResource(R.string.composer_return), color = colors.ink, onDismiss = { answered = false }) {
+            val title = parent
+            if (parentId != null && title != null) StatusLine(stringResource(R.string.composer_side_chat_of, title.ifBlank { stringResource(R.string.composer_thread) }), stringResource(R.string.composer_return), color = colors.ink, onDismiss = { answered = false }) {
                 answered = false
-                navigator.open(Route.Thread(connection.id, parent.id, parent.title))
+                navigator.open(Route.Thread(connection.id, parentId, title))
             }
         }
         AnimatedVisibility(!shape.slim, enter = fadeIn() + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom)) { StatusLines(
@@ -999,8 +1011,8 @@ private fun SubagentBar(connection: EnvironmentConnection, facts: ThreadFacts, c
     val shell = facts.shell ?: return
     val name = catalog.model(shell.modelSelection)?.name ?: shell.modelSelection.model
     val parent = shell.lineage.parentThreadId
-    val threads by connection.shell.collectAsStateWithLifecycle()
-    val title = threads.threads[parent]?.title?.ifBlank { null }
+    val workspace = connection.shell.collectAsStateWithLifecycle()
+    val title = remember(workspace, parent) { derivedStateOf { workspace.value.threads[parent]?.title?.ifBlank { null } } }.value
     val running = facts.control.running
     Row(modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 24.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

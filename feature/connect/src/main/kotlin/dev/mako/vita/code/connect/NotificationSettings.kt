@@ -54,7 +54,9 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.LinkTarget
 import java.time.LocalTime
 import java.util.GregorianCalendar
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 
 const val AlertChannel = "agent-alerts"
 const val ActivityChannel = "agent-activity"
@@ -87,8 +89,13 @@ data class RelayNow(val address: String, val password: String = "", val trouble:
     override fun toString() = "RelayNow($address, $trouble)"
 }
 
+/** A configured relay alone is no promise that a computer can wake this phone. */
+enum class PushDelivery { Waiting, Restart, Failed, NoComputer, Away, Partial, Ready }
+
 /** Where a relay is entered and removed. */
 interface RelayDesk {
+    val delivery: Flow<PushDelivery> get() = flowOf(PushDelivery.Waiting)
+
     /** Checks the relay at the address in [text] with its [password] and uses it from then on, or says why not. */
     suspend fun use(text: String, password: String = ""): RelayTrouble?
 

@@ -194,7 +194,7 @@ internal class Updater(private val app: VitaApp, private val github: GitHub = Gi
             val before = state.value
             state.value = before.copy(stage = UpdateStage.Checking, problem = refusal)
             try {
-                val latest = github.find(version, variant, found) { prefs.contains("failed.$it") }
+                val latest = github.find(version, variant, found, manual = manual) { prefs.contains("failed.$it") }
                 if (latest.release?.digest != release?.digest || latest.tag != found?.tag) forget()
                 prefs.edit(commit = true) {
                     putLong("success", clock())

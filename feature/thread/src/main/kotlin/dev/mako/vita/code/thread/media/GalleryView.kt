@@ -1,5 +1,6 @@
 package dev.mako.vita.code.thread
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.maxBitmapSize
@@ -111,6 +113,19 @@ internal fun previewEdge(heap: Long): Int = when {
     heap < 384L * 1024 * 1024 -> 2048
     else -> 2560
 }
+
+/**
+ * A picture for the viewer, which shows [standIn] from memory until it is there. One picture can take most of the image
+ * cache, and Coil would also hand a whole one to every thumbnail with its [key]. So it takes what memory has when that is
+ * good enough, but is not put there itself: its pixels go with its page, and are read from this phone's disk the next time.
+ */
+internal fun viewerPicture(context: Context, model: Any, key: String, refresh: Boolean, standIn: String = key): ImageRequest.Builder =
+    ImageRequest.Builder(context).picture(model, key, refresh).placeholderMemoryCacheKey(standIn).memoryCachePolicy(CachePolicy.READ_ONLY)
+
+/** The whole picture, with no side longer than [edge]. A drawing made of lines is drawn as large as its place instead. */
+internal fun wholePicture(context: Context, model: Any, key: String, mimeType: String, refresh: Boolean, standIn: String = key, edge: Int = previewEdge(Runtime.getRuntime().maxMemory())): ImageRequest =
+    viewerPicture(context, model, key, refresh, standIn).maxBitmapSize(CoilSize(edge, edge))
+        .apply { if (mimeType != "image/svg+xml") size(CoilSize.ORIGINAL) }.build()
 
 private const val MostZoom = 8f
 private const val TapZoom = 2.6f
@@ -358,12 +373,14 @@ private fun Picture(
         // With the whole picture out of reach, the small copy of the wall is better than none. It stays until the whole one is there.
         var recovering by remember(target.key) { mutableStateOf(false) }
         LaunchedEffect(problem != null) { if (problem != null) recovering = true }
-        val kept = note?.takeIf { (problem != null || recovering) && it.copy.current() && it.copy.file.exists() }
+        var failedPreview by remember(asset, asset.round) { mutableStateOf(false) }
+        val kept = if (!failedPreview && (problem != null || recovering)) host.savedPreview(target.asset, note?.copy) else null
         if (note != null) LaunchedEffect(problem, kept) { note.trouble = if (kept == null || problem == null) null else asset.problem ?: say(R.string.thread_gallery_copy, host.machine) }
         // Only one of the two says its name, or it would be read twice.
         if (kept != null) AsyncImage(
-            remember(kept) { kept.copy.request(host.graph.context, host.graph) }, target.name.takeIf { problem != null || model == null },
-            modifier.fillMaxSize().zoomed(zoom), contentScale = ContentScale.Fit,
+            remember(kept) { ImageRequest.Builder(host.graph.context).data(kept.file).memoryCacheKey(kept.name).build() },
+            target.name.takeIf { problem != null || model == null },
+            modifier.fillMaxSize().zoomed(zoom), contentScale = ContentScale.Fit, onError = { failedPreview = true },
         )
         if (problem != null) {
             if (current) LaunchedEffect(Unit) { showControls() }
@@ -374,10 +391,7 @@ private fun Picture(
         } else if (model != null) {
             val context = LocalContext.current
             val request = remember(model, key, target.mimeType, asset.round) {
-                val edge = previewEdge(Runtime.getRuntime().maxMemory())
-                ImageRequest.Builder(context).picture(model, key, asset.round > 0).placeholderMemoryCacheKey(note?.copy?.name ?: key)
-                    .maxBitmapSize(CoilSize(edge, edge))
-                    .apply { if (target.mimeType != "image/svg+xml") size(CoilSize.ORIGINAL) }.build()
+                wholePicture(context, model, key, target.mimeType, asset.round > 0, standIn = note?.copy?.name ?: key)
             }
             var small by remember(request) { mutableStateOf<SuccessResult?>(null) }
             var room by remember { mutableStateOf(IntSize.Zero) }

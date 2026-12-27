@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -146,6 +147,11 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
 
     /** The rows of this thread, as the thread list knows them. */
     val shell: StateFlow<ThreadShell?> = connection.shell.map { it.threads[host.threadId] }.shared(host.shell)
+
+    // Text deltas replace the state but retain the same thread metadata. Only forward a change
+    // to the header and archived-thread lookup, and keep the latest conversation out of both.
+    val metadata: StateFlow<JsonObject> = host.states.map { it.thread }
+        .distinctUntilChanged { a, b -> a === b }.shared(host.states.value.thread)
 
     private val family: Flow<Family> = connection.link.map { it == Link.Online }.distinctUntilChanged().transformLatest { online ->
         if (!online) return@transformLatest

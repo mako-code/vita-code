@@ -124,6 +124,20 @@ internal class ComposerHistory {
     }
 }
 
+/**
+ * The conversation stream already brings the text, tasks and requests. During a live run
+ * the sidebar's copy of those words doesn't change the composer. Retain the time when a
+ * snooze is set, as the time of a wake can depend on it.
+ */
+internal fun sameWritingState(before: ThreadShell?, after: ThreadShell?): Boolean {
+    if (before === after) return true
+    if (before == null || after == null) return false
+    if (before.activeRunId == null || before.snoozedUntil != null) return before == after
+    return before.copy(
+        latestVisibleMessage = after.latestVisibleMessage, itemCount = after.itemCount, updatedAt = after.updatedAt,
+    ) == after
+}
+
 /** Runs off the main thread for every change of a conversation. */
 internal fun factsOf(
     state: ThreadState, listed: ThreadShell?, config: ServerConfig?, now: Long, history: ComposerHistory = ComposerHistory(),

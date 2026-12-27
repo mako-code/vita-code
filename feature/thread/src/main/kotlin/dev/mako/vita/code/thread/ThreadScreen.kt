@@ -171,9 +171,13 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     val words = rememberLinkWords(host, loaded, here)
     val phase by host.session.phase.collectAsStateWithLifecycle()
     val link by host.connection.link.collectAsStateWithLifecycle()
-    val shell by remember(host) { host.connection.shell.map { it.threads[host.threadId] }.distinctUntilChanged() }.collectAsStateWithLifecycle(host.shell)
+    val shell by host.parts.shell.collectAsStateWithLifecycle()
     // What is archived is in no list. Before the list is there this would be older than it.
-    val unlisted by remember(host) { combine(host.states, host.connection.shell) { state, list -> if (list.live && host.threadId !in list.threads) host.unlisted(state) else null }.distinctUntilChanged().flowOn(Dispatchers.Default) }.collectAsStateWithLifecycle(null)
+    val unlisted by remember(host) {
+        val missing = host.connection.shell.map { it.live && host.threadId !in it.threads }.distinctUntilChanged()
+        combine(host.parts.metadata, missing) { thread, absent -> if (absent) host.unlisted(thread) else null }
+            .distinctUntilChanged().flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(null)
     val unsent by remember(host) { graph.outbox.unseen(host.environmentId, host.threadId) }.collectAsStateWithLifecycle(emptyList())
     var lit by remember(host) { mutableStateOf<String?>(null) }
 
@@ -210,15 +214,15 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
             navigator.toast(say(R.string.thread_that_message_isnt_in_this_thread))
         } else {
             show(key)
-            lit = entryId
+            lit = model.view.value.ownerOf(key)
             delay(1_600)
             lit = null
         }
     }
     fun jumpTo(line: String) = scope.launch {
-        val at = view.value.run { indexOf(line)?.let(lines::get) } ?: return@launch
+        val owner = view.value.ownerOf(line) ?: return@launch
         show(line)
-        lit = keyOwner(at)
+        lit = owner
         delay(1_600)
         lit = null
     }

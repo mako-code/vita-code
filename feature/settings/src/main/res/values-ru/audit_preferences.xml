@@ -40,7 +40,7 @@
     <string name="audit_hops">От компьютера к телефону</string>
     <string name="audit_hop_phone">Этот телефон</string>
     <string name="audit_hop_waits">После этого</string>
-    <string name="audit_hop_none">Компьютер ещё не добавлен.</string>
+    <string name="audit_hop_none">Чтобы получать оповещения, добавьте или включите компьютер.</string>
     <string name="audit_hop_without">Не могут отправлять push на этот телефон: %1$s.</string>
     <string name="audit_hop_relay">Причина указана под адресом.</string>
     <string name="audit_hop_push">Push выключен.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Версия %1$s</string>
     <string name="audit_report_preview">Просмотреть отчёт</string>
     <string name="audit_report_about">Именно это будет скопировано. Распознанные адреса, почта и ключи уже скрыты. Названия файлов могут остаться.</string>
+    <string name="audit_delivery_waiting">Идёт настройка пуш-уведомлений. Оповещения приходят, пока телефон подключён.</string>
+    <string name="audit_delivery_restart">Чтобы завершить смену ретранслятора, откройте настройки Android кнопкой ниже, нажмите «Остановить» и снова откройте Vita Code. До этого оповещения будут приходить при активном подключении.</string>
+    <string name="audit_delivery_failed">Пуш-уведомления недоступны. Vita Code повторит попытку. Оповещения приходят, пока телефон подключён.</string>
+    <string name="audit_delivery_away">Компьютеры не в сети возобновят отправку пуш-уведомлений после подключения.</string>
 </resources>

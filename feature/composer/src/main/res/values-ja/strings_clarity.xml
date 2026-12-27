@@ -17,7 +17,7 @@
     <string name="composer_show_changes">変更を表示</string>
     <string name="composer_original">元の文</string>
     <string name="composer_suggested">提案</string>
-    <string name="composer_apply">適用</string>
+    <string name="composer_use_suggestion">提案を使う</string>
     <string name="composer_use_original">元の文を使う</string>
     <string name="composer_mode_words">音声をテキストに</string>
     <string name="composer_mode_sound">音声の添付</string>

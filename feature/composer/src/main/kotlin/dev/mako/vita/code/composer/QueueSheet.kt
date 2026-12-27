@@ -210,7 +210,7 @@ internal fun QueueSheet(
         if (empty) Text(stringResource(R.string.composer_nothing_is_waiting), Vita.type.body, Modifier.padding(horizontal = 24.dp, vertical = 16.dp), color = colors.muted)
         val list = rememberLazyListState()
         val problem = answering.problem
-        LaunchedEffect(problem) { if (problem != null) list.scrollToItem(0) }
+        LaunchedEffect(problem) { if (problem != null) list.requestScrollToItem(0) }
         LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 460.dp), state = list) {
             if (problem != null) item {
                 Text(problem, Vita.type.small, Modifier.padding(horizontal = 24.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Assertive }, color = colors.rose)

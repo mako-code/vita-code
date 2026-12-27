@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">波浪的帧率</string>
     <string name="settings_wave_rate_auto">自动</string>
-    <string name="settings_wave_rate_auto_detail">静止时每秒 %1$d 帧，页面移动时达到屏幕的最高帧率，手机省电时为 %2$d 帧。</string>
+    <string name="settings_wave_rate_auto_detail">操作时跟随屏幕刷新率。静止时为每秒 %1$d 帧，8 秒后或开启省电模式时降至每秒 %2$d 帧。</string>
     <string name="settings_wave_rate_of">每秒 %1$d 帧</string>
     <string name="settings_wave_rate_least">最省电。</string>
     <string name="settings_wave_rate_most">最流畅，也最耗电。</string>

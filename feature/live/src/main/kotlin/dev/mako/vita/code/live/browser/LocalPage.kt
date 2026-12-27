@@ -74,6 +74,11 @@ internal class LocalPage(
     var crashed by mutableStateOf(false)
         private set
 
+    private var closed = false
+
+    /** The view is destroyed. What still arrives for it then is too late, and nothing may be asked of it again. */
+    private val gone: Boolean get() = crashed || closed
+
     /** How many files are being fetched. */
     var fetches by mutableIntStateOf(0)
         private set
@@ -115,15 +120,19 @@ internal class LocalPage(
         }
     }
 
+    /** After a crash this only keeps the address, for the page that takes over. */
     fun load(address: String) {
+        if (closed) return
         val here = loopbackAddress(address) ?: return outside(Uri.parse(address))
         failure = null
         url = here
+        if (crashed) return
         route.forgetTroubles()
         view.loadUrl(here)
     }
 
     fun back() {
+        if (gone) return
         // The failure belongs to the page that is left. If the one before fails as well, it says so itself.
         failure = null
         route.forgetTroubles()
@@ -131,13 +140,32 @@ internal class LocalPage(
     }
 
     fun reload() {
+        if (gone) return
         val failed = failure
         if (failed != null) load(failed.url) else view.reload()
     }
 
+    fun resume() {
+        if (!gone) view.onResume()
+    }
+
+    fun pause() {
+        if (!gone) view.onPause()
+    }
+
     fun close() {
+        if (closed) return
+        val before = crashed
+        closed = true
+        if (!before) release()
+    }
+
+    /** Called once, by whichever comes first: the crash or [close]. */
+    private fun release() {
+        canGoBack = false
+        expected.clear()
         ask?.answer?.invoke(false, "", "")
-        view.stopLoading()
+        if (!crashed) view.stopLoading()
         (view.parent as? ViewGroup)?.removeView(view)
         view.destroy()
     }
@@ -148,26 +176,34 @@ internal class LocalPage(
     }
 
     private fun moved(address: String?) {
+        if (gone) return
         if (failure == null && !address.isNullOrEmpty() && address != "about:blank") url = address
         canGoBack = view.canGoBack()
     }
 
     private fun ask(type: String, message: String, default: String = "", answer: (Boolean, String, String) -> Unit) {
+        if (gone) return answer(false, "", "")
+        var answered = false
+        // The dialog can still be tapped while it folds away.
         val waiting = Ask(PreviewControl.Dialog(type, message, default, UUID.randomUUID().toString())) { accept, text, password ->
-            ask = null
-            answer(accept, text, password)
+            if (!answered) {
+                answered = true
+                ask = null
+                answer(accept, text, password)
+            }
         }
         ask = waiting
     }
 
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            if (gone) return true
             val scheme = request.url.scheme?.lowercase()
             if (scheme == "http" || scheme == "https") {
                 val address = request.url.toString()
                 if (!request.isForMainFrame || isLocalPage(address)) return false
                 // The address of every interface means the machine as well, under its own name.
-                if (loopbackAddress(address) != null) view.post { load(address) } else outside(request.url)
+                if (loopbackAddress(address) != null) view.post { if (!gone) load(address) } else outside(request.url)
                 return true
             }
             if (scheme == "blob" || scheme == "data" || scheme == "about") return false
@@ -184,7 +220,7 @@ internal class LocalPage(
             // What a form sends or a redirect leads to is not asked about above. It stays where it is and nothing is loaded.
             val scheme = request.url.scheme?.lowercase()
             if (!request.isForMainFrame || (scheme != "http" && scheme != "https") || isLocalPage(request.url.toString())) return null
-            view.post { outside(request.url) }
+            view.post { if (!gone) outside(request.url) }
             return WebResourceResponse("text/plain", "utf-8", 204, "No Content", emptyMap(), ByteArray(0).inputStream())
         }
 
@@ -193,7 +229,7 @@ internal class LocalPage(
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = moved(url)
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (!request.isForMainFrame) return
+            if (gone || !request.isForMainFrame) return
             val address = request.url.toString()
             // A link can lead to another port, so the failure is about the address that failed.
             url = address
@@ -204,7 +240,7 @@ internal class LocalPage(
         /** The tunnel already proves which machine this is, and development servers sign for themselves. */
         @SuppressLint("WebViewClientOnReceivedSslError")
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) =
-            if (SocksServer.isLoopbackName(Uri.parse(error.url).host.orEmpty())) handler.proceed() else handler.cancel()
+            if (!gone && SocksServer.isLoopbackName(Uri.parse(error.url).host.orEmpty())) handler.proceed() else handler.cancel()
 
         override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String) =
             ask("auth", view.context.getString(R.string.live_sign_in_to, host) + if (realm.isEmpty()) "" else "\n$realm") { accept, name, password ->
@@ -212,7 +248,10 @@ internal class LocalPage(
             }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (gone) return true
             crashed = true
+            // Android wants a view without its renderer taken away and destroyed at once.
+            release()
             return true
         }
     }
@@ -239,15 +278,17 @@ internal class LocalPage(
         }
 
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
-            onPickFiles(params.acceptTypes.orEmpty().joinToString(","), params.mode == FileChooserParams.MODE_OPEN_MULTIPLE, callback)
+            if (gone) return false
+            val answer = ValueCallback<Array<Uri>> { files -> if (!gone) callback.onReceiveValue(files) }
+            onPickFiles(params.acceptTypes.orEmpty().joinToString(","), params.mode == FileChooserParams.MODE_OPEN_MULTIPLE, answer)
             return true
         }
 
         /** A new window opens in place of the page, since there is only one. */
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (!isUserGesture) return false
+            if (gone || !isUserGesture) return false
             (resultMsg.obj as WebView.WebViewTransport).webView = windowProbe(view.context, { WebViewCompat.setProfile(it, profile) }) { address ->
-                if (address.scheme == "http" || address.scheme == "https") load(address.toString())
+                if (!gone && (address.scheme == "http" || address.scheme == "https")) load(address.toString())
             }
             resultMsg.sendToTarget()
             return true
@@ -257,6 +298,7 @@ internal class LocalPage(
     // Downloads
 
     private fun download(address: String, agent: String?, disposition: String?, type: String?, length: Long) {
+        if (gone) return
         when (address.substringBefore(':').lowercase()) {
             "http", "https" -> {
                 val name = downloadName(address, disposition)

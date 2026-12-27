@@ -40,7 +40,7 @@
     <string name="audit_hops">Från dator till telefon</string>
     <string name="audit_hop_phone">Den här telefonen</string>
     <string name="audit_hop_waits">Kommer sedan</string>
-    <string name="audit_hop_none">Ingen dator har lagts till än.</string>
+    <string name="audit_hop_none">Lägg till eller aktivera en dator för att få aviseringar.</string>
     <string name="audit_hop_without">Kan inte skicka push till telefonen: %1$s.</string>
     <string name="audit_hop_relay">Orsaken står under adressen.</string>
     <string name="audit_hop_push">Push är av.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Version %1$s</string>
     <string name="audit_report_preview">Förhandsgranska rapporten</string>
     <string name="audit_report_about">Det här är exakt vad som kopieras. Adresser, e-postadresser och nycklar som känts igen är redan dolda. Filnamn kan finnas kvar.</string>
+    <string name="audit_delivery_waiting">Pushnotiser konfigureras. Du får aviseringar så länge telefonen är ansluten.</string>
+    <string name="audit_delivery_restart">För att byta relä, öppna Android-inställningarna nedan, tryck på ”Tvinga stopp” och öppna Vita Code igen. Fram till dess får du aviseringar så länge telefonen är ansluten.</string>
+    <string name="audit_delivery_failed">Pushnotiser är inte tillgängliga. Vita Code försöker igen. Du får aviseringar så länge telefonen är ansluten.</string>
+    <string name="audit_delivery_away">Frånkopplade datorer börjar skicka pushnotiser igen när de ansluter.</string>
 </resources>
