@@ -8,6 +8,7 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.compose.ui.node.RootForTest
+import dev.mako.vita.code.review.file.PdfPlace
 import dev.mako.vita.code.review.file.PdfView
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
@@ -62,12 +63,26 @@ class LongSheetTest {
     private fun OnePage.finger(vararg way: Pair<Float, Float>) {
         val view = views().first { it is RootForTest }
         val down = SystemClock.uptimeMillis()
-        way.forEachIndexed { at, (x, y) ->
-            view.dispatchTouchEvent(MotionEvent.obtain(down, SystemClock.uptimeMillis(), if (at == 0) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_MOVE, x, y, 0))
+        fun send(action: Int, point: Pair<Float, Float>) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point.first, point.second, 0)
+            try {
+                view.dispatchTouchEvent(event)
+            } finally {
+                event.recycle()
+            }
+        }
+        way.forEachIndexed { at, point ->
+            send(if (at == 0) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_MOVE, point)
             turn(1)
         }
-        way.last().let { (x, y) -> view.dispatchTouchEvent(MotionEvent.obtain(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0)) }
+        // A fling may legitimately cancel rendering of strips that went off screen.
+        send(if (way.size == 1) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, way.last())
         turn(2)
+    }
+
+    private fun OnePage.awaitDraw(message: String, ready: () -> Boolean) {
+        until(ready)
+        assertTrue(message, ready())
     }
 
     private fun OnePage.up() = finger(500f to 2000f, 500f to 1500f, 500f to 1000f, 500f to 400f)
@@ -75,19 +90,33 @@ class LongSheetTest {
     @Test
     fun `a very long page is drawn in pieces the phone accepts, all of it, also when it is large`() {
         val file = folder.newFile("report.pdf")
+        val place = PdfPlace(0)
+        drawn.clear()
         OnePage().use { page ->
-            page.show { PdfView(file) }
-            page.until { drawn.isNotEmpty() }
+            page.show { PdfView(file, place = place) }
+            page.awaitDraw("the first page renders") { drawn.any { it.page == 0 } }
             assertEquals("a usual page is one picture", listOf(0), drawn.filter { it.page == 0 }.map { it.top }.distinct())
-            // Two taps make it large.
+            // The interval between taps must exceed the double-tap minimum.
             page.finger(500f to 700f)
+            page.turn(4)
             page.finger(500f to 700f)
-            page.until { drawn.any { it.width > 2000 } }
+            assertTrue("the double tap zoomed in", place.zoom > 1f)
+            page.awaitDraw("the zoomed first page renders") { drawn.any { it.page == 0 && it.width > 2000 } }
             val wide = drawn.maxOf { it.width }
             val tall = Math.round(wide * 14_400 / 612f)
             fun last() = drawn.any { it.page == 1 && it.width == wide && it.top + it.height >= tall - 1 }
             var tries = 0
-            while (!last() && tries++ < 200) page.up()
+            while (!last() && tries++ < 60) {
+                page.up()
+                if (place.page == 1) {
+                    // Wait for the strip under the top of the viewport, even on a busy decoder.
+                    val y = (place.part * tall).toInt()
+                    page.awaitDraw("missing zoomed strip at $y of $tall") {
+                        drawn.any { it.page == 1 && it.width == wide && y in it.top until it.top + it.height }
+                    }
+                }
+            }
+            assertTrue("the last zoomed strip rendered", last())
             // Android refuses to draw a picture of more than 100 MB, and that ends the app.
             assertTrue("${drawn.maxOf { it.bytes }} bytes", drawn.all { it.bytes <= 100 * 1024 * 1024 })
             var end = 0
