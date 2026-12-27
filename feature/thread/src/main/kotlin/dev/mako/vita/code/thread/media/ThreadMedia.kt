@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import dev.mako.vita.code.data.AssetRef
@@ -180,7 +179,7 @@ internal fun ThreadHost.sizeOf(target: MediaTarget?, asset: ThreadAsset?, said: 
 
 /** One picture that fills its frame, which has its proportions. [target] is null while there is nothing to ask for yet. */
 @Composable
-internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: String, modifier: Modifier, shape: Shape = Shapes.image, more: Int = 0, asset: ThreadAsset = rememberThreadAsset(host, target?.asset), scale: ContentScale = ContentScale.Crop, onOpen: (Rect) -> Unit) {
+internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: String, modifier: Modifier, shape: Shape = Shapes.image, more: Int = 0, asset: ThreadAsset = rememberThreadAsset(host, target?.asset), scale: ContentScale = TileScale, onOpen: (Rect) -> Unit) {
     val colors = Vita.colors
     val context = LocalContext.current
     val memory = PictureMemory.of(context)
@@ -214,9 +213,9 @@ internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: Stri
             if (!loaded) PictureGround(look, shape)
             if (model != null) {
                 val request = remember(model, key) { ImageRequest.Builder(context).picture(model, key, asset.round > 0).crossfade(180).build() }
-                AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = scale, onSuccess = {
+                PictureImage(request, null, Modifier.fillMaxSize(), contentScale = scale, onSuccess = {
                     loaded = true
-                    if (preview != null) return@AsyncImage
+                    if (preview != null) return@PictureImage
                     asset.loaded()
                     if (target != null) {
                         host.keepDisplayed(target, asset.url)

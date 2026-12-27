@@ -33,7 +33,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.timePattern
 import dev.mako.vita.code.ui.Icon
@@ -156,7 +154,7 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
     val time = remember(picture.at) { clockTime(picture.at) }
     val spoken = listOfNotNull(name, picture.label, picture.said, time).joinToString(", ")
     Box(
-        modifier.menuOrigin(origin).clip(shape).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(
+        modifier.menuOrigin(origin).clip(shape).background(colors.raised).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(
             if (acts == null) Modifier else Modifier.semantics { contentDescription = spoken }.touchRow(label = from?.let(::loadFrom) ?: say(if (seen == Shown.Away || seen == Shown.Gone) R.string.thread_try_again else R.string.thread_view), inset = 0.dp, covered = true, onLongPress = { acts.menu(top, origin) }) {
                 when {
                     from != null -> host?.pictureHosts?.show(from)
@@ -190,9 +188,9 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
                 LaunchedEffect(seen) { if (seen == Shown.There) { delay(220); covered = true } }
                 if (!covered) PictureGround(look, shape)
                 if (seen != Shown.Away) key(tries) {
-                    AsyncImage(
+                    PictureImage(
                         remember(copy) { copy.request(context, graph) }, null, Modifier.fillMaxSize().then(if (cut && !small) Modifier.edgeFade(colors.ground, bottom = 36.dp) else Modifier),
-                        alignment = if (cut || tile.pile.size > 1) Alignment.TopCenter else Alignment.Center, contentScale = ContentScale.Crop,
+                        alignment = if (cut || tile.pile.size > 1) Alignment.TopCenter else Alignment.Center, contentScale = TileScale,
                         onSuccess = { seen = Shown.There },
                         onError = {
                             val read = copy.read

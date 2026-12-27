@@ -69,7 +69,13 @@ internal fun LookPeek(host: ThreadHost, item: TurnItem, modifier: Modifier = Mod
     val key = assetKey(target.asset!!, asset.url)
     val painter = rememberAsyncImagePainter(
         remember(address, key, tall) { ImageRequest.Builder(context).picture(address, key, asset.round > 0).memoryCacheKey("$key@glance").size(Size(Dimension.Undefined, tall * 2)).build() },
-        onSuccess = { asset.loaded(); host.keepDisplayed(target, asset.url) }, onError = { asset.failed() },
+        transform = ::withTransparency, onState = { state ->
+            when (state) {
+                is AsyncImagePainter.State.Success -> { asset.loaded(); host.keepDisplayed(target, asset.url) }
+                is AsyncImagePainter.State.Error -> asset.failed()
+                else -> Unit
+            }
+        },
     )
     val loaded by painter.state.collectAsStateWithLifecycle()
     val picture = (loaded as? AsyncImagePainter.State.Success)?.painter?.intrinsicSize?.takeIf { it.isSpecified && it.height > 0 }

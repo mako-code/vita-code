@@ -52,7 +52,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -63,7 +62,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -377,10 +375,10 @@ private fun Picture(
         val kept = if (!failedPreview && (problem != null || recovering)) host.savedPreview(target.asset, note?.copy) else null
         if (note != null) LaunchedEffect(problem, kept) { note.trouble = if (kept == null || problem == null) null else asset.problem ?: say(R.string.thread_gallery_copy, host.machine) }
         // Only one of the two says its name, or it would be read twice.
-        if (kept != null) AsyncImage(
+        if (kept != null) PictureImage(
             remember(kept) { ImageRequest.Builder(host.graph.context).data(kept.file).memoryCacheKey(kept.name).build() },
             target.name.takeIf { problem != null || model == null },
-            modifier.fillMaxSize().zoomed(zoom), contentScale = ContentScale.Fit, onError = { failedPreview = true },
+            modifier.fillMaxSize().zoomed(zoom), onError = { failedPreview = true },
         )
         if (problem != null) {
             if (current) LaunchedEffect(Unit) { showControls() }
@@ -415,13 +413,12 @@ private fun Picture(
                     }
                 }
             }
-            AsyncImage(
+            PictureImage(
                 request, target.name,
                 modifier.fillMaxSize().onSizeChanged { room = it }.zoomed(zoom).drawWithContent {
                     drawContent()
                     sharp?.run { draw() }
                 },
-                contentScale = ContentScale.Fit,
                 onSuccess = {
                     decoded = true
                     asset.loaded()

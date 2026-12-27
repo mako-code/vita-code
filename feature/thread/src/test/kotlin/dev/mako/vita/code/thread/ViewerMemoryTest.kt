@@ -2,7 +2,15 @@ package dev.mako.vita.code.thread
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.decode.DataSource
@@ -118,6 +126,48 @@ class ViewerMemoryTest {
 /** The same with the viewer on the screen. */
 @Config(qualifiers = "w411dp-h891dp-420dpi")
 class ViewerMemorySceneTest : GalleryScene() {
+    @Test fun `a transparent banner keeps both ends and a visible background only inside the image`() = with(stage()) {
+        show(shells(), checkout().state())
+        val file = File.createTempFile("banner", ".png", graph.context.cacheDir)
+        val banner = Bitmap.createBitmap(900, 150, Bitmap.Config.ARGB_8888)
+        try {
+            Canvas(banner).apply {
+                drawRect(0f, 0f, 150f, 150f, Paint().apply { color = Color.BLACK })
+                drawRect(750f, 0f, 900f, 150f, Paint().apply { color = Color.WHITE })
+            }
+            file.outputStream().use { check(banner.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        } finally {
+            banner.recycle()
+        }
+        val image = GalleryImage("banner.png", file = file)
+        fun checkPicture(where: String) {
+            val y = root.height / 2
+            val x = root.width / 2
+            fun light(at: Int, line: Int = y) = Color.red(pixels(at, line, 1, 1).single())
+            // Coil's crossfade advances on draw, independently of Compose's frame clock.
+            until { light(root.width - x / 6) > 240 }
+            assertTrue("$where left edge", light(x / 6) < 15)
+            assertTrue("$where transparent center", light(x) in 95..162)
+            assertTrue("$where outside the image", light(x, y - root.width / 6) < 80)
+        }
+        try {
+            over = {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Thumbnail(host, image.target, "Banner", Modifier.fillMaxWidth().aspectRatio(4f / 3)) { }
+                }
+            }
+            until { image.target.key in host.mediaParts.sizes }
+            checkPicture("thumbnail")
+            val call = GalleryCall(listOf(image), 0, null)
+            host.mediaParts.sizes.remove(image.target.key)
+            over = { GalleryView(host, call) }
+            until { image.target.key in host.mediaParts.sizes }
+            checkPicture("full screen")
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun `the open viewer keeps its picture to itself`() = with(stage()) {
         show(shells(), checkout().state())
         val image = GalleryImage("chart.png", file = Shots.chart("chart", 190f))
