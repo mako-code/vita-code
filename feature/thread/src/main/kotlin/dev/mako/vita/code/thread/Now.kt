@@ -211,7 +211,12 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
     val asks by host.parts.asks.collectAsStateWithLifecycle()
     val setup = rememberSetup(host)
     val live = rememberThreadLive(host.connection, host.threadId, withTerminals = true)
-    val plan by remember(view) { derivedStateOf { view.value.tasks } }
+    // A follow-up without a plan must not inherit the previous request's checklist in Now.
+    // Earlier plans stay with their requests and the latest one is still in the header.
+    val plan by remember(view) { derivedStateOf {
+        val feed = view.value
+        if (feed.working) feed.plans?.active else feed.tasks
+    } }
     val activeSteps by remember(view) { derivedStateOf { view.value.activeSteps != null && !view.value.waitsForUser } }
     val tasks = shell?.pendingBackgroundTasks.orEmpty().filter { it.kind != "subagent" }
     val cards = agents?.cards.orEmpty()

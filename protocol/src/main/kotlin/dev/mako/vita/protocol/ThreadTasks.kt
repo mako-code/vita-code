@@ -10,8 +10,13 @@ data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanati
     fun belongsTo(run: Run): Boolean = belongsToRun(runId, updatedAt, run)
 }
 
-private fun belongsToRun(source: String?, updatedAt: Long, run: Run) =
-    source == run.id || updatedAt >= (run.startedAt ?: run.requestedAt)
+private fun belongsToRun(source: String?, updatedAt: Long, run: Run): Boolean {
+    if (source == run.id) return true
+    val start = run.startedAt ?: run.requestedAt
+    // A queued follow-up can start in the very millisecond its predecessor ended.
+    // Only a later update can move an explicitly older plan into the new run.
+    return updatedAt > start || source == null && updatedAt == start
+}
 
 val PlanStep.running: Boolean get() = status == "running" || status == "in_progress"
 val PlanStep.failed: Boolean get() = status == "failed" || status == "error"

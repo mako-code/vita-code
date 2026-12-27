@@ -307,9 +307,11 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     }
 
     /** The same words can also occur in the conversation or the message field. */
-    fun placeInPane(title: String, text: String): Rect = nodes().single { node ->
+    fun placesInPane(title: String, text: String): List<Rect> = nodes().filter { node ->
         node.layoutInfo.isPlaced && text in said(node) && node.inPane(title)
-    }.boundsInRoot
+    }.map { it.boundsInRoot }
+
+    fun placeInPane(title: String, text: String): Rect = placesInPane(title, text).single()
 
     private fun SemanticsNode.inPane(title: String) =
         generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }

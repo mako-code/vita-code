@@ -1,6 +1,7 @@
 package dev.mako.vita.protocol
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -34,6 +35,10 @@ class PlanOnlyTest {
         val state = ThreadState(runs = listOf(run), items = listOf(old))
         val first = ThreadPlans.read(state)
         assertNull(first.active)
+        val sameInstant = state.copy(items = listOf(old.copy(updatedAt = 31)))
+        assertNull("an immediately queued request has no plan yet", ThreadPlans.read(sameInstant).active)
+        assertFalse(sameInstant.taskList()!!.belongsTo(run))
+        assertTrue(sameInstant.taskList()!!.copy(runId = null).belongsTo(run))
         assertSame(first, ThreadPlans.read(state.copy(items = listOf(old, old.copy(type = "assistant_message", text = "Streaming"))), first))
         assertEquals("Draft", ThreadPlans.read(state.copy(runs = listOf(run.copy(id = "a"))), first).active?.current?.text)
         val more = state.copy(items = listOf(old, plan("a", 2, 32, "Edit")))

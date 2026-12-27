@@ -100,7 +100,15 @@ class NowCardTest {
         // In the absence of a summary or running tool the story already describes the step.
         // Look up a single occurrence inside Now, independent of the text in the composer.
         tap("Confirm tag")
-        assertTrue(placeInPane(say(R.string.thread_now), "Confirm tag").height > 0)
+        val now = say(R.string.thread_now)
+        assertTrue(placeInPane(now, "Confirm tag").height > 0)
+        script.done()
+        script.turn("Describe the changes")
+        script.read("/project/Notes.md", "running")
+        state(script.state())
+        assertTrue(placeInPane(now, "Reading Notes.md").height > 0)
+        assertTrue("The new request has no plan of its own", placesInPane(now, steps).isEmpty())
         goBack()
+        assertTrue("The earlier plan stays in chat", sees(say(R.string.thread_of_done, 0, 1)))
     }
 }
