@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.CrashLog
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph

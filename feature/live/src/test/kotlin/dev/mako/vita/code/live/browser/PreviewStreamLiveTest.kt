@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.PreviewStream
 import dev.mako.vita.code.live.LiveMachine
 import dev.mako.vita.protocol.PreviewHostSetup
@@ -44,13 +45,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Uses a real browser tab the way the app does, when VITA_TEST_URL and VITA_TEST_CODES are set. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PreviewStreamLiveTest {

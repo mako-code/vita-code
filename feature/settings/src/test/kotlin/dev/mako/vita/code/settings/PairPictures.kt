@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.connect.LocalAccessState
 import dev.mako.vita.code.connect.NearbyChoice
 import dev.mako.vita.code.connect.NearbyList

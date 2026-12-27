@@ -17,11 +17,7 @@ internal abstract class StandInTest(private val smart: dev.mako.vita.code.data.S
     protected lateinit var host: dev.mako.vita.code.data.EnvironmentConnection
     protected val folder: java.io.File = java.nio.file.Files.createTempDirectory("vita").toFile()
 
-    /** What a test needs to make sense at all. It is asked before a computer and a window are made for it. */
-    protected open fun wanted() = Unit
-
     @org.junit.Before fun begin() {
-        wanted()
         mac = make()
         mac.thread("t", parts = "{${StandInMac.Finished}}")
         stage = Stage(smart, look)

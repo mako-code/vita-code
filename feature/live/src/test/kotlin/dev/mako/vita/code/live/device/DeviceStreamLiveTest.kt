@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.view.KeyEvent
 import android.view.Surface
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.live.LiveMachine
 import dev.mako.vita.protocol.DeviceButton
@@ -45,7 +46,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
@@ -54,7 +54,7 @@ import org.robolectric.shadows.ShadowSystemClock
  * Drives the app's device stream over a real connection. The test server has no device, so a
  * stand-in for its device hub speaks what the hub's own client expects.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeviceStreamLiveTest {

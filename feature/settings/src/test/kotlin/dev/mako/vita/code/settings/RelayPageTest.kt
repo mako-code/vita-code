@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.google.zxing.RGBLuminanceSource
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.connect.RelayDesk

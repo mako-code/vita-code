@@ -1,14 +1,13 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.protocol.TurnRecap
 import dev.mako.vita.protocol.TurnRecaps
 import java.io.File
 import java.security.MessageDigest
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -36,12 +35,11 @@ internal fun ThreadStage.recaps(vararg all: Pair<String, String>) {
 }
 
 /** Folded turns in every look, to be looked at. One class for each, since Compose draws only for the first test of a process. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class FoldedTurnsLook(private val name: String, private val dark: Boolean = true, private val font: Float = 1f, private val films: Boolean = false) {
     @Test fun pictures() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val stage = ThreadStage(dark, font)
         try {
             with(stage) {

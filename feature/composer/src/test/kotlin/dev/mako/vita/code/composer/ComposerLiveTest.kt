@@ -1,5 +1,6 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.Connect
 import dev.mako.vita.code.data.ConnectConfig
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -54,11 +55,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Tries every request the composer makes on a real server when VITA_TEST_URL and VITA_TEST_CODES are set. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], application = android.app.Application::class)
 class ComposerLiveTest {
     private val url = System.getenv("VITA_TEST_URL")

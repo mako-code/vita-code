@@ -1,21 +1,17 @@
 package dev.mako.vita.code.ui
 
 import android.view.MotionEvent
-import org.junit.Assume.assumeTrue
-import org.junit.Before
+import dev.mako.vita.code.PicturesOnRequest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The menu of a row in every state, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MenuPictures {
-    @Before fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
     /** One test for all of them, since Compose keeps one dispatcher for the process. */
     @Test
     fun pictures() {

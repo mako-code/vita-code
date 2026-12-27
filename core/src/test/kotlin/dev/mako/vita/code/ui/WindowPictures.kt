@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.sign.Face
 import dev.mako.vita.code.ui.sign.Going
 import dev.mako.vita.code.ui.sign.Sign
@@ -24,22 +25,17 @@ import dev.mako.vita.code.ui.sign.SignShapes
 import dev.mako.vita.code.ui.sign.signSeed
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.WaveSet
-import org.junit.Assume.assumeTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Windows with every content, in every state, size and set of colors, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], application = Application::class, qualifiers = "w460dp-h700dp-480dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WindowPictures {
     private var dark by mutableStateOf(true)
-
-    @Before fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
 
     @Composable
     private fun Line(content: @Composable () -> Unit) = Row(Modifier.background(Vita.colors.raised).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { content() }

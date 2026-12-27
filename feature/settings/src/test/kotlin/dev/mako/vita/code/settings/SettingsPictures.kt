@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.theme.WaveChoice
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.theme.AppearancePrefs

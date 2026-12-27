@@ -13,25 +13,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
 import dev.mako.vita.code.ui.effort.rememberEffortState
 import dev.mako.vita.code.ui.theme.Vita
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Every level of the effort scene in dark and light, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w830dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EffortPictures {
     @Test
     fun levels() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val six = listOf("Low", "Medium", "High", "Extra high", "Max").map { EffortLevel(it, it) } + EffortLevel("on", "Keep going", endless = true)
         var dark by mutableStateOf(true)
         var motion by mutableStateOf(false)

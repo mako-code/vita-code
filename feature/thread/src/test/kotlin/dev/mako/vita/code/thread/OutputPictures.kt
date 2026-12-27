@@ -1,26 +1,24 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.protocol.ContextTransfer
 import dev.mako.vita.protocol.SavedOutput
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Output that is not whole, a result that was deleted, and a fork that reported back. Each look has its own process of drawing. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class OutputLook(private val name: String, private val dark: Boolean = true, private val font: Float = 1f, private val look: String? = null) {
     @Test fun pictures() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         look?.let { RuntimeEnvironment.setQualifiers(it) }
         val stage = ThreadStage(dark, font)
         try {

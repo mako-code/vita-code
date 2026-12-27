@@ -1,9 +1,9 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.Config
-import org.robolectric.RobolectricTestRunner
 import org.junit.runner.RunWith
 import org.junit.Before
 import org.junit.After
@@ -519,7 +519,7 @@ private object PhoneKeys : Provider("AndroidKeyStore", 1.0, "for tests") {
 }
 
 /** Each scenario owns its [Stage], frame clock, and recomposer. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class StageTest {

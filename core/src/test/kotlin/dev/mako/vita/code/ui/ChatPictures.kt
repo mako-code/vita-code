@@ -1,6 +1,7 @@
 package dev.mako.vita.code.ui
 
 import androidx.compose.runtime.remember
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.menu.LocalMenus
@@ -42,14 +43,13 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Draws pictures, code and changes as the chat shows them into VITA_PICTURES, to look at them without a phone. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChatPictures {

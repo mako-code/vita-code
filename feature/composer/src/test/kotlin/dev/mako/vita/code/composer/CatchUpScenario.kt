@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.testing.StandInMac
@@ -17,8 +18,8 @@ import dev.mako.vita.protocol.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 private val answer = """
     Now: The chats list no longer stutters when you scroll fast, and all 214 tests pass. The agent waits to hear how it should hand this over.
@@ -119,9 +120,8 @@ internal class CatchUpTest : WritingTest() {
 }
 
 /** The same in one look, for the eye. Drawn only where pictures are asked for. */
+@RunWith(PicturesOnRequest::class)
 internal abstract class CatchUpLook(private val look: String) : WritingTest(look = look) {
-    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
     @Test
     fun `in every state`() = with(stage) {
         val name = look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }

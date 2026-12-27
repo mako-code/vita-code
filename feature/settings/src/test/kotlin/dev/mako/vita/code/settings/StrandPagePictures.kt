@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.ValueRow

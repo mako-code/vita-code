@@ -3,17 +3,17 @@ package dev.mako.vita.code.composer.play
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.play.PlayPrefs
 import java.io.File
-import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** Sheets of the real message box with [pets] on it, to look at. A class for each look, because that is chosen before the stage is built. */
-internal abstract class PlaySheet(look: String, private val name: String, private val pets: List<Pet>, private val columns: Int = 3) : PlayStage(look.takeIf { System.getenv("VITA_PICTURES") != null }) {
-    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
+@RunWith(PicturesOnRequest::class)
+internal abstract class PlaySheet(look: String, private val name: String, private val pets: List<Pet>, private val columns: Int = 3) : PlayStage(look) {
     @Test
     fun `on the box`() = with(stage) {
         val folder = File(System.getenv("VITA_PICTURES")!!)

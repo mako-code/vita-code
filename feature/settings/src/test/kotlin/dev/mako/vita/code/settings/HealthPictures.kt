@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.Route
 import java.util.Locale

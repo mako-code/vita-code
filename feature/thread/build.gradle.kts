@@ -16,6 +16,7 @@ android {
             all { it.forkEvery = 6; it.maxParallelForks = 3 }
         }
     }
+    sourceSets["test"].kotlin.directories.add(rootProject.layout.projectDirectory.dir("testing/ui").asFile.path)
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

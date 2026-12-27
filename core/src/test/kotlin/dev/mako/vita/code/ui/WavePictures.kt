@@ -9,21 +9,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.motion.StillWave
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.WaveChoice
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.waveLook
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Every set, and every measure at both of its ends, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], application = Application::class, qualifiers = "w1240dp-h1860dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WavePictures {
@@ -43,7 +42,6 @@ class WavePictures {
 
     @Test
     fun pictures() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val own = listOf(listOf(0xFF0000, 0x0000FF), listOf(0x000000, 0x000000), listOf(0xFFFFFF, 0xFFFFFF, 0xFFFFFF), listOf(0xFFFF00, 0x00FF00, 0xFF00FF, 0x00FFFF))
         val top = WaveChoice.Marks.last
         val ends = listOf(

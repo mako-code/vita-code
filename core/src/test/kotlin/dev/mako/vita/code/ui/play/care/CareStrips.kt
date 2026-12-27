@@ -3,6 +3,7 @@ package dev.mako.vita.code.ui.play.care
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.play.Feeling
 import dev.mako.vita.code.ui.play.Look
 import dev.mako.vita.code.ui.play.Pet
@@ -19,16 +20,14 @@ import dev.mako.vita.code.ui.theme.waveLook
 import dev.mako.vita.protocol.play.FindId
 import dev.mako.vita.protocol.play.WearId
 import java.io.File
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Strips of everything that moves, to look at. They are only drawn with VITA_PICTURES. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CareStrips {
@@ -66,7 +65,6 @@ class CareStrips {
 
     @Test
     fun `every pet under a hand`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val lives = Pet.entries.map(::life)
         val shades = shades()
         strip("stroke", 110f, 54f, Pet.entries.size * 8, 8, shades, s = 1.9f, low = 14f) { i, s ->
@@ -81,7 +79,6 @@ class CareStrips {
 
     @Test
     fun `walking under the last line of a message`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         val low = Pet.entries.map { pet -> life(pet).apply { mood.rise = dev.mako.vita.code.ui.play.peeking(pet.running(pet.room(Look.Young))); repeat(60) { mood.step(1f / 60f) } } }
         strip("care/low-all", 110f, 26f, Pet.entries.size * 6, 12, shades, s = 1.7f, low = 8f) { i, s ->
@@ -103,7 +100,6 @@ class CareStrips {
 
     @Test
     fun `walks and treats`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         errand("walk", Pet.Tod, 14) { Homecoming(it, -255f, FindId("mapleseed"), 66f, -32f) { } }
         errand("walk-crab", Pet.Husk, 14) { Homecoming(it, -255f, FindId("whelk"), 42f, -42f) { } }
         errand("treat", Pet.Soot, 6) { Toss(it, Prop.Fish, -255f, 56f, 34f) { } }
@@ -111,7 +107,6 @@ class CareStrips {
 
     @Test
     fun `every pet glad in its room`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val lives = Pet.entries.map { life(it).apply { mood.sits = true } }
         val shades = shades()
         strip("joy", 110f, 58f, Pet.entries.size * 4, 12, shades, s = 1.5f, low = 14f) { i, s ->
@@ -124,7 +119,6 @@ class CareStrips {
 
     @Test
     fun `every habit of every pet`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val all = Pet.entries.flatMap { pet -> pet.nature.habits.map { pet to it } }
         val lives = all.map { (pet, _) -> life(pet) }
         val shades = shades()
@@ -144,7 +138,6 @@ class CareStrips {
 
     @Test
     fun `grown and dressed on walks and catching treats`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         for (pet in shown) {
             val look = dressed(pet)
@@ -165,7 +158,6 @@ class CareStrips {
 
     @Test
     fun `every frame of turning round`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         for (pet in Pet.entries.filter { it.turns }) {
             val life = life(pet)
@@ -180,7 +172,6 @@ class CareStrips {
 
     @Test
     fun `growing into the next form`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         for (pet in shown) strip("grown/grows-${pet.name.lowercase()}", 124f, 56f, 24, 8, shades, s = 1.6f) { i, s ->
             val stage = i / 8
@@ -194,7 +185,6 @@ class CareStrips {
 
     @Test
     fun `closed eyes behind glasses`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         val pets = Pet.entries.filter { it.suits(WearId("glasses")) }
         strip("grown/glasses", 100f, 54f, pets.size * 4, 8, shades, s = 2.4f, low = 10f) { i, s ->
@@ -206,7 +196,6 @@ class CareStrips {
 
     @Test
     fun `finds on the edge`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val shades = shades()
         val finds = dev.mako.vita.protocol.play.Finds.all
         strip("grown/finds", 44f, 24f, finds.size, 10, shades, s = 4f, low = 8f) { i, s ->

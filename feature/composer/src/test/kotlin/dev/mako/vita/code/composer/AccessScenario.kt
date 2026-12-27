@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Feel
@@ -15,8 +16,8 @@ import dev.mako.vita.protocol.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** What the agent may do, in the card of the model. */
 internal class AccessTest : WritingTest() {
@@ -95,9 +96,8 @@ private fun StandInTest.dock(stage: Stage) = with(stage) {
 }
 
 /** The card folded, on its way and unfolded, to look at when VITA_PICTURES names a folder. */
+@RunWith(PicturesOnRequest::class)
 internal abstract class AccessPictures(private val name: String, look: String) : WritingTest(look = look) {
-    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
     @Test
     fun pictures() = with(stage) {
         prepare(mac)

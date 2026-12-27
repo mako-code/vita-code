@@ -25,6 +25,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.kit.Fact
 import dev.mako.vita.code.ui.kit.Facts
 import dev.mako.vita.code.ui.kit.Figures
@@ -36,15 +37,13 @@ import dev.mako.vita.code.ui.kit.Segments
 import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.theme.Vita
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The shared controls in every look, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w1236dp-h1100dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KitPictures {
@@ -85,7 +84,6 @@ class KitPictures {
 
     @Test
     fun controls() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         var dark by mutableStateOf(true)
         val room = Showroom {
             Stand(dark) {

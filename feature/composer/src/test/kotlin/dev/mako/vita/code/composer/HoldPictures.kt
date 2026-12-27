@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
@@ -16,20 +17,19 @@ import dev.mako.vita.code.ui.theme.WavePrefs
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.WaveSettings
 import java.io.File
-import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 private const val Words = "can u make the settings page also fast like the list and check it on the phone pls"
 private const val Clear = "Make the settings page as fast as the list, and check it on the phone."
 
 /** Press and hold Send as a film, one picture for each 16 ms, when VITA_PICTURES names a folder. What each of them shows stands in frames.txt. */
+@RunWith(PicturesOnRequest::class)
 internal abstract class HoldPictures(private val name: String, look: String = "", private val text: String = Words, /** The frames that are kept, or none for all of them. */ private val only: Set<Int> = Moments, /** So much of the screen from below, in dp. */ private val high: Int = 240) : CardTest(look) {
     private fun picture(): Bitmap = stage.window().let { root ->
         val tall = (high * root.resources.displayMetrics.density).toInt()
         Bitmap.createBitmap(root.width, tall, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it).apply { translate(0f, (tall - root.height).toFloat()) }) }
     }
-
-    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
 
     open fun prepare() = Unit
 

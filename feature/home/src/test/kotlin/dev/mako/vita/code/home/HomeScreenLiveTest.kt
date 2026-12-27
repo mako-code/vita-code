@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
@@ -78,7 +79,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -88,7 +88,7 @@ import org.robolectric.annotation.GraphicsMode
  * The thread list as a person uses it, against a real server when VITA_TEST_URL and VITA_TEST_CODE are
  * set. It touches only threads it made, and puts the one setting it needs back.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeScreenLiveTest {
