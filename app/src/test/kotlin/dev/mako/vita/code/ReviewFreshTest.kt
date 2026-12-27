@@ -20,6 +20,7 @@ import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -175,21 +176,30 @@ class LeftLinkTest {
         mac.use {
             with(Phone()) {
                 val host = join(mac)
-                val hold = CountDownLatch(1)
-                fun held(method: String) { mac.answers[method] = { hold.await(20, TimeUnit.SECONDS); throw Refusal("PullRequestOperationError", "Not found") } }
+                // Each answer is sent from a thread of its own, which ends once it is on the line.
+                val answering = CopyOnWriteArrayList<Thread>()
+                fun held(method: String, hold: CountDownLatch) { mac.answers[method] = { answering += Thread.currentThread(); hold.await(60, TimeUnit.SECONDS); throw Refusal("PullRequestOperationError", "Not found") } }
+                mac.answers["test.after"] = { json("{}") }
                 val issue = "https://github.com/sam/shop/issues/7"
 
                 for ((url, method) in listOf(issue to "pullRequests.preview", "https://linear.app/acme/issue/ENG-7" to "issueTrackers.list")) {
-                    held(method)
+                    val hold = CountDownLatch(1)
+                    held(method, hold)
+                    val before = mac.asked(method).size
                     val way = Way()
                     val page = CoroutineScope(Dispatchers.Main + Job())
                     assertTrue(Links.openIssue(url, listOf(host), way, app, page))
-                    until("the question about $url") { mac.asked(method).isNotEmpty() }
+                    until("the question about $url") { mac.asked(method).size > before && answering.isNotEmpty() }
                     page.cancel(); turn(300)
+                    // The answer that would lead somewhere comes only now, and one that was asked for after it says that the phone has read it.
+                    hold.countDown()
+                    until("the late answer is sent") { answering.none { it.isAlive } }
+                    wait { host.call("test.after") }; turn(300)
                     assertEquals("$url opens nothing any more", emptyList<Route>(), way.opened)
+                    assertEquals("nor does it say anything", emptyList<String>(), way.toasts)
                     assertEquals("nor the browser", null, shadowOf(app).nextStartedActivity)
+                    answering.clear()
                 }
-                hold.countDown()
 
                 // The host says that it is no pull request.
                 val page = CoroutineScope(Dispatchers.Main + Job())
@@ -208,13 +218,14 @@ class LeftLinkTest {
                 // Nobody says anything.
                 val never = CountDownLatch(1)
                 val before = mac.asked("pullRequests.preview").size
-                mac.answers["pullRequests.preview"] = { never.await(20, TimeUnit.SECONDS); json("{}") }
+                mac.answers["pullRequests.preview"] = { answering += Thread.currentThread(); never.await(60, TimeUnit.SECONDS); json("{}") }
                 val lost = Way()
                 Links.openIssue(issue, listOf(host), lost, app, page)
                 until("the question") { mac.asked("pullRequests.preview").size > before }
                 mac.away = true
                 until("that it was lost") { lost.toasts.isNotEmpty() }
                 never.countDown()
+                until("nobody holds an answer back") { answering.isNotEmpty() && answering.none { it.isAlive } }; turn(300)
                 assertEquals("it is not known to be an issue", emptyList<Route>(), lost.opened)
                 page.cancel()
                 end()

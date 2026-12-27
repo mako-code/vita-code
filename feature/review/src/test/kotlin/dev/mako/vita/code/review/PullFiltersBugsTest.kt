@@ -12,9 +12,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w320dp-h568dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PullFiltersBugsTest {
     @Test
     fun `labels and authors can share names with the fixed filter rows`() {
@@ -29,7 +31,7 @@ class PullFiltersBugsTest {
             }
             assertTrue("All:" in page.words())
             panel.value = R.string.review_author
-            page.turn()
+            page.frames()
             assertTrue("Me:" in page.words())
         }
     }

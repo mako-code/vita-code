@@ -40,7 +40,7 @@ class StartBugsTest {
         val list = nodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
         assertTrue("List at ${list.boundsInRoot}", list.boundsInRoot.height >= 48)
         list.config[SemanticsActions.ScrollBy].action!!(0f, 500f)
-        page.turn()
+        page.frames()
         val issue = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Matching issue" } == true }
         assertTrue("Issue at ${issue?.boundsInRoot}", issue != null && issue.boundsInRoot.intersect(list.boundsInRoot).height >= 48)
     }

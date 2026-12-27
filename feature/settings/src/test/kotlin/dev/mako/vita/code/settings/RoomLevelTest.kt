@@ -80,50 +80,66 @@ class RoomLevelTest {
         while (total == before && System.currentTimeMillis() < end) Thread.sleep(2)
     }
 
-    /** How bright each strip of 4 dp of the line is, left and right of the pet. */
-    private fun line(picture: Bitmap, pet: Rect): FloatArray {
-        val wide = (4 * density).toInt()
-        val foot = pet.bottom - 10f * density
-        return FloatArray(picture.width / wide) { strip ->
-            val x = strip * wide
-            if (x + wide > pet.left - 14f * density && x < pet.right + 14f * density) return@FloatArray 0f
-            light(picture, x, (foot - 14f * density).toInt(), wide, (40 * density).toInt())
+    /** What is compared of one picture: the light of its line, and of each place the ink on every second pixel and its ground. */
+    private class Seen(val line: FloatArray, val ink: List<ByteArray>, val ground: List<Int>)
+
+    /**
+     * Pictures that follow each other, and how much of the line and of the figures changes from each to the next. The places are
+     * where they are after the last one. Each picture is read once, since all of them are compared several times.
+     */
+    private inner class Way(val pictures: List<Bitmap>) {
+        private val pet = nodes().first { "Soot" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }.boundsInRoot
+        private val places = says("Soot · Level").let { head -> listOf(head, Rect(head.left, head.bottom + 4f * density, page.root.width.toFloat(), says("Today").bottom)) }
+        private val seen = pictures.map { one -> Seen(light(one), places.map { ink(one, it) }, places.map { one.getPixel(2, it.top.toInt()) shr 8 and 255 }) }
+
+        /** How bright each strip of 4 dp of the line is, left and right of the pet. */
+        val lights: List<FloatArray> get() = seen.map { it.line }
+        val line = seen.indices.drop(1).map { lineChange(it - 1, it) }
+        val figures = seen.indices.drop(1).map { figureChange(it - 1, it) }
+
+        private fun light(picture: Bitmap): FloatArray {
+            val wide = (4 * density).toInt(); val high = (40 * density).toInt()
+            val top = (pet.bottom - 10f * density - 14f * density).toInt()
+            val all = IntArray(wide * high)
+            return FloatArray(picture.width / wide) { strip ->
+                val x = strip * wide
+                if (x + wide > pet.left - 14f * density && x < pet.right + 14f * density) return@FloatArray 0f
+                picture.getPixels(all, 0, wide, x, top, wide, high)
+                all.sumOf { (it shr 8 and 255) } / all.size.toFloat()
+            }
+        }
+
+        private fun ink(picture: Bitmap, place: Rect): ByteArray {
+            val left = place.left.toInt(); val top = place.top.toInt()
+            val wide = place.right.toInt() - left; val high = place.bottom.toInt() - top
+            val all = IntArray(wide * high).also { picture.getPixels(it, 0, wide, left, top, wide, high) }
+            val across = (wide + 1) / 2
+            return ByteArray(across * ((high + 1) / 2)) { (all[it / across * 2 * wide + it % across * 2] shr 8).toByte() }
+        }
+
+        /** How much brighter or darker the whole line is in picture [b] than in [a]. */
+        fun lineChange(a: Int, b: Int): Float {
+            val before = seen[a].line; val now = seen[b].line
+            return before.indices.sumOf { abs(before[it] - now[it]).toDouble() }.toFloat() / before.count { it > 0f }
+        }
+
+        /** How much of the ink of the figures is somewhere else in picture [b] than in [a]: 0 nothing, about 1.5 when all figures are others. */
+        fun figureChange(a: Int, b: Int): Float = places.indices.maxOf { place ->
+            val ones = seen[a].ink[place]; val others = seen[b].ink[place]; val ground = seen[a].ground[place]
+            var moved = 0L; var ink = 0L
+            for (at in ones.indices) {
+                val one = ones[at].toInt() and 255; val other = others[at].toInt() and 255
+                moved += abs(one - other); ink += abs(one - ground)
+            }
+            moved.toFloat() / ink
         }
     }
 
-    private fun light(picture: Bitmap, x: Int, y: Int, wide: Int, high: Int): Float {
-        val all = IntArray(wide * high).also { picture.getPixels(it, 0, wide, x, y, wide, high) }
-        return all.sumOf { (it shr 8 and 255) } / all.size.toFloat()
-    }
-
-    /** How much of the ink in [place] is somewhere else in [b] than in [a]: 0 nothing, about 1.5 when all figures are others. */
-    private fun changed(a: Bitmap, b: Bitmap, place: Rect): Float {
-        var moved = 0L; var ink = 0L
-        val ground = a.getPixel(2, place.top.toInt()) shr 8 and 255
-        for (y in place.top.toInt() until place.bottom.toInt() step 2) for (x in place.left.toInt() until place.right.toInt() step 2) {
-            val one = a.getPixel(x, y) shr 8 and 255; val other = b.getPixel(x, y) shr 8 and 255
-            moved += abs(one - other); ink += abs(one - ground)
-        }
-        return moved.toFloat() / ink
-    }
-
-    private class Way(val pictures: List<Bitmap>, val line: List<Float>, val figures: List<Float>)
-
-    /** The next [frames] pictures, and how much of the line and of the figures changes from each to the next. */
+    /** The next [frames] pictures. */
     private fun way(frames: Int): Way {
         val pictures = arrayListOf(page.picture())
         repeat(frames) { page.turn(1); pictures += page.picture() }
-        val all = pictures.zipWithNext(::change)
-        return Way(pictures, all.map { it.first }, all.map { it.second })
-    }
-
-    /** What is another in [b] than in [a]: how much brighter or darker the whole line is, and how much of the figures. */
-    private fun change(a: Bitmap, b: Bitmap): Pair<Float, Float> {
-        val pet = nodes().first { "Soot" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }.boundsInRoot
-        val head = says("Soot · Level")
-        val places = listOf(head, Rect(head.left, head.bottom + 4f * density, page.root.width.toFloat(), says("Today").bottom))
-        val before = line(a, pet); val now = line(b, pet)
-        return before.indices.sumOf { abs(before[it] - now[it]).toDouble() }.toFloat() / before.count { it > 0f } to places.maxOf { changed(a, b, it) }
+        return Way(pictures)
     }
 
     private fun save(name: String, way: Way, from: Int, each: Int) {
@@ -141,11 +157,11 @@ class RoomLevelTest {
      * whole of it. The figures are on their way for a while, neither what they were nor what they will be.
      */
     private fun smooth(way: Way, figures: Boolean = true) {
-        val first = way.pictures.first(); val last = way.pictures.last()
-        val whole = change(first, last).first
+        val last = way.pictures.lastIndex
+        val whole = way.lineChange(0, last)
         assertTrue("the light goes ${way.line.max()} of $whole in one picture, ${way.line}", whole > 2 * Most && way.line.max() < Most)
         assertTrue("nobody could follow it, ${way.line}", way.line.count { it > 0.2f } > 20)
-        val between = way.pictures.count { change(first, it).second > 0.05f && change(last, it).second > 0.05f }
+        val between = way.pictures.indices.count { way.figureChange(0, it) > 0.05f && way.figureChange(last, it) > 0.05f }
         if (figures) assertTrue("$between pictures of figures on their way, ${way.figures}", between in 8..40)
     }
 
@@ -208,8 +224,7 @@ class RoomLevelTest {
         save("room-told", way, 10, 6)
         assertTrue("${way.figures}", way.figures.all { it < 0.01f })
         assertTrue("the light sets out in its new level: ${way.line}", way.line.count { it > 0.1f } > 8)
-        val pet = nodes().first { "Soot" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }.boundsInRoot
-        val far = way.pictures.map { line(it, pet).takeLast(10).max() }
+        val far = way.lights.map { it.takeLast(10).max() }
         assertTrue("it goes there, and nothing shines at the other end: $far", far.max() < far.last() + 1f)
         assertEquals(total, kept)
     }

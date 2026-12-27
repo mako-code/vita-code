@@ -37,17 +37,8 @@ class TurnEndsSlowlyTest {
             assertEquals("$slow ms: pictures in which the answer was gone or went far, from $before on: $tops", 0, wrong)
         }
     }
-}
 
-/** The connection is back, and the turn is over before the phone has drawn what it was told first. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TurnEndsUndrawnTest {
-    private val stage by lazy { ThreadStage() }
-
-    @After fun close() = stage.end()
-
+    /** The connection is back, and the turn is over before the phone has drawn what it was told first. */
     @Test fun `it stays in sight when the turn ends before the last lines were drawn`() = with(stage) {
         for (slow in listOf(0L, 45)) {
             fun chat(over: Boolean) = Script().apply {

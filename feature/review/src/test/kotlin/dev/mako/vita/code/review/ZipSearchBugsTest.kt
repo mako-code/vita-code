@@ -28,11 +28,11 @@ class ZipSearchBugsTest {
         page.show { ZipView("z", { "" }, file, file.name, null, null, null) {} }
         page.until { "file.kt" in page.words() }
         page.tap("src")
-        page.turn()
+        page.frames()
         val root = page.views().filterIsInstance<RootForTest>().single()
         fun search(query: String) {
             root.semanticsOwner.getAllSemanticsNodes(false).firstNotNullOf { it.config.getOrNull(SemanticsActions.SetText)?.action }(AnnotatedString(query))
-            page.turn()
+            page.frames()
         }
         search("file")
         assertTrue("file.kt" in page.words())

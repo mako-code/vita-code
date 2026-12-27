@@ -56,7 +56,10 @@ internal class PlayedLine(connection: EnvironmentConnection, capabilities: Strin
     init {
         set(connection, "_descriptor", EnvironmentDescriptor(connection.id, "Tower Mac", capabilities = json(capabilities)))
         set(connection, "_socket", RpcSocket.open(http, Request.Builder().url("http://127.0.0.1/ws").build(), CoroutineScope(SupervisorJob() + Dispatchers.Default)))
+        set(connection, "_mediaSession", Any())
     }
+
+    fun disconnect() = ear.onFailure(socket, java.io.IOException("Connection lost"), null)
 
     private fun set(connection: EnvironmentConnection, field: String, value: Any) {
         @Suppress("UNCHECKED_CAST")

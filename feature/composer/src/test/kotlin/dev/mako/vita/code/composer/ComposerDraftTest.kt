@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -19,6 +20,23 @@ import org.robolectric.annotation.Config
 private val longText = (1..24).joinToString("\n") { "Line $it of the message." }
 
 internal class ComposerDraftTest : WritingTest() {
+    @Test fun `a focused draft comes to rest with the keyboard up and after it leaves`() = with(stage) {
+        thread(host, "t")
+        until("the box") { sees("Reply") }
+        val words = "Check on small phones and tablets"
+        type(words)
+        for (shown in listOf(true, false)) {
+            keyboard(shown)
+            turn(1_000)
+            assertEquals(words, writesIn())
+            val before = changes
+            repeat(30) { turn(16) }
+            // A cursor blink or an answer from the computer can update the screen. A focused
+            // field must never schedule a fresh composition on every frame all by itself.
+            assertTrue("keyboard=$shown, ${changes - before} changes in 30 frames", changes - before < 10)
+        }
+    }
+
     @Test fun `folding keeps the selection and attached picture and never sends`() = with(stage) {
         thread(host, "t")
         until("the box") { sees("Reply") }
@@ -131,7 +149,9 @@ internal class UploadActionsTest : StandInTest() {
         assertEquals(1, draft().liveRecords().size)
         assertEquals(next.id, draft().liveRecords().single()["attachmentId"].str())
         assertTrue(draft().string.startsWith("Between ") && draft().string.endsWith(" thanks"))
-        assertTrue(state(old) == null && canTap("Send"))
+        assertNull("the old upload is dropped before starting its replacement", state(old))
+        // The worker can finish after this frame's semantics were built.
+        until("Send is enabled after uploading the replacement") { canTap("Send") }
     }
 }
 

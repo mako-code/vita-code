@@ -1,7 +1,9 @@
 package dev.mako.vita.code.data
 
 import android.app.Application
+import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.DeferredWork
+import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.TimelineRow
 import dev.mako.vita.protocol.TurnItem
@@ -14,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
@@ -22,6 +25,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +92,18 @@ class ThreadSessionTest {
         phone.until("a fresh read") { session.phase.value == ThreadPhase.Live }
         assertEquals("Here it is", session.state.value.messages.single().text)
         assertEquals("the computer itself never needed a reconnect", count, computer.lists.get())
+
+        // The retry was consumed. Moving a live subscription to a faster route
+        // must not briefly tell the reader that this is only an offline copy.
+        val leftLive = phone.scope.async(Dispatchers.Unconfined) { session.phase.first { it != ThreadPhase.Live } }
+        try {
+            val better = SavedRoute.paired(computer.url.replace("127.0.0.1", "localhost").toHttpUrl(), Credential.Bearer("token"))
+            phone.connection.setRoutes(listOf(better) + phone.connection.saved.routes)
+            phone.until("subscribed on the new route") { phone.connection.route.value?.id == better.id && computer.ways == 1 }
+            computer.write("a", "still live")
+            phone.until("received the next message") { session.state.value.messages.lastOrNull()?.text == "still live" }
+            assertFalse(leftLive.isCompleted)
+        } finally { leftLive.cancel() }
     }
 
     @Test

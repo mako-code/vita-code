@@ -204,7 +204,7 @@ class HomeMotionTest {
             place = now.of(name) ?: place
             val top = place ?: return@repeat
             val picture = draw()
-            if (strip.size < 12) strip += picture
+            if (folder != null && strip.size < 12) strip += picture
             // How far the moving row's first line still reaches into the last line of the other one.
             val overlap = top + height - pad - (checkNotNull(now.of(next)) + pad)
             // Rows that were removed are not drawn here, so their strength comes from the fade itself.

@@ -1,6 +1,6 @@
 package dev.mako.vita.code.thread
 
-import android.graphics.Bitmap
+import android.graphics.Rect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +20,7 @@ import dev.mako.vita.code.ui.theme.WaveChoice
 import dev.mako.vita.code.ui.theme.WavePrefs
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.WaveSettings
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,8 +48,11 @@ private fun ThreadStage.clock(high: Float) = ViewCompat.dispatchApplyWindowInset
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AskedTest {
+    private val stage = ThreadStage()
+    @After fun close() = stage.end()
+
     @Test
-    fun `reading further up it says what the text at the top answers, and at the end where the chat is`() = with(ThreadStage()) {
+    fun `reading further up it says what the text at the top answers, and at the end where the chat is`() = with(stage) {
         fun asked() = words().filter { it.startsWith("You asked: ") }.map { it.removePrefix("You asked: ") }.distinct()
         show(Script.shell(), talk().state())
         assertTrue(sees("Write it into the notes")); turn(600)
@@ -61,47 +65,62 @@ class AskedTest {
         repeat(12) { scroll(900f) }; turn(900)
         assertEquals(emptyList<String>(), asked())
         assertTrue("Pocket · Tower Mac" in words())
-        end()
     }
 }
 
 /** The wave behind the clock. */
-abstract class BehindClock(private val dark: Boolean) {
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class BehindClockTest {
+    @Test fun `the clock and the title are readable on every wave in the dark`() = readable(dark = true)
+    @Test fun `the clock and the title are readable on every wave in the light`() = readable(dark = false)
+    @Test fun `when the work is over the wave runs out once, and a chat at rest draws nothing`() = rests()
+
     private var doing by mutableStateOf(Doing())
 
-    internal fun stage(use: ThreadStage.() -> Unit) = with(ThreadStage(dark)) {
-        show(Script.shell(), Script().apply { turn("Go on"); say("Done."); done() }.state())
-        over = { Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { WorkWave(doing, remember { WaveBody() }) } }
-        clock(44f); turn(200)
-        use()
-        end()
+    private fun stage(dark: Boolean, use: ThreadStage.() -> Unit) = with(ThreadStage(dark)) {
+        try {
+            show(Script.shell(), Script().apply { turn("Go on"); say("Done."); done() }.state())
+            over = { Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { WorkWave(doing, remember { WaveBody() }) } }
+            clock(44f); turn(200)
+            use()
+        } finally {
+            end()
+        }
     }
 
-    private fun Bitmap.worst(ink: Color, x: IntRange, y: IntRange): Float {
+    /** The least contrast of [ink] on these points of a picture that is [width] wide. */
+    private fun IntArray.worst(width: Int, ink: Color, x: IntRange, y: IntRange): Float {
+        val own = ink.luminance()
         var worst = 21f
         for (row in y step 2) for (column in x step 3) {
-            val (light, low) = listOf(ink.luminance(), Color(getPixel(column, row)).luminance()).sortedDescending()
-            worst = minOf(worst, (light + 0.05f) / (low + 0.05f))
+            val under = Color(this[row * width + column]).luminance()
+            worst = minOf(worst, (maxOf(own, under) + 0.05f) / (minOf(own, under) + 0.05f))
         }
         return worst
     }
 
     /** The signs of the phone are white in the dark, and black in the light. */
-    internal fun readable() = stage {
+    private fun readable(dark: Boolean) = stage(dark) {
         val signs = if (dark) Color.White else Color.Black
         val lows = ArrayList<String>()
         for (high in listOf(24f, 44f, 56f)) {
             clock(high)
             for (set in if (high == 44f) WaveSet.entries else listOf(WaveSet.Mako, WaveSet.Ice)) for (now in listOf(Doing(1), Doing(5, true), Doing(0, true))) {
                 graph.prefs[WavePrefs.waves] = WaveSettings(WaveChoice(set)); doing = now
-                repeat(20) { frame() }
+                // Settings are heard on the main thread, and the frame clock alone moves the wave. Nothing here waits for another thread.
+                repeat(20) { frame(others = false) }
                 var clock = 21f; var title = 21f
                 repeat(4) {
-                    repeat(9) { frame() }
-                    val seen = seen()
+                    repeat(9) { frame(others = false) }
                     val foot = (high * Dp).toInt()
-                    clock = minOf(clock, seen.worst(signs, 0..(88 * Dp).toInt(), 0 until foot), seen.worst(signs, seen.width - (88 * Dp).toInt() until seen.width, 0 until foot))
-                    title = minOf(title, seen.worst(colors.ink, 0 until seen.width, foot + (10 * Dp).toInt() until foot + (44 * Dp).toInt()))
+                    val wide = root.width
+                    // Between the signs, above the title, no point is looked at. Light that adds up is slow to draw there.
+                    val between = Rect((88 * Dp).toInt() + 1, 0, wide - (88 * Dp).toInt(), foot + (10 * Dp).toInt())
+                    val seen = pixels(0, 0, wide, foot + (44 * Dp).toInt(), unread = between)
+                    clock = minOf(clock, seen.worst(wide, signs, 0..(88 * Dp).toInt(), 0 until foot), seen.worst(wide, signs, wide - (88 * Dp).toInt() until wide, 0 until foot))
+                    title = minOf(title, seen.worst(wide, colors.ink, 0 until wide, foot + (10 * Dp).toInt() until foot + (44 * Dp).toInt()))
                 }
                 if (clock < 4.5f || title < 7f) lows += "$set $now, clock of $high dp: %.1f, title %.1f".format(clock, title)
                 if (set == WaveSet.Mako) println("~~ dark $dark, $now, clock of $high dp: %.1f, title %.1f".format(clock, title))
@@ -110,7 +129,7 @@ abstract class BehindClock(private val dark: Boolean) {
         assertEquals(emptyList<String>(), lows)
     }
 
-    internal fun rests() = stage {
+    private fun rests() = stage(dark = true) {
         fun still(): Boolean { val before = seen(); repeat(30) { frame() }; return before.sameAs(seen()) }
         fun empty() = seen().let { all -> (0 until all.width step 7).all { x -> (0 until 130 step 5).all { y -> all.getPixel(x, y) == all.getPixel(3, 600) } } }
         assertTrue("a chat at rest has none", empty() && still())
@@ -118,28 +137,7 @@ abstract class BehindClock(private val dark: Boolean) {
         assertFalse("it works", empty()); assertFalse("and moves", still())
         doing = Doing(); repeat(30) { frame() }
         assertFalse("it runs out and does not break off", empty())
-        repeat(500) { frame() }
+        repeat(500) { frame(others = false) }
         assertTrue("then it is gone", empty() && still())
     }
-}
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class BehindClockDarkTest : BehindClock(true) {
-    @Test fun `the clock and the title are readable on every wave`() = readable()
-}
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class BehindClockLightTest : BehindClock(false) {
-    @Test fun `the clock and the title are readable on every wave`() = readable()
-}
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class BehindClockRestTest : BehindClock(true) {
-    @Test fun `when the work is over the wave runs out once, and a chat at rest draws nothing`() = rests()
 }

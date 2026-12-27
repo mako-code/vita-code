@@ -14,12 +14,11 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The whole usage page at once, in the forms it can take, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h2500dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class UsagePictures {

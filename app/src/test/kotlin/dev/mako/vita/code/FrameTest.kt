@@ -8,12 +8,14 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.data.CrashLog
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.newTask
 import dev.mako.vita.code.ui.Place
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
+import dev.mako.vita.protocol.TaskPlace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -286,7 +288,16 @@ class FrameListTest {
             workspace.fromList.open(Route.Thread(mac.id, "done2", "Round prices the same way everywhere")); until("the chat", 8_000) { hears("Ask anything") }
             val previous = workspace.frame.newThread
             workspace.frame.newThread = Route.NewThread(mac.id, "q")
-            assertEquals(Route.NewThread(mac.id, "p"), workspace.newTask(graph, useHome = true))
+            val chosen = Route.NewThread(mac.id, "p")
+            val draft = graph.drafts.open(Drafts.task())
+            assertEquals(chosen.copy(draftId = draft.key), workspace.newTask(graph, useHome = true))
+            draft.setText("Only for Website")
+            draft.place = TaskPlace(mac.id, "q")
+            assertEquals("a different project keeps its own draft", chosen, workspace.newTask(graph, useHome = true))
+            draft.place = TaskPlace("elsewhere", "p")
+            assertEquals("project IDs can repeat on other computers", chosen, workspace.newTask(graph, useHome = true))
+            assertEquals("Only for Website", draft.string)
+            graph.drafts.discard(draft.key)
             workspace.frame.newThread = previous
             assertFalse("the list is beside it, so nothing leads back: ${spoken()}", "Back" in spoken())
             tap("Issues"); turn(600); assertFalse("beside a chat it does", hears("Search issues"))

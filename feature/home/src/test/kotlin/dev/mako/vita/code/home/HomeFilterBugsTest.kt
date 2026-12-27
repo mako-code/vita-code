@@ -60,9 +60,9 @@ class HomeFilterBugsTest {
                 stage.watch(600)
                 assertTrue(stage.words().toString(), stage.sees("Only Attic Mac") && !stage.sees("Errand one"))
                 stage.press("Filter and more, on")
-                stage.watch(600)
+                stage.rest(600)
                 stage.press("Computer")
-                stage.watch(500)
+                stage.rest(500)
                 assertTrue(stage.words().toString(), stage.sees("Attic Mac") && stage.sees("Studio Mac"))
                 stage.press("All computers")
                 stage.until("everything") { stage.sees("Errand one") && !stage.sees("Only Attic Mac") }

@@ -34,23 +34,19 @@ class KitFiguresTest {
         var high = 0
         val room = Showroom { Stand(true) { Box(Modifier.padding(start = 40.dp, top = 100.dp)) { Figures(time, Vita.type.figure, Modifier.onSizeChanged { high = it.height }) } } }
         val top = 200
-        val ground = room.picture().getPixel(0, 0)
-        fun inked(from: Int, to: Int): Boolean {
-            val picture = room.picture()
-            val pixels = IntArray(picture.width * (to - from))
-            picture.getPixels(pixels, 0, picture.width, 0, from, picture.width, to - from)
-            return pixels.any { it != ground }
-        }
-        assertTrue(inked(top, top + high))
-        val still = room.picture()
+        val still = room.points()
+        val ground = still[0, 0]
+        fun Points.inked(from: Int, to: Int) = (from * width until to * width).any { all[it] != ground }
+        assertTrue(still.inked(top, top + high))
         time = "5:45"
         var moved = 0
         repeat(60) {
             room.frames()
-            assertTrue("above the line in frame $it", !inked(0, top))
-            assertTrue("below the line in frame $it", !inked(top + high, room.picture().height))
+            val now = room.points()
+            assertTrue("above the line in frame $it", !now.inked(0, top))
+            assertTrue("below the line in frame $it", !now.inked(top + high, now.height))
             if (it == 6) room.shot("kit-figures-rolling")
-            if (!room.picture().sameAs(still)) moved++
+            if (!now.all.contentEquals(still.all)) moved++
         }
         assertTrue("it did roll", moved > 20)
         room.end()

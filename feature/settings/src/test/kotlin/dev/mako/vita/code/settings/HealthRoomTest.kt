@@ -108,7 +108,9 @@ class HealthRoomTest {
         /** Where the curve begins and ends, in pixels. Null while there is none. */
         fun curve(): IntRange? {
             val picture = page.picture()
-            val seen = (cell.left.toInt() until cell.right.toInt()).filter { x -> (cell.bottom.toInt() - 24 until cell.bottom.toInt()).any { y -> picture.getPixel(x, y).let { android.graphics.Color.green(it) - android.graphics.Color.red(it) > 90 } } }
+            val left = cell.left.toInt(); val wide = cell.right.toInt() - left
+            val foot = IntArray(wide * 24).also { picture.getPixels(it, 0, wide, left, cell.bottom.toInt() - 24, wide, 24) }
+            val seen = (0 until wide).filter { x -> (0 until 24).any { y -> foot[y * wide + x].let { android.graphics.Color.green(it) - android.graphics.Color.red(it) > 90 } } }.map { left + it }
             return if (seen.isEmpty()) null else seen.first()..seen.last()
         }
         assertEquals("one measurement is no curve", null, curve())

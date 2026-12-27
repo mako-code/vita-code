@@ -33,7 +33,7 @@ class PullSheetsBugsTest {
         generateSequence(button()) { it.parent }.firstNotNullOfOrNull {
             it.config.getOrNull(SemanticsActions.ScrollBy)?.action
         }?.invoke(0f, 2000f)
-        page.turn()
+        page.frames()
         val bounds = button().boundsInRoot
         assertTrue("Take back a request at $bounds", bounds.height >= 48 * page.app.resources.displayMetrics.density - 1)
     }

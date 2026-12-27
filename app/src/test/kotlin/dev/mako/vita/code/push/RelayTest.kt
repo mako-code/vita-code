@@ -110,16 +110,16 @@ class RelayTest {
 
     @Test
     fun `a link only fills the field, and a second one takes the place of the first`() = with(Phone()) {
-        follow(relayLink(first))
+        follow(relayLink(first, "a-password"))
         until("the page is there") { workspace.main.top == Route.Settings("push-relay/$first") && sees("Use for pushes") }
         turn(500)
+        assertFalse("a password from the link must not be saved with the page", "a-password" in WireJson.encodeToString(Route.serializer(), workspace.main.top!!))
         follow("https://app.t3.codes/settings/push-relay/https://Other.example/")
         until("the other address stands there") { workspace.main.top == Route.Settings("push-relay/$second") }
         turn(500)
         assertEquals("one page and not two", 1, workspace.main.layers.count { !it.leaving && (it.screen as? Route.Settings)?.page?.startsWith("push-relay") == true })
         until("known") { app.push.book.value == PushBook() }
         assertFalse(graph.prefs[AlertPrefs.push])
-        assertFalse("nor is the password written down with the page", "a-password" in WireJson.encodeToString(Route.serializer(), workspace.main.top!!))
         end()
     }
 

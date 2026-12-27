@@ -23,12 +23,13 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.nio.file.Files
-import java.security.Security
 import java.time.Instant
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -75,6 +76,13 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
     @Volatile var deaf = false
     private val lost = ConcurrentHashMap.newKeySet<Socket>()
     private val heard = ByteArrayOutputStream()
+
+    /** How often something was taken that gets no answer, see [deaf]. */
+    val swallowed = AtomicInteger()
+
+    /** How many connections are passed on now. At zero, nothing more is added to [text]. */
+    val carrying = AtomicInteger()
+
     // Keep ownership across outages so another test cannot claim this route.
     private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
     val port = server.localPort
@@ -99,7 +107,10 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
                     continue
                 }
                 if (deaf) lost += phone
-                thread(isDaemon = true) { runCatching { pass(phone) }; phone.close() }
+                carrying.incrementAndGet()
+                thread(isDaemon = true) {
+                    try { runCatching { pass(phone) }; phone.close() } finally { carrying.decrementAndGet() }
+                }
             }
         }
     }
@@ -115,7 +126,7 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
         while (true) {
             val read = from.getInputStream().read(buffer)
             if (read < 0) return
-            if (from in lost) continue
+            if (from in lost) { swallowed.incrementAndGet(); continue }
             if (inbound) synchronized(heard) { heard.write(buffer, 0, minOf(read, 4096)) }
             while (silent) Thread.sleep(20)
             to.getOutputStream().apply { write(buffer, 0, read); flush() }
@@ -187,7 +198,7 @@ internal class Roads(val mac: StandInMac = StandInMac(Capabilities)) : AutoClose
     }
 
     init {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         account.dispatcher = object : Dispatcher() { override fun dispatch(request: RecordedRequest) = answer(request) }
         account.start()
         val base = "http://account.example:${account.port}"
@@ -341,10 +352,12 @@ class DirectRoutesTest {
 
     @Test
     fun `a better way opens beside the live one, and what is under way comes to its end`() = run {
-        mac.answers["git.commit"] = { Thread.sleep(3_000); json("""{"done":true}""") }
+        // Both replies belong to the old route. Release them only after the new stream works.
+        val reply = CountDownLatch(1)
+        mac.answers["git.commit"] = { check(reply.await(30, TimeUnit.SECONDS)); json("""{"done":true}""") }
         mac.answers["terminal.attach"] = { json("""{"text":"$ "}""") }
         mac.answers["subscribeTerminal"] = { json("""{"text":"$ "}""") }
-        mac.pages["/api/read"] = { Thread.sleep(3_000); MockResponse(body = """{"read":true}""") }
+        mac.pages["/api/read"] = { check(reply.await(30, TimeUnit.SECONDS)); MockResponse(body = """{"read":true}""") }
         mac.thread("t", parts = "{${StandInMac.Running}}")
         tail.open()
         val phone = phone(overLan, overTail)
@@ -358,18 +371,26 @@ class DirectRoutesTest {
         scope.launch { phone.stream("subscribeTerminal").collect { terminal += it.obj()?.get("text").str() } }
         val commit = scope.async { phone.call("git.commit") }
         val read = scope.async { phone.get("/api/read") }
-        until("the turn is on screen") { gaps.lastOrNull() == true && terminal.size == 1 && mac.asked("git.commit").size == 1 }
-        val before = gaps.size
-
-        lan.open()
-        phone.wake()
-        phone.online(RouteKind.Lan)
-        assertFalse("still running", commit.isCompleted || read.isCompleted)
-        mac.push("subscribeTerminal", json("""{"text":"ls"}"""))
-        until("the stream reads on") { terminal.lastOrNull() == "ls" }
+        val before: Int
+        try {
+            until("the turn is on screen and both requests have reached the computer") {
+                gaps.lastOrNull() == true && terminal.size == 1 && mac.asked("git.commit").size == 1 &&
+                    mac.visits.any { it.url.encodedPath == "/api/read" }
+            }
+            before = gaps.size
+            lan.open()
+            phone.wake()
+            phone.online(RouteKind.Lan)
+            assertFalse("still running", commit.isCompleted || read.isCompleted)
+            mac.push("subscribeTerminal", json("""{"text":"ls"}"""))
+            until("the stream reads on") { terminal.lastOrNull() == "ls" }
+        } finally {
+            reply.countDown()
+        }
         assertEquals("true", withTimeout(8_000) { commit.await() }.obj()!!["done"].toString())
         assertEquals("true", withTimeout(8_000) { read.await() }.obj()!!["read"].toString())
         assertEquals("nothing was sent twice", 1, mac.asked("git.commit").size)
+        assertEquals(1, mac.visits.count { it.url.encodedPath == "/api/read" })
         assertEquals("nothing showed on screen", listOf<Link>(Link.Online), links.distinct())
         assertTrue("the thread never went stale: $gaps", gaps.drop(before - 1).all { it })
     }

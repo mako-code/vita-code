@@ -123,7 +123,7 @@ class RestoredComputerTest {
                 val reading = read("a")
                 same(computer, reading)
                 reading.job.cancelAndJoin()
-                leave(folder)
+                leave()
             }
             assertEquals(computer.logs.log, cache.load(StandInMac.Id, "a")!!.eventLogId)
             computer.stop()
@@ -170,7 +170,7 @@ class RestoredComputerTest {
         phone.same(computer, reading)
         assertEquals(before, computer.lists.get() to computer.pages.get())
         reading.job.cancelAndJoin()
-        phone.leave(folder)
+        phone.leave()
         computer.again { write("a", "while closed") }
         phone = phone(computer)
         reading = phone.read("a")
@@ -191,7 +191,7 @@ class RestoredComputerTest {
         computer.again(names = false, version = "1.1") { write("a", "while away") }
         phone.same(computer, reading)
         reading.job.cancelAndJoin()
-        phone.leave(folder)
+        phone.leave()
         computer.again(names = false) { write("a", "while closed") }
         phone = phone(computer)
         reading = phone.read("a")
@@ -243,7 +243,7 @@ class RestoredComputerTest {
     }
 
     @Test
-    fun `a thread goes on over the better route when the one it was opened on breaks`() = run {
+    fun `a thread moves to the better route without waiting for a break or rereading the page`() = run {
         val computer = computer()
         computer.begin()
         val phone = phone(computer)
@@ -251,9 +251,15 @@ class RestoredComputerTest {
         val reading = phone.read("a")
         phone.same(computer, reading)
         val better = SavedRoute.paired(computer.url.replace("127.0.0.1", "localhost").toHttpUrl(), Credential.Bearer("token"))
+        val pages = computer.pages.get()
+        computer.write("a", "before the move")
         phone.connection.setRoutes(listOf(better) + phone.connection.saved.routes)
+        computer.write("a", "during the move")
         phone.until("the better route") { phone.connection.route.value?.id == better.id }
-        assertEquals("the thread still reads over the first", 2, computer.ways)
+        phone.until("the first socket is no longer needed") { computer.ways == 1 }
+        computer.write("a", "after the move")
+        phone.same(computer, reading)
+        assertEquals("resumed without a snapshot", pages, computer.pages.get())
         computer.cutFirst()
         computer.write("a", "after the break")
         phone.same(computer, reading)

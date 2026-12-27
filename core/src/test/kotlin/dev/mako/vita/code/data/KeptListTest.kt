@@ -39,14 +39,14 @@ class KeptListTest {
 
     /** An app that has its list saved and shows it. */
     private suspend fun running(): LogPhone {
-        phone().run { until("the list") { connection.shell.value.live && titles() == computer.titles() }; leave(folder) }
+        phone().run { until("the list") { connection.shell.value.live && titles() == computer.titles() }; leave() }
         return phone().apply { until("the list") { connection.shell.value.live && titles() == computer.titles() } }
     }
 
-    /** The app is ended [ms] after it showed the last change, and starts without its computer. */
+    /** The app is ended at most [ms] after it showed the last change, or as soon as that is on the disk, and starts without its computer. */
     private suspend fun LogPhone.killed(ms: Long = 1_500): Map<String, String> {
         until("the change") { titles() == computer.titles() }
-        delay(ms)
+        settle(ms)
         close()
         computer.stop()
         return phone().run { until("the saved list") { titles().isNotEmpty() }; titles() }
@@ -66,6 +66,23 @@ class KeptListTest {
         val phone = running()
         computer.write("a", "second")
         assertEquals(mapOf("a" to "first|second"), phone.killed())
+    }
+
+    @Test
+    fun `a start that finds nothing new leaves the saved list alone`() = runBlocking(Dispatchers.Default) {
+        computer.write("a", "first")
+        val phone = running()
+        val file = File(folder, "shells/${StandInMac.Id}.json").apply { writeText("untouched") }
+        // Leaving the app writes at once whatever waits.
+        phone.connection.alertness = Alertness.Listening
+        delay(500)
+        assertEquals("untouched", file.readText())
+        // The mark is no list, but the next change is written over it.
+        computer.write("a", "second")
+        phone.until("the change") { phone.titles() == computer.titles() }
+        phone.connection.alertness = Alertness.Asleep
+        phone.settle(5_000)
+        assertTrue(phone.saved())
     }
 
     @Test

@@ -8,7 +8,6 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +26,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.motion.Stage
 import dev.mako.vita.code.ui.motion.StageHost
 import dev.mako.vita.code.ui.motion.arriving
@@ -56,10 +56,11 @@ class OpeningTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
         activity.actionBar?.hide()
         lateinit var stage: Stage<String>
-        activity.setContent {
+        activity.setTestContent {
             VitaTheme(true) {
                 stage = rememberStage()
                 StageHost(stage, root = { Box(Modifier.fillMaxSize().background(Color.Blue)) }) { screen ->
@@ -108,5 +109,6 @@ class OpeningTest {
         assertTrue("a page with nothing to show yet opens all the same, after $waited frames", waited in 0..12)
         repeat(100) { frame() }
         assertTrue("and its rows come in", android.graphics.Color.red(middle()) > 240)
+        controller.pause().stop().destroy()
     }
 }

@@ -45,11 +45,11 @@ class GroupSheetBugsTest {
         var saved: ThreadGroup? = null
         sheetStage { editGroup(group) { saved = it } }.use { stage ->
             stage.font = 2f
-            stage.watch(900)
+            stage.rest(900)
             stage.finger(MotionEvent.ACTION_DOWN, Offset(440f, 260f))
             repeat(14) { stage.finger(MotionEvent.ACTION_MOVE, Offset(440f, 260f - 12f * (it + 1))) }
             stage.finger(MotionEvent.ACTION_UP, Offset(440f, 92f))
-            stage.watch(600)
+            stage.rest(600)
             val rose = stage.places(Regex("^Rose$")).values.single()
             val save = stage.places(Regex("^Save$")).values.single()
             assertTrue("Last color at $rose, Save at $save", rose + 48 <= save)
@@ -70,9 +70,9 @@ class DiscardBugsTest {
             ask(say(R.string.home_unsent_delete_ask), say(R.string.home_unsent_delete_about, "Review the changes. ".repeat(6)), say(R.string.home_delete)) { deleted = it }
         }.use { stage ->
             stage.font = 2f
-            stage.watch(900)
+            stage.rest(900)
             stage.tapButton("Delete")
-            stage.watch(800)
+            stage.rest(800)
             assertEquals(true, deleted)
         }
     }

@@ -10,7 +10,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -55,7 +54,7 @@ abstract class HomePagePictures(private val name: String, private val light: Boo
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePageDarkPictures : HomePagePictures("dark") {
@@ -68,17 +67,17 @@ class HomePageDarkPictures : HomePagePictures("dark") {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], qualifiers = "de-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePageGermanPictures : HomePagePictures("light-de", light = true)
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], qualifiers = "w320dp-h640dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePageLargePictures : HomePagePictures("large-320", font = 2f)
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], qualifiers = "ja-w360dp-h780dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePageJapanesePictures : HomePagePictures("ja")

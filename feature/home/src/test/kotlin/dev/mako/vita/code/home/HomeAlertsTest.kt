@@ -25,10 +25,10 @@ class HomeAlertsTest {
             val key = threadKey(mac.id, "a")
             stage.until("both") { stage.sees("Review totals") }
             fun options() {
-                stage.watch(600)
+                stage.rest(600)
                 stage.menu("Build the report")
                 stage.press("Alerts")
-                stage.watch(500)
+                stage.rest(500)
             }
             options()
             stage.triage("alerts")

@@ -12,10 +12,12 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
 import mockwebserver3.MockResponse
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -43,17 +45,28 @@ class SignInsKeptTest {
     private val starts = ArrayList<Start>()
 
     private class Start(val phone: Environments, val vault: Vault, val scope: CoroutineScope) {
-        fun end() {
+        suspend fun signIn() {
+            val step = phone.connect.begin("sam@example.com") as SignInStep.EmailCode
+            phone.connect.confirm(step, "424242")
+        }
+
+        suspend fun end() {
+            val job = scope.coroutineContext.job
+            if (job.isCompleted) return
             phone.connections.value.orEmpty().forEach { it.stop() }
-            scope.cancel()
+            // Do not change the key or start another phone while an old writer can still finish.
+            job.cancelAndJoin()
         }
     }
 
     @After
-    fun mend() {
-        PhoneKeys.trouble = null
-        PhoneKeys.replaced = false
-        starts.forEach { it.end() }
+    fun mend() = runBlocking {
+        try {
+            starts.forEach { it.end() }
+        } finally {
+            PhoneKeys.trouble = null
+            PhoneKeys.replaced = false
+        }
     }
 
     private suspend fun until(what: String, withinMs: Long = 15_000, check: () -> Boolean) =
@@ -74,12 +87,6 @@ class SignInsKeptTest {
     /** What the vault holds under [name], unsealed by somebody who reads it for the first time. */
     private fun Roads.saved(name: String): String = Vault(files).read(name, JsonElement.serializer()).toString()
 
-    /** The sealed list once the start that just ended has written its last. */
-    private suspend fun Roads.settled(): ByteArray {
-        delay(300)
-        return File(files, "environments").readBytes()
-    }
-
     /** With where it came from, since such a thing is found once in many runs. */
     private fun nothingEnded() = assertEquals("nothing reached the app's scope", emptyList<String>(), ended.map { it.stackTraceToString().lines().take(14).joinToString("\n") })
 
@@ -89,6 +96,33 @@ class SignInsKeptTest {
     }
 
     private fun ids(start: Start) = start.phone.connections.value.orEmpty().map { it.id }
+
+    @Test
+    fun `starting and refreshing without a change leave the computers file alone`() = Roads().use { roads ->
+        runBlocking(Dispatchers.Default) {
+            with(roads) {
+                val empty = start()
+                until("signed out") { empty.phone.connect.account.value == AccountState.SignedOut }
+                assertFalse("a new phone has nothing to save", empty.vault.exists("environments"))
+                empty.end()
+
+                // A disabled manual pairing cannot change its route in the background.
+                val manual = SavedEnvironment(mac.id, "Studio", listOf(overLan), enabled = false)
+                Vault(files).write("environments", ListSerializer(SavedEnvironment.serializer()), listOf(manual))
+                val file = File(files, "environments")
+                val before = file.readBytes()
+                val next = start()
+                until("account checked") { next.phone.connect.account.value == AccountState.SignedOut }
+                assertArrayEquals("manual pairing left alone", before, file.readBytes())
+                next.signIn()
+                next.phone.connect.refresh()
+                assertTrue("the account replied", next.phone.connect.machines.value.listed)
+                assertArrayEquals("no new computers", before, file.readBytes())
+                next.end()
+                nothingEnded()
+            }
+        }
+    }
 
     @Test
     fun `a key store that fails once at a start costs no pairing`() = Roads().use { roads ->
@@ -118,11 +152,11 @@ class SignInsKeptTest {
                     mini.pages["/oauth/token"] = { MockResponse(body = """{"access_token":"made-up","token_type":"DPoP","expires_in":3600}""") }
                     lan.open()
                     start().run { phone.pair(PairingTarget(home, "code")); phone.setPinned(mac.id, true); until("saved") { "\"pinned\":true" in saved("environments") }; end() }
-                    val before = settled()
+                    val before = File(files, "environments").readBytes()
 
                     PhoneKeys.trouble = { throw ProviderException("Keystore operation failed") }
                     val second = start(read = false)
-                    delay(300)
+                    until("unread pairings") { "environments" in second.vault.trouble.value.waiting }
                     assertEquals("the app goes on without them", emptyList<String>(), ids(second))
                     assertFalse("and knows that some are missing", second.phone.whole.value)
                     assertTrue("which is what the user is told", "environments" in second.vault.trouble.value.waiting)
@@ -154,15 +188,23 @@ class SignInsKeptTest {
         runBlocking(Dispatchers.Default) {
             with(roads) {
                 lan.open()
-                start().run { phone.pair(PairingTarget(home, "code")); end() }
-                val before = settled()
+                // Pairing alone does not guarantee that an account file has ever been saved.
+                val first = start()
+                first.phone.pair(PairingTarget(home, "code"))
+                first.signIn()
+                until("the account is on disk") { "sam@example.com" in saved("connect") }
+                first.end()
+                val before = listOf("environments", "connect").associateWith { File(files, it).readBytes() }
 
                 PhoneKeys.replaced = true
                 val second = start()
                 assertEquals(emptyList<String>(), ids(second))
-                assertArrayEquals("not deleted", before, files.listFiles { file -> file.name.startsWith("environments.aside.") }!!.single().readBytes())
-                // The file of the account was sealed with the same key.
-                until("both are known to be gone") { second.vault.trouble.value.lost == setOf("environments", "connect") }
+                until("the account has been read") { second.phone.connect.account.value != AccountState.Loading }
+                assertEquals(before.keys, second.vault.trouble.value.lost)
+                for ((name, sealed) in before) {
+                    val aside = files.listFiles { file -> file.name.startsWith("$name.aside.") }!!.single()
+                    assertArrayEquals("$name was kept intact", sealed, aside.readBytes())
+                }
                 assertEquals("nobody is signed out for it, which would take computers along", AccountState.SignedOut, second.phone.connect.account.value)
                 assertTrue(second.vault.tell(VaultNews.Lost))
                 assertFalse(second.vault.tell(VaultNews.Lost))
@@ -191,8 +233,7 @@ class SignInsKeptTest {
                 try {
                     files.setWritable(false)
                     first.phone.setPinned(mac.id, true)
-                    val step = first.phone.connect.begin("sam@example.com") as SignInStep.EmailCode
-                    first.phone.connect.confirm(step, "424242")
+                    first.signIn()
                     until("it is known") { first.vault.trouble.value.unsaved == setOf("environments", "connect") }
                     delay(300)
                     nothingEnded()
@@ -220,8 +261,7 @@ class SignInsKeptTest {
                 tunnelHost = "127.0.0.1"; listed = true
                 tunnel.open()
                 start().run {
-                    val step = phone.connect.begin("sam@example.com") as SignInStep.EmailCode
-                    phone.connect.confirm(step, "424242")
+                    this.signIn()
                     until("the account's computer is saved") { mac.id in saved("environments") && "sam@example.com" in saved("connect") }
                     end()
                 }
@@ -230,7 +270,7 @@ class SignInsKeptTest {
                 try {
                     account.setReadable(false)
                     val second = start()
-                    delay(500)
+                    until("unread account") { "connect" in second.vault.trouble.value.waiting }
                     assertEquals("nobody knows yet who is signed in", AccountState.Loading, second.phone.connect.account.value)
                     assertEquals("so the account's computer stays", listOf(mac.id), ids(second))
                     assertEquals(setOf("connect"), second.vault.trouble.value.waiting)
@@ -262,13 +302,16 @@ class SignInsKeptTest {
                 assertEquals("the list itself was read back first", listOf(mac.id), ids(second))
                 assertTrue(mac.id in saved("environments"))
                 second.end()
-                assertFalse("and nothing makes it again", start().let { delay(300); it.end(); original.exists() })
+                val third = start()
+                until("signed out") { third.phone.connect.account.value == AccountState.SignedOut }
+                third.end()
+                assertFalse("and nothing makes it again", original.exists())
 
                 // One that is still there when a computer is removed goes with it.
                 File(files, "environments").copyTo(original)
                 File(files, "environments").copyTo(File(files, "environments.aside.1"))
-                val third = start(read = false)
-                third.phone.remove(mac.id)
+                val fourth = start(read = false)
+                fourth.phone.remove(mac.id)
                 until("written") { mac.id !in saved("environments") }
                 val left = files.listFiles()!!.filter { it.isFile }
                 assertEquals(listOf("environments"), left.map { it.name }.filter { it.startsWith("environments") })

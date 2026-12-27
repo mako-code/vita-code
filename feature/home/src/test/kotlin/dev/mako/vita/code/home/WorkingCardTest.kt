@@ -70,7 +70,7 @@ class StepsBarTest {
         var plan by mutableStateOf(PlanProgress(2, 5, null))
         HomeStage { Box(Modifier.padding(top = 100.dp, start = 80.dp, end = 32.dp)) { StepsBar(plan, works = true) } }.use { stage ->
             fun line(): Pair<List<IntRange>, IntArray> {
-                stage.watch(600)
+                stage.rest(600)
                 val pixels = IntArray(stage.root.width).also { stage.root.picture().getPixels(it, 0, it.size, 0, (101.5f * stage.density).toInt(), it.size, 1) }
                 return pixels.blocks(pixels[0]) to pixels
             }
@@ -95,7 +95,7 @@ class OnwardClockTest {
         var time = 100_000L
         var said = -1L
         HomeStage { said = elapsed(since = 90_000, clock = { time }, fine = true) }.use { stage ->
-            fun at(now: Long): Long { time = now; stage.watch(1_100); return said }
+            fun at(now: Long): Long { time = now; stage.rest(1_100); return said }
             assertEquals(10, at(100_000))
             assertEquals("the computer has told its time, which is a second less", 10, at(99_200))
             assertEquals(11, at(101_300))
@@ -128,7 +128,7 @@ abstract class ClockRoomTest {
                 val seen = HashSet<Int>()
                 for (length in 8..words.length) {
                     title = words.take(length).trim()
-                    repeat(2) { stage.frame() }
+                    stage.rest(32)
                     assertEquals("“$title” at $font: ${high.toList()}", 1, high.distinct().size)
                     seen += high[0]
                 }
@@ -212,13 +212,14 @@ class WorkingCardTest {
             assertEquals("the card is as it was", card.high.toFloat(), stage.lit().single().high.toFloat(), 1f)
 
             // The first ends and goes to the other card.
-            val strip = ArrayList<Bitmap>()
+            // More than a hundred pictures of the whole screen, for whoever wants to look at them.
+            val strip = ArrayList<Bitmap>().takeIf { folder != null }
             mac.rests("one", one)
             stage.until("it says so") { stage.sees("Done") }
             val down = stage.follow(one, 110, strip)
             assertTrue("${stage.cards()}", stage.lit().single().let { stage.y(two) in it && stage.y(one) !in it && it.high < card.high })
             assertTrue("one plain card: ${stage.cards()}", stage.cards().any { !it.lit && stage.y(one) in it && stage.y(old) in it })
-            if (folder != null) way(strip, down)
+            if (strip != null) way(strip, down)
 
             // The last one ends, and its card closes behind it.
             mac.rests("two", two)

@@ -83,12 +83,7 @@ class ReturnToPlaceTest : ReturnStage() {
         again(shell, state, place = graph.places.of(end, "t")); turn(1_200)
         assertTrue("whoever was at the end is there", places(answerPart(4, 14)).isNotEmpty()); assertFalse(Latest in words())
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ReturnFarTest : ReturnStage() {
     @Test fun `what was read that is not on the phone any more is waited for, and without it the end is shown`() = with(stage) {
         val state = longChat(4); val shell = listOver(state, Long.MAX_VALUE)
         val place = ReadPlace(listOf(ReadLine("mi2#3", 200)), entry = "mi2", run = "r1", turn = "r4", over = true)

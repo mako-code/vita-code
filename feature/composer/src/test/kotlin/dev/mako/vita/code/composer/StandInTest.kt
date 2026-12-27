@@ -1,8 +1,10 @@
 package dev.mako.vita.code.composer
 
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
+import dev.mako.vita.protocol.str
 import kotlinx.serialization.json.JsonObject
 
 /** One scenario against a [StandInMac]. */
@@ -15,7 +17,11 @@ internal abstract class StandInTest(private val smart: dev.mako.vita.code.data.S
     protected lateinit var host: dev.mako.vita.code.data.EnvironmentConnection
     protected val folder: java.io.File = java.nio.file.Files.createTempDirectory("vita").toFile()
 
+    /** What a test needs to make sense at all. It is asked before a computer and a window are made for it. */
+    protected open fun wanted() = Unit
+
     @org.junit.Before fun begin() {
+        wanted()
         mac = make()
         mac.thread("t", parts = "{${StandInMac.Finished}}")
         stage = Stage(smart, look)
@@ -24,9 +30,11 @@ internal abstract class StandInTest(private val smart: dev.mako.vita.code.data.S
     }
 
     @org.junit.After fun end() {
-        println("toasts ${stage.toasts}\nasked ${mac.calls.map { it.method }}")
-        stage.end()
-        mac.close()
+        if (::stage.isInitialized) {
+            println("toasts ${stage.toasts}\nasked ${mac.calls.map { it.method }}")
+            stage.end()
+        }
+        if (::mac.isInitialized) mac.close()
         folder.deleteRecursively()
     }
 
@@ -34,6 +42,24 @@ internal abstract class StandInTest(private val smart: dev.mako.vita.code.data.S
 
     protected fun attach(name: String, to: dev.mako.vita.code.data.Draft = draft(), bytes: ByteArray = name.toByteArray()) = stage.wait {
         importShared(stage.graph, to, host.id, listOf(android.net.Uri.fromFile(java.io.File(folder, name).also { it.writeBytes(bytes) })))
+    }
+
+    /** The next file stays on its way until this is counted down, however long a slow machine takes for what comes before. */
+    protected fun holdUpload(): java.util.concurrent.CountDownLatch {
+        val goes = java.util.concurrent.CountDownLatch(1)
+        val offer = "attachments.createUploadUrl"
+        mac.answers[offer] = { asked ->
+            mac.answers.remove(offer)
+            val name = asked["name"].str().orEmpty()
+            mac.pages["/api/attachments/upload/held"] = { request ->
+                goes.await(20, java.util.concurrent.TimeUnit.SECONDS)
+                mac.uploadTries.incrementAndGet()
+                mac.stored["held"] = StandInMac.Stored(name, request.body?.toByteArray() ?: ByteArray(0))
+                mockwebserver3.MockResponse.Builder().code(200).body("{}").build()
+            }
+            json("""{"attachmentId":"held","relativeUrl":"/api/attachments/upload/held"}""")
+        }
+        return goes
     }
 
     protected fun state(file: dev.mako.vita.code.data.DraftFile) = stage.graph.uploads.states.value["${host.id}/${file.id}"]

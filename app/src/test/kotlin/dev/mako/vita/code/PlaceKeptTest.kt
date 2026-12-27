@@ -1,13 +1,23 @@
 package dev.mako.vita.code
 
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import dev.mako.vita.code.data.ReadPlace
+import dev.mako.vita.code.data.ReadPlaces
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.Route
+import java.io.File
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -47,8 +57,42 @@ class PlaceKeptAtHomeTest : PlaceKept() {
 }
 
 class PlaceKeptWhenEndedTest : PlaceKept() {
-    @Test fun `also when Android has ended the app meanwhile`() = phone { mac, _ ->
-        comesBack(mac) { _ -> remakes = true; kill() }
+    private fun Phone.file() = File(app.filesDir, "places.json")
+
+    private fun Phone.savedPlace(environmentId: String): ReadPlace? {
+        val once = CoroutineScope(Job())
+        return try { ReadPlaces(file(), once).of(environmentId, "long") } finally { once.cancel() }
+    }
+
+    /**
+     * [Phone.kill] makes only the screens anew, and the process goes on with all it had in memory. So the places are read from
+     * their file again as the next screen begins: after the old one has said its last word, and before the new one asks for one.
+     */
+    private fun Phone.forgetsPlaces() = app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
+            app.unregisterActivityLifecycleCallbacks(this)
+            graph.javaClass.getDeclaredField("places").apply { isAccessible = true }.set(graph, ReadPlaces(file(), app.scope))
+        }
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
+    })
+
+    @Test fun `also when Android has ended the app meanwhile, from what it had saved`() = phone { mac, _ ->
+        val host = graph.environments.connections.value!!.first()
+        comesBack(mac) { _ ->
+            // Android tells nobody that it ends an app, so the place has to be saved once the app is out of sight.
+            leave()
+            until("the place is saved") { savedPlace(host.id).let { it != null && it.lines.isNotEmpty() && it == graph.places.of(host.id, "long") } }
+            come()
+            val inMemory = graph.places
+            forgetsPlaces(); remakes = true; kill()
+            assertNotSame("the places come from the file", inMemory, graph.places)
+        }
     }
 }
 

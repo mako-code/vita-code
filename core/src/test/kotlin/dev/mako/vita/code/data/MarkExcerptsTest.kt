@@ -4,7 +4,6 @@ import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.protocol.pairingTarget
 import java.io.File
 import java.nio.file.Files
-import java.security.Security
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,7 +62,7 @@ class MarkExcerptsTest {
     }
 
     @Test fun `unpairing clears the excerpts though no chat is open`() = StandInMac().use { mac ->
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         mac.pages["/oauth/token"] = { MockResponse(body = """{"access_token":"token","token_type":"DPoP","expires_in":3600}""") }
         for (use in listOf("rpc", "media")) mac.pages["/api/auth/websocket-ticket/$use"] = { MockResponse(body = """{"ticket":"ticket-$use"}""") }
         val graph = Graph(RuntimeEnvironment.getApplication(), scope)

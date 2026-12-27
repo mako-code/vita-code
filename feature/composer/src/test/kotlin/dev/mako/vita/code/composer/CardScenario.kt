@@ -185,8 +185,9 @@ internal class AllModelsTest : CardTest() {
         tap("Add GPT-6.2-Sol to favorites"); assertTrue(sees("Remove GPT-6.2-Sol from favorites"))
         assertEquals("true", mac.asked("server.updateSettings").last()["patch"].obj()!!["setModelFavorites"].arr()!!.single().obj()!!["favorite"].toString())
         shot("all-star")
-        mac.answers["server.updateSettings"] = { Thread.sleep(400); throw Refusal("ServerSettingsError", "This computer keeps its settings.") }
-        tap("Add GPT-6.1 Terra to favorites"); assertTrue("at once", sees("Remove GPT-6.1 Terra from favorites"))
+        val no = java.util.concurrent.CountDownLatch(1)
+        mac.answers["server.updateSettings"] = { no.await(20, java.util.concurrent.TimeUnit.SECONDS); throw Refusal("ServerSettingsError", "This computer keeps its settings.") }
+        tap("Add GPT-6.1 Terra to favorites"); assertTrue("at once", sees("Remove GPT-6.1 Terra from favorites")); no.countDown()
         until("it is taken back") { sees("Add GPT-6.1 Terra to favorites") }; assertTrue("$toasts", toasts.any { "keeps its settings" in it })
 
         // The back gesture can be held, let go of and finished.

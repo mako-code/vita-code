@@ -17,9 +17,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w320dp-h568dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkEditorBugsTest {
     @Test
     fun theLastPictureCanBeReachedAndRemoved() = OnePage().use { page ->
@@ -31,7 +33,7 @@ class WorkEditorBugsTest {
         fun nodes() = page.views().filterIsInstance<RootForTest>().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
         val row = nodes().first { it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null }
         row.config[SemanticsActions.ScrollBy].action!!(1000f, 0f)
-        page.turn()
+        page.frames()
         val remove = say(R.string.review_remove_picture, "8.jpg")
         val last = nodes().first { remove in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
         assertTrue(last.boundsInRoot.width >= 48f)

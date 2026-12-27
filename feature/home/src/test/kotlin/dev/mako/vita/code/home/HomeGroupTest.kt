@@ -28,15 +28,13 @@ class HomeGroupTest {
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.graph.prefs[DevicePrefs.workingSection] = false
             stage.until("both") { stage.sees("Design 2") && stage.sees("Recent") }
-            stage.watch(600)
-            stage.press("Designs")
-            stage.watch(650)
-            stage.press("Needs you")
-            stage.watch(650)
+            stage.rest(600)
+            stage.fold("Designs", open = false)
+            stage.fold("Needs you", open = false)
             stage.press("Filter and more")
-            stage.watch(550)
+            stage.rest(550)
             stage.press("Select threads")
-            stage.watch(600)
+            stage.rest(600)
             fun state(name: String) = stage.heading(name).config[SemanticsProperties.ToggleableState]
             assertEquals(ToggleableState.Off, state("Designs"))
             stage.press("Designs")
@@ -64,16 +62,16 @@ class HomeGroupTest {
             stage.watch(600)
             assertFalse(stage.sees("Errand 8"))
             stage.press("Filter and more")
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Select threads")
-            stage.watch(600)
+            stage.rest(600)
             val heading = stage.heading("Shop")
             val count = HomeStore.of(stage.graph).state.value.members.filterKeys { it.startsWith("folder:") }.values.maxOf { it.size }
             assertTrue(count > 9)
             assertTrue(heading.config[SemanticsActions.OnClick].action!!())
             stage.until("the whole project") { stage.sees("$count selected") }
             stage.back.onBackPressed()
-            stage.watch(600)
+            stage.rest(600)
             assertTrue(SemanticsActions.Collapse in stage.heading("Shop").config)
         }
     }

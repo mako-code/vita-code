@@ -1,6 +1,5 @@
 package dev.mako.vita.code.ui
 
-import android.graphics.Bitmap
 import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -106,16 +105,19 @@ internal class WayScene(private val lit: Int, private val plain: Int, private va
     private fun Modifier.seen(at: (Rect) -> Unit) = onGloballyPositioned { at(it.boundsInRoot()) }
 
     /** The middle light of all points of a row, from 0 to 255. */
-    fun light(of: Rect, picture: Bitmap): Float {
+    fun light(of: Rect, picture: Points): Float {
         val side = 12 * density
         val left = (of.left + side).toInt()
         val wide = (of.width - 2 * side).toInt()
-        val pixels = IntArray(wide * of.height.toInt()).also { picture.getPixels(it, 0, wide, left, of.top.toInt(), wide, of.height.toInt()) }
-        return pixels.sumOf { ((it shr 16 and 0xff) * 0.2126 + (it shr 8 and 0xff) * 0.7152 + (it and 0xff) * 0.0722) }.toFloat() / pixels.size
+        val top = of.top.toInt()
+        val high = of.height.toInt()
+        var sum = 0.0
+        for (y in top until top + high) for (x in left until left + wide) sum += picture[x, y].let { (it shr 16 and 0xff) * 0.2126 + (it shr 8 and 0xff) * 0.7152 + (it and 0xff) * 0.0722 }
+        return sum.toFloat() / (wide * high)
     }
 
     /** The same for a strip above its words, where only the ground is. */
-    fun ground(of: Rect, picture: Bitmap): Float = light(Rect(of.left + 40 * density, of.top + 4 * density, of.right - 40 * density, of.top + 9 * density), picture)
+    fun ground(of: Rect, picture: Points): Float = light(Rect(of.left + 40 * density, of.top + 4 * density, of.right - 40 * density, of.top + 9 * density), picture)
     val density get() = (room.root as android.view.View).resources.displayMetrics.density
 
     private var down = 0L
@@ -141,7 +143,7 @@ class MenuWayTest {
         room.millis(1_500)
         val row = scene.places.getValue(key)
         scene.finger(MotionEvent.ACTION_DOWN, row.center)
-        fun look() = room.picture().let { scene.light(row, it) to scene.ground(row, it) }
+        fun look() = room.points(row.left.toInt(), row.top.toInt(), row.right.toInt(), row.bottom.toInt()).let { scene.light(row, it) to scene.ground(row, it) }
         var held = look()
         var waited = 0
         while (true) { room.frames(); if (scene.menus.isOpen) break; held = look(); check(waited++ < 400) }

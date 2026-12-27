@@ -40,7 +40,7 @@ class CopiedLinesTest {
         copy.mac.answers["filesystem.getMetadata"] = { json("""{"entries":[{"kind":"file"}]}""") }
         copy.mac.answers["projects.readFile"] = { json("""{"relativePath":"notes.kt","contents":"class A {\n    val a = 1\n}\n","byteLength":26}""") }
         copy.mac.use {
-            with(Phone()) {
+            withTestPhone {
                 eachLine()
                 val host = join(copy.mac)
                 changesOf(host); until("the changes") { sees("Added line 2:     val a = 1") }; turn(600)
@@ -55,7 +55,6 @@ class CopiedLinesTest {
                 press("Line 2:"); turn(400); shot("copy-file")
                 tap("Copy"); turn(300)
                 assertEquals("    val a = 1", copied)
-                end()
             }
         }
     }
@@ -73,7 +72,7 @@ class CopiedRangeTest {
         val patch = "diff --git a/src/Total.kt b/src/Total.kt\n--- a/src/Total.kt\n+++ b/src/Total.kt\n@@ -1,3 +1,3 @@\n fun total() {\n-    old()\n+    fresh()\n }\n"
         mac.pages["/api/pull-requests/diff"] = { MockResponse.Builder().code(200).setHeader("Content-Type", "application/json").body("""{"patch":${JsonPrimitive(patch)}}""").build() }
         mac.use {
-            with(Phone()) {
+            withTestPhone {
                 eachLine()
                 join(mac)
                 go("Pull requests"); press("sam/shop number 1"); until("the pull request") { sees("Rounds once.") }; turn(500)
@@ -83,7 +82,6 @@ class CopiedRangeTest {
                 tap("Copy"); turn(300)
                 assertEquals("without what was replaced", "fun total() {\n    fresh()\n}", copied)
                 press("Added line 2:"); until("a touch still says something about a line") { sees("Keep for review") }
-                end()
             }
         }
     }

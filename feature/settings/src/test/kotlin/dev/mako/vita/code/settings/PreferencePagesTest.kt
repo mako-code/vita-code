@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import dev.mako.vita.code.connect.AlertChannel
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.PushOffer
+import dev.mako.vita.code.connect.PushDelivery
 import dev.mako.vita.code.connect.RelayNow
 import dev.mako.vita.code.connect.RelayTrouble
 import dev.mako.vita.code.data.PictureFiles
@@ -44,7 +45,15 @@ class PreferencePagesTest {
     private val relay = RelayNow("https://relay.example.com")
 
     @Test fun `the first thing in the way of alerts is the one that is told`() {
-        val all = Delivery(alerts = true, allowed = true, push = true, relay = relay, offered = true)
+        val waiting = Delivery(alerts = true, allowed = true, push = true, relay = relay, offered = true)
+        assertEquals(Reach.Waiting, waiting.reach)
+        assertEquals(Reach.NoComputer, waiting.copy(computers = 0).reach)
+        assertEquals(Reach.Restart, waiting.copy(delivery = PushDelivery.Restart).reach)
+        assertEquals(Reach.Failed, waiting.copy(delivery = PushDelivery.Failed).reach)
+        assertEquals(Reach.Away, waiting.copy(delivery = PushDelivery.Away).reach)
+        assertEquals(Reach.NoComputer, waiting.copy(delivery = PushDelivery.NoComputer).reach)
+        assertEquals(Reach.Partly, waiting.copy(delivery = PushDelivery.Partial).reach)
+        val all = waiting.copy(delivery = PushDelivery.Ready)
         assertEquals(Reach.Pushed, all.reach)
         assertEquals(Reach.Off, all.copy(alerts = false, allowed = false).reach)
         assertEquals(Reach.Blocked, all.copy(allowed = false).reach)
@@ -55,7 +64,14 @@ class PreferencePagesTest {
     }
 
     @Test fun `the first hop that fails is found on the way from the computers to the phone`() {
-        val all = Delivery(alerts = true, allowed = true, push = true, relay = relay, offered = true)
+        val waiting = Delivery(alerts = true, allowed = true, push = true, relay = relay, offered = true)
+        assertEquals(Broken.Waiting, waiting.broken)
+        assertEquals(Broken.Restart, waiting.copy(delivery = PushDelivery.Restart).broken)
+        assertEquals(Broken.Failed, waiting.copy(delivery = PushDelivery.Failed).broken)
+        assertNull("an offline laptop will reconnect on its own", waiting.copy(delivery = PushDelivery.Away).broken)
+        assertEquals(Broken.NoComputer, waiting.copy(delivery = PushDelivery.NoComputer).broken)
+        assertEquals(Broken.Partial, waiting.copy(delivery = PushDelivery.Partial).broken)
+        val all = waiting.copy(delivery = PushDelivery.Ready)
         assertNull(all.broken)
         assertEquals(Broken.NoComputer, all.copy(computers = 0, alerts = false).broken)
         assertEquals(Broken.Without, all.copy(without = listOf("Laptop"), relay = relay.copy(trouble = RelayTrouble.TooOld)).broken)

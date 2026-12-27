@@ -12,10 +12,10 @@ import org.junit.Test
 
 /** Sheets of the real message box with [pets] on it, to look at. A class for each look, because that is chosen before the stage is built. */
 internal abstract class PlaySheet(look: String, private val name: String, private val pets: List<Pet>, private val columns: Int = 3) : PlayStage(look.takeIf { System.getenv("VITA_PICTURES") != null }) {
+    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
 
     @Test
     fun `on the box`() = with(stage) {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val folder = File(System.getenv("VITA_PICTURES")!!)
         val pictures = pets.mapIndexed { index, pet ->
             graph.prefs[PlayPrefs.pet] = pet

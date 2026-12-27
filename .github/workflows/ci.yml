@@ -47,7 +47,7 @@ jobs:
         job: >-
           ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
             && '["full-1/12","full-2/12","full-3/12","full-4/12","full-5/12","full-6/12","full-7/12","full-8/12","full-9/12","full-10/12","full-11/12","full-12/12"]'
-            || '["app","release","data","ui","home","thread","settings-1/2","settings-2/2","composer","review"]') }}
+            || '["app","release","data","ui-1/2","ui-2/2","home","thread-1/2","thread-2/2","composer-1/2","composer-2/2","settings-1/2","settings-2/2","review"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +63,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          # Each job can save almost 1 GB. Twelve nightly shards would evict the caches pull requests use.
+          cache-read-only: ${{ github.event_name != 'push' }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: matrix.job != 'release'
         with:

@@ -40,7 +40,7 @@ class ArchiveOriginBugsTest {
             CompositionLocalProvider(LocalNavigator provides navigator) { ArchiveScreen(Route.Archive()) }
         }.use { stage ->
             stage.until("the thread") { stage.sees("Review draft") }
-            stage.watch(500)
+            stage.rest(500)
             val tap = Offset(160f, stage.places(Regex("Review draft")).values.first() + 10f)
             stage.tap(tap)
             assertTrue(bounds?.contains(tap * stage.density) == true)

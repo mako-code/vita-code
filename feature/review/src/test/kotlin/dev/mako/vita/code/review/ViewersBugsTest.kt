@@ -33,7 +33,7 @@ private fun OnePage.label(text: String) = nodesOnPage().first { node -> node.con
 private fun OnePage.scrollToEnd() {
     val scroll = nodesOnPage().firstOrNull { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
     scroll?.config?.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, 600f)
-    turn()
+    frames()
 }
 
 @RunWith(RobolectricTestRunner::class)

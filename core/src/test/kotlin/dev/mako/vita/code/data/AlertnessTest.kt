@@ -81,6 +81,20 @@ class AlertnessTest {
         until("online") { computer.link.value == Link.Online }
         all.alertness = Alertness.Asleep
         assertEquals(Alertness.Asleep, computer.alertness)
+        val here = setOf(computer.id)
+        all.whileListeningTo(setOf("elsewhere")) {
+            assertEquals("another computer was asked", Alertness.Asleep, computer.alertness)
+            all.whileListeningTo(here) {
+                assertEquals(Alertness.Listening, computer.alertness)
+                all.whileListeningTo(here) {
+                    all.alertness = Alertness.Awake
+                    assertEquals("a screen takes priority", Alertness.Awake, computer.alertness)
+                }
+                all.alertness = Alertness.Asleep
+                assertEquals("the first request is still open", Alertness.Listening, computer.alertness)
+            }
+            assertEquals("nothing left here", Alertness.Asleep, computer.alertness)
+        }
         computer.stop()
     }
 
@@ -136,8 +150,8 @@ class AlertnessTest {
         scope.launch { phone.shell.collect { lists += it.threads["a"]?.latestVisibleMessage?.text } }
         delay(200)
         lists.clear()
-        repeat(60) { patch(""""itemCount":$it,"latestVisibleMessage":{"id":"m","role":"assistant","text":"word $it","updatedAt":"2026-12-23T20:00:00.000Z"}"""); delay(50) }
-        assertEquals("three seconds of words", 0, lists.size)
+        repeat(36) { patch(""""itemCount":$it,"latestVisibleMessage":{"id":"m","role":"assistant","text":"word $it","updatedAt":"2026-12-23T20:00:00.000Z"}"""); delay(50) }
+        assertEquals("almost two seconds of words, which a phone in use hears of every second", 0, lists.size)
         val from = System.nanoTime()
         patch(""""pendingRuntimeRequest":{"id":"q","kind":"command","createdAt":"2026-12-23T20:00:00.000Z"}""")
         until("the request") { phone.shell.value.threads["a"]?.pendingRuntimeRequest?.id == "q" }
@@ -162,7 +176,7 @@ class AlertnessTest {
         // A list that came as a whole is there for the next start at once. From then on words wait.
         until("the first list is kept") { file.exists() && file.readText().endsWith("]}") }
         val first = file.lastModified()
-        repeat(20) { says("Meanwhile $it"); delay(50) }
+        repeat(20) { says("Meanwhile $it"); delay(20) }
         until("heard, too") { phone.shell.value.threads["a"]?.latestVisibleMessage?.text == "Meanwhile 19" }
         assertEquals("words are written later", first, file.lastModified())
         says("Before")
@@ -170,7 +184,7 @@ class AlertnessTest {
         phone.alertness = Alertness.Listening
         until("saved") { file.exists() && "Before" in file.readText() }
         val saved = file.lastModified()
-        repeat(20) { says("After $it"); delay(50) }
+        repeat(20) { says("After $it"); delay(20) }
         delay(500)
         assertEquals(saved, file.lastModified())
         phone.alertness = Alertness.Asleep

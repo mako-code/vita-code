@@ -9,9 +9,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w320dp-h568dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PullRequestsPaneBugsTest {
     @Test
     fun `adjacent project errors each have room for a 48 dp tap`() {

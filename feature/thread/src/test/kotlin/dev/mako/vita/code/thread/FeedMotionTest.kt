@@ -1,6 +1,5 @@
 package dev.mako.vita.code.thread
 
-import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
 import dev.mako.vita.protocol.BackgroundTask
 import org.junit.After
@@ -32,11 +31,7 @@ class FeedMotionTest {
         `the place somebody reads in a very long conversation never moves by itself`()
     }
 
-    private fun Bitmap.part(place: Rect): IntArray {
-        val wide = place.width.toInt()
-        val high = place.height.toInt()
-        return IntArray(wide * high).also { getPixels(it, 0, wide, place.left.toInt(), place.top.toInt(), wide, high) }
-    }
+    private fun ThreadStage.part(place: Rect) = pixels(place.left.toInt(), place.top.toInt(), place.width.toInt(), place.height.toInt())
 
     /** How many points differ clearly. */
     private fun differs(one: IntArray, other: IntArray) = one.indices.count { at ->
@@ -47,7 +42,7 @@ class FeedMotionTest {
     /** Whatever happens, the words [below] look on their way as they do at rest: nothing shines through them. */
     private fun ThreadStage.staysClear(name: String, below: String, act: () -> Unit) {
         rests(below)
-        val rest = seen().part(places(below).single())
+        val rest = part(places(below).single())
         act()
         val tops = LinkedHashSet<Int>()
         film(name, 110) {
@@ -56,7 +51,7 @@ class FeedMotionTest {
             tops += place.top.toInt()
             // Not where the page fades into the bar, or already out of sight.
             if (place.top < 200 || place.bottom > 1_700 || place.height.toInt() * place.width.toInt() != rest.size) return@film
-            assertTrue("$name, picture $it: words lie on “$below” at ${place.top}", differs(rest, seen().part(place)) < rest.size / 100)
+            assertTrue("$name, picture $it: words lie on “$below” at ${place.top}", differs(rest, part(place)) < rest.size / 100)
         }
         println("$name: $tops")
         assertTrue("$name: it made room, $tops", tops.size > 6)
@@ -70,7 +65,7 @@ class FeedMotionTest {
         var before: Pair<Rect, IntArray>? = null
         repeat(60) {
             val place = places(words).single()
-            val now = place to seen().part(place)
+            val now = place to part(place)
             val bright = now.second.any { (it shr 8 and 255) > 220 }
             if (bright && before?.let { it.first == place && it.second.contentEquals(now.second) } == true) return
             before = now

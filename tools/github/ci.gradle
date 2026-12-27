@@ -14,7 +14,18 @@ class OutsideShard implements Spec<FileTreeElement>, Serializable {
 gradle.projectsEvaluated {
     rootProject.allprojects { module ->
         module.tasks.withType(Test).configureEach { task ->
-            if (module.path != ':protocol') task.maxParallelForks = 2
+            // On a four-worker runner, leave a CPU for Gradle and the tests' loopback servers.
+            // Each module keeps its own forkEvery, so test classes stay as isolated as in a local run.
+            if (module.path != ':protocol') task.maxParallelForks = Math.min(3, gradle.startParameter.maxWorkerCount)
+            if (module.path == ':core') {
+                // --tests alone can start a worker before JUnit discards the other package.
+                // Filter the class files first, including nested classes and inherited tests.
+                def suite = module.providers.gradleProperty('coreSuite').orNull
+                if (suite != null) {
+                    if (!(suite in ['data', 'ui'])) throw new GradleException("Unknown core suite: $suite")
+                    task.include("dev/mako/vita/code/$suite/**")
+                }
+            }
             def shard = module.providers.gradleProperty('testShard').orNull
             if (shard != null) {
                 if (!(shard ==~ /[1-9][0-9]*\/[1-9][0-9]*/)) throw new GradleException("Invalid testShard: $shard")

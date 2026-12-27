@@ -35,12 +35,12 @@ class LiveBugsTest {
 
             fun checkRetry(close: String) {
                 stage.until("the error and controls") { stage.sees("Retry now") && stage.sees(close) }
-                stage.turn(600)
+                stage.pass(800)
                 val root = stage.find(stage.root) { it is RootForTest } as RootForTest
                 fun nodes() = root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
                 val scroll = nodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
                 scroll.config[SemanticsActions.ScrollBy].action!!(0f, 100000f)
-                stage.turn(1200)
+                stage.pass(1_600)
                 val retry = nodes().first { it.config.getOrNull(SemanticsProperties.Text)?.any { word -> word.text == "Retry now" } == true }
                 val button = generateSequence(retry) { it.parent }.first { it.config.getOrNull(SemanticsActions.OnClick) != null }
                 val bar = nodes().first { it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(close) == true }

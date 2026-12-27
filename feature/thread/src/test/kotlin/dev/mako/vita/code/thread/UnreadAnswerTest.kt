@@ -39,12 +39,7 @@ class UnreadAnswerTest : ReturnStage() {
         short.turn("Question 3"); short.say((1..14).joinToString("\n\n") { answerPart(3, it) }, streaming = true)
         state(short.state(), wait = 1_500); assertTrue("${words()}", places(answerPart(3, 14)).isNotEmpty())
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ReadAnswerTest : ReturnStage() {
     @Test fun `with the setting it opens at the last message, one that was read opens at its end, and one that ends in sight moves nothing`() = with(stage) {
         val state = longChat(3); val asked = state.runs.last().requestedAt!!
         graph.prefs[DevicePrefs.openAtLastMessage] = true
@@ -57,15 +52,11 @@ class ReadAnswerTest : ReturnStage() {
 
         val works = longChat(3, works = true)
         show(Script.shell(), works); turn(600)
+        assertTrue("the current turn was already visible live", host.states.value.live && places("Measure it").isNotEmpty())
         set(listOver(state, asked)); state(state, wait = 1_500)
         assertTrue("whoever is there stays at the end", places(answerPart(3, 14)).isNotEmpty()); assertFalse(Latest in words())
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class UnreadBeforePlaceTest : ReturnStage() {
     @Test fun `a new answer counts more than the place, and what was read of the turn itself counts more than its beginning`() = with(stage) {
         val state = longChat(4); val asked = state.runs.last().requestedAt!!
         val before = ReadPlace(listOf(ReadLine("mi2#3", 0)), entry = "mi2", run = "r1", turn = "r3", over = true)

@@ -15,7 +15,7 @@ class ClosedHeadTest {
     fun `a closed folder says what waits in it`() = HomeStage {
         Column { HiddenSignal.entries.forEach { signal -> FolderHead(FolderRow("$signal", "Folder", ProjectMark("F"), open = false, hidden = 2, signal = signal, newIn = null), onToggle = {}, onNew = {}) } }
     }.use { stage ->
-        stage.watch(200)
+        stage.rest(200)
         for (words in listOf("Needs you", "Failed", "Working", "Done")) assertTrue("$words in ${stage.words()}", words in stage.words())
     }
 }

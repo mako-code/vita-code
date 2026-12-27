@@ -170,15 +170,8 @@ class ChatNavigationTest {
         assertTrue("$read in ${inSight()}", read.any { "turn:$it" in inSight() })
         assertFalse(map.canReturn)
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w700dp-h300dp-land-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ShortChatNavigationTest {
-    private val stage = ThreadStage()
-    @After fun close() = stage.end()
-
+    @Config(qualifiers = "w700dp-h300dp-land-420dpi")
     @Test fun `a page too low for the request handle has none and keeps the way to the end`() = with(stage) {
         show(Script.shell(), requests(18)); assertTrue(sees("Answer 18"))
         scroll(-900f)

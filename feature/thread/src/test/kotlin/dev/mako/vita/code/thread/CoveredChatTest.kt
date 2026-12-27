@@ -64,16 +64,8 @@ class CoveredChatTest {
         assertTrue("and nothing has a way to go: $tops", tops.max() - tops.min() < 60f)
         assertTrue("what ended out of sight is not felt: $felt", Feel.Arrive !in felt)
     }
-}
 
-/** The same for one that nobody has seen yet. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class CoveredFromStartTest {
-    private val stage = ThreadStage()
-    @After fun close() = stage.end()
-
+    /** The same for one that nobody has seen yet. */
     @Test fun `one that begins beneath a page is there on the way back`() = with(stage) {
         bar = true
         begin(Script.shell(), ThreadState(), ThreadPhase.Opening)

@@ -44,6 +44,8 @@ class LinkedCommentTest {
         }
         assertFalse(page.words().any { it.startsWith("Words") })
         pull = detail
+        page.until { "Words 10" in page.words() }
+        // It is still there once everything has come to rest.
         page.turn()
         assertTrue("on screen: ${page.words()}", "Words 10" in page.words())
         assertFalse("on screen: ${page.words()}", "Words 40" in page.words())

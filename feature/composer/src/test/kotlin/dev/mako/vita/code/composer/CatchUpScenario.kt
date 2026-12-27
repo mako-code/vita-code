@@ -120,10 +120,10 @@ internal class CatchUpTest : WritingTest() {
 
 /** The same in one look, for the eye. Drawn only where pictures are asked for. */
 internal abstract class CatchUpLook(private val look: String) : WritingTest(look = look) {
+    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
 
     @Test
     fun `in every state`() = with(stage) {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         val name = look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }
         fun say(id: Int) = Language.resources.getString(id)
         val row = """{"latestRunId":"r1","latestRunCompletedAt":"${StandInMac.Then}"}"""

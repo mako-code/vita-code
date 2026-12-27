@@ -64,6 +64,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -89,6 +90,12 @@ internal object Nowhere : Navigator {
     override fun sheet(content: @Composable (close: () -> Unit) -> Unit) { sheets++; raised = content }
     override fun toast(message: String, action: String?, onAction: () -> Unit) { said += message }
 }
+
+/** What coroutines say of their threads when none of them works and nothing waits for one. */
+private val Resting = Regex("""\{CPU = 0, blocking = 0, .*global CPU queue size = 0, global blocking queue size = 0, .*blocking tasks = 0, CPUs acquired = 0\}""")
+
+/** Nothing is worked out beside the main thread. When coroutines say it in other words one day, this is never so, and pages take their full time. */
+private fun workersRest() = Resting.containsMatchIn(Dispatchers.Default.asExecutor().toString())
 
 /** A page with made-up computers behind it, on a clock the test turns. */
 internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean = false, prepare: Graph.() -> Unit = {}, /** Animations are off. */ still: Boolean = false, content: @Composable () -> Unit) {
@@ -116,6 +123,9 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
     /** Nobody waits for another frame. */
     val rests get() = !clock.hasAwaiters
     private var nanos = 0L
+
+    /** Pictures and films keep the pace they were always taken at. */
+    private val recording = System.getenv("VITA_PICTURES") != null
     private val pace = object : MotionDurationScale { override val scaleFactor = if (still) 0f else 1f }
     private val scope = CoroutineScope(Dispatchers.Main + clock + pace)
     private val recomposer = Recomposer(scope.coroutineContext)
@@ -123,7 +133,17 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
     init {
         controller.get().actionBar?.hide()
         Nowhere.raised = null
-        graph.prepare()
+        try {
+            graph.prepare()
+            begin(font, rtl, dark, content)
+        } catch (error: Throwable) {
+            // Nobody else can end a page that never came to be, and the next test may run in the same process.
+            runCatching { end() }.exceptionOrNull()?.let(error::addSuppressed)
+            throw error
+        }
+    }
+
+    private fun begin(font: Float, rtl: Boolean, dark: Boolean, content: @Composable () -> Unit) {
         scope.launch { recomposer.runRecomposeAndApplyChanges() }
         controller.get().setContent(recomposer) {
             CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides Nowhere, LocalMenus provides menus, LocalDensity provides Density(LocalDensity.current.density, font), LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -135,13 +155,44 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
         }
     }
 
-    /** Pages work things out beside the main thread. This waits for that in real time. */
-    fun ready() = repeat(40) {
+    /** Computers that are asked over a real line, and not only made up. */
+    private val wired get() = graph.environments.connections.value.orEmpty().filter { it.saved.enabled }
+
+    /** Everything that has gone over the lines to the computers of this page. */
+    private fun traffic() = graph.played.map { listOf(it.heard.get(), it.told.get(), it.visits.size) }
+
+    /**
+     * Pages work things out beside the main thread. This always draws 40 frames, and gives that work real time between them
+     * until it has rested for a while. It rests longer where a computer may still answer.
+     */
+    fun ready() {
+        val lines = wired
+        if (recording || lines.any { it.link.value != Link.Online } || lines.isNotEmpty() && graph.played.isEmpty()) return linger()
+        val enough = if (lines.isEmpty()) 8 else 16
+        var rested = 0
+        var before = traffic()
+        repeat(40) {
+            frame()
+            val now = traffic()
+            rested = if (now == before && workersRest()) rested + 1 else 0
+            before = now
+            if (rested < enough) Thread.sleep(15)
+        }
+    }
+
+    /** 40 frames in no less than 0.6 real seconds, for what goes by the time of the wall. */
+    fun linger() = repeat(40) {
         turn(1)
         Thread.sleep(10)
     }
 
     fun turn(frames: Int) = repeat(frames) {
+        frame()
+        // Whoever turns one frame at a time waits for something. Within many, real time is only for work that is there.
+        if (it % 4 == 0 && (it == 0 || recording || wired.isNotEmpty() || !workersRest())) Thread.sleep(5)
+    }
+
+    private fun frame() {
         Snapshot.sendApplyNotifications()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
         nanos += 16_666_667
@@ -149,7 +200,6 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
         shadowOf(Looper.getMainLooper()).idle()
         // Lists make their rows while they are measured.
         owner(root)?.measureAndLayoutForTest()
-        if (it % 4 == 0) Thread.sleep(5)
     }
 
     private fun owner(view: View): RootForTest? = if (view is RootForTest) view else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { owner(group.getChildAt(it)) } }

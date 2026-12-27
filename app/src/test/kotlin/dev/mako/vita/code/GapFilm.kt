@@ -12,7 +12,6 @@ import java.util.concurrent.CountDownLatch
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -47,12 +46,12 @@ abstract class GapFilm(private val light: Boolean) {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(FilmOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GapDarkFilm : GapFilm(light = false)
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(FilmOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GapLightFilm : GapFilm(light = true)

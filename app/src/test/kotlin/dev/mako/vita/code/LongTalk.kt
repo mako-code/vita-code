@@ -268,6 +268,8 @@ internal class Still(private val phone: Phone) {
      */
     private val drawn = ArrayList<Look?>()
     private val eye = object : Runnable {
+        private val post = Choreographer::class.java.getMethod("postCallback", Int::class.java, Runnable::class.java, Any::class.java)
+
         override fun run() {
             phone.views().forEach { it.measureAndLayoutForTest() }
             drawn += look()
@@ -276,7 +278,7 @@ internal class Still(private val phone: Phone) {
         }
 
         // The stage of a picture in which Android measures and draws, which apps can't ask for.
-        fun again() { Choreographer::class.java.getMethod("postCallback", Int::class.java, Runnable::class.java, Any::class.java).invoke(Choreographer.getInstance(), 3, this, null) }
+        fun again() { post.invoke(Choreographer.getInstance(), 3, this, null) }
     }
 
     init { eye.again() }
@@ -287,7 +289,8 @@ internal class Still(private val phone: Phone) {
     fun frame(ms: Long = 8) {
         phone.frame(ms)
         // With those that passed while something else was waited for.
-        drawn.toList().also { drawn.clear() }.forEach { it?.let(::compare) }
+        drawn.forEach { it?.let(::compare) }
+        drawn.clear()
     }
 
     private fun compare(next: Look) {

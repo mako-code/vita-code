@@ -40,7 +40,7 @@ class ArrangeTest {
             Arrange(androidx.compose.runtime.remember { HomeActions(HomeStore.of(graph), HomeUi(), navigator, stage.frame, view, scope) })
         }
 
-        fun arrange(on: Boolean) { arranging = on; stage.watch(900) }
+        fun arrange(on: Boolean) { arranging = on; stage.rest(900) }
 
         fun y(words: String): Float = checkNotNull(stage.places(Regex("^" + Regex.escape(words) + "(?=$|,)")).values.singleOrNull()) { "$words in ${stage.words()}" }
 
@@ -94,7 +94,7 @@ class ArrangeTest {
     fun `pinned threads stand on top in their order, whatever they do`() = Desk().use { desk ->
         val stage = desk.stage
         stage.until("all of them") { stage.sees(week) }
-        stage.watch(800)
+        stage.rest(800)
         stage.press("Pinned")
         stage.until("pinned is closed") { !stage.sees(plan) }
         desk.arrange(true)
@@ -105,7 +105,8 @@ class ArrangeTest {
         desk.arrange(false)
         assertTrue(!stage.sees(done) && !stage.sees(plan) && !stage.sees("Old errand 0"))
         stage.press("Pinned")
-        stage.watch(800)
+        stage.until("pinned is open") { stage.sees(plan) }
+        stage.rest(800)
         desk.inOrder("Pinned", done, "Needs you", asks, yesterday)
         assertTrue(desk.y(works) < desk.y("Needs you") && desk.y(plan) < desk.y("Needs you"))
         val order = listOf(done, works, plan).sortedBy(desk::y)
@@ -129,7 +130,7 @@ class ArrangeTest {
         desk.shop.works("one", "Prices in the feed")
         desk.shop.works("two", "Banner for spring")
         stage.until("all of them") { stage.sees("Banner for spring") && stage.sees(week) }
-        stage.watch(800)
+        stage.rest(800)
         desk.arrange(true)
         val (first, second) = listOf("Prices in the feed", "Banner for spring").sortedBy(desk::y)
         desk.drag(second, over = first, by = -8f)
@@ -152,12 +153,13 @@ class ArrangeTest {
             json("""{"sequence":1}""")
         }
         stage.until("all of them") { stage.sees(week) }
-        stage.watch(800)
+        stage.rest(800)
         desk.arrange(true)
         desk.drag(done, over = "Settled", by = 20f)
         stage.until("the computer is asked") { desk.shop.mac.asked("thread.settle").isNotEmpty() }
         desk.arrange(false)
-        assertFalse("settled at once", stage.sees(done))
+        // The computer has not answered yet.
+        stage.until("settled at once") { !stage.sees(done) }
         answer.countDown()
         stage.watch(800)
         assertFalse("and for good", stage.sees(done))
@@ -171,7 +173,7 @@ class ArrangeTest {
         val stage = desk.stage
         stage.graph.prefs[DevicePrefs.groupByProject] = true
         stage.until("all of them") { stage.sees(week) }
-        stage.watch(800)
+        stage.rest(800)
         desk.arrange(true)
         val before = listOf(yesterday, week).sortedBy(desk::y)
         desk.drag(before[1], over = before[0], by = -8f)

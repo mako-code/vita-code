@@ -37,10 +37,13 @@ class TourTest {
 
     /** Somebody with a computer, right after an update. */
     private fun with(phone: Phone, steps: Phone.() -> Unit) = workday().use { mac ->
-        phone.join(mac)
-        phone.graph.prefs[FirstPrefs.tourGone] = false
-        phone.steps()
-        phone.end()
+        try {
+            phone.join(mac)
+            phone.graph.prefs[FirstPrefs.tourGone] = false
+            phone.steps()
+        } finally {
+            phone.end()
+        }
     }
 
     @Test

@@ -14,6 +14,8 @@ import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
+import java.lang.ref.WeakReference
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -27,8 +29,15 @@ internal fun until(what: String, met: () -> Boolean) {
     error("Never: $what")
 }
 
+/** Keeps neither alive: what a computer answers often leads back to the test and its page. */
+private val playing = WeakHashMap<Graph, MutableList<WeakReference<StandInMac>>>()
+
+/** The test computers this app is connected to. */
+internal val Graph.played: List<StandInMac> get() = playing[this].orEmpty().mapNotNull { it.get() }
+
 /** Connect the app to a test computer. A second host can be added to exercise a shared setting. */
 internal fun Graph.follows(mac: StandInMac, label: String = StandInMac.Label, append: Boolean = false, waitForScopes: Boolean = true): EnvironmentConnection {
+    playing.getOrPut(this) { ArrayList() }.add(WeakReference(mac))
     val http = OkHttpClient()
     val cache = environments.javaClass.getDeclaredField("cache").apply { isAccessible = true }.get(environments)
     val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }

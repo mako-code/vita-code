@@ -44,6 +44,7 @@ class KitMenuTest {
         click("Delete"); room.millis(900)
         assertTrue("the question is taller than the row it stands in: $before, ${level.high}", level.high > before)
         assertEquals("and the menu shows all of it", level.high.toFloat(), level.tall.at, 1f)
+        room.end()
     }
 
     @Test
@@ -123,8 +124,7 @@ class KitMenuTest {
         // A choice that shows its new state does so before the menu goes.
         hold("Terminal colors"); lift(); find("Pin")!!.config[SemanticsActions.OnClick].action!!(); room.frames(3)
         assertTrue("the word changes in its place", sees("Pinned") && !sees("Pin")); assertTrue(menus.isOpen)
-        took("pin"); Thread.sleep(450) // Delays run on the real clock.
-        closed("after it was seen"); again()
+        took("pin"); closed("after it was seen"); again()
 
         // Right to left the strip runs the other way.
         rtl = true; room.millis(200)

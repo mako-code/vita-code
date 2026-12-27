@@ -148,21 +148,32 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
     /** Shows [content], or nothing, as when the user has gone back. */
     fun show(content: (@Composable () -> Unit)?) {
         page = content
-        turn(100)
+        pass(200)
     }
 
+    private fun picture() {
+        Snapshot.sendApplyNotifications()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+        nanos += 16_666_667
+        clock.sendFrame(nanos)
+        shadowOf(Looper.getMainLooper()).idle()
+        roots().forEach { it.measureAndLayoutForTest() }
+    }
+
+    /**
+     * Lets [ms] pass on the page's own clock, as fast as this computer can. Animations, delays and effects of the page
+     * go by it. The computer on the other side does not, so what it sends is waited for with [until].
+     */
+    fun pass(ms: Long) = repeat(((ms + 15) / 16).toInt()) { picture() }
+
+    /** Lets [ms] pass for the page and for the threads and sockets behind it. */
     fun turn(ms: Long = 32) {
         val end = System.currentTimeMillis() + ms
         // As many pictures as [ms] have, however busy this computer is.
         var pictures = 0L
         do {
             pictures++
-            Snapshot.sendApplyNotifications()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            nanos += 16_666_667
-            clock.sendFrame(nanos)
-            shadowOf(Looper.getMainLooper()).idle()
-            roots().forEach { it.measureAndLayoutForTest() }
+            picture()
             Thread.sleep(4)
         } while (System.currentTimeMillis() < end || pictures * 16 < ms)
     }
@@ -171,7 +182,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
         val end = System.currentTimeMillis() + ms
         while (!ready()) {
             if (System.currentTimeMillis() > end) throw AssertionError("Never happened: $what\nOn screen: ${words()}\nToasts: $toasts").also { runCatching { shot("failed") } }
-            turn()
+            turn(16)
         }
     }
 
@@ -192,7 +203,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
         }
         until("“$text” can be tapped") { target() != null }
         target()!!.config[SemanticsActions.OnClick].action!!()
-        turn(150)
+        pass(300)
     }
 
     inline fun <reified T : View> view(): T = find(root) { it is T } as T
@@ -238,7 +249,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
         val type = WindowInsetsCompat.Type.ime()
         val tall = if (shown) (root.height * 0.38f).toInt() else 0
         ViewCompat.dispatchApplyWindowInsets(root, WindowInsetsCompat.Builder().setInsets(type, Insets.of(0, 0, 0, tall)).setVisible(type, shown).build())
-        turn(300)
+        pass(600)
     }
 
     fun shot(name: String) {
@@ -247,8 +258,8 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
 
-    fun leave() = controller.pause().stop().let { turn(100) }
-    fun come() = controller.restart().start().resume().let { turn(100) }
+    fun leave() = controller.pause().stop().let { pass(200) }
+    fun come() = controller.restart().start().resume().let { pass(200) }
 
     fun end() {
         page = null

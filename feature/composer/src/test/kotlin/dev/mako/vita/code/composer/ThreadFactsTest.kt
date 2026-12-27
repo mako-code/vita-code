@@ -2,12 +2,14 @@ package dev.mako.vita.code.composer
 
 import dev.mako.vita.protocol.Checkpoint
 import dev.mako.vita.protocol.CheckpointFile
+import dev.mako.vita.protocol.LatestMessage
 import dev.mako.vita.protocol.Message
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.Run
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -15,6 +17,18 @@ import org.junit.Test
 
 class ThreadFactsTest {
     private val thread = ThreadShell("t", "p", "Totals", ModelSelection("codex", "one"), createdAt = 0)
+
+    @Test fun `sidebar previews leave typing alone but changes to the task are observed`() {
+        val active = thread.copy(activeRunId = "run", status = "running")
+        val more = active.copy(updatedAt = 10, itemCount = 7, latestVisibleMessage = LatestMessage("a", "assistant", "Checking", 10))
+        assertTrue(sameWritingState(active, more))
+        assertFalse(sameWritingState(active, more.copy(modelSelection = ModelSelection("codex", "two"))))
+        assertFalse(sameWritingState(active, more.copy(runtimeMode = "approval-required")))
+        assertFalse(sameWritingState(active, more.copy(activeRunId = null, status = "completed")))
+        assertFalse(sameWritingState(active, null))
+        assertFalse(sameWritingState(active.copy(snoozedUntil = 42), more.copy(snoozedUntil = 42)))
+    }
+
     private fun answer(label: String) = ThreadState(
         runs = listOf(Run("r", 1, "completed", requestedAt = 1)),
         messages = listOf(Message("a1", "assistant",

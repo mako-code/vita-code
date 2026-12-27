@@ -1,6 +1,7 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import android.view.View
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -71,8 +72,34 @@ class WebBugsTest {
         line.answer(line.asked("assets.createUrl").single(), json("""{"relativeUrl":"/sample.html","expiresAt":${System.currentTimeMillis() + 3_600_000}}"""))
         assertTrue("attached the page", waitFor { page.view?.parent != null })
         val web = checkNotNull(page.view)
-        web.webViewClient.onPageFinished(web, web.url.orEmpty())
+        val url = web.url.orEmpty()
+        web.webViewClient.onPageCommitVisible(web, "https://other.invalid/")
+        assertEquals(HtmlSession.Stage.Loading, page.stage)
+        web.webViewClient.onPageCommitVisible(web, url)
+        assertEquals("a slow resource must not hide a usable page", HtmlSession.Stage.Shown, page.stage)
+        web.webViewClient.onPageFinished(web, url)
+        assertEquals(HtmlSession.Stage.Shown, page.stage)
         return web
+    }
+
+    @Test fun `a page whose address was lost retries once on the next socket even if the link label never changed`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val line = PlayedLine(stage.host.connection)
+            val reference = HtmlRenderReference("att-1", "Drawing", 180)
+            val page = stage.host.mediaParts.shelf.of("page:att-1") { HtmlSession(stage.host, reference) }
+            stage.over = { HtmlRender(stage.host, reference, Modifier) }
+            assertTrue(stage.waitFor { line.asked("assets.createUrl").size == 1 })
+            line.disconnect()
+            assertTrue(stage.waitFor { page.stage == HtmlSession.Stage.Failed })
+            stage.turn(500)
+            assertTrue(stage.sees("Page unavailable. Tap to load it again."))
+            assertEquals(1, line.asked("assets.createUrl").size)
+            val next = PlayedLine(stage.host.connection)
+            stage.loadPage(page, next)
+            assertEquals(1, next.asked("assets.createUrl").size)
+        } finally { stage.end() }
     }
 
     @Test fun `a page and its picture share the chat window and Back closes one at a time`() {
@@ -86,11 +113,21 @@ class WebBugsTest {
             stage.over = { HtmlRender(stage.host, reference, Modifier) }
             val web = stage.loadPage(page, line)
             assertTrue(stage.sees("Full screen"))
+            // Robolectric's WebView provider stubs requestFocus. Focus its actual AndroidView
+            // container so the same focused subtree leaves Compose on both transitions.
+            fun focusPage() {
+                val frame = web.parent as View
+                frame.isFocusableInTouchMode = true
+                assertTrue(frame.requestFocus())
+            }
             val inline = web.parent
+            assertTrue(web.resumed)
+            focusPage()
             stage.tap("Full screen")
             assertSame(page, parts.page)
             assertSame(stage.root, web.rootView)
             assertTrue(web.parent != null && web.parent !== inline)
+            assertTrue(web.resumed)
             assertTrue(stage.places("Back to chat").single().height > 0f)
             val picture = GalleryImage("missing.png", asset = AssetRef.media(stage.host.environmentId, "t", "/missing.png"))
             stage.host.openGallery(listOf(picture), 0, null)
@@ -114,6 +151,19 @@ class WebBugsTest {
             assertSame(web, page.view)
             assertSame(stage.root, web.rootView)
             assertTrue(stage.sees("Full screen"))
+            assertTrue("the old full-screen layer must not pause the inline page", web.resumed)
+            focusPage()
+            stage.tap("Full screen")
+            assertTrue(web.resumed)
+            assertTrue(stage.sees("Back to chat"))
+            stage.tap("Back to chat")
+            assertNull(parts.page)
+            assertSame(web, page.view)
+            assertTrue(web.resumed)
+            assertEquals(1, page.places)
+            stage.over = null
+            stage.turn(200)
+            assertFalse("a page out of sight must pause", web.resumed)
         } finally { stage.end() }
     }
 

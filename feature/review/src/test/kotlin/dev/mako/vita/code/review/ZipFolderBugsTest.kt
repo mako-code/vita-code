@@ -44,9 +44,9 @@ class ZipFolderBugsTest {
         fun arrow() = Bitmap.createBitmap(view.drawToBitmap(), (label.left - 28 * dp).toInt(), label.center.y.toInt() - side / 2, side, side)
         val open = arrow()
         page.tap("src")
-        page.turn(6)
+        page.frames(6)
         val turning = arrow()
-        page.turn()
+        page.frames()
         assertFalse(open.sameAs(turning))
         assertFalse(turning.sameAs(arrow()))
     }

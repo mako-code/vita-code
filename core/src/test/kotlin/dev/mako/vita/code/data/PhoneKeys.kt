@@ -10,6 +10,7 @@ import java.security.KeyStoreSpi
 import java.security.Provider
 import java.security.PublicKey
 import java.security.SecureRandom
+import java.security.Security
 import java.security.cert.Certificate
 import java.security.spec.AlgorithmParameterSpec
 import java.security.spec.ECGenParameterSpec
@@ -21,6 +22,18 @@ import javax.crypto.spec.SecretKeySpec
 /** Takes the place of the phone's key store, which the JVM does not have: one key for files, one pair for proofs. */
 internal object PhoneKeys : Provider("AndroidKeyStore", 1.0, "for tests") {
     private fun readResolve(): Any = PhoneKeys
+
+    // Security is process-wide. A provider from another Robolectric sandbox would
+    // keep reading that sandbox's trouble and replaced flags, even after teardown.
+    fun install() = synchronized(Security::class.java) {
+        val current = Security.getProvider(name)
+        if (current === this) return@synchronized
+        if (current != null) {
+            check(current.javaClass.name == javaClass.name)
+            Security.removeProvider(name)
+        }
+        check(Security.addProvider(this) > 0)
+    }
 
     private val secret = SecretKeySpec(ByteArray(32) { it.toByte() }, "AES")
     private val other = SecretKeySpec(ByteArray(32) { (it + 1).toByte() }, "AES")

@@ -174,7 +174,8 @@ class PlayPageTest {
     /** Ends the page so that the next one of the same test begins without a pet. */
     private fun StrandPage.leave() {
         graph.prefs[PlayPrefs.pet] = null
-        Thread.sleep(800)
+        val kept = File(graph.context.filesDir, "prefs.json")
+        until("the phone has kept that no pet is out") { kept.exists() && "\"playPet\":null" in kept.readText() }
         end()
     }
 

@@ -48,7 +48,12 @@ internal class ToolStage(path: String?, val tool: ToolMac, dark: Boolean = true,
 
     init {
         Nowhere.opened.clear(); Nowhere.said.clear(); Nowhere.backs = 0
-        page.ready(); page.turn(30)
+        try {
+            page.ready(); page.turn(30)
+        } catch (error: Throwable) {
+            runCatching { page.end() }.exceptionOrNull()?.let(error::addSuppressed)
+            throw error
+        }
     }
 
     fun nodes(): List<SemanticsNode> = page.semantics.semanticsOwner.getAllSemanticsNodes(true).filter { it.layoutInfo.isPlaced }
@@ -66,7 +71,10 @@ internal class ToolStage(path: String?, val tool: ToolMac, dark: Boolean = true,
         page.turn(20)
     }
     fun until(what: String, met: () -> Boolean) {
-        repeat(150) { if (met()) return; page.turn(2); Thread.sleep(5) }
+        // Never fewer than 300 frames, and on a busy machine as many as fit into some real seconds.
+        val end = System.nanoTime() + 5_000_000_000L
+        var tries = 0
+        while (tries++ < 150 || System.nanoTime() < end) { if (met()) return; page.turn(2); Thread.sleep(5) }
         error("Never: $what. It says ${nodes().flatMap { it.texts() }}")
     }
     fun heard(method: String) = tool.mac.asked(method)
@@ -330,7 +338,7 @@ class WideToolTest {
 }
 
 /** The pages of the tools, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ToolPictures {

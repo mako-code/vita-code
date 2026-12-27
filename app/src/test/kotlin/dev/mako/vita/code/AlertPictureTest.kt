@@ -39,6 +39,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -126,7 +127,10 @@ abstract class AlertPictureScene {
     internal fun leftovers() = app.cacheDir.listFiles().orEmpty().filter { it.name.startsWith("alert") }
     internal fun copies() = PictureFiles.copies(app, "stand-in").walk().filter { it.isFile }.toList()
 
-    @After fun close() = mac.close()
+    @After fun close() {
+        scope.cancel()
+        try { phone.end() } finally { mac.close() }
+    }
 }
 
 private const val Answer = "The orders fit on small phones now.\\n\\n![The list on a small phone](/tmp/orders.png)"

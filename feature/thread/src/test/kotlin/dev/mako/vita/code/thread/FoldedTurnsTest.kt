@@ -281,8 +281,9 @@ class FoldedTurnsCostTest {
                 stage.begin(Script.shell(), state.copy(sequence = -1, rows = emptyList(), items = emptyList(), runs = emptyList()), ThreadPhase.Live)
                 val build = FeedModel(stage.host).buildForTest()
                 val cold = System.nanoTime().let { from -> build(state); System.nanoTime() - from } / 1_000_000
-                repeat(20) { build(next(it)) }
-                val warm = List(41) { at -> System.nanoTime().let { from -> build(next(20 + at)); System.nanoTime() - from } / 1_000 }.sorted()[20]
+                // Open, each of these reads the whole chat again. The two differ many times over, so the middle of a few is enough.
+                repeat(5) { build(next(it)) }
+                val warm = List(11) { at -> System.nanoTime().let { from -> build(next(5 + at)); System.nanoTime() - from } / 1_000 }.sorted()[5]
                 return cold to warm
             }
             costs(FoldTurns.Never); costs(FoldTurns.Hour)

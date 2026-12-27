@@ -9,7 +9,6 @@ import dev.mako.vita.protocol.ProjectShell
 import dev.mako.vita.protocol.TaskPlace
 import java.io.File
 import java.nio.file.Files
-import java.security.Security
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +48,13 @@ class DraftsTest {
         current.takeIn(returned)
         assertEquals("New\n\nEarlier", current.string)
         assertEquals((1..MaxAttachments).map(::picture) + picture(0), current.liveFiles())
+    }
+
+    /** Waits until the saved drafts in [folder] are [so], as the next start of the app would find them. */
+    private suspend fun kept(folder: File, so: (Map<String, SavedDraft>) -> Boolean) = withTimeout(5_000) {
+        val vault = Vault(folder)
+        val format = MapSerializer(String.serializer(), SavedDraft.serializer())
+        while (vault.read("drafts", format)?.let(so) != true) delay(10)
     }
 
     private fun document(id: String, origin: String = "content://$id") = DraftFile(id = id, name = "$id.txt", mimeType = "text/plain", sizeBytes = 4, file = id, origin = origin)
@@ -91,7 +97,7 @@ class DraftsTest {
 
     @Test
     fun `removal follows the current computer and project even between saves`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("remove-drafts").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val next = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -137,7 +143,7 @@ class DraftsTest {
 
     @Test
     fun `a side question is available before its first save and disappears as soon as it is discarded`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("asides").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {
@@ -165,7 +171,7 @@ class DraftsTest {
 
     @Test
     fun `package replacement saves every draft even before the next frame`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         val scopes = List(2) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         suspend fun open(at: Int) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[at]).also { it.awaitLoaded() }
@@ -188,7 +194,7 @@ class DraftsTest {
 
     @Test
     fun `words are kept while they still come, without waiting for a pause`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         fun drafts(scope: CoroutineScope) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -212,24 +218,24 @@ class DraftsTest {
 
     @Test
     fun `what is left to the user outlives the app, and so does an answer`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         val scopes = List(3) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         fun open(run: Int) = runBlocking { Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[run]).also { it.awaitLoaded() }.open("thread:mac/t") }
-        fun saved() { Snapshot.sendApplyNotifications(); Thread.sleep(900) }
+        fun saved(draft: Draft) = runBlocking { Snapshot.sendApplyNotifications(); kept(folder) { it["thread:mac/t"]?.run { text to gaps } == draft.snapshot().run { text to gaps } } }
         fun Draft.stand() = gaps.map { string.substring(it.start, it.end) }
         try {
             val first = open(0)
             first.setText(readGaps("Go with [CSV | Which format? | JSON] for [which customer? | Miller | Novak]."))
             assertEquals("Go with CSV for which customer?.", first.string)
-            first.fill(1, "Novak & Sons"); first.insert("Thanks"); saved()
+            first.fill(1, "Novak & Sons"); first.insert("Thanks"); saved(first)
 
             val second = open(1)
             assertEquals("Go with CSV for Novak & Sons. Thanks ", second.string)
             assertEquals(listOf("CSV", "Novak & Sons"), second.stand())
             assertEquals(listOf("Which format?" to listOf("CSV", "JSON"), "which customer?" to listOf("Miller", "Novak")), second.gaps.map { it.question to it.answers })
             second.settle(); assertEquals("one is still to be answered", 2, second.gaps.size)
-            second.fill(0, "JSON"); second.settle(); assertEquals(emptyList<Any>(), second.gaps); saved()
+            second.fill(0, "JSON"); second.settle(); assertEquals(emptyList<Any>(), second.gaps); saved(second)
             assertEquals("Go with JSON for Novak & Sons. Thanks " to 0, open(2).let { it.string to it.gaps.size })
         } finally {
             scopes.forEach { it.cancel() }; folder.deleteRecursively()
@@ -269,7 +275,7 @@ class DraftsTest {
 
     @Test
     fun `changes to a queued message and ticks in a question are still there after the app was ended`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         fun drafts() = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
@@ -282,7 +288,8 @@ class DraftsTest {
                     open(Drafts.edit("mac", "other", "r2")).change = QueuedChange("Elsewhere", emptyList())
                     open(Drafts.question("mac", "t", "q", "q1")).run { chosen = listOf("Loud"); page = 1 }
                 }
-                Snapshot.sendApplyNotifications(); delay(1_000)
+                Snapshot.sendApplyNotifications()
+                kept(folder) { it.size == 3 && it[Drafts.question("mac", "t", "q", "q1")]?.run { chosen to page } == listOf("Loud") to 1 }
                 val again = drafts().also { it.awaitLoaded() }
                 val left = again.edits("mac", "t").single()
                 assertEquals(QueuedChange("Old words", listOf(picture)), left.change)
@@ -302,7 +309,7 @@ class DraftsTest {
 
     @Test
     fun `the first edit of every new reply reaches Home and the next app launch`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("replies").toFile()
         val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -318,11 +325,7 @@ class DraftsTest {
             assertEquals("missing replies", emptySet<String>(), expected.keys - shown.keys)
             assertEquals(expected, shown)
             assertTrue(opened.all { it.string == expected[it.key] })
-            withTimeout(5_000) {
-                val vault = Vault(folder)
-                val format = MapSerializer(String.serializer(), SavedDraft.serializer())
-                while (vault.read("drafts", format)?.size != expected.size) delay(20)
-            }
+            kept(folder) { it.size == expected.size }
             val restored = drafts(reading)
             restored.awaitLoaded()
             assertEquals(expected, restored.replies.first())
@@ -335,7 +338,7 @@ class DraftsTest {
 
     @Test
     fun `a file follows its current draft but its upload id belongs only to the original computer`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("draft-uploads").toFile()
         val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -378,7 +381,7 @@ class DraftsTest {
 
     @Test
     fun `the last remaining checkout receives the files and PR without old paths or upload ids`() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("checkout-transfer").toFile()
         val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)

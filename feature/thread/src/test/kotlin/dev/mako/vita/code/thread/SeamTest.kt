@@ -11,8 +11,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The end of a conversation that was summed up and put aside: a line across it, and one line in place of the box. */
-abstract class SeamLook(private val dark: Boolean, private val font: Float) {
-    @Test fun `a summary parts the conversation, and how it stands is said in the box alone`() {
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SeamTest {
+    @Test fun `a summary parts the conversation, and how it stands is said in the box alone`() = seam(dark = true, font = 1f)
+    @Test fun `it does so in the light and with large text too`() = seam(dark = false, font = 2f)
+
+    private fun seam(dark: Boolean, font: Float) {
         val stage = ThreadStage(dark, font)
         try {
             val script = Script().apply {
@@ -30,13 +36,3 @@ abstract class SeamLook(private val dark: Boolean, private val font: Float) {
         }
     }
 }
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SeamTest : SeamLook(true, 1f)
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SeamLightLargeTest : SeamLook(false, 2f)

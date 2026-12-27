@@ -13,8 +13,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -37,56 +40,62 @@ class SummaryTest {
 
     private fun alert(at: Long) = Alert("id$at", "stand-in", "t", Phase.Completed, "Login", "Shop", ended)
     private val ended = System.currentTimeMillis() / 1000 * 1000
+    private val mac = StandInMac()
+
+    @After fun close() {
+        scope.cancel()
+        try { phone.end() } finally { mac.close() }
+    }
 
     private val shown get() = shade.activeNotifications.singleOrNull { it.tag == "stand-in/t" }?.notification
     private val Notification.said get() = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
 
-    private suspend fun waitFor(text: String) {
-        repeat(200) {
-            if (shown?.said?.contains(text) == true) return
-            delay(10)
-        }
-        throw AssertionError("shows ${shown?.said}")
+    /** One request for a sentence about [reply]. Each has an answer of its own, so none can take that of another. */
+    private class Asked(val reply: String) { val sentence = CompletableDeferred<String?>() }
+
+    private val requests = Channel<Asked>(Channel.UNLIMITED)
+
+    /** The next request. A sentence is asked for only once the reply is out, so by then the shade has to show it. */
+    private suspend fun asked(): Asked = withTimeout(10_000) { requests.receive() }.also {
+        assertEquals("the whole reply is what the sentence is made of", reply, it.reply)
+        assertTrue("the reply is out first: ${shown?.said}", shown?.said?.contains("Fixed the empty-password crash") == true)
     }
 
     @Test
     fun `the reply is shown at once and one sentence replaces it silently`() = runBlocking {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        val mac = StandInMac()
         mac.turn("t", "completed", ended, reply)
         val host = phone.join(mac)
-        var asked = ""
-        var sentence = CompletableDeferred<String?>()
-        val notices = Notices(app, graph) { _, whole -> asked = whole; sentence.await() }.also { it.makeChannels() }
+        val notices = Notices(app, graph) { _, whole -> Asked(whole).also { requests.send(it) }.sentence.await() }.also { it.makeChannels() }
 
         val first = scope.async { notices.post(host, alert(1)) }
-        waitFor("Fixed the empty-password crash")
-        assertEquals("the whole reply is what the sentence is made of", reply, asked)
+        val one = asked()
         val actions = shown!!.actions.map { it.title.toString() }
-        sentence.complete("Fixed the login crash; tests pass, not pushed.")
+        one.sentence.complete("Fixed the login crash; tests pass, not pushed.")
         first.await()
         assertEquals("Fixed the login crash; tests pass, not pushed.", shown!!.said)
         assertEquals("the buttons stay", actions, shown!!.actions.map { it.title.toString() })
         assertTrue("without a sound", shown!!.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
 
         // Swiped away while the sentence was written: it does not come back.
-        sentence = CompletableDeferred()
         val second = scope.async { notices.post(host, alert(2)) }
-        waitFor("Fixed the empty-password crash")
+        val late = asked()
         notices.clear("stand-in", "t")
-        sentence.complete("Too late.")
+        assertNull(shown)
+        late.sentence.complete("Too late.")
         second.await()
         assertNull(shown)
 
         // Followed by a newer one: the older sentence does not touch it.
-        sentence = CompletableDeferred()
-        val old = sentence
         val third = scope.async { notices.post(host, alert(3)) }
-        waitFor("Fixed the empty-password crash")
-        sentence = CompletableDeferred<String?>().also { it.complete(null) }
-        notices.post(host, alert(4))
-        old.complete("About the turn before.")
+        val old = asked()
+        val fourth = scope.async { notices.post(host, alert(4)) }
+        val new = asked()
+        old.sentence.complete("About the turn before.")
         third.await()
+        assertTrue("the older sentence stays away: ${shown!!.said}", "Fixed the empty-password crash" in shown!!.said)
+        new.sentence.complete(null)
+        fourth.await()
         assertTrue("no sentence, so the reply stays: ${shown!!.said}", "Fixed the empty-password crash" in shown!!.said)
     }
 }

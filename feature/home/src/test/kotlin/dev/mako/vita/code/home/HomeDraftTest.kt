@@ -22,7 +22,7 @@ class HomeDraftTest {
             drafts.open(Drafts.thread(shop.mac.id, "week")).setText("Start with the checkout")
             drafts.open(Drafts.thread("other", "week")).setText("Different computer")
             stage.until("both previews") { stage.sees("Keep the cache folder") && stage.sees("Start with the checkout") }
-            stage.watch(600)
+            stage.rest(600)
             assertTrue(stage.words().count { it.startsWith("Draft") && " · " in it.replace('\u00a0', ' ') } >= 2)
             assertTrue(stage.sees("Allow asks"))
             assertFalse(stage.sees("Second line") || stage.sees("Different computer"))

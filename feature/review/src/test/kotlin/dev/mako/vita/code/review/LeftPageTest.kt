@@ -24,10 +24,12 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Whoever asked for a file and goes back to write still gets it, or hears why not. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LeftPageTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -49,7 +51,7 @@ class LeftPageTest {
         page.show { if (open) ZipView("a", { error("it is on this phone") }, zip, "a.zip", zip.length(), 50_000_000, drafts.open("thread:a/t")) {} }
         page.until { "video.log" in page.words() }
         page.tap("video.log")
-        page.turn()
+        page.frames()
         page.tap(say(R.string.review_add_to_message))
         open = false
         drafts.release("thread:a/t")
@@ -65,7 +67,7 @@ class LeftPageTest {
         lateinit var reach: FileReach
         page.show { if (open) reach = rememberFileReach("a", "/work", "t") }
         open = false
-        page.turn()
+        page.frames()
         reach.save!!("notes.txt")
         reach.share!!("notes.txt")
         page.until { page.toasts.size == 2 }

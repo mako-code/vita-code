@@ -14,10 +14,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** What was asked of a host and has not happened is said where it was asked for. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PendingActsTest {
     @Test fun `only what has not been sent can be cancelled`() {
         val waiting = PendingAct("Edit description", "shop #1")
@@ -48,7 +50,7 @@ class PendingActsTest {
         assertTrue("$said", "Merge pull request" in said && "shop #218  ·  Studio Mac" in said && said.any { "5 min" in it && "The connection was lost." in it })
         assertFalse("what was sent is not kept back any more", say(R.string.review_pending_drop) in said)
         page.tap(say(R.string.review_dismiss))
-        page.turn()
+        page.frames()
         assertTrue(acts.isEmpty())
     }
 
@@ -57,7 +59,7 @@ class PendingActsTest {
         val act = acts.begin(PendingAct("Edit description", "shop #218", System.currentTimeMillis() - 60_000))
         page.show { PendingActs(acts) }
         page.tap(say(R.string.review_pending_drop))
-        page.turn()
+        page.frames()
         assertTrue(act.cancelled && acts.isEmpty())
     }
 

@@ -78,7 +78,7 @@ class UsageStatesTest {
         val off = state("off", dark = false) { has(link = Link.Off) }
         assertFalse("nothing is known, so nothing was the last known: $off", "last known" in off)
         assertTrue(off, "Try again" in off)
-        val unpaired = state("unpaired") {}
+        val unpaired = state("unpaired") { installTestComputers(emptyList()) }
         assertTrue(unpaired, "Add a computer" in unpaired && "Try again" !in unpaired)
         val excluded = state("no-choice") { twoComputers(); UsageStore.of(this).computers.value = emptySet() }
         assertTrue(excluded, "No computer chosen" in excluded && "All computers" in excluded && "No computer connected" !in excluded)

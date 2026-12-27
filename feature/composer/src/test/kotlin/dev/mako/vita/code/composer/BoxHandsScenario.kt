@@ -81,8 +81,9 @@ internal class SecondTapTest : StandInTest() {
         assertEquals(1, mac.asked("message.dispatch").size)
 
         // A fork takes a while, and its words stay until it is there.
-        mac.answers["thread.fork"] = { Thread.sleep(1_200); json("""{"sequence":1}""") }
-        type("/fork "); taps(3); until("the fork is open") { opened.isNotEmpty() }
+        val touched = java.util.concurrent.CountDownLatch(1)
+        mac.answers["thread.fork"] = { touched.await(20, java.util.concurrent.TimeUnit.SECONDS); json("""{"sequence":1}""") }
+        type("/fork "); taps(3); touched.countDown(); until("the fork is open") { opened.isNotEmpty() }
         assertEquals("forks", 1, mac.asked("thread.fork").size); assertEquals(1, opened.size); assertTrue(draft().blank)
     }
 }

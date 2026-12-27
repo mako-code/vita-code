@@ -97,17 +97,29 @@ class SceneTest {
         return (sets + listOf(wears(*all.toTypedArray()))).map { Look(stage, it) }
     }
 
+    // How a pet moves has nothing to do with its form or what it wears, and drawing changes nothing about it. So each
+    // movement is gone through once, and every look is drawn at each moment of it.
+    private fun List<Reach>.see(pet: Pet, looks: List<Look>, mood: Mood) = forEachIndexed { i, reach -> reach.sees(pet, looks[i], mood) }
+
+    /** Bare and with one thing at every place, in all four forms. */
+    private fun bareAndFull(pet: Pet) = (0..3).flatMap { listOf(Look(it), looks(pet, it).last()) }
+
     @Test
     fun `whatever it has grown to and wears, it covers no word and nothing of it is cut off`() {
         val wrong = ArrayList<String>()
-        for (pet in Pet.entries) for (stage in 0..3) for (look in looks(pet, stage)) {
-            val needs = pet.room(look)
-            for (tall in listOf(false, true)) {
-                val reach = Reach()
-                for (feeling in if (tall) listOf(Feeling.Ask, Feeling.Glad) else listOf(Feeling.Idle, Feeling.Work, Feeling.Sleep, Feeling.Worry, Feeling.Touched)) {
-                    val life = life(pet).apply { mood.feel(feeling, 1f) }
-                    repeat(8) { repeat(if (it < 5) 6 else 16) { life.mood.step(Each) }; reach.sees(pet, look, life.mood) }
+        for (pet in Pet.entries) {
+            val looks = (0..3).flatMap { looks(pet, it) }
+            fun reaches(vararg feelings: Feeling) = looks.map { Reach() }.also { reaches ->
+                for (feeling in feelings) {
+                    val mood = life(pet).mood.apply { feel(feeling, 1f) }
+                    repeat(8) { repeat(if (it < 5) 6 else 16) { mood.step(Each) }; reaches.see(pet, looks, mood) }
                 }
+            }
+            val calm = reaches(Feeling.Idle, Feeling.Work, Feeling.Sleep, Feeling.Worry, Feeling.Touched)
+            val up = reaches(Feeling.Ask, Feeling.Glad)
+            for ((i, look) in looks.withIndex()) for (tall in listOf(false, true)) {
+                val needs = pet.room(look)
+                val reach = if (tall) up[i] else calm[i]
                 val high = if (tall) needs.high else needs.calm
                 // From 320 dp on, the box is 296 wide. With the keyboard open there is only less above it.
                 for (wide in listOf(296f, 387f)) for (rtl in listOf(false, true)) for ((gap, line) in listOf(24f to 0f, 24f to 24f, 24f to 48f, 48f to 0f, 20f to 40f)) for (words in listOf(0f, 120f, 180f)) {
@@ -131,15 +143,24 @@ class SceneTest {
     @Test
     fun `behind the edge none of it is seen, and looking over it only as much as is free`() {
         val wrong = ArrayList<String>()
-        for (pet in Pet.entries) for (stage in 0..3) for (look in looks(pet, stage)) {
-            val away = Reach().sees(pet, look, life(pet, 0f, 200).mood)
-            if (away.up > 1) wrong += "$pet $look away is still $away"
-            for (feeling in listOf(Feeling.Idle, Feeling.Work, Feeling.Ask)) {
-                val life = life(pet, peeking(pet.room(look).let { if (feeling == Feeling.Ask) it.high else it.calm }))
-                life.mood.feel(feeling, 1f)
-                val peeks = Reach()
-                repeat(6) { repeat(14) { life.mood.step(Each) }; peeks.sees(pet, look, life.mood) }
-                if (peeks.up > Peeks + 4) wrong += "$pet $look $feeling looks ${peeks.up} high over the edge"
+        val feelings = listOf(Feeling.Idle, Feeling.Work, Feeling.Ask)
+        for (pet in Pet.entries) {
+            val looks = (0..3).flatMap { looks(pet, it) }
+            val hidden = life(pet, 0f, 200).mood
+            val away = looks.map { Reach().sees(pet, it, hidden) }
+            val peeks = feelings.map { feeling ->
+                val reaches = looks.map { Reach() }
+                // Only how far it comes out depends on the look.
+                val rises = looks.indices.groupBy { i -> peeking(pet.room(looks[i]).let { if (feeling == Feeling.Ask) it.high else it.calm }) }
+                for ((rise, same) in rises) {
+                    val mood = life(pet, rise).mood.apply { feel(feeling, 1f) }
+                    repeat(6) { repeat(14) { mood.step(Each) }; for (i in same) reaches[i].sees(pet, looks[i], mood) }
+                }
+                reaches
+            }
+            for ((i, look) in looks.withIndex()) {
+                if (away[i].up > 1) wrong += "$pet $look away is still ${away[i]}"
+                feelings.forEachIndexed { at, feeling -> if (peeks[at][i].up > Peeks + 4) wrong += "$pet $look $feeling looks ${peeks[at][i].up} high over the edge" }
             }
         }
         assertEquals("", wrong.joinToString("\n"))
@@ -148,21 +169,27 @@ class SceneTest {
     @Test
     fun `a tap and the end of a long hold fit above the edge in all four forms`() {
         val wrong = ArrayList<String>()
-        for (pet in Pet.entries) for (stage in 0..3) {
-            for (look in listOf(Look(stage), looks(pet, stage).last())) {
+        for (pet in Pet.entries) {
+            val looks = bareAndFull(pet)
+            val acts = Reactions(pet).choices + null
+            val reached = acts.map { act ->
+                val mood = life(pet).mood
+                if (act == null) {
+                    mood.stroke(0.75f, 0.9f)
+                    repeat(250) { mood.step(Each) }
+                } else mood.answer(act, false)
+                val reaches = looks.map { Reach() }
+                repeat(26) {
+                    if (act == null && it == 1) mood.leave()
+                    repeat(4) { mood.step(Each) }
+                    reaches.see(pet, looks, mood)
+                }
+                reaches
+            }
+            for ((i, look) in looks.withIndex()) {
                 val needs = pet.room(look)
-                for (act in Reactions(pet).choices + null) {
-                    val mood = life(pet).mood
-                    if (act == null) {
-                        mood.stroke(0.75f, 0.9f)
-                        repeat(250) { mood.step(Each) }
-                    } else mood.answer(act, false)
-                    val reach = Reach()
-                    repeat(26) {
-                        if (act == null && it == 1) mood.leave()
-                        repeat(4) { mood.step(Each) }
-                        reach.sees(pet, look, mood)
-                    }
+                acts.forEachIndexed { at, act ->
+                    val reach = reached[at][i]
                     if (reach.up > needs.calm + 4 || reach.left > needs.left + 8 || reach.right > needs.right + 8) {
                         wrong += "$pet $look $act $reach of $needs"
                     }
@@ -175,20 +202,29 @@ class SceneTest {
     @Test
     fun `under a hand, at a habit and on the run it is no higher than it says`() {
         val wrong = ArrayList<String>()
-        for (pet in Pet.entries) for (stage in 0..3) for (look in listOf(Look(stage), looks(pet, stage).last())) {
-            val needs = pet.room(look)
-            val stroked = Reach()
-            life(pet).apply { repeat(20) { step -> repeat(6) { mood.stroke(sin((step * 6 + it) * 0.055f)); mood.step(Each) }; stroked.sees(pet, look, mood) } }
-            if (stroked.up > needs.calm + 4 || stroked.left > needs.left + 8 || stroked.right > needs.right + 8) wrong += "$pet $look under a hand $stroked of $needs"
-            for (habit in pet.nature.habits) {
-                val at = Reach()
-                life(pet).apply { mood.begin(habit); repeat(24) { repeat((habit.act.lasts * 60 / 24).toInt()) { mood.step(Each) }; at.sees(pet, look, mood) } }
-                if (at.up > habit.act.high(needs) + 3) wrong += "$pet $look at ${habit.act} $at of ${habit.act.high(needs)}"
+        for (pet in Pet.entries) {
+            val looks = bareAndFull(pet)
+            val strokes = looks.map { Reach() }
+            life(pet).apply { repeat(20) { step -> repeat(6) { mood.stroke(sin((step * 6 + it) * 0.055f)); mood.step(Each) }; strokes.see(pet, looks, mood) } }
+            val habits = pet.nature.habits.map { habit ->
+                habit to looks.map { Reach() }.also { at ->
+                    life(pet).apply { mood.begin(habit); repeat(24) { repeat((habit.act.lasts * 60 / 24).toInt()) { mood.step(Each) }; at.see(pet, looks, mood) } }
+                }
             }
-            val runs = Reach()
+            val running = looks.map { Reach() }
             // Off and away, round in the middle of it, and to a stand.
-            life(pet).apply { repeat(140) { if (it < 90) mood.heads(if (it < 45) -9999f else 9999f, 380f, Each); mood.step(Each); if (it % 2 == 0) runs.sees(pet, look, mood) } }
-            if (runs.up > needs.high + 2 || runs.up > pet.running(needs) + 3) wrong += "$pet $look on the run $runs of ${pet.running(needs)}"
+            life(pet).apply { repeat(140) { if (it < 90) mood.heads(if (it < 45) -9999f else 9999f, 380f, Each); mood.step(Each); if (it % 2 == 0) running.see(pet, looks, mood) } }
+            for ((i, look) in looks.withIndex()) {
+                val needs = pet.room(look)
+                val stroked = strokes[i]
+                if (stroked.up > needs.calm + 4 || stroked.left > needs.left + 8 || stroked.right > needs.right + 8) wrong += "$pet $look under a hand $stroked of $needs"
+                for ((habit, reaches) in habits) {
+                    val at = reaches[i]
+                    if (at.up > habit.act.high(needs) + 3) wrong += "$pet $look at ${habit.act} $at of ${habit.act.high(needs)}"
+                }
+                val runs = running[i]
+                if (runs.up > needs.high + 2 || runs.up > pet.running(needs) + 3) wrong += "$pet $look on the run $runs of ${pet.running(needs)}"
+            }
         }
         assertEquals("", wrong.joinToString("\n"))
     }

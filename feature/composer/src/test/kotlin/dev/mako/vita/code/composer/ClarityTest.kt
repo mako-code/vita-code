@@ -164,7 +164,9 @@ internal class ClarityPolishTest : WritingTest() {
         assertEquals("what was selected still is", TextRange(4, 7), draft().text.selection); assertEquals(1, draft().liveFiles().size)
 
         tap("Send", long = true); smart.finishes(polish, "Fix it."); until("other words") { "Fix it." in draft().string }; turn(900)
-        tap("Show changes"); until("once more") { sees("What changed") }; turn(300); tap("Apply"); turn(700)
+        tap("Show changes"); until("once more") { sees("What changed") }; turn(300)
+        tap("Original"); until("both choices say which version they keep") { sees(mine) && canTap("Use original") && canTap("Use suggestion") }
+        tap("Use suggestion"); turn(700)
         assertTrue("Fix it." in draft().string); assertFalse("it is decided", canTap("Undo") || sees("Show changes"))
     }
 }

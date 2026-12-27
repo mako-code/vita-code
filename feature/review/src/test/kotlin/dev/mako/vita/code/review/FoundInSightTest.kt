@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -16,11 +19,11 @@ import dev.mako.vita.code.review.code.CodeSurface
 import dev.mako.vita.code.review.code.FindInCode
 import dev.mako.vita.code.review.code.PageFind
 import dev.mako.vita.code.review.code.rememberCodeInk
-import dev.mako.vita.code.ui.theme.AppearancePrefs
+import dev.mako.vita.code.ui.theme.Appearance
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.code.ui.theme.VitaTheme
 import dev.mako.vita.protocol.review.sourceFile
 import java.io.File
-import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,34 +53,42 @@ class FoundInSightTest {
         val state = CodeState()
         val find = PageFind()
         lateinit var ink: CodeInk
-        page.show {
+        // The page has a look of its own here, which the saved settings do not change.
+        var wraps by mutableStateOf(false)
+        page.show { VitaTheme(Vita.colors, Appearance(codeWordBreak = wraps)) {
             val files = remember { listOf(sourceFile("a.txt", text)) }
             ink = rememberCodeInk()
             FindInCode(find, files, state, ink)
             Box(Modifier.background(Vita.colors.ground)) { CodeSurface(files, state, remember { CodeActions() }, plain = true) }
-        }
+        } }
+        val root = page.views().first()
+        val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        val points = IntArray(root.width * root.height)
         /** How many points of the screen have the color of the hit that is shown. */
         fun seen(): Int {
-            val root = page.views().first()
-            val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            picture.eraseColor(0)
             root.draw(Canvas(picture))
-            System.getenv("VITA_PICTURES")?.let { File(it, "found-${page.graph.prefs[AppearancePrefs.codeWordBreak]}-${find.index}.png").outputStream().use { out -> picture.compress(Bitmap.CompressFormat.PNG, 90, out) } }
+            System.getenv("VITA_PICTURES")?.let { File(it, "found-$wraps-${find.index}.png").outputStream().use { out -> picture.compress(Bitmap.CompressFormat.PNG, 90, out) } }
             val want = Color(ink.foundHere).compositeOver(ink.ground).toArgb()
-            val points = IntArray(root.width * root.height).also { picture.getPixels(it, 0, root.width, 0, 0, root.width, root.height) }
-            return points.count { point -> listOf(0, 8, 16).all { abs((point shr it and 255) - (want shr it and 255)) <= 3 } }
+            picture.getPixels(points, 0, root.width, 0, 0, root.width, root.height)
+            // Millions of points, so nothing is made for each of them.
+            fun near(point: Int, shift: Int) = (point shr shift and 255) - (want shr shift and 255) in -3..3
+            return points.count { near(it, 0) && near(it, 8) && near(it, 16) }
         }
         page.until { state.sections.isNotEmpty() }
         for (wrap in listOf(false, true)) {
-            page.graph.prefs[AppearancePrefs.codeWordBreak] = wrap; page.turn(20)
+            wraps = wrap; page.frames(20)
+            assertEquals(wrap, state.look?.wrap)
             find.start()
             find.query = "marmot"
-            page.until { find.total != null }; page.turn(60)
+            page.until { find.total != null }; page.frames(60)
             assertEquals(2, find.total)
             for (which in listOf("one of them", "the other", "the first again")) {
-                assertTrue("$which, lines ${if (wrap) "wrap" else "go on aside"}: ${seen()} points", seen() > 500)
-                find.step(1); page.turn(60)
+                val seen = seen()
+                assertTrue("$which, lines ${if (wrap) "wrap" else "go on aside"}: $seen points", seen > 500)
+                find.step(1); page.frames(60)
             }
-            find.stop(); page.turn(20)
+            find.stop(); page.frames(20)
             assertEquals("nothing is marked any more", 0, seen())
         }
     }

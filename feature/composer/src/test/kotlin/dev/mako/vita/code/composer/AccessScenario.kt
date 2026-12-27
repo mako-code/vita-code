@@ -96,11 +96,10 @@ private fun StandInTest.dock(stage: Stage) = with(stage) {
 
 /** The card folded, on its way and unfolded, to look at when VITA_PICTURES names a folder. */
 internal abstract class AccessPictures(private val name: String, look: String) : WritingTest(look = look) {
-
+    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
 
     @Test
     fun pictures() = with(stage) {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
         prepare(mac)
         dock(this)
         val row = dev.mako.vita.code.data.Language.resources.getString(R.string.composer_what_the_agent_may_do)

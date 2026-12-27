@@ -25,7 +25,6 @@ import dev.mako.vita.code.ui.play.grow.SeenForms
 import dev.mako.vita.code.ui.play.grow.of
 import dev.mako.vita.protocol.play.Growth
 import java.io.File
-import java.security.Security
 import java.time.Duration
 import java.time.LocalDate
 import org.junit.After
@@ -79,7 +78,7 @@ class TrialTest {
     }
 
     private fun open(address: String) {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         ShadowChoreographer.setPaused(true)
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, TrialActivity::class.java))

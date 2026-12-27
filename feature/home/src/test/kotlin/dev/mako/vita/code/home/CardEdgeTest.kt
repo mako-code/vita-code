@@ -147,7 +147,7 @@ class CardEdgeTest {
             if (turn != null && it == 8) items = turn
             frame()
             val picture = draw()
-            if (strip.size < 18) strip += picture
+            if (folder != null && strip.size < 18) strip += picture
             picture.edge(top)
         }
         if (folder != null) save(what, strip)
@@ -170,7 +170,7 @@ class CardEdgeTest {
         repeat(50) { index ->
             frame()
             val picture = draw()
-            if (strip.size < 18) strip += picture
+            if (folder != null && strip.size < 18) strip += picture
             val half = (light(ground) + light(raised)) / 2
             fun column(x: Float) = IntArray(picture.height).also { picture.getPixels(it, 0, 1, x.toInt(), 0, 1, picture.height) }.map { light(it) > half }
             val middle = column(30 * dp)

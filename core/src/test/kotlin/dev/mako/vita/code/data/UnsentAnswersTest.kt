@@ -9,7 +9,6 @@ import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.TurnItem
 import java.io.File
 import java.nio.file.Files
-import java.security.Security
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -43,7 +42,7 @@ class UnsentAnswersTest {
     private fun state(vararg requests: RuntimeRequest, items: List<TurnItem>) = ThreadState(sequence = 1, requests = requests.toList(), items = items)
 
     private fun told(block: suspend CoroutineScope.(Drafts, MutableStateFlow<ThreadState>) -> Unit) {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("answers").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {

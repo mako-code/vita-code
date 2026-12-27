@@ -73,9 +73,10 @@ internal class KeptRecordingTest : StandInTest(PlayedSmart(), { StandInMac("""{"
 
 /** How a recording that is still here looks, for the eye. */
 internal abstract class KeptLook(private val look: String) : CardTest(look) {
+    override fun wanted() = org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
+
     @Test
     fun `it says so over the box`() = with(stage) {
-        org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
         val name = "kept-" + look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }
         offer(Three); open(); type("Please look at the settings page"); turn(600)
         val dictation = Dictation.of(graph)

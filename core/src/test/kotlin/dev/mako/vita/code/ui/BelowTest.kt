@@ -90,9 +90,12 @@ class BelowTest {
         var opened = 0
         var closed = 0
         var frames = 0
+
+        /** Off where frames are only counted, and nobody looks at what lies under the window. */
+        var paints = true
         private fun paint(all: List<Drifter>) = CanvasDrawScope().drawBeneath(Canvas(picture), all, 0, 0)
         override fun open(all: List<Drifter>): Boolean { opened++; paint(all); return true }
-        override fun show(all: List<Drifter>, at: Long) { frames++; paint(all) }
+        override fun show(all: List<Drifter>, at: Long) { frames++; if (paints) paint(all) }
         override fun close() { closed++ }
         override fun end() = Unit
     }
@@ -135,7 +138,7 @@ class BelowTest {
 
     private fun Showroom.on(count: Int) = repeat(count) { time += 8_333_333; frames(1) }
 
-    private fun together(room: Showroom): Bitmap = easel.picture.copy(Bitmap.Config.ARGB_8888, true).also { Canvas(it).drawBitmap(room.picture(), 0f, 0f, null) }
+    private fun together(holes: Bitmap): Bitmap = easel.picture.copy(Bitmap.Config.ARGB_8888, true).also { Canvas(it).drawBitmap(holes, 0f, 0f, null) }
 
     private fun differ(a: Bitmap, b: Bitmap): Pair<Int, Int> {
         assertEquals(a.width, b.width)
@@ -143,9 +146,10 @@ class BelowTest {
         val y = IntArray(x.size).also { b.getPixels(it, 0, a.width, 0, 0, a.width, a.height) }
         var most = 0
         var many = 0
+        val channels = intArrayOf(0, 8, 16, 24)
         for (i in x.indices) if (x[i] != y[i]) {
             many++
-            for (shift in intArrayOf(0, 8, 16, 24)) most = maxOf(most, abs((x[i] shr shift and 255) - (y[i] shr shift and 255)))
+            for (shift in channels) most = maxOf(most, abs((x[i] shr shift and 255) - (y[i] shr shift and 255)))
         }
         return most to many
     }
@@ -169,16 +173,24 @@ class BelowTest {
         // The streams of a thread go on from page to page for a second.
         ShadowSystemClock.advanceBy(Duration.ofSeconds(3))
         val room = room(true, dark, set, rtl, waits)
+        // Keep every animation step. Rasterize the surface only near the six
+        // sampled frames, just as the reference window draws only when sampled.
+        easel.paints = false
         // Only what the window has drawn before can go under it.
         room.picture()
         room.on(120)
         assertTrue("$name: it lies under the window", below.shown)
         for ((index, old) in pictures.withIndex()) {
             if (index == 1) clock = "3m 11s"
-            room.on(7)
+            room.on(4)
+            easel.paints = true
+            val before = easel.frames
+            room.on(3)
+            assertTrue("the surface delivered a new frame", easel.frames > before)
+            easel.paints = false
             val holes = room.picture()
             assertEquals("$name: a hole", 0, holes.getPixel(400, 120) ushr 24)
-            val both = together(room)
+            val both = together(holes)
             val (most, many) = differ(old, both)
             if (most > 1) keep("$name-$index", old, both, easel.picture, holes)
             println("~~ $name, $index: at most $most of 255 on $many pixels")
@@ -203,7 +215,17 @@ class BelowTest {
     /** The window draws, as it does for anything that has changed on it. */
     private fun Showroom.draws(): Bitmap { view.viewTreeObserver.dispatchOnPreDraw(); return picture() }
 
-    private fun under(): Showroom = room(true).apply { picture(); on(120); assertTrue(below.shown); draws() }
+    private fun under(): Showroom = room(true).apply { easel.paints = false; picture(); on(120); assertTrue(below.shown); draws() }
+
+    @Test
+    fun `detaching after activity teardown never touches the released layer`() {
+        val room = under()
+        val before = easel.closed
+        below.end()
+        assertFalse(below.shown)
+        room.end()
+        assertEquals(before, easel.closed)
+    }
 
     private fun open(picture: Bitmap) = picture.getPixel(400, 120) ushr 24 == 0
 

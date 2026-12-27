@@ -9,7 +9,6 @@ import dev.mako.vita.code.ui.theme.ThemeMode
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -42,42 +41,42 @@ private fun menus(name: String, light: Boolean = false, font: Float = 1f) {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuDarkPictures {
     @Test fun dark() = menus("busy")
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuLightPictures {
     @Test fun light() = menus("busy-light", light = true)
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuLargePictures {
     @Test fun large() = menus("busy-large", font = 2f)
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "de-w320dp-h640dp-320dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuGermanPictures {
     @Test fun small() = menus("busy-de320")
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "de-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuGermanWidePictures {
     @Test fun german() = menus("busy-de")
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "ja-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuJapanesePictures {

@@ -92,6 +92,8 @@ class HomeRowsTest {
         val works = row().copy(status = status(ThreadStatus.Working, "Working"))
         assertEquals("Title, Working, ${say(R.string.home_spoken_steps, 5, 8)}, Shop, Codex", works.spoken(PlanProgress(5, 8, null)))
         assertEquals("Title, Working, Shop, Codex", works.spoken())
+        val draft = say(R.string.home_unsent_draft) + Between + "Try the smaller screen"
+        assertEquals("Title, Working, Shop, Codex, $draft", works.copy(draft = "Try the smaller screen").spoken())
         assertEquals("a question matters more", "Title, Asks, Shop, Codex", works.copy(status = status(ThreadStatus.Approval, "Asks")).spoken(PlanProgress(5, 8, null)))
     }
 

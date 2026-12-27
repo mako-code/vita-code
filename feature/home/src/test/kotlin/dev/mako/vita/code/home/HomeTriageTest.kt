@@ -31,10 +31,10 @@ class HomeTriageTest {
             val prefs = stage.graph.prefs
             prefs[HomePrefs.filter] = HomeFilter(status = StatusFilter.Working)
             stage.until("working alone") { stage.sees("Search in Working") && stage.sees("One hidden thread needs you") }
-            stage.watch(700)
+            stage.rest(700)
             assertEquals(1, stage.words().count { it == "Working" })
             stage.font = 2f
-            stage.watch(600)
+            stage.rest(600)
             assertTrue(stage.whole("Working") && stage.whole("Show all"))
             assertTrue(stage.heading("Working").size.height >= 48 * stage.density)
             stage.press("Working")
@@ -55,11 +55,11 @@ class HomeTriageTest {
         shop.asks()
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.until("work") { stage.sees("Clean up the build folder") }
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Filter and more")
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Status")
-            stage.watch(500)
+            stage.rest(500)
             stage.press("Needs you")
             stage.until("waiting") { stage.sees("Search in Needs you") && stage.sees("Show all") }
             stage.watch(600)
@@ -69,7 +69,7 @@ class HomeTriageTest {
             stage.until("closed with a reminder") { stage.sees("1 waiting") && !stage.sees("Allow asks") }
             assertTrue(stage.heading("Needs you").config[SemanticsActions.Expand].action!!())
             stage.until("answer visible again") { stage.sees("Allow asks") }
-            stage.watch(600)
+            stage.rest(600)
             fun only(which: StatusFilter, title: String) {
                 stage.graph.prefs[HomePrefs.filter] = HomeFilter(shop.mac.id, status = which)
                 stage.until(title) { stage.sees(title) && stage.sees(say(which.words) + Between) }

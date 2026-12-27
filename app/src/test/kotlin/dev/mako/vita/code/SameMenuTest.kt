@@ -53,16 +53,14 @@ private fun mac(able: String = Able) = StandInMac(able).also { mac ->
     Talk(mac, "t", Title).apply { turn("Question 1", "Answer 1."); turn("Question 2", "Answer 2."); tell() }
 }
 
-// A test phone starts once in a class, so every class has one test.
-
-/** A thread has one menu, on a list and in its chat. */
+/** A thread has one menu, on a list and in its chat. Each case has a phone of its own, whose windows follow their own frames. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SameMenuTest {
     @Test
     fun `the list and the chat name the same things in the same order`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             held(); shot("same-list")
             val list = choices()
@@ -79,35 +77,23 @@ class SameMenuTest {
             tap("More"); turn(500); assertEquals(more, choices()); shot("same-chat-more"); back()
             tap("Share"); turn(500); assertEquals(share, choices()); back()
             tap("Organize"); turn(500); assertEquals(choices(), organize.filter { it in choices() }); back()
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameLinkTest {
     @Test
     fun `a copied link is a web address in both`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             val link = "https://app.t3.codes/threads/${host.id}/t"
             held(); tap("Share"); tap("Copy link"); turn(500); assertEquals(link, copied())
             activity.getSystemService(ClipboardManager::class.java).clearPrimaryClip()
             header(host); tap("Share"); tap("Copy link"); turn(500); assertEquals(link, copied())
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameMoveTest {
     @Test
     fun `moving says what happens, and waits for a button`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             for (place in listOf("the list", "the chat")) {
                 if (place == "the list") held() else header(host)
@@ -119,18 +105,12 @@ class SameMoveTest {
                 tap("Move to Studio"); until("it moves") { mac.asked("threadHandoff.start").size == if (place == "the list") 1 else 2 }; turn(700)
             }
             assertEquals("t", mac.asked("threadHandoff.start").first()["threadId"].str())
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameGuestTest {
     @Test
     fun `a guest link is made only after it was said what the guest sees`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             held(); tap("Share"); tap("Share with a guest"); turn(700); shot("same-guest")
             assertTrue(sees("The guest sees the thread as you do")); assertTrue(mac.asked("guestShare.create").isEmpty())
@@ -138,96 +118,60 @@ class SameGuestTest {
             until("the link") { sees("https://app.t3.codes/guest/one") }; back()
             header(host); tap("Share"); tap("Share with a guest"); turn(700)
             assertTrue(sees("The guest sees the thread as you do"))
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameSnoozeTest {
     @Test
     fun `snoozing is the same dial in both`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             held(); tap("Snooze"); turn(700); shot("same-snooze"); val list = spoken().filter { it in listOf("Tomorrow", "1 hour", "Snooze") }; back(); back(); turn(400)
             header(host); tap("Snooze"); turn(700)
             assertEquals(list, spoken().filter { it in listOf("Tomorrow", "1 hour", "Snooze") })
             assertTrue("nothing sleeps before the button", mac.asked("thread.snooze").isEmpty())
             tap("Tomorrow"); tap("Snooze"); until("it sleeps") { mac.asked("thread.snooze").isNotEmpty() }
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameNameTest {
     @Test
     fun `the thread is renamed from its chat too`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             header(host); tap("Rename"); turn(700); type("Calm chats list"); tap("Rename"); until("its new name") { mac.asked("thread.metadata.update").any { it["title"].str() == "Calm chats list" } }
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SameDeleteTest {
     @Test
     fun `a thread deleted in its chat closes the chat`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             header(host); tap("Delete"); turn(500); shot("same-delete")
             assertTrue(sees("Delete for good?")); assertTrue(mac.asked("thread.delete").isEmpty())
             tap("Delete"); until("it is deleted") { mac.asked("thread.delete").isNotEmpty() }
             until("Home again") { !sees("Answer 2.") }
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class SentMenuTest {
     @Test
     fun `only the newest own message shows that it has a menu`() = mac().use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             follow("vitacode://threads/${host.id}/t"); until("the conversation", 12_000) { sees("Answer 2.") }; turn(1_200)
             assertEquals("only the newest", 1, spoken().count { it == "More about this message" })
             tap("More about this message"); turn(500); shot("same-message")
             assertEquals(listOf("Copy", "Bookmark", "Share", "Save as prompt", "Copy as a link"), choices().take(5))
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class OldComputerMenuTest {
     @Test
     fun `a computer that cannot settle offers to archive, also in the chat`() = mac("""{"threadSnooze":true}""").use { mac ->
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             held(); assertEquals("Archive", choices().first()); assertFalse("Settle" in choices()); back(); turn(400)
             header(host); assertEquals("Archive", choices().first()); assertFalse("Settle" in choices())
-            end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TurnChangesTest {
     @Test
     fun `the changes of an answer are those of its turn`() = mac().use { mac ->
         fun point(turn: Int, file: String) = """{"id":"c$turn","scopeId":"s","runId":"r$turn","ordinalWithinScope":${turn - 1},"appRunOrdinal":$turn,"status":"ready","capturedAt":"${StandInMac.Then}","files":[{"path":"$file","kind":"modified","additions":3,"deletions":1}]}"""
@@ -236,14 +180,13 @@ class TurnChangesTest {
             tell("""{"checkpoints":[${point(1, "a.kt")},${point(2, "b.kt")}],"checkpointScopes":[{"id":"s","cwd":"/Users/sam/shop"}]}""")
         }
         mac.answers["orchestration.getTurnDiff"] = { json("""{"diff":"diff --git a/b.kt b/b.kt\n--- a/b.kt\n+++ b/b.kt\n@@ -1 +1 @@\n-old\n+new\n"}""") }
-        with(Phone()) {
+        withTestPhone {
             val host = home(mac)
             follow("vitacode://threads/${host.id}/t"); until("the conversation", 12_000) { sees("Answer 2.") }; turn(1_200)
             tap("More about this answer"); turn(500); shot("same-answer")
             assertEquals(listOf("New thread from here", "Show changes", "Bookmark", "Share", "Try again"), choices())
             tap("Show changes"); until("the changes of the second turn are asked for") { mac.asked("orchestration.getTurnDiff").isNotEmpty() }
             assertEquals("2", mac.asked("orchestration.getTurnDiff").first()["toTurnCount"].toString())
-            end()
         }
     }
 }

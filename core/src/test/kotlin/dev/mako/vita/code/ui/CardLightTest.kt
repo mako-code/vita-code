@@ -52,7 +52,7 @@ class CardLightTest {
         /** All of it, in dp. */
         fun bounds(): Rect {
             var left = before.width; var right = 0; var top = before.height; var bottom = 0
-            for (y in 0 until before.height) for (x in 0 until before.width step 2) if (before.getPixel(x, y) != now.getPixel(x, y)) { left = minOf(left, x); right = maxOf(right, x); top = minOf(top, y); bottom = maxOf(bottom, y) }
+            before.unlike(now) { y, one, two -> for (x in one.indices step 2) if (one[x] != two[x]) { left = minOf(left, x); right = maxOf(right, x); top = minOf(top, y); bottom = maxOf(bottom, y) } }
             return Rect(left / dp, top / dp, right / dp, (bottom + 1) / dp)
         }
     }

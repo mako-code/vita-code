@@ -2,6 +2,7 @@ package dev.mako.vita.code
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,7 +63,7 @@ class ImageReconnectTest {
     private val path = "/api/assets/key/chart.png"
     private val revision = System.nanoTime()
 
-    private fun drawn() = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.CYAN) }
+    private fun drawn(color: Int = Color.CYAN) = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
     private fun picture() = Buffer().let { body ->
         drawn().compress(Bitmap.CompressFormat.PNG, 100, body.outputStream())
         MockResponse.Builder().setHeader("Content-Type", "image/png").body(body).build()
@@ -97,9 +98,9 @@ class ImageReconnectTest {
 
     private fun Phone.copyOf(host: EnvironmentConnection, picture: SeenPicture) = PictureFiles.copy(app, ThreadKey(host.id, "t"), picture.id)
 
-    private fun File.fill() {
+    private fun File.fill(color: Int = Color.CYAN) {
         parentFile!!.mkdirs()
-        outputStream().use { drawn().compress(Bitmap.CompressFormat.WEBP_LOSSY, 84, it) }
+        outputStream().use { drawn(color).compress(Bitmap.CompressFormat.WEBP_LOSSY, 84, it) }
     }
 
     private fun connected(check: Phone.(StandInMac, EnvironmentConnection) -> Unit) = StandInMac().use { mac ->
@@ -241,15 +242,27 @@ class ImageReconnectTest {
         mac.answers["assets.createUrl"] = { link() }
         mac.pages[path] = { if (fetches.incrementAndGet() <= 2) MockResponse(code = 404) else picture() }
         val chart = seen("chart")
-        copyOf(host, chart).fill()
+        copyOf(host, chart).fill(Color.MAGENTA)
         know(host, chart)
         until("Home") { sees("The orchard") && sees("Gallery") }
         tap("Gallery")
         until("the saved copy") { sees("chart.png, About chart") }
         tap(words().first { it.startsWith("chart.png, About chart") })
-        until("another try") { fetches.get() == 2 && hears("Close") && hears("Try again") }
+        // The large image needn't live in the thumbnail cache. Sample what the user sees instead.
+        val root = activity.window.decorView
+        val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(pixel).apply { translate(-root.width / 2f, -root.height / 2f) }
+        fun center(): Int {
+            pixel.eraseColor(Color.TRANSPARENT)
+            root.draw(canvas)
+            return pixel.getPixel(0, 0)
+        }
+        until("another try over the saved preview") {
+            fetches.get() == 2 && hears("Close") && hears("Try again") && center().let { Color.red(it) > 200 && Color.blue(it) > 200 && Color.green(it) < 40 }
+        }
         tap("Try again")
-        until("the whole picture", 8_000) { decoded() && hears("Close") && !hears("Try again") }
+        until("the whole picture", 8_000) { hears("Close") && !hears("Try again") && center() == Color.CYAN }
+        assertFalse("a full image must not evict thumbnails", decoded())
         assertEquals(3, fetches.get())
     }
 

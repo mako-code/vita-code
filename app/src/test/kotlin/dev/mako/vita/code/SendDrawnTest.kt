@@ -1,5 +1,7 @@
 package dev.mako.vita.code
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.StandInMac
 import java.util.concurrent.CountDownLatch
@@ -16,8 +18,24 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class SendDrawn {
-    /** One chat for each of [moments]. In [before] is what happens until Send, in [during] what happens in each picture after it. */
-    internal fun scenes(name: String, moments: List<Int>, turns: Int = 5, keys: Boolean = true, before: Phone.(LongTalk, StandInMac, Still, Int) -> Unit, during: Phone.(LongTalk, StandInMac, Int, Int) -> Unit = { _, _, _, _ -> }) = StandInMac().use { mac ->
+    /** The line over the message box that says that one message waits. */
+    internal fun Phone.queueLine(): Rect? = stops().lastOrNull { "1 queued" in it.says() }?.boundsInRoot
+
+    /** What is wrong with a message that has to wait in the queue until the end: it has no bubble, the end of the conversation is in sight, and right above the field stands that it waits. */
+    private fun Phone.waitsWrongly(talk: LongTalk, still: Still, end: String): List<String> = buildList {
+        val marks = still.now!!.marks
+        val line = queueLine()
+        val field = stops().lastOrNull { SemanticsActions.SetText in it.config }?.boundsInRoot
+        if (talk.waits != 1) add("${talk.waits} wait at the computer")
+        if ("s2" in marks || end !in marks) add("not the end of the conversation is in sight, but $marks")
+        if (line == null || field == null || field.top - line.center.y !in 0f..60 * activity.resources.displayMetrics.density) add("the line of the queue is at $line, the field at $field: ${spoken()}")
+    }
+
+    /**
+     * One chat for each of [moments]. In [before] is what happens until Send, in [during] what happens in each picture after it.
+     * The message has to rest at its place in the end, or to be in the queue still if it [waits].
+     */
+    internal fun scenes(name: String, moments: List<Int>, turns: Int = 5, keys: Boolean = true, waits: (Int) -> Boolean = { false }, before: Phone.(LongTalk, StandInMac, Still, Int) -> Unit, during: Phone.(LongTalk, StandInMac, Int, Int) -> Unit = { _, _, _, _ -> }) = StandInMac().use { mac ->
         val wrong = ArrayList<String>()
         with(Phone()) {
             val host = join(mac)
@@ -35,14 +53,30 @@ abstract class SendDrawn {
                 before(talk, mac, still, moment)
                 val film = Film(this, "drawn-$name-$moment", columns = 12, scale = 0.22f)
                 sendNow(); still.flying = "s2"
-                repeat(170) { at -> during(talk, mac, moment, at); still.frame(); if (at in (if (name == "next") 40..111 else 0..71) && at % 2 == 0) film.shot("$at") }
+                var queued = false
+                var left = false
+                var back = 0
+                val toTheEnd = ArrayList<String>()
+                repeat(170) { at ->
+                    val stood = "s2" in still.now!!.marks
+                    val known = still.jumps.size
+                    queued = queued || talk.waits > 0
+                    during(talk, mac, moment, at); still.frame()
+                    queued = queued || talk.waits > 0
+                    val stands = "s2" in still.now!!.marks
+                    // In the picture in which the message goes into the queue the page is at its end again at once. That one jump is meant, and no other.
+                    if (queued && !left && stood && !stands) { left = true; toTheEnd += still.jumps.drop(known) }
+                    else if (left && stands && talk.waits > 0) back++
+                    if (at in (if (name == "next") 40..111 else 0..71) && at % 2 == 0) film.shot("$at")
+                }
                 film.save(); val seen = still.looked; still.flying = null
                 println("SENT $name $moment: ${still.jumps.size} wrong in $seen pictures, at ${still.now?.marks}")
-                // One in the queue has no bubble.
-                if (seen < 60 && !talk.queues) wrong += "$name $moment: only $seen pictures of the bubble"
+                if (back > 0) wrong += "$name $moment: a bubble in $back pictures while the message was in the queue"
+                if (waits(moment)) wrong += waitsWrongly(talk, still, "a${turns}x0").map { "$name $moment: $it" }
+                else runCatching { still.rests("s2") }.exceptionOrNull()?.let { wrong += "$name $moment: ${it.message}" }
+                if (seen < 60 && !waits(moment)) wrong += "$name $moment: only $seen pictures of the bubble"
                 still.jumps.forEach { println("JUMP $name $moment: ${it.take(420)}") }
-                // When a message goes into the queue the page is at its end again at once. SendQueuedTest looks at that.
-                still.jumps.filter { !talk.queues || "drawn wrong" in it }.take(2).forEach { wrong += it.take(900) }
+                (still.jumps - toTheEnd.toSet()).take(2).forEach { wrong += it.take(900) }
                 still.close()
                 mac.away = false
                 keyboard(0)
@@ -71,8 +105,17 @@ class SendDrawnWorkTest : SendDrawn() {
 }
 
 class SendDrawnQueueTest : SendDrawn() {
-    @Test fun `a message that waits, and one that does not wait for long`() =
-        scenes("queue", listOf(4, 20, 50, 200), before = { talk, _, _, _ -> talk.queues = true }, during = { talk, _, moment, at -> if (at == moment) talk.ends(); if (at == moment + 20) runCatching { talk.begins() } })
+    /** The turn ends no sooner than the message is in the queue, and the message begins no sooner than the phone says that it waits. By the number of
+     * the picture alone a quick turn was over before the message came, and nothing ever waited. In the last one the turn goes on to the end. */
+    @Test fun `a message that waits, and one that does not wait for long`() {
+        var ended: Int? = null
+        var began = false
+        scenes("queue", listOf(4, 20, 50, 200), waits = { it == 200 }, before = { talk, _, _, _ -> talk.queues = true; ended = null; began = false }, during = { talk, _, moment, at ->
+            val end = ended
+            if (end == null) { if (at >= moment && talk.waits == 1) { talk.ends(); ended = at } }
+            else if (!began && at >= end + 20 && queueLine() != null) { talk.begins(); began = true }
+        })
+    }
 }
 
 class SendDrawnNextTest : SendDrawn() {

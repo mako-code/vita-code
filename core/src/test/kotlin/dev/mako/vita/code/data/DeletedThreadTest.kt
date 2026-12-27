@@ -6,7 +6,6 @@ import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.pairingTarget
 import dev.mako.vita.protocol.str
-import java.security.Security
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +44,7 @@ class DeletedThreadTest {
 
     @Before
     fun begin() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         graph = Graph(RuntimeEnvironment.getApplication(), scope)
         host = runBlocking { graph.environments.connections.first { it != null }; graph.environments.pair(pairingTarget(mac.url, "ABCDEFGHJKLM")) }
         runBlocking { withTimeout(15_000) { host.link.first { it == Link.Online }; host.shell.first { it.live && "t" in it.threads } } }

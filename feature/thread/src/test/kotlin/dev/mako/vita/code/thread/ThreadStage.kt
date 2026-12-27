@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.AssetRef
 import dev.mako.vita.code.data.AssetUrl
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -59,6 +60,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaColors
 import dev.mako.vita.code.ui.theme.VitaTheme
 import dev.mako.vita.protocol.ClientIdentity
+import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.Shell
@@ -77,6 +79,7 @@ import java.time.Duration
 import java.util.Collections
 import java.util.Date
 import java.util.Enumeration
+import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +87,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -96,6 +100,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
+
+/** Counts the computers of all stages in this process. What the app keeps by the name of a computer is then never another test's. */
+private val Computers = AtomicInteger()
+
+/** What the next computer that [ThreadStage.begin] makes is called. */
+internal val nextComputer: String get() = "mac${Computers.get() + 1}"
 
 /** A whole conversation on the JVM, drawn from a state that the test writes. No computer is asked for anything. */
 internal class ThreadStage(private val dark: Boolean = true, private val font: Float = 1f) : Navigator {
@@ -184,18 +194,24 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     }
 
     /** The same up to the moment it opens. */
-    fun begin(shell: Shell, state: ThreadState, phase: ThreadPhase, computerId: String = "mac${++scenes}") {
+    fun begin(shell: Shell, state: ThreadState, phase: ThreadPhase, computerId: String = "mac${Computers.incrementAndGet()}") {
         fun part(name: String) = graph.environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(graph.environments)
         val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
         val http = OkHttpClient()
         val yes: () -> Boolean = { true }
         val saved: () -> Unit = {}
         files = null
-        val computer = SavedEnvironment(computerId, "Tower Mac")
+        // The socket is supplied by PlayedLine. Its fixture URLs already point at
+        // local files, so the route must not prepend a network address to them.
+        val route = SavedRoute("stage")
+        val computer = SavedEnvironment(computerId, "Tower Mac", routes = listOf(route))
         val connection = make.newInstance(computer, http, http, SoftwareDpopKey.generate(), ClientIdentity("Vita stage", "0.0.1", false), graph.connect, yes, part("cache"), scope, saved) as EnvironmentConnection
         @Suppress("UNCHECKED_CAST")
         (part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>).value = listOf(connection)
         set(connection, "_shell", shell)
+        // A live subscription follows the selected route. Without one it correctly
+        // treats even a fully built conversation as an offline copy.
+        set(connection, "_route", route)
         set(connection, "_link", Link.Online)
         set(connection, "_scopes", Scope.entries.mapTo(HashSet()) { it.wire })
         val session = ThreadSession(connection, "t", ThreadCache.of(activity))
@@ -208,9 +224,6 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         shown = host
     }
 
-    var scenes = 0
-        private set
-
     /** What the computer's list says from now on. */
     fun set(shell: Shell) = set(host.connection, "_shell", shell)
 
@@ -220,6 +233,8 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun failSync(error: ThreadReadError? = ThreadReadError.Sync) = set(host.session, "_error", error)
 
     fun phase(next: ThreadPhase) = set(host.session, "_phase", next)
+
+    fun link(next: Link) = set(host.connection, "_link", next)
 
     fun state(next: ThreadState, wait: Long = 700) = set(host.session, "_state", next).also { if (wait > 0) turn(wait) }
 
@@ -247,7 +262,8 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
                 putJsonObject("imageDimensions") { put("width", size.width); put("height", size.height) }
             }
         }
-        runBlocking { withTimeout(3_000) { graph.assets.url(ref, renew = true) } }
+        val issued = runBlocking { withTimeout(3_000) { graph.assets.url(ref, renew = true) } }
+        check(issued.url == url.url) { "The fixture URL was rewritten while signing" }
     }
 
     /** Lets the screen go on until it says [words]. What it shows is worked out on other threads, which can be slow. */
@@ -264,20 +280,20 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         return true
     }
 
-    /** Android time drives Compose. Give background work time to run without sleeping through animations. */
-    fun turn(ms: Long) {
+    /** Android time drives Compose. Give background work time to run without sleeping through animations. Without [others] none is given, for what only the main thread does. */
+    fun turn(ms: Long, others: Boolean = true) {
         val frames = ((ms + 15) / 16).coerceAtLeast(1).toInt()
         repeat(frames) { i ->
             render(16)
-            if (i % 3 == 0) Thread.sleep(4)
+            if (others && i % 3 == 0) Thread.sleep(4)
         }
     }
 
-    /** Exactly one picture, a hundred and twentieth of a second later. */
-    fun frame() {
+    /** Exactly one picture, a hundred and twentieth of a second later. Without [others] no time is left for work on other threads, for what only the frame clock moves. */
+    fun frame(others: Boolean = true) {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(8))
         render(8)
-        Thread.sleep(3)
+        if (others) Thread.sleep(3)
     }
 
     private fun render(ms: Long) {
@@ -305,6 +321,17 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun seen(scale: Float = 1f): Bitmap {
         val root = activity.window.decorView
         return Bitmap.createBitmap((root.width * scale).toInt(), (root.height * scale).toInt(), Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it).apply { scale(scale, scale) }) }
+    }
+
+    /** The points of one part of [seen]. Nothing else is drawn, which is much of the time of a test that looks at every picture. Nor is what lies in [unread], a part of the window that the test never looks at. */
+    fun pixels(left: Int, top: Int, wide: Int, high: Int, unread: android.graphics.Rect? = null): IntArray {
+        val points = IntArray(wide * high)
+        if (points.isEmpty()) return points
+        val part = Bitmap.createBitmap(wide, high, Bitmap.Config.ARGB_8888)
+        activity.window.decorView.draw(Canvas(part).apply { translate(-left.toFloat(), -top.toFloat()); if (unread != null) clipOutRect(unread) })
+        part.getPixels(points, 0, wide, 0, 0, wide, high)
+        part.recycle()
+        return points
     }
 
     private val strip = ArrayList<Bitmap>()
@@ -395,6 +422,22 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         ui.cancel()
         controller.pause().stop().destroy()
         scope.cancel()
+        letGo()
+    }
+
+    /**
+     * What belongs to a conversation is closed on the main thread once its scope has come to an end, and parts of that end on other threads.
+     * Robolectric throws away what still waits there after a test, and the next one in this process would meet players and pages of this one.
+     */
+    private fun letGo() {
+        val main = shadowOf(Looper.getMainLooper())
+        val job = ui.coroutineContext.job
+        val end = System.nanoTime() + 2_000_000_000L
+        main.idle()
+        while (!job.isCompleted && System.nanoTime() < end) { Thread.sleep(1); main.idle() }
+        main.idle()
+        // It is made with the application of the first test that shows a picture, whose files are gone with that test.
+        SingletonImageLoader.reset()
     }
 }
 

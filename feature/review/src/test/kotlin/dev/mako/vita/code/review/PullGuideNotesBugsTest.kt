@@ -20,9 +20,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w320dp-h568dp-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PullGuideNotesBugsTest {
     @Test
     fun `short guide notes leave separate 48 dp tap targets`() {
@@ -38,6 +40,7 @@ class PullGuideNotesBugsTest {
             val answer = Answer<GuideResult>()
             answer.value = GuideResult(ReviewGuide("head", 0, listOf(GuideStop("Changes", notes = notes))))
             navigator.stop(model, GuideModel(true, answer, false, false, null) {}, 0)
+            page.until { "Note 2" in page.words() }
             val nodes = page.views().filterIsInstance<RootForTest>().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
             fun top(title: String) = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == title }.boundsInRoot.top
             assertTrue(top("Note 2") - top("Note 1") >= 48f)

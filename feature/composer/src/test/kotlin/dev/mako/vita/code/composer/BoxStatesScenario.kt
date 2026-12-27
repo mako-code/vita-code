@@ -40,9 +40,10 @@ internal class RestsTest : CardTest() {
 
 /** Every state of the box in one look, for the eye. */
 internal abstract class BoxLook(private val look: String) : CardTest(look) {
+    override fun wanted() = org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
+
     @Test
     fun `every state`() = with(stage) {
-        org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
         val name = "box-" + look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }
         offer(Three); open("{$Model,$Done}", "{${StandInMac.Finished}}"); shot("$name-1-usual")
         mac.thread("t", """{$Model,$Done,"settledOverride":"settled","settledAt":"${StandInMac.Then}"}""", "{${StandInMac.Finished}}"); until("settled") { words().any { "Reopen" in it } }; turn(900); shot("$name-2-settled")

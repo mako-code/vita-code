@@ -1,9 +1,9 @@
 package dev.mako.vita.code.composer
 
 import android.graphics.Bitmap
+import android.net.Uri
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.testing.StandInMac
-import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -40,7 +40,6 @@ internal abstract class CalmBox : WritingTest() {
 
 internal class CalmBoxTest : CalmBox() {
     override fun Stage.play(film: Film, now: NowState) {
-        fun file() = attach("dot.png", bytes = ByteArrayOutputStream().also { Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 90, it) }.toByteArray())
         val working = NowLine(NowLine.Kind.Working, "Editing ThreadList.kt", 1_000, 2)
 
         film.take("line comes") { now.line = working }
@@ -55,8 +54,17 @@ internal class CalmBoxTest : CalmBox() {
         film.take("line comes as it opens", turns = 1, during = { if (it == 5) now.line = working }) { now.reading = true; now.reading = false }
         film.take("line goes") { now.line = null }
 
-        film.take("strip comes") { file() }; rest()
-        film.take("strip goes") { draft().detach(draft().files.single().id) }; rest()
+        // Waiting for the picker advances the test clock. Start filming before the result is
+        // attached so a slow import cannot hide the first frames of the spring.
+        val dot = folder.resolve("dot.png")
+        dot.outputStream().use { Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 90, it) }
+        val picked = wait { importUri(graph.context, graph.drafts.files, Uri.fromFile(dot), resize = false, limit = null) }
+        val up = film.take("strip comes") { draft().attach(listOf(picked)) }
+        assertTrue("The strip opened", up.top.last() > up.top.first() + 40f)
+        rest()
+        val down = film.take("strip goes") { draft().detach(draft().files.single().id) }
+        assertTrue("The strip closed", down.top.last() < down.top.first() - 40f)
+        rest()
         film.take("many words") { draft().setText(Long.repeat(12)) }
         film.take("words go") { draft().setText("") }
 

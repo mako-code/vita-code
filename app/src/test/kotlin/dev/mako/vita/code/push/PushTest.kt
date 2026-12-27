@@ -4,11 +4,18 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.os.SystemClock
 import dev.mako.vita.code.Phone
+import dev.mako.vita.code.withTestPhone
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.PushDelivery
 import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.join
 import dev.mako.vita.code.data.Link
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
@@ -18,6 +25,8 @@ import dev.mako.vita.protocol.str
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
@@ -39,6 +48,11 @@ class StandInMessenger(override val here: Boolean = true) : Messenger {
     /** The same with the project it was about. */
     val projects = CopyOnWriteArrayList<String>()
     @Volatile var reachable = true
+    override val failures = MutableStateFlow(false)
+    override var registrationFailed: Boolean
+        get() = failures.value
+        set(value) { failures.value = value }
+    @Volatile override var needsRestart = false
 
     /** Names it gave in other projects than the one that is open now. */
     val foreign = CopyOnWriteArrayList<String>()
@@ -67,8 +81,13 @@ class PushTest {
     @Volatile private var now = System.currentTimeMillis()
     @Volatile private var looksAsked = 0
 
-    private fun Phone.push(relay: PushRelay? = this@PushTest.relay, messenger: Messenger = firebase) =
-        relay?.let { entered(it) }.let { Push(app, graph, app.scope, messenger, { address, password -> RelayAnswer.Good(relayAt(address).copy(password = password)) }, { now }, lookMs = 1_500, tryLater = { }) { looksAsked++ }.also { it.start() } }
+    private fun Phone.push(relay: PushRelay? = this@PushTest.relay, messenger: Messenger = firebase, lookMs: Long = 1_500, tendMs: Long = 9_000, scope: CoroutineScope = app.scope): Push {
+        relay?.let { entered(it) }
+        return Push(app, graph, scope, messenger, { address, password -> RelayAnswer.Good(relayAt(address).copy(password = password)) }, { now }, lookMs = lookMs, tendMs = tendMs, tryLater = { }) { looksAsked++ }.also { it.start() }
+    }
+
+    /** For a computer that is known to be gone, so that a look only runs out. One that still seems connected needs the longer time. */
+    private val AwayLookMs = 300L
 
     private fun Phone.turnOn(push: Push) {
         graph.prefs[AlertPrefs.alerts] = true
@@ -81,6 +100,30 @@ class PushTest {
     private val descriptor = "/.well-known/t3/environment"
 
     private fun Phone.reaches(push: Push) = wait { push.pushed.first() }
+
+    @Test
+    fun `a failed registration retries on a later visit without a loop or a second registration in flight`() = withTestPhone {
+        firebase.needsRestart = true
+        val push = push()
+        graph.prefs[AlertPrefs.alerts] = true
+        graph.prefs[AlertPrefs.push] = true
+        until("first attempt") { "register" in firebase.asked }
+        until("the reason for the delay is shown") { wait { push.delivery.first() } == PushDelivery.Restart }
+        assertFalse(reaches(push))
+        firebase.registrationFailed = true
+        wait { push.tend() }
+        assertEquals(listOf("register"), firebase.asked.toList())
+        firebase.needsRestart = false
+        now += 60_000
+        wait { push.tend(); push.tend() }
+        assertEquals(listOf("register", "register"), firebase.asked.toList())
+        assertEquals("a refusal differs from a registration in progress", PushDelivery.Failed, wait { push.delivery.first() })
+        firebase.registrationFailed = false
+        assertEquals(PushDelivery.NoComputer, wait { push.delivery.first() })
+        now += RenewEveryMs
+        wait { push.tend() }
+        assertEquals("leave a pending or successful attempt alone", 2, firebase.asked.size)
+    }
 
     @Test
     fun `turned on, the computer is asked for its news and signs in a client that may only read`() = StandInMac().use { mac ->
@@ -117,6 +160,7 @@ class PushTest {
             val first = events.leases.map { it.url }
             wait { push.tend() }
             assertEquals("just asked", 3, events.wishes.size)
+            assertEquals(PushDelivery.Ready, wait { push.delivery.first() })
             now += RenewEveryMs
             wait { push.tend() }
             assertEquals(6, events.wishes.size)
@@ -127,6 +171,7 @@ class PushTest {
             now += LeaseMs
             wait { push.tend() }
             assertFalse("nobody promised anything for now", push.book.value.reaching(now).contains(mac.id))
+            assertEquals(PushDelivery.Away, wait { push.delivery.first() })
             end()
         }
     }
@@ -191,6 +236,7 @@ class PushTest {
                 wait { push.tend() }
                 assertEquals("its promise ran out", setOf(mac.id), push.book.value.reaching(now))
                 until("the phone may sleep all the same") { reaches(push) }
+                assertEquals(PushDelivery.Away, wait { push.delivery.first() })
                 mac.away = true
                 now += LeaseMs
                 wait { push.tend() }
@@ -208,7 +254,7 @@ class PushTest {
             with(Phone()) {
                 joinPrivately(mac)
                 val host = joinPrivately(laptop)
-                val push = push()
+                val push = push(tendMs = 1_500)
                 turnOn(push)
                 until("both tell") { push.book.value.reaching(now).size == 2 }
                 laptop.pages[descriptor] = { MockResponse.Builder().headersDelay(1, TimeUnit.MINUTES).build() }
@@ -295,21 +341,28 @@ class PushTest {
     @Test
     fun `a computer that was away when pushes were turned off is told later`() = StandInMac().use { mac ->
         val events = StandInEvents(mac)
-        with(Phone()) {
+        withTestPhone {
             joinPrivately(mac)
-            val push = push()
+            val first = SupervisorJob(app.scope.coroutineContext[Job])
+            val push = push(scope = app.scope + first)
             turnOn(push)
             until("it tells") { reaches(push) }
             mac.away = true
             graph.prefs[AlertPrefs.push] = false
             until("Firebase forgets at once") { firebase.asked.last() == "forget" }
+            // The messenger callback runs before Push writes the result. Restart only after
+            // the vault contains that result and the first process has stopped its requests.
+            until("only the offline computer is left to notify") {
+                val saved = graph.vault.read("push", PushBook.serializer())
+                saved != null && saved.named == null && !saved.leaving && saved.computers.isNotEmpty()
+            }
+            wait { first.cancelAndJoin() }
             assertEquals(1, events.tokens.size)
             mac.away = false
             // The next start of the app.
             push()
             until("the sign-in ends") { events.tokens.isEmpty() }
             assertEquals("Firebase is not asked again", listOf("register", "forget"), firebase.asked.toList())
-            end()
         }
     }
 
@@ -356,23 +409,28 @@ class PushTest {
 
     @Test
     fun `one that cannot is named, and the phone stays connected as before`() {
-        for ((name, breaks) in mapOf<String, (StandInEvents) -> Unit>("too old" to { it.knowsEvents = false }, "not allowed" to { it.mayApprove = false }, "no way to the relay" to { it.relayAnswers = false })) {
-            StandInMac().use { mac ->
-                val events = StandInEvents(mac).also(breaks)
-                with(Phone()) {
-                    graph.environments.connections.value.orEmpty().forEach { old -> wait { graph.environments.remove(old.id) } }
-                    joinPrivately(mac)
-                    firebase.asked.clear()
-                    graph.prefs[AlertPrefs.push] = false
-                    val push = push()
-                    turnOn(push)
-                    until("$name is said") { PushOffer.of(graph).without.value == listOf(StandInMac.Label) }
-                    assertEquals("$name is nothing that T3 Connect or Tailscale would help", emptyList<String>(), PushOffer.of(graph).open.value)
-                    assertFalse(name, reaches(push))
-                    assertEquals(name, 0, events.leases.size)
-                    graph.prefs[AlertPrefs.push] = false
-                    until("$name off") { push.book.value.idle }
+        // One phone for all of them. Each leaves its computer behind for the next.
+        with(Phone()) {
+            try {
+                for ((name, breaks) in mapOf<String, (StandInEvents) -> Unit>("too old" to { it.knowsEvents = false }, "not allowed" to { it.mayApprove = false }, "no way to the relay" to { it.relayAnswers = false })) {
+                    StandInMac().use { mac ->
+                        val events = StandInEvents(mac).also(breaks)
+                        graph.environments.connections.value.orEmpty().forEach { old -> wait { graph.environments.remove(old.id) } }
+                        joinPrivately(mac)
+                        firebase.asked.clear()
+                        graph.prefs[AlertPrefs.push] = false
+                        val push = push()
+                        turnOn(push)
+                        until("$name is said") { PushOffer.of(graph).without.value == listOf(StandInMac.Label) }
+                        assertEquals("$name is nothing that T3 Connect or Tailscale would help", emptyList<String>(), PushOffer.of(graph).open.value)
+                        assertFalse(name, reaches(push))
+                        assertEquals(name, 0, events.leases.size)
+                        graph.prefs[AlertPrefs.push] = false
+                        until("$name off") { push.book.value.idle }
+                    }
                 }
+            } finally {
+                end()
             }
         }
     }
@@ -431,8 +489,8 @@ class PushTest {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             val shade = app.getSystemService(NotificationManager::class.java)
             fun notice() = shade.activeNotifications.singleOrNull { it.tag == mac.id }?.notification
-            joinPrivately(mac)
-            val push = push()
+            val host = joinPrivately(mac)
+            val push = push(lookMs = AwayLookMs)
             turnOn(push)
             until("it tells") { reaches(push) }
             wait { push.heard("a word nobody gave out", now) }
@@ -440,6 +498,7 @@ class PushTest {
             wait { push.heard(push.book.value.computers.getValue(mac.id).word, now) }
             assertNotNull(push.newsSince(mac.id))
             mac.away = true
+            until("the line is gone") { !host.shell.value.live }
             wait { push.look {} }
             assertEquals("News from ${StandInMac.Label}", notice()!!.extras.getCharSequence("android.title").toString())
             shade.cancelAll()
@@ -462,11 +521,12 @@ class PushTest {
         with(Phone()) {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             val shade = app.getSystemService(NotificationManager::class.java)
-            joinPrivately(mac)
-            val push = push()
+            val host = joinPrivately(mac)
+            val push = push(lookMs = AwayLookMs)
             turnOn(push)
             until("it tells") { reaches(push) }
             mac.away = true
+            until("the line is gone") { !host.shell.value.live }
             fun silent(): Boolean {
                 shade.cancelAll()
                 PushNotice(app).show(mac.id, "x", null, silent = false)
@@ -497,20 +557,25 @@ class PushTest {
 
     @Test
     fun `the sign-in for events is never asked for where others can read along`() {
-        for (way in listOf("at home", "in the tailnet with the VPN off")) StandInMac().use { mac ->
-            val events = StandInEvents(mac)
-            with(Phone()) {
-                graph.environments.connections.value.orEmpty().forEach { old -> wait { graph.environments.remove(old.id) } }
-                vpn(way == "at home")
-                join(mac, at = if (way == "at home") mac.atHome else mac.inTailnet)
-                val push = push()
-                turnOn(push)
-                until("$way, the settings say so, and what helps") { names() == listOf(StandInMac.Label) && PushOffer.of(graph).open.value == names() }
-                assertEquals(way, emptySet<String>(), events.calledAt.toSet())
-                assertFalse("it stays connected as before", reaches(push))
-                graph.prefs[AlertPrefs.push] = false
-                until("off") { push.book.value.idle }
-                firebase.asked.clear()
+        // One phone for all of them. Each leaves its computer behind for the next.
+        with(Phone()) {
+            try {
+                for (way in listOf("at home", "in the tailnet with the VPN off")) StandInMac().use { mac ->
+                    val events = StandInEvents(mac)
+                    graph.environments.connections.value.orEmpty().forEach { old -> wait { graph.environments.remove(old.id) } }
+                    vpn(way == "at home")
+                    join(mac, at = if (way == "at home") mac.atHome else mac.inTailnet)
+                    val push = push()
+                    turnOn(push)
+                    until("$way, the settings say so, and what helps") { names() == listOf(StandInMac.Label) && PushOffer.of(graph).open.value == names() }
+                    assertEquals(way, emptySet<String>(), events.calledAt.toSet())
+                    assertFalse("it stays connected as before", reaches(push))
+                    graph.prefs[AlertPrefs.push] = false
+                    until("off") { push.book.value.idle }
+                    firebase.asked.clear()
+                }
+            } finally {
+                end()
             }
         }
     }
@@ -581,32 +646,32 @@ class PushTest {
     fun `one push from a computer out of reach costs one look, and many cost few`() = StandInMac().use { mac ->
         StandInEvents(mac)
         with(Phone()) {
-            joinPrivately(mac)
-            var looks = 0
+            val host = joinPrivately(mac)
+            val looks = AtomicInteger()
             lateinit var push: Push
             entered(relay)
             // What LookWork does, wherever the app starts it at once.
             push = Push(app, graph, app.scope, firebase, { address, password -> RelayAnswer.Good(relayAt(address).copy(password = password)) }, { now }, lookMs = 300, tryLater = { }) { wait ->
-                if (wait == 0L) app.scope.launch { if (push.look {}) { looks++; push.tend() } }
+                if (wait == 0L) app.scope.launch { if (push.look {}) { looks.incrementAndGet(); push.tend() } }
             }.also { it.start() }
             turnOn(push)
             until("it tells") { reaches(push) }
             mac.away = true
+            until("the line is gone") { !host.shell.value.live }
             val word = push.book.value.computers.getValue(mac.id).word
             wait { push.heard(word, now) }
-            elapsed(4_000)
-            assertEquals(1, looks)
+            until("one look has finished") { looks.get() == 1 }
             repeat(40) { wait { push.heard(word, now) }; turn(50) }
             turn(1_000)
-            assertEquals("all in the same moment", 1, looks)
+            assertEquals("all in the same moment", 1, looks.get())
             now += 60_000
             repeat(5) { wait { push.heard(word, now) }; turn(200) }
-            until("the next permitted look") { looks >= 2 }
-            assertEquals(2, looks)
+            until("the next permitted look") { looks.get() >= 2 }
+            assertEquals(2, looks.get())
             // An hour of it, one every fifteen seconds.
             repeat(240) { now += 15_000; wait { push.heard(word, now) }; turn(20) }
             turn(1_000)
-            assertTrue("ten at once and then one in five minutes, and not $looks", looks in 10..23)
+            assertTrue("ten at once and then one in five minutes, and not $looks", looks.get() in 10..23)
             end()
         }
     }
@@ -633,7 +698,7 @@ class PushTest {
         StandInEvents(mac)
         with(Phone()) {
             joinPrivately(mac)
-            val push = push()
+            val push = push(lookMs = 300)
             turnOn(push)
             until("it tells") { reaches(push) }
             val word = push.book.value.computers.getValue(mac.id).word
@@ -706,11 +771,12 @@ class PushTest {
         StandInEvents(mac)
         with(Phone()) {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
-            joinPrivately(mac)
-            val push = push()
+            val host = joinPrivately(mac)
+            val push = push(lookMs = AwayLookMs)
             turnOn(push)
             until("it tells") { reaches(push) }
             mac.away = true
+            until("the line is gone") { !host.shell.value.live }
             wait { push.heard(null, now) }
             wait { push.look {} }
             assertNull(app.getSystemService(NotificationManager::class.java).activeNotifications.singleOrNull { it.tag == mac.id })
@@ -735,9 +801,10 @@ class PushTest {
                 firebase.reachable = false
                 wait { graph.environments.remove(laptop.id) }
                 until("it is forgotten") { laptop.id !in push.book.value.computers }
-                turn(500)
+                until("removal is waiting for a retry") { push.book.value.givingUp > 0L }
                 assertEquals("Google can't be asked now", emptyList<String>(), firebase.asked.toList())
-                assertTrue("so the others go on as they were", reaches(push))
+                assertFalse("the old name may already be unregistered", reaches(push))
+                assertEquals(PushDelivery.Failed, wait { push.delivery.first() })
                 firebase.reachable = true
                 wait { push.tend() }
                 assertEquals("the old name is gone, and a new one asked for", listOf("forget", "register"), firebase.asked.toList())

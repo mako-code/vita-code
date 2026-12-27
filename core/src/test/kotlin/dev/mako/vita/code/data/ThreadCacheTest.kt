@@ -65,6 +65,47 @@ class ThreadCacheTest {
     }
 
     @Test
+    fun `opening an old copy keeps it in the archive and a lost file needs rewriting`() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val cache = ThreadCache(app)
+        val directory = File(app.filesDir, "threads")
+        LogComputer().use { mac ->
+            LogPhone(mac, app.cacheDir).use { phone ->
+                val read = ThreadRead(phone.connection, "a")
+                val id = read.connection.id
+                val copy = ThreadState(sequence = 1)
+                assertTrue(cache.save(read, copy))
+                val file = directory.listFiles()!!.single { it.name.endsWith("-a") }
+                assertTrue(file.setLastModified(1_000))
+                repeat(99) { i ->
+                    File(directory, "old-$i").apply {
+                        writeText("earlier")
+                        assertTrue(setLastModified(2_000L + i))
+                    }
+                }
+                cache.opened(id, "a")
+                try {
+                    cache.save("mac", "other", copy)
+                    assertTrue(file.isFile)
+                    assertTrue(cache.retain(read))
+                } finally {
+                    cache.closed(id, "a")
+                }
+                cache.save("mac", "new", copy)
+                assertEquals(1L, cache.load(id, "a")?.sequence)
+                assertTrue(file.delete())
+                assertFalse(cache.retain(read))
+                // AtomicFile can log a failed final rename and return normally.
+                File(file, "inside").mkdirs()
+                assertFalse(cache.save(read, copy))
+                assertTrue(file.deleteRecursively())
+                assertTrue(cache.save(read, copy))
+                assertEquals(1L, cache.load(id, "a")?.sequence)
+            }
+        }
+    }
+
+    @Test
     fun `two who save the same thread at once leave a whole file`() = runBlocking {
         val cache = ThreadCache(RuntimeEnvironment.getApplication())
         ShadowLog.clear()

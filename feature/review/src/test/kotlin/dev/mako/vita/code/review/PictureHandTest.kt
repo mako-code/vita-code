@@ -33,6 +33,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 
 /** A real finger never goes straight and is never still. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,6 +42,8 @@ import org.robolectric.annotation.GraphicsMode
 class PictureHandTest {
     @Test
     fun `a missing attachment can be retried and dismissed in the same window`() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         OnePage().use { page ->
             val file = File(page.app.cacheDir, "late-attachment.png")
             val showing = mutableStateOf(true)
@@ -65,7 +68,7 @@ class PictureHandTest {
                 assertEquals("the restored picture is visible", Color.GREEN, pixel.getPixel(0, 0))
                 assertTrue("Close" in page.words() && "Try again" !in page.words())
                 back.onBackPressed()
-                page.turn()
+                page.frames()
                 assertFalse(showing.value)
                 assertFalse("Close" in page.words())
             } finally { file.delete() }
@@ -87,10 +90,11 @@ class PictureHandTest {
             }
         }
         val root = activity.window.decorView
+        val canvas = Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888))
         fun settle(frames: Int) = repeat(frames) {
             Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            if (it == 0) root.draw(Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)))
+            if (it == 0) root.draw(canvas)
         }
         var since = 0L
         var x = 0f
@@ -104,8 +108,8 @@ class PictureHandTest {
         down(); move(-3f, 7f); repeat(12) { move(-45f, if (it < 6) 5f else -5f) }; send(MotionEvent.ACTION_UP); settle(60)
         assertEquals("the next picture", 1 to 0, pages.currentPage to closed)
 
-        // It trembles while it rests. How long a finger is held goes by the clock on the wall.
-        down(); repeat(50) { move(0f, if (it % 2 == 0) 3f else -3f); Thread.sleep(16) }; send(MotionEvent.ACTION_UP); settle(30)
+        // It trembles while it rests. How long a finger is held goes by the clock of the page, 16 ms for each move.
+        down(); repeat(50) { move(0f, if (it % 2 == 0) 3f else -3f) }; send(MotionEvent.ACTION_UP); settle(30)
         assertEquals("the menu, once", 1 to 0, held to closed)
 
         // Down at the end of a swipe does not take the picture away from the page.

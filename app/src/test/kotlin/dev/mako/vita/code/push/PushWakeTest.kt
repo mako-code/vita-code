@@ -67,7 +67,7 @@ class PushWakeTest {
         assertNull(wait { app.push.use("https://relay.example") })
         until("Firebase is asked") { app.push.book.value.named != null }
         app.push.registered("this-phone-at-firebase")
-        until("the computer tells by itself") { app.push.book.value.reaching(System.currentTimeMillis()).isNotEmpty() }
+        until("the computer tells by itself") { mac.id in app.push.book.value.reaching(System.currentTimeMillis()) }
         leave()
         return host
     }
@@ -100,12 +100,24 @@ class PushWakeTest {
     }
 
     @Test
-    fun `asleep, it hears of nothing until a push comes, and then says it as always`() = StandInMac().use { mac ->
+    fun `a push wakes just the computer that sent it`() = StandInMac().use { mac ->
         StandInEvents(mac)
+        StandInMac(id = "other").use { other ->
+            StandInEvents(other)
+            checkSingleWake(mac, other)
+        }
+    }
+
+    private fun checkSingleWake(mac: StandInMac, other: StandInMac) {
         with(Phone()) {
+            val quiet = joinPrivately(other)
             mac.asking("a", null)
             mac.asking("b", null)
             val host = asleep(mac)
+            until("the second computer can sleep") {
+                other.id in app.push.book.value.reaching(System.currentTimeMillis()) && !quiet.shell.value.live
+            }
+            val elsewhere = other.heard.get()
             val asked = mac.heard.get()
             mac.asking("a", "q1", mapOf("q1" to "Run npm test?"))
             turn(1_500)
@@ -115,7 +127,11 @@ class PushWakeTest {
             until("the request") { alert("a")?.said == "Run npm test?" }
             assertNull("the other one goes on working", alert("b"))
             until("the look was worth its while, and costs nothing") { app.push.book.value.computers.getValue(mac.id).looks.let { it.full > 0 && it.wait(System.currentTimeMillis()) == 0L && it == it.spared() } }
-            until("it sleeps again") { graph.environments.alertness == Alertness.Asleep && !host.shell.value.live }
+            until("the alert was acknowledged and the target went back to sleep") {
+                app.push.newsSince(mac.id) == null && graph.environments.alertness == Alertness.Asleep && !host.shell.value.live
+            }
+            assertEquals("no socket traffic on the other computer", elsewhere, other.heard.get())
+            assertEquals(Alertness.Asleep, quiet.alertness)
             assertNull(app.push.newsSince(mac.id))
             end()
         }

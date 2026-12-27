@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Graph
+import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.obj
@@ -43,6 +44,25 @@ class WritingHelpPageTest {
         page.ready(); page.turn(60)
         if (System.getenv("VITA_PICTURES") != null) page.shot("writing-$name")
         return page.semantics.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }.also { page.end() }
+    }
+
+    @Test
+    fun `a notification link remembers the requested switch while helpers are off`() {
+        val page = StrandPage(prepare = {
+            mac("""{"freshContext":true,"sideChats":true}""")
+            prefs[DevicePrefs.writingHelp] = prefs[DevicePrefs.writingHelp].copy(on = false)
+        }) { Settings(Spot.HelpSummary.link) }
+        try {
+            page.ready()
+            assertTrue(page.spoken().toString(), page.says("Notification summaries"))
+            page.press("Enable helpers")
+            page.ready()
+            assertTrue(page.graph.prefs[DevicePrefs.writingHelp].on)
+            assertTrue(page.spoken().toString(), page.says("Notification summaries"))
+            assertFalse("navigating should not opt anyone in", page.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Summary))
+            page.press("Notification summaries")
+            assertTrue("the requested switch is usable", page.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Summary))
+        } finally { page.end() }
     }
 
     @Test

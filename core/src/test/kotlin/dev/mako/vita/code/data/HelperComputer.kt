@@ -92,6 +92,7 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
 
         internal fun projection() = JsonObject(mapOf(
             "thread" to shell(),
+            "providerTurns" to JsonArray(turns.mapNotNull { it.usage }),
             "runs" to JsonArray(turns.mapIndexed { index, turn -> turn.run(index + 1) }),
             "messages" to JsonArray(turns.map { it.messages() }.flatten()),
             "turnItems" to JsonArray(turns.flatMap { it.items() }),
@@ -100,9 +101,10 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
     }
 
     /** One answer of an agent, told by the test. */
-    inner class Turn(val row: Row, val prompt: String) {
+    inner class Turn(val row: Row, val prompt: String, /** How long it has been going on already. */ ageMs: Long = 0) {
         val runId = "run-${numbers.incrementAndGet()}"
-        val at = System.currentTimeMillis()
+        @Volatile var usage: JsonObject? = null
+        val at = System.currentTimeMillis() - ageMs
         @Volatile var status = "running"
         @Volatile internal var request: String? = null
         private val said = CopyOnWriteArrayList<String>()
@@ -190,7 +192,7 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
     }
 
     /** What the server refuses a command with. */
-    private class Refusal(message: String) : Exception(message)
+    private class Refusal(message: String, val tag: String = "OrchestrationV2DispatchCommandError") : Exception(message)
 
     private val numbers = AtomicLong(1_000)
     private val sequence = AtomicLong(1)
@@ -205,6 +207,9 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
 
     /** Commands the computer does not get to carry out, by type and how often. */
     val refuse = ConcurrentHashMap<String, Int>()
+
+    /** Commands this phone has no right to, by type. */
+    val forbid: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /** While true it can't say what became of a thread, which is not the same as not knowing it. */
     @Volatile var blind = false
@@ -272,10 +277,13 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
 
     fun asked(method: String) = calls.filter { it.method == method }.map { it.payload }
 
-    /** A thread of the user's own. */
-    fun thread(id: String, title: String, ask: String = "Please fix the crash", reply: String? = "Done, the tests pass.", more: (Row) -> Unit = {}): Row {
+    /**
+     * A thread of the user's own. One whose turn began [ageMs] ago is past the first seconds in which no progress line is
+     * written. How long those are is for ProgressLinesTest, which needs no time for it.
+     */
+    fun thread(id: String, title: String, ask: String = "Please fix the crash", reply: String? = "Done, the tests pass.", ageMs: Long = 0, more: (Row) -> Unit = {}): Row {
         val row = launchRow(id, "shop", title, "full-access", null)
-        val turn = Turn(row, ask)
+        val turn = Turn(row, ask, ageMs)
         row.turns += turn
         if (reply != null) turn.answer(reply)
         more(row)
@@ -317,7 +325,7 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
         val exit = try {
             JsonObject(mapOf("_tag" to JsonPrimitive("Success"), "value" to build()))
         } catch (no: Refusal) {
-            json("""{"_tag":"Failure","cause":[{"_tag":"Fail","error":{"_tag":"OrchestrationV2DispatchCommandError","message":${JsonPrimitive(no.message)}}}]}""")
+            json("""{"_tag":"Failure","cause":[{"_tag":"Fail","error":{"_tag":"${no.tag}","message":${JsonPrimitive(no.message)}}}]}""")
         }
         send(JsonObject(mapOf("_tag" to JsonPrimitive("Exit"), "requestId" to JsonPrimitive(id), "exit" to exit)).toString())
     }
@@ -368,6 +376,7 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
     }
 
     private fun command(type: String, payload: JsonObject): JsonElement {
+        if (type in forbid) throw Refusal("The authenticated token is missing required scope: orchestration:operate.", "EnvironmentAuthorizationError")
         refuse[type]?.takeIf { it > 0 }?.let { refuse[type] = it - 1; throw Refusal("The computer could not do that just now.") }
         when (type) {
             "thread.stop", "run.interrupt" -> need(payload).let { row ->
@@ -431,7 +440,7 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
             "orchestration.subscribeThread" -> payload["threadId"].str()!!.let { thread -> synchronized(followers) { rows[thread]?.let { follow("$method/$thread", snapshot(it), live) } } }
             "orchestration.dispatchCommand" -> payload["type"].str()!!.let { type -> note(type); thread(isDaemon = true) { socket.exit(id) { command(type, payload) } } }
             "orchestration.launchThread" -> { note(method); thread(isDaemon = true) { socket.exit(id) { launch(payload) } } }
-            "orchestration.getThreadProjection" -> socket.exit(id) { if (blind) throw Refusal("The database is busy."); find(payload["threadId"].str()).let { row -> if (row.deleted) throw Refusal("No orchestration projection exists for thread ${row.id}."); row.projection() } }
+            "orchestration.getThreadProjection" -> socket.exit(id) { note(method); if (blind) throw Refusal("The database is busy."); find(payload["threadId"].str()).let { row -> if (row.deleted) throw Refusal("No orchestration projection exists for thread ${row.id}."); row.projection() } }
             "projects.ensureScratch" -> { note(method); socket.exit(id) { json("""{"projectId":"$Scratch"}""") } }
             "orchestration.getArchivedShellSnapshot" -> socket.exit(id) { note(method); JsonObject(mapOf("projects" to JsonArray(emptyList()), "threads" to JsonArray(rows.values.filter { it.archived && !it.deleted }.map { JsonObject(it.shell() + ("archivedAt" to iso(it.touched))) }))) }
             else -> { note(method); if (!method.startsWith("subscribe") && !method.startsWith("orchestration.subscribe")) socket.exit(id) { throw Refusal("This computer does not know $method") } }
@@ -484,6 +493,9 @@ internal class HelperComputer(val id: String = "mac", label: String = "Studio Ma
 
     companion object {
         const val Scratch = "scratch"
+
+        /** Old enough for a progress line, and too young for the background to slow down. */
+        const val UnderWayMs = 30_000L
         fun json(text: String): JsonObject = WireJson.parseToJsonElement(text) as JsonObject
         private fun iso(at: Long) = JsonPrimitive(Instant.ofEpochMilli(at).toString())
     }
@@ -517,5 +529,9 @@ internal class HelperPhone(vararg computers: HelperComputer) : AutoCloseable {
     override fun close() {
         connections.forEach { it.stop() }
         scope.cancel()
+        // The next class may run in this process.
+        http.dispatcher.executorService.shutdown()
+        http.connectionPool.evictAll()
+        folder.deleteRecursively()
     }
 }

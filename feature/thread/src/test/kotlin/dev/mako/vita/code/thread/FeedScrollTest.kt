@@ -410,6 +410,19 @@ class FeedScrollTest {
         assertTrue("the reply is still followed", scroll.following && ends())
     }
 
+    @Test fun `returning after Send cannot leave the list parked in the space below a short reply`() {
+        high = 900
+        rows = listOf(Row("sent", 70), Row("answer", 60))
+        show()
+        scroll.rest("sent", animate = true)
+        frames(4)
+        // The restored index can point at the trailing spacer before the answer is remeasured.
+        list.requestScrollToItem(rows.size, 80)
+        frames(12)
+        rests("the prompt is at the top again")
+        assertEquals(70, top("answer"))
+    }
+
     @Test fun `an answer that has no room while the keyboard closes does not push the sent message out`() {
         show()
         rows = listOf(Row("sent", 300)); flying = "sent"

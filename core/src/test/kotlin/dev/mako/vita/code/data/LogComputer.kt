@@ -9,6 +9,8 @@ import dev.mako.vita.protocol.OrchestrationProtocolVersion
 import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.SoftwareDpopKey
+import dev.mako.vita.protocol.arr
+import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
@@ -19,8 +21,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -212,27 +216,36 @@ internal class LogPhone(computer: LogComputer, folder: File) : AutoCloseable {
         while (!ready()) {
             check(System.nanoTime() < end) { "$what did not happen. The list has ${titles()}" }
             connection.wake()
-            kotlinx.coroutines.delay(15)
+            delay(15)
         }
     }
 
     suspend fun online() = withTimeout(12_000) { connection.link.first { it == Link.Online } }
     fun titles() = connection.shell.value.threads.mapValues { it.value.title }
 
+    /** Whether the next start would find the list just as it is shown now: the same place in the same log, with the same threads. */
+    suspend fun saved(): Boolean {
+        val shown = connection.shell.value
+        val kept = lists.load(StandInMac.Id) ?: return false
+        return kept["snapshotSequence"].long() == shown.sequence && kept["eventLogId"].str() == shown.eventLogId &&
+            kept["threads"].arr().orEmpty().mapNotNull { it.obj() }.associate { it["id"].str() to it["title"].str() } == titles()
+    }
+
+    /** Gives the list [ms] to get to the disk, and goes on whether it did or not. */
+    suspend fun settle(ms: Long = 1_500) { withTimeoutOrNull(ms) { while (!saved()) delay(5) } }
+
     /** Android puts the app away, which saves the list, and ends it. */
-    suspend fun leave(folder: File) {
-        val file = File(folder, "shells/${StandInMac.Id}.json")
-        val before = file.lastModified()
-        file.setLastModified(1)
+    suspend fun leave() {
         connection.alertness = Alertness.Listening
-        val end = System.nanoTime() + 1_500_000_000
-        while (file.lastModified() in 0..1 && System.nanoTime() < end) kotlinx.coroutines.delay(10)
-        if (file.lastModified() == 1L) file.setLastModified(before)
+        settle()
         close()
     }
 
     override fun close() {
         connection.stop()
         scope.cancel()
+        // The next class may run in this process.
+        http.dispatcher.executorService.shutdown()
+        http.connectionPool.evictAll()
     }
 }

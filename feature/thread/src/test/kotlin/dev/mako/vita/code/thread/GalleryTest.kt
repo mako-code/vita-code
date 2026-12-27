@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import dev.mako.vita.code.data.AssetUrl
+import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.KnownPictures
 import dev.mako.vita.code.data.ThreadKey
@@ -19,9 +20,11 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectShell
+import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.SeenPicture
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.seenPictures
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -84,8 +87,7 @@ internal object Shots {
 }
 
 /**
- * The wall of pictures over a real conversation, and the viewer over the wall. Every scene has a class of its own,
- * since Compose lives through only one in a process.
+ * The wall of pictures over a real conversation, and the viewer over the wall.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
@@ -196,7 +198,28 @@ abstract class GalleryScene {
     }
 }
 
-class GalleryChatTest : GalleryScene() {
+class GalleryTest : GalleryScene() {
+    @Test
+    fun `offline chat and its viewer use only this picture's copy until file access changes`() = with(stage()) {
+        val demo = Script().apply {
+            turn("Show both headers.")
+            say("![First](/one/header.png)\n\n![Second](/two/header.png)")
+            done()
+        }.state()
+        begin(shells(), demo, ThreadPhase.Live)
+        link(Link.Off)
+        val first = demo.seenPictures("t", null).first()
+        val file = PictureFiles.copy(graph.context, ThreadKey(host.environmentId, "t"), first.id)
+        Shots.page("offline", 420, 260, false, 120f).copyTo(file, overwrite = true)
+        until { all -> "Image 1 of 2" in all && all.count { it == "Image unavailable" } == 1 }
+        tap("Image 1 of 2")
+        until { "Preview" in it }
+        permissions(setOf(Scope.OrchestrationRead.wire))
+        until { all -> "Preview" !in all && all.any { "can’t read files" in it } }
+        goBack()
+        until { all -> all.count { it == "Image unavailable" } == 2 }
+    }
+
     @Test
     fun `a chat shows its pictures turn by turn with the words to them`() = with(stage()) {
         shop(); chat(); shot("chat")
@@ -211,12 +234,22 @@ class GalleryChatTest : GalleryScene() {
         assertTrue("${copies.size}", copies.size >= 4)
         assertTrue(copies.all { it.length() in 1..400_000 })
     }
-}
 
-class GalleryViewerTest : GalleryScene() {
     @Test
     fun `a picture opens over the wall, says what belongs to it and leads to its place`() = with(stage()) {
-        shop(); chat()
+        val early = "There is room on the laptop."
+        val demo = Script().apply {
+            turn("Show the dialog.")
+            say("$early\n\n![The page on a laptop](/tmp/laptop.png)", sizes = mapOf("/tmp/laptop.png" to wide))
+            ran("npm test")
+            say("The dialog passed the tests.")
+            done()
+        }
+        begin(shells(), demo.state(), ThreadPhase.Live)
+        photographed(demo)
+        until { all -> all.any { it.contains("The dialog passed the tests.") } }
+        assertFalse("the picture starts inside a fold", words().any { early in it })
+        chat()
         val laptop = words().first { it.startsWith("The page on a laptop") }
         tap(words().first { it.startsWith("laptop.png") }); shot("viewer")
         assertTrue("${words()}", sees("The page on a laptop"))
@@ -224,12 +257,12 @@ class GalleryViewerTest : GalleryScene() {
         assertFalse("nothing earlier is of its size", "Compare" in words())
         tap(words().first { it.startsWith("Show in chat · ") }, wait = 1_800)
         assertTrue("the wall has gone", over == null)
+        until { all -> all.any { early in it } }
         assertTrue("$laptop is on screen in the chat: ${words()}", words().any { "The page on a laptop" in it })
+        assertTrue("the message is still here: $toasts", toasts.isEmpty())
         assertTrue("no second copy of the chat was opened", opened.none { it is Route.Thread })
     }
-}
 
-class GalleryCompareTest : GalleryScene() {
     @Test
     fun `before and after lie over each other`() = with(stage()) {
         shop(); chat(); scroll(900f)
@@ -239,9 +272,7 @@ class GalleryCompareTest : GalleryScene() {
         goBack()
         assertTrue("back leads to the picture first: ${words()}", "Compare" in words() && "Line between before and after" !in words())
     }
-}
 
-class GalleryAllTest : GalleryScene() {
     @Test
     fun `all chats stand by day, each with a few rows and the way to the rest`() = with(stage()) {
         shop()
@@ -257,9 +288,7 @@ class GalleryAllTest : GalleryScene() {
         tap("All 15 pictures")
         assertEquals("v", (opened.last() as Route.Pictures).threadId)
     }
-}
 
-class GalleryNothingTest : GalleryScene() {
     @Test
     fun `nothing yet, and a file that is gone`() = with(stage()) {
         show(shells(), Script().apply { turn("Hello"); say("Hi."); done() }.state())
@@ -273,9 +302,7 @@ class GalleryNothingTest : GalleryScene() {
         over = { PicturesScreen(Route.Pictures(host.environmentId, "t", "")) }
         until { all -> all.any { it.startsWith("two.png") } }; turn(1_200); shot("missing")
     }
-}
 
-class GalleryWebTest : GalleryScene() {
     @Test
     fun `a picture on a web host is not asked for before a tap, not by paging and not on Home either`() = with(stage()) {
         val script = Script().apply { turn("Look"); say("Two of them.\n\n![From the web](https://pictures.example.org/a.png)\n\n![From here](/tmp/here.png)", sizes = mapOf("/tmp/here.png" to phone)); done() }
@@ -290,9 +317,7 @@ class GalleryWebTest : GalleryScene() {
         assertFalse("the viewer has only the one from the computer: ${words()}", words().any { it == "1 of 2" || it == "2 of 2" })
         assertTrue(host.held(known.first()) && !host.held(known.last()))
     }
-}
 
-class GalleryNowTest : GalleryScene() {
     @Test
     fun `the card about now and the strip for Home`() = with(stage()) {
         shop()
@@ -303,18 +328,14 @@ class GalleryNowTest : GalleryScene() {
         host.openNow(null); assertTrue("${words()}", sees("Now")); turn(1_200); shot("now")
         assertTrue("${words()}", words().any { it.startsWith("All ") && it.endsWith(" pictures") })
     }
-}
 
-class GalleryNarrowTest : GalleryScene() {
     @Test
     @Config(qualifiers = "w320dp-h640dp-320dpi")
     fun `narrow, light and large`() {
         assumeTrue(System.getenv("VITA_PICTURES") != null)
         with(stage(dark = false, font = 2f)) { shop(); over = { PicturesScreen(Route.Pictures()) }; until { "Today" in it }; turn(1_200); shot("all-320-light-200"); over = null; turn(100); chat(); shot("chat-320-light-200"); tap(words().first { it.startsWith("laptop.png") }); shot("viewer-320-200") }
     }
-}
 
-class GalleryTabletTest : GalleryScene() {
     @Test
     @Config(qualifiers = "w1000dp-h700dp-land-240dpi")
     fun `a tablet`() {

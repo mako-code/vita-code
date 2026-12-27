@@ -51,8 +51,10 @@ class KeyLightTest {
 
     /** Where two pictures differ from top to bottom, in dp. */
     private fun differs(a: Bitmap, b: Bitmap, dp: Float): ClosedFloatingPointRange<Float>? {
-        val rows = (0 until a.height).filter { y -> (0 until a.width step 3).any { a.getPixel(it, y) != b.getPixel(it, y) } }
-        return if (rows.isEmpty()) null else rows.first() / dp..(rows.last() + 1) / dp
+        var first = -1
+        var last = -1
+        a.unlike(b) { y, one, two -> if ((one.indices step 3).any { one[it] != two[it] }) { if (first < 0) first = y; last = y } }
+        return if (first < 0) null else first / dp..(last + 1) / dp
     }
 
     /** Goes with keys through two things 100 dp high, the first of them from 100 dp on. */

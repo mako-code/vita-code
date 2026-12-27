@@ -6,7 +6,6 @@ import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.LinkedPairing
 import dev.mako.vita.protocol.pairingTarget
 import dev.mako.vita.protocol.str
-import java.security.Security
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,7 +40,7 @@ class LinkedPairingTest {
 
     @Before
     fun begin() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         for (mac in listOf(near, far)) {
             mac.pages["/oauth/token"] = { MockResponse(body = """{"access_token":"token","token_type":"DPoP","expires_in":3600}""") }
             for (use in listOf("rpc", "media")) mac.pages["/api/auth/websocket-ticket/$use"] = { MockResponse(body = """{"ticket":"ticket-$use"}""") }

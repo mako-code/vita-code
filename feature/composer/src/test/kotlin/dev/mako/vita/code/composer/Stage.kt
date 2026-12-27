@@ -120,7 +120,10 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     @Volatile private var uiError: Throwable? = null
     private val ui = CoroutineScope(Dispatchers.Main + clock + pace + CoroutineExceptionHandler { _, error -> uiError = error })
     private val recomposer = Recomposer(ui.coroutineContext)
+    val changes get() = recomposer.changeCount
     private var frameNanos = 0L
+    /** Pictures that were asked for one at a time, as those of a film or of a finger's way are. */
+    private var singles = 0
     val graph = Security.addProvider(PhoneKeys).let { Graph(activity, scope) }.also { graph ->
         looks.firstNotNullOfOrNull { look -> look.removePrefix("language=").takeIf { it != look } }?.let { graph.prefs[dev.mako.vita.code.data.DevicePrefs.language] = it }
         Language.start(activity, graph.prefs)
@@ -298,7 +301,9 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
             shadowOf(Looper.getMainLooper()).idle()
             uiError?.let { throw AssertionError("The test window stopped rendering", it) }
             roots().forEach { it.measureAndLayoutForTest() }
-            if (i % 3 == 0) Thread.sleep(4)
+            // Every third picture leaves the threads behind it some time, also where each is asked for by itself.
+            // What is recorded to be looked at keeps the time it had, since tiles are drawn on those threads.
+            if (if (frames == 1 && !Records) singles++ % 3 == 0 else i % 3 == 0) Thread.sleep(4)
         }
     }
 
@@ -473,6 +478,7 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
 
     companion object {
         val url: String? = System.getenv("VITA_TEST_URL")
+        private val Records = System.getenv("VITA_PICTURES") != null
         val codes = System.getenv("VITA_TEST_CODES").orEmpty().split(',').filter { it.isNotBlank() }.toMutableList()
         val http: OkHttpClient = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
     }

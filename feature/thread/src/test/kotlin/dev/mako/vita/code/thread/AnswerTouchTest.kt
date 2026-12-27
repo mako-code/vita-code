@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,10 +35,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class AnswerTouchTest {
-    @Test fun `words are felt only by someone who sees the end of the chat`() {
+    private val controller = run {
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        Robolectric.buildActivity(ComponentActivity::class.java).setup()
+    }
+
+    private fun pass(ms: Int) = repeat(ms / 10) { Snapshot.sendApplyNotifications(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10)) }
+
+    /** All windows without a recomposer of their own share one dispatcher in a process. What still waits in it here would hold up the next test. */
+    @After fun close() {
+        Haptics.listener = null
+        controller.stop().destroy()
+        pass(50)
+    }
+
+    @Test fun `words are felt only by someone who sees the end of the chat`() {
         val prefs = Prefs(File.createTempFile("prefs", ".json").also { it.delete() }, CoroutineScope(Dispatchers.Unconfined))
         val felt = mutableListOf<Long>()
         Haptics.listener = { feel, _ -> assertEquals(Feel.Word, feel); felt += SystemClock.uptimeMillis() }
@@ -47,7 +60,6 @@ class AnswerTouchTest {
         var end by mutableStateOf(true)
         val hand = Handler(Looper.getMainLooper())
         controller.get().setContent { AnswerTouch(prefs, id?.let { IncomingReply(it, text, done) }, end, wait = { ms -> suspendCancellableCoroutine { next -> hand.postDelayed({ next.resume(Unit) }, ms.coerceAtLeast(0)) } }) }
-        fun pass(ms: Int) = repeat(ms / 10) { Snapshot.sendApplyNotifications(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10)) }
         /** Four seconds in which an answer comes in. Returns how often it was felt. */
         fun stream(): Int { felt.clear(); repeat(40) { text += listOf("rounds ", "a ", "difference, ", "the ", "once. ", "Then ", "everything ")[it % 7]; pass(100) }; return felt.size }
 
@@ -76,7 +88,5 @@ class AnswerTouchTest {
         felt.clear()
         id = "c"; text = "Done, as it was said before this one."; pass(900)
         assertEquals("an older answer that is the newest again", 0, felt.size)
-        Haptics.listener = null
-        controller.stop().destroy()
     }
 }

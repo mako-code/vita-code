@@ -50,18 +50,26 @@ class MemoryTest {
             var spent = 0L
             var steps = 0
             val made = HashMap<String, Long>()
-            repeat(40) {
-                val start = Memory.allocated()
+            // In a reused worker less of the heap may be free between two collections.
+            // Keep the sample floor and per-update bounds even when batches must shrink.
+            var batch = 6
+            for (attempt in 1..40) {
                 val ran = Memory.collections()
                 val old = Memory.count(Pattern, Matcher, dead = true)
-                step(6)
-                val now = Memory.count(Pattern, Matcher, dead = true)
+                assertTrue("the histogram includes the existing patterns", old.getValue(Pattern) > 0)
+                val start = Memory.allocated()
+                step(batch)
                 val end = Memory.allocated()
+                val now = Memory.count(Pattern, Matcher, dead = true)
                 // What was collected in between can't be counted any more.
-                if (Memory.collections() != ran) return@repeat
-                steps += 6
+                if (Memory.collections() != ran) {
+                    if (steps < 30 && attempt % 4 == 0) batch = (batch / 2).coerceAtLeast(1)
+                    continue
+                }
+                steps += batch
                 spent += end - start
                 now.forEach { (name, count) -> made.merge(name, count - old.getValue(name), Long::plus) }
+                if (steps >= 60) break
             }
             if (System.getenv("VITA_PROFILE") != null) { Memory.retained(); step(12); Memory.dump("matchers", dead = true) }
             println("per update: ${spent / steps.coerceAtLeast(1) / 1_000} KB over $steps updates, made: $made")
@@ -86,7 +94,7 @@ class MemoryTest {
     }
 }
 
-/** A class of its own, since Compose keeps one dispatcher for each process. */
+/** Exercise retention across repeated visits to every section of the app. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -114,6 +122,7 @@ class GivesBackTest {
             tour(); val once = now("after one tour")
             tour(); val twice = now("after two")
             end()
+            assertTrue("the conversation is included in the live histogram", twice.second > 0)
             assertTrue("${mb(once.first)} after one tour, ${mb(twice.first)} after two", twice.first - once.first < 10_000_000)
             assertTrue("${twice.second} JSON literals are kept", twice.second < 20_000)
         }

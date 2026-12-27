@@ -5,7 +5,6 @@ import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
-import java.security.Security
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +12,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -48,7 +48,7 @@ class SmartTextModelTest {
     private fun world(limits: SmartLimits = SmartLimits(lookMs = 300), config: (String) -> String = { it }, act: suspend World.() -> Unit) = HelperComputer(textModel = true).use { mac ->
         mac.thread("work", "Fix the crash", ask = "Fix the login crash", reply = "Fixed it in LoginValidator. Shall I commit?")
         mac.config = HelperComputer.json(config(mac.config.toString()))
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         HelperPhone(mac).use { phone ->
             val context = RuntimeEnvironment.getApplication()
             val prefs = Prefs(File(context.filesDir, "prefs-${System.nanoTime()}.json"), phone.scope)
@@ -80,7 +80,7 @@ class SmartTextModelTest {
         texts.writes = { "Fixed the login crash; tests pass." }
         assertEquals("Fixed the login crash; tests pass.", smart.summary("mac", "Fixed the crash.\n\nAll tests pass, and I pushed the branch."))
 
-        mac.thread("busy", "Build the list", reply = null).turns.last().say("Reading the parser.")
+        mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs).turns.last().say("Reading the parser.")
         until("there") { "busy" in host.shell.value.threads }
         texts.writes = { "Short: Reading\nCurrently: Reading the parser" }
         val busy = ThreadKey("mac", "busy")
@@ -203,7 +203,7 @@ class SmartTextModelTest {
     fun `the end of the app ends the writer too`() = HelperComputer(textModel = true).use { mac ->
         val writing = CountDownLatch(1)
         mac.texts.writes = { writing.countDown(); Thread.sleep(20_000); "Too late." }
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         HelperPhone(mac).use { phone ->
             val context = RuntimeEnvironment.getApplication()
             val prefs = Prefs(File(context.filesDir, "prefs-${System.nanoTime()}.json"), phone.scope)
@@ -239,7 +239,7 @@ class SmartTextModelTest {
     }
 
     @Test
-    fun `what comes by itself is left out when the text model fails, and no agent takes its place`(): Unit = world(SmartLimits(lookMs = 300, restMs = 2_500)) {
+    fun `what comes by itself is left out when the text model fails, and no agent takes its place`(): Unit = world(SmartLimits(lookMs = 300, restMs = 4_000)) {
         mac.agent = { it.answer("By the agent.") }
         help { it.copy(progressEvery = 1).with(SmartFeature.Summary) { own -> own.copy(on = true) } }
         val long = "Fixed the crash.\n\nAll tests pass, and I pushed the branch."
@@ -249,9 +249,10 @@ class SmartTextModelTest {
         // The next ones do not even ask, of any kind.
         assertNull(smart.summary("mac", long))
         smart.wantRecap(work)
-        mac.thread("busy", "Build the list", reply = null).turns.last().say("Reading.")
+        mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs).turns.last().say("Reading.")
         val state = host.thread("busy").stateIn(scope, SharingStarted.Eagerly, dev.mako.vita.protocol.ThreadState())
         val leave = smart.follow(ThreadKey("mac", "busy"), state = state)
+        // The line is due from the first look on, so only the rest holds it back.
         delay(1_500)
         assertEquals("nothing was asked, and nothing made", 1 to emptyList<String>(), texts.asked.size to threads)
         // Later it is well again, and so are they.
@@ -314,14 +315,16 @@ class SmartTextModelTest {
 
     @Test
     fun `out of sight a line is written from a look, not from what the screen had read last`(): Unit = world {
-        val row = mac.thread("busy", "Build the list", reply = null)
+        val row = mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
         until("there") { "busy" in host.shell.value.threads }
-        val screen = MutableStateFlow(host.look("busy")!!.copy(live = false))
+        // As the screen followed it. A look would be shared with the next one for two seconds.
+        val screen = MutableStateFlow(host.thread("busy").first { it.live }.copy(live = false))
         row.turns.last().say("Reading the parser.")
         texts.writes = { "Short: Reading\nCurrently: Reading the parser" }
         away = true
         val busy = ThreadKey("mac", "busy")
-        val leave = listOf(smart.follow(busy, state = screen), smart.follow(busy, background = true))
+        // A second window of the chat comes last. Whoever opens one wakes the slow pace, and by then the background listens, too.
+        val leave = listOf(smart.follow(busy, state = screen), smart.follow(busy, background = true), smart.follow(busy, state = screen))
         until("line", 20_000) { smart.progress(busy) == ProgressLine("Reading the parser", "Reading") }
         leave.forEach { it() }
     }
@@ -329,7 +332,7 @@ class SmartTextModelTest {
     @Test
     fun `lines by an agent share one side chat, and none reads the ones before`(): Unit = world {
         help { it.copy(progressEvery = 1).with(SmartFeature.Progress) { own -> own.copy(model = "claudeAgent/claude-opus-5-6") } }
-        val row = mac.thread("busy", "Build the list", reply = null)
+        val row = mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
         row.turns.last().say("Reading.")
         until("there") { "busy" in host.shell.value.threads }
         var line = 0

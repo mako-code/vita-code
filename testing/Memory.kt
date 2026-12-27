@@ -79,12 +79,23 @@ object Memory {
 
     /** How many objects of each of [classes] there are. With [dead] also those nobody holds any more, as long as nothing was collected. */
     fun count(vararg classes: String, dead: Boolean = false): Map<String, Long> {
-        val found = HashMap<String, Long>()
-        histogram(dead).lineSequence().forEach { line ->
-            val words = line.trim().split(' ').filter { it.isNotEmpty() }
-            // A sandbox can load a class of the same name again.
-            if (words.size >= 4 && words[3] in classes) found.merge(words[3], words[1].toLong(), Long::plus)
+        // Splitting every column of a 30,000-line histogram can trigger a collection
+        // during the very sample that is checking for short-lived allocations.
+        val report = histogram(dead)
+        return classes.associateWith { name ->
+            val needle = " $name"
+            var count = 0L
+            var from = 0
+            while (true) {
+                val at = report.indexOf(needle, from)
+                if (at < 0) break
+                from = at + needle.length
+                if (from < report.length && !report[from].isWhitespace()) continue
+                // Rank, instances, bytes, class. A sandbox can load a class of the same name again.
+                val columns = report.substring(report.lastIndexOf('\n', at) + 1, at).trim().split(' ').filter { it.isNotEmpty() }
+                if (columns.size == 3 && columns[0].endsWith(':')) count += columns[1].toLong()
+            }
+            count
         }
-        return classes.associateWith { found[it] ?: 0 }
     }
 }

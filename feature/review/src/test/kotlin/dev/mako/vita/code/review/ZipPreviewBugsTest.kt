@@ -11,10 +11,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w320dp-h568dp-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ZipPreviewBugsTest {
     @Before
     fun frames() {
@@ -32,14 +34,14 @@ class ZipPreviewBugsTest {
         page.show { ZipView("z", { "" }, file, file.name, null, null, null) {} }
         page.until { "file.kt" in page.words() }
         page.tap("src")
-        page.turn()
+        page.frames()
         page.tap("readme.txt")
-        page.turn()
+        page.frames()
         val back = say(R.string.review_zip_all_files)
         page.tap(back)
-        page.turn(2)
+        page.frames(2)
         assertTrue(back in page.words())
-        page.turn()
+        page.frames()
         assertFalse(back in page.words())
         assertTrue("src" in page.words())
         assertFalse("file.kt" in page.words())

@@ -86,13 +86,20 @@ class PetLayersTest {
 
     // A passing edge carries its colours with it. A sudden change of depth replaces a whole
     // patch of opaque pixels at once. Allow an edge to move 1.5 dp between successive frames.
-    private fun changed(frame: IntArray, at: Int, colour: Int): Boolean {
-        if (colour ushr 24 < 240 || frame[at] ushr 24 < 240 || !apart(frame[at], colour)) return false
+    private fun changed(last: IntArray, now: IntArray, at: Int): Boolean {
+        val old = last[at]
+        val new = now[at]
+        // Most points are the same in both frames.
+        if (old == new || old ushr 24 < 240 || new ushr 24 < 240 || !apart(old, new)) return false
+        return !near(last, at, new) || !near(now, at, old)
+    }
+
+    private fun near(frame: IntArray, at: Int, colour: Int): Boolean {
         for (dy in -3..3) for (dx in -3..3) {
             val near = frame[at + dy * width + dx]
-            if (near ushr 24 > 200 && !apart(near, colour)) return false
+            if (near ushr 24 > 200 && !apart(near, colour)) return true
         }
-        return true
+        return false
     }
 
     @Test
@@ -105,29 +112,32 @@ class PetLayersTest {
             Reaction.Carrot, Reaction.Whistle, Reaction.PopLid)
         val frame = IntArray(mask.size)
         val broken = mutableListOf<String>()
-        for (pet in Pet.entries) for (stage in 0..3) for (act in Reactions(pet).choices.filterNot { it in loose } + null) {
-            val mood = Mood().apply { repeat(240) { step(1f / 120f) } }
-            val look = Look(stage)
-            if (act == null) mood.stroke(-0.2f, 0.8f) else mood.answer(act, false)
-            for (time in 0..(if (act == null) 300 else 220)) {
-                if (act == null && time == 204) mood.leave()
-                if (time % 4 == 0) {
-                    draw(pet, mood, look, frame, silhouette = true)
-                    for (i in frame.indices) mask[i] = frame[i] ushr 24 >= 128
-                    val detached = patches(second = true)
-                    val limit = when (pet) {
-                        Pet.Skerry -> 120 // Light falling on the water and smoke from the cottage.
-                        Pet.Simmer -> 44 // Puffs of steam.
-                        Pet.Wick -> if (stage == 3) 150 else 16 // The two resident moths.
-                        else -> 16
+        val looks = List(4) { Look(it) }
+        for (pet in Pet.entries) {
+            val acts = Reactions(pet).choices.filterNot { it in loose } + null
+            val found = List(4) { arrayOfNulls<String>(acts.size) }
+            acts.forEachIndexed { index, act ->
+                // Drawing changes nothing about a mood, so all four forms are drawn from the same one.
+                val mood = Mood().apply { repeat(240) { step(1f / 120f) } }
+                if (act == null) mood.stroke(-0.2f, 0.8f) else mood.answer(act, false)
+                for (time in 0..(if (act == null) 300 else 220)) {
+                    if (act == null && time == 204) mood.leave()
+                    if (time % 4 == 0) for (stage in 0..3) if (found[stage][index] == null) {
+                        draw(pet, mood, looks[stage], frame, silhouette = true)
+                        for (i in frame.indices) mask[i] = frame[i] ushr 24 >= 128
+                        val detached = patches(second = true)
+                        val limit = when (pet) {
+                            Pet.Skerry -> 120 // Light falling on the water and smoke from the cottage.
+                            Pet.Simmer -> 44 // Puffs of steam.
+                            Pet.Wick -> if (stage == 3) 150 else 16 // The two resident moths.
+                            else -> 16
+                        }
+                        if (detached > limit) found[stage][index] = "$pet $stage $act frame $time ($detached pixels)"
                     }
-                    if (detached > limit) {
-                        broken += "$pet $stage $act frame $time ($detached pixels)"
-                        break
-                    }
+                    mood.step(1f / 120f)
                 }
-                mood.step(1f / 120f)
             }
+            for (each in found) broken += each.filterNotNull()
         }
         assertTrue(broken.joinToString(), broken.isEmpty())
     }
@@ -205,16 +215,17 @@ class PetLayersTest {
                 if (act == null && time == 205) mood.leave()
                 mood.step(1f / 120f)
                 draw(pet, mood, look, now)
+                var any = false
                 for (y in 3 until height - 3) for (x in 3 until width - 3) {
                     val i = y * width + x
-                    mask[i] = changed(last, i, now[i]) || changed(now, i, last[i])
+                    if (changed(last, now, i)) { mask[i] = true; any = true }
                 }
                 // A 1-pixel seam can change colour along an entire moving paper fold.
                 // Keep the 2 × 2 interior of each patch before measuring its area.
-                for (i in 0 until mask.size - width - 1) if (mask[i]) {
+                if (any) for (i in 0 until mask.size - width - 1) if (mask[i]) {
                     mask[i] = mask[i + 1] && mask[i + width] && mask[i + width + 1]
                 }
-                val patch = patches(second = false)
+                val patch = if (any) patches(second = false) else 0
                 if (patch > 28) {
                     jumps += "$pet $stage $act frame $time ($patch pixels)"
                     break

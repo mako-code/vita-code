@@ -12,8 +12,8 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // Compose keeps one dispatcher for each process, so one class would disturb the next.
-            all { it.forkEvery = 1; it.maxParallelForks = 3 }
+            // ThreadStage owns its frame clock. Recycle before native graphics accumulate.
+            all { it.forkEvery = 6; it.maxParallelForks = 3 }
         }
     }
     compileOptions {

@@ -113,7 +113,7 @@ class HomeBoardScreenTest {
     private lateinit var root: View
     private val folder = System.getenv("VITA_PICTURES")?.let(::File)
 
-    private fun frame() {
+    private fun frame(paced: Boolean = true) {
         val looper = shadowOf(Looper.getMainLooper())
         Snapshot.sendApplyNotifications()
         looper.idleFor(Duration.ofMillis(16))
@@ -121,8 +121,8 @@ class HomeBoardScreenTest {
         clock.sendFrame(time)
         looper.idle()
         (owner(root) as? RootForTest)?.measureAndLayoutForTest()
-        // The pacer lives by the real clock.
-        Thread.sleep(16)
+        // The pacer lives by the real clock. Tiles are drawn away from the main thread, and the pictures show them.
+        if (paced || folder != null) Thread.sleep(16)
     }
 
     private fun owner(view: View): View? = if (view is RootForTest) view else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { owner(group.getChildAt(it)) } }
@@ -200,8 +200,9 @@ class HomeBoardScreenTest {
 
     private fun fresh(next: HomeState, frames: Int = 40) {
         shown = next
+        // A new page shows at once what it is given, so nothing waits for the pacer here.
         scene++
-        repeat(frames) { frame() }
+        repeat(frames) { frame(paced = false) }
     }
 
     @Test fun `a finished thread says so, then goes to its new place as one card`() {
@@ -273,7 +274,7 @@ class HomeBoardScreenTest {
         save("home-calm", draw())
         dark = true
         work = true
-        repeat(40) { frame() }
+        repeat(40) { frame(paced = false) }
         save("home-progress", draw())
         work = false
         if (other != null) return
@@ -308,7 +309,11 @@ class HomeBoardScreenTest {
         if (again.isNotEmpty()) sheet("home-again", again)
         assertTrue("it is back at the top", lines().getValue(names[0]) < start - 100f)
         shown = state(two, ended, done, old, settled = 48)
-        repeat(130) { frame() }
+        // Until it has gone down once more, below the other agent.
+        for (at in 0 until 130) {
+            frame()
+            if (lines().let { it.getValue(names[0]) > it.getValue(names[1]) }) break
+        }
         val travel = path.map { it.getValue(names[0]) - before.getValue(names[0]) }
         val left = travel.indexOfFirst { abs(it) > 1f }
         println("said Done at frame $said, left at $left, arrived at ${travel.indexOfFirst { abs(it - travel.last()) < 1f && abs(it) > 1f }}, way ${travel.last()} px")

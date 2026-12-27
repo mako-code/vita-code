@@ -59,18 +59,18 @@ class CoveredTest {
     fun `the same thread at work on the page above does not have the first page drawn`() {
         room { FaceTile(null, 40.dp, Modifier.drawBehind { drawn++ }, Going.Works, "somebody at work") }
         room.millis(200)
-        room.picture()
+        room.draw()
         stage.push("chat")
         room.millis(1_500)
-        room.picture()
+        room.draw()
         assertTrue("the thread goes on up there", room.moves)
         val before = drawn
-        repeat(20) { room.frames(2); room.picture() }
+        repeat(20) { room.frames(2); room.draw() }
         assertTrue("drawn ${drawn - before} times", drawn - before <= 1)
         stage.pop()
         room.millis(1_500)
         val after = drawn
-        repeat(20) { room.frames(2); room.picture() }
+        repeat(20) { room.frames(2); room.draw() }
         assertTrue("and goes on once it is seen: ${drawn - after}", drawn - after > 15)
     }
 

@@ -30,7 +30,7 @@ internal fun days(ago: Long = 6 * Day) = Script(System.currentTimeMillis() - ago
 
 /** Writes summaries for the chat that is shown next, the way the app keeps them. */
 internal fun ThreadStage.recaps(vararg all: Pair<String, String>) {
-    val hash = MessageDigest.getInstance("SHA-256").digest("${ThreadKey("mac${scenes + 1}", "t").environmentId}|t".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
+    val hash = MessageDigest.getInstance("SHA-256").digest("${ThreadKey(nextComputer, "t").environmentId}|t".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     val folder = File(graph.context.filesDir, "turn-recaps").apply { mkdirs() }
     File(folder, "$hash.json").writeText(TurnRecaps.encode(all.associate { (run, words) -> run to TurnRecap(words) }))
 }

@@ -37,6 +37,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -84,7 +85,8 @@ class ConnectPictures {
         repeat(70) {
             Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            Thread.sleep(8)
+            // The key of a request is worked out beside the main thread, which only the pictures show.
+            if (folder != null) Thread.sleep(8)
         }
         try {
             if (folder != null) {
@@ -97,6 +99,7 @@ class ConnectPictures {
             verify()
         } finally {
             controller.pause().stop().destroy()
+            graph.scope.cancel()
         }
     }
 

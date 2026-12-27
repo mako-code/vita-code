@@ -111,6 +111,8 @@ class OneBarWideTest {
             assertTrue("the rail stays: ${spoken()}", "New thread" in spoken() && spoken().any { it == "Pull requests" })
             tap("New thread")
             until("the words are kept", 8_000) { hears("Make the settings page faster") }; turn(700); shot("wide-3-both")
+            assertEquals(Drafts.task(), graph.drafts.onScreen)
+            assertTrue("the current project is visible before sending", hears("Project: Shop"))
             assertFalse("the chat is out of reach meanwhile", hears("Ask anything"))
             back(); until("the chat is still there", 8_000) { hears("Ask anything") }
             assertEquals(host.id to "done", app.watch.openThread)

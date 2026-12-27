@@ -1,6 +1,7 @@
 package dev.mako.vita.code.ui
 
 import androidx.compose.runtime.remember
+import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.menu.LocalMenus
 import android.content.ComponentName
@@ -9,7 +10,6 @@ import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +76,7 @@ class ChatPictures {
         Language.start(app, Prefs(File(app.filesDir, "prefs.json"), CoroutineScope(Dispatchers.Unconfined)))
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        controller.get().setContent {
+        controller.get().setTestContent {
             controller.get().actionBar?.hide()
             VitaTheme(dark) {
                 CompositionLocalProvider(LocalNavigator provides Nowhere, LocalMenus provides remember { Menus() }, LocalDensity provides Density(LocalDensity.current.density, font)) {

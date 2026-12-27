@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private val Middle = Offset(200f, 500f)
 
-private fun stage(office: Office, page: @Composable (PaddingValues) -> Unit) = HomeStage(*office.macs.toTypedArray(), page = page).apply {
+private fun stage(office: Office, page: @Composable (PaddingValues) -> Unit) = HomeStage(*office.macs.toTypedArray(), tracks = true, page = page).apply {
     until("the agents") { sees("Task ") }
     watch(1_500)
 }

@@ -72,14 +72,17 @@ class TalkPlaceTest {
         }
         page.until { "Words 15" in page.words() }
         page.tap(say(R.string.review_commits_only))
-        page.turn()
+        page.until { "Commit 15" in page.words() || "Commit 14" in page.words() }
+        page.frames()
         assertTrue("near where it was: ${page.words()}", "Commit 15" in page.words() || "Commit 14" in page.words())
         page.tap(say(R.string.review_everything))
-        page.turn()
+        page.until { "Words 15" in page.words() }
+        page.frames()
         assertTrue("back where it was: ${page.words()}", "Words 15" in page.words())
 
         page.tap(say(R.string.review_commits_only))
-        page.turn()
+        page.until { page.words().any { it.startsWith("Commit ") } }
+        page.frames()
         assertFalse("Thread early" in page.words())
         page.tap(sayCount(R.plurals.review_next_unresolved, 2))
         page.until { "Thread early" in page.words() }

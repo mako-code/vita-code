@@ -42,12 +42,7 @@ class FeedRowsBugsTest {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w320dp-h568dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ToolArgumentsBugsTest {
     @Test fun `a short tool argument can wrap beyond four lines`() {
         val stage = ThreadStage(font = 2f)
         try {
@@ -62,12 +57,7 @@ class ToolArgumentsBugsTest {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w320dp-h568dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class StepFactsBugsTest {
     @Test fun `what a step changed and how long it took leave its file a line of its own in large text`() {
         val stage = ThreadStage(font = 2f)
         try {
@@ -84,12 +74,7 @@ class StepFactsBugsTest {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w320dp-h568dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PlanActionsBugsTest {
     @Test fun `save gets its own line when the plan buttons cannot fit side by side`() {
         val stage = ThreadStage(font = 1.8f)
         try {

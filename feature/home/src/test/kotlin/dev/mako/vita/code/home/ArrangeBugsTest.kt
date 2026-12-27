@@ -37,7 +37,7 @@ class ArrangeBugsTest {
         }
         HomeStage { SheetHost(sheets) }.use { stage ->
             stage.font = 2f
-            stage.watch(900)
+            stage.rest(900)
             val handle = stage.places(Regex("^Move Draft$")).values.singleOrNull()
             assertTrue("Handle at $handle in ${stage.words()}", handle != null && handle + 48 <= stage.root.height / stage.density)
         }

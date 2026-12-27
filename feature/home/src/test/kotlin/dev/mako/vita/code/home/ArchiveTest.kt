@@ -31,7 +31,7 @@ class ArchiveTest {
         mac.keeps(thread("draft", "Review the draft"), thread("other", "Sort the photos"))
         HomeStage(mac) { ArchiveScreen(Route.Archive(query = "draft")) }.use { stage ->
             stage.until("archive") { stage.sees("Review the draft") }
-            stage.watch(500)
+            stage.rest(500)
             assertFalse(stage.sees("Sort the photos"))
             stage.triage("archive")
             stage.press("Review the draft")
@@ -64,7 +64,7 @@ class ArchiveTest {
             two.keeps(thread("d", "Sort the photos"))
             HomeStage(one, two) { ArchiveScreen(Route.Archive()) }.use { stage ->
                 stage.until("both") { stage.sees("Draft a reply") && stage.sees("Sort the photos") }
-                stage.watch(400)
+                stage.rest(400)
                 stage.shot("archive")
                 val words = stage.words()
                 for (mac in listOf("Studio Mac", "Attic Mac")) assertEquals("$mac stands in its heading and nowhere else: $words", 1, words.count { mac in it })
@@ -79,7 +79,7 @@ class ArchiveTest {
                 stage.until("all of them again") { stage.sees("Draft a reply") }
                 stage.dark = false
                 stage.font = 2f
-                stage.watch(400)
+                stage.rest(400)
                 stage.shot("archive-large-light")
             }
         }
@@ -96,7 +96,7 @@ class ArchiveSwipeTest {
         val row = """{"id":"a","projectId":"p","title":"Draft a reply","modelSelection":{"instanceId":"codex","model":"m"},"providerInstanceId":"codex","runtimeMode":"full-access","interactionMode":"default","createdAt":"${StandInMac.Then}","updatedAt":"${StandInMac.Then}","archivedAt":"${StandInMac.Then}"}"""
         mac.answers["orchestration.getArchivedShellSnapshot"] = { json("""{"projects":[${mac.projects[0]}],"threads":[$row]}""") }
         HomeStage(mac) { ArchiveScreen(Route.Archive()) }.use { stage ->
-            stage.until("the thread") { stage.sees("Draft a reply") }; stage.watch(600)
+            stage.until("the thread") { stage.sees("Draft a reply") }; stage.rest(600)
             val at = stage.places(Regex("Draft a reply")).values.first() + 10f
             stage.finger(MotionEvent.ACTION_DOWN, Offset(385f, at))
             repeat(14) { stage.finger(MotionEvent.ACTION_MOVE, Offset(385f - 25f * (it + 1), at)) }

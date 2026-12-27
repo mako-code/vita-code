@@ -65,17 +65,19 @@ class ForgePicturesTest {
     private fun said(node: SemanticsNode) = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
     private fun words() = nodes().flatMap(::said)
 
-    private fun turn(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        // As many pictures as [ms] have, however busy this computer is.
-        var pictures = 0L
-        do {
-            pictures++
-            Snapshot.sendApplyNotifications()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            roots().forEach { it.measureAndLayoutForTest() }
+    private fun turn(ms: Long) = repeat((ms / 16 + 1).toInt()) {
+        Snapshot.sendApplyNotifications()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+        roots().forEach { it.measureAndLayoutForTest() }
+    }
+
+    /** The loader works on other threads. Goes on until [met], or for some seconds at most. */
+    private fun until(met: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!met() && System.currentTimeMillis() < end) {
+            turn(16)
             Thread.sleep(4)
-        } while (System.currentTimeMillis() < end || pictures * 16 < ms)
+        }
     }
 
     @Test fun `a stranger's picture waits for a tap, the code host's own loads`() {
@@ -110,13 +112,19 @@ class ForgePicturesTest {
                 }
             }
             window = controller.get().window.decorView
+            // Both are on the page from the start, and the stranger's comes first. By the time the other one was
+            // asked for, and some time after, it would have been too.
+            until { asked.any { "user-attachments" in it } && loadFrom("pictures.example") in words() }
             turn(1_500)
+            Thread.sleep(100)
+            turn(100)
             assertEquals("A stranger's picture is not fetched before a tap", emptyList<String>(), asked.filter { "pictures.example" in it })
             assertTrue("The code host's own pictures load as before: $asked", asked.any { "user-attachments" in it })
             assertTrue("It names its host: ${words()}", loadFrom("pictures.example") in words())
 
             val tile = generateSequence(nodes().first { loadFrom("pictures.example") in said(it) }) { it.parent }.first { it.config.getOrNull(SemanticsActions.OnClick)?.action != null }
             tile.config[SemanticsActions.OnClick].action!!()
+            until { asked.any { "pictures.example" in it } && loadFrom("pictures.example") !in words() }
             turn(1_500)
             assertTrue("After the tap it is asked for: $asked", asked.any { "pictures.example" in it })
             assertTrue(loadFrom("pictures.example") !in words())

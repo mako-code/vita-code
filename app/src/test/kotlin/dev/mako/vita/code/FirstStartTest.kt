@@ -112,6 +112,11 @@ class FirstStartTest {
             until("the example threads") { hears("Clean up the build folder") && hears("Rounding of totals") && hears("New start page") && hears("Faster search") && hears("npm run clean") }
             assertTrue("marked as what they are: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             turn(900); shot("look-1-home")
+            tap("Gallery", wait = 700)
+            until("Gallery explains that it needs a computer") { hears("This needs your computer") && hears("Back") }
+            assertEquals("the way out appears once: ${spoken()}", 1, spoken().count { it == "Connect a computer" })
+            tap("Back", wait = 700)
+            until("back in the sample") { hears("Sample workspace") && hears("Allow once") }
             tap("Allow once")
             until("the agent goes on and is done", 12_000) { hears("210 MB") }
             turn(700); shot("look-2-answered")

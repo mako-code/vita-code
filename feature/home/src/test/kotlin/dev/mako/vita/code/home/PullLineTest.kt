@@ -20,7 +20,7 @@ class PullLineTest {
     }.use { stage ->
         for (size in sizes) {
             stage.font = size
-            stage.watch(200)
+            stage.rest(200)
             stage.shot("pull-line-${say(R.string.home_pull_changes).length}-$size")
             for (words in listOf(say(R.string.home_menu_pull, 123), say(R.string.home_pull_changes))) assertTrue("all of “$words” at $size", stage.whole(words))
         }

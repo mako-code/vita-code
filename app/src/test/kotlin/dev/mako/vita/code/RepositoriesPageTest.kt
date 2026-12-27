@@ -1,10 +1,18 @@
 package dev.mako.vita.code
 
+import dev.mako.vita.code.data.Prefs
+import dev.mako.vita.code.review.ReviewPrefs
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.arr
+import dev.mako.vita.protocol.review.PullListControls
+import dev.mako.vita.protocol.review.RepositoryChoice
 import dev.mako.vita.protocol.str
+import java.io.File
 import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,6 +52,12 @@ class RepositoriesPageTest {
         answers["issueTrackers.list"] = { json("""{"trackers":[],"bindings":{"w":{"tracker":"linear","scope":"OPS"}}}""") }
         answers["pullRequests.listStats"] = { json("""{"stats":[]}""") }
         answers["pullRequests.invalidate"] = { json("{}") }
+    }
+
+    /** What the next start of the app would read. The settings of this one stay in memory for as long as the test runs. */
+    private fun Phone.savedChoice(): RepositoryChoice {
+        val once = CoroutineScope(Job())
+        return try { Prefs(File(app.filesDir, "prefs.json"), once)[ReviewPrefs.repositories] } finally { once.cancel() }
     }
 
     private fun Phone.open() { tap("Filter", 700); tap("Repositories", 700) }
@@ -104,8 +118,22 @@ class RepositoriesPageTest {
             until("the company's, too") { sees("Trouble with app") && !sees("Trouble with tool") }
             go("Pull requests"); until("also here") { sees("3 open") }
 
-            // It outlives the app, and a filter that is reset leaves it alone.
+            // The next start of the app finds it.
+            val chosen = graph.prefs[ReviewPrefs.repositories]
+            assertEquals(listOf("upstream/tool"), repositories.map { it.second }.filterNot { chosen.shows("github.com/$it") })
+            until("it is saved") { savedChoice() == chosen }
+            // Screens that begin anew show the same.
             recreate(); go("Pull requests"); until("still the same ones") { sees("3 open") }
+
+            // Filters that are reset leave it alone.
+            fun controls() = graph.prefs[ReviewPrefs.pullControls].values
+            tap("Filter", 700); tap("Order", 700); tap("Newest created", 900)
+            until("something to reset") { controls().any { it.sort == "created" } }
+            tap("Filter", 700); tap("Reset filters", 900)
+            until("nothing is filtered") { controls().all { it == PullListControls() } }; turn(700)
+            assertEquals(chosen, graph.prefs[ReviewPrefs.repositories])
+            assertTrue("${words()}", sees("3 open") && sees("1 repository is not shown") && !sees("Change 1 of tool"))
+            assertEquals(listOf("p", "q", "w"), mac.asked("pullRequests.list").last()["projectIds"].arr()?.map { it.str() })
             end()
         }
     }

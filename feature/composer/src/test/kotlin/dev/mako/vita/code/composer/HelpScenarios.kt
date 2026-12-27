@@ -98,7 +98,7 @@ internal class HelpTest : WritingTest() {
         tap("Undo"); until("back") { draft().string == mine }; turn(700); assertFalse(sees("Undo"))
 
         // Typing ends the offer to go back, and one tap sends.
-        tap("Send", long = true); smart.finishes(polish, "Fix the login."); until("the new words") { "Fix the login." in draft().string }
+        tap("Polish"); smart.finishes(polish, "Fix the login."); until("the new words") { "Fix the login." in draft().string }
         assertTrue("a chip the answer lost is still there", chip in draft().string); turn(900); assertTrue(canTap("Undo"))
         type("Fix the login. Today."); assertFalse(sees("Undo"))
         tap("Send"); until("sent") { mac.asked("message.dispatch").size == 1 }

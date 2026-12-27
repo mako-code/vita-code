@@ -6,7 +6,6 @@ import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
-import java.security.Security
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -28,16 +27,16 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class SmartEngineTest {
-    private fun engine(mac: HelperComputer, limits: SmartLimits = SmartLimits(), folder: File = RuntimeEnvironment.getApplication().filesDir, initial: Alertness = Alertness.Awake, act: suspend (SmartEngine, EnvironmentConnection) -> Unit): Unit = HelperPhone(mac).use { phone ->
+    private fun engine(mac: HelperComputer, limits: SmartLimits = SmartLimits(), folder: File = RuntimeEnvironment.getApplication().filesDir, initial: Alertness = Alertness.Awake, act: suspend Prefs.(SmartEngine, EnvironmentConnection) -> Unit): Unit = HelperPhone(mac).use { phone ->
         val context = RuntimeEnvironment.getApplication()
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val prefs = Prefs(File(context.filesDir, "prefs-${System.nanoTime()}.json"), phone.scope)
         Language.start(context, prefs)
         runBlocking(Dispatchers.Default) {
             phone.connect()
             phone.connections.single().alertness = initial
             val smart = SmartEngine(context, SmartComputers(MutableStateFlow(phone.connections)) { false }, prefs, phone.scope, limits, folder)
-            act(smart, phone.connections.single())
+            prefs.act(smart, phone.connections.single())
         }
     }
 
@@ -158,6 +157,35 @@ class SmartEngineTest {
             val task = smart.polishTask("k", "x", "mac", null)
             until("finished", 20_000) { task.finished == 1 }
             assertTrue(mac.helpers.single().let { !it.deleted && !it.archived })
+            assertEquals("looked at once, and the answer did not wait for more", 1, mac.asked("orchestration.getThreadProjection").size)
+        }
+    }
+
+    @Test
+    fun `a deletion this phone has no right to is asked for once, and again when it has`() = HelperComputer().use { mac ->
+        mac.agent = { it.answer("Fine.") }
+        mac.forbid += "thread.delete"
+        val folder = java.nio.file.Files.createTempDirectory("forbidden").toFile()
+        engine(mac, folder = folder) { smart, _ ->
+            until("ready") { smart.ready.value }
+            val task = smart.polishTask("k", "x", "mac", null)
+            until("finished", 20_000) { task.finished == 1 }
+            assertEquals(1, mac.asked("thread.delete").size)
+            assertTrue(!mac.helpers.single().deleted)
+        }
+        mac.forbid.clear()
+        engine(mac, folder = folder) { _, _ -> until("put away") { mac.leftBehind().isEmpty() } }
+    }
+
+    @Test
+    fun `a deletion that is refused for the moment is asked for again`() = HelperComputer().use { mac ->
+        mac.agent = { it.answer("Fine.") }
+        mac.refuse["thread.delete"] = 2
+        engine(mac) { smart, _ ->
+            val task = smart.polishTask("k", "x", "mac", null)
+            until("finished", 20_000) { task.finished == 1 }
+            until("put away") { mac.leftBehind().isEmpty() }
+            assertEquals(3, mac.asked("thread.delete").size)
         }
     }
 
@@ -275,12 +303,21 @@ class SmartEngineTest {
 
     @Test
     fun `an agent that reaches for a tool is stopped, and its words are not used`() = HelperComputer().use { mac ->
-        mac.agent = { it.say("Merging it for you."); it.tool("mcp__t3-code__pull_request_merge"); Thread.sleep(400); it.acts("merged") ; it.answer("Done") }
+        mac.agent = {
+            it.usage = HelperComputer.json("""{"model":"sample","turnTokenUsage":{"inputTokens":2000,"cachedInputTokens":1000,"outputTokens":1000}}""")
+            it.say("Merging it for you.")
+            it.tool("mcp__t3-code__pull_request_merge")
+        }
         engine(mac, SmartLimits(lookMs = 100)) { smart, _ ->
             val task = smart.polishTask("k", "fix crash", "mac", null)
             until("given up") { task.error != null }
             assertTrue(task.error!!.contains("tool"))
             assertEquals("" to 0, task.text to task.finished)
+            val uses = this[DevicePrefs.helpUses]
+            assertEquals(1, uses.counts.values.single())
+            val usage = uses.usage.values.single().single()
+            assertEquals(3_000L, usage.tokens.total)
+            assertEquals(false, usage.estimated)
             until("put away") { mac.leftBehind().isEmpty() }
             assertEquals(1, mac.asked("thread.stop").size)
         }
@@ -373,7 +410,7 @@ class SmartEngineTest {
 
     @Test
     fun `lines of one turn share a thread, and it goes when nobody looks`() = HelperComputer().use { mac ->
-        val row = mac.thread("work", "Fix the crash", reply = null)
+        val row = mac.thread("work", "Fix the crash", reply = null, ageMs = HelperComputer.UnderWayMs)
         row.turns.last().say("Reading the parser.")
         mac.agent = { it.answer("Currently: Reading the parser\nNext: Run the tests") }
         engine(mac) { smart, _ ->
@@ -390,6 +427,26 @@ class SmartEngineTest {
     }
 
     @Test
+    fun `news that came after a shared look still get their line`() = HelperComputer().use { mac ->
+        val row = mac.thread("work", "Fix the crash", reply = null, ageMs = HelperComputer.UnderWayMs)
+        mac.agent = { it.answer("Currently: Reading the parser\nNext: Run the tests") }
+        engine(mac) { smart, host ->
+            until("ready") { smart.ready.value && "work" in host.shell.value.threads }
+            val before = host.shell.value.threads.getValue("work")
+            // Somebody else looks just before the agent does something. Then its row stands still.
+            host.look("work")
+            delay(5)
+            row.turns.last().say("Reading the parser.")
+            until("the new row") { host.shell.value.threads["work"] != before }
+            val key = ThreadKey("mac", "work")
+            val leave = smart.follow(key)
+            until("a line", 20_000) { smart.progress(key) == ProgressLine("Reading the parser") }
+            leave()
+            until("put away") { mac.leftBehind().isEmpty() }
+        }
+    }
+
+    @Test
     fun `a short reply needs no summary, and a late one does not hold up the notification`() = HelperComputer().use { mac ->
         engine(mac, SmartLimits(summaryMs = 300)) { smart, _ ->
             assertNull(smart.summary("mac", "Done."))
@@ -399,7 +456,7 @@ class SmartEngineTest {
 
     @Test
     fun `a helper is written down before it starts, and until it is gone`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = java.nio.file.Files.createTempDirectory("ledger").toFile()
         SmartLedger(Vault(folder)).apply { add("mac", "a"); add("mac", "b"); add("mini", "c"); remove("b") }
         // As the next start of the app reads it.

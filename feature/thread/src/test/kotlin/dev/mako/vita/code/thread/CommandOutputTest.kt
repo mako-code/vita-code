@@ -22,23 +22,21 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The live output of a command. Each test has its own class, since Compose keeps one dispatcher for each process. */
-abstract class CommandOutputTest {
-    protected val stream = "orchestration.subscribeCommandOutput"
+/** The live output of a command. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CommandOutputTest {
+    private val stream = "orchestration.subscribeCommandOutput"
 
-    internal fun ThreadStage.until(what: String, now: () -> Boolean) {
+    private fun ThreadStage.until(what: String, now: () -> Boolean) {
         repeat(300) { if (now()) return; turn(30) }
         error("never $what: ${words()}")
     }
 
-    protected fun frame(text: String) = buildJsonObject { put("kind", "append"); put("text", text); put("running", true) }
-    protected val item = TurnItem("run", "command_execution", "t", "r1", ordinal = 9, status = "running", input = JsonPrimitive("make"), startedAt = 1, updatedAt = 1)
-}
+    private fun frame(text: String) = buildJsonObject { put("kind", "append"); put("text", text); put("running", true) }
+    private val item = TurnItem("run", "command_execution", "t", "r1", ordinal = 9, status = "running", input = JsonPrimitive("make"), startedAt = 1, updatedAt = 1)
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class RefusedOutputTest : CommandOutputTest() {
     @Test
     fun `a refused stream is said and thrown at nobody`() {
         val stage = ThreadStage()
@@ -77,12 +75,7 @@ class RefusedOutputTest : CommandOutputTest() {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LongOutputTest : CommandOutputTest() {
     @Test
     fun `a line that is read stays where it is while more is printed than is kept`() {
         val stage = ThreadStage()
@@ -107,12 +100,7 @@ class LongOutputTest : CommandOutputTest() {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class EndedOutputTest : CommandOutputTest() {
     @Test
     fun `a line that is read stays where it is when the command ends`() {
         val stage = ThreadStage()

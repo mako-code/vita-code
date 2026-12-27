@@ -85,7 +85,7 @@ class PetBelowTest {
     private fun under(seconds: Float): Float {
         var held = 0
         val all = (seconds * 120).toInt()
-        repeat(all) { time += 8_333_333; room.frames(1); if (it % 30 == 0) room.picture(); if (below.shown) held++ }
+        repeat(all) { time += 8_333_333; room.frames(1); if (it % 30 == 0) room.draw(); if (below.shown) held++ }
         return held / all.toFloat()
     }
 

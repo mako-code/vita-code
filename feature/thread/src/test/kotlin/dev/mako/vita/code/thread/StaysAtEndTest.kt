@@ -32,6 +32,7 @@ import dev.mako.vita.code.ui.motion.arriving
 import dev.mako.vita.code.ui.motion.rememberArrival
 import java.time.Duration
 import kotlin.random.Random
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +70,12 @@ class StaysAtEndTest {
         Robolectric.buildActivity(ComponentActivity::class.java).setup()
     }
     private val activity = controller.get()
+
+    /** All windows without a recomposer of their own share one dispatcher in a process. What still waits in it here would hold up the next test. */
+    @After fun close() {
+        controller.pause().stop().destroy()
+        frames(3)
+    }
 
     private fun roots(view: View): List<RootForTest> =
         (if (view is RootForTest) listOf(view) else emptyList()) + if (view is ViewGroup) (0 until view.childCount).flatMap { roots(view.getChildAt(it)) } else emptyList()
@@ -145,7 +152,6 @@ class StaysAtEndTest {
         }
         val seeds = System.getenv("VITA_SEEDS")?.toInt() ?: 60
         val lost = (1..seeds).mapNotNull { open(it, touched = it > seeds / 2) }
-        controller.pause().stop().destroy()
         println("$seeds openings, $shown rows seen at their ends")
         assertEquals("${lost.size} of $seeds left the end:\n${lost.take(8).joinToString("\n")}", 0, lost.size)
     }

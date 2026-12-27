@@ -19,14 +19,14 @@ class FailedCardTest {
         failed("b", "Move the search")
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("both cards") { stage.sees("npm ERR! code 1") && stage.sees("Failed") }
-            stage.watch(500)
+            stage.rest(500)
             assertEquals("one says it in its line", 1, stage.words().count { it == "Failed" })
             assertEquals("and the other beside it", 1, stage.states().count { it == "Failed" })
             // Android says one state of a thing, and here that has to be whether it is chosen.
             stage.menu("Build the shop")
             stage.press("Select")
             stage.until("choosing") { stage.sees("1 selected") }
-            stage.watch(300)
+            stage.rest(300)
             assertEquals("while threads are chosen", 0, stage.states().count { it == "Failed" })
         }
     }

@@ -18,6 +18,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import mockwebserver3.MockResponse
 import mockwebserver3.MockResponseBody
+import mockwebserver3.SocketEffect
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -61,14 +62,15 @@ class DevicePageTest {
 
     private fun screen(orientation: String = "portrait") = byteArrayOf(0x82.toByte()).plus("""{"width":1178,"height":2556,"orientation":"$orientation","inputUnavailable":false}""".toByteArray()).toByteString()
 
+    /** Has no length, so only the end of the connection tells the app that this was all. */
     private fun endless(bytes: ByteArray) = MockResponse.Builder().addHeader("Content-Type", "application/octet-stream").body(object : MockResponseBody {
         override val contentLength = -1L
         override fun writeTo(sink: BufferedSink) {
             sink.write(bytes)
             sink.flush()
-            while (!over) Thread.sleep(50)
+            while (!over) Thread.sleep(10)
         }
-    }).build()
+    }).setHeader("Connection", "close").onResponseEnd(SocketEffect.ShutdownConnection).build()
 
     private fun open(sessions: Int = 1, dark: Boolean = true, font: Float = 1f, rtl: Boolean = false) {
         val devices = listOf("A" to "iPhone 17 Pro", "B" to "iPad mini").take(sessions)
@@ -98,7 +100,7 @@ class DevicePageTest {
         stage.until("the device's view") { stage.find(stage.root) { it is DeviceView } != null }
         surface()
         stage.until("a picture and controls") { stream().phase.value == DeviceStream.Phase.Live && stream().input.value }
-        stage.turn(200)
+        stage.pass(400)
     }
 
     private fun stream() = DeviceView::class.java.getDeclaredField("stream").apply { isAccessible = true }.get(stage.view<DeviceView>()) as DeviceStream
@@ -123,7 +125,7 @@ class DevicePageTest {
         assertEquals("""03 {"type":"begin","x":0.25,"y":0.5}""", said().first())
         controls!!.send(screen("landscape_left"))
         stage.until("it is turned") { stream().shape.value?.rotation == 90 }
-        stage.turn(200)
+        stage.pass(400)
         assertTrue("wider than tall", stage.view<DeviceView>().let { it.width > it.height })
         stage.shot("d-turned")
     }
@@ -144,7 +146,7 @@ class DevicePageTest {
         for ((orientation, x, y) in listOf(Triple("portrait", 0.25f, 0.4f), Triple("landscape_left", 0.4f, 0.75f), Triple("landscape_right", 0.6f, 0.25f), Triple("portrait_upside_down", 0.75f, 0.6f))) {
             controls!!.send(screen(orientation))
             stage.until(orientation) { stream().shape.value?.rotation == mapOf("portrait" to 0, "landscape_left" to 90, "portrait_upside_down" to 180, "landscape_right" to 270)[orientation] }
-            stage.turn(300)
+            stage.pass(600)
             val (rawX, rawY) = Regex("\"x\":([0-9.]+),\"y\":([0-9.]+)").find(touched())!!.destructured
             assertEquals(orientation, x, rawX.toFloat(), 0.01f)
             assertEquals(orientation, y, rawY.toFloat(), 0.01f)
@@ -167,7 +169,7 @@ class DevicePageTest {
         (stage.host.javaClass.getDeclaredField("_link").apply { isAccessible = true }.get(stage.host) as MutableStateFlow<Link>).value = Link.Connecting
         stage.until("the loss") { stage.sees("Connection lost") }
         assertFalse(stage.sees("Controls paused"))
-        stage.turn(300)
+        stage.pass(600)
         stage.shot("d-lost")
     }
 
@@ -188,7 +190,7 @@ class DevicePageTest {
         for (name in listOf("stream.avcc", "stream.mjpeg")) mac.pages["/api/device-hub/vendor/serve-sim/helper/A/$name"] = { MockResponse.Builder().code(404).build() }
         over = true
         stage.until("the picture is gone", 40_000) { stream().phase.value != DeviceStream.Phase.Live }
-        stage.turn(200)
+        stage.pass(400)
         assertFalse(view.keepScreenOn)
     }
 
@@ -200,7 +202,7 @@ class DevicePageTest {
         stage.host.stop()
         @Suppress("UNCHECKED_CAST")
         (stage.host.javaClass.getDeclaredField("_link").apply { isAccessible = true }.get(stage.host) as MutableStateFlow<Link>).value = Link.Connecting
-        stage.turn(200)
+        stage.pass(400)
         assertEquals("the stream does not say it", DeviceStream.Phase.Live, stream().phase.value)
         assertFalse(view.keepScreenOn)
     }

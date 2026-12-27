@@ -165,7 +165,7 @@ class RelayPageTest {
 }
 
 /** The same to look at, when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RelayPictures {

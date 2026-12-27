@@ -33,13 +33,9 @@ class AgentsBugsTest {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class AgentTranscriptBugsTest {
     @Test
+    @Config(qualifiers = "w411dp-h891dp-420dpi")
     fun `a tool input grows past twenty lines`() {
         val stage = ThreadStage()
         try {

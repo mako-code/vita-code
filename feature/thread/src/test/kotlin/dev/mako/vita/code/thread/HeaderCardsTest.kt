@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.seenPictures
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.LimitReport
 import dev.mako.vita.protocol.LimitWindow
+import dev.mako.vita.protocol.Lineage
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.ServerModel
 import dev.mako.vita.protocol.ServerProvider
@@ -21,6 +22,24 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HeaderCardsTest {
+    @Test fun `the header follows changes to the parent even without a new message`() {
+        val stage = ThreadStage()
+        try {
+            val list = Script.shell()
+            val state = Script().apply { turn("Review"); say("Ready") }.state().copy(
+                thread = json("""{"id":"t","launchedFrom":{"threadId":"parent","title":"Design review"}}"""),
+            )
+            stage.show(list, state)
+            fun started() = stage.words().any { "Started by Design review" in it }
+            assertTrue(stage.words().toString(), stage.waitFor(::started))
+            val fork = list.threads.getValue("t").copy(lineage = Lineage(parentThreadId = "origin"))
+            stage.set(list.copy(threads = mapOf("t" to fork)))
+            assertTrue("the launch label survived a fork", stage.waitFor { !started() && stage.words().any { "Pocket" in it } })
+            stage.set(list)
+            assertTrue("restoring the original shell restores its launch label", stage.waitFor(::started))
+        } finally { stage.end() }
+    }
+
     @Test fun `context and recent pictures open in place and Back keeps the conversation`() {
         val stage = ThreadStage()
         try {

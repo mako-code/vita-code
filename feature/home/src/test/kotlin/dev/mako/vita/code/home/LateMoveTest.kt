@@ -35,7 +35,7 @@ class LateMoveTest {
             val actions = HomeActions(store, HomeUi(), navigator, HomeFrame(), stage.root, CoroutineScope(Dispatchers.Main))
             val gone = "${shop.mac.id}:two"
             stage.until("all who work") { listOf("one", "two", "three").all { "${shop.mac.id}:$it" in store.atWork() } }
-            stage.watch(500)
+            stage.rest(500)
 
             shop.rests("two", "Errand two", Instant.now())
             stage.until("one has ended") { gone !in store.atWork() }

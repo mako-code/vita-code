@@ -29,11 +29,13 @@ internal abstract class HoldPictures(private val name: String, look: String = ""
         Bitmap.createBitmap(root.width, tall, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it).apply { translate(0f, (tall - root.height).toFloat()) }) }
     }
 
+    override fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
+
     open fun prepare() = Unit
 
     @Test
     fun film() = with(stage) {
-        val folder = File(System.getenv("VITA_PICTURES").also { assumeTrue(it != null) }!!, name).apply { deleteRecursively(); mkdirs() }
+        val folder = File(System.getenv("VITA_PICTURES")!!, name).apply { deleteRecursively(); mkdirs() }
         graph.prefs[ComposerPrefs.holdHint] = true
         offer(Three); open(); prepare(); type(text); turn(700)
         val help = Help.of(draft(), smart, null)

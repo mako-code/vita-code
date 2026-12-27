@@ -8,9 +8,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MorePagesTest {
     private val host = mutableMapOf("1" to (listOf("a", "b") to "2"), "2" to (listOf("c") to "3"), "3" to (listOf("d") to null))
     private val read: suspend (String) -> Pair<List<String>, String?> = { host.getValue(it) }

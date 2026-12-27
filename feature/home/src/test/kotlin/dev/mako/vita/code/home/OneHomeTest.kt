@@ -91,7 +91,7 @@ class OneHomeTest {
             // Narrowed to a project, the page is about that project. The headline is about everything.
             val headline = "Clean up the build folder waits for you"
             assertTrue(stage.sees(headline))
-            stage.press("Filter and more"); stage.watch(500); stage.press("Project"); stage.watch(500); stage.press("Website")
+            stage.press("Filter and more"); stage.rest(500); stage.press("Project"); stage.rest(500); stage.press("Website")
             stage.until("the page says what it shows") { stage.sees("Only Website") }
             stage.watch(1_200)
             stage.shot("one-home-filtered")
@@ -105,8 +105,8 @@ class OneHomeTest {
             stage.until("all of them again") { stage.sees("For you") && stage.sees("Receipt") }
             stage.frame.wish = HomeWish.Only(shop.mac.id, "q")
             stage.until("one project") { stage.sees("Only Website") }
-            stage.watch(500)
-            stage.press("Filter and more, on"); stage.watch(500); stage.press("Reset filters")
+            stage.rest(500)
+            stage.press("Filter and more, on"); stage.rest(500); stage.press("Reset filters")
             stage.until("all of them once more") { stage.sees("For you") && !stage.sees("Only Website") }
         }
     }
@@ -117,14 +117,14 @@ class OneHomeTest {
             stage.until("the last of them") { stage.sees(titles.last()) }
             stage.watch(800)
             val before = titles.map { stage.y(it) }
-            stage.press("Filter and more"); stage.watch(500); stage.press("Select threads"); stage.watch(1_000)
+            stage.press("Filter and more"); stage.rest(500); stage.press("Select threads"); stage.rest(1_000)
             assertEquals("nothing moves because of it", before, titles.map { stage.y(it) })
             assertTrue(stage.frame.busy)
             stage.tap(Offset(200f, stage.y(titles[0])!! + 110f))
             stage.tap(Offset(200f, stage.y(titles[5])!! + 6f))
             stage.until("two are chosen") { stage.sees("2 selected") }
             assertEquals("nothing was allowed", emptyList<String>(), stage.answered)
-            stage.watch(500)
+            stage.rest(500)
             stage.shot("one-home-select")
             stage.press("Select visible")
             stage.until("all of the page") { stage.sees("${titles.size} selected") }
@@ -154,13 +154,13 @@ class HomeFieldTest {
     fun `the search stays at the upper edge, and other pages lead to what they mean`() = Shop(more = 30).use { shop ->
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.until("the threads") { stage.sees("Rounding of totals") }
-            stage.watch(800)
+            stage.rest(800)
             assertTrue("Gallery should sit by the headline, even with a full board", (stage.y("Gallery") ?: Float.MAX_VALUE) in 0f..180f)
             assertEquals("one Gallery shortcut", 1, stage.words().count { it == "Gallery" })
             stage.shot("gallery-board")
             val way = mutableListOf<Float>()
             repeat(3) { stage.drag(700f, -500f) { stage.y(Field)?.let(way::add) } }
-            stage.watch(1_200) { stage.y(Field)?.let(way::add) }
+            stage.rest(1_200) { stage.y(Field)?.let(way::add) }
             assertTrue("it only goes up, and then stands still: $way", way.zipWithNext().all { (before, after) -> after <= before + 0.5f })
             stage.shot("field-stays")
             assertEquals("Gallery travels with search when the headline leaves", 1, stage.words().count { it == "Gallery" })
@@ -168,19 +168,19 @@ class HomeFieldTest {
             val top = stage.y(Field)!!
             assertTrue("at the upper edge: $top", top in 0f..40f)
             stage.drag(700f, -300f) { assertEquals("and stays there", top, stage.y(Field)!!, 0.5f) }
-            stage.watch(600) { assertEquals("and stays there", top, stage.y(Field)!!, 0.5f) }
+            stage.rest(600) { assertEquals("and stays there", top, stage.y(Field)!!, 0.5f) }
             stage.tap(Offset(150f, top + 10f))
             stage.until("the search") { stage.sees("Cancel") }
             assertEquals("nothing below it was touched", emptyList<String>(), stage.opened)
-            stage.watch(600)
+            stage.rest(600)
             stage.shot("field-search")
             stage.press("Cancel")
-            stage.watch(600)
+            stage.rest(600)
 
             fun wish(wish: HomeWish, what: String, there: () -> Boolean) {
                 stage.frame.wish = wish
                 stage.until(what) { stage.frame.wish == null && there() }
-                stage.watch(500)
+                stage.rest(500)
             }
             wish(HomeWish.Settled, "what is settled") { stage.sees("Old errand 0") }
             stage.shot("wish-settled")
@@ -205,7 +205,7 @@ class EmptyHomeTest {
         repeat(4) { mac.thread("old$it", """{"title":"Old errand $it","settledOverride":"settled","settledAt":"$at","status":"completed","latestRunId":"r","latestRunCompletedAt":"$at","latestUserMessageAt":"${at.plusSeconds(it.toLong())}"}""") }
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("what comes next") { stage.sees("Continue where you left off") && stage.sees("Start a new thread") }
-            stage.watch(600)
+            stage.rest(600)
             stage.shot("empty-settled")
             assertTrue(stage.sees("Old errand 3") && stage.y("Settled")!! > stage.y("Shop")!!)
             stage.press("Next")
@@ -213,7 +213,7 @@ class EmptyHomeTest {
             assertTrue(stage.sees("Settled"))
             stage.press("Next")
             stage.until("the offers are back") { stage.sees("Continue where you left off") && stage.sees("Start a new thread") }
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Settled")
             stage.until("they are open") { stage.sees("Old errand 0") }
             assertEquals("the last one is not said twice", 1, stage.words().count { it == "Old errand 3" })
@@ -225,14 +225,14 @@ class EmptyHomeTest {
         mac.projects = emptyList()
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("no projects") { stage.sees("No projects yet") }
-            stage.watch(600)
+            stage.rest(600)
             stage.shot("empty-project")
             stage.press("Add a project")
             assertEquals(1, stage.opened.size)
         }
         HomeStage { HomePane(it) }.use { stage ->
             stage.until("no computer") { stage.sees("Add a computer") }
-            stage.watch(600)
+            stage.rest(600)
             stage.shot("empty-computer")
         }
     }
@@ -275,7 +275,7 @@ class EmptyHomeTest {
         }
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("its words") { stage.sees("Now I will look at the discounts") }
-            stage.watch(600); stage.shot("own-words")
+            stage.rest(600); stage.shot("own-words")
             assertTrue("only the last sentence: ${stage.words()}", !stage.sees("The sum is right"))
         }
     }
