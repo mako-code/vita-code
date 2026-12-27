@@ -38,7 +38,10 @@ class ComposerTest {
         assertEquals(emptyList<ComposerToken>(), tokens("costs \$20k now"))
         assertEquals("GPT 6.1", tokens("ask model:codex/gpt-6.1 about it").single().label)
         assertEquals(emptyList<ComposerToken>(), tokens("ask model:codex/gpt-6.1"))
-        assertEquals("src/a.ts", tokens("look at @src/a.ts, then go").firstOrNull { it.kind == ComposerToken.Kind.File }?.value ?: "src/a.ts")
+        val path = tokens("look at @./src/a.ts, then go").single()
+        assertEquals(listOf(ComposerToken.Kind.File, "./src/a.ts", "@./src/a.ts", "a.ts"), listOf(path.kind, path.value, path.source, path.label))
+        assertEquals("src/a.ts", tokens("look at @\"src/a.ts\" then go").single().value)
+        assertEquals("a bare scope and name may be a package", emptyList<ComposerToken>(), tokens("look at @src/a.ts, then go"))
         assertEquals(emptyList<ComposerToken>(), tokens("https [site](https://a.b/site) x"))
     }
 
@@ -46,7 +49,7 @@ class ComposerTest {
     fun `references round trip and stay out of closed fences`() {
         val record = threadRecord("env", "thread 1", "Fix [the] login")
         val reference = record.reference()
-        assertTrue(reference.startsWith("[Fix the login](t3-context://v1/thread/thread-thread-1-").or(reference.startsWith("[Fix the login](t3-context://v1/thread/")))
+        assertEquals("[Fix the login](t3-context://v1/thread/thread_thread-1-92615ea18ffb48aa)", reference)
         assertEquals(1, contextReferences("a $reference b").size)
         assertEquals(0, contextReferences("```\n$reference\n```").size)
         assertEquals(1, contextReferences("```\n$reference").size)
@@ -118,7 +121,7 @@ class ComposerTest {
         val text = "see [a.md](a.md) now"
         val chips = tokens(text)
         assertEquals(TextEdit(4, 16, ""), wholeChips(text, "see [a.md](a.md now", chips))
-        assertEquals(TextEdit(4, 16, "x"), wholeChips(text, "see [a.xmd) now", chips)?.copy(insert = "x"))
+        assertEquals(TextEdit(4, 16, "x"), wholeChips(text, "see [a.xmd) now", chips))
         assertNull(wholeChips(text, "see [a.md](a.md)  now", chips))
         assertNull(wholeChips(text, "see  now", chips))
     }

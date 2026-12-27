@@ -5,12 +5,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
  * The chats in tools/gaps, by which a change of the prompts is judged. With VITA_GAPS set to a folder it writes there
  * what a model is asked for each of them, once with the rules as they were and once as they are, and reads the answers
- * that tools/gaps/ask.py puts beside them. Without it only the set itself is checked.
+ * that tools/gaps/ask.py puts beside them. Without it that part is skipped, and only the set and the rules are checked.
  */
 class GapSetTest {
     @Serializable
@@ -30,8 +31,10 @@ class GapSetTest {
         else -> WritingPrompts.polishReply(chat.raw, chat.title, "Shop", Transcripts.build(chat.chat.map { it[0] to it[1] }))
     }
 
-    /** The rules as they stand in the prompt, which are its longest part that no chat changes. */
-    private fun rules(kind: String): String = prompt(set.first { it.kind == kind }).whole.substringAfter("</vita_code_instructions>").let { whole -> whole.substring(whole.indexOf("        You are ".trimStart()), whole.lastIndexOf("</examples>") + "</examples>".length) }
+    /** The rules a prompt was made with, as the computer's own text model gets them: all that follows the fence. */
+    private fun rules(chat: Chat): String = prompt(chat).instructions.substringAfter(PromptFence.Rule + "\n\n", "")
+
+    private fun before(kind: String): String = File(root, "tools/gaps/before/$kind.txt").readText()
 
     private fun folded(words: String) = words.lowercase().filter { it.isLetterOrDigit() }
 
@@ -43,21 +46,40 @@ class GapSetTest {
             assertTrue(chat.id, chat.min <= chat.max && chat.max <= if (chat.kind == "draft") 2 else 1)
             for (answer in chat.answers) assertTrue("${chat.id}: $answer", folded(answer) in folded(chat.words))
         }
-        for (kind in listOf("draft", "polish", "reply")) assertTrue(kind, prompt(set.first { it.kind == kind }).whole.contains(rules(kind)))
+    }
+
+    @Test
+    fun `every chat is asked by the rules of its kind, which are not the ones from before`() {
+        val limits = mapOf("draft" to "No more than two such places", "polish" to "Never more than one gap", "reply" to "Never more than one gap")
+        assertEquals(limits.keys, set.map { it.kind }.toSet())
+        for ((kind, limit) in limits) {
+            val chats = set.filter { it.kind == kind }
+            val rules = chats.map(::rules).distinct().single()
+            assertTrue(kind, rules.startsWith("You are ") && rules.endsWith("</examples>"))
+            assertTrue("$kind: $limit", limit in rules.replace(Regex("\\s+"), " "))
+            for (chat in chats) {
+                val whole = prompt(chat).whole
+                assertEquals("${chat.id} holds the rules once", 2, whole.split(rules).size)
+                assertTrue("${chat.id} is asked the same", whole.replace(rules, before(kind)) != whole)
+            }
+        }
+        assertEquals("each kind has rules of its own", limits.size, set.map(::rules).distinct().size)
     }
 
     private class Score { var gaps = 0; var needless = 0; var missing = 0; var many = 0; var answers = 0; var invented = 0; var raw = 0; var read = 0 }
 
     @Test
     fun `writes out what is asked, and reads what came back`() {
-        val folder = System.getenv("VITA_GAPS")?.let(::File) ?: return
+        val path = System.getenv("VITA_GAPS")
+        assumeTrue("VITA_GAPS names no folder", !path.isNullOrBlank())
+        val folder = File(path!!)
         val table = StringBuilder("| | before | now |\n| --- | --- | --- |\n")
         val notes = StringBuilder()
         val scores = listOf("before", "now").associateWith { Score() }
         for ((time, score) in scores) for (chat in set) {
             val whole = prompt(chat).whole
             val asked = File(folder, "$time/${chat.id}.prompt.txt").apply { parentFile.mkdirs() }
-            asked.writeText(if (time == "now") whole else whole.replace(rules(chat.kind), File(root, "tools/gaps/before/${chat.kind}.txt").readText()).also { assertTrue("${chat.id} is asked the same", it != whole) })
+            asked.writeText(if (time == "now") whole else whole.replace(rules(chat), before(chat.kind)).also { assertTrue("${chat.id} is asked the same", it != whole) })
             for (file in asked.parentFile.listFiles { _, name -> name.startsWith("${chat.id}.answer") }.orEmpty().sorted()) {
                 val written = cleanMessage(file.readText())
                 val read = readGaps(written, bracketsIn(prompt(chat).material))

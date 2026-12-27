@@ -195,6 +195,19 @@ fun allowsPreviewTunnel(config: ServerConfig?): Boolean {
     return config.settings["enablePreviewTunnel"].bool() != false && policy != false
 }
 
+private const val LongestName = 120
+private val safeEnding = Regex("\\.[A-Za-z0-9]{1,16}$")
+
+/** At most [most] characters, without half of one that takes two. */
+private fun String.cutTo(most: Int): String = if (length <= most) this else take(if (this[most - 1].isHighSurrogate() && this[most].isLowSurrogate()) most - 1 else most)
+
+/** A long name is cut before its ending, which says what opens the file. */
+private fun shortName(name: String): String {
+    if (name.length <= LongestName) return name
+    val ending = safeEnding.find(name)?.value.orEmpty()
+    return name.removeSuffix(ending).cutTo(LongestName - ending.length).trimEnd(' ', '.').ifEmpty { "download" } + ending
+}
+
 /** The name a download is saved under. */
 fun downloadName(url: String, disposition: String?): String {
     val header = disposition.orEmpty()
@@ -203,5 +216,5 @@ fun downloadName(url: String, disposition: String?): String {
     val fromHeader = encoded?.let { runCatching { URLDecoder.decode(it.trim().replace("+", "%2B"), "UTF-8") }.getOrNull() } ?: plain?.trim()
     val path = runCatching { URI(url).path }.getOrNull()?.trimEnd('/')?.substringAfterLast('/')
     val name = (fromHeader ?: path).orEmpty().replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "_").trim().trim('.')
-    return name.ifEmpty { "download" }.take(120)
+    return shortName(name.ifEmpty { "download" })
 }

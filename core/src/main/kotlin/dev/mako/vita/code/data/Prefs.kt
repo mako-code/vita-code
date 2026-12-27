@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.obj
 import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -32,7 +33,13 @@ inline fun <reified T> pref(name: String, default: T): Pref<T> = Pref(name, defa
 
 /** Device settings. Reads are instant and never touch the disk; changes are saved shortly after. */
 @OptIn(FlowPreview::class)
-class Prefs(file: File, scope: CoroutineScope, /** What it begins with where there is no file. */ first: JsonObject = JsonObject(emptyMap())) {
+class Prefs(
+    file: File,
+    scope: CoroutineScope,
+    /** What it begins with where there is no file. */
+    first: JsonObject = JsonObject(emptyMap()),
+    io: CoroutineDispatcher = Dispatchers.IO,
+) {
     private val file = AtomicFile(file)
     private val values = MutableStateFlow(
         runCatching { WireJson.parseToJsonElement(String(this.file.keptBytes())).obj() }.getOrNull() ?: first,
@@ -51,7 +58,7 @@ class Prefs(file: File, scope: CoroutineScope, /** What it begins with where the
             // A phone that is full may have room later. By then what counts is what is set by then.
             var attempt = 0
             while (!this.file.keep(values.value.toString().toByteArray())) delay(minOf(60_000L, 1_000L shl attempt++.coerceAtMost(6)))
-        }.launchIn(scope + Dispatchers.IO)
+        }.launchIn(scope + io)
     }
 
     operator fun <T> get(pref: Pref<T>): T = read(values.value, pref)

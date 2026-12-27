@@ -107,7 +107,8 @@ private class TurnParts(val run: String) {
                 end = maxOf(end, entry.updatedAt)
                 if (entry.fromUser) {
                     sent += entry.id
-                    if (prompt == null) prompt = entry
+                    // A follow-up still counts as a message, but it never replaces the event that woke this turn.
+                    if (prompt == null && entry.startsTurn) prompt = entry
                     if (entry.waitsToSteer) goesOn = true
                 } else {
                     if (entry.streaming) goesOn = true
@@ -149,7 +150,7 @@ private class TurnParts(val run: String) {
 
     fun turn(run: Run?, asked: FeedEntry.Message?, startMissing: Boolean, waits: Boolean): FeedTurn {
         // What was sent into it says nothing about a beginning that is not here yet.
-        val began = asked ?: prompt.takeUnless { startMissing && !beginsAwake }
+        val began = asked ?: prompt
         val reply = (answer ?: note)?.let { FeedReply(it.id, it.text) } ?: other
         val outcome = when (run?.status) {
             "failed" -> FeedTurn.Outcome.Failed
@@ -176,7 +177,7 @@ fun turnsOf(feed: List<FeedEntry>, state: ThreadState, latest: FeedRun?): List<F
     val waiting = if (state.requests.any { it.status == "pending" }) TurnRecaps.waiting(state) else emptySet()
     val partial = state.historyCursor != null || state.partial
     val turns = parts.values.mapIndexed { index, one ->
-        val startMissing = one.prompt?.startsTurn != true && (index == 0 && partial || state.gaps.any { it.runId == one.run })
+        val startMissing = one.prompt == null && (index == 0 && partial || state.gaps.any { it.runId == one.run })
         // Others of its messages were sent into it, or answered a question.
         val began = if (startMissing) runs[one.run]?.userMessageId else null
         val asked = if (began == null) null else state.messages.find { it.id == began && it.role == "user" && it.createdBy != "agent" && it.scheduledTaskId == null }

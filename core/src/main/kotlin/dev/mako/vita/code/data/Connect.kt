@@ -190,7 +190,8 @@ class Connect internal constructor(
     private suspend fun forget() {
         generation++
         accountToken = null
-        change { Stored(clientToken = it.clientToken) }
+        // A deliberate sign-out must also clear an account we couldn't read at startup.
+        change(force = true) { Stored(clientToken = it.clientToken) }
         _machines.value = ConnectMachines()
         onSignedOut()
         _account.value = AccountState.SignedOut
@@ -391,8 +392,12 @@ class Connect internal constructor(
     suspend fun approve(request: HostRequest) = relay.approve(accountToken(), request)
     suspend fun reject(request: HostRequest) = relay.reject(accountToken(), request)
 
-    private fun change(transform: (Stored) -> Stored) {
-        stored.update(transform)
+    private fun change(force: Boolean = false, transform: (Stored) -> Stored) {
+        stored.update { before ->
+            val after = transform(before)
+            if (!force && after == before) return
+            after
+        }
         // What the phone does not take now stays in [stored], and the vault writes it as soon as it can.
         scope.launch(Dispatchers.IO) { vault.save(FileName, Stored.serializer()) { stored.value } }
     }

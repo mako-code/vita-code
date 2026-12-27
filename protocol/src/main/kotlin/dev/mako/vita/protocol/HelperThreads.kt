@@ -79,6 +79,14 @@ object HelperThreads {
             (known || thread.lineage.sideChat && thread.lineage.parentThreadId?.let { it in places.homes } == true)
 
     /**
+     * Whether to check [mayDelete] again soon. A computer may still be reporting rights and home threads,
+     * but waiting won't undo a rename or move. Only [mayDelete] can authorize removal.
+     */
+    fun mayStillQualify(thread: ThreadShell, places: HelperPlaces): Boolean =
+        thread.title in ownTitles && (places.scratchProjectId == null || thread.projectId == places.scratchProjectId) &&
+            (thread.lineage.parentThreadId == null || thread.lineage.sideChat)
+
+    /**
      * Whether [thread] looks like a helper that an earlier version left behind. Every sign of that can be written on
      * the computer, so such a thread is only shown to the user, who is asked before it goes.
      */

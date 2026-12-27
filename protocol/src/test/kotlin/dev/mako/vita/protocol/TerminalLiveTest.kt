@@ -81,9 +81,10 @@ class TerminalLiveTest {
             // While nobody watches, more is printed. Coming back brings only that.
             call("terminal.write") { put("data", "echo back-$((1+1))\r") }
             kotlinx.coroutines.delay(700)
-            val before = screen.length
+            val before = screen.toString()
             attach({ "back-2" in screen })
-            assertTrue(screen.startsWith(screen.substring(0, before)))
+            assertTrue("what was there stays", screen.startsWith(before))
+            assertTrue("it comes only once", "vita-42" !in screen.substring(before.length))
             assertTrue(state.sequence!! > seen)
             assertEquals(0, state.shell)
 

@@ -37,6 +37,7 @@ import dev.mako.vita.protocol.str
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -453,6 +454,8 @@ class Drafts(
     private val scope: CoroutineScope,
     /** Ids of the saved machines, or null while they are not read yet. */
     private val machines: StateFlow<Set<String>?> = MutableStateFlow(null),
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val observe: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /** The drafts opened last. Every chat that is opened has one, so the others stay only while something shows them. */
     private val live = LinkedHashMap<String, Draft>(16, 0.75f, true)
@@ -505,7 +508,7 @@ class Drafts(
         private set
 
     init {
-        scope.launch(Dispatchers.IO) {
+        scope.launch(io) {
             val first = vault.look(FileName, unread)
             val stored = readable((first as? Kept.Some)?.value.orEmpty())
             take(stored, complete = first !is Kept.Unread)
@@ -571,7 +574,7 @@ class Drafts(
         val kept = WeakReference(draft)
         // Observe the initial text before open() hands the draft to its editor. If the first
         // change races the observer's first read, an entire one-edit reply can otherwise be lost.
-        watched += Watched(key, kept, scope.launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+        watched += Watched(key, kept, scope.launch(observe, start = CoroutineStart.UNDISPATCHED) {
             snapshotFlow { kept.get()?.takeIf { !it.ended }?.snapshot() }.drop(1).takeWhile { it != null }.filterNotNull().collect { next ->
                 kept.get()?.touched = true
                 // What was only read from the disk is no news, and keeps its time.
@@ -684,7 +687,7 @@ class Drafts(
     internal suspend fun forgetAndSave(environmentId: String) {
         awaitLoaded()
         forget(environmentId)
-        if (whole) withContext(Dispatchers.IO) {
+        if (whole) withContext(io) {
             vault.save(FileName, serializer) { saved.value }
         }
     }

@@ -59,20 +59,38 @@ class PullRouterTest {
     fun `nothing leaves without trust on both sides or with another account`() = runTest {
         for ((mine, theirs, account) in listOf(Triple(RouteTrust.Off, RouteTrust.Act, "42"), Triple(RouteTrust.Act, RouteTrust.Off, "42"), Triple(RouteTrust.Act, RouteTrust.Act, "43"))) {
             val here = Machine("a", mine)
-            val there = Machine("b", theirs, account)
+            // Nearer than the first computer, so a change would go there first if it might.
+            val there = Machine("b", theirs, account, local = true)
             val router = PullRouter(backgroundScope) { listOf(here, there) }
             router.call(here, "pullRequests.activity", ref.json())
             router.call(here, "pullRequests.comment", ref.json())
-            assertTrue((there.methods - "routingIdentity").isEmpty())
+            // With trust on both sides it is asked who it is, once for the read and once for the change, and nothing more.
+            val asked = if (mine == RouteTrust.Act && theirs == RouteTrust.Act) 2 else 0
+            assertEquals("$mine, $theirs, $account", List(asked) { "routingIdentity" }, there.methods)
             assertEquals(listOf("activity", "comment"), here.methods.filter { it in setOf("activity", "comment") })
         }
         val here = Machine("a", RouteTrust.Read)
-        val there = Machine("b", RouteTrust.Act)
+        val there = Machine("b", RouteTrust.Act, local = true)
         val router = PullRouter(backgroundScope) { listOf(here, there) }
         router.call(here, "pullRequests.activity", ref.json())
         router.call(here, "pullRequests.comment", ref.json())
         assertTrue("activity" in there.methods)
         assertFalse("comment" in there.methods)
+        assertTrue("comment" in here.methods)
+    }
+
+    @Test
+    fun `a change needs full trust on both sides to go to a nearer computer`() = runTest {
+        for ((mine, theirs) in listOf(RouteTrust.Act to RouteTrust.Act, RouteTrust.Act to RouteTrust.Read, RouteTrust.Read to RouteTrust.Act)) {
+            val here = Machine("a", mine)
+            val there = Machine("b", theirs, local = true)
+            PullRouter(backgroundScope) { listOf(here, there) }.call(here, "pullRequests.comment", ref.json())
+            val trusted = mine == RouteTrust.Act && theirs == RouteTrust.Act
+            val (does, leaves) = if (trusted) there to here else here to there
+            assertEquals("$mine, $theirs", 1, does.methods.count { it == "comment" })
+            assertFalse("$mine, $theirs", "comment" in leaves.methods)
+            if (trusted) assertEquals("42", there.heard.single { it.first == "comment" }.second["expectedAccountId"].str())
+        }
     }
 
     @Test

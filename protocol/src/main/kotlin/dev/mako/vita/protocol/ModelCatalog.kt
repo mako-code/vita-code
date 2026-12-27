@@ -188,13 +188,13 @@ class ModelCatalog(
         return selection.copy(options = if (values.isEmpty()) null else JsonArray(values))
     }
 
-    /** "High · 1M · Fast": the options in the words the picker uses. */
-    fun summary(selection: ModelSelection?, message: String = ""): String {
+    /** Read the draft only for models whose effective effort can depend on the words typed. */
+    fun summary(selection: ModelSelection?, message: () -> String = { "" }): String {
         val shown = options(selection)
         val first = shown.firstOrNull { !it.isSwitch }
         return shown.mapNotNull { option ->
             when {
-                option === first && option.typedOnly.isNotEmpty() && isUltrathink(message) -> "Ultrathink"
+                option === first && option.typedOnly.isNotEmpty() && isUltrathink(message()) -> "Ultrathink"
                 option.isSwitch -> option.label.takeIf { option.on }?.let { if (option.id == "fastMode") ComposerWords.current.fastOption() else it }
                 option.reasoning || option.chosen?.default == false -> option.chosen?.label
                 else -> null

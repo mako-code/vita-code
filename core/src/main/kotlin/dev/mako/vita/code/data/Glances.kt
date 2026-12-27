@@ -32,28 +32,35 @@ internal val RpcException.saysMissing: Boolean get() = "$message $error".let { s
 /** What a look at a working thread leaves behind: its runs and lists, and [words] of its agent about what it is at. */
 class Glimpse(val state: ThreadState, val words: String?)
 
+/** A thread as it was read, and its [row] in the list from before that. News of a later row may be missing in [state]. */
+internal class Glance(val state: ThreadState, val row: ThreadShell?)
+
 /**
  * Looks at conversations now and then, for whoever shows a line about them and not the conversation. A followed thread
  * brings every word of its agent as a message of its own, some forty a second. The thread list tells anyway that
  * something happened, so only then is it looked at again.
  */
 internal class Glances(private val connection: EnvironmentConnection, private val scope: CoroutineScope, private val every: Long = 3_000) {
-    private class Seen(val at: Long, val state: ThreadState)
+    private class Seen(val at: Long, val glance: Glance)
 
     private val seen = ConcurrentHashMap<String, Seen>()
     private val looking = ConcurrentHashMap<String, Mutex>()
 
     /** The recent part of a thread as it is now, or was a moment ago when somebody else asked. Null when it can't be had. */
-    suspend fun look(threadId: String): ThreadState? = looking.getOrPut(threadId, ::Mutex).withLock {
-        seen[threadId]?.takeIf { System.nanoTime() - it.at < FreshMs * 1_000_000 }?.let { return it.state }
-        val state = page(threadId) ?: return null
-        val now = Seen(System.nanoTime(), state)
+    suspend fun look(threadId: String): ThreadState? = glance(threadId)?.state
+
+    /** Like [look], for whoever has to know which news it holds. */
+    suspend fun glance(threadId: String): Glance? = looking.getOrPut(threadId, ::Mutex).withLock {
+        seen[threadId]?.takeIf { System.nanoTime() - it.at < FreshMs * 1_000_000 }?.let { return it.glance }
+        val row = connection.shell.value.threads[threadId]
+        val glance = Glance(page(threadId) ?: return null, row)
+        val now = Seen(System.nanoTime(), glance)
         seen[threadId] = now
         scope.launch {
             delay(FreshMs)
             seen.remove(threadId, now)
         }
-        state
+        glance
     }
 
     /** A server from before pages has none, so there the thread is followed until it has said what it is. */
@@ -98,12 +105,20 @@ internal class Glances(private val connection: EnvironmentConnection, private va
             if (next?.activeRunId != null) {
                 val list = known?.items?.maxByOrNull { it.updatedAt }
                 val waited = System.nanoTime() - looked >= (if (list == null) FindMs else WholeMs) * 1_000_000
+                // A look somebody else had a moment ago can be older than this row. Then its news are still to come.
+                var told: ThreadShell? = next
                 val now = when {
-                    known?.activeRun?.id != next.activeRunId || next.itemCount != items && waited -> look(threadId)?.let { whole -> words = whole.ownWords(System.currentTimeMillis()); whole.onlyPlans() }?.also { looked = System.nanoTime(); items = next.itemCount }
-                    list != null && next != row -> item(threadId, list.id)?.let { fresh -> known?.run { copy(items = this.items.map { if (it.id == fresh.id) fresh else it }) } }
+                    known?.activeRun?.id != next.activeRunId || next.itemCount != items && waited -> glance(threadId)?.let { whole ->
+                        words = whole.state.ownWords(System.currentTimeMillis())
+                        looked = System.nanoTime()
+                        told = whole.row
+                        items = whole.row?.itemCount ?: -1
+                        whole.state.onlyPlans()
+                    }
+                    list != null && next != row -> item(threadId, list.id)?.let { fresh -> known.run { copy(items = this.items.map { if (it.id == fresh.id) fresh else it }) } }
                     else -> null
                 }
-                row = next
+                row = told
                 if (now != null) {
                     known = now
                     emit(Glimpse(now, words))

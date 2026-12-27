@@ -4,10 +4,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -19,11 +23,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A connection nobody uses has to let the phone sleep. */
+/** A connection nobody uses has to let the phone sleep. The lines are real, and only the time on them is made up. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class IdleSocketTest {
     private val heard = CopyOnWriteArrayList<String>()
 
-    private fun socket(block: suspend (RpcSocket) -> Unit) {
+    /** The connection's own clock and waits. It stands still until a test moves it. */
+    private val time = TestCoroutineScheduler()
+
+    private fun socket(block: suspend CoroutineScope.(RpcSocket) -> Unit) {
         val web = MockWebServer()
         web.enqueue(MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
@@ -34,9 +42,9 @@ class IdleSocketTest {
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
         }).build())
         web.start()
-        val scope = CoroutineScope(Dispatchers.Default)
+        val scope = CoroutineScope(StandardTestDispatcher(time))
         val client = OkHttpClient.Builder().readTimeout(0, TimeUnit.SECONDS).build()
-        val rpc = RpcSocket.open(client, Request.Builder().url(web.url("/ws")).build(), scope)
+        val rpc = RpcSocket.open(client, Request.Builder().url(web.url("/ws")).build(), scope, clock = { time.currentTime })
         try {
             runBlocking {
                 withTimeout(5_000) { rpc.awaitOpen() }
@@ -50,24 +58,58 @@ class IdleSocketTest {
         }
     }
 
+    private fun pass(ms: Long) {
+        time.advanceTimeBy(ms)
+        time.runCurrent()
+    }
+
+    /** Waits for [count] messages at the server. What is due at this moment is done meanwhile, but no time passes. */
+    private suspend fun messages(count: Int): List<String> {
+        withTimeout(5_000) {
+            while (heard.size < count) {
+                time.runCurrent()
+                delay(2)
+            }
+        }
+        return heard.toList()
+    }
+
+    private fun asked(text: String, method: String) = """"tag":"$method"""" in text
+
     @Test
     fun `an idle connection says nothing for five seconds, and then asks once`() = socket { rpc ->
-        delay(4_500)
-        assertEquals("messages in four and a half seconds", 0, heard.size)
-        delay(1_500)
-        assertEquals(listOf("""{"_tag":"Ping"}"""), heard.toList())
+        // Messages stay in order on a line, so whatever had been said before a question would stand before it.
+        pass(4_999)
+        val first = launch(Dispatchers.Default) { runCatching { rpc.call("something.first") } }
+        assertTrue("nothing was said in all that time", asked(messages(1).single(), "something.first"))
+        pass(1)
+        assertEquals("""{"_tag":"Ping"}""", messages(2)[1])
+        pass(4_999)
+        val second = launch(Dispatchers.Default) { runCatching { rpc.call("something.second") } }
+        messages(3).let { all -> assertTrue("it asked once: $all", all.size == 3 && asked(all[2], "something.second")) }
         assertTrue("it is still open", !rpc.closed.isCompleted)
+        first.cancelAndJoin()
+        second.cancelAndJoin()
     }
 
     @Test
     fun `one that is left waits quietly for the last answer`() = socket { rpc ->
-        val scope = CoroutineScope(Dispatchers.Default)
-        val asking = scope.launch { runCatching { rpc.call("something.slow") } }
-        delay(200)
+        val asking = launch(Dispatchers.Default) { runCatching { rpc.call("something.slow") } }
+        assertTrue(asked(messages(1).single(), "something.slow"))
         rpc.retire()
-        delay(800)
-        assertEquals("only the question itself", 1, heard.size)
+        pass(4_000)
+        val marker = launch(Dispatchers.Default) { runCatching { rpc.call("something.marker") } }
+        messages(2).let { all -> assertTrue("only the question itself: $all", all.size == 2 && asked(all[1], "something.marker")) }
         assertTrue("it stays open for the answer", !rpc.closed.isCompleted)
-        asking.cancel()
+        marker.cancelAndJoin()
+        assertTrue("the first question is still open", !rpc.closed.isCompleted)
+        asking.cancelAndJoin()
+        assertTrue("and goes once nobody waits any more", rpc.closed.isCompleted)
+    }
+
+    @Test
+    fun `retiring a socket with no outstanding requests closes it without a timer`() = socket { rpc ->
+        rpc.retire()
+        assertTrue(rpc.closed.isCompleted)
     }
 }

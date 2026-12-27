@@ -43,20 +43,56 @@ fun approvalParts(text: String, limit: Int = 20_000): List<ApprovalPart> {
 private const val OptionValue = "(?:\"[^\"]*\"|'[^']*'|\\\\[\\s\\S]|[^\\s\"'\\\\])++"
 private const val GitCommand = "\\bgit(?:\\s+(?:(?:-[Cc]|--(?:git-dir|work-tree|namespace))\\s+$OptionValue|-{1,2}\\w[\\w-]*(?:=$OptionValue)?))*+\\s+"
 
-private val risks = listOf(
+private val lineEnd = Regex("\\n")
+private val partEnd = Regex("[|;&]")
+
+/** Whether [option] stands after [verb] and before [end]. What was looked through once is not looked through again for a later [verb]. */
+private fun has(command: String, verb: Regex, option: Regex, end: Regex): Boolean {
+    var tried = IntRange.EMPTY
+    var match = verb.find(command)
+    while (match != null) {
+        val from = match.range.last + 1
+        if (from !in tried) {
+            val to = end.find(command, from)?.range?.first ?: command.length
+            if (option.containsMatchIn(command.substring(from, to))) return true
+            tried = from..to
+        }
+        match = verb.find(command, match.range.first + 1)
+    }
+    return false
+}
+
+private val push = Regex("${GitCommand}push\\b")
+private val forced = Regex("--force|\\s-f\\b|--delete|\\s\\+")
+private val reset = Regex("${GitCommand}reset\\b")
+private val hard = Regex("--hard")
+
+private fun has(pattern: String, option: RegexOption? = null): (String) -> Boolean = (if (option == null) Regex(pattern) else Regex(pattern, option))::containsMatchIn
+
+// `(?dm:^(?>.*?x))` is the first x of a line, which only a line feed ends. Trying each of them would take for ever where there are many.
+private val risks = listOf<Pair<(String) -> Boolean, ThreadWords.() -> String>>(
     // `--rm` is an option of other commands. After xargs the names come later, so rm stands there without any.
-    Regex("(?<!-)\\brm\\s+\\S|\\bxargs\\b[^|;&]{0,80}?(?<!-)\\brm(?![\\w.-])|\\brmdir\\b|\\bshred\\b|\\bfind\\b.*-delete|${GitCommand}clean\\b|\\btruncate\\b") to ThreadWords::riskDeletesFiles,
-    Regex("${GitCommand}push\\b.*(?:--force|\\s-f\\b|--delete|\\s\\+)|${GitCommand}reset\\b[^|;&]*--hard|${GitCommand}(?:rebase|filter-branch|filter-repo)\\b|${GitCommand}branch\\s+-D") to ThreadWords::riskRewritesHistory,
-    Regex("\\bsudo\\b|\\bdoas\\b|\\bchmod\\s+(?:-R\\s+)?[0-7]*7[0-7]{2}\\b|\\bchown\\b") to ThreadWords::riskAdministrator,
-    Regex("(?:curl|wget)\\b[^|;&]*\\|\\s*(?:sudo\\s+)?(?:ba|z|da)?sh\\b|\\beval\\b.*\\$\\(\\s*(?:curl|wget)") to ThreadWords::riskInternetCode,
-    Regex("\\bdrop\\s+(?:table|database|schema)\\b|\\bdelete\\s+from\\b|\\btruncate\\s+table\\b", RegexOption.IGNORE_CASE) to ThreadWords::riskDeletesData,
-    Regex("\\b(?:mkfs|fdisk|diskutil|dd)\\b") to ThreadWords::riskWritesDisk,
-    Regex("${GitCommand}push\\b|\\b(?:npm|pnpm|yarn|cargo|gem|twine)\\s+publish\\b|\\bgh\\s+(?:pr|release|repo)\\s+(?:create|merge|delete)\\b|\\bterraform\\s+(?:apply|destroy)\\b|\\bkubectl\\s+(?:apply|delete)\\b") to ThreadWords::riskPublic,
-    Regex("\\b(?:curl|wget|scp|rsync|ssh|nc)\\b") to ThreadWords::riskNetwork,
+    has("(?<!-)\\brm\\s+\\S|\\bxargs\\b[^|;&]{0,80}?(?<!-)\\brm(?![\\w.-])|\\brmdir\\b|\\bshred\\b|(?dm:^(?>.*?\\bfind\\b).*-delete)|${GitCommand}clean\\b|\\btruncate\\b") to ThreadWords::riskDeletesFiles,
+    has("${GitCommand}(?:rebase|filter-branch|filter-repo)\\b|${GitCommand}branch\\s+-D").let { other ->
+        { it: String -> other(it) || has(it, push, forced, lineEnd) || has(it, reset, hard, partEnd) }
+    } to ThreadWords::riskRewritesHistory,
+    has("\\bsudo\\b|\\bdoas\\b|\\bchmod\\s+(?:-R\\s+)?[0-7]*7[0-7]{2}\\b|\\bchown\\b") to ThreadWords::riskAdministrator,
+    has("(?:^|[|;&])(?>[^|;&]*?(?:curl|wget)\\b)[^|;&]*+\\|\\s*(?:sudo\\s+)?(?:ba|z|da)?sh\\b|(?dm:^(?>.*?\\beval\\b).*\\$\\(\\s*(?:curl|wget))") to ThreadWords::riskInternetCode,
+    has("\\bdrop\\s+(?:table|database|schema)\\b|\\bdelete\\s+from\\b|\\btruncate\\s+table\\b", RegexOption.IGNORE_CASE) to ThreadWords::riskDeletesData,
+    has("\\b(?:mkfs|fdisk|diskutil|dd)\\b") to ThreadWords::riskWritesDisk,
+    has("${GitCommand}push\\b|\\b(?:npm|pnpm|yarn|cargo|gem|twine)\\s+publish\\b|\\bgh\\s+(?:pr|release|repo)\\s+(?:create|merge|delete)\\b|\\bterraform\\s+(?:apply|destroy)\\b|\\bkubectl\\s+(?:apply|delete)\\b") to ThreadWords::riskPublic,
+    has("\\b(?:curl|wget|scp|rsync|ssh|nc)\\b") to ThreadWords::riskNetwork,
 )
 
+// A shell drops a backslash and the line break after it, even within a word. After an even number of them the line does end.
+private val continuedLine = Regex("(?<!\\\\)((?:\\\\{2})*+)\\\\\\n")
+
 /** The gravest thing a command plainly does, in a few words. Null says nothing about safety. */
-fun commandRisk(command: String): String? = risks.firstOrNull { (pattern, _) -> pattern.containsMatchIn(command) }?.second?.invoke(threadWords)
+fun commandRisk(command: String): String? {
+    val joined = if ("\\\n" in command) command.replace(continuedLine, "$1") else command
+    // As it is written counts too: in a comment or in single quotes the lines stay apart.
+    return risks.firstOrNull { (names, _) -> names(command) || joined != command && names(joined) }?.second?.invoke(threadWords)
+}
 
 /** Risks that cannot be taken back. Their card makes declining the easy answer. */
 fun isGrave(risk: String?): Boolean = risk != null && risk != threadWords.riskNetwork() && risk != threadWords.riskPublic()

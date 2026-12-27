@@ -127,12 +127,13 @@ internal class SmartProgress(
         else if (row != follow.seen && System.nanoTime() >= follow.lookAgain) {
             follow.lookAgain = System.nanoTime() + (if (inFront) LookMs else AwayLookMs) * 1_000_000
             follow.asking = scope.launch(Dispatchers.Default) {
-                val state = computer.look(follow.thread.threadId) ?: return@launch
+                val glance = computer.glance(follow.thread.threadId) ?: return@launch
                 synchronized(this@SmartProgress) {
                     follow.asking = null
-                    if (follows[follow.thread] === follow) consider(follow, state, now, every)
-                    // Still due after that, so there was nothing new in it.
-                    follow.seen = row.takeIf { follow.pacer.due(now, runId, startedAt, every) }
+                    if (follows[follow.thread] !== follow || runNow(follow) != runId || glance.state.activeRun?.id != runId) return@synchronized
+                    consider(follow, glance.state, now, every)
+                    // Still due after that, so there was nothing new in it. A shared look can be older than the row is now.
+                    follow.seen = glance.row.takeIf { follow.pacer.due(now, runId, startedAt, every) }
                 }
             }
         }

@@ -211,7 +211,9 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
         if (slot != null && held == null) release(slot)
         val threadId = held?.threadId ?: UUID.randomUUID().toString()
         val turn = HelperTurn(held?.runs.orEmpty())
-        var ended: ThreadState? = null
+        var ended = false
+        var observed: ThreadState? = null
+        var said = ""
         var acted = false
         var kept = false
         val since = computer.serverNow()
@@ -224,10 +226,10 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
                 slot?.thread = ProgressThread(computer.id, threadId, slot.runId, 0, emptySet(), System.currentTimeMillis())
                 start(computer, threadId, feature, prompt.whole, selection)
             }
-            var said = ""
             // A turn that waits for an approval nobody gives ends here too.
             val done = withTimeoutOrNull(limits.answerMs) {
                 computer.thread(threadId).firstOrNull { state ->
+                    observed = state
                     acted = turn.acted(state)
                     if (acted) return@firstOrNull true
                     val text = turn.answer(state)
@@ -239,10 +241,7 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
                 } ?: throw IOException(sentence(R.string.core_smart_unread))
             } ?: throw SmartException(sentence(R.string.core_smart_slow))
             if (acted) throw SmartActed(sentence(R.string.core_smart_acted))
-            ended = done
-            val usage = done.helperUsage(computer.id, model.slug, held?.runs.orEmpty())
-            if (usage != null) record(usage)
-            else if (said.isNotBlank()) record(HelperUsage(computer.id, model.slug, TokenCounts(textTokens(prompt.whole), outputTokens = textTokens(said)), estimated = true))
+            ended = true
             if (said.isBlank()) throw SmartException(if (turn.failed(done)) sentence(R.string.core_smart_failed, model.provider, computer.saved.label) else sentence(R.string.core_smart_empty))
             if (slot != null && !slot.closed) {
                 // From here on whoever closes the slot ends the thread. While it counts as written in, closing leaves that to this turn.
@@ -257,8 +256,13 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
             writing -= threadId
             if (!kept) {
                 if (slot?.thread?.threadId == threadId) slot.thread = null
-                withContext(NonCancellable) { end(computer, threadId, running = ended == null, acted = if (acted) turn else null, feature = feature, since = since) }
+                withContext(NonCancellable) { end(computer, threadId, running = !ended, acted = if (acted) turn else null, feature = feature, since = since) }
             }
+            // Stopping a helper discards its words, but the provider may already have counted tokens.
+            // Only estimate from a complete answer. A partial reply can't tell us what the provider generated.
+            val usage = observed?.helperUsage(computer.id, model.slug, held?.runs.orEmpty())
+            if (usage != null) record(usage)
+            else if (ended && said.isNotBlank()) record(HelperUsage(computer.id, model.slug, TokenCounts(textTokens(prompt.whole), outputTokens = textTokens(said)), estimated = true))
         }
     }
 
@@ -385,7 +389,8 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
         false
     }
 
-    private enum class Done { Yes, Unknown, No }
+    /** [Never] is a no that asking again a moment later does not change. The next sweep still looks again. */
+    private enum class Done { Yes, Unknown, No, Never }
 
     /** Asks a few times, because a computer can refuse while something under a thread is still stopping. */
     private suspend fun insist(block: suspend () -> Done): Done {
@@ -394,11 +399,17 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
             last = try {
                 block()
             } catch (error: RpcException) {
-                if ("already archived" in "${error.message} ${error.error}") Done.Yes else if (error.saysMissing) Done.Unknown else Done.No
+                when {
+                    // This phone lacks the right to do it.
+                    error.errorTag == "EnvironmentAuthorizationError" -> Done.Never
+                    "already archived" in "${error.message} ${error.error}" -> Done.Yes
+                    error.saysMissing -> Done.Unknown
+                    else -> Done.No
+                }
             } catch (_: IOException) {
                 return Done.No
             }
-            if (last == Done.Yes) break
+            if (last == Done.Yes || last == Done.Never) break
             delay(pause)
         }
         return last
@@ -434,7 +445,10 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
     private suspend fun remove(computer: EnvironmentConnection, threadId: String): Done = insist {
         val thread = look(computer, threadId) ?: return@insist Done.Unknown
         val known = withContext(Dispatchers.IO) { ledger.of(computer.id) }.any { it.threadId == threadId }
-        if (!HelperThreads.mayDelete(thread, places(computer), known)) return@insist Done.No
+        val places = places(computer)
+        if (!HelperThreads.mayDelete(thread, places, known)) {
+            return@insist if (HelperThreads.mayStillQualify(thread, places)) Done.No else Done.Never
+        }
         computer.dispatch("thread.delete") { put("threadId", threadId) }
         Done.Yes
     }
@@ -493,7 +507,7 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
                     // A short network interruption can reconnect the same computer many times.
                     // Remember a complete scan only. Each deletion still rechecks the thread.
                     var scannedAt: Long? = null
-                    combine(computer.shell.map { it.live }, computer.link, computer.scopes, computer.alertnesss) { live, _, scopes, mode ->
+                    combine(computer.shell.map { it.live }, computer.link, computer.scopes, computer.alertnessFlow) { live, _, scopes, mode ->
                         // Background cleanup must wait for session permissions before reading the archive.
                         if (live && scopes != null && computer.mayStartWork()) mode else Alertness.Asleep
                     }.distinctUntilChanged().collectLatest { mode ->

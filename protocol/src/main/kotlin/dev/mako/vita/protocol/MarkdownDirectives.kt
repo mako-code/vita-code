@@ -42,16 +42,90 @@ private val web = Regex("^https?://", RegexOption.IGNORE_CASE)
  * and leaves everything it does not know, and all code, as it was. While a text is still arriving,
  * a directive that has only begun is held back.
  */
-fun readDirectives(written: String, finished: Boolean = true): DirectiveText {
-    val source = withoutQuestionLines(written, finished)
-    if (":codex-" !in source && "::$Template" !in source && (finished || !source.endsWithStart())) return DirectiveText(source, emptyMap())
-    val out = StringBuilder(source.length)
-    val templates = HashMap<Int, ArtifactTemplate>()
-    var fenced: String? = null
-    val lines = source.split('\n')
-    lines.forEachIndexed { index, line ->
-        if (index > 0) out.append('\n')
-        val growing = !finished && index == lines.lastIndex
+fun readDirectives(written: String, finished: Boolean = true): DirectiveText = DirectiveStream().update(written, finished)
+
+/**
+ * [readDirectives] for a text that is still being written. Lines that have ended are read once, and
+ * each update reads the new ones and the line being written. A text that changed further up is read
+ * from its start again.
+ *
+ * Not for use from two threads at a time.
+ */
+class DirectiveStream {
+    // Most replies have no directives. Allocate the conversion buffer and its
+    // bookkeeping only if there is actually something to convert or hold back.
+    private var lines: DirectiveLines? = null
+    internal val work: Long get() = lines?.work ?: 0L
+
+    fun update(written: String, finished: Boolean = false): DirectiveText {
+        val source = withoutQuestionLines(written, finished)
+        if (":codex-" !in source && "::$Template" !in source && (finished || !source.endsWithStart())) {
+            return DirectiveText(source, emptyMap())
+        }
+        return (lines ?: DirectiveLines().also { lines = it }).update(source, finished)
+    }
+}
+
+private class DirectiveLines {
+    /** What the ended lines became, which are the first [read] characters of [source]. */
+    private val out = StringBuilder()
+    private val templates = HashMap<Int, ArtifactTemplate>()
+    private var source = ""
+    private var read = 0
+    private var fenced: String? = null
+    private var afterTemplate = false
+
+    /** The app's own words in [out], which change with its language. */
+    private var file = ""
+    private val named = HashMap<ArtifactTemplate, String>()
+
+    /** Characters in the lines looked at so far, for tests. */
+    var work = 0L
+        private set
+
+    fun update(source: String, finished: Boolean): DirectiveText {
+        if (!continues(source)) restart()
+        this.source = source
+        out.ensureCapacity(source.length)
+        while (true) {
+            val end = source.indexOf('\n', read)
+            if (end == -1) break
+            line(source.substring(read, end), growing = false)
+            read = end + 1
+        }
+        // The last line may still change, so what it does is undone once it is handed out.
+        val length = out.length
+        val fencedBefore = fenced
+        val afterTemplateBefore = afterTemplate
+        line(source.substring(read), growing = !finished)
+        val shown = DirectiveText(out.toString(), if (templates.isEmpty()) emptyMap() else HashMap(templates))
+        out.setLength(length)
+        templates.keys.removeAll { it >= length }
+        fenced = fencedBefore
+        afterTemplate = afterTemplateBefore
+        return shown
+    }
+
+    /** Compares all that was read, since a card or link kept from an older text would be wrong. */
+    private fun continues(next: String): Boolean =
+        next.regionMatches(0, source, 0, read) && file == threadWords.file() && named.all { (template, words) -> words == template.words() }
+
+    private fun restart() {
+        out.setLength(0)
+        templates.clear()
+        named.clear()
+        read = 0
+        fenced = null
+        afterTemplate = false
+        file = threadWords.file()
+    }
+
+    private fun line(line: String, growing: Boolean) {
+        work += line.length
+        // A blank line on either side keeps a template a paragraph of its own.
+        if (afterTemplate && line.isNotBlank()) out.append('\n')
+        afterTemplate = false
+        if (read > 0) out.append('\n')
         val mark = fence.find(line)?.groupValues?.get(1)
         val open = fenced
         when {
@@ -66,11 +140,10 @@ fun readDirectives(written: String, finished: Boolean = true): DirectiveText {
             else -> {
                 val template = leaf.matchEntire(line.trimEnd('\r'))?.let { templateOf(fields(it.groupValues[2])) }
                 if (template != null) {
-                    // A blank line on either side keeps it a paragraph of its own.
                     if (out.isNotEmpty() && !out.endsWith("\n\n")) out.append('\n')
                     templates[out.length] = template
-                    out.append(threadWords.templateNamed(template.name, template.kind.label))
-                    if (index < lines.lastIndex && lines[index + 1].isNotBlank()) out.append('\n')
+                    out.append(template.words().also { if (!growing) named[template] = it })
+                    afterTemplate = true
                 } else {
                     val shown = if (growing) line.substring(0, line.unfinishedDirective()) else line
                     out.append(if (":codex-" in shown) inlineIn(shown) else shown)
@@ -78,7 +151,8 @@ fun readDirectives(written: String, finished: Boolean = true): DirectiveText {
             }
         }
     }
-    return DirectiveText(out.toString(), templates)
+
+    private fun ArtifactTemplate.words() = threadWords.templateNamed(name, kind.label)
 }
 
 private fun String.endsWithStart(): Boolean = substringAfterLast('\n').let { it.unfinishedDirective() < it.length }

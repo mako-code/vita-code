@@ -28,13 +28,17 @@ class MarkdownLinksTest {
 
     /** What a tap opens is what the loader reads, not what the words look like. */
     @Test fun aLinkIsLocalOnlyWhenItsLoaderSaysSo() {
-        for (href in listOf(
-            "http://evil.com\\@localhost:3000/", "http://evil.com\\\\@localhost:3000/", "http://evil.com\\.localhost:3000/",
-            "http://evil.com/@localhost:3000/", "http://localhost@evil.com/", "http://localhost.evil.com:3000/", "http://evil.com#@localhost:3000/", "http://evil.com?@localhost/",
-            "http://127.0.0.1.evil.com/", "HTTP://EVIL.COM\\@127.0.0.1/",
-        )) {
+        val deceptive = mapOf(
+            "http://evil.com\\@localhost:3000/" to "evil.com", "http://evil.com\\\\@localhost:3000/" to "evil.com", "http://evil.com\\.localhost:3000/" to "evil.com",
+            "http://evil.com/@localhost:3000/" to "evil.com", "http://localhost@evil.com/" to "evil.com", "http://localhost.evil.com:3000/" to "localhost.evil.com",
+            "http://evil.com#@localhost:3000/" to "evil.com", "http://evil.com?@localhost/" to "evil.com",
+            "http://127.0.0.1.evil.com/" to "127.0.0.1.evil.com", "HTTP://EVIL.COM\\@127.0.0.1/" to "evil.com",
+        )
+        for ((href, host) in deceptive) {
             val link = classifyLink(href)
-            if (link !is MdLink.Web) continue
+            assertTrue("$href is $link", link is MdLink.Web)
+            link as MdLink.Web
+            assertEquals(href, host, link.host)
             val loaded = link.url.toHttpUrlOrNull()
             assertEquals(href, loaded?.host, link.host)
             assertEquals(href, loaded.toString(), link.url)

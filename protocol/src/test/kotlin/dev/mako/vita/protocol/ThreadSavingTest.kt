@@ -9,7 +9,6 @@ import kotlin.random.Random
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -21,7 +20,6 @@ import org.junit.Test
 class ThreadSavingTest {
     /** As versions up to 0.6.1 wrote a conversation, which phones have now. */
     private fun ThreadState.asBefore() = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { WireJson.encodeToStream(ThreadState.serializer(), this, it) } }.toByteArray()
-    private fun readBefore(bytes: ByteArray) = GZIPInputStream(ByteArrayInputStream(bytes)).use { WireJson.decodeFromStream(ThreadState.serializer(), it) }
     private fun ThreadState.saved() = ByteArrayOutputStream().also(::saveTo).toByteArray()
     private fun read(bytes: ByteArray) = savedThread(ByteArrayInputStream(bytes))
     private fun packed(text: String) = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray()) } }.toByteArray()
@@ -65,32 +63,13 @@ class ThreadSavingTest {
         )
     }
 
-    /** The middle of many runs for each of [ways], in turns, so that warming up and cleaning up hit all of them alike. */
-    private fun ms(vararg ways: () -> Unit): List<String> {
-        val times = ways.map { ArrayList<Long>() }
-        repeat(100) { round ->
-            ways.forEachIndexed { at, way ->
-                val from = System.nanoTime()
-                way()
-                if (round >= 50) times[at] += System.nanoTime() - from
-            }
-        }
-        return times.map { "%.2f".format(it.sorted()[it.size / 2] / 1e6) }
-    }
-
     @Test
     fun `a saved conversation is smaller than before and says the same`() {
         for ((name, state) in listOf("short" to day(5), "usual" to day(37), "long" to day(200).forNextTime())) {
             val before = state.asBefore()
             val now = state.saved()
-            val plain = WireJson.encodeToString(ThreadState.serializer(), state).length
-            val (openBefore, openNow, openOld) = ms({ readBefore(before) }, { read(now) }, { read(before) })
-            val (saveBefore, saveNow) = ms({ state.asBefore() }, { state.saved() })
-            println(
-                "~~ $name, ${state.rows.size} rows: plain ${plain / 1_000} KB, before ${before.size / 1_000} KB, now ${now.size / 1_000} KB, " +
-                    "open before $openBefore ms, now $openNow ms, a file from before now $openOld ms, save before $saveBefore ms, now $saveNow ms",
-            )
-            assertEquals(state, read(now))
+            assertEquals(name, state, read(now))
+            assertEquals("a file from before ($name)", state, read(before))
             assertTrue("${now.size} of ${before.size}", now.size < before.size)
         }
     }
@@ -131,9 +110,23 @@ class ThreadSavingTest {
     }
 
     @Test
+    fun `streaming a conversation keeps the file handles open for their owners`() {
+        val state = day(2).copy(messages = listOf(Message("mixed", "assistant", "水 🐱 café".repeat(12_000), createdAt = 1, updatedAt = 1)))
+        val out = object : ByteArrayOutputStream() {
+            override fun close() = error("the atomic file still needs to sync")
+        }
+        state.saveTo(out)
+        val input = object : ByteArrayInputStream(out.toByteArray()) {
+            override fun close() = error("the caller owns this stream")
+        }
+        assertEquals(state, savedThread(input))
+    }
+
+    @Test
     fun `a damaged or unknown file is refused and nothing else`() {
         val whole = day(3).saved()
         val broken = listOf(
+            whole.copyOf(whole.size - 1), whole.copyOf().also { it[it.lastIndex - 4] = (it[it.lastIndex - 4].toInt() xor 1).toByte() },
             ByteArray(0), whole.copyOf(whole.size / 2), whole.copyOf().also { it.fill(7, 40, 90) }, "plain words".toByteArray(), packed(""), packed("[]"), packed("""{"saved":3,"state":{},"rows":[]}"""),
             packed("""{"saved":2,"state":{},"rows":[{"visibility":"local","sourceThreadId":"t","sourceItemId":"i","at":4}]}"""),
             packed("""{"saved":2,"state":{},"rows":[{"visibility":"local","sourceThreadId":"t","sourceItemId":"i"}]}"""),

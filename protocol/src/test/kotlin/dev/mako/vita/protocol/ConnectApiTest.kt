@@ -2,9 +2,11 @@ package dev.mako.vita.protocol
 
 import java.io.IOException
 import java.util.Base64
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import mockwebserver3.SocketEffect
 import okhttp3.Headers.Companion.headersOf
 import okhttp3.OkHttpClient
@@ -32,6 +34,9 @@ class ConnectApiTest {
     private fun answer(body: String, code: Int = 200, token: String? = null) =
         server.enqueue(MockResponse(code, if (token == null) headersOf() else headersOf("Authorization", token), body))
 
+    /** The next request that arrived. One that was never sent fails the test instead of hanging it. */
+    private fun taken(): RecordedRequest = checkNotNull(server.takeRequest(5, TimeUnit.SECONDS)) { "No request arrived" }
+
     private fun jwt(claims: String) = "e30.${Base64.getUrlEncoder().withoutPadding().encodeToString(claims.toByteArray())}.x"
 
     @Test
@@ -41,8 +46,8 @@ class ConnectApiTest {
         answer("""{"response":{"id":"sia_1","status":"complete","created_session_id":"sess_1"}}""", token = "three")
         val step = clerk.begin(" a@example.com ") as SignInStep.EmailCode
         assertEquals("a@example.com", step.email)
-        assertEquals("identifier=a%40example.com", server.takeRequest().body!!.utf8())
-        val prepare = server.takeRequest()
+        assertEquals("identifier=a%40example.com", taken().body!!.utf8())
+        val prepare = taken()
         assertEquals("one", prepare.headers["Authorization"])
         assertEquals("/v1/client/sign_ins/sia_1/prepare_first_factor", prepare.url.encodedPath)
         assertEquals("1", prepare.url.queryParameter("_is_native"))
@@ -74,11 +79,14 @@ class ConnectApiTest {
         val token = jwt("""{"iat":1000,"exp":1060}""")
         for (body in listOf("""{"object":"token","jwt":"$token"}""", """{"response":{"jwt":"$token"},"client":null}""")) {
             answer(body)
+            val asked = System.currentTimeMillis()
             val read = clerk.token("sess_1")
+            val answered = System.currentTimeMillis()
             assertEquals(token, read.jwt)
-            assertTrue(read.expiresAtMs - System.currentTimeMillis() in 50_000..60_000)
+            // Exactly the token's minute, counted from some moment of the call, however long the call took.
+            assertTrue("${read.expiresAtMs} for $asked..$answered", read.expiresAtMs - 60_000 in asked..answered)
+            assertEquals("/v1/client/sessions/sess_1/tokens/t3-relay", taken().url.encodedPath)
         }
-        assertEquals("/v1/client/sessions/sess_1/tokens/t3-relay", server.takeRequest().url.encodedPath)
     }
 
     @Test
@@ -90,15 +98,20 @@ class ConnectApiTest {
         grant("new")
         answer("""{"environmentId":"e1","endpoint":{"httpBaseUrl":"https://x.example/","wsBaseUrl":"wss://x.example/","providerKind":"cloudflare_tunnel"},"credential":"boot","expiresAt":"2027-01-01T00:00:00Z"}""")
         assertEquals("boot", relay.connect(account, "e1").credential)
-        val exchange = server.takeRequest()
+        val exchange = taken()
+        assertEquals("/v1/client/dpop-token", exchange.url.encodedPath)
         assertTrue(exchange.body!!.utf8().contains("client_id=t3-mobile"))
         assertNull(exchange.headers["Authorization"])
-        assertEquals("DPoP old", server.takeRequest().headers["Authorization"])
-        server.takeRequest()
-        val retry = server.takeRequest()
+        val refused = taken()
+        assertEquals("/v1/environments/e1/connect", refused.url.encodedPath)
+        assertEquals("DPoP old", refused.headers["Authorization"])
+        assertEquals("/v1/client/dpop-token", taken().url.encodedPath)
+        val retry = taken()
+        assertEquals("/v1/environments/e1/connect", retry.url.encodedPath)
         assertEquals("DPoP new", retry.headers["Authorization"])
         assertEquals("""{"clientKeyThumbprint":"${key.thumbprint()}"}""", retry.body!!.utf8())
         assertEquals(listOf("new"), tokens.map { it.token })
+        assertEquals(4, server.requestCount)
     }
 
     @Test
@@ -117,14 +130,14 @@ class ConnectApiTest {
             "endpointRuntime":{"providerKind":"cloudflare_tunnel","connectorToken":"connector"}}""")
         val challenge = relay.linkChallenge("phone-session", link)
         assertEquals("once", challenge)
-        val first = server.takeRequest()
+        val first = taken()
         assertEquals("POST", first.method)
         assertEquals("/v1/client/environment-link-challenges", first.url.encodedPath)
         assertEquals("Bearer phone-session", first.headers["Authorization"])
         assertEquals(link.request(), WireJson.parseToJsonElement(first.body!!.utf8()))
         assertTrue("phone-session" !in link.challenge(challenge).toString())
         val configuration = relay.register("phone-session", link, "signed-on-desktop")
-        val second = server.takeRequest()
+        val second = taken()
         assertEquals("/v1/client/environment-links", second.url.encodedPath)
         assertEquals("Bearer phone-session", second.headers["Authorization"])
         assertEquals(link.request("signed-on-desktop"), WireJson.parseToJsonElement(second.body!!.utf8()))

@@ -1,7 +1,6 @@
 package dev.mako.vita.protocol
 
 import java.math.BigInteger
-import java.net.URI
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
 import java.security.PrivateKey
@@ -13,6 +12,7 @@ import java.util.UUID
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 private val base64Url = Base64.getUrlEncoder().withoutPadding()
 
@@ -64,11 +64,17 @@ fun DpopKey.proof(
 
 /** The URL a proof names: no query, no fragment, and the default port left out as WHATWG URLs do. */
 fun dpopHtu(url: String): String {
-    val uri = URI(url)
-    val scheme = uri.scheme.lowercase()
-    val defaultPort = if (scheme == "https" || scheme == "wss") 443 else 80
-    val port = if (uri.port == -1 || uri.port == defaultPort) "" else ":${uri.port}"
-    return "$scheme://${uri.host.lowercase()}$port${uri.rawPath.ifEmpty { "/" }}"
+    // Use the same host and encoded path as the request. URI.host can be null for
+    // a valid LAN address such as dev_box, even after pairing has accepted it.
+    val scheme = url.substringBefore(':').lowercase()
+    val target = when (scheme) {
+        "ws" -> "http:" + url.substringAfter(':')
+        "wss" -> "https:" + url.substringAfter(':')
+        else -> url
+    }.toHttpUrl()
+    val host = if (':' in target.host) "[${target.host}]" else target.host
+    val port = if (target.port == (if (target.isHttps) 443 else 80)) "" else ":${target.port}"
+    return "$scheme://$host$port${target.encodedPath}"
 }
 
 fun ECPublicKey.coordinates(): Pair<String, String> =

@@ -1,6 +1,7 @@
 package dev.mako.vita.protocol.play
 
 import java.time.LocalDate
+import java.util.stream.Collectors
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -106,20 +107,28 @@ private fun live(person: Person, days: Int = Days, seed: Int = 1): Outcome {
     return Outcome(person.name, growth.of("nook").total, days, opened, best, reached, growth.earned.values.sumOf { it.size }, growth.finds.size, growth.of("nook").level)
 }
 
+private const val Runs = 20
+
+/** What each of [people] has in the end on average, over the same [Runs] seeds. No life depends on another, so every core lives some. */
+private fun averages(people: List<Person>): Map<Person, Double> =
+    people.flatMap { person -> (1..Runs).map { person to it } }.parallelStream().map { (person, seed) -> person to live(person, seed = seed).total }
+        .collect(Collectors.toList()).groupBy({ it.first }, { it.second }).mapValues { it.value.average() }
+
 class BalanceTest {
-    private val lives = people.map(::live)
     private fun of(name: String) = lives.first { it.name == name }
 
     @Test
     fun `nobody gets far ahead with more machines, and nobody by cheating`() {
         println("%-38s %5s %6s %6s %5s %6s %5s  %s".format("180 days", "there", "a day", "best", "level", "steps", "finds", "day of level 5, 10, 20, 25, 30"))
         for (one in lives) println("%-38s %5d %6d %6d %5d %6d %5d  %s".format(one.name, one.opened, one.total / one.opened, one.best, one.level, one.badges, one.finds, listOf(5, 10, 20, 25, 30).joinToString { "${one.reached[it] ?: "-"}" }))
-        val heavy = (1..20).map { live(people[3], seed = it).total }.average()
-        val many = (1..20).map { live(people[4], seed = it).total }.average()
-        println("Five accounts against one, 20 runs: %.3f".format(many / heavy))
-        for (person in people.dropLast(1)) {
-            val one = (1..20).map { live(person, seed = it).total }.average()
-            val more = (1..20).map { live(person.withMachines(), seed = it).total }.average()
+        val pairs = people.dropLast(1).map { it to it.withMachines() }
+        val average = averages(pairs.flatMap { it.toList() })
+        val heavy = average.getValue(people[3])
+        val many = average.getValue(people[4])
+        println("Five accounts against one, $Runs runs: %.3f".format(many / heavy))
+        for ((person, machines) in pairs) {
+            val one = average.getValue(person)
+            val more = average.getValue(machines)
             println("%s, three times the agents: %.3f".format(person.name, more / one))
             assertTrue("${person.name}: $more of $one", more <= one * 1.1)
         }
@@ -144,5 +153,10 @@ class BalanceTest {
         assertTrue(little.total / little.opened * 7 > 2 * DayMost)
         assertEquals(26, of("Once a week").opened)
         assertTrue(of("Once a week").level >= 10)
+    }
+
+    private companion object {
+        /** The same for every test, and none of them changes one. */
+        val lives by lazy { people.map(::live) }
     }
 }

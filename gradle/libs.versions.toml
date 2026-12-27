@@ -8,6 +8,7 @@ lifecycle = "2.11.1"
 shapes = "1.1.0"
 okhttp = "5.5.1"
 serialization = "1.13.0"
+immutable = "0.5.2"
 coroutines = "1.11.0"
 coil = "3.7.0"
 profileinstaller = "1.4.1"
@@ -37,6 +38,7 @@ graphics-shapes = { module = "androidx.graphics:graphics-shapes", version.ref = 
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "immutable" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
@@ -49,6 +51,7 @@ window = { module = "androidx.window:window", version = "1.5.1" }
 core-ktx = { module = "androidx.core:core-ktx", version = "1.20.0" }
 work-runtime = { module = "androidx.work:work-runtime", version = "2.12.0" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version = "26.0.3" }
+firebase-installations = { module = "com.google.firebase:firebase-installations", version = "20.0.1" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version = "1.2.0" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }

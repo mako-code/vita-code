@@ -11,9 +11,9 @@ class MarkdownDirectivesTest {
     @Test fun `a citation becomes a link to the file`() {
         val link = readDirectives("""See :codex-file-citation{path="/home/me/app/src/Main.kt" line_range_start="12" line_range_end="20"} for it.""").text
         assertEquals("See [Main.kt](</home/me/app/src/Main.kt#L12>) for it.", link)
-        val span = (parseMarkdown(link).single() as MdBlock.Paragraph).text.first { it.text == "Main.kt" }
-        assertEquals(12, parseFileLink("/home/me/app/src/Main.kt#L12")!!.line)
+        val span = (parseMarkdown(link).single() as MdBlock.Paragraph).text.single { it.link != null }
         assertEquals("Main.kt", span.text)
+        assertEquals(FileSpot("/home/me/app/src/Main.kt", 12), parseFileLink(span.link!!))
     }
 
     @Test fun `paths no link would recognize are marked as files`() {
@@ -50,5 +50,68 @@ class MarkdownDirectivesTest {
         }
         assertEquals("Look at [a.kt](<src/a.kt>) now", shown)
         assertEquals("ratio 1:", readDirectives("ratio 1:", finished = false).text)
+    }
+
+    private val citation = """:codex-file-citation{path="src/a.kt" line_range_start="3"}"""
+    private val answers = listOf(
+        "$card\nFirst $citation and `$citation`.\n\n$card\n$card\r\n\r\nThen :codex-followup[go on]{prompt=\"Go on\"}\n  $card  \n",
+        "Before $citation\n```kotlin\n$card\n~~~\n$citation\n````\nAfter $citation\n~~~\n$card",
+        "Done $citation\n\n:::question_for_user{id=\"1\"}\nWhich $citation?\n$card\n:::\n",
+        ":::question_for_user\n\n$card\nWhich one?\n:::",
+        "$citation\n:::question_for_user\nOne\n:::note\nTwo $citation\n:::",
+        "A ratio of 1:2\nand :codex-file-citation{path=\n::artifact-template{artifact_kind=\"car\"}\nend:",
+    )
+
+    private fun assertReadsAlike(stream: DirectiveStream, text: String, finished: Boolean) {
+        val whole = readDirectives(text, finished)
+        val read = stream.update(text, finished)
+        assertEquals(text, whole.text, read.text)
+        assertEquals(text, whole.templates, read.templates)
+    }
+
+    @Test fun `a text that grows reads like the whole of it`() {
+        for (answer in answers) for (step in listOf(1, 7, 40)) {
+            val stream = DirectiveStream()
+            for (end in 0..answer.length step step) assertReadsAlike(stream, answer.substring(0, end), false)
+            assertReadsAlike(stream, answer, false)
+            assertReadsAlike(stream, answer, true)
+        }
+    }
+
+    @Test fun `a text that changed is read again`() {
+        val stream = DirectiveStream()
+        val answer = answers[0]
+        val changes = listOf(answer, answer.replace("First", "Other"), answer.replace("Weekly", "Yearly"), answer.take(answer.length / 2), "```\n$answer", "Plain", answer) + answers
+        for (text in changes) for (finished in listOf(false, true)) assertReadsAlike(stream, text, finished)
+    }
+
+    @Test fun `cards follow the language of the app`() {
+        val stream = DirectiveStream()
+        stream.update("$card\nMore", false)
+        val before = ThreadWords.current
+        ThreadWords.current = object : ThreadWords {
+            override fun templateNamed(name: String, kind: String) = "$kind: $name"
+        }
+        try {
+            assertReadsAlike(stream, "$card\nMore words", false)
+        } finally {
+            ThreadWords.current = before
+        }
+    }
+
+    @Test fun `lines that ended are read once`() {
+        val line = "Some words about $citation here.\n"
+        val answer = "$card\n" + line.repeat(200)
+        val stream = DirectiveStream()
+        val step = 10
+        var updates = 0
+        for (end in step..answer.length step step) {
+            val before = stream.work
+            stream.update(answer.substring(0, end))
+            assertTrue(stream.work - before <= 2 * maxOf(line.length, card.length) + step)
+            updates++
+        }
+        // Each character once when its line ends, and the line being written once with every update.
+        assertTrue(stream.work <= answer.length + updates.toLong() * maxOf(line.length, card.length))
     }
 }

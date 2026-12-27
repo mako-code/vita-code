@@ -36,6 +36,7 @@ object CrashLog {
     private const val Own = 6
     private var installed = false
     @Volatile private var app: Context? = null
+    private var handBack: () -> Unit = {}
 
     /** Set by a screen that can go on without what just failed on the main thread. It answers whether it does. */
     @Volatile var rescue: ((Throwable) -> Boolean)? = null
@@ -55,13 +56,33 @@ object CrashLog {
         val app = context.applicationContext
         this.app = app
         val next = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+        val own = Thread.UncaughtExceptionHandler { thread, error ->
+            // Whoever was set on top of this one may still ask it after [uninstall].
+            if (this.app !== app) {
+                next?.uncaughtException(thread, error)
+                return@UncaughtExceptionHandler
+            }
             // Read first, because going on lets go of much of it.
             val memory = memoryIn(error)
-            val fatal = unrescued(app, thread, error) ?: return@setDefaultUncaughtExceptionHandler
+            val fatal = unrescued(app, thread, error) ?: return@UncaughtExceptionHandler
             write(app, fatal, thread, if (fatal === error) memory else memoryIn(fatal))
             next?.uncaughtException(thread, fatal)
         }
+        Thread.setDefaultUncaughtExceptionHandler(own)
+        handBack = { if (Thread.getDefaultUncaughtExceptionHandler() === own) Thread.setDefaultUncaughtExceptionHandler(next) }
+    }
+
+    /** Takes [install] back, with all that was set and noted since. Android ends the process instead, so only a test that starts another app in this one needs it. */
+    @Synchronized
+    fun uninstall() {
+        handBack()
+        handBack = {}
+        installed = false
+        app = null
+        rescue = null
+        reopen = null
+        page = null
+        synchronized(noted) { noted.clear() }
     }
 
     /** Whether the app lives on after [error]. Only for the main thread. */

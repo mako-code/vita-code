@@ -87,7 +87,11 @@ class YearHistoryTest {
         assertTrue(sample(49).highlights.isEmpty())
         assertTrue(sample(100, RecapYear.start).highlights.isEmpty())
         assertEquals(1, sample(50).highlights.single { it.measure == YearHighlight.Measure.Phone }.top)
-        assertEquals(20, RecapYear.Minimum)
+        // Commands count among the fifty that are compared, but not among the prompts it takes to compare at all.
+        fun typed(n: Int) = report(history((0 until 60).joinToString { prompt(now + 5_000 * it, 1, ",\"phone\":1" + if (it < n) "" else ",\"untyped\":1") }))
+        assertEquals(19, typed(19).prompts)
+        assertTrue(typed(19).highlights.isEmpty())
+        assertEquals(1, typed(20).highlights.single { it.measure == YearHighlight.Measure.Phone }.top)
     }
 
     @Test
