@@ -10,6 +10,7 @@ import { serve } from "../src/node.js";
 import { open, readKey, seal } from "../src/seal.js";
 import { PerMinute, setUp } from "../src/setup.js";
 import worker from "../src/worker.js";
+import { makeTestKey } from "./fixture.js";
 import { account, google, services } from "./google.js";
 
 const Fid = "cH3kZs8wQ0aB1cD2eF3gH4";
@@ -17,8 +18,7 @@ const Day = 86_400_000;
 const Password = "a-password-of-ours";
 
 async function relayKey() {
-  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
-  const text = Buffer.from(await crypto.subtle.exportKey("pkcs8", pair.privateKey)).toString("base64");
+  const text = await makeTestKey();
   return { text, ...(await readKey(text)) };
 }
 
@@ -132,6 +132,9 @@ async function madeUp(key, clock, password) {
   return { by: secret, at: await seal(key.point, { fid: `made-up-${randomBytes(12).toString("hex")}`, secret: secret.toString("base64"), word: "whatever1", urgent: true, until: clock.now + Day, password }) };
 }
 
+/** Sealing is the slow half of a flood, so all addresses are made at once. They are still posted one after the other. */
+const crowd = (count, make) => Promise.all(Array.from({ length: count }, (_, i) => make(i)));
+
 test("without the password, or with a wrong one, nobody gets to Google or into anybody's count", async () => {
   const counted = [];
   const limiters = Object.fromEntries(Object.keys(PerMinute).map((name) => [name, { limit: async () => (counted.push(name), { success: true }) }]));
@@ -150,7 +153,8 @@ test("without the password, or with a wrong one, nobody gets to Google or into a
 test("many strangers beside one owner take nothing of what the owner has", async () => {
   {
     const { key, clock, post, there, inbox } = await scene();
-    for (let i = 0; i < 700; i++) await post(news, { ...(await madeUp(key, clock, i % 2 ? "a-wrong-password" : undefined)), from: `192.0.2.${i % 200}` });
+    const strangers = await crowd(700, (i) => madeUp(key, clock, i % 2 ? "a-wrong-password" : undefined));
+    for (const [i, one] of strangers.entries()) await post(news, { ...one, from: `192.0.2.${i % 200}` });
     assert.deepEqual(there.state.asked, []);
     assert.equal((await post(news, { from: "192.0.2.7" })).status, 200, "also from the same address as one of them");
     assert.equal(inbox.length, 1);
@@ -160,8 +164,9 @@ test("many strangers beside one owner take nothing of what the owner has", async
 test("a password can be tried only so often from one place, and the right one is not held up by that", async () => {
   const { key, clock, post, address } = await scene();
   const statuses = {};
-  for (let i = 0; i < 300; i++) {
-    const { status } = await post(news, { ...(await madeUp(key, clock, `guess-number-${i}`)), from: `2001:db8:0:7::${i.toString(16)}` });
+  const guesses = await crowd(300, (i) => madeUp(key, clock, `guess-number-${i}`));
+  for (const [i, one] of guesses.entries()) {
+    const { status } = await post(news, { ...one, from: `2001:db8:0:7::${i.toString(16)}` });
     statuses[status] = (statuses[status] ?? 0) + 1;
   }
   assert.deepEqual(statuses, { 410: 60, 429: 240 });
@@ -184,7 +189,7 @@ test("garbage counts for its caller too", async () => {
 
 test("the owner's phones together get no more to Google than the relay gives out in a minute", async () => {
   const { key, clock, post, there } = await scene();
-  for (let i = 0; i < 650; i++) await post(news, await madeUp(key, clock, Password));
+  for (const one of await crowd(650, () => madeUp(key, clock, Password))) await post(news, one);
   assert.equal(there.state.asked.filter((url) => url.endsWith("messages:send")).length, 600);
   // It says so, and does not pretend: the computer counts this as failed, and its phone finds out.
   assert.equal((await post(news)).status, 429);
@@ -194,7 +199,8 @@ test("neither garbage from the same network nor strangers from everywhere hold a
   const { key, clock, post, inbox } = await scene();
   for (let i = 0; i < 200; i++) await post("x", { at: "A".repeat(300), from: "203.0.113.7" });
   for (let i = 0; i < 200; i++) await post("x", { at: "A".repeat(300), from: "2001:db8:1:2::bad" });
-  for (let i = 0; i < 650; i++) await post(news, { ...(await madeUp(key, clock)), from: `2001:db8:0:${(i % 20).toString(16)}::1` });
+  const strangers = await crowd(650, () => madeUp(key, clock));
+  for (const [i, one] of strangers.entries()) await post(news, { ...one, from: `2001:db8:0:${(i % 20).toString(16)}::1` });
   assert.equal((await post(news, { from: "203.0.113.7" })).status, 200);
   assert.equal((await post(news, { from: "2001:db8:1:2:aaaa::1" })).status, 200);
   assert.equal(inbox.length, 2);
@@ -205,8 +211,9 @@ const sends = (there) => there.state.asked.filter((url) => url.endsWith("message
 test("whoever has the password and makes up phones is shut out after a few, and nobody else notices", async () => {
   const { key, clock, post, there, inbox, address } = await scene();
   const statuses = {};
-  for (let i = 0; i < 620; i++) {
-    const { status } = await post(news, { ...(await madeUp(key, clock, Password)), from: `2001:db8:5:${(i % 50).toString(16)}::1` });
+  const phones = await crowd(620, () => madeUp(key, clock, Password));
+  for (const [i, one] of phones.entries()) {
+    const { status } = await post(news, { ...one, from: `2001:db8:5:${(i % 50).toString(16)}::1` });
     statuses[status] = (statuses[status] ?? 0) + 1;
   }
   assert.deepEqual(statuses, { 410: 11, 429: 609 });

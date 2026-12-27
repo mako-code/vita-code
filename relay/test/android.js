@@ -3,10 +3,10 @@ import { once } from "node:events";
 import { appFrom } from "../src/app.js";
 import { serve } from "../src/node.js";
 import { setUp } from "../src/setup.js";
+import { makeTestKey } from "./fixture.js";
 import { account, google, services } from "./google.js";
 
-const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
-const key = Buffer.from(await crypto.subtle.exportKey("pkcs8", pair.privateKey)).toString("base64");
+const key = await makeTestKey();
 const firebase = google();
 const inbox = firebase.phone("cH3kZs8wQ0aB1cD2eF3gH4");
 const relay = await setUp(
