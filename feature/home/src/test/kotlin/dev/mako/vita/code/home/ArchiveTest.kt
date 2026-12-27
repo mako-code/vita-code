@@ -1,10 +1,10 @@
 package dev.mako.vita.code.home
 
-import androidx.compose.ui.geometry.Offset
-import android.view.MotionEvent
+import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Route
+import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,12 +95,19 @@ class ArchiveSwipeTest {
     fun `a full swipe brings a thread back and deletes nothing`() = StandInMac().use { mac ->
         val row = """{"id":"a","projectId":"p","title":"Draft a reply","modelSelection":{"instanceId":"codex","model":"m"},"providerInstanceId":"codex","runtimeMode":"full-access","interactionMode":"default","createdAt":"${StandInMac.Then}","updatedAt":"${StandInMac.Then}","archivedAt":"${StandInMac.Then}"}"""
         mac.answers["orchestration.getArchivedShellSnapshot"] = { json("""{"projects":[${mac.projects[0]}],"threads":[$row]}""") }
-        HomeStage(mac) { ArchiveScreen(Route.Archive()) }.use { stage ->
-            stage.until("the thread") { stage.sees("Draft a reply") }; stage.rest(600)
-            val at = stage.places(Regex("Draft a reply")).values.first() + 10f
-            stage.finger(MotionEvent.ACTION_DOWN, Offset(385f, at))
-            repeat(14) { stage.finger(MotionEvent.ACTION_MOVE, Offset(385f - 25f * (it + 1), at)) }
-            stage.finger(MotionEvent.ACTION_UP, Offset(35f, at))
+        // A snapshot can arrive before Android has learned what this phone can do.
+        mac.pages["/api/auth/session"] = { MockResponse.Builder().code(503).build() }
+        HomeStage(mac, waitForPermissions = false) { ArchiveScreen(Route.Archive()) }.use { stage ->
+            val connection = stage.graph.environments.connections.value!!.single()
+            stage.until("the archive while permissions are unavailable") {
+                connection.permissionCheck.value == EnvironmentConnection.PermissionCheck.Failed && stage.sees("Draft a reply")
+            }
+            assertFalse("Unarchive" in stage.offers("Draft a reply"))
+            mac.pages.remove("/api/auth/session")
+            connection.retryPermissions()
+            stage.until("actions on the same row") { "Unarchive" in stage.offers("Draft a reply") }
+            stage.rest(600)
+            stage.pull("Draft a reply", 385f, 35f)
             stage.until("it comes back") { mac.asked("thread.unarchive").isNotEmpty() }
             assertTrue(mac.asked("thread.delete").isEmpty())
         }

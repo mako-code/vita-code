@@ -224,11 +224,22 @@ abstract class WidgetStates {
         for ((state, brief) in usages) for (size in places) fits(state, size, UsagePlan.of(activity, brief, now, false, size, text).frame)
     }
 
-    /** The waves in the resources, which the examples below lie on: to be made anew with cwebp when the wave changes. */
+    /** Launcher previews on Android 12–14. The XML already fixes the background, so the
+     * full-resolution wave can be encoded directly against it, without an extra alpha plane. */
     private fun waves(suffix: String, look: WidgetLook.Side) {
         val folder = System.getenv("VITA_PICTURES") ?: return
-        for (asks in listOf(false, true)) File(folder, "wave${if (asks) "-asks" else ""}$suffix.png").apply { parentFile!!.mkdirs() }.outputStream().use {
-            waveStill(look.wave, look.colors.dark, waveEnergy(3), asks, 720, 420, 2.25f).compress(Bitmap.CompressFormat.PNG, 100, it)
+        val background = app.getColor(R.color.widget_ground)
+        for (asks in listOf(false, true)) {
+            val wave = waveStill(look.wave, look.colors.dark, waveEnergy(3), asks, 720, 420, 2.25f)
+            try {
+                Canvas(wave).drawColor(background, android.graphics.PorterDuff.Mode.DST_OVER)
+                wave.setHasAlpha(false)
+                val target = File(folder, "widget_wave${if (asks) "_asks" else ""}$suffix.webp")
+                target.parentFile!!.mkdirs()
+                target.outputStream().use { check(wave.compress(Bitmap.CompressFormat.WEBP_LOSSY, 96, it)) }
+            } finally {
+                wave.recycle()
+            }
         }
     }
 

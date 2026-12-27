@@ -81,7 +81,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 /** Home, Threads and the archive with the real store, connected to computers that a test plays. */
-class HomeStage(vararg macs: StandInMac, /** Whether [seen] follows the tasks of an office. It reads every word on the page in every frame, so nobody else pays for it. */ private val tracks: Boolean = false, private val page: @Composable (PaddingValues) -> Unit) : AutoCloseable {
+class HomeStage(vararg macs: StandInMac, waitForPermissions: Boolean = true, /** Whether [seen] follows the tasks of an office. It reads every word on the page in every frame, so nobody else pays for it. */ private val tracks: Boolean = false, private val page: @Composable (PaddingValues) -> Unit) : AutoCloseable {
     val opened = mutableListOf<String>()
     val answered = mutableListOf<String>()
     var dark by mutableStateOf(true)
@@ -131,12 +131,12 @@ class HomeStage(vararg macs: StandInMac, /** Whether [seen] follows the tasks of
         }
         close = { recomposer.cancel(); frames.cancel(); scope.cancel(); controller.pause().stop().destroy() }
         until("the saved computers") { graph.environments.connections.value != null }
-        macs.forEach(::join)
+        macs.forEach { join(it, waitForPermissions) }
     }
 
     val back get() = (root.context as? ComponentActivity ?: (root.findViewById<ViewGroup>(android.R.id.content).getChildAt(0).context as ComponentActivity)).onBackPressedDispatcher
 
-    private fun join(mac: StandInMac) {
+    private fun join(mac: StandInMac, waitForPermissions: Boolean) {
         fun part(name: String) = graph.environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(graph.environments)
         val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
         val yes: () -> Boolean = { true }
@@ -149,7 +149,7 @@ class HomeStage(vararg macs: StandInMac, /** Whether [seen] follows the tasks of
         val all = part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>
         all.value = all.value.orEmpty() + host
         host.start()
-        until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && host.scopes.value != null }
+        until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && (!waitForPermissions || host.scopes.value != null) }
     }
 
     /** Whether all of the computers answer. */

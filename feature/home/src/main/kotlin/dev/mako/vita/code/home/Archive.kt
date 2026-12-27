@@ -90,13 +90,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-internal class ArchivePage(val environmentId: String, val machine: String, val mayOperate: Boolean, val projects: List<ProjectShell>, val threads: List<ThreadShell>)
+internal class ArchivePage(val environmentId: String, val machine: String, val projects: List<ProjectShell>, val threads: List<ThreadShell>)
 
 @Immutable
 internal data class ArchiveGroup(val key: String, val title: String, val machine: String?, val mark: ProjectMark, val rows: List<ArchiveRow>)
 
 @Immutable
-internal data class ArchiveRow(val key: String, val environmentId: String, val threadId: String, val title: String, val time: String, /** What tells it from the others below the same heading: its branch, or the end of what was said last. */ val facts: String, val mayOperate: Boolean)
+internal data class ArchiveRow(val key: String, val environmentId: String, val threadId: String, val title: String, val time: String, /** What tells it from the others below the same heading: its branch, or the end of what was said last. */ val facts: String)
 
 /** Groups archived threads by project. A search that names the project or computer keeps all of its threads. */
 internal fun archiveGroups(pages: List<ArchivePage>, only: String?, query: String, oldestFirst: Boolean, several: Boolean, now: Long): List<ArchiveGroup> {
@@ -113,7 +113,7 @@ internal fun archiveGroups(pages: List<ArchivePage>, only: String?, query: Strin
             val sorted = shown.sortedWith(order)
             sorted.first().at() to ArchiveGroup(
                 "${page.environmentId}:${project.id}", project.shownTitle, page.machine.takeIf { several }, ProjectMark.of(page.environmentId, project),
-                sorted.map { ArchiveRow(threadKey(page.environmentId, it.id), page.environmentId, it.id, it.title, ago(it.at(), now), it.branch?.removePrefix("t3/") ?: it.said().orEmpty(), page.mayOperate) },
+                sorted.map { ArchiveRow(threadKey(page.environmentId, it.id), page.environmentId, it.id, it.title, ago(it.at(), now), it.branch?.removePrefix("t3/") ?: it.said().orEmpty()) },
             )
         }
     }.sortedWith(compareBy<Pair<Long, ArchiveGroup>> { if (oldestFirst) it.first else -it.first }.thenBy { it.second.title }.thenBy { it.second.key }).map { it.second }
@@ -156,6 +156,9 @@ fun ArchiveScreen(route: Route.Archive) {
             missing = answers.filter { it.second == null }.map { it.first.label },
         )
     }
+    // Archive contents and session permissions arrive independently. A retry or a
+    // change of grants must update the visible actions without another archive request.
+    val operators = on.filter { it.mayOperate }.mapTo(HashSet()) { it.id }
     val pages = state.pages
     val groups by produceState<List<ArchiveGroup>?>(null, pages, query, oldest, machine, on.size) {
         value = pages?.let { withContext(Dispatchers.Default) { archiveGroups(it, machine, query, oldest, on.size > 1, System.currentTimeMillis()) } }
@@ -175,7 +178,7 @@ fun ArchiveScreen(route: Route.Archive) {
             scope.launch {
                 if (answer.isSuccess) {
                     state = ArchiveState(state.pages?.map { page ->
-                        if (page.environmentId != row.environmentId) page else ArchivePage(page.environmentId, page.machine, page.mayOperate, page.projects, page.threads.filter { it.id != row.threadId })
+                        if (page.environmentId != row.environmentId) page else ArchivePage(page.environmentId, page.machine, page.projects, page.threads.filter { it.id != row.threadId })
                     }, state.loading, state.missing)
                     if (done != null) navigator.toast(done, say(R.string.home_open)) { navigator.open(Route.Thread(row.environmentId, row.threadId, row.title)) }
                 } else {
@@ -233,7 +236,7 @@ fun ArchiveScreen(route: Route.Archive) {
                     }
                     itemsIndexed(group.rows, key = { _, row -> row.key }, contentType = { _, _ -> "row" }) { index, row ->
                         val at = place(index, group.rows.size)
-                        ArchivedItem(row, group.mark, at, ui, Modifier.settling(this, fades = false).onCard(cards, row.key, at)) { action, asked -> act(row, action, asked) }
+                        ArchivedItem(row, group.mark, at, ui, row.environmentId in operators, Modifier.settling(this, fades = false).onCard(cards, row.key, at)) { action, asked -> act(row, action, asked) }
                     }
                 }
             }
@@ -243,7 +246,7 @@ fun ArchiveScreen(route: Route.Archive) {
 
 /** Open the conversation in place. Holding it still offers Unarchive and Delete. */
 @Composable
-private fun ArchivedItem(row: ArchiveRow, mark: ProjectMark, at: CardPlace, ui: HomeUi, modifier: Modifier, onAction: (RowAction, asked: Boolean) -> Unit) {
+private fun ArchivedItem(row: ArchiveRow, mark: ProjectMark, at: CardPlace, ui: HomeUi, mayOperate: Boolean, modifier: Modifier, onAction: (RowAction, asked: Boolean) -> Unit) {
     val menus = LocalMenus.current
     val navigator = LocalNavigator.current
     val radius = with(LocalDensity.current) { CardRound.toPx() }
@@ -253,14 +256,14 @@ private fun ArchivedItem(row: ArchiveRow, mark: ProjectMark, at: CardPlace, ui: 
     fun menu() = menus.open(
         Menu(
             MenuHead(row.title, row.facts.ifEmpty { null }, aside = { time(Modifier) }, tile = { ProjectIcon(mark) }),
-            groups = if (!row.mayOperate) emptyList() else listOf(
+            groups = if (!mayOperate) emptyList() else listOf(
                 listOf(Act(say(R.string.home_unarchive), icon = Icons.Unarchive) { onAction(RowAction.Unarchive, true) }),
                 listOf(Ask(say(R.string.home_delete), say(dev.mako.vita.code.core.R.string.core_menu_delete_ask), say(R.string.home_delete), icon = Icons.Trash) { onAction(RowAction.Delete, true) }),
             ),
         ),
         origin,
     )
-    val swipe = if (row.mayOperate) RowSwipe(RowAction.Unarchive, RowAction.Delete) else null
+    val swipe = if (mayOperate) RowSwipe(RowAction.Unarchive, RowAction.Delete) else null
     SwipeRow(row.key, swipe, ui, enabled = true, onAction = { onAction(it, false) }, modifier = modifier) {
         CompositionLocalProvider(LocalOrigin provides origin) {
             Beat(
@@ -282,7 +285,7 @@ private suspend fun readArchive(store: HomeStore, machine: Machine): ArchivePage
     val live = machine.shell.threads
     val hidden = machine.hiddenTags.orEmpty()
     return ArchivePage(
-        machine.id, machine.label, machine.mayOperate,
+        machine.id, machine.label,
         answer["projects"].arr().orEmpty().mapNotNull { row -> runCatching { WireJson.decodeFromJsonElement(ProjectShell.serializer(), row) }.getOrNull() }
             .let { all -> Shell(projects = all.associateBy { it.id }).markScratch(machine.scratchRoot).projects.values.toList() },
         // Brought back on another device meanwhile, or hidden by its tag like in the list.

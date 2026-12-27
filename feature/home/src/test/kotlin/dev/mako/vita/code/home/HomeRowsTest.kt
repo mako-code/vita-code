@@ -152,7 +152,7 @@ class HomeRowsTest {
         ThreadShell(id = id, projectId = project, title = title, modelSelection = ModelSelection("codex", "m"), createdAt = 1, archivedAt = at)
 
     private val page = ArchivePage(
-        "a", "Mac", true,
+        "a", "Mac",
         listOf(ProjectShell("p", "Shop", workspaceRoot = "/code/shop", createdAt = 1), ProjectShell("q", "Blog", workspaceRoot = "/code/blog", createdAt = 1)),
         listOf(archived("1", "Fix login", 10), archived("2", "Add cart", 30), archived("3", "Write post", 20, "q")),
     )
@@ -178,7 +178,7 @@ class HomeRowsTest {
     fun `an archived thread says only what its heading does not`() {
         val said = archived("4", "Prompt polish", 40, "q").copy(latestVisibleMessage = LatestMessage("m", "assistant", "All done.\n\nThe **draft** is shorter now.", 1))
         val branch = archived("5", "Reply draft", 50, "q").copy(branch = "t3/reply")
-        val here = ArchivePage("a", "Mac", true, page.projects, page.threads.filter { it.projectId == "q" } + said + branch)
+        val here = ArchivePage("a", "Mac", page.projects, page.threads.filter { it.projectId == "q" } + said + branch)
         val group = archiveGroups(listOf(here), null, "", oldestFirst = false, several = true, now = 100).single()
         assertEquals("Blog" to "Mac", group.title to group.machine)
         assertEquals(listOf("reply", "The draft is shorter now.", ""), group.rows.map { it.facts })
