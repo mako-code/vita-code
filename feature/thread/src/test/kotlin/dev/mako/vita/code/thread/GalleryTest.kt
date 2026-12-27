@@ -177,14 +177,17 @@ abstract class GalleryScene {
     }
 
     internal fun ThreadStage.shop() {
-        val now = System.currentTimeMillis()
+        // Anchor each group to a calendar day. A rolling 25-minute offset puts every picture
+        // under Yesterday just after midnight and can even split a chat between days.
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone).atTime(12, 0).atZone(zone)
         // The reply and Gallery should see the same files on the first frame.
-        val chat = checkout()
+        val chat = checkout(today.toInstant().toEpochMilli())
         begin(shells(), chat.state(), ThreadPhase.Live)
         photographed(chat)
         turn(1_200)
-        photographed(Script(now - 5_400_000).apply { turn("Draw the week"); say("Here it is.\n\n![Orders by day](/tmp/chart.png)", sizes = mapOf("/tmp/chart.png" to MediaSize(1200, 760))); done() }, "u")
-        photographed(Script(now - 93_000_000).apply {
+        photographed(Script(today.minusHours(1).toInstant().toEpochMilli()).apply { turn("Draw the week"); say("Here it is.\n\n![Orders by day](/tmp/chart.png)", sizes = mapOf("/tmp/chart.png" to MediaSize(1200, 760))); done() }, "u")
+        photographed(Script(today.minusDays(1).toInstant().toEpochMilli()).apply {
             turn("Make a dark theme")
             for (page in 1..14) { say("Page $page of the shop in the dark."); looked("/tmp/dark/${listOf("home", "cart", "list", "help", "login")[page % 5]}$page.png", 1080, if (page % 4 == 0) 1500 else 2400) }
             say("The shop is dark now.\n\n![The start page](/tmp/dark-start.png)", sizes = mapOf("/tmp/dark-start.png" to wide)); done()
