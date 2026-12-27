@@ -24,6 +24,24 @@ class PictureIndexTest {
     private fun saved(id: String) = KnownPictures(id, pictures = listOf(picture))
     private fun index() = PictureIndex(app, examples = false)
 
+    @Test fun `a saved preview takes precedence over a stale missing flag only in its own chat`() = runBlocking {
+        val here = ThreadKey("orchard", "first")
+        val other = here.copy(threadId = "second")
+        val missing = mapOf(picture.id to System.currentTimeMillis())
+        val first = index()
+        for (chat in listOf(here, other)) first.update(chat) { saved(chat.threadId).copy(lost = missing) }
+        PictureFiles.copy(app, here, picture.id).apply {
+            parentFile!!.mkdirs()
+            writeBytes("RIFF....WEBP".toByteArray())
+        }
+        val again = index()
+        again.recall(here)
+        again.recall(other)
+        val known = again.known.value!!
+        assertFalse(known.getValue(here).isLost(picture.id))
+        assertTrue(known.getValue(other).isLost(picture.id))
+    }
+
     @Test fun `a legacy name belongs to the id inside it and only that id`() = runBlocking {
         val key = ThreadKey("orchard", "part/name")
         val other = key.copy(threadId = "part?name")

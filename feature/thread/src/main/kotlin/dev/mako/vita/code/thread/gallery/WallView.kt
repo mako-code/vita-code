@@ -47,6 +47,7 @@ import coil3.compose.AsyncImage
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.timePattern
 import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.PictureFrom
 import dev.mako.vita.code.ui.PictureGround
@@ -173,9 +174,15 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
         val look = remember(copy, seen) { memory.look(copy.name) }
         when {
             from != null -> PictureFrom(from, Modifier.fillMaxSize())
-            seen == Shown.Gone || seen == Shown.Away && look == null -> Box(Modifier.fillMaxSize().background(colors.raised), contentAlignment = Alignment.Center) {
-                // Of a computer that is away, the page says so once.
-                if (!small && (seen == Shown.Gone || host?.connection?.link?.value == Link.Online)) Text(say(if (seen == Shown.Gone) R.string.thread_gallery_gone else R.string.thread_image_unavailable), Vita.type.small.copy(textAlign = TextAlign.Center), Modifier.padding(8.dp).clearAndSetSemantics { }, color = colors.muted, maxLines = 5)
+            seen == Shown.Gone || seen == Shown.Away -> Box(Modifier.fillMaxSize().background(colors.raised), contentAlignment = Alignment.Center) {
+                // A remembered blur alone looks like a download that never finishes. Offer a
+                // retry even in the header strip, but not on the non-interactive Home card.
+                if (acts != null && (seen == Shown.Gone || connection?.link?.value == Link.Online)) {
+                    Column(Modifier.padding(8.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Refresh, size = 20.dp, color = colors.muted)
+                        if (!small) Text(say(R.string.thread_try_again), Vita.type.small.copy(textAlign = TextAlign.Center), color = colors.ink, maxLines = 3)
+                    }
+                } else if (look != null) PictureGround(look, shape)
             }
             else -> {
                 // It stays until the picture lies over it, or the place would go dark for a moment.

@@ -78,7 +78,7 @@ class PicturesWayTest {
             tap(activity.getString(dev.mako.vita.code.home.R.string.home_filter)); turn(600)
             tap("Gallery"); until("all pictures", 8_000) { sees("list.png, The list while it scrolls") }; turn(1_500); shot("way-all")
             assertFalse("no tile for one known to be gone: ${words()}", sees("gone.png"))
-            assertTrue("${words()}", "1 picture is no longer on the computer" in words())
+            assertTrue("${words()}", "1 picture unavailable" in words())
             assertEquals("and the computer is not asked for it again", asked, gone.get())
             assertEquals("the whole picture was fetched once for the chat and both walls", 1, fetched.get())
             fun copies() = PictureFiles.copies(app, host.id).walk().filter { it.isFile }.map(File::getName).toList()

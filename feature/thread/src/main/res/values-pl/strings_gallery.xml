@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">Nie ma jeszcze obrazów</string>
     <string name="thread_gallery_none_detail">Tu pojawiają się zrzuty ekranu i filmy, które agenci tworzą, pokazują lub oglądają.</string>
     <string name="thread_gallery_in_chat">Pokaż na czacie</string>
-    <string name="thread_gallery_gone">Nie ma go już na komputerze</string>
-    <string name="thread_gallery_copy">Obrazu nie ma już na %1$s. To mała kopia z tego telefonu.</string>
+    <string name="thread_gallery_copy">Wyświetlono zapisany podgląd. Nie udało się wczytać oryginału z %1$s.</string>
     <string name="thread_gallery_away">%1$s nie jest połączony. Widzisz to, co ten telefon już widział.</string>
     <string name="thread_gallery_older">Przejrzyj starsze czaty</string>
     <string name="thread_gallery_looking">Przeglądanie czatów</string>
@@ -23,10 +22,10 @@
         <item quantity="other">%1$d podobnego obrazu</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="one">%1$d obrazu nie ma już na komputerze</item>
-        <item quantity="few">%1$d obrazów nie ma już na komputerze</item>
-        <item quantity="many">%1$d obrazów nie ma już na komputerze</item>
-        <item quantity="other">%1$d obrazu nie ma już na komputerze</item>
+        <item quantity="one">%1$d obraz niedostępny</item>
+        <item quantity="few">%1$d obrazy niedostępne</item>
+        <item quantity="many">%1$d obrazów niedostępnych</item>
+        <item quantity="other">Niedostępne obrazy (%1$d)</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="one">%1$d obraz na tym czacie</item>

@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** The pictures of the loaded conversation. Looked for again only when a step or an answer is finished, not with every word. */
@@ -86,7 +87,7 @@ fun CardPictures(environmentId: String, threadId: String, modifier: Modifier) {
     val done = shell.threads[threadId]?.lastDone
     LaunchedEffect(shelf, connection, key, done) { shelf.glance(connection, threadId) }
     // Only of the last turn: what it shows is what was just done. Nothing is asked of a web host from here.
-    val tiles = remember(known?.pictures) { known?.shown?.filter { known?.isLost(it.id) != true }.orEmpty().filter { it.source !is PictureSource.Web }.let { all -> latest(all.takeLastWhile { it.run == all.last().run }, 6) }.map { pile -> WallTile(pile.pictures.map { WallPicture(key, it) }, 0) } }
+    val tiles = remember(known?.pictures, known?.lost) { known?.shown?.filter { known?.isLost(it.id) != true }.orEmpty().filter { it.source !is PictureSource.Web }.let { all -> latest(all.takeLastWhile { it.run == all.last().run }, 6) }.map { pile -> WallTile(pile.pictures.map { WallPicture(key, it) }, 0) } }
     if (tiles.isNotEmpty()) Strip(tiles, 56.dp, null, modifier.clearAndSetSemantics { })
 }
 
@@ -107,13 +108,13 @@ private class NowActs(private val host: ThreadHost, private val pictures: List<S
 
 /** The last pictures of this conversation in the card about now, and the way to all of them. */
 @Composable
-internal fun NowPictures(host: ThreadHost, edge: Dp, go: (() -> Unit) -> Unit, empty: @Composable () -> Unit = {}, heading: @Composable (rows: @Composable () -> Unit) -> Unit) {
+internal fun NowPictures(host: ThreadHost, edge: Dp, go: (() -> Unit) -> Unit, empty: @Composable (List<SeenPicture>) -> Unit = {}, heading: @Composable (rows: @Composable () -> Unit) -> Unit) {
     val seen by host.mediaParts.seen.collectAsStateWithLifecycle()
     val key = remember(host) { ThreadKey(host.environmentId, host.threadId) }
     // As it was when the card opened, so that nothing moves in it when one turns out to be gone.
     val gone = remember(key) { host.lostHere() }
     val pictures = remember(seen, gone) { seen.filter { it.id !in gone } }
-    if (pictures.isEmpty()) return empty()
+    if (pictures.isEmpty()) return empty(seen)
     // The preview opens a single image. Keep even similar shots independently reachable.
     val tiles = remember(key, pictures) {
         pictures.takeLast(5).asReversed().map { WallTile(listOf(WallPicture(key, it)), 0) }
@@ -143,11 +144,22 @@ internal fun ThreadHost.picturesAct(): Act {
 @Composable
 internal fun HeaderGallery(host: ThreadHost, close: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        NowPictures(host, 16.dp, { open -> close(); open() }, empty = {
-            Text(say(R.string.thread_gallery_none), Vita.type.row, Modifier.padding(horizontal = 16.dp))
-            Text(say(R.string.thread_gallery_none_detail), Vita.type.small,
-                Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = Vita.colors.muted)
-            ValueRow(say(dev.mako.vita.code.core.R.string.core_gallery), onClick = { close(); host.openPictures() })
+        NowPictures(host, 16.dp, { open -> close(); open() }, empty = { missing ->
+            if (missing.isEmpty()) {
+                Text(say(R.string.thread_gallery_none), Vita.type.row, Modifier.padding(horizontal = 16.dp))
+                Text(say(R.string.thread_gallery_none_detail), Vita.type.small,
+                    Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = Vita.colors.muted)
+            } else {
+                Text(many(R.plurals.thread_gallery_lost, missing.size), Vita.type.row, Modifier.padding(horizontal = 16.dp))
+            }
+            val action = if (missing.isEmpty()) dev.mako.vita.code.core.R.string.core_gallery else R.string.thread_try_again
+            ValueRow(say(action), onClick = {
+                close()
+                if (missing.isNotEmpty()) host.scope.launch(Dispatchers.IO) {
+                    PictureShelf.of(host.graph).askAgain(host.session.source, missing.mapTo(HashSet()) { it.id })
+                }
+                host.openPictures()
+            })
         }) { rows -> rows() }
     }
 }

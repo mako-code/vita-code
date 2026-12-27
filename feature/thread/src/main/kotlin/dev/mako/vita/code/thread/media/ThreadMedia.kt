@@ -113,6 +113,7 @@ fun ThreadMedia(host: ThreadHost, media: MdBlock.Media, sizes: Map<String, Media
                 onLongPress = { menu() },
                 onLoaded = {
                     asset.loaded()
+                    host.keepDisplayed(target, asset.url)
                     if (known == null) host.mediaParts.sizes[target.key] = MediaSize(it.width, it.height)
                 },
                 // An address on the web is as good as it was. Only one that was signed can be signed again.
@@ -211,6 +212,7 @@ internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: Stri
                     asset.loaded()
                     loaded = true
                     if (target != null) {
+                        host.keepDisplayed(target, asset.url)
                         val image = it.result.image
                         val size = asset.url?.size ?: MediaSize(image.width, image.height)
                         if (target.key !in host.mediaParts.sizes) host.mediaParts.sizes[target.key] = size

@@ -396,6 +396,7 @@ private fun Picture(
                 contentScale = ContentScale.Fit,
                 onSuccess = {
                     asset.loaded()
+                    if (note == null) host.keepDisplayed(target, asset.url)
                     recovering = false
                     small = it.result.takeIf { result -> result.isSampled }
                     if (target.key !in sizes) sizes[target.key] = MediaSize(it.result.image.width, it.result.image.height)

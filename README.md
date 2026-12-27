@@ -63,6 +63,8 @@ Agent replies appear in bubbles on the left. In **Settings → Chat → Reading*
 
 Use the menu on a request or reply to bookmark it. Once you have a bookmark, open **Bookmarks** from the chat menu to jump back to it. Bookmarks stay on this device. On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
 
+The **Gallery** can keep small previews of screenshots on this phone. While a chat is open on an unmetered connection, Vita can also fetch previews of files the agent is viewing before a temporary folder is cleaned up. Android can clear these previews to free space. Keep the originals on the computer for full resolution. If files return to their original paths, tap **Try again** in the Gallery.
+
 ### Reuse a prompt
 
 Pin frequently used prompts to bring them to the top of matching results. In a saved prompt, write `{{?file}}` wherever you want a file name. Choose the prompt from the slash menu and fill in the field once to replace every occurrence. Review the draft before sending.

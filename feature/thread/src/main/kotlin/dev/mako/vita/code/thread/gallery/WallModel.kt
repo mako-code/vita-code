@@ -118,10 +118,26 @@ internal class WallLayout(private val look: (WallPicture) -> PictureLook?, priva
 
     private val left = HashMap<String, Set<String>>()
 
-    /** Parts what is there from what is gone. Once some of [group] was on screen, it stays as it was until the next visit. */
+    /** Keep a partly loaded row steady. In a chat, a whole missing batch can share one retry
+     * instead of leaving a screenful of dead tiles. A recovered file always gets its place back. */
     @Synchronized
-    private fun there(group: String, all: List<WallPicture>): Pair<List<WallPicture>, List<WallPicture>> {
-        val gone = left[group]?.takeIf { all.any { sizes.containsKey(it.id) } } ?: all.filter { it.lost }.mapTo(HashSet()) { it.id }.also { left[group] = it }
+    private fun there(group: String, all: List<WallPicture>, chat: Boolean = false): Pair<List<WallPicture>, List<WallPicture>> {
+        val held = left[group]?.takeIf { all.any { sizes.containsKey(it.id) } }
+        val missing = all.filter { it.lost }
+        val gone = when {
+            held == null || chat && missing.size == all.size -> missing.mapTo(HashSet()) { it.id }
+            missing.isEmpty() -> emptySet()
+            else -> {
+                val hidden = missing.mapNotNullTo(HashSet()) { it.id.takeIf(held::contains) }
+                if (chat && missing.size > 1) {
+                    for (batch in all.groupBy { it.picture.moment }.values) {
+                        if (batch.size > 1 && batch.all { it.lost }) batch.mapTo(hidden) { it.id }
+                    }
+                }
+                hidden
+            }
+        }
+        left[group] = gone
         return all.partition { it.id !in gone }
     }
 
@@ -187,7 +203,7 @@ internal class WallLayout(private val look: (WallPicture) -> PictureLook?, priva
         val pictures = ArrayList<WallPicture>()
         val turns = all.groupBy { it.picture.run ?: it.picture.moment }.map { (turn, there) -> turn to there.sortedBy { it.picture.at } }.sortedByDescending { it.second.last().picture.at }
         for ((turn, whole) in turns) {
-            val (there, gone) = there(turn, whole)
+            val (there, gone) = there(turn, whole, chat = true)
             items += WallItem.Turn(turn, asked[turn], whole.last().picture.at)
             for ((moment, of) in moments(there)) {
                 val rows = rows(moment.piles.map { it to of }, room)

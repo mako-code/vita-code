@@ -29,6 +29,7 @@ import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.ThreadRead
+import dev.mako.vita.code.data.canReadChats
 import dev.mako.vita.code.ui.PictureMemory
 import dev.mako.vita.code.ui.learn
 import dev.mako.vita.code.ui.picture
@@ -67,7 +68,7 @@ internal class PictureCopy(graph: Graph, val key: ThreadKey, val picture: SeenPi
     val file by lazy(LazyThreadSafetyMode.PUBLICATION) { PictureFiles.copy(graph.context, key, picture.id) }
 
     fun current(scopes: Set<String>? = read?.connection?.scopes?.value): Boolean =
-        read != null && read.current() && target.asset?.readable(scopes) != false
+        read != null && read.current() && scopes.canReadChats() && target.asset?.readable(scopes) != false
 
     @Composable
     fun available(): Boolean = current(read?.connection?.scopes?.collectAsStateWithLifecycle()?.value)
@@ -90,9 +91,7 @@ internal class CopyFetcher(private val copy: PictureCopy, private val options: O
     override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
         val read = copy.read ?: throw PictureGone()
         checkAccess()
-        // A truncated RIFF header cannot contain a WebP image. Replace it atomically, even
-        // when no gallery tile is listening for a decoder error (for example during prefetch).
-        fun hasHeader() = copy.file.length() >= 12L
+        fun hasHeader() = PictureFiles.hasHeader(copy.file)
         if (!graph.environments.pictures.hasCopy(read, copy.file) || !hasHeader()) {
             val shelf = PictureShelf.of(graph)
             if (shelf.isLost(copy.key, copy.picture.id)) throw PictureGone()
@@ -139,12 +138,12 @@ internal class CopyFetcher(private val copy: PictureCopy, private val options: O
     }
 
     /** Makes the copy from the [whole] picture, which was loaded already. */
-    suspend fun keep(whole: File) {
+    suspend fun keep(whole: File) = Making.withPermit {
         checkAccess()
         val (picture, size) = load(whole, whole.path)
         checkAccess()
         PictureMemory.of(options.context).learn(copy.name, picture.asImage(), IntSize(size.width, size.height))
-        write(picture)
+        if (write(picture)) copy.read?.let { PictureShelf.of(graph).lost(it, copy.picture.id, false) }
     }
 
     private suspend fun signed(renew: Boolean): AssetUrl = try {

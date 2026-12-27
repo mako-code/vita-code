@@ -28,7 +28,7 @@ import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.sign.TilePrefs
 import dev.mako.vita.code.ui.sign.TileShow
 import dev.mako.vita.code.watch.Notices
-import dev.mako.vita.code.watch.mayLoadUnasked
+import dev.mako.vita.code.thread.mayLoadUnasked
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
@@ -58,7 +58,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** A page as an app shows it: the time, a heading in [accent], and rows. */
-private fun page(width: Int, height: Int, accent: Int): ByteArray {
+internal fun sampleOrdersPage(width: Int, height: Int, accent: Int): ByteArray {
     val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     val unit = minOf(width, 1080) / 100f
@@ -119,7 +119,7 @@ abstract class AlertPictureScene {
     internal fun join(): EnvironmentConnection {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         // Robolectric's decoder sets itself up with the first picture. Two threads that do so at once stop the whole machine for good.
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(page(20, 20, Color.RED))))
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(sampleOrdersPage(20, 20, Color.RED))))
         return phone.join(mac)
     }
 
@@ -135,7 +135,7 @@ private fun answer(text: String) = text.replace("\\n", "\n")
 class AlertPictureJoinsTest : AlertPictureScene() {
     @Test
     fun `the picture joins the words silently, whatever else comes before or after it`() = runBlocking {
-        gives("orders.png" to page(1080, 2400, Color.rgb(30, 110, 160)))
+        gives("orders.png" to sampleOrdersPage(1080, 2400, Color.rgb(30, 110, 160)))
         mac.turn("t", "completed", ended, answer(Answer))
         val host = join()
         var sentence = CompletableDeferred<String?>()
@@ -211,7 +211,7 @@ class AlertPictureLimitsTest : AlertPictureScene() {
         assertEquals(0, copies().size); assertEquals(emptyList<File>(), leftovers())
 
         // The last one is gone, so the one before it stands in.
-        gives("before.png" to page(1600, 900, Color.rgb(150, 70, 40)))
+        gives("before.png" to sampleOrdersPage(1600, 900, Color.rgb(150, 70, 40)))
         mac.turn("t", "completed", ended + 1_000, answer("Two.\\n\\n![Before](/tmp/before.png)\\n\\n![After](/tmp/gone.png)"))
         waitFor("the newer turn") { host.shell.value.threads["t"]?.latestRunCompletedAt == ended + 1_000 }
         notices.post(host, alert(3).copy(at = ended + 1_000))
@@ -272,7 +272,7 @@ class FinishedAlertTest : AlertPictureLooks() {
 class AlertPictureLooksTest : AlertPictureLooks() {
     @Test
     fun `folded it is words with a small picture, unfolded the picture with the first words`() = runBlocking {
-        gives("phone.png" to page(1080, 2400, Color.rgb(30, 110, 160)), "laptop.png" to page(1600, 900, Color.rgb(150, 70, 40)), "long.png" to page(1080, 9000, Color.rgb(40, 130, 90)))
+        gives("phone.png" to sampleOrdersPage(1080, 2400, Color.rgb(30, 110, 160)), "laptop.png" to sampleOrdersPage(1600, 900, Color.rgb(150, 70, 40)), "long.png" to sampleOrdersPage(1080, 9000, Color.rgb(40, 130, 90)))
         mac.turn("t", "completed", ended, "One.")
         val host = join()
         val notices = Notices(app, graph, { true }) { _, _ -> null }.also { it.makeChannels() }

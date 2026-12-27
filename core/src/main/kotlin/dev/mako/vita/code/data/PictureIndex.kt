@@ -66,6 +66,14 @@ class PictureIndex internal constructor(private val context: Context, private va
         json.decodeFromString(KnownPictures.serializer(), file.readText())
     }.getOrNull()
 
+    // A preview can finish after the computer reported the original missing. On restart
+    // don't suppress that local copy for another day, even for an index from an older app.
+    private fun KnownPictures.restored(key: ThreadKey): KnownPictures {
+        if (lost.isEmpty()) return this
+        val missing = lost.filterKeys { id -> isLost(id) && !PictureFiles.hasHeader(PictureFiles.copy(context, key, id)) }
+        return if (missing.size == lost.size) this else copy(lost = missing)
+    }
+
     private fun load(key: ThreadKey): KnownPictures? {
         val target = file(key)
         if (target.exists()) return read(target)?.takeIf { it.threadId == key.threadId }
@@ -95,7 +103,7 @@ class PictureIndex internal constructor(private val context: Context, private va
                         if (entry != legacy(key) || target.exists()) continue
                         entry.renameTo(target)
                     }
-                    foundByKey[key] = found
+                    foundByKey[key] = found.restored(key)
                 }
             }
             if (_known.value == null || foundByKey.isNotEmpty()) _known.value = foundByKey + _known.value.orEmpty()
@@ -106,7 +114,7 @@ class PictureIndex internal constructor(private val context: Context, private va
         if (_known.value?.get(key) != null) return
         withContext(Dispatchers.IO) {
             writing.withLock {
-                if (_known.value?.get(key) == null) load(key)?.let { _known.value = _known.value.orEmpty() + (key to it) }
+                if (_known.value?.get(key) == null) load(key)?.restored(key)?.let { _known.value = _known.value.orEmpty() + (key to it) }
             }
         }
     }

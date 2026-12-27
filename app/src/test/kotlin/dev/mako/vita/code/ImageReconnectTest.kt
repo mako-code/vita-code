@@ -281,10 +281,10 @@ class ImageReconnectTest {
         know(host, here, gone, lost = mapOf(gone.id to System.currentTimeMillis()))
         until("Home") { sees("The orchard") && sees("Gallery") }
         tap("Gallery")
-        until("the line about it") { sees("1 picture is no longer on the computer") }
+        until("the line about it") { sees("1 picture unavailable") }
         assertFalse(copyOf(host, gone).exists())
         tap("Try again")
-        until("the picture is back", 8_000) { copyOf(host, gone).isFile && !sees("no longer on the computer") }
+        until("the picture is back", 8_000) { copyOf(host, gone).isFile && !sees("1 picture unavailable") }
     }
 
     @Test fun `a damaged small copy is made anew`() = repairCopy("bad data")

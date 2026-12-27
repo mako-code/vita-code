@@ -121,7 +121,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
     val git = rememberGitStatus(host.connection, host.cwd.takeIf { project?.isScratch != true && LocalOnTop.current }, withRemote = false)
     // So is what runs in its terminals.
     if (LocalOnTop.current) host.parts.terminals.collectAsStateWithLifecycle()
-    if (LocalOnTop.current) host.mediaParts.seen.collectAsStateWithLifecycle()
+    if (LocalOnTop.current) ThreadPictures(host, shell?.activeRunId)
     val menus = LocalMenus.current
     val ground = rememberOrigin(26.dp, 12.dp)
     val gallery = rememberOrigin(24.dp, 12.dp)

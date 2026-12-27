@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">Изображений пока нет</string>
     <string name="thread_gallery_none_detail">Здесь появляются снимки экрана и видео, которые ваши агенты делают, показывают или смотрят.</string>
     <string name="thread_gallery_in_chat">Показать в чате</string>
-    <string name="thread_gallery_gone">Больше нет на компьютере</string>
-    <string name="thread_gallery_copy">Изображения больше нет на %1$s. Это уменьшенная копия с этого телефона.</string>
+    <string name="thread_gallery_copy">Сохранённая копия. Не удалось загрузить оригинал с %1$s.</string>
     <string name="thread_gallery_away">%1$s не подключён. Показано то, что этот телефон уже видел.</string>
     <string name="thread_gallery_older">Просмотреть более старые чаты</string>
     <string name="thread_gallery_looking">Просмотр чатов</string>
@@ -23,10 +22,10 @@
         <item quantity="other">%1$d похожего изображения</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="one">%1$d изображения больше нет на компьютере</item>
-        <item quantity="few">%1$d изображений больше нет на компьютере</item>
-        <item quantity="many">%1$d изображений больше нет на компьютере</item>
-        <item quantity="other">%1$d изображения больше нет на компьютере</item>
+        <item quantity="one">%1$d изображение недоступно</item>
+        <item quantity="few">%1$d изображения недоступны</item>
+        <item quantity="many">%1$d изображений недоступно</item>
+        <item quantity="other">%1$d изображения недоступны</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="one">%1$d изображение в этом чате</item>
