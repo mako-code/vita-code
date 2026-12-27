@@ -474,8 +474,9 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
                     // A short network interruption can reconnect the same computer many times.
                     // Remember a complete scan only. Each deletion still rechecks the thread.
                     var scannedAt: Long? = null
-                    combine(computer.shell.map { it.live }, computer.link, computer.scopes, computer.alertnesss) { live, _, _, mode ->
-                        if (live && computer.mayStartWork()) mode else Alertness.Asleep
+                    combine(computer.shell.map { it.live }, computer.link, computer.scopes, computer.alertnesss) { live, _, scopes, mode ->
+                        // Background cleanup must wait for session permissions before reading the archive.
+                        if (live && scopes != null && computer.mayStartWork()) mode else Alertness.Asleep
                     }.distinctUntilChanged().collectLatest { mode ->
                         if (mode == Alertness.Asleep) return@collectLatest
                         val recent = scannedAt?.let { (System.nanoTime() - it) / 1_000_000 < limits.sweepEveryMs } == true
