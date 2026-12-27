@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">エージェントを、ポケットに</string>
-    <string name="first_welcome_about">作業はあなたのコンピューターで進みます。ここで様子を見て、質問に答え、新しい仕事を頼めます。</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">スマホで T3 Code の会話を再開。差分を確認したり、コマンドを承認したり、作業中のエージェントに追加の指示を送ったりできます。</string>
     <string name="first_connect">コンピューターを接続</string>
-    <string name="first_look">まず見てみる</string>
+    <string name="first_look">サンプルを試す</string>
     <string name="first_met">%1$s に接続しました</string>
-    <string name="first_notices">いつお知らせしますか？</string>
-    <string name="first_notices_tell">知らせてほしいとき</string>
-    <string name="first_notices_needed">返事が必要なとき</string>
-    <string name="first_notices_done">作業が終わったとき</string>
-    <string name="first_notices_night">夜間</string>
+    <string name="first_notices">通知</string>
+    <string name="first_notices_tell">通知する内容</string>
+    <string name="first_notices_needed">質問と承認リクエスト</string>
+    <string name="first_notices_done">タスクの完了</string>
+    <string name="first_notices_night">夜間も通知する</string>
     <string name="first_notices_quiet">夜間は %1$s から %2$s まで</string>
-    <string name="first_notices_on">オンにする</string>
+    <string name="first_notices_on">通知を有効にする</string>
     <string name="first_not_now">今はしない</string>
     <string name="first_tour_offer">使い方を6つのステップで</string>
     <string name="first_tour_take">ツアーを見る</string>

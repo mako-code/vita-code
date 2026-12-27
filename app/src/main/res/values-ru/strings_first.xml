@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Ваши агенты в вашем кармане</string>
-    <string name="first_welcome_about">Они работают на вашем компьютере. Здесь видно, что они делают, можно отвечать на вопросы и давать новые задачи.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Продолжайте беседу в T3 Code с телефона. Проверяйте изменения, одобряйте команды и уточняйте задачу, пока агент работает.</string>
     <string name="first_connect">Подключить компьютер</string>
-    <string name="first_look">Сначала осмотреться</string>
+    <string name="first_look">Попробовать демопроект</string>
     <string name="first_met">%1$s: подключено</string>
-    <string name="first_notices">Когда дать вам знать?</string>
-    <string name="first_notices_tell">Сообщать мне</string>
-    <string name="first_notices_needed">Когда я нужен агенту</string>
-    <string name="first_notices_done">Когда работа закончена</string>
-    <string name="first_notices_night">Ночью</string>
+    <string name="first_notices">Уведомления</string>
+    <string name="first_notices_tell">Уведомлять о событиях</string>
+    <string name="first_notices_needed">Вопросы и запросы на одобрение</string>
+    <string name="first_notices_done">Завершённые задачи</string>
+    <string name="first_notices_night">Разрешить уведомления ночью</string>
     <string name="first_notices_quiet">Ночь с %1$s до %2$s</string>
-    <string name="first_notices_on">Включить</string>
+    <string name="first_notices_on">Включить уведомления</string>
     <string name="first_not_now">Не сейчас</string>
     <string name="first_tour_offer">Как это работает, за шесть шагов</string>
     <string name="first_tour_take">Показать</string>

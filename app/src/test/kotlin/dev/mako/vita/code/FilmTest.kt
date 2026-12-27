@@ -38,6 +38,18 @@ import org.robolectric.annotation.GraphicsMode
 class FilmTest {
     @Before fun dark() { (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark }
 
+    @Test fun `the introduction finishes in just over six seconds and skips in under half a second`() {
+        val clock = FilmClock(plays = true)
+        repeat(720) { clock.go(1f / 120) }
+        assertFalse(clock.over)
+        repeat(48) { clock.go(1f / 120) }
+        assertTrue(clock.over)
+        val skip = FilmClock(plays = true)
+        skip.skip()
+        repeat(55) { skip.go(1f / 120) }
+        assertTrue(skip.over)
+    }
+
     private fun FilmMoment.all() = listOf(written, caret, near, whole, computers, code, pulled, wave, settled, waveTime, lift, edge, edgeLight, pill, grown, there, here, headline, about, button, second)
 
     /** How white the button of the first page is. It is there only at the end, and unlike words it is white over its whole width. */
@@ -89,7 +101,7 @@ class FilmTest {
         with(Phone()) {
             join(mac)
             until("Home") { on("Home") }
-            workspace.fromOutside.open(Route.Film); until("its page is open") { hears("Your agents, in your pocket") && workspace.main.layers.single().progress.value == 1f }
+            workspace.fromOutside.open(Route.Film); until("its page is open") { hears(activity.getString(R.string.first_welcome_about)) && workspace.main.layers.single().progress.value == 1f }
             assertTrue("it runs: ${white()}", white() < 0.2f)
             touch(); turn(1_500)
             assertTrue("${white()}", white() > 0.9f)
@@ -177,7 +189,7 @@ class FilmTest {
 
     @Test @Config(sdk = [31]) fun `somebody who is past it never sees it`() = with(Phone(film = true)) {
         turn(400)
-        assertFalse("the first start is over, so nothing is welcomed", hears("Your agents, in your pocket"))
+        assertFalse("the first start is over, so nothing is welcomed", hears(activity.getString(R.string.first_welcome_about)))
         end()
     }
 }

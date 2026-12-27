@@ -15,7 +15,7 @@ object FilmPrefs {
 /** Where the film is. Time alone decides what is shown, so a phone that misses frames shows fewer pictures and not a longer film. */
 @Stable
 class FilmClock(plays: Boolean) {
-    /** Seconds since its beginning. */
+    /** Position in the original ten-second animation timeline. */
     var at by mutableFloatStateOf(if (plays) 0f else Film.Ends)
         private set
 
@@ -43,7 +43,9 @@ class FilmClock(plays: Boolean) {
             return
         }
         val before = at
-        at = (at + seconds).coerceAtMost(Film.Ends)
+        // Preserve the launcher mark's handoff to the caret, even across a dropped frame.
+        val handoff = (0.5f - before).coerceIn(0f, seconds)
+        at = (before + handoff + (seconds - handoff) * PlaybackRate).coerceAtMost(Film.Ends)
         for (one in Beats) if (one > before && one <= at) felt(one)
     }
 
@@ -53,7 +55,8 @@ class FilmClock(plays: Boolean) {
     }
 
     private companion object {
-        const val RushTakes = 0.6f
+        const val PlaybackRate = 1.65f
+        const val RushTakes = 0.42f
         val Beats = floatArrayOf(Film.Loosens, Film.Arrives)
     }
 }

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The first page anyone sees. -->
-    <string name="first_welcome">Your agents, in your pocket</string>
-    <string name="first_welcome_about">They work on your computer. Here you see what they do, answer their questions and give them new work.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Pick up a T3 Code thread on your phone. Review diffs, approve commands, or send a follow-up while an agent works.</string>
     <string name="first_connect">Connect a computer</string>
-    <string name="first_look">Look around first</string>
+    <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->
     <string name="first_met">%1$s is connected</string>
     <!-- The app asks which notifications it may send. -->
-    <string name="first_notices">When should it speak up?</string>
+    <string name="first_notices">Notifications</string>
     <!-- The heading over the three choices: Tell me when one needs me, when one is done, at night. -->
-    <string name="first_notices_tell">Tell me</string>
-    <string name="first_notices_needed">When one needs me</string>
-    <string name="first_notices_done">When one is done</string>
-    <string name="first_notices_night">At night</string>
+    <string name="first_notices_tell">Notify me</string>
+    <string name="first_notices_needed">Questions and approvals</string>
+    <string name="first_notices_done">Completed tasks</string>
+    <string name="first_notices_night">Allow alerts at night</string>
     <!-- Two times of day, such as 22:00 and 07:00. -->
     <string name="first_notices_quiet">Night is from %1$s to %2$s</string>
-    <string name="first_notices_on">Turn on</string>
+    <string name="first_notices_on">Enable notifications</string>
     <string name="first_not_now">Not now</string>
     <!-- Offers the tour once, in one line under the headline of Home. -->
     <string name="first_tour_offer">See how it works in six steps</string>

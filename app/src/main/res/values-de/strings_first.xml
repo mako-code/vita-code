@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Deine Agenten, in deiner Tasche</string>
-    <string name="first_welcome_about">Sie arbeiten auf deinem Computer. Hier siehst du, was sie tun, beantwortest ihre Fragen und gibst ihnen neue Arbeit.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Öffne deine T3 Code-Chats auf dem Handy. Prüfe Änderungen, gib Befehle frei oder schick einem laufenden Agenten weitere Hinweise.</string>
     <string name="first_connect">Computer verbinden</string>
-    <string name="first_look">Erst mal umsehen</string>
+    <string name="first_look">Beispielprojekt testen</string>
     <string name="first_met">%1$s ist verbunden</string>
-    <string name="first_notices">Wann soll es sich melden?</string>
-    <string name="first_notices_tell">Sag mir Bescheid</string>
-    <string name="first_notices_needed">Wenn einer mich braucht</string>
-    <string name="first_notices_done">Wenn einer fertig ist</string>
-    <string name="first_notices_night">Nachts</string>
+    <string name="first_notices">Benachrichtigungen</string>
+    <string name="first_notices_tell">Benachrichtigen bei</string>
+    <string name="first_notices_needed">Fragen und Freigaben</string>
+    <string name="first_notices_done">Abgeschlossenen Aufgaben</string>
+    <string name="first_notices_night">Auch nachts benachrichtigen</string>
     <string name="first_notices_quiet">Die Nacht geht von %1$s bis %2$s</string>
-    <string name="first_notices_on">Einschalten</string>
+    <string name="first_notices_on">Benachrichtigungen aktivieren</string>
     <string name="first_not_now">Jetzt nicht</string>
     <string name="first_tour_offer">So geht es, in sechs Schritten</string>
     <string name="first_tour_take">Tour starten</string>

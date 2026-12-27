@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Dina agenter, i fickan</string>
-    <string name="first_welcome_about">De arbetar på din dator. Här ser du vad de gör, svarar på deras frågor och ger dem nytt arbete.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Fortsätt en T3 Code-chatt på mobilen. Granska ändringar, godkänn kommandon eller skicka nya instruktioner medan agenten arbetar.</string>
     <string name="first_connect">Anslut en dator</string>
-    <string name="first_look">Titta runt först</string>
+    <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>
-    <string name="first_notices">När ska den säga till?</string>
-    <string name="first_notices_tell">Säg till mig</string>
-    <string name="first_notices_needed">När någon behöver mig</string>
-    <string name="first_notices_done">När någon är klar</string>
-    <string name="first_notices_night">På natten</string>
+    <string name="first_notices">Aviseringar</string>
+    <string name="first_notices_tell">Meddela mig</string>
+    <string name="first_notices_needed">Frågor och godkännanden</string>
+    <string name="first_notices_done">Slutförda uppgifter</string>
+    <string name="first_notices_night">Tillåt aviseringar på natten</string>
     <string name="first_notices_quiet">Natten är från %1$s till %2$s</string>
-    <string name="first_notices_on">Slå på</string>
+    <string name="first_notices_on">Aktivera aviseringar</string>
     <string name="first_not_now">Inte nu</string>
     <string name="first_tour_offer">Se hur det fungerar i sex steg</string>
     <string name="first_tour_take">Ta turen</string>

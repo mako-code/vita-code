@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Twoi agenci w Twojej kieszeni</string>
-    <string name="first_welcome_about">Pracują na Twoim komputerze. Tutaj widzisz, co robią, odpowiadasz na ich pytania i dajesz im nową pracę.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Wróć do rozmowy w T3 Code na telefonie. Przeglądaj zmiany, zatwierdzaj polecenia i wysyłaj wskazówki w trakcie pracy agenta.</string>
     <string name="first_connect">Połącz komputer</string>
-    <string name="first_look">Najpierw się rozejrzyj</string>
+    <string name="first_look">Wypróbuj przykładowy projekt</string>
     <string name="first_met">Połączono z %1$s</string>
-    <string name="first_notices">Kiedy ma się odezwać?</string>
-    <string name="first_notices_tell">Daj mi znać</string>
-    <string name="first_notices_needed">Gdy któryś mnie potrzebuje</string>
-    <string name="first_notices_done">Gdy któryś skończy</string>
-    <string name="first_notices_night">W nocy</string>
+    <string name="first_notices">Powiadomienia</string>
+    <string name="first_notices_tell">Powiadamiaj mnie</string>
+    <string name="first_notices_needed">Pytania i prośby o zgodę</string>
+    <string name="first_notices_done">Ukończone zadania</string>
+    <string name="first_notices_night">Zezwalaj na alerty w nocy</string>
     <string name="first_notices_quiet">Noc trwa od %1$s do %2$s</string>
-    <string name="first_notices_on">Włącz</string>
+    <string name="first_notices_on">Włącz powiadomienia</string>
     <string name="first_not_now">Nie teraz</string>
     <string name="first_tour_offer">Zobacz w sześciu krokach, jak to działa</string>
     <string name="first_tour_take">Pokaż mi</string>

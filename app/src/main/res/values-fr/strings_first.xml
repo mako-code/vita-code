@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Vos agents, dans votre poche</string>
-    <string name="first_welcome_about">Ils travaillent sur votre ordinateur. Ici, vous voyez ce qu’ils font, répondez à leurs questions et leur confiez du travail.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Reprenez vos discussions T3 Code sur mobile. Examinez les modifications, approuvez des commandes ou précisez vos consignes en cours de route.</string>
     <string name="first_connect">Connecter un ordinateur</string>
-    <string name="first_look">Jeter un œil d’abord</string>
+    <string name="first_look">Essayer un espace de démonstration</string>
     <string name="first_met">%1$s est connecté</string>
-    <string name="first_notices">Quand doit-il vous prévenir ?</string>
+    <string name="first_notices">Notifications</string>
     <string name="first_notices_tell">Me prévenir</string>
-    <string name="first_notices_needed">Quand l’un a besoin de moi</string>
-    <string name="first_notices_done">Quand l’un a fini</string>
-    <string name="first_notices_night">La nuit</string>
+    <string name="first_notices_needed">Questions et demandes d’approbation</string>
+    <string name="first_notices_done">Tâches terminées</string>
+    <string name="first_notices_night">Autoriser les alertes la nuit</string>
     <string name="first_notices_quiet">La nuit va de %1$s à %2$s</string>
-    <string name="first_notices_on">Activer</string>
+    <string name="first_notices_on">Activer les notifications</string>
     <string name="first_not_now">Pas maintenant</string>
     <string name="first_tour_offer">Découvrez l’app en six étapes</string>
     <string name="first_tour_take">Faire la visite</string>
