@@ -3,6 +3,10 @@ package dev.mako.vita.code
 import android.app.Application
 import android.content.ComponentName
 import android.os.Looper
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.focusable
@@ -25,10 +29,13 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.ui.KeysReturn
 import dev.mako.vita.code.ui.PaneFocus
+import dev.mako.vita.code.ui.keepWindowFocus
 import dev.mako.vita.code.ui.PanePart
 import dev.mako.vita.code.ui.keysIn
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -67,6 +74,7 @@ class PaneFocusTest {
             override val inputMode = mode
             override fun requestInputMode(inputMode: InputMode) = false
         }
+        controller.get().keepWindowFocus()
         controller.get().setContent {
             CompositionLocalProvider(LocalInputModeManager provides keys) {
                 KeysReturn(focus, PanePart.Side, side) { free }
@@ -83,6 +91,35 @@ class PaneFocusTest {
             // Drain the shared Compose frame clock before Robolectric replaces the looper.
             turn()
         }
+    }
+
+    @Test
+    fun `removing a focused view does not send Android searching back into the list`() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            activity.keepWindowFocus()
+            val content = activity.requireViewById<ViewGroup>(android.R.id.content)
+            val list = EditText(activity)
+            val page = EditText(activity)
+            content.addView(list)
+            content.addView(page)
+            assertTrue(page.requestFocus())
+            content.removeView(page)
+            // The same default focus request Android makes when it detaches the focused view.
+            assertTrue(activity.window.decorView.requestFocus(View.FOCUS_DOWN))
+            assertSame(content, content.findFocus())
+            var received = 0
+            list.setOnKeyListener { _, key, _ ->
+                if (key == KeyEvent.KEYCODE_DPAD_DOWN) received++
+                true
+            }
+            assertTrue(content.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)))
+            assertEquals(1, received)
+            assertSame(list, content.findFocus())
+        } finally { controller.pause().stop().destroy() }
     }
 
     @Test

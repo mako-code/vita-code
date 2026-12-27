@@ -3,20 +3,28 @@ package dev.mako.vita.code.review
 import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import dev.mako.vita.code.testing.setTestContent
+import dev.mako.vita.code.ui.MediaHost
 import dev.mako.vita.code.ui.theme.VitaTheme
+import java.io.File
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -31,6 +39,39 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PictureHandTest {
+    @Test
+    fun `a missing attachment can be retried and dismissed in the same window`() {
+        OnePage().use { page ->
+            val file = File(page.app.cacheDir, "late-attachment.png")
+            val showing = mutableStateOf(true)
+            lateinit var back: OnBackPressedDispatcher
+            try {
+                page.show {
+                    back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+                    MediaHost {
+                        if (showing.value) Gallery(listOf(GalleryItem(file.name, file)), 0) { showing.value = false }
+                    }
+                }
+                page.until { "Try again" in page.words() }
+                assertTrue("Close" in page.words())
+                val picture = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GREEN) }
+                file.outputStream().use { assertTrue(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                page.tap("Try again")
+                // Check the activity window actually painted the picture, not just that the request finished.
+                val root = page.views().first()
+                val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(pixel).apply { translate(-root.width / 2f, -root.height / 2f) }
+                page.until { root.draw(canvas); pixel.getPixel(0, 0) == Color.GREEN }
+                assertEquals("the restored picture is visible", Color.GREEN, pixel.getPixel(0, 0))
+                assertTrue("Close" in page.words() && "Try again" !in page.words())
+                back.onBackPressed()
+                page.turn()
+                assertFalse(showing.value)
+                assertFalse("Close" in page.words())
+            } finally { file.delete() }
+        }
+    }
+
     @Test
     fun `a swipe turns the page, a pull closes, and a hold opens the menu`() {
         val application = RuntimeEnvironment.getApplication()

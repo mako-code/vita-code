@@ -1,5 +1,9 @@
 package dev.mako.vita.code.ui
 
+import android.app.Activity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.foundation.focusGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +18,28 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
+
+/**
+ * When a focused AndroidView leaves, Android asks the window for focus synchronously.
+ * Let the content frame take that request. Searching descendants at that point can
+ * remeasure a lazy list while Compose is still applying the removal (e.g. moving an
+ * interactive HTML page to full screen). Children can still request focus directly.
+ */
+internal fun Activity.keepWindowFocus() {
+    requireViewById<ViewGroup>(android.R.id.content).apply {
+        descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        isFocusableInTouchMode = true
+        defaultFocusHighlightEnabled = false
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        // The frame only holds focus while views are being removed. On the first
+        // keyboard event it is safe to enter Compose and deliver that very key.
+        setOnKeyListener { _, _, event ->
+            if (!isFocused || event.action != KeyEvent.ACTION_DOWN || event.isSystem) return@setOnKeyListener false
+            val child = getChildAt(0) ?: return@setOnKeyListener false
+            child.requestFocus() && child.dispatchKeyEvent(event)
+        }
+    }
+}
 
 internal enum class PanePart { List, Main, Side }
 

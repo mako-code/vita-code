@@ -257,7 +257,7 @@ fun App(graph: Graph, watch: Watch, incoming: Incoming?, startOver: Boolean = fa
         Follows(workspace, first)
         // Android may have ended the app while somebody looked at the examples.
         LaunchedEffect(Unit) { if (!workspace.any { it is Route.Examples }) withContext(Dispatchers.IO) { ExampleWorld.clear(graph.context) } }
-        Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
+        MediaHost(Modifier.background(Vita.colors.ground)) {
             Beneath(opening) {
                 Window(workspace) {
                     val leads = remember { arrayOf<WaveBody?>(null) }

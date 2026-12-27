@@ -9,6 +9,7 @@ import dev.mako.vita.code.data.PictureHosts
 import dev.mako.vita.code.ui.loadFrom
 import java.io.IOException
 import java.util.Collections
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +24,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WebPicturesTest {
+    @After fun resetImageLoader() = SingletonImageLoader.reset()
+
     /** Every address the image loader was asked for. Nothing is fetched. */
     private val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
 

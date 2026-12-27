@@ -40,6 +40,7 @@ import dev.mako.vita.code.links.Incoming
 import dev.mako.vita.code.links.takeIncoming
 import dev.mako.vita.code.ui.App
 import dev.mako.vita.code.ui.Keys
+import dev.mako.vita.code.ui.keepWindowFocus
 import dev.mako.vita.code.ui.motion.Beat
 import dev.mako.vita.code.ui.motion.Below
 import dev.mako.vita.code.ui.motion.LocalBelow
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
         shown = true
         // Home is put together off the main thread, so that can begin before there is a page to ask for it.
         lifecycleScope.launch(Dispatchers.Default) { warmHome(vita.graph) }
+        keepWindowFocus()
         setContent {
             VitaTheme(vita.graph.prefs) {
                 CompositionLocalProvider(LocalUriHandler provides links, LocalBelow provides below, LocalOpening provides opening, LocalWaits provides splash?.waits) {
