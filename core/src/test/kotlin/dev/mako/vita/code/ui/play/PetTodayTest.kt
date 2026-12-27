@@ -55,14 +55,34 @@ class PetTodayTest {
         }
         for ((name, now) in pictures) {
             val then = checkNotNull(javaClass.getResourceAsStream("/$name")) { "$name is missing" }.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPremultiplied = true })!! }
+            assertEquals("$name width", then.width, now.width)
+            assertEquals("$name height", then.height, now.height)
             val was = IntArray(now.width * now.height).also { then.getPixels(it, 0, now.width, 0, 0, now.width, now.height) }
             val pixels = IntArray(now.width * now.height).also { now.getPixels(it, 0, now.width, 0, 0, now.width, now.height) }
-            // Another processor may round the last bit of a color in another way.
-            fun apart(a: Int, b: Int) = (0..24 step 8).maxOf { abs((a shr it and 255) - (b shr it and 255)) * (if (it == 24) 255 else maxOf(a ushr 24, b ushr 24)) / 255 }
-            // So may the outline of a surface with a gradient, since it is worked out from another place: by a sixth, in a few points.
-            val changed = pixels.indices.filter { apart(was[it], pixels[it]) > 2 }.groupBy({ "${Pet.entries[it / now.width / tall].title} ${Feeling.entries[it % now.width / wide]}" }) { apart(was[it], pixels[it]) }
-                .filterValues { it.size > 100 || it.max() > 42 }.mapValues { it.value.size }
-            assertEquals(emptyMap<String, Int>(), changed)
+            val changed = mutableListOf<String>()
+            for (pet in Pet.entries) for (feeling in Feeling.entries) {
+                var area = 0
+                var peak = 0
+                for (y in 0 until tall) {
+                    val start = (pet.ordinal * tall + y) * now.width + feeling.ordinal * wide
+                    for (i in start until start + wide) {
+                        val a = was[i]
+                        val b = pixels[i]
+                        if (a == b) continue
+                        val alpha = maxOf(a ushr 24, b ushr 24)
+                        val rgb = (0..16 step 8).maxOf { abs((a shr it and 255) - (b shr it and 255)) }
+                        val delta = maxOf(abs((a ushr 24) - (b ushr 24)), rgb * alpha / 255)
+                        if (delta <= 2) continue
+                        peak = maxOf(peak, delta)
+                        // Lume stacks nine faint glows. Skia can round each by one level.
+                        // Count their visible coverage, keeping solid pixels and larger
+                        // changes at full weight even if the glow disappears.
+                        area += if (pet == Pet.Lume && alpha < 128 && delta <= 9) alpha else 255
+                    }
+                }
+                if (area > 100 * 255 || peak > 42) changed += "${pet.title} $feeling (area ${area / 255f}, peak $peak)"
+            }
+            assertEquals(name, emptyList<String>(), changed)
         }
     }
 }

@@ -150,10 +150,13 @@ class PetLayersTest {
                 var belly = 0
                 for (y in 96..103) for (x in 90..114) {
                     val pixel = frame[y * width + x]
-                    val red = pixel shr 16 and 255
-                    val green = pixel shr 8 and 255
+                    // getPixels returns straight RGB. A one-step antialias fringe can
+                    // read as 0x01ffffff, but contributes just one level of white.
+                    val alpha = pixel ushr 24
+                    val red = (pixel shr 16 and 255) * alpha / 255
+                    val green = (pixel shr 8 and 255) * alpha / 255
                     if (y == 99 && green - red > 45) belly++
-                    assertTrue("Husk $stage frame $time at $x, $y", red < 205)
+                    assertTrue("Husk $stage frame $time at $x, $y (visible red $red)", red < 205)
                 }
                 assertTrue("Husk $stage frame $time narrow belly $belly", belly >= 19)
             }
