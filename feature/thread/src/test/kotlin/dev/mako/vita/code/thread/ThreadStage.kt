@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -46,6 +48,7 @@ import dev.mako.vita.code.data.ThreadSession
 import dev.mako.vita.code.data.media
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
+import dev.mako.vita.code.ui.MediaHost
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.SheetHost
@@ -143,7 +146,19 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         activity.setContent(recomposer) {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalBelow provides below, LocalGraph provides graph, LocalNavigator provides this, LocalDensity provides Density(density.density, font), LocalLayoutDirection provides if (mirrored) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                VitaTheme(dark) { colors = Vita.colors; Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { key(shown) { shown?.let { SheetHost(sheets) { Barred { Conversation(it, Route.Thread(it.environmentId, "t")) }; over?.let { page -> Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { page() } } } } } } }
+                VitaTheme(dark) {
+                    colors = Vita.colors
+                    MediaHost(Modifier.background(Vita.colors.ground)) {
+                        key(shown) {
+                            shown?.let {
+                                SheetHost(sheets) {
+                                    Barred { Conversation(it, Route.Thread(it.environmentId, "t")) }
+                                    over?.let { page -> Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { page() } }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -238,9 +253,11 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     /** Lets the screen go on until it says [words]. What it shows is worked out on other threads, which can be slow. */
     fun sees(words: String) = sees { it == words }
 
-    fun sees(matching: (String) -> Boolean): Boolean {
+    fun sees(matching: (String) -> Boolean): Boolean = waitFor { words().any(matching) }
+
+    fun waitFor(ready: () -> Boolean): Boolean {
         val end = System.nanoTime() + 15_000_000_000L
-        while (words().none(matching)) {
+        while (!ready()) {
             if (System.nanoTime() > end) return false
             turn(30)
         }
@@ -311,7 +328,7 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         strip.clear()
     }
 
-    /** The page, and above it what is a window of its own, such as the viewer of pictures. */
+    /** The page and any platform dialogs it opened. */
     private fun windows(): List<View> = listOf(activity.window.decorView) + ShadowDialog.getShownDialogs().filter { it.isShowing }.mapNotNull { it.window?.decorView }
 
     private fun roots(): List<RootForTest> = windows().flatMap { roots(it) }
@@ -335,6 +352,14 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         val node = nodes().filter { text in said(it) }.asReversed().firstNotNullOfOrNull { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(act)?.action != null } } ?: error("Nothing to tap says “$text”: ${words()}")
         node.config[act].action!!()
         if (wait > 0) turn(wait)
+    }
+
+    private var pressed = 0L
+
+    fun finger(action: Int, x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        if (action == MotionEvent.ACTION_DOWN) pressed = now
+        MotionEvent.obtain(pressed, now, action, x, y, 0).let { root.dispatchTouchEvent(it); it.recycle() }
     }
 
     fun goBack(wait: Long = 900) {

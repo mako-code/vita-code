@@ -4,19 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
-import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.AssetRef
@@ -58,7 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowMediaMetadataRetriever
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.util.DataSource
@@ -256,20 +247,10 @@ class ImageReconnectTest {
         tap("Gallery")
         until("the saved copy") { sees("chart.png, About chart") }
         tap(words().first { it.startsWith("chart.png, About chart") })
-        until("another try") { fetches.get() == 2 && again() != null }
-        again()!!.config[SemanticsActions.OnClick].action!!()
-        until("the whole picture", 8_000) { decoded() && again() == null }
+        until("another try") { fetches.get() == 2 && hears("Close") && hears("Try again") }
+        tap("Try again")
+        until("the whole picture", 8_000) { decoded() && hears("Close") && !hears("Try again") }
         assertEquals(3, fetches.get())
-    }
-
-    /** "Try again" in the window on top, which is not the one [Phone] looks at. */
-    private fun Phone.again(): SemanticsNode? {
-        fun roots(view: View): List<RootForTest> =
-            listOfNotNull(view as? RootForTest) + if (view is ViewGroup) (0 until view.childCount).flatMap { roots(view.getChildAt(it)) } else emptyList()
-        val window = ShadowDialog.getShownDialogs().lastOrNull { it.isShowing }?.window ?: return null
-        val nodes = roots(window.decorView).onEach { it.measureAndLayoutForTest() }.flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
-        val words = nodes.lastOrNull { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == "Try again" } } ?: return null
-        return generateSequence(words) { it.parent }.firstOrNull { it.config.getOrNull(SemanticsActions.OnClick)?.action != null }
     }
 
     @Test fun `a picture that was gone can be asked for again before the day is over`() = connected { mac, host ->

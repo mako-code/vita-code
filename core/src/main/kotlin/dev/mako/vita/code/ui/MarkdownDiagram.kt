@@ -43,8 +43,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import dev.mako.vita.code.core.R
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.theme.Vita
@@ -106,7 +104,7 @@ private fun DiagramViewer(code: String, first: Drawing.Done, close: () -> Unit) 
     val density = LocalDensity.current.density
     val navigator = LocalNavigator.current
     val sharp by produceState(first, code, colors) { (MermaidRenderer.draw(context, code, colors, density * 3) as? Drawing.Done)?.let { value = it } }
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    MediaCover(darkBars = colors.dark, onLeave = close) {
         val zoom = remember { Animatable(1f) }
         var pan by remember { mutableStateOf(Offset.Zero) }
         Box(

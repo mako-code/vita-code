@@ -264,7 +264,6 @@ fun VitaTheme(prefs: Prefs, content: @Composable () -> Unit) {
     }
     val tint = if (dark) darkTint else lightTint
     val colors = remember(tint, dark, saturation, if (tint == Tint.Wallpaper) visits else 0) { vitaColors(context, tint, dark, saturation / 100f) }
-    SystemBarIcons(dark)
     CompositionLocalProvider(LocalWave provides rememberWave(prefs, dark = dark, visits = visits), LocalPolish provides rememberPolish(prefs, dark, visits)) { VitaTheme(colors, rememberAppearance(prefs), content) }
 }
 
@@ -293,7 +292,7 @@ fun VitaTheme(colors: VitaColors, appearance: Appearance, content: @Composable (
 
 /** The app's own light or dark can differ from the system's, which is all the system bars know. */
 @Composable
-private fun SystemBarIcons(dark: Boolean) {
+internal fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
     LaunchedEffect(view, dark) {
         val window = view.context.activity()?.window ?: return@LaunchedEffect

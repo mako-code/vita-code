@@ -23,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 
 private const val Title = "Smooth chats list"
 
@@ -90,12 +89,11 @@ class PicturesWayTest {
             val tile = "list.png, The list while it scrolls"
             until("Gallery again") { sees(tile) }
             tap(words().first { it.startsWith(tile) })
-            until("viewer") { ShadowDialog.getShownDialogs().any { it.isShowing } }
-            val viewer = ShadowDialog.getShownDialogs().last { it.isShowing }
+            until("viewer") { hears("Close") && hears("Save") && !hears(tile) }
             mac.remove("t", deleted = true)
             until("the computer deleted the chat") { "t" !in host.shell.value.threads }
             until("no open viewer of the deleted chat", 4_000) {
-                sees("No pictures yet") && !sees(tile) && !viewer.isShowing
+                sees("No pictures yet") && !sees(tile) && !hears("Save")
             }
             back()
             until("Home after deletion") { !sees("No pictures yet") }

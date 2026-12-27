@@ -17,7 +17,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.robolectric.shadows.ShadowDialog
 
 class GalleryAccessTest : DeletedChatScene() {
     @Test fun `leaving Gallery stops inspecting the rest of the computer's pictures`() = connected { mac, host, _ ->
@@ -76,10 +75,9 @@ class GalleryAccessTest : DeletedChatScene() {
         val tile = "page.png, A page of fruit"
         until("the saved picture") { sees(tile) }
         tap(words().first { it.startsWith(tile) })
-        until("viewer") { ShadowDialog.getShownDialogs().any { it.isShowing } }
-        val viewer = ShadowDialog.getShownDialogs().last { it.isShowing }
+        until("viewer") { hears("Close") && hears("Save") && !hears(tile) }
         grant(false)
-        until("closed viewer and no accessible thumbnail", 4_000) { !viewer.isShowing && !sees(tile) && sees("Image unavailable") }
+        until("closed viewer and no accessible thumbnail", 4_000) { !hears("Save") && !sees(tile) && sees("Image unavailable") }
         assertTrue("the picture should work again when allowed", copy.isFile)
         grant(true)
         until("access restored") { sees(tile) && !sees("Image unavailable") }

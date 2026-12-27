@@ -11,6 +11,7 @@ import dev.mako.vita.code.ui.loadFrom
 import dev.mako.vita.protocol.review.Forge
 import java.io.IOException
 import java.util.Collections
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -25,6 +26,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 class LostPicturesTest {
+    @After fun resetImageLoader() = SingletonImageLoader.reset()
+
     private val place = ForgePlace("e", Forge.GitHub, "https://github.com/acme/shop/pull/7", "/Users/sam/shop", "acme/shop")
     private val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
 

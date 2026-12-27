@@ -42,12 +42,6 @@
     "why": "The color of a label comes from the host."
   },
   {
-    "file": "feature/review/src/main/kotlin/dev/mako/vita/code/review/Gallery.kt",
-    "rule": "dialog or system menu",
-    "count": 1,
-    "why": "A window of its own over the whole screen, the bars included, because pictures are raised from sheets and from one pane of several."
-  },
-  {
     "file": "feature/settings/src/main/kotlin/dev/mako/vita/code/settings/QrCode.kt",
     "rule": "own color",
     "count": 2,
@@ -76,11 +70,5 @@
     "rule": "own corner",
     "count": 1,
     "why": "The one small corner of a message points at who said it."
-  },
-  {
-    "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/media/Cover.kt",
-    "rule": "dialog or system menu",
-    "count": 1,
-    "why": "A window of its own over the whole screen, the bars included, because pictures and films are raised from anywhere in the conversation."
   }
 ]

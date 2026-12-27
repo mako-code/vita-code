@@ -315,22 +315,16 @@ internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggl
 @Composable
 fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modifier) {
     val parts = host.mediaParts
-    val context = LocalContext.current
     val session = remember(host, reference.attachmentId) { parts.shelf.of("page:${reference.attachmentId}") { HtmlSession(host, reference) } }
     val colors = Vita.colors
     val theme = remember(colors) { pageTheme(colors) }
-    val link by host.connection.link.collectAsStateWithLifecycle()
     val open by rememberUpdatedState(rememberPageLinks(host))
     SideEffect {
         session.theme = theme
         session.onLink = { open(it) }
     }
     val inFull = parts.page === session
-    val held by LocalRoute.held.collectAsStateWithLifecycle()
     val folded = session.folded
-    LaunchedEffect(session, link == Link.Online, session.stage == HtmlSession.Stage.Failed, session.view == null, held, folded) {
-        if (!folded) session.wake(context)
-    }
     Column(modifier.fillMaxWidth().clip(Shapes.image).border(1.dp, colors.line, Shapes.image)) {
         PreviewHeader(session.title, folded, session.stage == HtmlSession.Stage.Shown && !inFull,
             toggle = { session.folded = !session.folded }, expand = { parts.page = session })
@@ -345,17 +339,31 @@ fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modif
                 val note = inFull || session.stage == HtmlSession.Stage.Failed || session.stage == HtmlSession.Stage.Offline
                 val space = if (note) Modifier.heightIn(min = height) else Modifier.height(height)
                 Box(Modifier.fillMaxWidth().then(space), contentAlignment = Alignment.Center, propagateMinConstraints = note) {
-                    when {
-                        inFull -> PageNote(say(R.string.thread_open_full_screen))
-                        session.stage == HtmlSession.Stage.Failed -> PageNote(say(R.string.thread_page_unavailable_tap_to_load_it), Modifier.touchRow(label = say(R.string.thread_load_again), inset = 0.dp) { session.reload(context) })
-                        session.stage == HtmlSession.Stage.Offline -> PageNote(say(R.string.thread_this_page_loads_once_is_connected, host.machine))
-                        else -> {
-                            PageSlot(session, parts.shelf, Modifier.fillMaxSize().semantics { contentDescription = session.title })
-                            if (session.stage == HtmlSession.Stage.Loading) PageNote(say(R.string.thread_loading_page))
-                        }
-                    }
+                    if (inFull) PageNote(say(R.string.thread_open_full_screen))
+                    else HtmlContent(host, session)
                 }
             }
+        }
+    }
+}
+
+/** A page can lose its renderer or its connection while it is already full screen. */
+@Composable
+internal fun HtmlContent(host: ThreadHost, session: HtmlSession) {
+    val context = LocalContext.current
+    // The inline row can scroll out of composition while the page is full screen.
+    // The visible copy owns recovery after a disconnect or a local preview.
+    val link by host.connection.link.collectAsStateWithLifecycle()
+    val held by LocalRoute.held.collectAsStateWithLifecycle()
+    LaunchedEffect(session, link == Link.Online, session.stage == HtmlSession.Stage.Failed, session.view == null, held) {
+        if (!held) session.wake(context)
+    }
+    when (session.stage) {
+        HtmlSession.Stage.Failed -> PageNote(say(R.string.thread_page_unavailable_tap_to_load_it), Modifier.touchRow(label = say(R.string.thread_load_again), inset = 0.dp) { session.reload(context) })
+        HtmlSession.Stage.Offline -> PageNote(say(R.string.thread_this_page_loads_once_is_connected, host.machine))
+        else -> {
+            PageSlot(session, host.mediaParts.shelf, Modifier.fillMaxSize().semantics { contentDescription = session.title })
+            if (session.stage == HtmlSession.Stage.Loading) PageNote(say(R.string.thread_loading_page))
         }
     }
 }
