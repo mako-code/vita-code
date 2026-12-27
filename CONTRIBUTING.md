@@ -26,6 +26,7 @@ tools/github/ci.sh app
 - `tools/github/ci.sh release` builds the release variants and the benchmark APK, checks the app sizes and contents, and verifies the notices. Run `python3 tools/licenses.py` after changing dependencies and review the diff.
 - CI splits each of `ui`, `thread`, `composer` and `settings` into two jobs. Run `tools/github/ci.sh thread-1/2` to reproduce the first half, or `tools/github/ci.sh thread` to run both halves locally.
 - `tools/github/ci.sh full` runs the full app unit suite with a longer timeout. CI runs it nightly and on manual dispatch in 12 parallel jobs. Reproduce one job with `tools/github/ci.sh full-3/12`. Tests that need a live server or a picture directory skip when these are absent.
+- To time folded and expanded histories on the same machine, run `VITA_MEASURE_FOLDING=1 ./gradlew :protocol:test --tests '*TurnFoldsTest' --rerun --info`. The test checks the rows and amount of work independently of machine speed.
 - `tools/readme/generate.sh` redraws the [README pictures](docs/images/) with Robolectric and invented data. Run it from a clean checkout before updating the pictures. Check the result in both themes.
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.

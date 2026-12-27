@@ -41,7 +41,8 @@ gradle.projectsEvaluated {
                     // Filter the class files before Gradle allocates isolated Robolectric workers.
                     // Keep the entire push and update packages, including tests without a Test suffix.
                     for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
-                                        'PreviewLinkTest', 'ImageRecoveryTest', 'PairedAssetsTest', 'PaletteGoTest']) {
+                                        'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
+                                        'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")
                     }
                     task.include("dev/mako/vita/code/push/**")
