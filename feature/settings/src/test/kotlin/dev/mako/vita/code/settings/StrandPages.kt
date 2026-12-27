@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.data.AccountState
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
@@ -65,7 +66,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -194,6 +198,13 @@ internal fun <T> Any.set(field: String, value: T) {
 
 private const val Hour = 3_600_000L
 
+internal fun Graph.installTestComputers(computers: List<EnvironmentConnection>, append: Boolean = false) {
+    // Startup writes the paired list during signed-out cleanup, after the vault has been read.
+    // Publishing a fake computer before then can leave it on disk for the next page.
+    runBlocking { withTimeout(5_000) { connect.account.first { it != AccountState.Loading } } }
+    environments.set("_connections", if (append) environments.connections.value.orEmpty() + computers else computers)
+}
+
 /** A computer called Tower Mac with two agents and their limits. */
 internal fun Graph.studioMac(link: Link = Link.Online, codexUsed: Double = 28.0, weekGone: Double = 0.36, seen: Boolean = true): EnvironmentConnection {
     val now = System.currentTimeMillis()
@@ -217,9 +228,7 @@ internal fun Graph.studioMac(link: Link = Link.Online, codexUsed: Double = 28.0,
     connection.set("_config", config)
     connection.set("_scopes", Scope.entries.mapTo(HashSet()) { it.wire })
     connection.set("_route", if (link == Link.Online) routes[0] else null)
-    // The vault is read first, or it would take the computer away again.
-    repeat(200) { if (environments.connections.value == null) Thread.sleep(5) }
-    environments.set("_connections", listOf(connection))
+    installTestComputers(listOf(connection))
     if (seen) {
         val from = reset - week
         val shape = listOf(0.12 to 0.02, 0.2 to 0.07, 0.31 to 0.075, 0.42 to 0.24, 0.55 to 0.46, 0.68 to 0.5, 0.8 to 0.82, 0.92 to 0.95)
