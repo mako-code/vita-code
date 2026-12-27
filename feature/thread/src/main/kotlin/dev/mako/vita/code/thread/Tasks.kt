@@ -92,10 +92,9 @@ internal fun PlanRow(host: ThreadHost, plan: TaskList, live: Boolean, modifier: 
 }
 
 @Composable
-internal fun PlanSummary(plan: TaskList, live: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun PlanSummary(plan: TaskList, live: Boolean, modifier: Modifier, detail: String? = null, onClick: () -> Unit) {
     val colors = Vita.colors
     val accent = if (plan.finished || live) Vita.of(ThreadStatus.Working) else colors.muted
-    val step = plan.current
     Row(
         modifier.fillMaxWidth().touchRow(label = say(R.string.thread_show_all_steps), inset = 0.dp, onClick = onClick)
             .heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 11.dp),
@@ -107,7 +106,7 @@ internal fun PlanSummary(plan: TaskList, live: Boolean, modifier: Modifier, onCl
                 Text(say(R.string.thread_steps), Vita.type.label, Modifier.padding(end = 10.dp))
                 Text(plan.countLabel(), Vita.type.small, color = colors.muted)
             }
-            if (live && step != null) Text(step.text, Vita.type.row, maxLines = 2)
+            if (detail != null) Text(detail, Vita.type.row, maxLines = 2)
             StepTrack(plan.done, plan.steps.size, live, steps = plan.steps)
         }
         Icon(Icons.Next, size = 16.dp, color = colors.faint)
@@ -145,7 +144,7 @@ internal fun StepsPanel(
             Text(list.countLabel(), Vita.type.small, color = colors.muted)
         }
         key(list.runId) {
-            val parts = remember(list) { taskParts(list.steps) }
+            val parts = remember(list, live) { taskParts(list.steps, live) }
             // A provider can reuse a step id. In that case let the list fall back to positions.
             val stepKey = remember(list) {
                 val ids = HashSet<String>()
@@ -180,8 +179,9 @@ internal fun StepsPanel(
 /** A list of steps as it is read: what goes on now or comes next, what is done, and the rest in its order, with what went wrong. */
 internal class TaskParts(val current: PlanStep?, val done: List<PlanStep>, val rest: List<PlanStep>)
 
-internal fun taskParts(steps: List<PlanStep>): TaskParts {
-    val current = steps.currentStep()
+internal fun taskParts(steps: List<PlanStep>, live: Boolean): TaskParts {
+    // When work stops, a pending item must not jump above the step that failed or was interrupted.
+    val current = if (live) steps.currentStep() else null
     val (done, rest) = steps.filter { it !== current }.partition { it.status == "completed" }
     return TaskParts(current, done, rest)
 }

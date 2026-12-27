@@ -19,7 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -74,9 +74,12 @@ internal fun LiveProgress(
     val origin = rememberOrigin(22.dp, 0.dp)
     val height = LocalConfiguration.current.screenHeightDp
     val small = height < 420 || largeText && height < 600
+    // At rest the animated wave moves to a separate, opaque surface. Match its background
+    // to the entire title band so it doesn't leave a rectangle when the main window stops drawing.
+    val ground = accent.copy(alpha = 0.065f).compositeOver(colors.sheet)
     Row(
         Modifier.fillMaxWidth().drawWithCache {
-            val light = Brush.verticalGradient(listOf(accent.copy(alpha = 0.065f), Color.Transparent))
+            val light = Brush.verticalGradient(0.52f to ground, 1f to colors.sheet)
             onDrawBehind { drawRect(light) }
         }.padding(start = DockText, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -87,7 +90,7 @@ internal fun LiveProgress(
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (working) WorkSign() else LiveSign(if (line.kind == NowLine.Kind.Trouble) LiveKind.Trouble else LiveKind.Waits)
+                if (working) WorkSign(on = ground) else LiveSign(if (line.kind == NowLine.Kind.Trouble) LiveKind.Trouble else LiveKind.Waits)
                 Text(heading, Vita.type.tiny, Modifier.weight(1f, fill = false), color = accent, maxLines = 1)
                 Icon(Icons.Next, size = 12.dp, color = accent)
                 if (queued > 0) Text(pluralStringResource(R.plurals.composer_queued, queued, queued), Vita.type.small,

@@ -118,13 +118,18 @@ class ChatDetailsTest {
     }
 
     @Test fun `the current step stands out and a failed one is never folded away`() {
-        fun list(vararg status: String) = taskParts(status.mapIndexed { at, one -> PlanStep("$at", "Step $at", one) })
+        fun list(vararg status: String) = taskParts(status.mapIndexed { at, one -> PlanStep("$at", "Step $at", one) }, live = true)
         val parts = list("completed", "failed", "completed", "running", "pending")
         assertEquals("3", parts.current?.id)
         assertEquals(listOf("0", "2"), parts.done.map { it.id })
         assertEquals(listOf("1", "4"), parts.rest.map { it.id })
         assertEquals("what comes next, not what failed", "1", list("failed", "pending").current?.id)
         assertNull(list("completed", "failed").current)
+        val stopped = taskParts(listOf(
+            PlanStep("1", "Build", "completed"), PlanStep("2", "Test", "cancelled"), PlanStep("3", "Publish", "pending"),
+        ), live = false)
+        assertNull(stopped.current)
+        assertEquals(listOf("2", "3"), stopped.rest.map { it.id })
     }
 
     @Test fun `a run counts its own steps and leads to the first that failed`() {

@@ -235,16 +235,19 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
             val link by host.connection.link.collectAsStateWithLifecycle()
             if (link == Link.Online && error != null) ValueRow(say(R.string.thread_try_again), onClick = { go(host.session::retry) })
         }
-        if (since != null && trouble == null) {
-            val main = host.doing
-            val waits = main?.kind == NowLine.Kind.Waiting
-            val current = if (waits) main.text else progress?.current ?: doing ?: main?.text ?: ThreadWords.current.thinking()
-            ProgressStory(current, earlier, waits)
-        }
+        val main = host.doing
+        val waits = main?.kind == NowLine.Kind.Waiting
         val list = plan
+        val step = if (activeSteps) list?.current?.text else null
+        val current = when {
+            since == null || trouble != null -> null
+            waits -> main.text
+            else -> progress?.current ?: doing ?: step ?: main?.text ?: ThreadWords.current.thinking()
+        }
+        if (current != null) ProgressStory(current, earlier, waits)
         val nothing = since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
         if (nothing && trouble == null) Text(say(R.string.thread_nothing_goes_on), Vita.type.body, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.muted)
-        if (list != null) PlanSummary(list, activeSteps, Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+        if (list != null) PlanSummary(list, activeSteps, Modifier.padding(4.dp), detail = step?.takeUnless { it == current }) {
             host.nowCard.deeper()
         }
         if (people.isNotEmpty()) Kind(say(R.string.thread_agents_2), active.size.takeIf { it > 0 }?.toString()) {

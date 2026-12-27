@@ -96,5 +96,11 @@ class NowCardTest {
         shot("steps-header")
         goBack()
         goBack()
+
+        // In the absence of a summary or running tool the story already describes the step.
+        // Look up a single occurrence inside Now, independent of the text in the composer.
+        tap("Confirm tag")
+        assertTrue(placeInPane(say(R.string.thread_now), "Confirm tag").height > 0)
+        goBack()
     }
 }
