@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">%2$sの%1$sに戻る</string>
+    <string name="core_more_waiting">ほか%1$d件</string>
+</resources>

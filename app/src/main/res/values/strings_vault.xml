@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said once at the bottom of the screen while the saved computers can’t be unsealed. Nothing is lost, and the app tries again by itself. -->
+    <string name="app_vault_waiting_signins">Your computers can’t be read right now. They are kept. If this stays, restart the phone.</string>
+    <string name="app_vault_waiting">Some of what is saved on this phone can’t be read right now. It is kept. If this stays, restart the phone.</string>
+    <!-- Button beside the two sentences above: reads again at once. -->
+    <string name="app_vault_try">Try now</string>
+    <!-- Said once, ever: Android gave up the key, or the file is damaged. -->
+    <string name="app_vault_lost_signins">The sign-ins on this phone can no longer be read. Pair your computers again.</string>
+    <string name="app_vault_lost">Some of what was saved on this phone can no longer be read.</string>
+    <!-- Said once when the phone takes no write, mostly because it is full. -->
+    <string name="app_vault_unsaved">Vita Code couldn’t save to this phone. Free up some storage. It tries again by itself.</string>
+</resources>

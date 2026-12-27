@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">La ayuda para escribir está desactivada en Ajustes.</string>
+    <string name="core_smart_no_computer">Ningún equipo conectado puede escribir por ti ahora. Conecta uno en el que este teléfono pueda iniciar trabajo.</string>
+    <string name="core_smart_not_here">%1$s no puede escribir por ti ahora. En Ajustes puedes elegir un equipo que lo sustituya.</string>
+    <string name="core_smart_no_model">%1$s no tiene ningún modelo que pueda escribir esto. Comprueba que haya un agente con la sesión iniciada.</string>
+    <string name="core_smart_slow">El agente ha tardado demasiado. Inténtalo de nuevo.</string>
+    <string name="core_smart_acted">El agente intentó usar una herramienta en lugar de escribir y se ha detenido. Inténtalo de nuevo.</string>
+    <string name="core_smart_failed">%1$s no pudo responder en %2$s. Comprueba que tenga la sesión iniciada allí.</string>
+    <string name="core_smart_empty">El agente no tenía nada que decir. Inténtalo de nuevo.</string>
+    <string name="core_smart_unread">No se pudo leer este hilo. Comprueba la conexión con su equipo e inténtalo de nuevo.</string>
+    <string name="core_smart_no_agent">%1$s no tiene ningún agente que pregunte antes de actuar, así que ninguno puede escribir por ti allí. Configura otro, como Codex.</string>
+    <string name="core_smart_text_model">%1$s no pudo escribirlo: %2$s</string>
+</resources>

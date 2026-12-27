@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1 个等你处理</string>
+    <string name="app_widget_example_1">修复结账流程</string>
+    <string name="app_widget_example_2">为退款编写测试</string>
+    <string name="app_widget_example_3">更新首页</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">Wyczyść</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">Wyczyścić wszystkie pliki cookie?</string>
+    <string name="live_clear_cache_question">Wyczyścić pamięć podręczną?</string>
+    <string name="live_close_tab_question">Zamknąć tę kartę?</string>
+    <string name="live_device_apps_word">Aplikacje</string>
+    <string name="live_device_rotate_word">Obróć</string>
+    <string name="live_shut_down_question">Wyłączyć %1$s?</string>
+    <string name="live_shut_down_yes">Wyłącz</string>
+</resources>

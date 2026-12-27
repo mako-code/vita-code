@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cancel">Avbryt</string>
+    <string name="core_back">Bakåt</string>
+    <string name="core_on">På</string>
+    <string name="core_off">Av</string>
+    <string name="core_new_thread">Ny tråd</string>
+    <string name="core_settings">Inställningar</string>
+    <string name="core_places">Platser</string>
+    <string name="core_show_places">Visa alla platser</string>
+    <string name="core_pane_grow">Fyll fönstret</string>
+    <string name="core_pane_shrink">Lägg tillbaka bredvid resten</string>
+    <string name="core_close">Stäng</string>
+    <string name="core_dial_tonight">I kväll</string>
+    <string name="core_dial_when">%1$s, om %2$s</string>
+    <string name="core_dial_day">Välj en dag</string>
+    <string name="core_dial_time">Välj en tid</string>
+    <string name="core_dial_type">Skriv en tid</string>
+    <string name="core_clear_search">Rensa sökningen</string>
+</resources>

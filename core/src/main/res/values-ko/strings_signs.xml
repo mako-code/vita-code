@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">기호</string>
+    <string name="core_sign_wave">웨이브</string>
+    <string name="core_sign_emoji">이모지</string>
+    <string name="core_sign_letter">글자</string>
+    <string name="core_sign_picture">그림</string>
+    <string name="core_sign_colors">색상</string>
+    <string name="core_sign_shape">모양</string>
+    <string name="core_sign_colors_of">색상 %2$d개 중 %1$d번째</string>
+    <string name="core_sign_shape_of">모양 %2$d개 중 %1$d번째</string>
+    <string name="core_sign_one_emoji">이모지 하나</string>
+    <string name="core_sign_letters">한두 글자</string>
+    <string name="core_sign_picture_about">프로젝트 폴더에 있는 그림</string>
+    <string name="core_sign_reset">다른 프로젝트와 같게</string>
+</resources>

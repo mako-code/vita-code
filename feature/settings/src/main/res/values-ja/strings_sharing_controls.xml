@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">端末の承認を必須にする</string>
+    <string name="share_approval_note">新しい端末で T3 Connect を使うには承認が必要です。</string>
+    <string name="share_tunnel">T3 Connect トンネル</string>
+    <string name="share_tunnel_note">ネットワークの外からこのコンピュータに接続できます。</string>
+    <string name="share_preview">プレビュー用トンネル</string>
+    <string name="share_preview_note">トンネル経由でローカル開発サーバーへのリンクを許可します。</string>
+    <string name="share_activity">エージェントのアクティビティ</string>
+    <string name="share_activity_note">通知用にエージェントのアクティビティを T3 Connect に送信します。</string>
+    <string name="share_webhooks">オフライン中の Webhook を保留</string>
+    <string name="share_webhooks_note">このコンピュータが再接続するまで、T3 Connect が受信した Webhook を保持します。</string>
+    <string name="share_absent">このコンピュータはペアリングされていません。</string>
+    <string name="share_denied">この端末からは変更できません。</string>
+    <string name="share_policy">この設定は組織によって管理されています。</string>
+    <string name="share_sign_in">変更するには T3 Connect にサインインしてください。</string>
+    <string name="share_other">別の T3 Connect アカウントにリンクされています。</string>
+    <string name="share_host">コンピュータで設定してください。</string>
+    <string name="share_protected">先に HTTPS で接続してください。</string>
+    <string name="share_stop">先にエージェントのアクティビティをオフにしてください。</string>
+    <string name="share_applies">対象は %1$s です</string>
+    <string name="share_read">%1$s の T3 Connect 設定を読み込めませんでした。</string>
+    <string name="share_client">先に %1$s でトンネルを設定してください。</string>
+    <string name="share_failed">%1$s の変更を確認できませんでした。現在の設定を確認してから再試行してください。</string>
+    <string name="share_disconnect">この端末を含め、トンネルを使用中の端末からアクセスできなくなる場合があります。</string>
+    <string name="share_allow">今後は承認なしで新しい端末から T3 Connect を利用できるようになります。</string>
+    <string name="share_check_permissions">%1$s でこのスマートフォンの権限を確認できませんでした。</string>
+</resources>

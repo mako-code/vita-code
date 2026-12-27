@@ -1,0 +1,9 @@
+<resources>
+    <string name="room_level">레벨 %1$d</string>
+    <string name="room_achievements">업적</string>
+    <string name="room_has_grown">%1$s, 쑥 자랐어요</string>
+    <string name="room_achievement">업적: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="other">업적 %d개</item>
+    </plurals>
+</resources>

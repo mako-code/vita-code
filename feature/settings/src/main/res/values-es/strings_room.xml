@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Nombre de la mascota</string>
+    <string name="room_share">Compartir imagen</string>
+    <string name="room_failed">No se pudo compartir la imagen</string>
+    <string name="room_next">Lo siguiente</string>
+    <string name="room_today">Hoy</string>
+    <string name="room_secret">Aún ocultos</string>
+    <string name="room_start">Elige una mascota. Crece al enviar mensajes, leer respuestas y cuidarla.</string>
+    <string name="room_empty">Tu mascota trae cosas de sus paseos.</string>
+    <string name="room_wishes">Deseos de hoy</string>
+    <string name="room_outfits">Accesorios</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Para el nivel %1$d</string>
+    <string name="room_spurt">Próximo estirón</string>
+    <string name="room_grown">Ya es adulta</string>
+    <string name="room_last">Último nivel</string>
+    <string name="room_done">Hecho</string>
+    <string name="room_at_level">Cuando una mascota llegue al nivel %1$d</string>
+    <string name="room_latest">Últimos</string>
+    <string name="room_all">Todos</string>
+</resources>

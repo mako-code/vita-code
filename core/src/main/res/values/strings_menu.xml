@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What can be done with a thread. Puts it away as finished -->
+    <string name="core_menu_settle">Settle</string>
+    <!-- Brings a settled thread back -->
+    <string name="core_menu_reopen">Reopen</string>
+    <string name="core_menu_snooze">Snooze</string>
+    <!-- Ends a snooze -->
+    <string name="core_menu_wake">Wake</string>
+    <string name="core_menu_pin">Pin</string>
+    <string name="core_menu_unpin">Unpin</string>
+    <!-- Said where the word Pin stood, once it is done -->
+    <string name="core_menu_pinned">Pinned</string>
+    <string name="core_menu_rename">Rename</string>
+    <string name="core_menu_rename_ask">Rename thread</string>
+    <string name="core_menu_title">Title</string>
+    <!-- An action -->
+    <string name="core_menu_archive">Archive</string>
+    <string name="core_menu_unarchive">Unarchive</string>
+    <string name="core_menu_delete">Delete</string>
+    <string name="core_menu_unread">Mark unread</string>
+    <string name="core_menu_unread_done">Unread</string>
+    <!-- The question in the place of the word Delete. One or several things -->
+    <string name="core_menu_delete_ask">Delete for good?</string>
+    <!-- Explains the word Settle once, below it -->
+    <string name="core_menu_settle_about">Settle puts a finished thread aside.</string>
+    <!-- Explains the word Snooze once, below it -->
+    <string name="core_menu_snooze_about">Snooze hides it until a time you choose.</string>
+    <!-- A page of a menu: where a thread belongs -->
+    <string name="core_menu_organize">Organize</string>
+    <string name="core_menu_project">Project</string>
+    <string name="core_menu_no_project">No project</string>
+    <string name="core_menu_project_make">Turn into project</string>
+    <string name="core_menu_group">Group</string>
+    <string name="core_menu_group_new">New group…</string>
+    <string name="core_menu_group_remove">Remove from group</string>
+    <string name="core_menu_group_ask">New group</string>
+    <string name="core_menu_group_name">Group name</string>
+    <string name="core_menu_group_about">Threads in a group list together, also across projects and computers.</string>
+    <string name="core_menu_create">Create</string>
+    <!-- Why Move up is grey. A thread, a message or an address -->
+    <string name="core_menu_first_one">It is the first one</string>
+    <!-- Why Move down is grey -->
+    <string name="core_menu_last_one">It is the last one</string>
+    <!-- An action, and the name of a page -->
+    <string name="core_menu_share">Share</string>
+    <string name="core_menu_copy_link">Copy link</string>
+    <string name="core_menu_link_copied">Link copied</string>
+    <string name="core_menu_copy_id">Copy thread ID</string>
+    <string name="core_menu_id_copied">Thread ID copied</string>
+    <!-- What the ID of a thread is good for -->
+    <string name="core_menu_copy_id_about">For commands and reports</string>
+    <string name="core_menu_guest">Share with a guest</string>
+    <!-- What sharing with a guest does -->
+    <string name="core_menu_guest_about">Shows this thread to one person</string>
+    <string name="core_menu_more">More</string>
+    <!-- Has the title of a thread written anew by the model -->
+    <string name="core_menu_title_new">Generate a new title</string>
+    <!-- Where the new title comes from -->
+    <string name="core_menu_title_new_about">Written from the conversation</string>
+    <!-- Why it is grey -->
+    <string name="core_menu_title_new_busy">One is being written</string>
+    <!-- %1$s is a Git branch -->
+    <string name="core_menu_new_on_branch">New thread on %1$s</string>
+    <!-- Moves a thread -->
+    <string name="core_menu_computer">Move to another computer</string>
+    <!-- What happens then -->
+    <string name="core_menu_computer_about">With its conversation and code. This copy becomes read-only</string>
+    <!-- Whether a finished thread settles without the user -->
+    <string name="core_menu_settle_auto">Settle automatically</string>
+    <!-- A choice: what Settings say -->
+    <string name="core_menu_settle_follow">As in Settings</string>
+    <!-- A choice -->
+    <string name="core_menu_never">Never</string>
+    <!-- What stands for the project in front of its threads -->
+    <string name="core_menu_sign">Project sign</string>
+    <!-- What archiving a thread does -->
+    <string name="core_menu_archive_about">Out of all lists. Can be brought back</string>
+    <!-- Why something is grey while the agent works -->
+    <string name="core_menu_stop_first">Stop the agent first</string>
+    <!-- Why something is grey while the agent is still starting -->
+    <string name="core_menu_wait_start">Wait until it has started</string>
+    <!-- Ends the turn that is running -->
+    <string name="core_menu_stop">Stop the agent</string>
+    <string name="core_menu_stop_yes">Stop</string>
+    <!-- The question in the place of Stop the agent -->
+    <string name="core_menu_stop_ask">Stop the agent?</string>
+    <!-- %1$d is the number of a pull request -->
+    <string name="core_menu_pull">Pull request %1$d</string>
+    <string name="core_menu_pulls">Pull requests</string>
+    <!-- The issue a thread is about -->
+    <string name="core_menu_issue">Issue</string>
+    <!-- Several issues a thread is about -->
+    <string name="core_menu_issues">Issues</string>
+    <!-- State of a pull request -->
+    <string name="core_menu_pull_open">Open</string>
+    <!-- State of a pull request -->
+    <string name="core_menu_pull_draft">Draft</string>
+    <!-- State of a pull request -->
+    <string name="core_menu_pull_merged">Merged</string>
+    <!-- State of a pull request -->
+    <string name="core_menu_pull_closed">Closed</string>
+    <!-- %1$s is the name of a computer, here and below -->
+    <string name="core_move_not_connected">%1$s isn’t connected.</string>
+    <string name="core_move_message_waits">A message is still waiting to send from this phone. Send or discard it first.</string>
+    <string name="core_move_add_project">Add a project on %1$s</string>
+    <string name="core_move_no_project">%1$s has no project for this thread yet.</string>
+    <!-- On the button while a thread moves to another computer -->
+    <string name="core_move_moving">Moving…</string>
+    <string name="core_move_no_computer">No other computer is linked with %1$s. Link them in Settings first.</string>
+    <string name="core_move_project_on">Project on %1$s</string>
+    <string name="core_move_about">The thread moves with its conversation and its code, including commits you have not pushed and uncommitted changes. This copy becomes read-only.</string>
+    <!-- The button that moves a thread to another computer -->
+    <string name="core_move_to">Move to %1$s</string>
+    <!-- The same button until a computer is chosen -->
+    <string name="core_move">Move</string>
+    <!-- Said once the move has begun. %1$s is a computer -->
+    <string name="core_move_moved">Moving to %1$s</string>
+    <string name="core_guest_active">A guest link is active. A new link ends it.</string>
+    <string name="core_guest_copied">Copied</string>
+    <string name="core_guest_copy">Copy</string>
+    <string name="core_guest_create">Create link</string>
+    <string name="core_guest_create_new">Create new link</string>
+    <string name="core_guest_creating">Creating link…</string>
+    <string name="core_guest_none">%1$s gave no link.</string>
+    <string name="core_guest_replaces">%1$s is a guest. A new link ends their access.</string>
+    <string name="core_guest_send">Send it to one person. It works once and expires in 24 hours.</string>
+    <string name="core_guest_waiting">Send or dismiss the guest’s waiting messages in the thread first.</string>
+    <string name="core_guest_about">The guest sees the thread as you do, with command output and the agent’s reasoning. Each message they send waits for you.</string>
+    <string name="core_guest_once">The link works once and expires in 24 hours.</string>
+    <string name="core_guest_again">Try again</string>
+    <string name="core_guest_off">Guest links are off on %1$s. Turn them on in its settings.</string>
+    <string name="core_guest_needs_connect">Guest links need T3 Connect to be running on %1$s.</string>
+    <string name="core_guest_cannot">This thread can’t be shared.</string>
+    <string name="core_guest_unread">%1$s could not read this thread.</string>
+    <string name="core_guest_changed">The link changed while it was being made. Try again.</string>
+    <string name="core_guest_failed">%1$s could not make a link.</string>
+    <!-- No project, or no group -->
+    <string name="core_menu_none">None</string>
+    <!-- What can be done with a file. Attaches it to the message being written -->
+    <string name="core_menu_add">Add to message</string>
+    <!-- Saves it on the phone -->
+    <string name="core_menu_save">Save</string>
+    <string name="core_menu_wrap">Wrap lines</string>
+    <string name="core_menu_select_text">Select text</string>
+    <string name="core_menu_browser">Open in browser</string>
+    <string name="core_menu_copy_path">Copy path</string>
+    <string name="core_menu_copy_full">Copy full path</string>
+    <string name="core_menu_copy_contents">Copy contents</string>
+    <string name="core_menu_link_expires">Works for a while</string>
+    <!-- Opens what was changed -->
+    <string name="core_menu_show_changes">Show changes</string>
+    <!-- The name of a page with what can be copied, and an action -->
+    <string name="core_menu_copy">Copy</string>
+    <!-- What can be copied, on the page Copy -->
+    <string name="core_menu_path">Path</string>
+    <!-- As above -->
+    <string name="core_menu_path_full">Full path</string>
+    <!-- As above -->
+    <string name="core_menu_contents">Contents</string>
+    <!-- As above, when only the beginning is loaded -->
+    <string name="core_menu_contents_shown">What is shown</string>
+    <!-- As above -->
+    <string name="core_menu_link">Link</string>
+    <!-- Opens a file in another app -->
+    <string name="core_menu_open_with">Open with…</string>
+    <!-- Reads something afresh -->
+    <string name="core_menu_reload">Reload</string>
+    <!-- Marks a changed file as read -->
+    <string name="core_menu_read">Mark as read</string>
+    <!-- The opposite -->
+    <string name="core_menu_unread_file">Mark as unread</string>
+    <!-- Takes a file out of the message that is not sent yet -->
+    <string name="core_menu_out_of_message">Remove from the message</string>
+    <!-- On a tile. %1$s is a site such as GitHub -->
+    <string name="core_menu_on_github">On %1$s</string>
+    <!-- Looks for words in a file or in changes. -->
+    <string name="core_menu_find">Find</string>
+</resources>

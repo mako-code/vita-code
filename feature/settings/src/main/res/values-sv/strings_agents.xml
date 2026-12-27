@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Lägg till en agent</string>
+    <string name="agent_edit">Hantera agenter</string>
+    <string name="agent_local">Lokalt ACP-kommando</string>
+    <string name="agent_local_note">Kör ett program som redan finns på datorn.</string>
+    <string name="agent_chatgpt">Använd din ChatGPT-prenumeration. T3 Code installerar och hanterar Codex.</string>
+    <string name="agent_existing">Använd det installerade Codex-kommandot.</string>
+    <string name="agent_configure">Ställ in %1$s</string>
+    <string name="agent_computer">Använd på de här datorerna</string>
+    <string name="agent_identity">Kontonamn</string>
+    <string name="agent_color">Färg, till exempel #36A395</string>
+    <string name="agent_config">Inställningsmapp</string>
+    <string name="agent_second">Separat kontomapp</string>
+    <string name="agent_launch">Startargument</string>
+    <string name="agent_argument">Argument %1$d</string>
+    <string name="agent_arg_add">Lägg till argument</string>
+    <string name="agent_arg_remove">Ta bort argument %1$d</string>
+    <string name="agent_args">Argument</string>
+    <string name="agent_invalid_color">Skriv # följt av sex tecken från 0–9 eller A–F.</string>
+    <string name="agent_invalid_variable">Börja med en bokstav eller _. Använd högst 128 bokstäver, siffror och understreck.</string>
+    <string name="agent_saved_name">Ange värdet igen innan du byter namn på en sparad hemlighet.</string>
+    <string name="agent_trusted">Kommandot körs med dina behörigheter på %1$s. Använd bara program du litar på.</string>
+    <string name="agent_failed">Det gick inte att spara på %1$s. Kontrollera listan innan du försöker igen.</string>
+    <string name="agent_saved">Sparat på %1$s</string>
+    <string name="agent_reset">Återställ förval</string>
+    <string name="agent_remove_detail">Modellistan ändras för alla på %1$s. Chattar sparas.</string>
+    <string name="agent_advanced">Avancerade alternativ</string>
+</resources>

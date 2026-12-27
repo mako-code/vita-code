@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Animaux et fêtes</string>
+    <string name="settings_terms_play">animaux et fêtes,animal,animaux,mascotte,compagnon,confettis,fête,amusement,neige,saison,hiver,loutre,chat,chouette,renard,niveau,xp,expérience,grandir,succès,badges,trouvailles,souhaits,vêtements,habits,armoire,tenue,chapeau,écharpe,lunettes</string>
+    <string name="settings_play_pet">Animal</string>
+    <string name="settings_play_pet_detail">Il est assis sur la boîte de message et montre où en est l’agent.</string>
+    <string name="settings_play_none">Aucun</string>
+    <string name="settings_play_waits">Montrer qui d’autre attend</string>
+    <string name="settings_play_waits_detail">Si un autre fil a besoin de vous, son projet se tient près de l’animal. Touchez-le pour y aller.</string>
+    <string name="settings_play_celebrate">Fêtes</string>
+    <string name="settings_play_celebrate_detail">Quand une pull request est fusionnée, que les tests passent après un échec, qu’une longue exécution se termine ou que plus rien n’est ouvert. Jamais quand on a besoin de vous.</string>
+    <string name="settings_play_off">Non</string>
+    <string name="settings_play_subtle">Discret</string>
+    <string name="settings_play_full">Complet</string>
+    <string name="settings_play_show">Montrer</string>
+    <string name="settings_play_snow">Neige en décembre</string>
+    <string name="settings_play_snow_detail">Elle se pose sur la boîte de message quand rien ne se passe. Écrire la fait tomber.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">%1$s hat wenig Arbeitsspeicher</string>
+    <string name="core_pressure_disk">%1$s hat fast keinen Speicherplatz mehr</string>
+    <string name="core_pressure_io">%1$s wartet auf seinen Datenträger</string>
+    <string name="core_pressure_cpu">%1$s ist überlastet</string>
+    <string name="core_pressure_memory_about">Agenten müssen immer wieder warten, während das System Arbeitsspeicher freigibt, und reagieren dann vielleicht nicht mehr. Den größten zu stoppen hilft den anderen.</string>
+    <string name="core_pressure_mac_usage">Agenten und ihre Tools belegen etwa %1$s auf diesem Mac.</string>
+    <string name="core_pressure_mac">Agenten und ihre Tools zählen zum Arbeitsspeicher dieses Macs.</string>
+    <string name="core_pressure_disk_left">Noch %1$s frei. Agenten scheitern, sobald der Datenträger voll ist. Entferne Worktrees, die du nicht mehr brauchst.</string>
+    <string name="core_pressure_disk_about">Agenten scheitern, sobald der Datenträger voll ist. Entferne Worktrees, die du nicht mehr brauchst.</string>
+    <string name="core_pressure_cpu_about">Einige Aufgaben warten auf einen freien Prozessor.</string>
+    <string name="core_pressure_io_about">Einige Aufgaben warten auf Lese- oder Schreibvorgänge.</string>
+    <string name="core_agent_shared">%1$s (geteilt)</string>
+    <plurals name="core_cores">
+        <item quantity="one">%1$s Kern</item>
+        <item quantity="other">%1$s Kerne</item>
+    </plurals>
+</resources>

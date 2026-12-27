@@ -1,0 +1,43 @@
+package dev.mako.vita.code
+
+import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.json
+import dev.mako.vita.protocol.long
+import dev.mako.vita.protocol.obj
+import dev.mako.vita.protocol.str
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The form of a scheduled task, from its page to what the computer hears. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h1400dp-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TaskFormTest {
+    private val save = "scheduledTasks.upsert"
+
+    @Test
+    fun `a typed number counts for the button, and another try makes no second task`() = StandInMac().use { mac ->
+        with(Phone()) {
+            val host = join(mac)
+            follow("vitacode://settings/scheduled-tasks/new/dependency-check")
+            until("the form") { sees("Create task") && sees("Runs") }; turn(500)
+            tap("Interval", wait = 600)
+            tap("Minutes between runs"); type("45"); shot("task-typed")
+            mac.answers[save] = { mac.away = true; json("{}") }
+            tap("Create task"); until("it is asked") { mac.asked(save).size == 1 }; until("the line is gone") { host.link.value != Link.Online }
+            mac.away = false; mac.answers[save] = { json("{}") }
+            until("it is back", 40_000) { host.link.value == Link.Online }
+            tap("Create task"); until("it is asked again") { mac.asked(save).size == 2 }
+            val (one, two) = mac.asked(save)
+            assertEquals("as it was typed", 45 * 60_000L, one["schedule"].obj()!!["everyMs"].long())
+            assertNotNull(one["commandId"].str()); assertEquals("the same task", one["commandId"].str(), two["commandId"].str())
+            end()
+        }
+    }
+}

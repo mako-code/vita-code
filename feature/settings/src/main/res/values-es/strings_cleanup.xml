@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Modelo de corrección de texto</string>
+    <string name="settings_cleanup_default">Usar el modelo de texto de T3</string>
+    <string name="settings_cleanup_detail">Con Automático o al elegir este modelo, se escribe sin iniciar un chat. También corrige el dictado en %1$s.</string>
+    <string name="settings_cleanup_read_only">No puedes cambiar este ajuste aquí.</string>
+    <string name="settings_cleanup_confirm">¿Cambiar la corrección de texto en %1$s?</string>
+    <string name="settings_cleanup_effect">Se usará %1$s para todas las personas que utilicen este ordenador. Afecta al dictado y a la ayuda de escritura automática.</string>
+    <string name="settings_cleanup_changed">Han cambiado los ajustes del ordenador. Revísalos y vuelve a intentarlo.</string>
+</resources>

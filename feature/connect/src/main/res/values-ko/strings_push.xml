@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">푸시</string>
+    <string name="push_wake_about">새 소식이 있으면 Google이 이 휴대전화를 깨우고, 내용은 사용자의 컴퓨터만 알려 줍니다.</string>
+    <string name="push_without">%s에서는 푸시가 오지 않습니다. 이 휴대전화는 아래 설정대로 연결을 유지합니다.</string>
+    <string name="push_without_open">%s에서는 푸시가 오지 않습니다. 여기서는 암호화 없이 연결되기 때문입니다. T3 Connect나 Tailscale을 쓰면 푸시가 옵니다.</string>
+    <string name="push_relay">릴레이</string>
+    <string name="push_relay_none">설정 안 됨</string>
+    <string name="push_relay_about">컴퓨터에 연결되어 있지 않은 이 휴대전화를 깨울 때만 필요합니다.</string>
+    <string name="push_relay_intro">앱이 컴퓨터에 연결되어 있는 동안에는 릴레이 없이도 알림이 옵니다. 릴레이는 연결되어 있지 않은 휴대전화를 깨울 때만 필요합니다. 릴레이는 각자 자신의 Firebase 프로젝트로 직접 운영합니다. 방법은 Vita Code 소스 코드의 ‘relay’ 폴더에 있습니다.</string>
+    <string name="push_relay_privacy">릴레이는 컴퓨터에 새 소식이 생긴 시각과 종류, 실행 결과, 프로젝트·스레드·실행의 ID를 볼 수 있습니다. 메시지, 이름, 코드는 볼 수 없습니다. 다른 사람의 릴레이는 Vita Code의 것과 다른 소프트웨어를 실행할 수 있으니 신뢰하는 것만 사용하세요.</string>
+    <string name="push_relay_field">릴레이 주소</string>
+    <string name="push_relay_use">푸시에 사용</string>
+    <string name="push_relay_checking">확인 중…</string>
+    <string name="push_relay_scan">코드 스캔</string>
+    <string name="push_relay_in_use">이 휴대전화는 이 릴레이를 사용합니다.</string>
+    <string name="push_relay_alerts_off">알림을 켜면 푸시가 옵니다.</string>
+    <string name="push_relay_share">릴레이 공유</string>
+    <string name="push_relay_share_about">다른 휴대전화로 이 코드를 스캔하거나 거기서 링크를 여세요. 이것을 가진 사람은 누구나 이 릴레이를 사용할 수 있습니다.</string>
+    <string name="push_relay_code">릴레이 주소가 담긴 QR 코드</string>
+    <string name="push_relay_send">링크 보내기</string>
+    <string name="push_relay_remove">삭제</string>
+    <string name="push_relay_remove_ask">이 릴레이를 삭제할까요?</string>
+    <string name="push_relay_remove_about">푸시가 중단됩니다. 컴퓨터와 Google에서 이 휴대전화 정보가 삭제됩니다.</string>
+    <string name="push_relay_no_address">https://relay.example.com 같은 주소를 입력하세요.</string>
+    <string name="push_relay_not_https">주소는 https://로 시작해야 합니다.</string>
+    <string name="push_relay_unreachable">이 릴레이에 연결할 수 없습니다. 주소와 연결 상태를 확인하세요.</string>
+    <string name="push_relay_not_a_relay">이 주소에는 릴레이가 없습니다.</string>
+    <string name="push_relay_too_old">이 릴레이는 이 앱 버전에 비해 너무 오래되었습니다. 운영자가 다시 게시해야 합니다.</string>
+    <string name="push_relay_not_ready">이 릴레이는 아직 이 앱을 모릅니다. 운영자가 앱의 google-services.json을 추가해야 합니다.</string>
+    <string name="push_relay_no_google">푸시에는 Google Play 서비스가 필요하지만 이 휴대전화에는 없습니다.</string>
+    <string name="push_relay_replaces">%s 대신 사용됩니다.</string>
+    <string name="push_relay_password">비밀번호</string>
+    <string name="push_relay_no_password">이 릴레이에는 비밀번호가 필요합니다. 운영자에게 문의하세요.</string>
+    <string name="push_relay_wrong_password">비밀번호가 틀렸습니다.</string>
+    <string name="push_relay_name_goes">Google이 이 휴대전화의 이전 이름을 아직 삭제하지 않았습니다. 앱이 계속 시도합니다. 새 릴레이는 늦어도 %s부터 작동합니다.</string>
+</resources>

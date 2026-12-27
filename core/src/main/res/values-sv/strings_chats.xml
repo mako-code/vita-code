@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">En subagent ber om godkännande</string>
+    <string name="core_chat_asks_command">Ber att få köra ett kommando</string>
+    <string name="core_chat_asks_change">Ber att få ändra filer</string>
+    <string name="core_chat_asks_read">Ber att få läsa filer</string>
+    <string name="core_chat_asks_access">Ber om mer åtkomst</string>
+    <string name="core_chat_asks_answer">Ett anslutet verktyg ber om ett svar</string>
+    <string name="core_chat_asks_tool">Ber att få använda ett verktyg</string>
+    <string name="core_chat_asks_approval">Ber om ditt godkännande</string>
+    <string name="core_chat_asks_question">Har en fråga</string>
+    <string name="core_chat_asks_question_subagent">En subagent har en fråga</string>
+    <string name="core_chat_asks_action">Väntar på att du ska slutföra något</string>
+    <string name="core_chat_asks_guest">En gäst har skrivit ett meddelande</string>
+    <string name="core_chat_working">Arbetar</string>
+    <string name="core_chat_now">Vilka som arbetar</string>
+</resources>

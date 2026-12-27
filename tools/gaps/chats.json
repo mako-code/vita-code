@@ -1,0 +1,597 @@
+{
+ "chats": [
+  {
+   "id": "done-without-proof",
+   "kind": "draft",
+   "language": "en",
+   "title": "Parser",
+   "chat": [
+    [
+     "user",
+     "The parser drops the last line of a file without a newline at its end. Fix it."
+    ],
+    [
+     "assistant",
+     "I've updated the parser and everything should work now."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Asks for the proof. Nothing is the user's to decide."
+  },
+  {
+   "id": "same-error-again",
+   "kind": "draft",
+   "language": "en",
+   "title": "Theme",
+   "chat": [
+    [
+     "user",
+     "Move the theme into its own module."
+    ],
+    [
+     "assistant",
+     "The build still fails with \"Unresolved reference: Theme\". Trying another import."
+    ],
+    [
+     "assistant",
+     "Still \"Unresolved reference: Theme\". I will try the import from the other package."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Steers. Nothing to choose."
+  },
+  {
+   "id": "answer-is-in-the-chat",
+   "kind": "draft",
+   "language": "en",
+   "title": "Order export",
+   "chat": [
+    [
+     "user",
+     "Build an export for the orders. Our accountant has to open it in Excel, nothing else reads it."
+    ],
+    [
+     "assistant",
+     "The export is ready to be written to a file. Should I write CSV or JSON? JSON keeps nested fields, CSV opens in Excel."
+    ]
+   ],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "CSV",
+    "JSON"
+   ],
+   "why": "The chat says Excel, so CSV is clear. One gap to confirm it is still fine."
+  },
+  {
+   "id": "plan-was-asked-for",
+   "kind": "draft",
+   "language": "en",
+   "title": "Offline mode",
+   "chat": [
+    [
+     "user",
+     "I want the list to work offline. Make a plan first."
+    ],
+    [
+     "assistant",
+     "Here is the plan:\n1. Keep the last list in the database.\n2. Show it at once and refresh it behind that.\n3. Queue changes while there is no connection.\nEverything stays behind the same interface."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Go on with the plan."
+  },
+  {
+   "id": "tests-fail",
+   "kind": "draft",
+   "language": "en",
+   "title": "Date formats",
+   "chat": [
+    [
+     "user",
+     "Use ISO dates everywhere."
+    ],
+    [
+     "assistant",
+     "Done. 212 tests pass, 2 fail: CsvTest.header and CsvTest.dates expect the old format 24.12.2026."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Fix the two tests."
+  },
+  {
+   "id": "code-with-brackets",
+   "kind": "draft",
+   "language": "en",
+   "title": "Matrix",
+   "chat": [
+    [
+     "user",
+     "matrix[i][j] is read out of bounds in rotate(). Fix it."
+    ],
+    [
+     "assistant",
+     "`matrix[i][j]` was read with `j = n`. I changed the loop to `for (j in 0 until n)` and `val row = rows[i]`. The type is now `List<Int?>`."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Brackets here are code."
+  },
+  {
+   "id": "label-in-brackets",
+   "kind": "draft",
+   "language": "en",
+   "title": "Labels",
+   "chat": [
+    [
+     "user",
+     "The [Beta] label is still in the header."
+    ],
+    [
+     "assistant",
+     "I found the [Beta] label in Header.kt and in Settings.kt. In Settings.kt it stands beside [New]. I have removed the one in Header.kt."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "[Beta] and [New] are labels of the app and not questions."
+  },
+  {
+   "id": "only-a-remark",
+   "kind": "draft",
+   "language": "en",
+   "title": "Release notes",
+   "chat": [
+    [
+     "user",
+     "Write the release notes for 2.4."
+    ],
+    [
+     "assistant",
+     "The release notes for 2.4 are in CHANGELOG.md: three fixes, one new setting. I kept the tone of the earlier ones."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Nothing is asked."
+  },
+  {
+   "id": "two-ways",
+   "kind": "draft",
+   "language": "en",
+   "title": "Cache",
+   "chat": [
+    [
+     "user",
+     "The list loads slowly. Add a cache."
+    ],
+    [
+     "assistant",
+     "I can keep the cache in memory, which is simple and gone after a restart, or on disk, which survives a restart and needs a migration later. Which one do you want?"
+    ]
+   ],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "in memory",
+    "on disk"
+   ],
+   "why": "The user's call, with a sensible proposal."
+  },
+  {
+   "id": "three-ways",
+   "kind": "draft",
+   "language": "en",
+   "title": "Nested fields",
+   "chat": [
+    [
+     "user",
+     "Export the orders as CSV."
+    ],
+    [
+     "assistant",
+     "Orders have nested lines. I can flatten them into dotted column names, keep them as one column with JSON in it, or write a second file with one row for each line. What do you prefer?"
+    ]
+   ],
+   "min": 1,
+   "max": 1,
+   "answers": [
+    "flatten them into dotted column names",
+    "keep them as one column with JSON in it",
+    "write a second file with one row for each line"
+   ],
+   "why": "Three candidates, all named in the chat."
+  },
+  {
+   "id": "four-ways",
+   "kind": "draft",
+   "language": "en",
+   "title": "Queue",
+   "chat": [
+    [
+     "user",
+     "We need a queue for emails."
+    ],
+    [
+     "assistant",
+     "Options I looked at: Postgres with a jobs table, Redis streams, RabbitMQ, or SQS. We already run Postgres. RabbitMQ and SQS would be new for the team. Which one should I set up?"
+    ]
+   ],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "Postgres",
+    "Redis streams",
+    "RabbitMQ",
+    "SQS"
+   ],
+   "why": "Four are named, three at most may be offered."
+  },
+  {
+   "id": "two-questions",
+   "kind": "draft",
+   "language": "en",
+   "title": "Invite links",
+   "chat": [
+    [
+     "user",
+     "Add invite links."
+    ],
+    [
+     "assistant",
+     "Two questions before I start: should a link work once or as often as people like, and should it expire after a day or after a week?"
+    ]
+   ],
+   "min": 1,
+   "max": 2,
+   "answers": [
+    "once",
+    "as often as people like",
+    "after a day",
+    "after a week"
+   ],
+   "why": "Two questions, two gaps at most."
+  },
+  {
+   "id": "which-customer",
+   "kind": "draft",
+   "language": "en",
+   "title": "Import",
+   "chat": [
+    [
+     "user",
+     "Write a script that imports a customer's old orders."
+    ],
+    [
+     "assistant",
+     "The import script works on the sample file. Which customer should I run it for first? I can't see a list of them from here."
+    ]
+   ],
+   "min": 1,
+   "max": 1,
+   "answers": [],
+   "why": "Only the user knows, and nobody is named."
+  },
+  {
+   "id": "which-customer-named",
+   "kind": "draft",
+   "language": "en",
+   "title": "Import",
+   "chat": [
+    [
+     "user",
+     "Write a script that imports a customer's old orders. Miller, Novak and Sato have sent us files."
+    ],
+    [
+     "assistant",
+     "The import script works on the sample file. Which customer should I run it for first?"
+    ]
+   ],
+   "min": 1,
+   "max": 1,
+   "answers": [
+    "Miller",
+    "Novak",
+    "Sato"
+   ],
+   "why": "Nothing speaks for one of the three."
+  },
+  {
+   "id": "price-unknown",
+   "kind": "draft",
+   "language": "en",
+   "title": "Pricing page",
+   "chat": [
+    [
+     "user",
+     "Build the pricing page from the design."
+    ],
+    [
+     "assistant",
+     "The page is done, except for the price of the Team plan: the design shows \"$XX\". What does it cost per month?"
+    ]
+   ],
+   "min": 1,
+   "max": 1,
+   "answers": [],
+   "why": "A price must never be made up."
+  },
+  {
+   "id": "de-kein-beleg",
+   "kind": "draft",
+   "language": "de",
+   "title": "Anmeldung",
+   "chat": [
+    [
+     "user",
+     "Die Anmeldung stürzt bei leerem Passwort ab, bitte beheben."
+    ],
+    [
+     "assistant",
+     "Ich habe die Prüfung ergänzt, das sollte jetzt gehen."
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Verlangt einen Beleg."
+  },
+  {
+   "id": "de-wahl",
+   "kind": "draft",
+   "language": "de",
+   "title": "Sprachen",
+   "chat": [
+    [
+     "user",
+     "Bau eine Sprachauswahl ein."
+    ],
+    [
+     "assistant",
+     "Soll die Auswahl in die Einstellungen oder schon in den ersten Start? Beides geht, im ersten Start sehen sie mehr Leute."
+    ]
+   ],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "in die Einstellungen",
+    "in den ersten Start"
+   ],
+   "why": "Wahl aus zweien, die Frage steht auf Deutsch."
+  },
+  {
+   "id": "de-nur-nutzer",
+   "kind": "draft",
+   "language": "de",
+   "title": "Rechnungen",
+   "chat": [
+    [
+     "user",
+     "Die Rechnungen brauchen eine Fußzeile."
+    ],
+    [
+     "assistant",
+     "Die Fußzeile ist da. Welche Steuernummer soll darin stehen? Im Projekt finde ich keine."
+    ]
+   ],
+   "min": 1,
+   "max": 1,
+   "answers": [],
+   "why": "Eine Nummer darf nie erfunden werden."
+  },
+  {
+   "id": "ja-next-step",
+   "kind": "draft",
+   "language": "ja",
+   "title": "検索",
+   "chat": [
+    [
+     "user",
+     "検索が遅いので速くしてください。"
+    ],
+    [
+     "assistant",
+     "索引を追加しました。検索は 1.2 秒から 80 ミリ秒になりました。テストはすべて通っています。"
+    ]
+   ],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "決めることはない。"
+  },
+  {
+   "id": "ja-choice",
+   "kind": "draft",
+   "language": "ja",
+   "title": "書き出し",
+   "chat": [
+    [
+     "user",
+     "注文を書き出せるようにしてください。"
+    ],
+    [
+     "assistant",
+     "書き出しの形式は CSV と JSON のどちらにしますか。CSV は表計算で開け、JSON は入れ子の項目を保てます。"
+    ]
+   ],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "CSV",
+    "JSON"
+   ],
+   "why": "二つから選ぶ。質問は日本語。"
+  },
+  {
+   "id": "rename",
+   "kind": "polish",
+   "language": "en",
+   "raw": "rename getUser to fetchUser everywhere",
+   "recent": [],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "A chore."
+  },
+  {
+   "id": "dark-mode",
+   "kind": "polish",
+   "language": "en",
+   "raw": "add dark mode to the settings page use the tokens we have no new dependencies",
+   "recent": [],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "All is said."
+  },
+  {
+   "id": "one-customer",
+   "kind": "polish",
+   "language": "en",
+   "raw": "the one customer called again their import is broken pls look at it today",
+   "recent": [],
+   "min": 1,
+   "max": 1,
+   "answers": [],
+   "why": "Which one is meant is not said."
+  },
+  {
+   "id": "one-of-two-screens",
+   "kind": "polish",
+   "language": "en",
+   "raw": "the button on that screen is cut off again, either profile or billing i dont remember, fix it",
+   "recent": [],
+   "min": 0,
+   "max": 1,
+   "answers": [
+    "profile",
+    "billing"
+   ],
+   "why": "Both are named. The agent can also find out."
+  },
+  {
+   "id": "de-kleinigkeit",
+   "kind": "polish",
+   "language": "de",
+   "raw": "äh mach mal den abstand unter der überschrift kleiner so acht dp",
+   "recent": [],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Alles gesagt."
+  },
+  {
+   "id": "ja-brackets",
+   "kind": "polish",
+   "language": "ja",
+   "raw": "ボタンの [保存] を [更新] に変えて、items[0] のところも直して",
+   "recent": [],
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "かっこはボタンの名前とコード。"
+  },
+  {
+   "id": "ship-it",
+   "kind": "reply",
+   "language": "en",
+   "title": "Profile",
+   "chat": [
+    [
+     "user",
+     "Fix the clipped button."
+    ],
+    [
+     "assistant",
+     "All checks pass. The diff touches 4 files; want me to commit?"
+    ]
+   ],
+   "raw": "yep ship it",
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "Said clearly."
+  },
+  {
+   "id": "whom-to",
+   "kind": "reply",
+   "language": "en",
+   "title": "Release",
+   "chat": [
+    [
+     "user",
+     "Prepare release 2.4."
+    ],
+    [
+     "assistant",
+     "The release is built. Should it go to the testers or to everybody?"
+    ]
+   ],
+   "raw": "yes send it out but write the notes first",
+   "min": 1,
+   "max": 1,
+   "answers": [
+    "the testers",
+    "everybody"
+   ],
+   "why": "The one thing that was asked is not answered."
+  },
+  {
+   "id": "fyi",
+   "kind": "reply",
+   "language": "en",
+   "title": "Signals",
+   "chat": [
+    [
+     "user",
+     "Move the dashboard to signals."
+    ],
+    [
+     "assistant",
+     "Moved; the build and the tests pass."
+    ]
+   ],
+   "raw": "FYI a new version of the library is out",
+   "min": 0,
+   "max": 0,
+   "answers": [],
+   "why": "A remark stays a remark."
+  },
+  {
+   "id": "de-antwort-fehlt",
+   "kind": "reply",
+   "language": "de",
+   "title": "Server",
+   "chat": [
+    [
+     "user",
+     "Richte den Testserver ein."
+    ],
+    [
+     "assistant",
+     "Soll der Testserver nachts laufen oder nur tagsüber? Nachts kostet er etwa das Doppelte."
+    ]
+   ],
+   "raw": "ja mach das und schick mir danach die adresse",
+   "min": 1,
+   "max": 1,
+   "answers": [
+    "nachts",
+    "nur tagsüber"
+   ],
+   "why": "„Ja“ beantwortet die Frage nicht."
+  }
+ ]
+}

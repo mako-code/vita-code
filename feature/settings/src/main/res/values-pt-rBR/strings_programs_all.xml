@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">Atualizar todos os agentes</string>
+    <string name="program_all_note">Estes programas serão atualizados para todos nos computadores abaixo. Mantenha esta tela aberta até a conclusão.</string>
+    <string name="program_all_start">Iniciar atualizações</string>
+</resources>

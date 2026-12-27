@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_film">Öppningsfilmen</string>
+    <string name="settings_film_detail">De tio sekunder som appen började med</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">Textstorlek</string>
+    <string name="settings_spot_code_size">Kodstorlek</string>
+    <string name="settings_spot_code_font">Kodtypsnitt</string>
+    <string name="settings_spot_terminal_size">Textstorlek i terminalen</string>
+    <string name="settings_look">Stil</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">Modell för varje uppgift</string>
+    <string name="settings_help_each_same">Samma för alla</string>
+    <string name="settings_help_sends">Det som skickas: %1$s</string>
+    <string name="settings_help_remove_title">Ta bort alla hjälptrådar?</string>
+    <string name="settings_revoke_one">Fråga igen före %1$s?</string>
+    <string name="settings_revoke_all_title">Fråga igen före vart och ett?</string>
+    <string name="settings_storage_pictures_title">Rensa sparade bilder?</string>
+    <string name="settings_licenses_kind">Licens</string>
+    <string name="settings_worktrees_new">Nya worktrees</string>
+    <string name="settings_check_version">Leta efter en uppdatering</string>
+    <string name="settings_copy">Kopiera</string>
+    <string name="settings_folder_remove_action">Ta bort från projektet</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d annorlunda</item>
+        <item quantity="other">%1$d annorlunda</item>
+    </plurals>
+    <string name="settings_terms_aloud">läs upp,uppläsning,text till tal,tal,röst,hastighet,bakgrundsuppspelning,uppspelning i bakgrunden,hoppa över kodblock,förhandslyssna,ordtiming,röstleverantör,lokal modell,api-nyckel</string>
+    <string name="settings_terms_notifications">aviseringar,notiser,push,agentaviseringar</string>
+    <string name="settings_terms_language">språk,svenska,översättning</string>
+</resources>

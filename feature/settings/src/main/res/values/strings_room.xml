@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Pet name</string>
+    <string name="room_share">Share picture</string>
+    <string name="room_failed">Couldn’t share the picture</string>
+    <string name="room_next">Next up</string>
+    <string name="room_today">Today</string>
+    <string name="room_secret">Still hidden</string>
+    <string name="room_start">Choose a pet. It grows when you send messages, read replies and care for it.</string>
+    <string name="room_empty">Your pet brings things back from walks.</string>
+    <string name="room_wishes">Today’s wishes</string>
+    <string name="room_outfits">What to wear</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">To level %1$d</string>
+    <string name="room_spurt">Next growth spurt</string>
+    <string name="room_grown">Fully grown</string>
+    <string name="room_last">Last level</string>
+    <string name="room_done">Done</string>
+    <string name="room_at_level">When a pet reaches level %1$d</string>
+    <string name="room_latest">Latest</string>
+    <string name="room_all">All</string>
+</resources>

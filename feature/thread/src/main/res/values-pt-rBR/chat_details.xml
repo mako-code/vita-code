@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Mostrar prévia da resposta</string>
+    <string name="thread_detail_hide_preview">Ocultar prévia da resposta</string>
+    <string name="thread_detail_filter">Filtrar por pedido ou resposta</string>
+    <string name="thread_detail_no_match">Nenhum pedido ou resposta carregado corresponde</string>
+    <string name="thread_detail_older_unloaded">Os pedidos mais antigos não foram carregados. A numeração começa no mais antigo exibido.</string>
+    <string name="thread_detail_open_chat">Abrir chat</string>
+    <string name="thread_detail_read_only">Somente leitura</string>
+    <string name="thread_detail_reader_offline">%1$s não está conectado. O que aparece aqui pode estar desatualizado.</string>
+    <string name="thread_detail_reconnect">Reconectar</string>
+    <string name="thread_detail_route">De %1$s para %2$s</string>
+    <string name="thread_detail_move_offline">Primeiro é preciso conectar %1$s.</string>
+    <string name="thread_detail_move_access">Este telefone não tem permissão para mover conversas em %1$s.</string>
+    <string name="thread_detail_move_turn">Primeiro o turno atual precisa terminar.</string>
+    <string name="thread_detail_source_app">App de %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Página criada pelo agente · %1$s</string>
+    <string name="thread_detail_back_to_chat">Voltar ao chat</string>
+    <string name="thread_detail_current_step">Etapa atual</string>
+    <string name="thread_detail_next_step">Próxima etapa</string>
+    <string name="thread_detail_preview">Prévia</string>
+    <string name="thread_detail_loading_original">Carregando o original…</string>
+    <string name="thread_detail_runs">Execuções</string>
+    <string name="thread_detail_never_run">Nenhuma execução na lista</string>
+    <string name="thread_detail_show_all">Mostrar todos (%1$d)</string>
+    <string name="thread_detail_jump_failure">Ir para a falha</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d etapa concluída</item>
+        <item quantity="many">%1$d de etapas concluídas</item>
+        <item quantity="other">%1$d etapas concluídas</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d concluída</item>
+        <item quantity="many">%1$d concluídas</item>
+        <item quantity="other">%1$d concluídas</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d com falha</item>
+        <item quantity="many">%1$d com falha</item>
+        <item quantity="other">%1$d com falha</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d em andamento</item>
+        <item quantity="many">%1$d em andamento</item>
+        <item quantity="other">%1$d em andamento</item>
+    </plurals>
+</resources>

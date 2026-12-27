@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">ACP 에이전트</string>
+    <string name="acp_add">ACP 에이전트 추가</string>
+    <string name="acp_registry">ACP 레지스트리</string>
+    <string name="acp_where">%1$s에서 실행할 에이전트를 선택하세요.</string>
+    <string name="acp_fetch_failed">레지스트리를 불러올 수 없습니다. 이 컴퓨터의 연결과 T3 Code 버전을 확인하세요.</string>
+    <string name="acp_added">이미 추가됨</string>
+    <string name="acp_trust">%1$s에 타사 소프트웨어를 설치합니다. 내 권한으로 파일을 읽고 수정할 수 있으니 신뢰하는 에이전트만 추가하세요.</string>
+    <string name="acp_no_checksum">레지스트리에 이 다운로드의 SHA-256 체크섬이 없습니다.</string>
+    <string name="acp_confirm">%1$s에 설치</string>
+    <string name="acp_add_failed">설치를 확인할 수 없습니다. 다시 시도하기 전에 컴퓨터에서 에이전트를 확인하세요.</string>
+    <string name="acp_changed">다운로드가 이 항목과 다릅니다. 레지스트리를 다시 열어 확인하세요.</string>
+    <string name="acp_remove">에이전트 삭제</string>
+    <string name="acp_remove_detail">%1$s에서 에이전트를 삭제하고 관리되는 다운로드가 사용되지 않으면 함께 삭제합니다. 기존 채팅은 유지됩니다.</string>
+    <string name="acp_leftover">에이전트를 삭제했습니다. 컴퓨터에 남은 파일을 확인하세요.</string>
+    <string name="acp_action_failed">변경 사항을 확인할 수 없습니다. 새로고침 후 다시 시도하세요.</string>
+    <string name="acp_sessions">에이전트 세션</string>
+    <string name="acp_choose_project">%1$s에서 프로젝트 선택</string>
+    <string name="acp_need_project">먼저 이 컴퓨터에 프로젝트를 추가하세요.</string>
+    <string name="acp_session_failed">이 에이전트의 세션을 불러올 수 없습니다.</string>
+    <string name="acp_no_sessions">이 프로젝트에 이 에이전트의 세션이 없습니다.</string>
+    <string name="acp_more">더 불러오기</string>
+    <string name="acp_open">채팅 열기</string>
+    <string name="acp_import">채팅으로 가져오기</string>
+    <string name="acp_finish">기록 가져오기 완료</string>
+    <string name="acp_delete_ask">%2$s에서 ‘%1$s’ 세션을 영구 삭제할까요?</string>
+    <string name="acp_working">변경 사항 적용 중…</string>
+</resources>

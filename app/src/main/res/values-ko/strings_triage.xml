@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">읽음으로 표시됨</string>
+    <string name="app_alert_settled">정리됨</string>
+    <string name="app_alert_changed">스레드가 변경되었습니다. 열어서 새 내용을 확인하세요.</string>
+</resources>

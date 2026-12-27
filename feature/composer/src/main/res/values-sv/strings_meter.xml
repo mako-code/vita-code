@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Ring i sidhuvudet</string>
+    <string name="composer_ring_model">Modellanvändning</string>
+    <string name="composer_ring_used">Modellanvändning: %1$s använt</string>
+</resources>

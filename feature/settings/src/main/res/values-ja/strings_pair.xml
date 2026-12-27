@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_pair_step_open">コンピューターで T3 Code を開く</string>
+    <string name="settings_pair_step_page">設定から「共有とアクセス」へ</string>
+    <string name="settings_pair_step_code">「リンクを作成」を選び、コードにスマートフォンをかざす</string>
+    <string name="settings_pair_try_network">自宅では、両方が同じ Wi-Fi にある必要があります。ゲスト用ネットワークでは機器どうしがつながりません。</string>
+    <string name="settings_pair_try_access">T3 Code の「設定」→「共有とアクセス」で「ネットワークアクセス」をオンにしてください。</string>
+    <string name="settings_pair_try_tailnet">外出先では、両方で Tailscale をオンにし、コンピューターの tailnet アドレスを使います。</string>
+    <string name="settings_pair_try_address">コンピューターに表示されたアドレスと、:3773 のような末尾の番号まで見比べてください。</string>
+    <string name="settings_pair_try_version">T3 Code が古い可能性があります。更新して、新しいコードを作ってください。</string>
+</resources>

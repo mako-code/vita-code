@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Inget projekt</string>
+    <string name="core_home_until_woken">Tills du väcker den</string>
+    <string name="core_home_this_morning">Nu på morgonen</string>
+    <string name="core_home_this_afternoon">I eftermiddag</string>
+    <string name="core_home_this_evening">I kväll</string>
+    <string name="core_home_tomorrow">I morgon</string>
+    <string name="core_home_next_week">Nästa vecka</string>
+    <string name="core_home_next_weekday">Nästa %1$s</string>
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">Om %1$d minut</item>
+        <item quantity="other">Om %1$d minuter</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">Om %1$d timme</item>
+        <item quantity="other">Om %1$d timmar</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">Om %1$d dag</item>
+        <item quantity="other">Om %1$d dagar</item>
+    </plurals>
+    <string name="core_home_wakes_now">nu</string>
+    <string name="core_home_wakes_in_minutes">%1$dm</string>
+    <string name="core_home_wakes_in_hours">%1$dh</string>
+    <string name="core_home_wakes_in_days">%1$dd</string>
+    <string name="core_home_snooze_waits_on_user">Tråden väntar på dig. Svara innan du snoozar den.</string>
+    <string name="core_home_snooze_guest">En gäst har skickat ett meddelande till tråden. Läs det innan du snoozar tråden.</string>
+    <string name="core_home_snooze_starting">Tråden håller fortfarande på att starta. Försök igen när den är igång.</string>
+</resources>

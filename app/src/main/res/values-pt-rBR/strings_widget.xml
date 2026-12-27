@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1 precisa de você</string>
+    <string name="app_widget_example_1">Corrigir o checkout</string>
+    <string name="app_widget_example_2">Escrever testes de reembolso</string>
+    <string name="app_widget_example_3">Atualizar a página inicial</string>
+</resources>

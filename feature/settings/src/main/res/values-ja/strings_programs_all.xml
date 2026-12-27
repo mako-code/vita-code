@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">すべてのエージェントを更新</string>
+    <string name="program_all_note">以下のコンピュータのすべての利用者に対してプログラムを更新します。完了するまでこの画面を開いたままにしてください。</string>
+    <string name="program_all_start">更新を開始</string>
+</resources>

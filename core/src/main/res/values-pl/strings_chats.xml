@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">Subagent prosi o zatwierdzenie</string>
+    <string name="core_chat_asks_command">Prosi o uruchomienie polecenia</string>
+    <string name="core_chat_asks_change">Prosi o zmianę plików</string>
+    <string name="core_chat_asks_read">Prosi o odczyt plików</string>
+    <string name="core_chat_asks_access">Prosi o większy dostęp</string>
+    <string name="core_chat_asks_answer">Połączone narzędzie prosi o odpowiedź</string>
+    <string name="core_chat_asks_tool">Prosi o użycie narzędzia</string>
+    <string name="core_chat_asks_approval">Prosi o zatwierdzenie</string>
+    <string name="core_chat_asks_question">Ma pytanie</string>
+    <string name="core_chat_asks_question_subagent">Subagent ma pytanie</string>
+    <string name="core_chat_asks_action">Czeka, aż coś dokończysz</string>
+    <string name="core_chat_asks_guest">Gość napisał wiadomość</string>
+    <string name="core_chat_working">Pracuje</string>
+    <string name="core_chat_now">Kto pracuje</string>
+</resources>

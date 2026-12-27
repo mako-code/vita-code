@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">Uppdatera alla agenter</string>
+    <string name="program_all_note">Programmen uppdateras för alla på datorerna nedan. Låt vyn vara öppen tills uppdateringarna är klara.</string>
+    <string name="program_all_start">Starta uppdateringar</string>
+</resources>

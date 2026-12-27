@@ -1,0 +1,86 @@
+[
+  {
+    "file": "app/src/main/kotlin/dev/mako/vita/code/ui/Home.kt",
+    "rule": "own corner",
+    "count": 1,
+    "why": "The list that slides out over a page is round only on its free side. No shared shape is one-sided."
+  },
+  {
+    "file": "feature/composer/src/main/kotlin/dev/mako/vita/code/composer/CameraScreen.kt",
+    "rule": "dialog or system menu",
+    "count": 1,
+    "why": "A window of its own over the whole screen, the bars included, because the camera must also be reachable from a sheet."
+  },
+  {
+    "file": "feature/composer/src/main/kotlin/dev/mako/vita/code/composer/CameraScreen.kt",
+    "rule": "own color",
+    "count": 1,
+    "why": "The red of a shutter that films, as on every camera."
+  },
+  {
+    "file": "feature/connect/src/main/kotlin/dev/mako/vita/code/connect/ConnectPrompts.kt",
+    "rule": "dialog or system menu",
+    "count": 1,
+    "why": "A window of its own over the whole screen, the bars included, because nothing else may be touched until the question about access is answered."
+  },
+  {
+    "file": "feature/live/src/main/kotlin/dev/mako/vita/code/live/browser/LocalPage.kt",
+    "rule": "dialog or system menu",
+    "count": 1,
+    "why": "No window. It is the type PreviewControl.Dialog, a question a web page asks, which the bar shows."
+  },
+  {
+    "file": "feature/live/src/main/kotlin/dev/mako/vita/code/live/browser/PdfPages.kt",
+    "rule": "own color",
+    "count": 1,
+    "why": "Paper is white in every look, since the document brings its own ink."
+  },
+  {
+    "file": "feature/review/src/main/kotlin/dev/mako/vita/code/review/Bits.kt",
+    "rule": "own color",
+    "count": 1,
+    "why": "The color of a label comes from the host."
+  },
+  {
+    "file": "feature/review/src/main/kotlin/dev/mako/vita/code/review/Gallery.kt",
+    "rule": "dialog or system menu",
+    "count": 1,
+    "why": "A window of its own over the whole screen, the bars included, because pictures are raised from sheets and from one pane of several."
+  },
+  {
+    "file": "feature/settings/src/main/kotlin/dev/mako/vita/code/settings/QrCode.kt",
+    "rule": "own color",
+    "count": 2,
+    "why": "A QR code is black on white in every theme, since many readers find no other."
+  },
+  {
+    "file": "feature/settings/src/main/kotlin/dev/mako/vita/code/settings/WavePage.kt",
+    "rule": "own color",
+    "count": 1,
+    "why": "The colors a user has picked for the wave, shown as they are."
+  },
+  {
+    "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/feed/CommandOutput.kt",
+    "rule": "own color",
+    "count": 4,
+    "why": "The sixteen colors of a terminal, for dark and for light, and those a command sets by itself."
+  },
+  {
+    "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/feed/FeedList.kt",
+    "rule": "own timing",
+    "count": 2,
+    "why": "When a turn ends its steps have to be gone before the answer lands on their place, and the line with the time waits until it has. A spring knows no wait and no end."
+  },
+  {
+    "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/feed/SentRow.kt",
+    "rule": "own corner",
+    "count": 1,
+    "why": "The one small corner of a message points at who said it."
+  },
+  {
+    "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/media/Cover.kt",
+    "rule": "dialog or system menu",
+    "count": 1,
+    "why": "A window of its own over the whole screen, the bars included, because pictures and films are raised from anywhere in the conversation."
+  }
+]

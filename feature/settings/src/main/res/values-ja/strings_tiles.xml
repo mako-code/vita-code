@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tile">スレッドの前</string>
+    <string name="settings_tile_sign_progress">専用マーク</string>
+    <string name="settings_tile_sign">専用マーク（常に静止）</string>
+    <string name="settings_tile_state">状態</string>
+    <string name="settings_tile_agent">エージェント</string>
+    <string name="settings_tile_emoji">絵文字</string>
+    <string name="settings_tile_letter">文字</string>
+    <string name="settings_tile_nothing">なし</string>
+    <string name="settings_tile_pictures">プロジェクトの画像</string>
+    <string name="settings_tile_pictures_about">プロジェクトに画像があれば、マークの代わりに表示します</string>
+    <string name="settings_tile_works">両方のテーマを比較中</string>
+    <string name="settings_tile_asks">コマンドの実行許可を求めています</string>
+</resources>

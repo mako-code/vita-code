@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_limit_session">세션</string>
+    <string name="core_limit_weekly">주간</string>
+    <string name="core_limit_monthly">월간</string>
+</resources>

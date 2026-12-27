@@ -1,0 +1,7 @@
+Google Play services client libraries
+Copyright Google LLC
+
+Licensed under the Android Software Development Kit License Agreement:
+https://developer.android.com/studio/terms.html
+
+They connect the app to Google Play services on the phone, and only when pushes are turned on.

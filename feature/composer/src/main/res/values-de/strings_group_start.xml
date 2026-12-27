@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">In Gruppe %1$s</string>
+    <string name="composer_group_off">Auf diesem Computer sind Gruppen deaktiviert. Der Thread startet außerhalb von %1$s.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cancel">취소</string>
+    <string name="core_back">뒤로</string>
+    <string name="core_on">켜짐</string>
+    <string name="core_off">꺼짐</string>
+    <string name="core_new_thread">새 스레드</string>
+    <string name="core_settings">설정</string>
+    <string name="core_places">화면 목록</string>
+    <string name="core_show_places">모든 화면 표시</string>
+    <string name="core_pane_grow">창 채우기</string>
+    <string name="core_pane_shrink">나란히 보기로 돌아가기</string>
+    <string name="core_close">닫기</string>
+    <string name="core_dial_tonight">오늘 밤</string>
+    <string name="core_dial_when">%1$s, %2$s 후</string>
+    <string name="core_dial_day">날짜 선택</string>
+    <string name="core_dial_time">시간 선택</string>
+    <string name="core_dial_type">시간 입력</string>
+    <string name="core_clear_search">검색 지우기</string>
+</resources>

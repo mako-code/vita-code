@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Marcada como lida</string>
+    <string name="app_alert_settled">Concluída</string>
+    <string name="app_alert_changed">A conversa mudou. Abra para ver as novidades.</string>
+</resources>

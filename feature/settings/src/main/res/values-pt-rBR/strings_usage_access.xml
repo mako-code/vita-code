@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">Mostrar em Uso</string>
+    <string name="settings_usage_access_allow">Permitir acesso aos dados de uso de %1$s?</string>
+    <string name="settings_usage_access_deny">Interromper o acesso aos dados de uso de %1$s?</string>
+    <string name="settings_usage_access_detail">Isso altera os dados que o T3 Code pode ler em %1$s para todas as pessoas que usam esse computador.</string>
+</resources>

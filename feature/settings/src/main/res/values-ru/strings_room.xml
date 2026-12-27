@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Имя питомца</string>
+    <string name="room_share">Поделиться картинкой</string>
+    <string name="room_failed">Не удалось поделиться картинкой</string>
+    <string name="room_next">Ближайшие</string>
+    <string name="room_today">Сегодня</string>
+    <string name="room_secret">Пока скрыто</string>
+    <string name="room_start">Выберите питомца. Он растёт, когда вы пишете сообщения, читаете ответы и заботитесь о нём.</string>
+    <string name="room_empty">Питомец приносит с прогулок разные мелочи.</string>
+    <string name="room_wishes">Желания на сегодня</string>
+    <string name="room_outfits">Аксессуары</string>
+    <string name="room_xp">%1$d опыта</string>
+    <string name="room_to_level">До уровня %1$d</string>
+    <string name="room_spurt">Подрастёт снова</string>
+    <string name="room_grown">Уже взрослый</string>
+    <string name="room_last">Последний уровень</string>
+    <string name="room_done">Готово</string>
+    <string name="room_at_level">Когда питомец достигнет уровня %1$d</string>
+    <string name="room_latest">Недавние</string>
+    <string name="room_all">Все</string>
+</resources>

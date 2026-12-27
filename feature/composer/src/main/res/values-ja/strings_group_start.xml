@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">グループ「%1$s」内</string>
+    <string name="composer_group_off">このコンピュータではスレッドのグループ化がオフです。「%1$s」の外でスレッドを開始します。</string>
+</resources>

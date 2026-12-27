@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">在「%1$s」分组内</string>
+    <string name="composer_group_off">这台电脑已关闭对话分组。新对话不会加入「%1$s」。</string>
+</resources>

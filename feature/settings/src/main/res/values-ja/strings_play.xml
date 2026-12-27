@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">ペットとお祝い</string>
+    <string name="settings_terms_play">ペットとお祝い,ペット,マスコット,動物,相棒,紙吹雪,お祝い,楽しい,雪,季節,冬,ラッコ,ネコ,フクロウ,キツネ,レベル,xp,経験値,成長,実績,バッジ,拾いもの,お願い,服,衣装,着せ替え,帽子,マフラー,メガネ</string>
+    <string name="settings_play_pet">ペット</string>
+    <string name="settings_play_pet_detail">メッセージ欄の上に座り、エージェントの様子を見せます。</string>
+    <string name="settings_play_none">なし</string>
+    <string name="settings_play_waits">ほかに待っているものを見せる</string>
+    <string name="settings_play_waits_detail">別のスレッドが返事を待つと、そのプロジェクトがペットの横に立ちます。タップすると移動します。</string>
+    <string name="settings_play_celebrate">お祝い</string>
+    <string name="settings_play_celebrate_detail">プルリクエストがマージされたとき、失敗したテストが通ったとき、長い実行が終わったとき、開いているものがなくなったとき。返事を待つものがある間は出ません。</string>
+    <string name="settings_play_off">オフ</string>
+    <string name="settings_play_subtle">控えめ</string>
+    <string name="settings_play_full">フル</string>
+    <string name="settings_play_show">見てみる</string>
+    <string name="settings_play_snow">12月は雪</string>
+    <string name="settings_play_snow_detail">何も起きていない間、メッセージ欄に積もります。書き始めると落ちます。</string>
+</resources>

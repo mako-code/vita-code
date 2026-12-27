@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">このデバイスは %1$s に接続されたままです。ほかのコンピューターへのアクセスは変わりません。</string>
+    <string name="setup_access_target">対象: %1$s\n適用先: %2$s のみ</string>
+    <string name="setup_agents_differ">選択したコンピューターで設定が異なります。新しく選ぶとすべてに適用されます。</string>
+    <string name="setup_agents_new">新しいスレッドはこの設定で始まります。</string>
+    <string name="setup_agents_permissions">権限</string>
+    <string name="setup_agents_runs">エージェントの作業方法</string>
+    <string name="setup_applies_to">適用先: %1$s</string>
+    <string name="setup_check_fine">接続できました。</string>
+    <string name="setup_check_off">サーバーがオフです。オンにしてからもう一度テストしてください。</string>
+    <string name="setup_check_sign_in">サーバーは応答しています。サインインが必要です。</string>
+    <string name="setup_check_unknown">コンピューターでこのサーバーをテストできませんでした。もう一度お試しください。</string>
+    <string name="setup_health_connection">このスマートフォンの接続方法</string>
+    <string name="setup_health_connection_about">接続と %1$s の負荷は別のものです。接続が良好でも、負荷の高いコンピューターは速くなりません。</string>
+    <string name="setup_health_most">使用量が最も多い</string>
+    <string name="setup_health_others">ほかに実行中</string>
+    <string name="setup_reason_address">このアドレスには何も見つかりませんでした。</string>
+    <string name="setup_reason_certificate">サーバーの証明書が信頼されていません。</string>
+    <string name="setup_reason_key">キーが拒否されました。</string>
+    <string name="setup_reason_slow">時間内に応答がありませんでした。</string>
+    <string name="setup_reason_unknown">テストに失敗しました。アドレスとキーを確認してください。</string>
+    <string name="setup_reason_unreachable">サーバーに接続できませんでした。アドレスを確認してください。</string>
+    <string name="setup_registry">ACP レジストリから選びます。</string>
+    <string name="setup_step_account">サインイン済み</string>
+    <string name="setup_step_account_next">%1$s でアカウントにサインインしてください。</string>
+    <string name="setup_step_done">完了</string>
+    <string name="setup_step_later">あとで</string>
+    <string name="setup_step_models">モデル</string>
+    <string name="setup_step_models_next">%1$s でモデルが見つかりませんでした。もう一度接続をテストしてください。</string>
+    <string name="setup_step_now">次の手順</string>
+    <string name="setup_step_on">オン</string>
+    <string name="setup_step_on_next">%1$s でオンにしてください。</string>
+    <string name="setup_step_program">プログラム</string>
+    <string name="setup_step_program_next">%1$s にインストールしてください。</string>
+    <string name="setup_step_ready">使用できます</string>
+    <string name="setup_task_about">今保存した場合の次回の実行</string>
+    <string name="setup_task_both">%1$s（%3$s では %2$s）</string>
+    <string name="setup_task_model">このモデルは %1$s では使えません。</string>
+    <string name="setup_task_next">次回の実行</string>
+    <string name="setup_task_paused">オフのため実行されません。</string>
+    <string name="setup_test">接続をテスト</string>
+    <string name="setup_test_about">%1$s からサーバーに接続できるか確認します。</string>
+    <string name="setup_test_failed">%1$s でテストが完了しませんでした。もう一度お試しください。</string>
+    <string name="setup_test_missing">未完了: %1$s</string>
+    <string name="setup_test_ready">%1$s でこのエージェントを使えます。</string>
+    <string name="setup_test_save">保存してテスト</string>
+    <string name="setup_test_save_about">%1$s に保存し、そこから接続を確認します。入力した内容はここに残ります。</string>
+    <string name="setup_test_service">%1$s がこのアドレスにモデルを問い合わせます。何も保存されません。</string>
+    <string name="setup_title">セットアップ</string>
+    <string name="setup_tool_address">アドレスを変更</string>
+    <string name="setup_tool_gateway">ゲートウェイをオンにする</string>
+    <string name="setup_tools_all_added">すべて T3 Code に追加済みです。</string>
+    <string name="setup_tools_available">エージェントから利用可能</string>
+    <string name="setup_tools_installed">インストール済み</string>
+    <string name="setup_update_again">失敗した更新を再試行</string>
+    <string name="setup_update_dismiss">閉じる</string>
+    <string name="setup_update_failed">%2$s の %1$s は更新されませんでした</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">未取得または古いデータ</string>
+    <string name="setup_usage_room_partial">確認できたアカウントには余裕があります</string>
+    <string name="setup_usage_unread">今は読み取れませんでした</string>
+    <plurals name="setup_access_stay">
+        <item quantity="other">このデバイスとほか %1$d 台は %2$s に接続されたままです。ほかのコンピューターへのアクセスは変わりません。</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="other">%1$d 個のモデルを利用可能</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="other">%2$d 台中 %1$d 台のコンピューターが応答</item>
+    </plurals>
+</resources>

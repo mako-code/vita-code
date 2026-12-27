@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">У самого поля есть глаза.</string>
+    <string name="play_kelp_about">Калан. Край поля для него вода, и он раскалывает ракушки.</string>
+    <string name="play_lume_about">Кусочек волны, который рисует, как идут дела.</string>
+    <string name="play_tod_about">Лис за краем. Его хвост виден в другом месте.</string>
+    <string name="play_hush_about">Сова. Вертит головой и ничего не упускает.</string>
+    <string name="play_soot_about">Кот, который сталкивает вещи с края.</string>
+    <string name="play_husk_about">Рак-отшельник. Его раковина — крошечный терминал.</string>
+    <string name="play_glim_about">Улитка, за которой тянется след света.</string>
+    <string name="play_burr_about">Ёж, который за работой катается по краю.</string>
+    <string name="play_dunlin_about">Береговая птица, всегда в делах.</string>
+    <string name="play_bluff_about">Кит, слишком большой для этого поля.</string>
+    <string name="play_plume_about">Медуза. Дышит так же быстро, как думает модель.</string>
+    <string name="play_cirrus_about">Облако с погодой. Работа — это дождь.</string>
+    <string name="play_skiff_about">Бумажный кораблик. Море штормит так же, как работа.</string>
+    <string name="play_skerry_about">Маяк. Вращается, пока агент работает.</string>
+    <string name="play_wick_about">Фонарь. В нём живёт пламя.</string>
+    <string name="play_simmer_about">Чайник, который закипает.</string>
+    <string name="play_cog_about">Заводной жук. Его заводит работа.</string>
+    <string name="play_fold_about">Бумажный заяц. Его уши говорят всё.</string>
+    <string name="play_crease_about">Бумажный журавлик, который за работой машет крыльями.</string>
+    <string name="play_sprig_about">Растение. Каждая задача за сегодня — это лист.</string>
+    <string name="play_other_waits">%1$s ждёт вас</string>
+    <string name="play_opens">Открыть его уголок</string>
+    <string name="play_stroke">Погладить</string>
+    <string name="play_treat">Бросить лакомство</string>
+    <string name="play_treat_none">Каждое исполненное желание приносит одно</string>
+    <string name="play_tap">Коснуться</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">存为提示词</string>
+    <string name="core_prompt_saved">已保存。输入 / 即可使用。</string>
+    <string name="core_prompt_there">已有这条提示词。</string>
+</resources>

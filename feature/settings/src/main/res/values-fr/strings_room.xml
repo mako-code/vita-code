@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Nom de l’animal</string>
+    <string name="room_share">Partager l’image</string>
+    <string name="room_failed">Impossible de partager l’image</string>
+    <string name="room_next">Les prochains</string>
+    <string name="room_today">Aujourd’hui</string>
+    <string name="room_secret">Encore cachés</string>
+    <string name="room_start">Choisissez un animal. Il grandit quand vous envoyez des messages, lisez des réponses et prenez soin de lui.</string>
+    <string name="room_empty">Votre animal rapporte des objets de ses promenades.</string>
+    <string name="room_wishes">Souhaits du jour</string>
+    <string name="room_outfits">Accessoires</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Avant le niveau %1$d</string>
+    <string name="room_spurt">Grandira encore</string>
+    <string name="room_grown">Tout grand</string>
+    <string name="room_last">Dernier niveau</string>
+    <string name="room_done">Fait</string>
+    <string name="room_at_level">Quand un animal atteint le niveau %1$d</string>
+    <string name="room_latest">Les derniers</string>
+    <string name="room_all">Tous</string>
+</resources>

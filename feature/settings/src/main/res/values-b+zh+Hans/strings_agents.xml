@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">添加智能体</string>
+    <string name="agent_edit">管理智能体</string>
+    <string name="agent_local">本地 ACP 命令</string>
+    <string name="agent_local_note">运行电脑上已有的程序。</string>
+    <string name="agent_chatgpt">使用你的 ChatGPT 订阅。T3 Code 会安装并管理 Codex。</string>
+    <string name="agent_existing">使用已安装的 Codex 命令。</string>
+    <string name="agent_configure">配置 %1$s</string>
+    <string name="agent_computer">在这些电脑上使用</string>
+    <string name="agent_identity">账号名称</string>
+    <string name="agent_color">颜色，例如 #36A395</string>
+    <string name="agent_config">配置文件夹</string>
+    <string name="agent_second">独立的账号文件夹</string>
+    <string name="agent_launch">启动参数</string>
+    <string name="agent_argument">参数 %1$d</string>
+    <string name="agent_arg_add">添加参数</string>
+    <string name="agent_arg_remove">移除参数 %1$d</string>
+    <string name="agent_args">参数</string>
+    <string name="agent_invalid_color">在 # 后输入六位数字或字母 A–F。</string>
+    <string name="agent_invalid_variable">以字母或 _ 开头。最多使用 128 个字母、数字和下划线。</string>
+    <string name="agent_saved_name">重命名已保存的密钥前，请重新输入值。</string>
+    <string name="agent_trusted">该命令会在 %1$s 上以你的权限运行。请只使用信任的程序。</string>
+    <string name="agent_failed">无法在 %1$s 上保存。重试前请检查列表。</string>
+    <string name="agent_saved">已在 %1$s 上保存</string>
+    <string name="agent_reset">恢复默认设置</string>
+    <string name="agent_remove_detail">这会更改 %1$s 上所有人的模型列表。现有聊天会保留。</string>
+    <string name="agent_advanced">高级选项</string>
+</resources>

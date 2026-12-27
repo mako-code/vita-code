@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Agent hinzufügen</string>
+    <string name="agent_edit">Agenten verwalten</string>
+    <string name="agent_local">Lokaler ACP-Befehl</string>
+    <string name="agent_local_note">Ein bereits installiertes Programm verwenden.</string>
+    <string name="agent_chatgpt">Mit deinem ChatGPT-Abo. T3 Code installiert und verwaltet Codex.</string>
+    <string name="agent_existing">Den installierten Codex-Befehl verwenden.</string>
+    <string name="agent_configure">%1$s einrichten</string>
+    <string name="agent_computer">Auf diesen Computern verwenden</string>
+    <string name="agent_identity">Kontoname</string>
+    <string name="agent_color">Farbe, etwa #36A395</string>
+    <string name="agent_config">Konfigurationsordner</string>
+    <string name="agent_second">Separater Kontoordner</string>
+    <string name="agent_launch">Startargumente</string>
+    <string name="agent_argument">Argument %1$d</string>
+    <string name="agent_arg_add">Argument hinzufügen</string>
+    <string name="agent_arg_remove">Argument %1$d entfernen</string>
+    <string name="agent_args">Argumente</string>
+    <string name="agent_invalid_color">Verwende # und sechs Zeichen von 0 bis 9 oder A bis F.</string>
+    <string name="agent_invalid_variable">Beginne mit einem Buchstaben oder _. Verwende höchstens 128 Buchstaben, Ziffern und Unterstriche.</string>
+    <string name="agent_saved_name">Gib den Wert erneut ein, bevor du den Namen änderst.</string>
+    <string name="agent_trusted">Dieser Befehl läuft mit deinen Rechten auf %1$s. Verwende nur vertrauenswürdige Programme.</string>
+    <string name="agent_failed">Speichern auf %1$s fehlgeschlagen. Prüfe vor dem nächsten Versuch die Liste.</string>
+    <string name="agent_saved">Auf %1$s gespeichert</string>
+    <string name="agent_reset">Auf Standard zurücksetzen</string>
+    <string name="agent_remove_detail">Das ändert die Modellauswahl für alle auf %1$s. Chats bleiben erhalten.</string>
+    <string name="agent_advanced">Erweiterte Optionen</string>
+</resources>

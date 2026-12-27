@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">В группе «%1$s»</string>
+    <string name="composer_group_off">Группы чатов на этом компьютере отключены. Чат будет создан вне группы «%1$s».</string>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">更新</string>
+    <string name="vita_available">有可用更新</string>
+    <string name="vita_updated">已更新至 %1$s</string>
+    <string name="vita_ready">可以安装</string>
+    <string name="vita_check">检查更新</string>
+    <string name="vita_install">安装</string>
+    <string name="vita_wifi">连接 Wi-Fi 时自动更新</string>
+    <string name="vita_notify">仅通知</string>
+    <string name="vita_installed">已安装</string>
+    <string name="vita_new">新版本</string>
+    <string name="vita_download_size">大小</string>
+    <string name="vita_notes">更新内容</string>
+    <string name="vita_permission">需要权限</string>
+    <string name="vita_permission_detail">请在 Android 设置中允许 Vita Code 安装更新。</string>
+    <string name="vita_missing">无法检查更新。请登录 GitHub 查看私有版本。</string>
+    <string name="vita_releases">在 GitHub 上查看发布版本</string>
+    <string name="vita_limit">GitHub 正忙，请稍后重试。</string>
+    <string name="vita_source">下载的文件并非来自 GitHub。</string>
+    <string name="vita_size">文件大小不符。</string>
+    <string name="vita_checksum">文件与 GitHub 上的文件不符。</string>
+    <string name="vita_package">此更新适用于其他应用。</string>
+    <string name="vita_version">此版本不比已安装的版本新。</string>
+    <string name="vita_signer">应用签名不符。</string>
+    <string name="vita_asset">无法验证此版本。</string>
+    <string name="vita_failed">Android 无法安装更新。</string>
+    <string name="vita_storage">无法保存更改，请稍后重试。</string>
+    <string name="vita_interrupted">下载中断，请检查网络连接。</string>
+    <string name="vita_recording">请先结束录音。</string>
+    <string name="vita_refused">无法安装更新</string>
+    <string name="vita_last_checked">上次检查</string>
+    <string name="vita_not_checked">尚未检查</string>
+    <string name="vita_stale">Vita Code 已有至少 14 天无法检查更新。</string>
+</resources>

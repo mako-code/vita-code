@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">Push</string>
+    <string name="push_wake_about">Google väcker telefonen när det finns något nytt, och bara din dator berättar vad det gäller.</string>
+    <string name="push_without">Ingen push från %s. Telefonen förblir ansluten enligt inställningen nedan.</string>
+    <string name="push_without_open">Ingen push från %s: anslutningen är okrypterad här. T3 Connect eller Tailscale ger push.</string>
+    <string name="push_relay">Relä</string>
+    <string name="push_relay_none">Inte konfigurerat</string>
+    <string name="push_relay_about">Behövs bara för att väcka telefonen när den inte är ansluten till dina datorer.</string>
+    <string name="push_relay_intro">Aviseringar fungerar utan relä så länge appen är ansluten till dina datorer. Ett relä behövs bara för att väcka en telefon som inte är det. Alla driver sitt eget, med ett eget Firebase-projekt. Mappen ”relay” i Vita Codes källkod beskriver hur.</string>
+    <string name="push_relay_privacy">Ett relä ser när en av dina datorer har något nytt, vilken sorts nyhet det är, hur en körning slutade och id för projekt, tråd och körning. Det ser inga meddelanden, namn eller kod. Någon annans relä kan köra annan programvara än den från Vita Code, så använd bara ett du litar på.</string>
+    <string name="push_relay_field">Reläets adress</string>
+    <string name="push_relay_use">Använd för push</string>
+    <string name="push_relay_checking">Kontrollerar …</string>
+    <string name="push_relay_scan">Skanna kod</string>
+    <string name="push_relay_in_use">Telefonen använder det här reläet.</string>
+    <string name="push_relay_alerts_off">Push kommer när aviseringar är på.</string>
+    <string name="push_relay_share">Dela relä</string>
+    <string name="push_relay_share_about">Skanna koden med en annan telefon eller öppna länken där. Den som har den kan använda reläet.</string>
+    <string name="push_relay_code">QR-kod med reläets adress</string>
+    <string name="push_relay_send">Skicka länk</string>
+    <string name="push_relay_remove">Ta bort</string>
+    <string name="push_relay_remove_ask">Ta bort det här reläet?</string>
+    <string name="push_relay_remove_about">Push slutar komma. Dina datorer och Google glömmer telefonen.</string>
+    <string name="push_relay_no_address">Ange en adress som https://relay.example.com.</string>
+    <string name="push_relay_not_https">Adressen måste börja med https://.</string>
+    <string name="push_relay_unreachable">Det går inte att nå reläet. Kontrollera adressen och din anslutning.</string>
+    <string name="push_relay_not_a_relay">Det finns inget relä på den här adressen.</string>
+    <string name="push_relay_too_old">Reläet är för gammalt för den här versionen av appen. Den som driver det måste publicera det igen.</string>
+    <string name="push_relay_not_ready">Reläet känner inte till appen än. Den som driver det måste lägga till appens google-services.json.</string>
+    <string name="push_relay_no_google">Push kräver Google Play-tjänster, som inte finns på telefonen.</string>
+    <string name="push_relay_replaces">Ersätter %s.</string>
+    <string name="push_relay_password">Lösenord</string>
+    <string name="push_relay_no_password">Reläet kräver ett lösenord. Den som driver det kan ge dig det.</string>
+    <string name="push_relay_wrong_password">Lösenordet är fel.</string>
+    <string name="push_relay_name_goes">Google har inte tagit bort telefonens gamla namn än. Appen fortsätter försöka. Ett nytt relä tar över senast den %s.</string>
+</resources>

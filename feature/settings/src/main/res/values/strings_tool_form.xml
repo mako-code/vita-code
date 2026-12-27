@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tool_add">Add a server</string>
+    <!-- The button that saves a new server -->
+    <string name="settings_tool_add_now">Add server</string>
+    <string name="settings_tool_new">New MCP server</string>
+    <!-- An MCP server -->
+    <string name="settings_tool_turn_off">Turn off</string>
+    <string name="settings_tools_none_yet">Add one here, or take one over from your agents below.</string>
+    <string name="settings_agent_tools_choose">From your agents’ own settings. Choose one to give it to every agent.</string>
+    <!-- Above the choice between Command and Address -->
+    <string name="settings_tool_reach">How agents reach it</string>
+    <!-- The program that is started. Also one of two choices, beside Address -->
+    <string name="settings_tool_command">Command</string>
+    <!-- A web address. Also one of two choices, beside Command -->
+    <string name="settings_tool_address">Address</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_reach_command">A program that starts on %1$s.</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_reach_address">A service that %1$s reaches over the network.</string>
+    <string name="settings_tool_name">Name</string>
+    <string name="settings_tool_variables">Environment variables</string>
+    <!-- HTTP headers -->
+    <string name="settings_tool_headers_title">Headers</string>
+    <!-- One environment variable -->
+    <string name="settings_tool_variable">Variable</string>
+    <!-- One HTTP header -->
+    <string name="settings_tool_header">Header</string>
+    <string name="settings_tool_variable_add">Add a variable</string>
+    <string name="settings_tool_header_add">Add a header</string>
+    <!-- Of a variable or header -->
+    <string name="settings_tool_value">Value</string>
+    <!-- The empty field of a secret that is saved -->
+    <string name="settings_tool_value_saved">Saved. Type to replace it</string>
+    <!-- Beside the name of a secret -->
+    <string name="settings_tool_saved">Saved</string>
+    <!-- Beside the name of a variable that has none -->
+    <string name="settings_tool_no_value">No value</string>
+    <!-- A value that is kept hidden -->
+    <string name="settings_tool_secret">Secret</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_secret_detail">Stays on %1$s and is never shown again.</string>
+    <!-- Why the switch can’t be used -->
+    <string name="settings_tool_secret_kept">To turn this off, type the value again.</string>
+    <!-- %1$s is ${NAME} -->
+    <string name="settings_tool_reference">Write %1$s to use a variable that is set on the computer.</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_for_all">Every agent on %1$s gets it.</string>
+    <!-- After a server was taken over from an agent -->
+    <string name="settings_tool_found_stays">The agent’s own settings stay as they are.</string>
+    <!-- %1$s lists settings such as cwd, timeout -->
+    <string name="settings_tool_dropped">T3 Code doesn’t keep these settings: %1$s.</string>
+    <!-- An OAuth client the user registered -->
+    <string name="settings_tool_client">Own OAuth client</string>
+    <string name="settings_tool_client_detail">For servers where T3 Code can’t register by itself, such as Google’s.</string>
+    <string name="settings_tool_client_id">Client ID</string>
+    <string name="settings_tool_client_secret">Client secret, if it has one</string>
+    <!-- The empty field of a secret that is saved -->
+    <string name="settings_tool_client_secret_saved">Client secret, saved. Type to replace it</string>
+    <!-- OAuth term -->
+    <string name="settings_tool_issuer">Issuer</string>
+    <!-- OAuth term -->
+    <string name="settings_tool_tokens">Token endpoint</string>
+    <!-- About the fields Issuer and Token endpoint -->
+    <string name="settings_tool_client_places">The issuer is only needed if it isn’t the server itself, and the token endpoint only if it isn’t at the issuer’s address.</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_client_old">Saved without your OAuth client. T3 Code on %1$s is too old for it.</string>
+    <string name="settings_tool_wrong_name">Lowercase letters, digits, - and _, starting with a letter, 48 at most.</string>
+    <!-- %1$s is a computer -->
+    <string name="settings_tool_wrong_taken">%1$s already has a server with this name.</string>
+    <string name="settings_tool_wrong_no_name">Give it a name.</string>
+    <string name="settings_tool_wrong_command">Enter the program to start, such as npx.</string>
+    <string name="settings_tool_wrong_no_address">Enter the server’s address.</string>
+    <string name="settings_tool_wrong_address">This is no web address. It starts with http:// or https://.</string>
+    <!-- About a name -->
+    <string name="settings_tool_wrong_spaces">No spaces, = or : in the name.</string>
+    <!-- About a name -->
+    <string name="settings_tool_wrong_twice">This name is already used above.</string>
+    <string name="settings_tool_wrong_value">Enter a value, or remove it.</string>
+    <string name="settings_tool_wrong_client">Enter the client ID you registered.</string>
+    <string name="settings_tool_gone">This server was removed somewhere else.</string>
+    <string name="settings_tool_changed">This server was changed somewhere else. Open it again to see how it is now.</string>
+    <string name="settings_tool_offline">Connect the computer to work on its servers.</string>
+    <!-- Heading over servers that failed -->
+    <string name="settings_tools_attention">Needs attention</string>
+    <!-- %1$s is an agent such as Claude -->
+    <string name="settings_tool_not_started">Didn’t start in %1$s</string>
+    <!-- %1$s is an agent such as Claude -->
+    <string name="settings_tool_asks">%1$s needs a sign-in</string>
+    <string name="settings_tool_off_note">Agents in T3 Code stop loading it. The agent’s own settings stay as they are.</string>
+    <string name="settings_tool_thread">Open the thread</string>
+    <!-- %1$s is a computer that answers, but with an error -->
+    <string name="settings_try_restart">Restart T3 Code on %1$s. A full disk there can be the reason, too.</string>
+    <!-- An experiment -->
+    <string name="settings_old_steps">Delete old steps</string>
+    <string name="settings_old_steps_detail">Deletes for good what agents ran and thought: 2 days after a subagent last did something, 30 days for any other thread. After a chat was shortened, long input and output from before goes after 2 days. Your messages and the answers stay. Starts once the database is over 1 GB. Turning it off brings nothing back.</string>
+</resources>

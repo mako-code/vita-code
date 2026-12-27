@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_limit_session">Na sesję</string>
+    <string name="core_limit_weekly">Na tydzień</string>
+    <string name="core_limit_monthly">Na miesiąc</string>
+</resources>

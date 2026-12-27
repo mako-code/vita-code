@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_chat_package">Vita Code no instala aplicaciones desde los chats.</string>
+    <string name="core_file_save_share">Puedes guardar o compartir este archivo.</string>
+</resources>

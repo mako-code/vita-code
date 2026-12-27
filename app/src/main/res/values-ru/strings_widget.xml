@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1 ждёт вас</string>
+    <string name="app_widget_example_1">Исправить оплату</string>
+    <string name="app_widget_example_2">Написать тесты для возвратов</string>
+    <string name="app_widget_example_3">Обновить главную страницу</string>
+</resources>

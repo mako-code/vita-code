@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">Símbolo</string>
+    <string name="core_sign_wave">Ola</string>
+    <string name="core_sign_emoji">Emoji</string>
+    <string name="core_sign_letter">Letra</string>
+    <string name="core_sign_picture">Imagen</string>
+    <string name="core_sign_colors">Colores</string>
+    <string name="core_sign_shape">Forma</string>
+    <string name="core_sign_colors_of">Colores %1$d de %2$d</string>
+    <string name="core_sign_shape_of">Forma %1$d de %2$d</string>
+    <string name="core_sign_one_emoji">Un emoji</string>
+    <string name="core_sign_letters">Una o dos letras</string>
+    <string name="core_sign_picture_about">La imagen de la carpeta del proyecto</string>
+    <string name="core_sign_reset">Como los demás proyectos</string>
+</resources>

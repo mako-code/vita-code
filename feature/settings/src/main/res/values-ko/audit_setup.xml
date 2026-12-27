@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">이 기기는 %1$s에 계속 연결됩니다. 다른 컴퓨터에 대한 접근 권한은 바뀌지 않습니다.</string>
+    <string name="setup_access_target">대상: %1$s\n적용 위치: %2$s만</string>
+    <string name="setup_agents_differ">선택한 컴퓨터마다 설정이 다릅니다. 새로 선택하면 모두에 적용됩니다.</string>
+    <string name="setup_agents_new">새 스레드는 이 설정으로 시작합니다.</string>
+    <string name="setup_agents_permissions">권한</string>
+    <string name="setup_agents_runs">에이전트 작업 방식</string>
+    <string name="setup_applies_to">적용 대상: %1$s</string>
+    <string name="setup_check_fine">연결되었습니다.</string>
+    <string name="setup_check_off">서버가 꺼져 있습니다. 켠 다음 다시 테스트하세요.</string>
+    <string name="setup_check_sign_in">서버가 응답하며 로그인이 필요합니다.</string>
+    <string name="setup_check_unknown">컴퓨터에서 이 서버를 테스트하지 못했습니다. 다시 시도하세요.</string>
+    <string name="setup_health_connection">이 휴대폰의 연결 방식</string>
+    <string name="setup_health_connection_about">연결 상태와 %1$s의 부하는 별개입니다. 연결이 좋아도 바쁜 컴퓨터가 빨라지지는 않습니다.</string>
+    <string name="setup_health_most">가장 많이 사용</string>
+    <string name="setup_health_others">함께 실행 중</string>
+    <string name="setup_reason_address">이 주소에서 아무것도 찾지 못했습니다.</string>
+    <string name="setup_reason_certificate">서버 인증서를 신뢰할 수 없습니다.</string>
+    <string name="setup_reason_key">키가 거부되었습니다.</string>
+    <string name="setup_reason_slow">제시간에 응답이 없었습니다.</string>
+    <string name="setup_reason_unknown">테스트에 실패했습니다. 주소와 키를 확인하세요.</string>
+    <string name="setup_reason_unreachable">서버에 연결할 수 없습니다. 주소를 확인하세요.</string>
+    <string name="setup_registry">ACP 레지스트리에서 선택합니다.</string>
+    <string name="setup_step_account">로그인됨</string>
+    <string name="setup_step_account_next">%1$s에서 해당 계정에 로그인하세요.</string>
+    <string name="setup_step_done">완료</string>
+    <string name="setup_step_later">나중에</string>
+    <string name="setup_step_models">모델</string>
+    <string name="setup_step_models_next">%1$s에서 모델을 찾지 못했습니다. 연결을 다시 테스트하세요.</string>
+    <string name="setup_step_now">다음 단계</string>
+    <string name="setup_step_on">켜짐</string>
+    <string name="setup_step_on_next">%1$s에서 켜세요.</string>
+    <string name="setup_step_program">프로그램</string>
+    <string name="setup_step_program_next">%1$s에 설치하세요.</string>
+    <string name="setup_step_ready">사용 준비 완료</string>
+    <string name="setup_task_about">지금 저장할 경우 다음 실행</string>
+    <string name="setup_task_both">%1$s(%3$s 기준 %2$s)</string>
+    <string name="setup_task_model">이 모델은 %1$s에서 사용할 수 없습니다.</string>
+    <string name="setup_task_next">다음 실행</string>
+    <string name="setup_task_paused">꺼져 있어 실행되지 않습니다.</string>
+    <string name="setup_test">연결 테스트</string>
+    <string name="setup_test_about">%1$s에서 서버에 연결할 수 있는지 확인합니다.</string>
+    <string name="setup_test_failed">%1$s에서 테스트를 마치지 못했습니다. 다시 시도하세요.</string>
+    <string name="setup_test_missing">아직 필요함: %1$s</string>
+    <string name="setup_test_ready">%1$s에서 이 에이전트를 사용할 수 있습니다.</string>
+    <string name="setup_test_save">저장하고 테스트</string>
+    <string name="setup_test_save_about">%1$s에 저장하고 그곳에서 연결을 확인합니다. 입력한 내용은 여기에 남습니다.</string>
+    <string name="setup_test_service">%1$s에서 이 주소에 모델 목록을 요청합니다. 아무것도 저장되지 않습니다.</string>
+    <string name="setup_title">설정 단계</string>
+    <string name="setup_tool_address">주소 변경</string>
+    <string name="setup_tool_gateway">게이트웨이 켜기</string>
+    <string name="setup_tools_all_added">모두 이미 T3 Code에 있습니다.</string>
+    <string name="setup_tools_available">에이전트에서 사용 가능</string>
+    <string name="setup_tools_installed">설치됨</string>
+    <string name="setup_update_again">실패한 업데이트 다시 시도</string>
+    <string name="setup_update_dismiss">닫기</string>
+    <string name="setup_update_failed">%2$s의 %1$s 업데이트 안 됨</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">누락되었거나 오래됨</string>
+    <string name="setup_usage_room_partial">확인된 계정에 여유 있음</string>
+    <string name="setup_usage_unread">지금은 읽을 수 없음</string>
+    <plurals name="setup_access_stay">
+        <item quantity="other">이 기기와 다른 기기 %1$d대는 %2$s에 계속 연결됩니다. 다른 컴퓨터에 대한 접근 권한은 바뀌지 않습니다.</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="other">모델 %1$d개 사용 가능</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="other">컴퓨터 %2$d대 중 %1$d대 응답</item>
+    </plurals>
+</resources>

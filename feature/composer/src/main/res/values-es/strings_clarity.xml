@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">Destino: %1$s</string>
+    <string name="composer_browse">Explorar repositorios</string>
+    <string name="composer_browse_on">Explorar repositorios de %1$s</string>
+    <string name="composer_clones_to">Se clona en %1$s</string>
+    <string name="composer_clone_link_to">Clonar desde un enlace en %1$s</string>
+    <string name="composer_path_on">En %1$s: %2$s</string>
+    <string name="composer_group_prompt">Prompt</string>
+    <string name="composer_group_conversation">Conversación</string>
+    <string name="composer_recent_models">Recientes</string>
+    <string name="composer_other_models">Otros modelos</string>
+    <string name="composer_applies_task">Los cambios se aplican a esta tarea.</string>
+    <string name="composer_applies_next">Los cambios se aplican a partir de tu próximo mensaje, no a la ejecución actual.</string>
+    <string name="composer_applies_queued">Las opciones del modelo se aplican a este mensaje en cola. Los permisos y la planificación, a partir de tu próximo mensaje.</string>
+    <string name="composer_reset_overrides">Restablecer</string>
+    <string name="composer_changed_from">Antes: %1$s</string>
+    <string name="composer_show_changes">Mostrar cambios</string>
+    <string name="composer_original">Original</string>
+    <string name="composer_suggested">Sugerencia</string>
+    <string name="composer_apply">Aplicar</string>
+    <string name="composer_use_original">Usar original</string>
+    <string name="composer_mode_words">Voz a texto</string>
+    <string name="composer_mode_sound">Audio adjunto</string>
+    <string name="composer_allow_once_covers">«Permitir una vez» solo vale para esta solicitud.</string>
+    <string name="composer_request_on">En %1$s</string>
+    <string name="composer_request_on_in">En %1$s, en %2$s</string>
+    <string name="composer_side_chat_of">Chat lateral de %1$s</string>
+    <string name="composer_return">Volver</string>
+    <string name="composer_working_for">Trabaja para %1$s</string>
+    <string name="composer_worked_for">Trabajó para %1$s</string>
+</resources>

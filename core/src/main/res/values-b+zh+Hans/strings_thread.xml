@@ -1,0 +1,1821 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_thought">已思考</string>
+    <string name="core_thread_thought_times">已思考（×%1$d）</string>
+    <string name="core_thread_thinking">正在思考</string>
+    <string name="core_thread_command">命令</string>
+    <string name="core_thread_file_change">文件更改</string>
+    <string name="core_thread_file_search">文件搜索</string>
+    <string name="core_thread_web_search">网络搜索</string>
+    <string name="core_thread_tool">工具</string>
+    <string name="core_thread_tool_call">工具调用</string>
+    <string name="core_thread_agent">子智能体</string>
+    <string name="core_thread_approval_requested">已请求批准</string>
+    <string name="core_thread_input_requested">已请求输入</string>
+    <string name="core_thread_run_interrupted">运行已中断</string>
+    <string name="core_thread_context_handed_off">上下文已移交</string>
+    <string name="core_thread_thread_forked">会话已分叉</string>
+    <string name="core_thread_thread_created">会话已创建</string>
+    <string name="core_thread_feedback_for_t3">给 T3 团队的反馈</string>
+    <string name="core_thread_move_this_thread">移动此会话</string>
+    <string name="core_thread_link_machine">关联 %1$s</string>
+    <string name="core_thread_another_machine">另一台电脑</string>
+    <string name="core_thread_proposed_plan">拟定计划</string>
+    <string name="core_thread_changed_file">已更改 %1$s</string>
+    <string name="core_thread_changed_files">已更改的文件</string>
+    <string name="core_thread_searched_files">已搜索文件</string>
+    <string name="core_thread_searched_the_web">已搜索网页</string>
+    <string name="core_thread_searched_in">已在 %1$s 中搜索</string>
+    <string name="core_thread_searched_for">已搜索 %1$s</string>
+    <string name="core_thread_searched_for_in">已在 %2$s 中搜索 %1$s</string>
+    <string name="core_thread_searched_files_for">已搜索文件 %1$s</string>
+    <string name="core_thread_searched_files_for_in">已在 %2$s 中搜索文件 %1$s</string>
+    <string name="core_thread_read_file">已读取文件</string>
+    <string name="core_thread_read_path">已读取 %1$s</string>
+    <string name="core_thread_read_file_and_more">已读取文件，另有 %1$d 个</string>
+    <string name="core_thread_read_path_and_more">已读取 %1$s，另有 %2$d 个</string>
+    <string name="core_thread_path_and_more">%1$s，另有 %2$d 个</string>
+    <string name="core_thread_computer_use">计算机操控</string>
+    <string name="core_thread_run_java_script">运行 JavaScript</string>
+    <string name="core_thread_looking_for_tools">正在查找工具</string>
+    <string name="core_thread_looked_for_tools">已查找工具</string>
+    <string name="core_thread_skill">技能：%1$s</string>
+    <string name="core_thread_ran_command">已运行命令</string>
+    <string name="core_thread_running_command">正在运行命令</string>
+    <string name="core_thread_failed_command">命令失败</string>
+    <string name="core_thread_declined_command">已拒绝命令</string>
+    <string name="core_thread_stopped_command">已停止命令</string>
+    <string name="core_thread_ran_program">已运行 %1$s</string>
+    <string name="core_thread_running_program">正在运行 %1$s</string>
+    <string name="core_thread_failed_program">%1$s 失败</string>
+    <string name="core_thread_declined_program">已拒绝 %1$s</string>
+    <string name="core_thread_stopped_program">已停止 %1$s</string>
+    <string name="core_thread_running_step">正在运行 · %1$s</string>
+    <string name="core_thread_failed_step">失败 · %1$s</string>
+    <string name="core_thread_declined_step">已拒绝 · %1$s</string>
+    <string name="core_thread_stopped_step">已停止 · %1$s</string>
+    <string name="core_thread_creating_file">正在创建 %1$s</string>
+    <string name="core_thread_created_file">已创建 %1$s</string>
+    <string name="core_thread_create_file_failed">未能创建 %1$s</string>
+    <string name="core_thread_editing_file">正在编辑 %1$s</string>
+    <string name="core_thread_reading_file">正在读取 %1$s</string>
+    <string name="core_thread_edited_file">已编辑 %1$s</string>
+    <string name="core_thread_edit_file_failed">未能编辑 %1$s</string>
+    <plurals name="core_thread_linked_pulls">
+        <item quantity="other">已关联 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_unlinked_pulls">
+        <item quantity="other">已取消关联 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_watching_pulls">
+        <item quantity="other">正在关注 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_stopped_watching_pulls">
+        <item quantity="other">已停止关注 %1$d 个 PR</item>
+    </plurals>
+    <string name="core_thread_checked_linked_pulls_once">已检查关联的 PR</string>
+    <plurals name="core_thread_checked_linked_pulls">
+        <item quantity="other">已检查关联的 PR %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_read_files">
+        <item quantity="other">已读取 %1$d 个文件</item>
+    </plurals>
+    <plurals name="core_thread_changed_file_count">
+        <item quantity="other">已更改 %1$d 个文件</item>
+    </plurals>
+    <plurals name="core_thread_ran_commands">
+        <item quantity="other">已运行 %1$d 条命令</item>
+    </plurals>
+    <plurals name="core_thread_created_threads">
+        <item quantity="other">已创建 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_used_device">
+        <item quantity="other">已操作设备 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_used_browser">
+        <item quantity="other">已使用浏览器 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_searched_the_web_times">
+        <item quantity="other">已搜索网页 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_searched_code">
+        <item quantity="other">已搜索代码 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_used_tools">
+        <item quantity="other">已使用 %1$d 个工具</item>
+    </plurals>
+    <plurals name="core_thread_received_updates">
+        <item quantity="other">已收到 %1$d 条更新</item>
+    </plurals>
+    <string name="core_thread_used_named">已使用 %1$s</string>
+    <string name="core_thread_used_integration">已使用 %1$s 集成</string>
+    <string name="core_thread_used_integrations">已使用 %1$s 集成</string>
+    <plurals name="core_thread_other_actions">
+        <item quantity="other">已执行 %1$d 项其他操作</item>
+    </plurals>
+    <string name="core_thread_compaction_failed">总结失败</string>
+    <string name="core_thread_compaction_stopped">总结已停止</string>
+    <string name="core_thread_compacting">正在总结</string>
+    <string name="core_thread_compacted">已总结</string>
+    <string name="core_thread_compacted_tokens">已总结，%1$s → %2$s 个 token</string>
+    <string name="core_thread_compacting_soon">正在总结…</string>
+    <string name="core_thread_compacting_before_expiry">正在总结…</string>
+    <string name="core_thread_compacted_before_expiry">已在暂停期间总结</string>
+    <string name="core_thread_compacted_before_sending">已在你的消息之前总结</string>
+    <string name="core_thread_compacted_after_idle">已在 %1$s后总结</string>
+    <string name="core_thread_usage_limit_reached">已达到用量上限</string>
+    <string name="core_thread_provider_error">提供方错误</string>
+    <string name="core_thread_retrying_provider">正在重试提供方（%1$s）</string>
+    <plurals name="core_thread_provider_recovered">
+        <item quantity="other">提供方已恢复（重试 %2$s 次）</item>
+    </plurals>
+    <plurals name="core_thread_usage_limit_after_retries">
+        <item quantity="other">重试 %2$s 次后达到用量上限</item>
+    </plurals>
+    <plurals name="core_thread_provider_error_after_retries">
+        <item quantity="other">重试 %2$s 次后提供方仍出错</item>
+    </plurals>
+    <string name="core_thread_provider_retry_stopped">已停止重试提供方（%1$s）</string>
+    <string name="core_thread_retrying_in">%1$s %2$s后重试。</string>
+    <string name="core_thread_retrying_soon">%1$s后重试。</string>
+    <string name="core_thread_stopped_after">你在 %1$s后停止了它</string>
+    <string name="core_thread_worked_for">工作了 %1$s</string>
+    <string name="core_thread_continued_for">继续工作了 %1$s</string>
+    <string name="core_thread_earlier_work">更早的工作</string>
+    <string name="core_thread_working">工作中</string>
+    <string name="core_thread_agents">智能体</string>
+    <string name="core_thread_waiting_for_you">正在等你</string>
+    <string name="core_thread_none_selected">未选择任何选项</string>
+    <string name="core_thread_starting">正在启动</string>
+    <string name="core_thread_starting_agent">正在启动 %1$s</string>
+    <string name="core_thread_loading_plugins">正在加载 %1$s 插件</string>
+    <string name="core_thread_starting_mcp_servers">正在启动 %1$s 的 MCP 服务器</string>
+    <string name="core_thread_loading_hooks">正在加载 %1$s 钩子</string>
+    <string name="core_thread_loading_skills">正在加载 %1$s 的规则和技能</string>
+    <string name="core_thread_resuming_session">正在恢复 %1$s 会话</string>
+    <string name="core_thread_connecting_to">正在连接 %1$s</string>
+    <plurals name="core_thread_waiting_on_agents">
+        <item quantity="other">正在等待 %1$d 个子智能体</item>
+    </plurals>
+    <plurals name="core_thread_agents_working">
+        <item quantity="other">%1$d 个智能体中有 %2$d 个工作中</item>
+    </plurals>
+    <plurals name="core_thread_agents_done">
+        <item quantity="other">%1$d 个智能体已完成</item>
+    </plurals>
+    <plurals name="core_thread_agent_count">
+        <item quantity="other">%1$d 个智能体</item>
+    </plurals>
+    <plurals name="core_thread_kicked_off_agents">
+        <item quantity="other">已启动 %1$d 个子智能体</item>
+    </plurals>
+    <plurals name="core_thread_ran_agents">
+        <item quantity="other">已运行 %1$d 个子智能体</item>
+    </plurals>
+    <string name="core_thread_status_working">工作中</string>
+    <string name="core_thread_status_waiting">等待中</string>
+    <string name="core_thread_status_completed">已完成</string>
+    <string name="core_thread_status_failed">失败</string>
+    <string name="core_thread_status_cancelled">已取消</string>
+    <string name="core_thread_status_interrupted">已中断</string>
+    <string name="core_thread_status_idle">闲置</string>
+    <plurals name="core_thread_count_working">
+        <item quantity="other">%1$d 个工作中</item>
+    </plurals>
+    <plurals name="core_thread_count_done">
+        <item quantity="other">%1$d 个已完成</item>
+    </plurals>
+    <plurals name="core_thread_count_failed">
+        <item quantity="other">%1$d 个失败</item>
+    </plurals>
+    <plurals name="core_thread_count_stopped">
+        <item quantity="other">%1$d 个已停止</item>
+    </plurals>
+    <plurals name="core_thread_count_idle">
+        <item quantity="other">%1$d 个闲置</item>
+    </plurals>
+    <string name="core_thread_model_not_reported">未报告</string>
+    <string name="core_thread_field_project">项目</string>
+    <string name="core_thread_field_branch">分支</string>
+    <string name="core_thread_field_worktree">工作树</string>
+    <string name="core_thread_field_workspace">工作区</string>
+    <string name="core_thread_cached">已缓存</string>
+    <string name="core_thread_phase">阶段 %1$d</string>
+    <string name="core_thread_workflow">工作流</string>
+    <string name="core_thread_other_agents">其他</string>
+    <string name="core_thread_agent_needs_approval">子智能体待批准</string>
+    <string name="core_thread_agent_needs_input">子智能体需要输入</string>
+    <plurals name="core_thread_agents_need_approval">
+        <item quantity="other">%1$d 个子智能体待批准</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_input">
+        <item quantity="other">%1$d 个子智能体需要输入</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_you">
+        <item quantity="other">%1$d 个子智能体等你处理</item>
+    </plurals>
+    <string name="core_thread_side_chat_needs_approval">侧聊待批准</string>
+    <string name="core_thread_side_chat_needs_input">侧聊需要输入</string>
+    <plurals name="core_thread_side_chats_need_approval">
+        <item quantity="other">%1$d 个侧聊待批准</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_input">
+        <item quantity="other">%1$d 个侧聊需要输入</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_you">
+        <item quantity="other">%1$d 个侧聊等你处理</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_approval">
+        <item quantity="other">%1$d 个会话待批准</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_input">
+        <item quantity="other">%1$d 个会话需要输入</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_you">
+        <item quantity="other">%1$d 个会话等你处理</item>
+    </plurals>
+    <string name="core_thread_needs_approval">待批准</string>
+    <string name="core_thread_needs_input">需要输入</string>
+    <string name="core_thread_work_agent">子智能体</string>
+    <string name="core_thread_work_command">命令</string>
+    <string name="core_thread_work_monitor">监控</string>
+    <string name="core_thread_work_task">后台任务</string>
+    <plurals name="core_thread_work_agents">
+        <item quantity="other">%1$d 个子智能体</item>
+    </plurals>
+    <plurals name="core_thread_work_commands">
+        <item quantity="other">%1$d 条命令</item>
+    </plurals>
+    <plurals name="core_thread_work_monitors">
+        <item quantity="other">%1$d 个监控</item>
+    </plurals>
+    <plurals name="core_thread_work_tasks">
+        <item quantity="other">%1$d 个后台任务</item>
+    </plurals>
+    <string name="core_thread_waiting_on_you">等你处理 · %1$s</string>
+    <string name="core_thread_waiting_named">等待中 · %1$s</string>
+    <string name="core_thread_running_named">正在运行 · %1$s</string>
+    <string name="core_thread_waiting_on_agent">正在等待子智能体</string>
+    <string name="core_thread_waiting_on_command">正在等待命令</string>
+    <string name="core_thread_waiting_on_monitor">正在等待监控</string>
+    <string name="core_thread_waiting_on_task">正在等待后台任务</string>
+    <string name="core_thread_running_agent">正在运行子智能体</string>
+    <string name="core_thread_running_one_command">正在运行命令</string>
+    <string name="core_thread_running_monitor">正在运行监控</string>
+    <string name="core_thread_running_task">正在运行后台任务</string>
+    <string name="core_thread_waiting_on_list">正在等待 %1$s</string>
+    <string name="core_thread_running_list">正在运行 %1$s</string>
+    <string name="core_thread_pull_draft">草稿</string>
+    <string name="core_thread_pull_open">开放</string>
+    <string name="core_thread_pull_closed">已关闭</string>
+    <string name="core_thread_pull_merged">已合并</string>
+    <string name="core_thread_pull_has_conflicts">存在冲突</string>
+    <string name="core_thread_pull_conflicts_with">与 %1$s 冲突</string>
+    <string name="core_thread_checks_passing">检查通过</string>
+    <string name="core_thread_checks_failing">检查失败</string>
+    <string name="core_thread_checks_running">检查运行中</string>
+    <string name="core_thread_changes_requested">已请求修改</string>
+    <string name="core_thread_approved">已批准</string>
+    <string name="core_thread_review_required">需要审查</string>
+    <string name="core_thread_setup_check_project">检查项目和基础分支</string>
+    <string name="core_thread_setup_fetch">获取基础分支</string>
+    <string name="core_thread_setup_checkout">检出文件</string>
+    <string name="core_thread_setup_submodules">初始化子模块</string>
+    <string name="core_thread_setup_script">运行设置脚本</string>
+    <string name="core_thread_setup_running">正在设置工作树</string>
+    <string name="core_thread_setup_cancelled">工作树设置已取消</string>
+    <string name="core_thread_setup_failed">工作树设置失败</string>
+    <string name="core_thread_setup_script_failed">工作树已就绪，但设置脚本失败</string>
+    <string name="core_thread_setup_ready">工作树已就绪</string>
+    <string name="core_thread_say_needs_approval">待批准</string>
+    <string name="core_thread_say_needs_input">需要你的输入</string>
+    <string name="core_thread_say_working">工作中</string>
+    <string name="core_thread_say_done">已完成</string>
+    <string name="core_thread_say_failed">失败</string>
+    <string name="core_thread_say_stopped">已停止</string>
+    <string name="core_thread_linked_read_failed">无法通过 %1$s 读取此会话</string>
+    <string name="core_thread_linked_needs_update">%1$s 可能需要更新后才能读取关联的会话。</string>
+    <string name="core_thread_links_off">%1$s 已关闭与其他电脑的关联</string>
+    <string name="core_thread_links_off_detail">请在其设置中开启，才能读取那里的会话。</string>
+    <string name="core_thread_not_linked">%1$s 与 %2$s 已不再关联</string>
+    <string name="core_thread_not_linked_detail">请在 %1$s 的设置中，通过“连接”重新关联。</string>
+    <string name="core_thread_link_expired">%1$s 到 %2$s 的关联已过期</string>
+    <string name="core_thread_link_expired_detail">请在 %1$s 的设置中，通过“连接”用新的配对码重新关联。</string>
+    <string name="core_thread_linked_read_refused">%1$s 拒绝了读取</string>
+    <string name="core_thread_linked_thread_gone">此会话已不在 %1$s 上</string>
+    <string name="core_thread_linked_thread_gone_detail">它可能已在那里被删除。</string>
+    <string name="core_thread_machine_needs_update">%1$s 需要更新</string>
+    <string name="core_thread_machine_not_answering">%1$s 未响应 %2$s</string>
+    <string name="core_thread_run_needs_you">等你处理</string>
+    <string name="core_thread_run_paused">已暂停</string>
+    <string name="core_thread_run_working">工作中</string>
+    <string name="core_thread_run_sleeping">休眠中</string>
+    <string name="core_thread_run_queued">排队中</string>
+    <string name="core_thread_run_waiting">等待中</string>
+    <string name="core_thread_run_done">已完成</string>
+    <string name="core_thread_run_stopped">已停止</string>
+    <string name="core_thread_run_skipped">已跳过</string>
+    <string name="core_thread_run_cancelled">已取消</string>
+    <string name="core_thread_run_asks">提问：%1$s</string>
+    <string name="core_thread_run_asks_more">提问：%1$s，另有 %2$d 个</string>
+    <string name="core_thread_run_step_failed">有步骤失败</string>
+    <string name="core_thread_run_own_steps">正在运行自身的步骤</string>
+    <string name="core_thread_run_step_working">%1$s 工作中</string>
+    <string name="core_thread_run_sleeping_at">在 %1$s 处休眠</string>
+    <string name="core_thread_run_queued_for">正在排队等待 %1$s</string>
+    <string name="core_thread_run_runs">正在运行 %1$s</string>
+    <plurals name="core_thread_runs_under_way">
+        <item quantity="other">%1$d 个运行进行中</item>
+    </plurals>
+    <string name="core_thread_run_waiting_for">正在等待 %1$s</string>
+    <string name="core_thread_run_finished">已完成</string>
+    <string name="core_thread_run_ended_early">提前结束</string>
+    <string name="core_thread_answer_yes">是</string>
+    <string name="core_thread_answer_no">否</string>
+    <string name="core_thread_key_command">Command</string>
+    <string name="core_thread_key_option">Option</string>
+    <string name="core_thread_key_shift">Shift</string>
+    <string name="core_thread_key_control">Control</string>
+    <string name="core_thread_key_escape">Escape</string>
+    <string name="core_thread_key_return">Return</string>
+    <string name="core_thread_key_delete">Delete</string>
+    <string name="core_thread_key_forward_delete">Forward Delete</string>
+    <string name="core_thread_key_tab">Tab</string>
+    <string name="core_thread_key_enter">Enter</string>
+    <string name="core_thread_key_caps_lock">Caps Lock</string>
+    <string name="core_thread_key_page_up">Page Up</string>
+    <string name="core_thread_key_page_down">Page Down</string>
+    <string name="core_thread_key_up">上箭头</string>
+    <string name="core_thread_key_down">下箭头</string>
+    <string name="core_thread_key_left">左箭头</string>
+    <string name="core_thread_key_right">右箭头</string>
+    <string name="core_thread_spoken_line">%1$s 第 %2$s 行</string>
+    <string name="core_thread_spoken_lines">%1$s 第 %2$s 到 %3$s 行</string>
+    <string name="core_thread_spoken_pull">%1$s PR %2$s</string>
+    <string name="core_thread_spoken_merge_request">%1$s MR %2$s</string>
+    <string name="core_thread_spoken_issue">%1$s issue %2$s</string>
+    <string name="core_thread_spoken_commit">%1$s 提交 %2$s</string>
+    <string name="core_thread_spoken_file_in">%2$s 中的 %1$s</string>
+    <string name="core_thread_spoken_repository">%2$s 上的 %1$s</string>
+    <string name="core_thread_speech_missing_key">请在“设置 > 语音”中添加你的 %1$s API 密钥。</string>
+    <string name="core_thread_speech_locked_key_local">电脑的密钥库已锁定。未发送任何文本。</string>
+    <string name="core_thread_speech_locked_key">电脑的密钥库已锁定。未向 %1$s 发送任何文本。</string>
+    <string name="core_thread_speech_key_changed">%1$s API 密钥已更改。请重新开始朗读。</string>
+    <string name="core_thread_speech_rejected_key">%1$s 拒绝了此 API 密钥。请检查其权限和账单。</string>
+    <string name="core_thread_speech_rate_limit">%1$s 已达到用量上限。请稍后重试。</string>
+    <string name="core_thread_speech_model_gone">请在“设置 > 语音”中为 %1$s 选择其他语音模型。</string>
+    <string name="core_thread_speech_missing_model">请在“设置 > 语音”中下载语音模型。</string>
+    <string name="core_thread_speech_failed">%1$s 无法生成语音。请稍后重试。</string>
+    <string name="core_thread_speech_service_failed">语音服务无法生成语音。请稍后重试。</string>
+    <string name="core_thread_speech_local_failed">本地模型无法生成语音。请稍后重试。</string>
+    <string name="core_thread_alert_note">说明</string>
+    <string name="core_thread_alert_tip">提示</string>
+    <string name="core_thread_alert_important">重要</string>
+    <string name="core_thread_alert_warning">警告</string>
+    <string name="core_thread_alert_caution">当心</string>
+    <string name="core_thread_details">详情</string>
+    <string name="core_thread_file">文件</string>
+    <string name="core_thread_page">页面</string>
+    <string name="core_thread_template_document">文档模板</string>
+    <string name="core_thread_template_presentation">演示文稿模板</string>
+    <string name="core_thread_template_spreadsheet">电子表格模板</string>
+    <string name="core_thread_template_site">网站模板</string>
+    <string name="core_thread_template_google_doc">Google 文档模板</string>
+    <string name="core_thread_template_google_slides">Google 幻灯片模板</string>
+    <string name="core_thread_template_google_sheet">Google 表格模板</string>
+    <string name="core_thread_template_image">图片模板</string>
+    <string name="core_thread_template_email">邮件模板</string>
+    <string name="core_thread_template_slack">Slack 模板</string>
+    <string name="core_thread_template_named">%1$s（%2$s）</string>
+    <string name="core_thread_ask_document">使用此 %1$s 创建一份文档，内容关于…</string>
+    <string name="core_thread_ask_presentation">使用 %1$s 模板创建一份演示文稿，内容关于…</string>
+    <string name="core_thread_ask_spreadsheet">使用此 %1$s 创建一份电子表格，内容关于…</string>
+    <string name="core_thread_ask_site">使用此 %1$s 创建一个网站，内容关于…</string>
+    <string name="core_thread_ask_google_doc">使用此 %1$s 创建一份 Google 文档，内容关于…</string>
+    <string name="core_thread_ask_google_slides">使用此 %1$s 创建一份 Google 幻灯片，内容关于…</string>
+    <string name="core_thread_ask_google_sheet">使用此 %1$s 创建一份 Google 表格，内容关于…</string>
+    <string name="core_thread_ask_image">使用此 %1$s 创建一张图片，内容是…</string>
+    <string name="core_thread_ask_email">使用此 %1$s 起草一封邮件，内容关于…</string>
+    <string name="core_thread_ask_slack">使用此 %1$s 起草一条 Slack 消息，内容关于…</string>
+    <string name="core_thread_sent_messages_to">%1$s到 %2$s</string>
+    <plurals name="core_thread_thread_count">
+        <item quantity="other">%1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_sent_message_to_each">
+        <item quantity="other">已向 %1$d 个会话发送消息</item>
+    </plurals>
+    <plurals name="core_thread_tried_message_to_each">
+        <item quantity="other">尝试向 %1$d 个会话发送消息</item>
+    </plurals>
+    <plurals name="core_thread_sent_messages">
+        <item quantity="other">已发送 %1$d 条消息</item>
+    </plurals>
+    <plurals name="core_thread_tried_messages">
+        <item quantity="other">尝试发送 %1$d 条消息</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments">
+        <item quantity="other">已发送 %1$d 个附件</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments">
+        <item quantity="other">尝试发送 %1$d 个附件</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_times">
+        <item quantity="other">已发送附件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_times">
+        <item quantity="other">尝试发送附件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_to_times">
+        <item quantity="other">已向 %2$s发送附件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_to_times">
+        <item quantity="other">尝试向 %2$s发送附件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_read_threads">
+        <item quantity="other">已读取 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads">
+        <item quantity="other">尝试读取 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_read_threads_times">
+        <item quantity="other">已读取会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads_times">
+        <item quantity="other">尝试读取会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads">
+        <item quantity="other">已等待 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads">
+        <item quantity="other">尝试等待 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads_times">
+        <item quantity="other">已等待会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads_times">
+        <item quantity="other">尝试等待会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_requested_threads">
+        <item quantity="other">已请求创建会话 %1$d 次</item>
+    </plurals>
+    <string name="core_thread_linked_some_pulls">已关联 PR</string>
+    <string name="core_thread_tried_link_some_pulls">尝试关联 PR</string>
+    <plurals name="core_thread_tried_link_pulls">
+        <item quantity="other">尝试关联 %1$d 个 PR</item>
+    </plurals>
+    <string name="core_thread_unlinked_some_pulls">已取消关联 PR</string>
+    <string name="core_thread_tried_unlink_some_pulls">尝试取消关联 PR</string>
+    <plurals name="core_thread_tried_unlink_pulls">
+        <item quantity="other">尝试取消关联 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls">
+        <item quantity="other">已创建 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls_found">
+        <item quantity="other">已创建 %1$d 个 PR，另有 %2$d 个原本已开放</item>
+    </plurals>
+    <plurals name="core_thread_found_open_pulls">
+        <item quantity="other">找到 %1$d 个开放的 PR</item>
+    </plurals>
+    <plurals name="core_thread_tried_open_pulls">
+        <item quantity="other">尝试创建 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls">
+        <item quantity="other">已合并 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls_queued">
+        <item quantity="other">已合并 %1$d 个 PR，%2$d 个排队中</item>
+    </plurals>
+    <plurals name="core_thread_queued_pulls">
+        <item quantity="other">已将 %1$d 个 PR 加入合并队列</item>
+    </plurals>
+    <plurals name="core_thread_tried_merge_pulls">
+        <item quantity="other">尝试合并 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_thread_started_guides">
+        <item quantity="other">已开始编写 %1$d 篇审查导览</item>
+    </plurals>
+    <plurals name="core_thread_started_guides_failed">
+        <item quantity="other">已开始编写 %1$d 篇审查导览，%2$d 篇失败</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides">
+        <item quantity="other">尝试开始编写 %1$d 篇审查导览</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides_failed">
+        <item quantity="other">尝试开始编写 %1$d 篇审查导览，%2$d 篇失败</item>
+    </plurals>
+    <string name="core_thread_started_writing_guides_once">已开始编写审查导览</string>
+    <plurals name="core_thread_started_writing_guides">
+        <item quantity="other">已开始编写审查导览 %1$d 次</item>
+    </plurals>
+    <string name="core_thread_tried_writing_guides_once">尝试开始编写审查导览</string>
+    <plurals name="core_thread_tried_writing_guides">
+        <item quantity="other">尝试开始编写审查导览 %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_guides_not_started">
+        <item quantity="other">无法开始编写 %1$d 篇审查导览</item>
+    </plurals>
+    <string name="core_thread_no_failed_checks">没有需要重新运行的失败检查</string>
+    <plurals name="core_thread_reran_ci">
+        <item quantity="other">已重新运行 CI %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_tried_rerun_ci">
+        <item quantity="other">尝试重新运行 CI %1$d 次</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks">
+        <item quantity="other">已重新运行 %1$d 项检查</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks_refused">
+        <item quantity="other">已重新运行 %1$d 项检查，%2$d 项被拒绝</item>
+    </plurals>
+    <plurals name="core_thread_checks_not_rerun">
+        <item quantity="other">无法重新运行 %1$d 项检查</item>
+    </plurals>
+    <string name="core_thread_risk_deletes_files">会删除文件</string>
+    <string name="core_thread_risk_rewrites_history">会改写 Git 历史</string>
+    <string name="core_thread_risk_administrator">使用管理员权限或更改权限</string>
+    <string name="core_thread_risk_internet_code">直接运行来自互联网的代码</string>
+    <string name="core_thread_risk_deletes_data">会删除数据</string>
+    <string name="core_thread_risk_writes_disk">直接写入磁盘</string>
+    <string name="core_thread_risk_public">会更改其他人能看到的内容</string>
+    <string name="core_thread_risk_network">使用网络</string>
+    <plurals name="core_thread_characters_left_out">
+        <item quantity="other">还有 %1$d 个字符</item>
+    </plurals>
+    <string name="core_tool_link_pull_request">关联 PR</string>
+    <string name="core_tool_link_pull_request_running">正在关联 PR</string>
+    <string name="core_tool_link_pull_request_completed">已关联 PR</string>
+    <string name="core_tool_link_pull_request_failed">未能关联 PR</string>
+    <string name="core_tool_link_pull_request_declined">已拒绝关联 PR</string>
+    <string name="core_tool_link_pull_request_stopped">已停止关联 PR</string>
+    <string name="core_tool_link_pull_request_running_number">正在关联 %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_completed_number">已关联 %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_failed_number">未能关联 %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_declined_number">已拒绝关联 %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_stopped_number">已停止关联 %1$s #%2$s</string>
+    <string name="core_tool_link_pull_requests">关联 PR</string>
+    <string name="core_tool_link_pull_requests_running">正在关联 PR</string>
+    <string name="core_tool_link_pull_requests_completed">已关联 PR</string>
+    <string name="core_tool_link_pull_requests_failed">未能关联 PR</string>
+    <string name="core_tool_link_pull_requests_declined">已拒绝关联 PR</string>
+    <string name="core_tool_link_pull_requests_stopped">已停止关联 PR</string>
+    <string name="core_tool_unlink_pull_request">取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_running">正在取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_completed">已取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_failed">未能取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_declined">已拒绝取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_stopped">已停止取消关联 PR</string>
+    <string name="core_tool_unlink_pull_request_running_number">正在取消关联 %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_completed_number">已取消关联 %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_failed_number">未能取消关联 %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_declined_number">已拒绝取消关联 %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_stopped_number">已停止取消关联 %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_requests">按状态取消关联 PR</string>
+    <string name="core_tool_unlink_pull_requests_running">正在按状态取消关联 PR</string>
+    <string name="core_tool_unlink_pull_requests_completed">已按状态取消关联 PR</string>
+    <string name="core_tool_unlink_pull_requests_failed">未能按状态取消关联 PR</string>
+    <string name="core_tool_unlink_pull_requests_declined">已拒绝按状态取消关联 PR</string>
+    <string name="core_tool_unlink_pull_requests_stopped">已停止按状态取消关联 PR</string>
+    <string name="core_tool_list_thread_pull_requests">检查关联的 PR</string>
+    <string name="core_tool_list_thread_pull_requests_running">正在检查关联的 PR</string>
+    <string name="core_tool_list_thread_pull_requests_completed">已检查关联的 PR</string>
+    <string name="core_tool_list_thread_pull_requests_failed">未能检查关联的 PR</string>
+    <string name="core_tool_list_thread_pull_requests_declined">已拒绝检查关联的 PR</string>
+    <string name="core_tool_list_thread_pull_requests_stopped">已停止检查关联的 PR</string>
+    <string name="core_tool_watch_pull_request">关注 PR</string>
+    <string name="core_tool_watch_pull_request_running">正在关注 PR</string>
+    <string name="core_tool_watch_pull_request_failed">未能关注 PR</string>
+    <string name="core_tool_watch_pull_request_declined">已拒绝关注 PR</string>
+    <string name="core_tool_watch_pull_request_stopped">已停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_completed">已取消关注 PR</string>
+    <string name="core_tool_watch_pull_request_running_number">正在关注 %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_failed_number">未能关注 %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_declined_number">已拒绝关注 %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_stopped_number">已停止关注 %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request">停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_running">正在停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_failed">未能停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_declined">已拒绝停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_stopped">已中止停止关注 PR</string>
+    <string name="core_tool_unwatch_pull_request_running_number">正在停止关注 %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_failed_number">未能停止关注 %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_declined_number">已拒绝停止关注 %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_stopped_number">已中止停止关注 %1$s #%2$s</string>
+    <string name="core_tool_write_pull_request_guides">编写审查导览</string>
+    <string name="core_tool_write_pull_request_guides_running">正在编写审查导览</string>
+    <string name="core_tool_write_pull_request_guides_completed">已开始编写审查导览</string>
+    <string name="core_tool_write_pull_request_guides_failed">未能编写审查导览</string>
+    <string name="core_tool_write_pull_request_guides_declined">已拒绝编写审查导览</string>
+    <string name="core_tool_write_pull_request_guides_stopped">已停止编写审查导览</string>
+    <string name="core_tool_read_pull_request_guide">读取审查导览</string>
+    <string name="core_tool_read_pull_request_guide_running">正在读取审查导览</string>
+    <string name="core_tool_read_pull_request_guide_completed">已读取审查导览</string>
+    <string name="core_tool_read_pull_request_guide_failed">未能读取审查导览</string>
+    <string name="core_tool_read_pull_request_guide_declined">已拒绝读取审查导览</string>
+    <string name="core_tool_read_pull_request_guide_stopped">已停止读取审查导览</string>
+    <string name="core_tool_pull_request_read">读取 PR</string>
+    <string name="core_tool_pull_request_read_running">正在读取 PR</string>
+    <string name="core_tool_pull_request_read_completed">已读取 PR</string>
+    <string name="core_tool_pull_request_read_failed">未能读取 PR</string>
+    <string name="core_tool_pull_request_read_declined">已拒绝读取 PR</string>
+    <string name="core_tool_pull_request_read_stopped">已停止读取 PR</string>
+    <string name="core_tool_pull_request_list">列出 PR</string>
+    <string name="core_tool_pull_request_list_running">正在列出 PR</string>
+    <string name="core_tool_pull_request_list_completed">已列出 PR</string>
+    <string name="core_tool_pull_request_list_failed">未能列出 PR</string>
+    <string name="core_tool_pull_request_list_declined">已拒绝列出 PR</string>
+    <string name="core_tool_pull_request_list_stopped">已停止列出 PR</string>
+    <string name="core_tool_pull_request_create">创建 PR</string>
+    <string name="core_tool_pull_request_create_running">正在创建 PR</string>
+    <string name="core_tool_pull_request_create_completed">已创建 PR</string>
+    <string name="core_tool_pull_request_create_failed">未能创建 PR</string>
+    <string name="core_tool_pull_request_create_declined">已拒绝创建 PR</string>
+    <string name="core_tool_pull_request_create_stopped">已停止创建 PR</string>
+    <string name="core_tool_pull_request_update">更新 PR</string>
+    <string name="core_tool_pull_request_update_running">正在更新 PR</string>
+    <string name="core_tool_pull_request_update_completed">已更新 PR</string>
+    <string name="core_tool_pull_request_update_failed">未能更新 PR</string>
+    <string name="core_tool_pull_request_update_declined">已拒绝更新 PR</string>
+    <string name="core_tool_pull_request_update_stopped">已停止更新 PR</string>
+    <string name="core_tool_pull_request_respond">在 PR 上回复</string>
+    <string name="core_tool_pull_request_respond_running">正在 PR 上回复</string>
+    <string name="core_tool_pull_request_respond_completed">已在 PR 上回复</string>
+    <string name="core_tool_pull_request_respond_failed">未能在 PR 上回复</string>
+    <string name="core_tool_pull_request_respond_declined">已拒绝在 PR 上回复</string>
+    <string name="core_tool_pull_request_respond_stopped">已停止在 PR 上回复</string>
+    <string name="core_tool_pull_request_review">审查 PR</string>
+    <string name="core_tool_pull_request_review_running">正在审查 PR</string>
+    <string name="core_tool_pull_request_review_completed">已审查 PR</string>
+    <string name="core_tool_pull_request_review_failed">未能审查 PR</string>
+    <string name="core_tool_pull_request_review_declined">已拒绝审查 PR</string>
+    <string name="core_tool_pull_request_review_stopped">已停止审查 PR</string>
+    <string name="core_tool_ci_logs">读取 CI 日志</string>
+    <string name="core_tool_ci_logs_running">正在读取 CI 日志</string>
+    <string name="core_tool_ci_logs_completed">已读取 CI 日志</string>
+    <string name="core_tool_ci_logs_failed">未能读取 CI 日志</string>
+    <string name="core_tool_ci_logs_declined">已拒绝读取 CI 日志</string>
+    <string name="core_tool_ci_logs_stopped">已停止读取 CI 日志</string>
+    <string name="core_tool_ci_rerun">重新运行 CI</string>
+    <string name="core_tool_ci_rerun_running">正在重新运行 CI</string>
+    <string name="core_tool_ci_rerun_completed">已重新运行 CI</string>
+    <string name="core_tool_ci_rerun_failed">未能重新运行 CI</string>
+    <string name="core_tool_ci_rerun_declined">已拒绝重新运行 CI</string>
+    <string name="core_tool_ci_rerun_stopped">已停止重新运行 CI</string>
+    <string name="core_tool_pull_request_merge">合并 PR</string>
+    <string name="core_tool_pull_request_merge_running">正在合并 PR</string>
+    <string name="core_tool_pull_request_merge_completed">已合并 PR</string>
+    <string name="core_tool_pull_request_merge_failed">未能合并 PR</string>
+    <string name="core_tool_pull_request_merge_declined">已拒绝合并 PR</string>
+    <string name="core_tool_pull_request_merge_stopped">已停止合并 PR</string>
+    <string name="core_tool_list_issues">列出 issue</string>
+    <string name="core_tool_list_issues_running">正在列出 issue</string>
+    <string name="core_tool_list_issues_completed">已列出 issue</string>
+    <string name="core_tool_list_issues_failed">未能列出 issue</string>
+    <string name="core_tool_list_issues_declined">已拒绝列出 issue</string>
+    <string name="core_tool_list_issues_stopped">已停止列出 issue</string>
+    <string name="core_tool_read_issue">读取 issue</string>
+    <string name="core_tool_read_issue_running">正在读取 issue</string>
+    <string name="core_tool_read_issue_completed">已读取 issue</string>
+    <string name="core_tool_read_issue_failed">未能读取 issue</string>
+    <string name="core_tool_read_issue_declined">已拒绝读取 issue</string>
+    <string name="core_tool_read_issue_stopped">已停止读取 issue</string>
+    <string name="core_tool_create_issue">提交 issue</string>
+    <string name="core_tool_create_issue_running">正在提交 issue</string>
+    <string name="core_tool_create_issue_completed">已提交 issue</string>
+    <string name="core_tool_create_issue_failed">未能提交 issue</string>
+    <string name="core_tool_create_issue_declined">已拒绝提交 issue</string>
+    <string name="core_tool_create_issue_stopped">已停止提交 issue</string>
+    <string name="core_tool_comment_on_issue">评论 issue</string>
+    <string name="core_tool_comment_on_issue_running">正在评论 issue</string>
+    <string name="core_tool_comment_on_issue_completed">已评论 issue</string>
+    <string name="core_tool_comment_on_issue_failed">未能评论 issue</string>
+    <string name="core_tool_comment_on_issue_declined">已拒绝评论 issue</string>
+    <string name="core_tool_comment_on_issue_stopped">已停止评论 issue</string>
+    <string name="core_tool_set_issue_state">更改 issue 状态</string>
+    <string name="core_tool_set_issue_state_running">正在更改 issue 状态</string>
+    <string name="core_tool_set_issue_state_completed">已更改 issue 状态</string>
+    <string name="core_tool_set_issue_state_failed">未能更改 issue 状态</string>
+    <string name="core_tool_set_issue_state_declined">已拒绝更改 issue 状态</string>
+    <string name="core_tool_set_issue_state_stopped">已停止更改 issue 状态</string>
+    <string name="core_tool_link_issue">关联 issue</string>
+    <string name="core_tool_link_issue_running">正在关联 issue</string>
+    <string name="core_tool_link_issue_completed">已关联 issue</string>
+    <string name="core_tool_link_issue_failed">未能关联 issue</string>
+    <string name="core_tool_link_issue_declined">已拒绝关联 issue</string>
+    <string name="core_tool_link_issue_stopped">已停止关联 issue</string>
+    <string name="core_tool_unlink_issue">取消关联 issue</string>
+    <string name="core_tool_unlink_issue_running">正在取消关联 issue</string>
+    <string name="core_tool_unlink_issue_completed">已取消关联 issue</string>
+    <string name="core_tool_unlink_issue_failed">未能取消关联 issue</string>
+    <string name="core_tool_unlink_issue_declined">已拒绝取消关联 issue</string>
+    <string name="core_tool_unlink_issue_stopped">已停止取消关联 issue</string>
+    <string name="core_tool_list_thread_issues">检查关联的 issue</string>
+    <string name="core_tool_list_thread_issues_running">正在检查关联的 issue</string>
+    <string name="core_tool_list_thread_issues_completed">已检查关联的 issue</string>
+    <string name="core_tool_list_thread_issues_failed">未能检查关联的 issue</string>
+    <string name="core_tool_list_thread_issues_declined">已拒绝检查关联的 issue</string>
+    <string name="core_tool_list_thread_issues_stopped">已停止检查关联的 issue</string>
+    <string name="core_tool_orchestrator_capabilities">获取编排能力</string>
+    <string name="core_tool_orchestrator_capabilities_running">正在获取编排能力</string>
+    <string name="core_tool_orchestrator_capabilities_completed">已获取编排能力</string>
+    <string name="core_tool_orchestrator_capabilities_failed">未能获取编排能力</string>
+    <string name="core_tool_orchestrator_capabilities_declined">已拒绝获取编排能力</string>
+    <string name="core_tool_orchestrator_capabilities_stopped">已停止获取编排能力</string>
+    <string name="core_tool_delegate_task">委派子任务</string>
+    <string name="core_tool_delegate_task_running">正在委派子任务</string>
+    <string name="core_tool_delegate_task_completed">已委派子任务</string>
+    <string name="core_tool_delegate_task_failed">未能委派子任务</string>
+    <string name="core_tool_delegate_task_declined">已拒绝委派子任务</string>
+    <string name="core_tool_delegate_task_stopped">已停止委派子任务</string>
+    <string name="core_tool_task_status">获取委派任务状态</string>
+    <string name="core_tool_task_status_running">正在获取委派任务状态</string>
+    <string name="core_tool_task_status_completed">已获取委派任务状态</string>
+    <string name="core_tool_task_status_failed">未能获取委派任务状态</string>
+    <string name="core_tool_task_status_declined">已拒绝获取委派任务状态</string>
+    <string name="core_tool_task_status_stopped">已停止获取委派任务状态</string>
+    <string name="core_tool_task_cancel">取消委派任务</string>
+    <string name="core_tool_task_cancel_running">正在取消委派任务</string>
+    <string name="core_tool_task_cancel_completed">已请求取消委派任务</string>
+    <string name="core_tool_task_cancel_failed">未能取消委派任务</string>
+    <string name="core_tool_task_cancel_declined">已拒绝取消委派任务</string>
+    <string name="core_tool_task_cancel_stopped">已停止取消委派任务</string>
+    <string name="core_tool_schedule_task">设置定时任务</string>
+    <string name="core_tool_schedule_task_running">正在设置定时任务</string>
+    <string name="core_tool_schedule_task_completed">已设置定时任务</string>
+    <string name="core_tool_schedule_task_failed">未能设置定时任务</string>
+    <string name="core_tool_schedule_task_declined">已拒绝设置定时任务</string>
+    <string name="core_tool_schedule_task_stopped">已停止设置定时任务</string>
+    <string name="core_tool_list_scheduled_tasks">列出定时任务</string>
+    <string name="core_tool_list_scheduled_tasks_running">正在列出定时任务</string>
+    <string name="core_tool_list_scheduled_tasks_completed">已列出定时任务</string>
+    <string name="core_tool_list_scheduled_tasks_failed">未能列出定时任务</string>
+    <string name="core_tool_list_scheduled_tasks_declined">已拒绝列出定时任务</string>
+    <string name="core_tool_list_scheduled_tasks_stopped">已停止列出定时任务</string>
+    <string name="core_tool_update_scheduled_task">更新定时任务</string>
+    <string name="core_tool_update_scheduled_task_running">正在更新定时任务</string>
+    <string name="core_tool_update_scheduled_task_completed">已更新定时任务</string>
+    <string name="core_tool_update_scheduled_task_failed">未能更新定时任务</string>
+    <string name="core_tool_update_scheduled_task_declined">已拒绝更新定时任务</string>
+    <string name="core_tool_update_scheduled_task_stopped">已停止更新定时任务</string>
+    <string name="core_tool_delete_scheduled_task">删除定时任务</string>
+    <string name="core_tool_delete_scheduled_task_running">正在删除定时任务</string>
+    <string name="core_tool_delete_scheduled_task_completed">已请求删除定时任务</string>
+    <string name="core_tool_delete_scheduled_task_failed">未能删除定时任务</string>
+    <string name="core_tool_delete_scheduled_task_declined">已拒绝删除定时任务</string>
+    <string name="core_tool_delete_scheduled_task_stopped">已停止删除定时任务</string>
+    <string name="core_tool_request_secret">请求密钥</string>
+    <string name="core_tool_request_secret_running">正在请求密钥</string>
+    <string name="core_tool_request_secret_completed">已请求密钥</string>
+    <string name="core_tool_request_secret_failed">未能请求密钥</string>
+    <string name="core_tool_request_secret_declined">已拒绝请求密钥</string>
+    <string name="core_tool_request_secret_stopped">已停止请求密钥</string>
+    <string name="core_tool_create_threads">创建 T3 会话</string>
+    <string name="core_tool_create_threads_running">正在创建 T3 会话</string>
+    <string name="core_tool_create_threads_completed">已创建 T3 会话</string>
+    <string name="core_tool_create_threads_failed">未能创建 T3 会话</string>
+    <string name="core_tool_create_threads_declined">已拒绝创建 T3 会话</string>
+    <string name="core_tool_create_threads_stopped">已停止创建 T3 会话</string>
+    <string name="core_tool_t3_thread_start">启动 T3 会话</string>
+    <string name="core_tool_t3_thread_start_running">正在启动 T3 会话</string>
+    <string name="core_tool_t3_thread_start_completed">已启动 T3 会话</string>
+    <string name="core_tool_t3_thread_start_failed">未能启动 T3 会话</string>
+    <string name="core_tool_t3_thread_start_declined">已拒绝启动 T3 会话</string>
+    <string name="core_tool_t3_thread_start_stopped">已停止启动 T3 会话</string>
+    <string name="core_tool_t3_thread_list">列出 T3 会话</string>
+    <string name="core_tool_t3_thread_list_running">正在列出 T3 会话</string>
+    <string name="core_tool_t3_thread_list_completed">已列出 T3 会话</string>
+    <string name="core_tool_t3_thread_list_failed">未能列出 T3 会话</string>
+    <string name="core_tool_t3_thread_list_declined">已拒绝列出 T3 会话</string>
+    <string name="core_tool_t3_thread_list_stopped">已停止列出 T3 会话</string>
+    <string name="core_tool_t3_thread_read">读取 T3 会话</string>
+    <string name="core_tool_t3_thread_read_running">正在读取 T3 会话</string>
+    <string name="core_tool_t3_thread_read_completed">已读取 T3 会话</string>
+    <string name="core_tool_t3_thread_read_failed">未能读取 T3 会话</string>
+    <string name="core_tool_t3_thread_read_declined">已拒绝读取 T3 会话</string>
+    <string name="core_tool_t3_thread_read_stopped">已停止读取 T3 会话</string>
+    <string name="core_tool_t3_thread_send">发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_send_running">正在发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_send_completed">已发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_send_failed">未能发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_send_declined">已拒绝发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_send_stopped">已停止发送到 T3 会话</string>
+    <string name="core_tool_t3_thread_wait">等待 T3 会话</string>
+    <string name="core_tool_t3_thread_wait_running">正在等待 T3 会话</string>
+    <string name="core_tool_t3_thread_wait_completed">已等待 T3 会话</string>
+    <string name="core_tool_t3_thread_wait_failed">未能等待 T3 会话</string>
+    <string name="core_tool_t3_thread_wait_declined">已拒绝等待 T3 会话</string>
+    <string name="core_tool_t3_thread_wait_stopped">已停止等待 T3 会话</string>
+    <string name="core_tool_t3_workflow_stop">停止工作流</string>
+    <string name="core_tool_t3_workflow_stop_running">正在停止工作流</string>
+    <string name="core_tool_t3_workflow_stop_completed">已请求停止工作流</string>
+    <string name="core_tool_t3_workflow_stop_failed">未能停止工作流</string>
+    <string name="core_tool_t3_workflow_stop_declined">已拒绝停止工作流</string>
+    <string name="core_tool_t3_workflow_stop_stopped">已中止停止工作流</string>
+    <string name="core_tool_t3_background_wait">更新后台等待</string>
+    <string name="core_tool_t3_background_wait_running">正在更新后台等待</string>
+    <string name="core_tool_t3_background_wait_completed">已更新后台等待</string>
+    <string name="core_tool_t3_background_wait_failed">未能更新后台等待</string>
+    <string name="core_tool_t3_background_wait_declined">已拒绝更新后台等待</string>
+    <string name="core_tool_t3_background_wait_stopped">已停止更新后台等待</string>
+    <string name="core_tool_t3_thread_interrupt">中断 T3 会话</string>
+    <string name="core_tool_t3_thread_interrupt_running">正在中断 T3 会话</string>
+    <string name="core_tool_t3_thread_interrupt_completed">已请求中断 T3 会话</string>
+    <string name="core_tool_t3_thread_interrupt_failed">未能中断 T3 会话</string>
+    <string name="core_tool_t3_thread_interrupt_declined">已拒绝中断 T3 会话</string>
+    <string name="core_tool_t3_thread_interrupt_stopped">已停止中断 T3 会话</string>
+    <string name="core_tool_t3_worktree_handoff">将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_handoff_running">正在将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_handoff_completed">已将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_handoff_failed">未能将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_handoff_declined">已拒绝将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_handoff_stopped">已停止将会话移交给 Git 工作树</string>
+    <string name="core_tool_t3_worktree_status">获取会话工作树状态</string>
+    <string name="core_tool_t3_worktree_status_running">正在获取会话工作树状态</string>
+    <string name="core_tool_t3_worktree_status_completed">已获取会话工作树状态</string>
+    <string name="core_tool_t3_worktree_status_failed">未能获取会话工作树状态</string>
+    <string name="core_tool_t3_worktree_status_declined">已拒绝获取会话工作树状态</string>
+    <string name="core_tool_t3_worktree_status_stopped">已停止获取会话工作树状态</string>
+    <string name="core_tool_run_scheduled_task_now">运行定时任务</string>
+    <string name="core_tool_run_scheduled_task_now_running">正在运行定时任务</string>
+    <string name="core_tool_run_scheduled_task_now_completed">已请求运行定时任务</string>
+    <string name="core_tool_run_scheduled_task_now_failed">未能运行定时任务</string>
+    <string name="core_tool_run_scheduled_task_now_declined">已拒绝运行定时任务</string>
+    <string name="core_tool_run_scheduled_task_now_stopped">已停止运行定时任务</string>
+    <string name="core_tool_t3_queue">管理排队消息</string>
+    <string name="core_tool_t3_queue_running">正在管理排队消息</string>
+    <string name="core_tool_t3_queue_completed">已管理排队消息</string>
+    <string name="core_tool_t3_queue_failed">未能管理排队消息</string>
+    <string name="core_tool_t3_queue_declined">已拒绝管理排队消息</string>
+    <string name="core_tool_t3_queue_stopped">已停止管理排队消息</string>
+    <string name="core_tool_t3_pending_request">处理待回答的问题</string>
+    <string name="core_tool_t3_pending_request_running">正在处理待回答的问题</string>
+    <string name="core_tool_t3_pending_request_completed">已处理待回答的问题</string>
+    <string name="core_tool_t3_pending_request_failed">未能处理待回答的问题</string>
+    <string name="core_tool_t3_pending_request_declined">已拒绝处理待回答的问题</string>
+    <string name="core_tool_t3_pending_request_stopped">已停止处理待回答的问题</string>
+    <string name="core_tool_t3_workflow">使用工作流运行</string>
+    <string name="core_tool_t3_workflow_running">正在使用工作流运行</string>
+    <string name="core_tool_t3_workflow_completed">已使用工作流运行</string>
+    <string name="core_tool_t3_workflow_failed">未能使用工作流运行</string>
+    <string name="core_tool_t3_workflow_declined">已拒绝使用工作流运行</string>
+    <string name="core_tool_t3_workflow_stopped">已停止使用工作流运行</string>
+    <string name="core_tool_t3_submit_output">提交结果</string>
+    <string name="core_tool_t3_submit_output_running">正在提交结果</string>
+    <string name="core_tool_t3_submit_output_completed">已提交结果</string>
+    <string name="core_tool_t3_submit_output_failed">未能提交结果</string>
+    <string name="core_tool_t3_submit_output_declined">已拒绝提交结果</string>
+    <string name="core_tool_t3_submit_output_stopped">已停止提交结果</string>
+    <string name="core_tool_t3_queue_list">列出排队消息</string>
+    <string name="core_tool_t3_queue_list_running">正在列出排队消息</string>
+    <string name="core_tool_t3_queue_list_completed">已列出排队消息</string>
+    <string name="core_tool_t3_queue_list_failed">未能列出排队消息</string>
+    <string name="core_tool_t3_queue_list_declined">已拒绝列出排队消息</string>
+    <string name="core_tool_t3_queue_list_stopped">已停止列出排队消息</string>
+    <string name="core_tool_t3_queue_read">读取排队消息</string>
+    <string name="core_tool_t3_queue_read_running">正在读取排队消息</string>
+    <string name="core_tool_t3_queue_read_completed">已读取排队消息</string>
+    <string name="core_tool_t3_queue_read_failed">未能读取排队消息</string>
+    <string name="core_tool_t3_queue_read_declined">已拒绝读取排队消息</string>
+    <string name="core_tool_t3_queue_read_stopped">已停止读取排队消息</string>
+    <string name="core_tool_t3_queue_edit">编辑排队消息</string>
+    <string name="core_tool_t3_queue_edit_running">正在编辑排队消息</string>
+    <string name="core_tool_t3_queue_edit_completed">已编辑排队消息</string>
+    <string name="core_tool_t3_queue_edit_failed">未能编辑排队消息</string>
+    <string name="core_tool_t3_queue_edit_declined">已拒绝编辑排队消息</string>
+    <string name="core_tool_t3_queue_edit_stopped">已停止编辑排队消息</string>
+    <string name="core_tool_t3_queue_cancel">取消排队运行</string>
+    <string name="core_tool_t3_queue_cancel_running">正在取消排队运行</string>
+    <string name="core_tool_t3_queue_cancel_completed">已请求取消排队运行</string>
+    <string name="core_tool_t3_queue_cancel_failed">未能取消排队运行</string>
+    <string name="core_tool_t3_queue_cancel_declined">已拒绝取消排队运行</string>
+    <string name="core_tool_t3_queue_cancel_stopped">已停止取消排队运行</string>
+    <string name="core_tool_t3_queue_reorder">调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_reorder_running">正在调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_reorder_completed">已调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_reorder_failed">未能调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_reorder_declined">已拒绝调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_reorder_stopped">已停止调整排队运行的顺序</string>
+    <string name="core_tool_t3_queue_promote_to_steer">用排队消息进行引导</string>
+    <string name="core_tool_t3_queue_promote_to_steer_running">正在用排队消息进行引导</string>
+    <string name="core_tool_t3_queue_promote_to_steer_completed">已请求用排队消息进行引导</string>
+    <string name="core_tool_t3_queue_promote_to_steer_failed">未能用排队消息进行引导</string>
+    <string name="core_tool_t3_queue_promote_to_steer_declined">已拒绝用排队消息进行引导</string>
+    <string name="core_tool_t3_queue_promote_to_steer_stopped">已停止用排队消息进行引导</string>
+    <string name="core_tool_t3_pending_request_list">列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_list_running">正在列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_list_completed">已列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_list_failed">未能列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_list_declined">已拒绝列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_list_stopped">已停止列出待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read">读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read_running">正在读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read_completed">已读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read_failed">未能读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read_declined">已拒绝读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_read_stopped">已停止读取待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond">回答待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond_running">正在回答待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond_completed">已回答待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond_failed">未能回答待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond_declined">已拒绝回答待回答的问题</string>
+    <string name="core_tool_t3_pending_request_respond_stopped">已停止回答待回答的问题</string>
+    <string name="core_tool_t3_thread_configuration">读取会话配置</string>
+    <string name="core_tool_t3_thread_configuration_running">正在读取会话配置</string>
+    <string name="core_tool_t3_thread_configuration_completed">已读取会话配置</string>
+    <string name="core_tool_t3_thread_configuration_failed">未能读取会话配置</string>
+    <string name="core_tool_t3_thread_configuration_declined">已拒绝读取会话配置</string>
+    <string name="core_tool_t3_thread_configuration_stopped">已停止读取会话配置</string>
+    <string name="core_tool_t3_thread_configure">使用会话模型设置</string>
+    <string name="core_tool_t3_thread_configure_running">正在使用会话模型设置</string>
+    <string name="core_tool_t3_thread_configure_completed">已使用会话模型设置</string>
+    <string name="core_tool_t3_thread_configure_failed">未能使用会话模型设置</string>
+    <string name="core_tool_t3_thread_configure_declined">已拒绝使用会话模型设置</string>
+    <string name="core_tool_t3_thread_configure_stopped">已停止使用会话模型设置</string>
+    <string name="core_tool_t3_thread_transfer">使用会话传输</string>
+    <string name="core_tool_t3_thread_transfer_running">正在使用会话传输</string>
+    <string name="core_tool_t3_thread_transfer_completed">已使用会话传输</string>
+    <string name="core_tool_t3_thread_transfer_failed">未能使用会话传输</string>
+    <string name="core_tool_t3_thread_transfer_declined">已拒绝使用会话传输</string>
+    <string name="core_tool_t3_thread_transfer_stopped">已停止使用会话传输</string>
+    <string name="core_tool_t3_thread_fork">分叉此会话</string>
+    <string name="core_tool_t3_thread_fork_running">正在分叉此会话</string>
+    <string name="core_tool_t3_thread_fork_completed">已请求分叉此会话</string>
+    <string name="core_tool_t3_thread_fork_failed">未能分叉此会话</string>
+    <string name="core_tool_t3_thread_fork_declined">已拒绝分叉此会话</string>
+    <string name="core_tool_t3_thread_fork_stopped">已停止分叉此会话</string>
+    <string name="core_tool_t3_thread_merge_back">合并会话上下文</string>
+    <string name="core_tool_t3_thread_merge_back_running">正在合并会话上下文</string>
+    <string name="core_tool_t3_thread_merge_back_completed">已请求合并会话上下文</string>
+    <string name="core_tool_t3_thread_merge_back_failed">未能合并会话上下文</string>
+    <string name="core_tool_t3_thread_merge_back_declined">已拒绝合并会话上下文</string>
+    <string name="core_tool_t3_thread_merge_back_stopped">已停止合并会话上下文</string>
+    <string name="core_tool_t3_thread_search">搜索会话内容</string>
+    <string name="core_tool_t3_thread_search_running">正在搜索会话内容</string>
+    <string name="core_tool_t3_thread_search_completed">已搜索会话内容</string>
+    <string name="core_tool_t3_thread_search_failed">未能搜索会话内容</string>
+    <string name="core_tool_t3_thread_search_declined">已拒绝搜索会话内容</string>
+    <string name="core_tool_t3_thread_search_stopped">已停止搜索会话内容</string>
+    <string name="core_tool_t3_thread_transfers">读取会话传输</string>
+    <string name="core_tool_t3_thread_transfers_running">正在读取会话传输</string>
+    <string name="core_tool_t3_thread_transfers_completed">已读取会话传输</string>
+    <string name="core_tool_t3_thread_transfers_failed">未能读取会话传输</string>
+    <string name="core_tool_t3_thread_transfers_declined">已拒绝读取会话传输</string>
+    <string name="core_tool_t3_thread_transfers_stopped">已停止读取会话传输</string>
+    <string name="core_tool_t3_thread_organize">整理会话</string>
+    <string name="core_tool_t3_thread_organize_running">正在整理会话</string>
+    <string name="core_tool_t3_thread_organize_completed">已整理会话</string>
+    <string name="core_tool_t3_thread_organize_failed">未能整理会话</string>
+    <string name="core_tool_t3_thread_organize_declined">已拒绝整理会话</string>
+    <string name="core_tool_t3_thread_organize_stopped">已停止整理会话</string>
+    <string name="core_tool_t3_thread_update">更新 T3 会话元数据</string>
+    <string name="core_tool_t3_thread_update_running">正在更新 T3 会话元数据</string>
+    <string name="core_tool_t3_thread_update_completed">已更新 T3 会话元数据</string>
+    <string name="core_tool_t3_thread_update_failed">未能更新 T3 会话元数据</string>
+    <string name="core_tool_t3_thread_update_declined">已拒绝更新 T3 会话元数据</string>
+    <string name="core_tool_t3_thread_update_stopped">已停止更新 T3 会话元数据</string>
+    <string name="core_tool_t3_worktree_list">列出工作区分支</string>
+    <string name="core_tool_t3_worktree_list_running">正在列出工作区分支</string>
+    <string name="core_tool_t3_worktree_list_completed">已列出工作区分支</string>
+    <string name="core_tool_t3_worktree_list_failed">未能列出工作区分支</string>
+    <string name="core_tool_t3_worktree_list_declined">已拒绝列出工作区分支</string>
+    <string name="core_tool_t3_worktree_list_stopped">已停止列出工作区分支</string>
+    <string name="core_tool_t3_environment_read">读取环境偏好设置</string>
+    <string name="core_tool_t3_environment_read_running">正在读取环境偏好设置</string>
+    <string name="core_tool_t3_environment_read_completed">已读取环境偏好设置</string>
+    <string name="core_tool_t3_environment_read_failed">未能读取环境偏好设置</string>
+    <string name="core_tool_t3_environment_read_declined">已拒绝读取环境偏好设置</string>
+    <string name="core_tool_t3_environment_read_stopped">已停止读取环境偏好设置</string>
+    <string name="core_tool_t3_thread_handoff">请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_thread_handoff_running">正在请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_thread_handoff_completed">已请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_thread_handoff_failed">未能请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_thread_handoff_declined">已拒绝请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_thread_handoff_stopped">已停止请求将此会话移到另一个环境</string>
+    <string name="core_tool_t3_environment_links">列出关联的环境</string>
+    <string name="core_tool_t3_environment_links_running">正在列出关联的环境</string>
+    <string name="core_tool_t3_environment_links_completed">已列出关联的环境</string>
+    <string name="core_tool_t3_environment_links_failed">未能列出关联的环境</string>
+    <string name="core_tool_t3_environment_links_declined">已拒绝列出关联的环境</string>
+    <string name="core_tool_t3_environment_links_stopped">已停止列出关联的环境</string>
+    <string name="core_tool_t3_environment_link">请求关联环境</string>
+    <string name="core_tool_t3_environment_link_running">正在请求关联环境</string>
+    <string name="core_tool_t3_environment_link_completed">已请求关联环境</string>
+    <string name="core_tool_t3_environment_link_failed">未能请求关联环境</string>
+    <string name="core_tool_t3_environment_link_declined">已拒绝请求关联环境</string>
+    <string name="core_tool_t3_environment_link_stopped">已停止请求关联环境</string>
+    <string name="core_tool_t3_environment_unlink">移除已关联的环境</string>
+    <string name="core_tool_t3_environment_unlink_running">正在移除已关联的环境</string>
+    <string name="core_tool_t3_environment_unlink_completed">已移除已关联的环境</string>
+    <string name="core_tool_t3_environment_unlink_failed">未能移除已关联的环境</string>
+    <string name="core_tool_t3_environment_unlink_declined">已拒绝移除已关联的环境</string>
+    <string name="core_tool_t3_environment_unlink_stopped">已停止移除已关联的环境</string>
+    <string name="core_tool_t3_environment_preferences_update">更新环境偏好设置</string>
+    <string name="core_tool_t3_environment_preferences_update_running">正在更新环境偏好设置</string>
+    <string name="core_tool_t3_environment_preferences_update_completed">已更新环境偏好设置</string>
+    <string name="core_tool_t3_environment_preferences_update_failed">未能更新环境偏好设置</string>
+    <string name="core_tool_t3_environment_preferences_update_declined">已拒绝更新环境偏好设置</string>
+    <string name="core_tool_t3_environment_preferences_update_stopped">已停止更新环境偏好设置</string>
+    <string name="core_tool_t3_theme_read">读取主题</string>
+    <string name="core_tool_t3_theme_read_running">正在读取主题</string>
+    <string name="core_tool_t3_theme_read_completed">已读取主题</string>
+    <string name="core_tool_t3_theme_read_failed">未能读取主题</string>
+    <string name="core_tool_t3_theme_read_declined">已拒绝读取主题</string>
+    <string name="core_tool_t3_theme_read_stopped">已停止读取主题</string>
+    <string name="core_tool_t3_theme_set">设置主题</string>
+    <string name="core_tool_t3_theme_set_running">正在设置主题</string>
+    <string name="core_tool_t3_theme_set_completed">已设置主题</string>
+    <string name="core_tool_t3_theme_set_failed">未能设置主题</string>
+    <string name="core_tool_t3_theme_set_declined">已拒绝设置主题</string>
+    <string name="core_tool_t3_theme_set_stopped">已停止设置主题</string>
+    <string name="core_tool_t3_widget_set">设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_set_running">正在设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_set_completed">已设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_set_failed">未能设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_set_declined">已拒绝设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_set_stopped">已停止设置主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list">列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list_running">正在列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list_completed">已列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list_failed">未能列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list_declined">已拒绝列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_list_stopped">已停止列出主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete">删除主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete_running">正在删除主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete_completed">已删除主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete_failed">未能删除主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete_declined">已拒绝删除主屏幕小组件</string>
+    <string name="core_tool_t3_widget_delete_stopped">已停止删除主屏幕小组件</string>
+    <string name="core_tool_t3_mcp_servers_read">列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_servers_read_running">正在列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_servers_read_completed">已列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_servers_read_failed">未能列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_servers_read_declined">已拒绝列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_servers_read_stopped">已停止列出 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update">设置 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update_running">正在设置 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update_completed">已设置 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update_failed">未能设置 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update_declined">已拒绝设置 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_update_stopped">已停止设置 MCP 服务器</string>
+    <string name="core_tool_t3_thread_launch">启动项目会话</string>
+    <string name="core_tool_t3_thread_launch_running">正在启动项目会话</string>
+    <string name="core_tool_t3_thread_launch_completed">已启动项目会话</string>
+    <string name="core_tool_t3_thread_launch_failed">未能启动项目会话</string>
+    <string name="core_tool_t3_thread_launch_declined">已拒绝启动项目会话</string>
+    <string name="core_tool_t3_thread_launch_stopped">已停止启动项目会话</string>
+    <string name="core_tool_t3_thread_import">从另一个环境导入会话</string>
+    <string name="core_tool_t3_thread_import_running">正在从另一个环境导入会话</string>
+    <string name="core_tool_t3_thread_import_completed">已从另一个环境导入会话</string>
+    <string name="core_tool_t3_thread_import_failed">未能从另一个环境导入会话</string>
+    <string name="core_tool_t3_thread_import_declined">已拒绝从另一个环境导入会话</string>
+    <string name="core_tool_t3_thread_import_stopped">已停止从另一个环境导入会话</string>
+    <string name="core_tool_t3_project_list">列出项目</string>
+    <string name="core_tool_t3_project_list_running">正在列出项目</string>
+    <string name="core_tool_t3_project_list_completed">已列出项目</string>
+    <string name="core_tool_t3_project_list_failed">未能列出项目</string>
+    <string name="core_tool_t3_project_list_declined">已拒绝列出项目</string>
+    <string name="core_tool_t3_project_list_stopped">已停止列出项目</string>
+    <string name="core_tool_t3_project_read">读取项目</string>
+    <string name="core_tool_t3_project_read_running">正在读取项目</string>
+    <string name="core_tool_t3_project_read_completed">已读取项目</string>
+    <string name="core_tool_t3_project_read_failed">未能读取项目</string>
+    <string name="core_tool_t3_project_read_declined">已拒绝读取项目</string>
+    <string name="core_tool_t3_project_read_stopped">已停止读取项目</string>
+    <string name="core_tool_t3_project_create">注册项目</string>
+    <string name="core_tool_t3_project_create_running">正在注册项目</string>
+    <string name="core_tool_t3_project_create_completed">已注册项目</string>
+    <string name="core_tool_t3_project_create_failed">未能注册项目</string>
+    <string name="core_tool_t3_project_create_declined">已拒绝注册项目</string>
+    <string name="core_tool_t3_project_create_stopped">已停止注册项目</string>
+    <string name="core_tool_t3_project_update">更新项目</string>
+    <string name="core_tool_t3_project_update_running">正在更新项目</string>
+    <string name="core_tool_t3_project_update_completed">已更新项目</string>
+    <string name="core_tool_t3_project_update_failed">未能更新项目</string>
+    <string name="core_tool_t3_project_update_declined">已拒绝更新项目</string>
+    <string name="core_tool_t3_project_update_stopped">已停止更新项目</string>
+    <string name="core_tool_t3_project_delete">删除项目</string>
+    <string name="core_tool_t3_project_delete_running">正在删除项目</string>
+    <string name="core_tool_t3_project_delete_completed">已删除项目</string>
+    <string name="core_tool_t3_project_delete_failed">未能删除项目</string>
+    <string name="core_tool_t3_project_delete_declined">已拒绝删除项目</string>
+    <string name="core_tool_t3_project_delete_stopped">已停止删除项目</string>
+    <string name="core_tool_t3_project_clone">克隆仓库</string>
+    <string name="core_tool_t3_project_clone_running">正在克隆仓库</string>
+    <string name="core_tool_t3_project_clone_completed">已克隆仓库</string>
+    <string name="core_tool_t3_project_clone_failed">未能克隆仓库</string>
+    <string name="core_tool_t3_project_clone_declined">已拒绝克隆仓库</string>
+    <string name="core_tool_t3_project_clone_stopped">已停止克隆仓库</string>
+    <string name="core_tool_t3_attachment_prepare_upload">准备附件上传</string>
+    <string name="core_tool_t3_attachment_prepare_upload_running">正在准备附件上传</string>
+    <string name="core_tool_t3_attachment_prepare_upload_completed">已准备附件上传</string>
+    <string name="core_tool_t3_attachment_prepare_upload_failed">未能准备附件上传</string>
+    <string name="core_tool_t3_attachment_prepare_upload_declined">已拒绝准备附件上传</string>
+    <string name="core_tool_t3_attachment_prepare_upload_stopped">已停止准备附件上传</string>
+    <string name="core_tool_t3_attachment_discard">丢弃待发送附件</string>
+    <string name="core_tool_t3_attachment_discard_running">正在丢弃待发送附件</string>
+    <string name="core_tool_t3_attachment_discard_completed">已丢弃待发送附件</string>
+    <string name="core_tool_t3_attachment_discard_failed">未能丢弃待发送附件</string>
+    <string name="core_tool_t3_attachment_discard_declined">已拒绝丢弃待发送附件</string>
+    <string name="core_tool_t3_attachment_discard_stopped">已停止丢弃待发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments">发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments_running">正在发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments_completed">已发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments_failed">未能发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments_declined">已拒绝发送附件</string>
+    <string name="core_tool_t3_thread_send_attachments_stopped">已停止发送附件</string>
+    <string name="core_tool_html_preview">预览 HTML 页面</string>
+    <string name="core_tool_html_preview_running">正在预览 HTML 页面</string>
+    <string name="core_tool_html_preview_completed">已预览 HTML 页面</string>
+    <string name="core_tool_html_preview_failed">未能预览 HTML 页面</string>
+    <string name="core_tool_html_preview_declined">已拒绝预览 HTML 页面</string>
+    <string name="core_tool_html_preview_stopped">已停止预览 HTML 页面</string>
+    <string name="core_tool_html_render">渲染 HTML 页面</string>
+    <string name="core_tool_html_render_running">正在渲染 HTML 页面</string>
+    <string name="core_tool_html_render_completed">已渲染 HTML 页面</string>
+    <string name="core_tool_html_render_failed">未能渲染 HTML 页面</string>
+    <string name="core_tool_html_render_declined">已拒绝渲染 HTML 页面</string>
+    <string name="core_tool_html_render_stopped">已停止渲染 HTML 页面</string>
+    <string name="core_tool_send_to_user">发送消息</string>
+    <string name="core_tool_send_to_user_running">正在发送消息</string>
+    <string name="core_tool_send_to_user_completed">已发送消息</string>
+    <string name="core_tool_send_to_user_failed">未能发送消息</string>
+    <string name="core_tool_send_to_user_declined">已拒绝发送消息</string>
+    <string name="core_tool_send_to_user_stopped">已停止发送消息</string>
+    <string name="core_tool_t3_feedback">撰写 T3 反馈</string>
+    <string name="core_tool_t3_feedback_running">正在撰写 T3 反馈</string>
+    <string name="core_tool_t3_feedback_completed">已撰写 T3 反馈</string>
+    <string name="core_tool_t3_feedback_failed">未能撰写 T3 反馈</string>
+    <string name="core_tool_t3_feedback_declined">已拒绝撰写 T3 反馈</string>
+    <string name="core_tool_t3_feedback_stopped">已停止撰写 T3 反馈</string>
+    <string name="core_tool_tool_search">搜索 T3 工具</string>
+    <string name="core_tool_tool_search_running">正在搜索 T3 工具</string>
+    <string name="core_tool_tool_search_completed">已搜索 T3 工具</string>
+    <string name="core_tool_tool_search_failed">未能搜索 T3 工具</string>
+    <string name="core_tool_tool_search_declined">已拒绝搜索 T3 工具</string>
+    <string name="core_tool_tool_search_stopped">已停止搜索 T3 工具</string>
+    <string name="core_tool_preview_status">获取预览浏览器状态</string>
+    <string name="core_tool_preview_status_running">正在获取预览浏览器状态</string>
+    <string name="core_tool_preview_status_completed">已获取预览浏览器状态</string>
+    <string name="core_tool_preview_status_failed">未能获取预览浏览器状态</string>
+    <string name="core_tool_preview_status_declined">已拒绝获取预览浏览器状态</string>
+    <string name="core_tool_preview_status_stopped">已停止获取预览浏览器状态</string>
+    <string name="core_tool_preview_open">在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_open_running">正在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_open_completed">已在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_open_failed">未能在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_open_declined">已拒绝在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_open_stopped">已停止在预览浏览器中打开页面</string>
+    <string name="core_tool_preview_navigate">在预览浏览器中导航</string>
+    <string name="core_tool_preview_navigate_running">正在预览浏览器中导航</string>
+    <string name="core_tool_preview_navigate_completed">已在预览浏览器中导航</string>
+    <string name="core_tool_preview_navigate_failed">未能在预览浏览器中导航</string>
+    <string name="core_tool_preview_navigate_declined">已拒绝在预览浏览器中导航</string>
+    <string name="core_tool_preview_navigate_stopped">已停止在预览浏览器中导航</string>
+    <string name="core_tool_preview_dialog">响应预览浏览器对话框</string>
+    <string name="core_tool_preview_dialog_running">正在响应预览浏览器对话框</string>
+    <string name="core_tool_preview_dialog_completed">已响应预览浏览器对话框</string>
+    <string name="core_tool_preview_dialog_failed">未能响应预览浏览器对话框</string>
+    <string name="core_tool_preview_dialog_declined">已拒绝响应预览浏览器对话框</string>
+    <string name="core_tool_preview_dialog_stopped">已停止响应预览浏览器对话框</string>
+    <string name="core_tool_preview_snapshot">为预览页面拍摄快照</string>
+    <string name="core_tool_preview_snapshot_running">正在为预览页面拍摄快照</string>
+    <string name="core_tool_preview_snapshot_completed">已为预览页面拍摄快照</string>
+    <string name="core_tool_preview_snapshot_failed">未能为预览页面拍摄快照</string>
+    <string name="core_tool_preview_snapshot_declined">已拒绝为预览页面拍摄快照</string>
+    <string name="core_tool_preview_snapshot_stopped">已停止为预览页面拍摄快照</string>
+    <string name="core_tool_preview_act">使用预览浏览器</string>
+    <string name="core_tool_preview_act_running">正在使用预览浏览器</string>
+    <string name="core_tool_preview_act_completed">已使用预览浏览器</string>
+    <string name="core_tool_preview_act_failed">未能使用预览浏览器</string>
+    <string name="core_tool_preview_act_declined">已拒绝使用预览浏览器</string>
+    <string name="core_tool_preview_act_stopped">已停止使用预览浏览器</string>
+    <string name="core_tool_preview_click">在预览浏览器中点击</string>
+    <string name="core_tool_preview_click_running">正在预览浏览器中点击</string>
+    <string name="core_tool_preview_click_completed">已在预览浏览器中点击</string>
+    <string name="core_tool_preview_click_failed">未能在预览浏览器中点击</string>
+    <string name="core_tool_preview_click_declined">已拒绝在预览浏览器中点击</string>
+    <string name="core_tool_preview_click_stopped">已停止在预览浏览器中点击</string>
+    <string name="core_tool_preview_press">在预览浏览器中按键</string>
+    <string name="core_tool_preview_press_running">正在预览浏览器中按键</string>
+    <string name="core_tool_preview_press_completed">已在预览浏览器中按键</string>
+    <string name="core_tool_preview_press_failed">未能在预览浏览器中按键</string>
+    <string name="core_tool_preview_press_declined">已拒绝在预览浏览器中按键</string>
+    <string name="core_tool_preview_press_stopped">已停止在预览浏览器中按键</string>
+    <string name="core_tool_preview_type">在预览浏览器中输入</string>
+    <string name="core_tool_preview_type_running">正在预览浏览器中输入</string>
+    <string name="core_tool_preview_type_completed">已在预览浏览器中输入</string>
+    <string name="core_tool_preview_type_failed">未能在预览浏览器中输入</string>
+    <string name="core_tool_preview_type_declined">已拒绝在预览浏览器中输入</string>
+    <string name="core_tool_preview_type_stopped">已停止在预览浏览器中输入</string>
+    <string name="core_tool_preview_hover">在预览浏览器中悬停</string>
+    <string name="core_tool_preview_hover_running">正在预览浏览器中悬停</string>
+    <string name="core_tool_preview_hover_completed">已在预览浏览器中悬停</string>
+    <string name="core_tool_preview_hover_failed">未能在预览浏览器中悬停</string>
+    <string name="core_tool_preview_hover_declined">已拒绝在预览浏览器中悬停</string>
+    <string name="core_tool_preview_hover_stopped">已停止在预览浏览器中悬停</string>
+    <string name="core_tool_preview_select">在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_select_running">正在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_select_completed">已在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_select_failed">未能在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_select_declined">已拒绝在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_select_stopped">已停止在预览浏览器中选择选项</string>
+    <string name="core_tool_preview_drag">在预览浏览器中拖动</string>
+    <string name="core_tool_preview_drag_running">正在预览浏览器中拖动</string>
+    <string name="core_tool_preview_drag_completed">已在预览浏览器中拖动</string>
+    <string name="core_tool_preview_drag_failed">未能在预览浏览器中拖动</string>
+    <string name="core_tool_preview_drag_declined">已拒绝在预览浏览器中拖动</string>
+    <string name="core_tool_preview_drag_stopped">已停止在预览浏览器中拖动</string>
+    <string name="core_tool_preview_upload">向预览浏览器上传文件</string>
+    <string name="core_tool_preview_upload_running">正在向预览浏览器上传文件</string>
+    <string name="core_tool_preview_upload_completed">已向预览浏览器上传文件</string>
+    <string name="core_tool_preview_upload_failed">未能向预览浏览器上传文件</string>
+    <string name="core_tool_preview_upload_declined">已拒绝向预览浏览器上传文件</string>
+    <string name="core_tool_preview_upload_stopped">已停止向预览浏览器上传文件</string>
+    <string name="core_tool_preview_scroll">滚动预览浏览器</string>
+    <string name="core_tool_preview_scroll_running">正在滚动预览浏览器</string>
+    <string name="core_tool_preview_scroll_completed">已滚动预览浏览器</string>
+    <string name="core_tool_preview_scroll_failed">未能滚动预览浏览器</string>
+    <string name="core_tool_preview_scroll_declined">已拒绝滚动预览浏览器</string>
+    <string name="core_tool_preview_scroll_stopped">已停止滚动预览浏览器</string>
+    <string name="core_tool_preview_resize">调整预览浏览器大小</string>
+    <string name="core_tool_preview_resize_running">正在调整预览浏览器大小</string>
+    <string name="core_tool_preview_resize_completed">已调整预览浏览器大小</string>
+    <string name="core_tool_preview_resize_failed">未能调整预览浏览器大小</string>
+    <string name="core_tool_preview_resize_declined">已拒绝调整预览浏览器大小</string>
+    <string name="core_tool_preview_resize_stopped">已停止调整预览浏览器大小</string>
+    <string name="core_tool_preview_evaluate">在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_evaluate_running">正在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_evaluate_completed">已在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_evaluate_failed">未能在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_evaluate_declined">已拒绝在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_evaluate_stopped">已停止在预览浏览器中执行脚本</string>
+    <string name="core_tool_preview_wait_for">等待预览页面</string>
+    <string name="core_tool_preview_wait_for_running">正在等待预览页面</string>
+    <string name="core_tool_preview_wait_for_completed">已等待预览页面</string>
+    <string name="core_tool_preview_wait_for_failed">未能等待预览页面</string>
+    <string name="core_tool_preview_wait_for_declined">已拒绝等待预览页面</string>
+    <string name="core_tool_preview_wait_for_stopped">已停止等待预览页面</string>
+    <string name="core_tool_preview_set_appearance">设置预览浏览器外观</string>
+    <string name="core_tool_preview_set_appearance_running">正在设置预览浏览器外观</string>
+    <string name="core_tool_preview_set_appearance_failed">未能设置预览浏览器外观</string>
+    <string name="core_tool_preview_set_appearance_declined">已拒绝设置预览浏览器外观</string>
+    <string name="core_tool_preview_set_appearance_stopped">已停止设置预览浏览器外观</string>
+    <string name="core_tool_preview_recording_start">开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_start_running">正在开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_start_completed">已开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_start_failed">未能开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_start_declined">已拒绝开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_start_stopped">已停止开始录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop">停止录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop_running">正在停止录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop_completed">已停止录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop_failed">未能停止录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop_declined">已拒绝停止录制预览浏览器</string>
+    <string name="core_tool_preview_recording_stop_stopped">已中止停止录制预览浏览器</string>
+    <string name="core_tool_t3_preview_list">列出预览标签页</string>
+    <string name="core_tool_t3_preview_list_running">正在列出预览标签页</string>
+    <string name="core_tool_t3_preview_list_completed">已列出预览标签页</string>
+    <string name="core_tool_t3_preview_list_failed">未能列出预览标签页</string>
+    <string name="core_tool_t3_preview_list_declined">已拒绝列出预览标签页</string>
+    <string name="core_tool_t3_preview_list_stopped">已停止列出预览标签页</string>
+    <string name="core_tool_t3_preview_close">关闭预览标签页</string>
+    <string name="core_tool_t3_preview_close_running">正在关闭预览标签页</string>
+    <string name="core_tool_t3_preview_close_completed">已关闭预览标签页</string>
+    <string name="core_tool_t3_preview_close_failed">未能关闭预览标签页</string>
+    <string name="core_tool_t3_preview_close_declined">已拒绝关闭预览标签页</string>
+    <string name="core_tool_t3_preview_close_stopped">已停止关闭预览标签页</string>
+    <string name="core_tool_device_list">列出模拟器</string>
+    <string name="core_tool_device_list_running">正在列出模拟器</string>
+    <string name="core_tool_device_list_completed">已列出模拟器</string>
+    <string name="core_tool_device_list_failed">未能列出模拟器</string>
+    <string name="core_tool_device_list_declined">已拒绝列出模拟器</string>
+    <string name="core_tool_device_list_stopped">已停止列出模拟器</string>
+    <string name="core_tool_device_open">在“设备”面板中打开设备</string>
+    <string name="core_tool_device_open_running">正在“设备”面板中打开设备</string>
+    <string name="core_tool_device_open_completed">已在“设备”面板中打开设备</string>
+    <string name="core_tool_device_open_failed">未能在“设备”面板中打开设备</string>
+    <string name="core_tool_device_open_declined">已拒绝在“设备”面板中打开设备</string>
+    <string name="core_tool_device_open_stopped">已停止在“设备”面板中打开设备</string>
+    <string name="core_tool_device_screenshot">为设备截图</string>
+    <string name="core_tool_device_screenshot_running">正在为设备截图</string>
+    <string name="core_tool_device_screenshot_completed">已为设备截图</string>
+    <string name="core_tool_device_screenshot_failed">未能为设备截图</string>
+    <string name="core_tool_device_screenshot_declined">已拒绝为设备截图</string>
+    <string name="core_tool_device_screenshot_stopped">已停止为设备截图</string>
+    <string name="core_tool_device_close">关闭设备</string>
+    <string name="core_tool_device_close_running">正在关闭设备</string>
+    <string name="core_tool_device_close_completed">已关闭设备</string>
+    <string name="core_tool_device_close_failed">未能关闭设备</string>
+    <string name="core_tool_device_close_declined">已拒绝关闭设备</string>
+    <string name="core_tool_device_close_stopped">已停止关闭设备</string>
+    <string name="core_tool_pull_request_search">搜索 PR</string>
+    <string name="core_tool_pull_request_search_running">正在搜索 PR</string>
+    <string name="core_tool_pull_request_search_completed">已搜索 PR</string>
+    <string name="core_tool_pull_request_search_failed">未能搜索 PR</string>
+    <string name="core_tool_pull_request_search_declined">已拒绝搜索 PR</string>
+    <string name="core_tool_pull_request_search_stopped">已停止搜索 PR</string>
+    <string name="core_tool_t3_mcp_server_remove">移除 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_remove_running">正在移除 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_remove_completed">已移除 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_remove_failed">未能移除 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_remove_declined">已拒绝移除 MCP 服务器</string>
+    <string name="core_tool_t3_mcp_server_remove_stopped">已停止移除 MCP 服务器</string>
+    <plurals name="core_tool_calls_delegate">
+        <item quantity="other">已委派 %1$d 个任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_delegate_tried">
+        <item quantity="other">尝试委派 %1$d 个任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt">
+        <item quantity="other">已请求中断 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt_tried">
+        <item quantity="other">尝试中断 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop">
+        <item quantity="other">已请求停止 %1$d 个工作流</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop_tried">
+        <item quantity="other">尝试停止 %1$d 个工作流</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel">
+        <item quantity="other">已请求取消 %1$d 个任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel_tried">
+        <item quantity="other">尝试取消 %1$d 个任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create">
+        <item quantity="other">已设置 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create_tried">
+        <item quantity="other">尝试设置 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update">
+        <item quantity="other">已更新 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update_tried">
+        <item quantity="other">尝试更新 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete">
+        <item quantity="other">已请求删除 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete_tried">
+        <item quantity="other">尝试删除 %1$d 个定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run">
+        <item quantity="other">已请求运行 %1$d 次定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run_tried">
+        <item quantity="other">尝试请求运行 %1$d 次定时任务</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork">
+        <item quantity="other">已请求 %1$d 次会话分叉</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork_tried">
+        <item quantity="other">尝试请求 %1$d 次会话分叉</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge">
+        <item quantity="other">已请求 %1$d 次上下文合并</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge_tried">
+        <item quantity="other">尝试请求 %1$d 次上下文合并</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update">
+        <item quantity="other">已更新 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update_tried">
+        <item quantity="other">尝试更新 %1$d 个会话</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read">
+        <item quantity="other">已读取 %1$d 条排队消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read_tried">
+        <item quantity="other">尝试读取 %1$d 条排队消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit">
+        <item quantity="other">已编辑 %1$d 条排队消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit_tried">
+        <item quantity="other">尝试编辑 %1$d 条排队消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel">
+        <item quantity="other">已请求取消 %1$d 个排队运行</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel_tried">
+        <item quantity="other">尝试取消 %1$d 个排队运行</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder">
+        <item quantity="other">已调整 %1$d 个排队运行的顺序</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder_tried">
+        <item quantity="other">尝试调整 %1$d 个排队运行的顺序</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer">
+        <item quantity="other">已请求用 %1$d 条排队消息进行引导</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer_tried">
+        <item quantity="other">尝试用 %1$d 条排队消息进行引导</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read">
+        <item quantity="other">已读取 %1$d 个待回答的提问</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read_tried">
+        <item quantity="other">尝试读取 %1$d 个待回答的提问</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond">
+        <item quantity="other">已回答 %1$d 个待回答的提问</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond_tried">
+        <item quantity="other">尝试回答 %1$d 个待回答的提问</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request">
+        <item quantity="other">已请求 %1$d 个密钥</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request_tried">
+        <item quantity="other">尝试请求 %1$d 个密钥</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff">
+        <item quantity="other">已移交到 %1$d 个工作树</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff_tried">
+        <item quantity="other">尝试移交到 %1$d 个工作树</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read">
+        <item quantity="other">已读取 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read_tried">
+        <item quantity="other">尝试读取 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create">
+        <item quantity="other">已注册 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create_tried">
+        <item quantity="other">尝试注册 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update">
+        <item quantity="other">已更新 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update_tried">
+        <item quantity="other">尝试更新 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete">
+        <item quantity="other">已删除 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete_tried">
+        <item quantity="other">尝试删除 %1$d 个项目</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone">
+        <item quantity="other">已克隆 %1$d 个仓库</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone_tried">
+        <item quantity="other">尝试克隆 %1$d 个仓库</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link">
+        <item quantity="other">已请求关联 %1$d 个环境</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link_tried">
+        <item quantity="other">尝试请求关联 %1$d 个环境</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink">
+        <item quantity="other">已移除 %1$d 个已关联的环境</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink_tried">
+        <item quantity="other">尝试移除 %1$d 个已关联的环境</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare">
+        <item quantity="other">已准备 %1$d 个附件上传</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare_tried">
+        <item quantity="other">尝试准备 %1$d 个附件上传</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard">
+        <item quantity="other">已丢弃 %1$d 个待发送附件</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard_tried">
+        <item quantity="other">尝试丢弃 %1$d 个待发送附件</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr">
+        <item quantity="other">正在关注 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr_tried">
+        <item quantity="other">尝试关注 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr">
+        <item quantity="other">已停止关注 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr_tried">
+        <item quantity="other">尝试停止关注 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide">
+        <item quantity="other">已读取 %1$d 篇审查导览</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide_tried">
+        <item quantity="other">尝试读取 %1$d 篇审查导览</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues">
+        <item quantity="other">已列出 issue %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues_tried">
+        <item quantity="other">尝试列出 issue %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue">
+        <item quantity="other">已读取 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue_tried">
+        <item quantity="other">尝试读取 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue">
+        <item quantity="other">已提交 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue_tried">
+        <item quantity="other">尝试提交 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue">
+        <item quantity="other">已评论 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue_tried">
+        <item quantity="other">尝试评论 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state">
+        <item quantity="other">已更改 %1$d 个 issue 的状态</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state_tried">
+        <item quantity="other">尝试更改 %1$d 个 issue 的状态</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue">
+        <item quantity="other">已关联 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue_tried">
+        <item quantity="other">尝试关联 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue">
+        <item quantity="other">已取消关联 %1$d 个 issue</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue_tried">
+        <item quantity="other">尝试取消关联 %1$d 个 issue</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_once">已检查关联的 issue</string>
+    <plurals name="core_tool_calls_list_thread_issues">
+        <item quantity="other">已检查关联的 issue %1$d 次</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_tried_once">尝试检查关联的 issue</string>
+    <plurals name="core_tool_calls_list_thread_issues_tried">
+        <item quantity="other">尝试检查关联的 issue %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview">
+        <item quantity="other">已预览 %1$d 个 HTML 页面</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview_tried">
+        <item quantity="other">尝试预览 %1$d 个 HTML 页面</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render">
+        <item quantity="other">已渲染 %1$d 个 HTML 页面</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render_tried">
+        <item quantity="other">尝试渲染 %1$d 个 HTML 页面</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user">
+        <item quantity="other">已发送 %1$d 条消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user_tried">
+        <item quantity="other">尝试发送 %1$d 条消息</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback">
+        <item quantity="other">已撰写 %1$d 份 T3 反馈报告</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback_tried">
+        <item quantity="other">尝试撰写 %1$d 份 T3 反馈报告</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search">
+        <item quantity="other">已搜索 T3 工具 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search_tried">
+        <item quantity="other">尝试搜索 T3 工具 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list">
+        <item quantity="other">已列出会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list_tried">
+        <item quantity="other">尝试列出会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status">
+        <item quantity="other">已检查任务状态 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status_tried">
+        <item quantity="other">尝试检查任务状态 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait">
+        <item quantity="other">已更新后台等待 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait_tried">
+        <item quantity="other">尝试更新后台等待 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list">
+        <item quantity="other">已列出定时任务 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list_tried">
+        <item quantity="other">尝试列出定时任务 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration">
+        <item quantity="other">已检查会话配置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration_tried">
+        <item quantity="other">尝试检查会话配置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure">
+        <item quantity="other">已设置会话模型 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure_tried">
+        <item quantity="other">尝试设置会话模型 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search">
+        <item quantity="other">已搜索会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search_tried">
+        <item quantity="other">尝试搜索会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers">
+        <item quantity="other">已检查会话传输 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers_tried">
+        <item quantity="other">尝试检查会话传输 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize">
+        <item quantity="other">已整理会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize_tried">
+        <item quantity="other">尝试整理会话 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list">
+        <item quantity="other">已列出排队消息 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list_tried">
+        <item quantity="other">尝试列出排队消息 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list">
+        <item quantity="other">已列出待回答的问题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list_tried">
+        <item quantity="other">尝试列出待回答的问题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list">
+        <item quantity="other">已列出工作区分支 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list_tried">
+        <item quantity="other">尝试列出工作区分支 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status">
+        <item quantity="other">已检查工作树状态 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status_tried">
+        <item quantity="other">尝试检查工作树状态 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list">
+        <item quantity="other">已列出项目 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list_tried">
+        <item quantity="other">尝试列出项目 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read">
+        <item quantity="other">已检查环境偏好设置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read_tried">
+        <item quantity="other">尝试检查环境偏好设置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update">
+        <item quantity="other">已更新环境偏好设置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update_tried">
+        <item quantity="other">尝试更新环境偏好设置 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read">
+        <item quantity="other">已检查主题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read_tried">
+        <item quantity="other">尝试检查主题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set">
+        <item quantity="other">已设置主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set_tried">
+        <item quantity="other">尝试设置主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list">
+        <item quantity="other">已列出主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list_tried">
+        <item quantity="other">尝试列出主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete">
+        <item quantity="other">已删除主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete_tried">
+        <item quantity="other">尝试删除主屏幕小组件 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set">
+        <item quantity="other">已设置主题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set_tried">
+        <item quantity="other">尝试设置主题 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list">
+        <item quantity="other">已检查 MCP 服务器 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list_tried">
+        <item quantity="other">尝试检查 MCP 服务器 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update">
+        <item quantity="other">已设置 %1$d 个 MCP 服务器</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update_tried">
+        <item quantity="other">尝试设置 %1$d 个 MCP 服务器</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove">
+        <item quantity="other">已移除 %1$d 个 MCP 服务器</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove_tried">
+        <item quantity="other">尝试移除 %1$d 个 MCP 服务器</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links">
+        <item quantity="other">已列出关联的环境 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links_tried">
+        <item quantity="other">尝试列出关联的环境 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser">
+        <item quantity="other">已使用浏览器 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser_tried">
+        <item quantity="other">尝试使用浏览器 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_device">
+        <item quantity="other">已操作设备 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_device_tried">
+        <item quantity="other">尝试操作设备 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities">
+        <item quantity="other">已检查编排能力 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities_tried">
+        <item quantity="other">尝试检查编排能力 %1$d 次</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_once">已检查关联的 PR</string>
+    <plurals name="core_tool_calls_list_prs">
+        <item quantity="other">已检查关联的 PR %1$d 次</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_tried_once">尝试检查关联的 PR</string>
+    <plurals name="core_tool_calls_list_prs_tried">
+        <item quantity="other">尝试检查关联的 PR %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr">
+        <item quantity="other">已读取 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_tried">
+        <item quantity="other">尝试读取 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs">
+        <item quantity="other">已列出 PR %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs_tried">
+        <item quantity="other">尝试列出 PR %1$d 次</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_once">已搜索 PR</string>
+    <plurals name="core_tool_calls_search_repo_prs">
+        <item quantity="other">已搜索 PR %1$d 次</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_tried_once">尝试搜索 PR</string>
+    <plurals name="core_tool_calls_search_repo_prs_tried">
+        <item quantity="other">尝试搜索 PR %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr">
+        <item quantity="other">已更新 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr_tried">
+        <item quantity="other">尝试更新 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr">
+        <item quantity="other">已在 PR 上回复 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr_tried">
+        <item quantity="other">尝试在 PR 上回复 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs">
+        <item quantity="other">已读取 CI 日志 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs_tried">
+        <item quantity="other">尝试读取 CI 日志 %1$d 次</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr">
+        <item quantity="other">已审查 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr_tried">
+        <item quantity="other">尝试审查 %1$d 个 PR</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other">
+        <item quantity="other">已使用 %1$d 个工具</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other_tried">
+        <item quantity="other">尝试使用 %1$d 个工具</item>
+    </plurals>
+</resources>

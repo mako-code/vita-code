@@ -1,0 +1,86 @@
+package dev.mako.vita.code.thread
+
+import coil3.SingletonImageLoader
+import coil3.asImage
+import coil3.memory.MemoryCache
+import dev.mako.vita.protocol.seenPictures
+import dev.mako.vita.code.ui.Route
+import dev.mako.vita.protocol.LimitReport
+import dev.mako.vita.protocol.LimitWindow
+import dev.mako.vita.protocol.ServerConfig
+import dev.mako.vita.protocol.ServerModel
+import dev.mako.vita.protocol.ServerProvider
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HeaderCardsTest {
+    @Test fun `context and recent pictures open in place and Back keeps the conversation`() {
+        val stage = ThreadStage()
+        try {
+            val script = Script().apply { turn("Review the flow"); say("Looking at the layout.") }
+            stage.show(Script.shell(), script.state())
+            stage.serverConfig(ServerConfig(providers = listOf(ServerProvider(
+                "claude", "claudeAgent", displayName = "Claude", models = listOf(ServerModel("claude-opus-5-6", "Opus 5.6")),
+                limits = LimitReport(windows = listOf(
+                    LimitWindow("five_hour", usedPercent = 34.0),
+                    LimitWindow("other", usedPercent = 95.0, modelIds = listOf("another-model")),
+                )),
+            ))))
+            stage.turn(850)
+            val ring = stage.words().first { it.startsWith("Context:") }
+            stage.tap(ring)
+            stage.shot("header-context")
+            assertTrue(stage.words().toString(), stage.sees("Usage"))
+            assertTrue(stage.words().any { "tokens are used" in it })
+            assertTrue(stage.words().toString(), stage.words().any { "34% used" in it && "66% left" in it })
+            stage.tap("Model usage")
+            stage.goBack()
+            assertTrue(stage.words().toString(), "Model usage: 34% used" in stage.words())
+            assertFalse("Usage" in stage.words())
+            stage.tap("Chat gallery")
+            stage.shot("header-gallery")
+            assertTrue(stage.words().toString(), stage.sees("No pictures yet"))
+            stage.goBack()
+            assertFalse("No pictures yet" in stage.words())
+            assertTrue(stage.opened.isEmpty())
+        } finally { stage.end() }
+    }
+
+    @Test fun `recent pictures lead to the full gallery for this conversation`() {
+        val stage = ThreadStage()
+        val cache = checkNotNull(SingletonImageLoader.get(stage.graph.context).memoryCache)
+        val keys = mutableListOf<MemoryCache.Key>()
+        try {
+            val script = Script().apply { turn("Compare the six colors") }
+            stage.show(Script.shell(), script.state())
+            repeat(6) { script.looked("${Script.Folder}/shots/color-$it.png", 480, 320) }
+            // Exercise the warm thumbnail path. ImageRecoveryTest covers cold loads and retries.
+            script.state().seenPictures(stage.host.threadId, stage.host.cwd).forEachIndexed { index, picture ->
+                val key = MemoryCache.Key(PictureCopy(stage.graph, stage.host.key, picture).name)
+                keys.add(key)
+                val image = android.graphics.Bitmap.createBitmap(480, 320, android.graphics.Bitmap.Config.ARGB_8888)
+                image.eraseColor(android.graphics.Color.HSVToColor(floatArrayOf(145f + 16 * index, .55f, .8f)))
+                cache[key] = MemoryCache.Value(image.asImage())
+            }
+            stage.state(script.state())
+            stage.turn(1200)
+            stage.tap("Chat gallery")
+            stage.turn(600)
+            stage.shot("header-pictures")
+            assertTrue(stage.words().toString(), stage.sees("All 6 pictures"))
+            assertTrue(stage.words().toString(), stage.sees { "color-5.png" in it } && stage.sees { "color-4.png" in it })
+            stage.tap("All 6 pictures")
+            assertTrue(stage.opened.single() is Route.Pictures)
+        } finally {
+            stage.end()
+            keys.forEach { cache.remove(it) }
+        }
+    }
+}

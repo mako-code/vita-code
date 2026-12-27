@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Why nothing was written, when the app was asked to write for the user. Each says what to do. -->
+<resources>
+    <string name="core_smart_off">Writing help is switched off in Settings.</string>
+    <string name="core_smart_no_computer">No connected computer can write for you now. Connect one on which this phone may start work.</string>
+    <!-- %1$s is the name of a computer. Shown when the user asks for writing help on a thread of that computer. A button beside it opens the settings. -->
+    <string name="core_smart_not_here">%1$s can’t write for you right now. In Settings you can pick a computer that steps in.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="core_smart_no_model">%1$s has no model that could write this. Check that an agent is signed in there.</string>
+    <string name="core_smart_slow">The agent took too long. Try again.</string>
+    <string name="core_smart_acted">The agent tried to use a tool instead of writing, so it was stopped. Try again.</string>
+    <!-- %1$s is the name of an agent, such as Claude, %2$s that of a computer. -->
+    <string name="core_smart_failed">%1$s couldn’t answer on %2$s. Check that it is signed in there.</string>
+    <string name="core_smart_empty">The agent had nothing to say. Try again.</string>
+    <string name="core_smart_unread">This thread couldn’t be read. Check the connection to its computer, then try again.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="core_smart_no_agent">%1$s has no agent that asks before it acts, so none may write for you there. Set up another one, such as Codex.</string>
+    <!-- %1$s is a computer, %2$s what it said, such as that its account has reached a limit. -->
+    <string name="core_smart_text_model">%1$s couldn’t write this: %2$s</string>
+</resources>

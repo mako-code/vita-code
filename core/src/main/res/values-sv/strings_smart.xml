@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">Skrivhjälpen är avstängd i inställningarna.</string>
+    <string name="core_smart_no_computer">Ingen ansluten dator kan skriva åt dig just nu. Anslut en där den här telefonen får starta arbete.</string>
+    <string name="core_smart_not_here">%1$s kan inte skriva åt dig just nu. I inställningarna kan du välja en dator som tar över.</string>
+    <string name="core_smart_no_model">%1$s har ingen modell som kan skriva det här. Kontrollera att en agent är inloggad där.</string>
+    <string name="core_smart_slow">Agenten tog för lång tid på sig. Försök igen.</string>
+    <string name="core_smart_acted">Agenten försökte använda ett verktyg i stället för att skriva och stoppades. Försök igen.</string>
+    <string name="core_smart_failed">%1$s kunde inte svara på %2$s. Kontrollera att den är inloggad där.</string>
+    <string name="core_smart_empty">Agenten hade inget att säga. Försök igen.</string>
+    <string name="core_smart_unread">Tråden kunde inte läsas. Kontrollera anslutningen till dess dator och försök igen.</string>
+    <string name="core_smart_no_agent">%1$s har ingen agent som frågar innan den agerar, så ingen får skriva åt dig där. Konfigurera en annan, till exempel Codex.</string>
+    <string name="core_smart_text_model">%1$s kunde inte skriva detta: %2$s</string>
+</resources>

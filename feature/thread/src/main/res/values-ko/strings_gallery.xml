@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">이미지</string>
+    <string name="thread_gallery_none">아직 이미지가 없습니다</string>
+    <string name="thread_gallery_none_detail">에이전트가 만들거나 보여 주거나 확인한 스크린샷과 동영상이 여기에 표시됩니다.</string>
+    <string name="thread_gallery_in_chat">채팅에서 보기</string>
+    <string name="thread_gallery_gone">컴퓨터에 더 이상 없습니다</string>
+    <string name="thread_gallery_copy">이미지가 %1$s에 더 이상 없습니다. 이 휴대전화에 있는 작은 사본입니다.</string>
+    <string name="thread_gallery_away">%1$s이(가) 연결되어 있지 않습니다. 이 휴대전화에서 전에 본 내용을 표시합니다.</string>
+    <string name="thread_gallery_older">이전 채팅 살펴보기</string>
+    <string name="thread_gallery_looking">채팅을 살펴보는 중</string>
+    <string name="thread_gallery_earlier">이전 이미지 불러오기</string>
+    <string name="thread_gallery_compare">비교</string>
+    <string name="thread_gallery_before">이전</string>
+    <string name="thread_gallery_after">이후</string>
+    <string name="thread_gallery_today">오늘</string>
+    <string name="thread_gallery_yesterday">어제</string>
+    <string name="thread_gallery_divider">이전과 이후 사이의 선</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="other">비슷한 이미지 %1$d개</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="other">이미지 %1$d개가 컴퓨터에 더 이상 없습니다</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="other">이미지 %1$d개 모두 보기</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">일부 채팅을 열지 못했어요. 탭하여 다시 시도하세요.</string>
+    <string name="thread_gallery_read_access">이 휴대전화에서는 %1$s의 채팅을 읽을 수 없어요.</string>
+</resources>

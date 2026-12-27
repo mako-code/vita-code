@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_models_count">%1$d sur %2$d affichés</string>
+    <string name="settings_models_where">Enregistré sur %1$s pour tous les appareils.</string>
+    <string name="settings_models_favorite">Favori</string>
+    <string name="settings_models_star">Ajouter aux favoris</string>
+    <string name="settings_models_unstar">Retirer des favoris</string>
+    <string name="settings_models_custom">Personnalisé</string>
+    <string name="settings_models_add">Ajouter un modèle</string>
+    <string name="settings_models_id">ID du modèle</string>
+    <string name="settings_models_name">Nom affiché (facultatif)</string>
+    <string name="settings_models_duplicate">Ce modèle figure déjà dans la liste</string>
+    <string name="settings_models_invalid">Utilisez un ID de modèle de 256 caractères maximum.</string>
+    <string name="settings_models_failed">Impossible d’enregistrer les modifications du modèle</string>
+    <string name="settings_models_changed">Le compte ou ses réglages ont changé. Rouvrez la liste et réessayez.</string>
+    <string name="settings_models_reset">Rétablir l’ordre des modèles</string>
+    <string name="settings_models_missing">Plus dans la liste</string>
+    <string name="settings_models_removed">Retirer %1$s de %2$s ?</string>
+    <string name="settings_models_top">Placer en tête</string>
+    <string name="settings_models_edit">Modifier le modèle</string>
+    <string name="settings_models_gone">Ce compte est indisponible.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">删除代理对话</string>
+    <string name="thread_child_confirm">要删除“%1$s”及其中的消息、侧边对话和下级代理吗？此操作无法撤销。</string>
+    <string name="thread_child_changed">代理状态或你的访问权限已更改。未删除任何内容。</string>
+</resources>

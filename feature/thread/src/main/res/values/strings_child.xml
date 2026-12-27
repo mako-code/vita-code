@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Delete agent thread</string>
+    <string name="thread_child_confirm">Delete “%1$s”, its messages, side chats and nested agents? This can’t be undone.</string>
+    <string name="thread_child_changed">The agent’s status or your access changed. Nothing was deleted.</string>
+</resources>

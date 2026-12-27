@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">Spara som prompt</string>
+    <string name="core_prompt_saved">Sparad. Skriv / för att använda den.</string>
+    <string name="core_prompt_there">Du har redan den här prompten.</string>
+</resources>

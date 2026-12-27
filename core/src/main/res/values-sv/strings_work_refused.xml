@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Bakgrundsarbete pågår fortfarande. Vänta tills det är klart eller stoppa det innan du skickar igen.</string>
+    <string name="core_background_stop">Stoppa bakgrundsarbetet?</string>
+    <string name="core_background_effect">Detta stoppar bakgrundsarbetet i ”%1$s”. Ditt utkast finns kvar här för dig att skicka.</string>
+    <string name="core_background_changed">Arbetet eller din behörighet har ändrats. Inget stoppades.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_read_access">このスマートフォンには %1$s 上のこの会話を読む権限がありません。</string>
+    <string name="thread_read_sync">%1$s からこの会話を取得できませんでした。Vita は再試行を続けます。</string>
+</resources>

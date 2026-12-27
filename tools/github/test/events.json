@@ -1,0 +1,7 @@
+[
+  {"event":"labeled", "label":{"name":"design"}, "actor":{"login":"github-actions[bot]"}},
+  {"event":"labeled", "label":{"name":"area: core"}, "actor":{"login":"github-actions[bot]"}},
+  {"event":"labeled", "label":{"name":"tests"}, "actor":{"login":"github-actions[bot]"}},
+  {"event":"unlabeled", "label":{"name":"tests"}, "actor":{"login":"mako-code"}},
+  {"event":"labeled", "label":{"name":"tests"}, "actor":{"login":"mako-code"}}
+]

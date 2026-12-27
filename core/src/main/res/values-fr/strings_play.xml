@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">La boîte elle-même a des yeux.</string>
+    <string name="play_kelp_about">Une loutre. Le bord est son eau, et elle ouvre des coquillages.</string>
+    <string name="play_lume_about">Un bout de la vague qui dessine où on en est.</string>
+    <string name="play_tod_about">Un renard derrière le bord. Sa queue dépasse ailleurs.</string>
+    <string name="play_hush_about">Une chouette. Elle tourne la tête et ne rate rien.</string>
+    <string name="play_soot_about">Un chat qui pousse des choses du bord.</string>
+    <string name="play_husk_about">Un bernard-l’ermite. Sa coquille est un petit terminal.</string>
+    <string name="play_glim_about">Un escargot qui laisse une trace de lumière.</string>
+    <string name="play_burr_about">Un hérisson qui roule le long du bord au travail.</string>
+    <string name="play_dunlin_about">Un oiseau de rivage, toujours affairé.</string>
+    <string name="play_bluff_about">Une baleine, bien trop grande pour la boîte.</string>
+    <string name="play_plume_about">Une méduse. Elle respire au rythme où le modèle réfléchit.</string>
+    <string name="play_cirrus_about">Un nuage et sa météo. Le travail, c’est la pluie.</string>
+    <string name="play_skiff_about">Un bateau en papier. La mer est aussi agitée que le travail.</string>
+    <string name="play_skerry_about">Un phare. Il tourne pendant que l’agent travaille.</string>
+    <string name="play_wick_about">Une lanterne. La flamme y habite.</string>
+    <string name="play_simmer_about">Une bouilloire qui se met à bouillir.</string>
+    <string name="play_cog_about">Un scarabée mécanique, remonté par le travail.</string>
+    <string name="play_fold_about">Un lièvre en papier. Ses oreilles disent tout.</string>
+    <string name="play_crease_about">Une grue en papier qui bat des ailes au travail.</string>
+    <string name="play_sprig_about">Une plante. Chaque tâche finie aujourd’hui est une feuille.</string>
+    <string name="play_other_waits">%1$s a besoin de vous</string>
+    <string name="play_opens">Ouvrir son coin</string>
+    <string name="play_stroke">Caresser</string>
+    <string name="play_treat">Lancer une friandise</string>
+    <string name="play_treat_none">Chaque souhait exaucé en apporte une</string>
+    <string name="play_tap">Toucher</string>
+</resources>

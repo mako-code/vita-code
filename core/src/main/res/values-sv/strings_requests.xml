@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">Tillbaka till %1$s i %2$s</string>
+    <string name="core_more_waiting">%1$d till</string>
+</resources>

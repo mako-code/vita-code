@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">Push</string>
+    <string name="push_wake_about">O Google acorda este telefone quando há novidades, e só o seu computador diz a ele do que se trata.</string>
+    <string name="push_without">Sem push de %s. Este telefone continua conectado como definido abaixo.</string>
+    <string name="push_without_open">Sem push de %s: aqui a conexão não é criptografada. T3 Connect ou Tailscale trazem os pushes.</string>
+    <string name="push_relay">Relay</string>
+    <string name="push_relay_none">Não configurado</string>
+    <string name="push_relay_about">Só é necessário para acordar este telefone quando ele não está conectado aos seus computadores.</string>
+    <string name="push_relay_intro">As notificações funcionam sem relay enquanto o app está conectado aos seus computadores. Um relay só é necessário para acordar um telefone que não está. Cada pessoa mantém o seu, com seu próprio projeto do Firebase. A pasta “relay” no código-fonte do Vita Code explica como.</string>
+    <string name="push_relay_privacy">Um relay vê quando um dos seus computadores tem novidades, de que tipo são, como uma execução terminou e os IDs do projeto, da conversa e da execução. Ele não vê mensagens, nomes nem código. O relay de outra pessoa pode rodar um software diferente do Vita Code, então use só um em que você confia.</string>
+    <string name="push_relay_field">Endereço do relay</string>
+    <string name="push_relay_use">Usar para pushes</string>
+    <string name="push_relay_checking">Verificando…</string>
+    <string name="push_relay_scan">Ler código</string>
+    <string name="push_relay_in_use">Este telefone usa este relay.</string>
+    <string name="push_relay_alerts_off">Os pushes chegam quando os alertas estiverem ativados.</string>
+    <string name="push_relay_share">Compartilhar relay</string>
+    <string name="push_relay_share_about">Leia este código com outro telefone ou abra o link nele. Quem o tiver pode usar este relay.</string>
+    <string name="push_relay_code">Código QR com o endereço do relay</string>
+    <string name="push_relay_send">Enviar link</string>
+    <string name="push_relay_remove">Remover</string>
+    <string name="push_relay_remove_ask">Remover este relay?</string>
+    <string name="push_relay_remove_about">Os pushes param. Seus computadores e o Google esquecem este telefone.</string>
+    <string name="push_relay_no_address">Digite um endereço como https://relay.example.com.</string>
+    <string name="push_relay_not_https">O endereço precisa começar com https://.</string>
+    <string name="push_relay_unreachable">Não foi possível acessar este relay. Verifique o endereço e sua conexão.</string>
+    <string name="push_relay_not_a_relay">Não há nenhum relay neste endereço.</string>
+    <string name="push_relay_too_old">Este relay é antigo demais para esta versão do app. Quem o mantém precisa publicá-lo de novo.</string>
+    <string name="push_relay_not_ready">Este relay ainda não conhece este app. Quem o mantém precisa adicionar o google-services.json do app.</string>
+    <string name="push_relay_no_google">Os pushes precisam do Google Play Services, que este telefone não tem.</string>
+    <string name="push_relay_replaces">Substitui %s.</string>
+    <string name="push_relay_password">Senha</string>
+    <string name="push_relay_no_password">Este relay pede uma senha. Quem o mantém pode informá-la.</string>
+    <string name="push_relay_wrong_password">Esta senha está incorreta.</string>
+    <string name="push_relay_name_goes">O Google ainda não excluiu o nome antigo deste telefone. O app continua tentando. Um novo relay começa a funcionar no máximo em %s.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Dodaj agenta</string>
+    <string name="agent_edit">Zarządzaj agentami</string>
+    <string name="agent_local">Lokalne polecenie ACP</string>
+    <string name="agent_local_note">Uruchom program dostępny na komputerze.</string>
+    <string name="agent_chatgpt">Użyj subskrypcji ChatGPT. T3 Code instaluje i obsługuje Codex.</string>
+    <string name="agent_existing">Użyj zainstalowanego polecenia Codex.</string>
+    <string name="agent_configure">Konfiguruj %1$s</string>
+    <string name="agent_computer">Używaj na tych komputerach</string>
+    <string name="agent_identity">Nazwa konta</string>
+    <string name="agent_color">Kolor, np. #36A395</string>
+    <string name="agent_config">Folder konfiguracji</string>
+    <string name="agent_second">Osobny folder konta</string>
+    <string name="agent_launch">Argumenty uruchamiania</string>
+    <string name="agent_argument">Argument %1$d</string>
+    <string name="agent_arg_add">Dodaj argument</string>
+    <string name="agent_arg_remove">Usuń argument %1$d</string>
+    <string name="agent_args">Argumenty</string>
+    <string name="agent_invalid_color">Po # wpisz sześć cyfr lub liter od A do F.</string>
+    <string name="agent_invalid_variable">Zacznij od litery lub _. Użyj do 128 liter, cyfr i podkreśleń.</string>
+    <string name="agent_saved_name">Przed zmianą nazwy zapisanego sekretu wpisz wartość ponownie.</string>
+    <string name="agent_trusted">To polecenie działa z Twoimi uprawnieniami na %1$s. Używaj tylko zaufanych programów.</string>
+    <string name="agent_failed">Nie udało się zapisać na %1$s. Sprawdź listę przed ponowną próbą.</string>
+    <string name="agent_saved">Zapisano na %1$s</string>
+    <string name="agent_reset">Przywróć ustawienia domyślne</string>
+    <string name="agent_remove_detail">Zmieni to listę modeli dla wszystkich na %1$s. Rozmowy pozostaną.</string>
+    <string name="agent_advanced">Opcje zaawansowane</string>
+</resources>

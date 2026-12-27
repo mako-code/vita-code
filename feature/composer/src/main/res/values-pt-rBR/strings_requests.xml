@@ -1,0 +1,7 @@
+<resources>
+    <string name="composer_question_title">Pergunta</string>
+    <string name="composer_question_number">Pergunta %1$d de %2$d</string>
+    <string name="composer_approval_title">Aprovação</string>
+    <string name="composer_answer_field">Resposta</string>
+    <string name="composer_skip_question">Pular</string>
+</resources>

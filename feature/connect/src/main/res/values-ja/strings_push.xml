@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">プッシュ</string>
+    <string name="push_wake_about">新しいことがあるとGoogleがこのスマートフォンを起こし、内容はお使いのコンピューターだけが伝えます。</string>
+    <string name="push_without">%sからはプッシュが届きません。このスマートフォンは下の設定のとおり接続を保ちます。</string>
+    <string name="push_without_open">%sからはプッシュが届きません。ここでは暗号化なしで接続しているためです。T3 ConnectかTailscaleを使うと届きます。</string>
+    <string name="push_relay">リレー</string>
+    <string name="push_relay_none">未設定</string>
+    <string name="push_relay_about">コンピューターに接続していないときにこのスマートフォンを起こす場合だけ必要です。</string>
+    <string name="push_relay_intro">アプリがコンピューターに接続している間は、リレーがなくても通知が届きます。リレーが必要なのは、接続していないスマートフォンを起こす場合だけです。リレーは各自が自分のFirebaseプロジェクトで用意します。手順はVita Codeのソースコードの「relay」フォルダにあります。</string>
+    <string name="push_relay_privacy">リレーに見えるのは、コンピューターに新しいことがあった時刻とその種類、実行の結果、プロジェクト・スレッド・実行のIDです。メッセージ、名前、コードは見えません。他の人のリレーではVita Codeのものとは別のソフトウェアが動いている可能性があるため、信頼できるものだけを使ってください。</string>
+    <string name="push_relay_field">リレーのアドレス</string>
+    <string name="push_relay_use">プッシュに使う</string>
+    <string name="push_relay_checking">確認中…</string>
+    <string name="push_relay_scan">コードをスキャン</string>
+    <string name="push_relay_in_use">このスマートフォンはこのリレーを使っています。</string>
+    <string name="push_relay_alerts_off">通知をオンにするとプッシュが届きます。</string>
+    <string name="push_relay_share">リレーを共有</string>
+    <string name="push_relay_share_about">別のスマートフォンでこのコードをスキャンするか、リンクを開いてください。これを持つ人は誰でもこのリレーを使えます。</string>
+    <string name="push_relay_code">リレーのアドレスのQRコード</string>
+    <string name="push_relay_send">リンクを送信</string>
+    <string name="push_relay_remove">削除</string>
+    <string name="push_relay_remove_ask">このリレーを削除しますか？</string>
+    <string name="push_relay_remove_about">プッシュは届かなくなります。コンピューターとGoogleからこのスマートフォンの情報が消えます。</string>
+    <string name="push_relay_no_address">https://relay.example.com のようなアドレスを入力してください。</string>
+    <string name="push_relay_not_https">アドレスは https:// で始まる必要があります。</string>
+    <string name="push_relay_unreachable">このリレーに接続できません。アドレスと接続を確認してください。</string>
+    <string name="push_relay_not_a_relay">このアドレスにリレーはありません。</string>
+    <string name="push_relay_too_old">このリレーはこのバージョンのアプリには古すぎます。管理者がもう一度公開する必要があります。</string>
+    <string name="push_relay_not_ready">このリレーはまだこのアプリに対応していません。管理者がアプリのgoogle-services.jsonを追加する必要があります。</string>
+    <string name="push_relay_no_google">プッシュにはGoogle Play開発者サービスが必要ですが、このスマートフォンにはありません。</string>
+    <string name="push_relay_replaces">%s の代わりに使われます。</string>
+    <string name="push_relay_password">パスワード</string>
+    <string name="push_relay_no_password">このリレーにはパスワードが必要です。管理者に確認してください。</string>
+    <string name="push_relay_wrong_password">パスワードが違います。</string>
+    <string name="push_relay_name_goes">Googleはこのスマートフォンの古い名前をまだ削除していません。アプリは再試行を続けます。新しいリレーは遅くとも%sに使えるようになります。</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Obrazy</string>
+    <string name="thread_gallery_none">Nie ma jeszcze obrazów</string>
+    <string name="thread_gallery_none_detail">Tu pojawiają się zrzuty ekranu i filmy, które agenci tworzą, pokazują lub oglądają.</string>
+    <string name="thread_gallery_in_chat">Pokaż na czacie</string>
+    <string name="thread_gallery_gone">Nie ma go już na komputerze</string>
+    <string name="thread_gallery_copy">Obrazu nie ma już na %1$s. To mała kopia z tego telefonu.</string>
+    <string name="thread_gallery_away">%1$s nie jest połączony. Widzisz to, co ten telefon już widział.</string>
+    <string name="thread_gallery_older">Przejrzyj starsze czaty</string>
+    <string name="thread_gallery_looking">Przeglądanie czatów</string>
+    <string name="thread_gallery_earlier">Wczytaj wcześniejsze obrazy</string>
+    <string name="thread_gallery_compare">Porównaj</string>
+    <string name="thread_gallery_before">Przed</string>
+    <string name="thread_gallery_after">Po</string>
+    <string name="thread_gallery_today">Dzisiaj</string>
+    <string name="thread_gallery_yesterday">Wczoraj</string>
+    <string name="thread_gallery_divider">Linia między przed i po</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d obraz</item>
+        <item quantity="few">%1$d podobne obrazy</item>
+        <item quantity="many">%1$d podobnych obrazów</item>
+        <item quantity="other">%1$d podobnego obrazu</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d obrazu nie ma już na komputerze</item>
+        <item quantity="few">%1$d obrazów nie ma już na komputerze</item>
+        <item quantity="many">%1$d obrazów nie ma już na komputerze</item>
+        <item quantity="other">%1$d obrazu nie ma już na komputerze</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d obraz na tym czacie</item>
+        <item quantity="few">Wszystkie %1$d obrazy</item>
+        <item quantity="many">Wszystkie %1$d obrazów</item>
+        <item quantity="other">Wszystkie %1$d obrazu</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">Nie udało się otworzyć niektórych czatów. Dotknij, aby spróbować ponownie.</string>
+    <string name="thread_gallery_read_access">Ten telefon nie może odczytywać czatów na komputerze %1$s.</string>
+</resources>

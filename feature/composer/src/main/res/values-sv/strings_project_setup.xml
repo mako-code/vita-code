@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Det gick inte att läsa in mappar. Du kan ange hela sökvägen.</string>
+    <string name="composer_folder_no_match">Inga mappar matchar namnet.</string>
+    <string name="composer_folder_no_children">Inga undermappar här.</string>
+    <string name="composer_publish_sign_in">Det valda kontot är inte längre tillgängligt. Välj var du vill publicera eller välj Inget arkiv.</string>
+    <string name="composer_publish_incomplete">Projektet skapades men datorn bekräftade inte det privata arkivet. Kontrollera projektet innan du försöker igen.</string>
+    <string name="composer_remote_private">Adressen innehåller inloggningsuppgifter. Ta bort dem och logga in på datorn.</string>
+</resources>

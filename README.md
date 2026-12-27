@@ -1,0 +1,109 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.png">
+  <img alt="Vita Code" src="docs/images/header-light.png" width="100%">
+</picture>
+
+Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/t3code) servers, built with Kotlin and Jetpack Compose.
+
+[![Latest release](https://img.shields.io/github/v/release/mako-code/vita-code?label=release&color=187864)](https://github.com/mako-code/vita-code/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-52616b)](LICENSE) [![CI](https://github.com/mako-code/vita-code/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mako-code/vita-code/actions/workflows/ci.yml)
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/phones-small.png">
+  <img alt="Home shows two running agents. An offline search thread shows a test result. The pull request list shows changes and their checks." src="docs/images/phones.png" width="100%">
+</picture>
+
+## What you can do
+
+- **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Read saved conversations and queue messages while offline.
+- **Gallery** · Tap the picture icon beside the Home heading to see pictures across chats. It moves to the search bar as you scroll. The same icon in a chat shows just that conversation. Compare pictures, check older chats or jump back to the original message.
+- **Sharing** · Send text, pictures and files from other apps to a thread.
+- **Code review** · Browse files and diffs, comment on lines, see what changed since your last review, review pull requests and follow issues.
+- **Tools** · Open a terminal on your computer, preview local web pages and check the usage limits of your accounts.
+- **Agents** · Install and update supported providers, configure agents from the Agent Client Protocol (ACP) registry and open existing agent sessions.
+- **Computers** · See threads from all your computers in one list or filter by computer. Manage access and choose which computers receive an agent configuration.
+- **Usage** · Connect a quota source, change the reporting period or open your 2026 recap with `/wrapped`.
+- **Alerts** · Get notified when an agent needs input, finishes or fails.
+- **Widgets** · Check agent activity and account usage on your home screen.
+- **Wide screens** · View a thread alongside its files, changes or terminal.
+- **Pets** · Keep a pet on the message box. It grows as you work.
+- **Languages** · Choose from 11 languages in Settings.
+
+## Install
+
+You need Android 12 or later and a computer running T3 Code. Choose **Look around first** to try the app with sample threads before connecting.
+
+- **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
+- **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.
+
+### Updates
+
+Already using Vita Code? Keep the app installed to preserve your connections and drafts. If your version cannot find an update, download the latest APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and install it over the existing app. If Android reports a signature mismatch, stop and check where you obtained the original app.
+
+If you installed the APK yourself, the app looks for new versions in the [releases of this repository](https://github.com/mako-code/vita-code/releases) and tells you when there is one. To look by hand, open **Settings → Updates** and tap **Check for updates**. Tap **Download**, then **Install**. Android asks you to allow Vita Code to install apps.
+
+On the same page you can choose **Automatically on Wi-Fi** or turn the check off. Before it installs a file, the app compares its size, checksum, version and signature. If a store or Obtainium installed the app, it is updated there and the page does not appear.
+
+## Connect a computer
+
+1. Connect the phone and computer to the same trusted Wi-Fi network.
+2. In T3 Code on the computer, open **Settings → Sharing & access**. Enable **Network access** and create a pairing code. You can also run `t3 pair`.
+3. In Vita Code, tap **Connect a computer**. Scan the QR code or choose the computer under **On this network** and enter the code.
+
+For remote access, enable **T3 Connect** under **Sharing & access** and sign in to the same account on your phone. Only approve a pairing request if the codes match.
+
+### Add a project from GitHub
+
+When your computer is signed in to GitHub.com, choose **Add project → GitHub** to browse the account’s public repositories. Search the loaded list or enter `owner/name` directly. Picking a repository opens the destination screen. Check the computer and folder, then tap **Clone project**.
+
+**Include private repos** accepts an optional [fine-grained token with read-only metadata access](https://docs.github.com/en/rest/repos/repos#list-repositories-for-the-authenticated-user) for the repositories you choose. This changes what the phone can list. Cloning still uses the computer’s own access. You can also enter private repository names directly without a token on your phone.
+
+### Read and revisit a chat
+
+Agent replies appear in bubbles on the left. In **Settings → Chat → Reading**, you can switch off **Chat bubbles** or change **Vibrate while an answer arrives** independently. Opening an existing conversation stays quiet.
+
+Use the menu on a request or reply to bookmark it. Once you have a bookmark, open **Bookmarks** from the chat menu to jump back to it. Bookmarks stay on this device. On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
+
+### Reuse a prompt
+
+Pin frequently used prompts to bring them to the top of matching results. In a saved prompt, write `{{?file}}` wherever you want a file name. Choose the prompt from the slash menu and fill in the field once to replace every occurrence. Review the draft before sending.
+
+### Polish a prompt
+
+Press and hold **Send** to polish a draft. Review the result before sending it. Select a model in **Settings → Writing help → Model for each task → Polish**.
+
+To use Codex without starting a chat, select the same account and model as the computer’s **Text cleanup model**. **Automatic** also uses cleanup when the computer supports it. Changing the cleanup model requires confirmation because it affects dictation and automatic writing help for everyone on that computer. With a different model or an older server, the provider may keep a chat.
+
+## Notifications
+
+Turn on alerts under **Settings → Notifications**. There are two ways to get them.
+
+- **Stay connected** · The phone keeps its connection to your computers. **While agents work** rests a few minutes after the last agent finishes. **Always** also notices work that was started elsewhere and uses a little more battery. This needs no setup.
+- **Your own push relay** · A relay wakes the phone when it is not connected. There is no relay in the app and no shared one. [Run your own](relay/README.md) with a Firebase project of your own, then enter its address and password under **Settings → Notifications → Relay**.
+
+The relay gets a signed message from your computer when there is news and passes a wake-up without content to the phone through Firebase Cloud Messaging. The phone then asks your computer what is new.
+
+## Privacy
+
+Your computer runs the agents. Vita Code sends messages, attachments, dictation and commands to the connected T3 Code server. Its settings determine which providers receive that data. Writing assistance can use another computer if you select one. Use an encrypted connection on untrusted networks.
+
+T3 Connect uses T3’s sign-in and relay services. Update checks contact GitHub. Opening the GitHub.com repository picker sends the public login to GitHub. Filtering happens on the phone. If you enter an optional token, the phone sends it only to GitHub and discards it when you leave the list. Opening external content can contact the site that hosts it. Vita Code sends no usage analytics or automatic crash reports. Saved conversations, drafts and crash reports are stored on the phone.
+
+## Build
+
+Install JDK 17 and the [Android SDK packages](CONTRIBUTING.md#setup). Set `ANDROID_HOME` or put `sdk.dir` in an untracked `local.properties`.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+The debug APK is in `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Questions and contributions
+
+[Ask a question](https://github.com/mako-code/vita-code/issues/new?template=question.yml), [report a bug or suggest a feature](https://github.com/mako-code/vita-code/issues/new/choose), or read the [contribution guide](CONTRIBUTING.md) and [changelog](CHANGELOG.md). Please [report security problems privately](SECURITY.md).
+
+## License
+
+Vita Code’s source code is available under the [MIT license](LICENSE). The released APK also includes components under other terms, including Google Play services. See the [third-party notices](licenses/).
+
+Vita Code is an independent, unofficial project maintained by [mako-code](https://github.com/mako-code). It is not affiliated with, endorsed by or maintained by T3 Tools, Inc.

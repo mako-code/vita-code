@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Ten komputer nie jest już sparowany.</string>
+    <string name="composer_choose_computer">Wybierz inny komputer</string>
+    <string name="composer_setup_hosts">Skonfiguruj hosty kodu</string>
+    <string name="composer_hosts_unavailable">Nie udało się wczytać hostów kodu.</string>
+    <string name="composer_public_of">Publiczne · %1$s</string>
+    <string name="composer_forget_token">Zapomnij token</string>
+    <string name="composer_private_access">Uwzględnij prywatne</string>
+    <string name="composer_fork_label">Fork</string>
+    <string name="composer_archived_label">Zarchiwizowane</string>
+    <string name="composer_token_refused">GitHub odmówił dostępu. Sprawdź token i jego uprawnienia do repozytoriów.</string>
+    <string name="composer_repo_limit">Osiągnięto limit żądań GitHub. Spróbuj ponownie później.</string>
+    <string name="composer_repos_unavailable">Nie udało się wczytać repozytoriów. Możesz wpisać właściciel/nazwa.</string>
+    <string name="composer_change_token">Zmień token</string>
+    <string name="composer_repos_empty">Brak repozytoriów do wyświetlenia. Wpisz właściciel/nazwa, aby wyszukać repozytorium na komputerze.</string>
+    <string name="composer_repos_no_matches">Brak wyników wśród wczytanych repozytoriów.</string>
+    <string name="composer_load_more_repos">Wczytaj więcej repozytoriów</string>
+    <string name="composer_filter_repos">Szukaj lub wpisz właściciel/nazwa</string>
+    <string name="composer_token_note">Użyj tokenu szczegółowego z dostępem tylko do odczytu metadanych wybranych repozytoriów. Vita wysyła go wyłącznie do GitHub i usuwa po opuszczeniu listy. Komputer nadal musi mieć uprawnienia do klonowania.</string>
+    <string name="composer_github_token">Token dostępu GitHub</string>
+    <string name="composer_load_repos">Wczytaj repozytoria</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Antwortvorschau anzeigen</string>
+    <string name="thread_detail_hide_preview">Antwortvorschau ausblenden</string>
+    <string name="thread_detail_filter">Nach Anfrage oder Antwort filtern</string>
+    <string name="thread_detail_no_match">Keine geladene Anfrage oder Antwort passt</string>
+    <string name="thread_detail_older_unloaded">Ältere Anfragen sind nicht geladen. Die Nummern beginnen bei der ältesten angezeigten.</string>
+    <string name="thread_detail_open_chat">Chat öffnen</string>
+    <string name="thread_detail_read_only">Nur Lesen</string>
+    <string name="thread_detail_reader_offline">%1$s ist nicht verbunden. Was hier steht, ist möglicherweise veraltet.</string>
+    <string name="thread_detail_reconnect">Neu verbinden</string>
+    <string name="thread_detail_route">Von %1$s nach %2$s</string>
+    <string name="thread_detail_move_offline">%1$s muss zuerst verbunden sein.</string>
+    <string name="thread_detail_move_access">Dieses Telefon darf auf %1$s keine Threads verschieben.</string>
+    <string name="thread_detail_move_turn">Die aktuelle Runde muss zuerst enden.</string>
+    <string name="thread_detail_source_app">App von %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Vom Agenten erstellte Seite · %1$s</string>
+    <string name="thread_detail_back_to_chat">Zurück zum Chat</string>
+    <string name="thread_detail_current_step">Aktueller Schritt</string>
+    <string name="thread_detail_next_step">Nächster Schritt</string>
+    <string name="thread_detail_preview">Vorschau</string>
+    <string name="thread_detail_loading_original">Original wird geladen…</string>
+    <string name="thread_detail_runs">Ausführungen</string>
+    <string name="thread_detail_never_run">Keine Ausführung aufgeführt</string>
+    <string name="thread_detail_show_all">Alle %1$d anzeigen</string>
+    <string name="thread_detail_jump_failure">Zum Fehler springen</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d erledigter Schritt</item>
+        <item quantity="other">%1$d erledigte Schritte</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d erledigt</item>
+        <item quantity="other">%1$d erledigt</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d fehlgeschlagen</item>
+        <item quantity="other">%1$d fehlgeschlagen</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d in Arbeit</item>
+        <item quantity="other">%1$d in Arbeit</item>
+    </plurals>
+</resources>

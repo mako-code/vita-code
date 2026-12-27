@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">コード</string>
+    <string name="core_text_wrap_lines">行を折り返す</string>
+    <string name="core_text_on">オン</string>
+    <string name="core_text_off">オフ</string>
+    <string name="core_text_copy_code">コードをコピー</string>
+    <string name="core_text_done">完了</string>
+    <string name="core_text_not_done">未完了</string>
+    <string name="core_text_open_state">展開済み</string>
+    <string name="core_text_closed_state">折りたたみ済み</string>
+    <string name="core_text_close">閉じる</string>
+    <string name="core_text_open">開く</string>
+    <string name="core_text_table">表</string>
+    <string name="core_text_copy_table">表をコピー</string>
+    <string name="core_text_copy">コピー</string>
+    <string name="core_text_copy_as_markdown">Markdown としてコピー</string>
+    <string name="core_text_copy_options">コピーのオプション</string>
+    <string name="core_text_no_app_on_this_phone_opens">このスマートフォンには、このリンクを開けるアプリがありません。</string>
+    <string name="core_text_open_link">リンクを開く</string>
+    <string name="core_text_copy_link">リンクをコピー</string>
+    <string name="core_text_video">動画</string>
+    <string name="core_text_sound">音声</string>
+    <string name="core_text_image">画像</string>
+    <string name="core_text_view">表示</string>
+    <string name="core_text_image_unavailable">画像を利用できません。%1$s</string>
+    <string name="core_text_image_unavailable_2">画像を利用できません</string>
+    <string name="core_text_load_from">%1$sから読み込む</string>
+    <string name="core_text_loading_image">画像を読み込んでいます…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">このスマートフォンでは数式を表示できません。</string>
+    <string name="core_text_formula">数式</string>
+    <string name="core_text_formula_2">数式: %1$s</string>
+    <string name="core_text_show_diagram">図を表示</string>
+    <string name="core_text_show_code">コードを表示</string>
+    <string name="core_text_unable_to_draw_this_diagram">この図を表示できません。%1$s</string>
+    <string name="core_text_diagram">図</string>
+    <string name="core_text_view_full_screen">全画面で表示</string>
+    <string name="core_text_save_image">画像を保存</string>
+    <string name="core_text_saved_to_pictures">「ピクチャ」に保存しました。</string>
+    <string name="core_text_the_image_couldnt_be_saved">画像を保存できませんでした。</string>
+    <string name="core_text_the_renderer_didnt_answer">描画処理が応答しませんでした。</string>
+    <string name="core_text_the_picture_couldnt_be_read">画像を読み込めませんでした。</string>
+    <string name="core_text_could_not_load_earlier_activity">以前のアクティビティを読み込めませんでした。</string>
+    <string name="core_text_the_computer_didnt_say_why">コンピューターから理由の通知はありませんでした</string>
+    <string name="core_text_show_all">%1$s 行すべてを表示</string>
+    <string name="core_text_show_less">一部だけ表示</string>
+</resources>

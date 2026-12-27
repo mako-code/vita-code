@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1 behöver dig</string>
+    <string name="app_widget_example_1">Laga kassan</string>
+    <string name="app_widget_example_2">Skriv tester för återbetalningar</string>
+    <string name="app_widget_example_3">Uppdatera startsidan</string>
+</resources>

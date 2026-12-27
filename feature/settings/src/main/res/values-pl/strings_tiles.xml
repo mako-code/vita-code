@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tile">Przed wątkiem</string>
+    <string name="settings_tile_sign_progress">Własny znak</string>
+    <string name="settings_tile_sign">Własny znak, zawsze nieruchomy</string>
+    <string name="settings_tile_state">Stan</string>
+    <string name="settings_tile_agent">Agent</string>
+    <string name="settings_tile_emoji">Emoji</string>
+    <string name="settings_tile_letter">Litera</string>
+    <string name="settings_tile_nothing">Nic</string>
+    <string name="settings_tile_pictures">Obrazy projektów</string>
+    <string name="settings_tile_pictures_about">Obraz projektu ma pierwszeństwo przed jego znakiem</string>
+    <string name="settings_tile_works">Porównuje oba motywy</string>
+    <string name="settings_tile_asks">Prosi o uruchomienie polecenia</string>
+</resources>

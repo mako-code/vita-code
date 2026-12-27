@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">%1$s 内存不足</string>
+    <string name="core_pressure_disk">%1$s 的磁盘空间即将用尽</string>
+    <string name="core_pressure_io">%1$s 正在等待磁盘</string>
+    <string name="core_pressure_cpu">%1$s 负载过高</string>
+    <string name="core_pressure_memory_about">系统释放内存时智能体会一直等待，因此可能停止响应。停止占用最多的一个有助于其他智能体运行。</string>
+    <string name="core_pressure_mac_usage">智能体及其工具在这台 Mac 上约占用 %1$s。</string>
+    <string name="core_pressure_mac">智能体及其工具会计入这台 Mac 的内存占用。</string>
+    <string name="core_pressure_disk_left">剩余 %1$s。磁盘满后智能体会失败。请删除不再需要的工作树。</string>
+    <string name="core_pressure_disk_about">磁盘满后智能体会失败。请删除不再需要的工作树。</string>
+    <string name="core_pressure_cpu_about">一些任务正在等待空闲的处理器。</string>
+    <string name="core_pressure_io_about">一些任务正在等待磁盘读写。</string>
+    <string name="core_agent_shared">%1$s（共用）</string>
+    <plurals name="core_cores">
+        <item quantity="other">%1$s 个核心</item>
+    </plurals>
+</resources>

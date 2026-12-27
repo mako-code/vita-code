@@ -1,0 +1,17 @@
+{
+  "about": "Made up keys. The app has to seal exactly these addresses, padded so that their length says nothing, and the relay has to open them.",
+  "privateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgpH/dwd/2RGRQMznXlLFnpSXLYEURNuUzLShLwztoXb2hRANCAASFh+TTnwoFGE753/t4Lg4UU2BDRaXhE3geL4g8L0c9urC57C7B9WAerYJ8PlXV32ABjTtoa3zu1pt2qjKwoF3m",
+  "publicKey": "BIWH5NOfCgUYTvnf-3guDhRTYENFpeETeB4viDwvRz26sLnsLsH1YB6tgnw-VdXfYAGNO2hrfO7Wm3aqMrCgXeY",
+  "oneTimePrivate": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgIJo2x5J91O+x+/oDGX769vhhZ9J0AqGJkCQGtxYLFiihRANCAAR/cGP2qG97UhUoRvRuJaGoPGFoVIESSScLbLH3A59Tvt/0xaa5k0jwLrmJIKJeJqjQ46J22bema8JxXAsvOSg9",
+  "oneTimePublic": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEf3Bj9qhve1IVKEb0biWhqDxhaFSBEkknC2yx9wOfU77f9MWmuZNI8C65iSCiXiao0OOidtm3pmvCcVwLLzkoPQ==",
+  "place": {
+    "fid": "cH3kZs8wQ0aB1cD2eF3gH4",
+    "secret": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+    "word": "kP3xW9qLm2ab",
+    "urgent": true,
+    "until": 1798000000000
+  },
+  "address": "AQR_cGP2qG97UhUoRvRuJaGoPGFoVIESSScLbLH3A59Tvt_0xaa5k0jwLrmJIKJeJqjQ46J22bema8JxXAsvOSg9Lt4dVWmfQCQPP2nN9nOhJ_ZasB6zvajnh1Qd6gF4fUZcUJGzs0MQTbcx6MHt--EB7whHP86jSf0WtVUXiyQqYHurzmn7AjYLbbepRVAZxq94LTFVV4jNa3PLWT6dcQ49e6lF_nIBDg9RLTnolx24r7dOzlBxa68Bu5EiLIMSk1wzYlJYmMxaE2aAVE85tD-f4PoBGuI259eE-WorQsMq1BKFAQacOqM8dmgUOZFn7rjwkrn0FTeU3EL_0kvIbSKyriE5jSD-vMv2Nw0VaKAPUHtxPDtOsU6MJ2DaE2YhvkCPAdtlJufBs-sOUr5ZGnY1Hg13L_cm9d3fRCmh-l9dRYu66r7ZXdSgKVbfF8SVzpt0KsNsZu6j4tcLs2wfe9loGM5uZAkW8Gyl7kAJ-0azQ4YX45uXYgnZQIhbgTWqthJVaw",
+  "password": "a-password-of-ours",
+  "addressWithPassword": "AQR_cGP2qG97UhUoRvRuJaGoPGFoVIESSScLbLH3A59Tvt_0xaa5k0jwLrmJIKJeJqjQ46J22bema8JxXAsvOSg9Lt4dVWmfQCQPP2nN9nOhJ_ZasB6zvajnh1Qd6gF4fUZcUJGzs0MQTbcx6MHt--EB7whHP86jSf0WtVUXiyQqYHurzmn7AjYLbbepRVAZxq94LTFVV4jNa3PLWT6dcQ49e6lF_nIBDg9RLTnolx24r7dOzlBxa68Bu5EiLIMSk1wzYlJYmMxaE2aAVE85tD-f4KsDSqNltIDLqy4pWMFr2ULEUlXLdfF4eydSNN4yvOvyz7n0FTeU3EL_0kvIbSKyriE5jSD-vMv2Nw0VaKAPUHtxPDtOsU6MJ2DaE2YhvkCPAdtlJufBs-sOUr5ZGnY1Hg13L_cm9d3fRCmh-l9dRYu66r7ZXdSgKVbfF8SVzpt0KsNsZu6j4tcLs2wfe9loGM5uZAkW8Gyl7kAJ-0azQ4YXP_JTwZFlBFgovFK1VLZlpQ"
+}

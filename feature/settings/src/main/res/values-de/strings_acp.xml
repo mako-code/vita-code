@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">ACP-Agenten</string>
+    <string name="acp_add">ACP-Agent hinzufügen</string>
+    <string name="acp_registry">ACP-Registry</string>
+    <string name="acp_where">Wähle einen Agenten für %1$s.</string>
+    <string name="acp_fetch_failed">Die Liste konnte nicht geladen werden. Prüfe Verbindung und T3 Code-Version auf diesem Computer.</string>
+    <string name="acp_added">Schon hinzugefügt</string>
+    <string name="acp_trust">Drittanbieter-Software wird auf %1$s installiert. Sie kann mit deinen Rechten Dateien lesen und ändern. Füge nur vertrauenswürdige Agenten hinzu.</string>
+    <string name="acp_no_checksum">Für diesen Download steht keine SHA-256-Prüfsumme im Verzeichnis.</string>
+    <string name="acp_confirm">Auf %1$s installieren</string>
+    <string name="acp_add_failed">Installation nicht bestätigt. Prüfe vor dem nächsten Versuch die Agenten auf dem Computer.</string>
+    <string name="acp_changed">Der Download stimmt nicht mit dem Eintrag überein. Öffne das Verzeichnis erneut und prüfe ihn.</string>
+    <string name="acp_remove">Agent entfernen</string>
+    <string name="acp_remove_detail">Entfernt den Agenten von %1$s und löscht den verwalteten Download, falls ihn niemand mehr nutzt. Chats bleiben erhalten.</string>
+    <string name="acp_leftover">Agent entfernt. Prüfe den Computer auf verbliebene Dateien.</string>
+    <string name="acp_action_failed">Die Änderung wurde nicht bestätigt. Aktualisiere die Ansicht und versuche es erneut.</string>
+    <string name="acp_sessions">Agentensitzungen</string>
+    <string name="acp_choose_project">Projekt auf %1$s wählen</string>
+    <string name="acp_need_project">Füge zuerst ein Projekt auf diesem Computer hinzu.</string>
+    <string name="acp_session_failed">Die Sitzungen dieses Agenten konnten nicht geladen werden.</string>
+    <string name="acp_no_sessions">Dieser Agent hat keine Sitzungen in diesem Projekt.</string>
+    <string name="acp_more">Mehr laden</string>
+    <string name="acp_open">Chat öffnen</string>
+    <string name="acp_import">Als Chat importieren</string>
+    <string name="acp_finish">Verlauf fertig importieren</string>
+    <string name="acp_delete_ask">„%1$s“ dauerhaft von %2$s löschen?</string>
+    <string name="acp_working">Änderungen werden übernommen…</string>
+</resources>

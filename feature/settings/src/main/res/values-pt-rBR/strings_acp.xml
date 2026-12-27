@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">Agentes ACP</string>
+    <string name="acp_add">Adicionar um agente ACP</string>
+    <string name="acp_registry">Registro ACP</string>
+    <string name="acp_where">Escolha um agente para executar em %1$s.</string>
+    <string name="acp_fetch_failed">Não foi possível carregar o registro. Verifique a conexão e a versão do T3 Code neste computador.</string>
+    <string name="acp_added">Já adicionado</string>
+    <string name="acp_trust">Isso instala software de terceiros em %1$s. Ele pode ler e alterar arquivos com suas permissões. Adicione apenas agentes confiáveis.</string>
+    <string name="acp_no_checksum">O registro não informa uma soma SHA-256 para este download.</string>
+    <string name="acp_confirm">Instalar em %1$s</string>
+    <string name="acp_add_failed">Não foi possível confirmar a instalação. Verifique os agentes no computador antes de tentar de novo.</string>
+    <string name="acp_changed">O download não corresponde a este item. Reabra o registro para conferir.</string>
+    <string name="acp_remove">Remover agente</string>
+    <string name="acp_remove_detail">Remove o agente de %1$s e exclui o download gerenciado se não estiver mais em uso. As conversas permanecem.</string>
+    <string name="acp_leftover">Agente removido. Verifique se há arquivos restantes no computador.</string>
+    <string name="acp_action_failed">Não foi possível confirmar a alteração. Atualize e tente de novo.</string>
+    <string name="acp_sessions">Sessões do agente</string>
+    <string name="acp_choose_project">Escolha um projeto em %1$s</string>
+    <string name="acp_need_project">Primeiro, adicione um projeto neste computador.</string>
+    <string name="acp_session_failed">Não foi possível carregar as sessões deste agente.</string>
+    <string name="acp_no_sessions">Este agente não tem sessões neste projeto.</string>
+    <string name="acp_more">Carregar mais</string>
+    <string name="acp_open">Abrir conversa</string>
+    <string name="acp_import">Importar como conversa</string>
+    <string name="acp_finish">Concluir a importação do histórico</string>
+    <string name="acp_delete_ask">Excluir “%1$s” de %2$s permanentemente?</string>
+    <string name="acp_working">Aplicando alterações…</string>
+</resources>

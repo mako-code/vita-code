@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In the menu of a sent message, and for what stands in the message box. The words are kept on the phone to be used again. -->
+    <string name="core_prompt_save">Save as prompt</string>
+    <string name="core_prompt_saved">Saved. Type / to use it.</string>
+    <string name="core_prompt_there">You have this prompt already.</string>
+</resources>

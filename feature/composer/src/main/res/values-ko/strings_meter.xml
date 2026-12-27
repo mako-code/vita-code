@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">헤더 링</string>
+    <string name="composer_ring_model">모델 사용량</string>
+    <string name="composer_ring_used">모델 사용량: %1$s 사용</string>
+</resources>

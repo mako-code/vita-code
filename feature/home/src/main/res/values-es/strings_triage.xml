@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Estado</string>
+    <string name="home_filter_status_all">Todos los estados</string>
+    <string name="home_filter_none">No hay hilos que coincidan</string>
+    <string name="home_filter_change">Prueba a cambiar los filtros.</string>
+    <string name="home_could_read">No se pudo marcar como leído</string>
+    <string name="home_search_coverage">Se buscó en %1$d de %2$d equipos.</string>
+    <string name="home_search_retry">Reintentar</string>
+</resources>

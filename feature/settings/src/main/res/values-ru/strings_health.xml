@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">Процессор</string>
+    <string name="health_memory">Память</string>
+    <string name="health_disk">Диск</string>
+    <string name="health_system">Системный диск</string>
+    <string name="health_t3">%1$s с T3</string>
+    <string name="health_of">%1$s из %2$s</string>
+    <string name="health_free">%1$s свободно</string>
+    <string name="health_measured">Измерено %1$s</string>
+    <string name="health_say_processor">Процессор, загружен на %1$s</string>
+    <string name="health_say_unmeasured">Процессор, ещё не измерен</string>
+    <string name="health_say_memory">Память, занято %1$s из %2$s</string>
+    <string name="health_say_disk">%1$s, свободно %2$s из %3$s</string>
+    <string name="health_busy">Загружен на %1$s</string>
+    <string name="health_full">Память %1$s</string>
+    <string name="health_short_memory">Мало памяти</string>
+    <string name="health_short_disk">Почти нет места на диске</string>
+    <string name="health_short_io">Ждёт диск</string>
+    <string name="health_short_cpu">Перегружен</string>
+    <string name="health_short_over">Снова есть запас</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">프롬프트로 저장</string>
+    <string name="core_prompt_saved">저장했습니다. /를 입력해 사용하세요.</string>
+    <string name="core_prompt_there">이미 저장된 프롬프트입니다.</string>
+</resources>

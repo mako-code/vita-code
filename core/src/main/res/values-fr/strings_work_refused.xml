@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Du travail est encore en cours en arrière-plan. Attendez la fin ou arrêtez-le avant de renvoyer le message.</string>
+    <string name="core_background_stop">Arrêter le travail en arrière-plan ?</string>
+    <string name="core_background_effect">Le travail en arrière-plan de « %1$s » sera arrêté. Votre brouillon restera disponible pour l’envoi.</string>
+    <string name="core_background_changed">Le travail ou vos droits d’accès ont changé. Rien n’a été arrêté.</string>
+</resources>

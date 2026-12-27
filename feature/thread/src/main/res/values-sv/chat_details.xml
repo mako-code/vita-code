@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Visa förhandsvisning av svaret</string>
+    <string name="thread_detail_hide_preview">Dölj förhandsvisning av svaret</string>
+    <string name="thread_detail_filter">Filtrera på fråga eller svar</string>
+    <string name="thread_detail_no_match">Ingen inläst fråga eller inläst svar matchar</string>
+    <string name="thread_detail_older_unloaded">Äldre frågor är inte inlästa. Numreringen börjar vid den äldsta som visas.</string>
+    <string name="thread_detail_open_chat">Öppna chatten</string>
+    <string name="thread_detail_read_only">Skrivskyddad</string>
+    <string name="thread_detail_reader_offline">%1$s är inte ansluten. Det som visas här kan vara inaktuellt.</string>
+    <string name="thread_detail_reconnect">Anslut igen</string>
+    <string name="thread_detail_route">Från %1$s till %2$s</string>
+    <string name="thread_detail_move_offline">%1$s måste vara ansluten först.</string>
+    <string name="thread_detail_move_access">Den här telefonen får inte flytta trådar på %1$s.</string>
+    <string name="thread_detail_move_turn">Den pågående omgången måste avslutas först.</string>
+    <string name="thread_detail_source_app">App från %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Sida skapad av agenten · %1$s</string>
+    <string name="thread_detail_back_to_chat">Tillbaka till chatten</string>
+    <string name="thread_detail_current_step">Aktuellt steg</string>
+    <string name="thread_detail_next_step">Nästa steg</string>
+    <string name="thread_detail_preview">Förhandsvisning</string>
+    <string name="thread_detail_loading_original">Läser in originalet…</string>
+    <string name="thread_detail_runs">Körningar</string>
+    <string name="thread_detail_never_run">Ingen körning i listan</string>
+    <string name="thread_detail_show_all">Visa alla %1$d</string>
+    <string name="thread_detail_jump_failure">Gå till felet</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d klart steg</item>
+        <item quantity="other">%1$d klara steg</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d klart</item>
+        <item quantity="other">%1$d klara</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d misslyckat</item>
+        <item quantity="other">%1$d misslyckade</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d pågår</item>
+        <item quantity="other">%1$d pågår</item>
+    </plurals>
+</resources>

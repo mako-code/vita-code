@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Deine Computer lassen sich gerade nicht lesen. Sie bleiben gespeichert. Wenn das so bleibt, starte das Handy neu.</string>
+    <string name="app_vault_waiting">Ein Teil dessen, was auf diesem Handy gespeichert ist, lässt sich gerade nicht lesen. Er bleibt erhalten. Wenn das so bleibt, starte das Handy neu.</string>
+    <string name="app_vault_try">Jetzt versuchen</string>
+    <string name="app_vault_lost_signins">Die Anmeldungen auf diesem Handy lassen sich nicht mehr lesen. Kopple deine Computer neu.</string>
+    <string name="app_vault_lost">Ein Teil dessen, was auf diesem Handy gespeichert war, lässt sich nicht mehr lesen.</string>
+    <string name="app_vault_unsaved">Vita Code konnte nicht auf diesem Handy speichern. Gib etwas Speicher frei. Die App versucht es von selbst wieder.</string>
+</resources>

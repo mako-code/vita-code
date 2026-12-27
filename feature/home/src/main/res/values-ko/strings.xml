@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_headline_connecting">연결 중</string>
+    <string name="home_headline_no_computer">아직 컴퓨터 없음</string>
+    <string name="home_headline_not_connected">연결되지 않음</string>
+    <string name="home_headline_offline">휴대폰이 오프라인 상태</string>
+    <string name="home_headline_unreachable">%1$s에 연결할 수 없음</string>
+    <string name="home_headline_unreachable_all">내 컴퓨터에 연결할 수 없음</string>
+    <string name="home_headline_waiting">%1$s 대기 중</string>
+    <string name="home_headline_waits">%1$s 확인 필요</string>
+    <plurals name="home_headline_needs_you">
+        <item quantity="other">스레드 %1$d개 확인 필요</item>
+    </plurals>
+    <plurals name="home_headline_working">
+        <item quantity="other">에이전트 %1$d개 작업 중</item>
+    </plurals>
+    <string name="home_headline_quiet">조용함</string>
+    <string name="home_notice_offline">휴대폰이 오프라인 상태</string>
+    <string name="home_notice_approve">%1$s에서 이 휴대폰의 연결을 승인해야 합니다. 코드는 %2$s입니다</string>
+    <string name="home_notice_trying">다시 시도하는 중</string>
+    <string name="home_notice_reconnecting">%1$s에 다시 연결 중</string>
+    <plurals name="home_notice_reconnecting_many">
+        <item quantity="other">컴퓨터 %1$d대에 다시 연결 중</item>
+    </plurals>
+    <string name="home_notice_not_connected">연결되지 않음</string>
+    <string name="home_open_computers">컴퓨터 열기</string>
+    <string name="home_empty_no_computer">에이전트는 내 컴퓨터에서 실행됩니다. 컴퓨터를 추가하면 여기서 작업을 보고 답할 수 있습니다.</string>
+    <string name="home_empty_off_title">꺼져 있음</string>
+    <string name="home_empty_off">스레드를 보려면 설정에서 컴퓨터를 다시 켜세요.</string>
+    <string name="home_empty_unreachable_title">아직 표시할 내용 없음</string>
+    <string name="home_empty_unreachable">%1$s이(가) 연결되면 여기에 스레드가 표시됩니다.</string>
+    <string name="home_empty_unreachable_all">컴퓨터가 연결되면 여기에 스레드가 표시됩니다.</string>
+    <string name="home_empty_project_title">%1$s에 스레드 없음</string>
+    <string name="home_empty_project">이 프로젝트에서 시작한 스레드가 여기에 표시됩니다.</string>
+    <string name="home_empty_computer_title">%1$s에 스레드 없음</string>
+    <string name="home_empty_computer">이 컴퓨터에서 시작한 스레드가 여기에 표시됩니다.</string>
+    <string name="home_empty_no_project_title">아직 프로젝트 없음</string>
+    <string name="home_empty_no_project">프로젝트를 추가한 후 스레드를 시작하세요.</string>
+    <string name="home_empty_title">아직 스레드 없음</string>
+    <string name="home_empty">여기나 컴퓨터에서 시작한 스레드가 여기에 표시됩니다.</string>
+    <string name="home_add_computer">컴퓨터 추가</string>
+    <string name="home_loading_threads">스레드 불러오는 중</string>
+    <string name="home_section_unsent">전송 안 됨</string>
+    <string name="home_section_pinned">고정됨</string>
+    <string name="home_section_recent">최근</string>
+    <string name="home_section_snoozed">다시 알림</string>
+    <string name="home_section_settled">정리됨</string>
+    <string name="home_threads">스레드</string>
+    <string name="home_search_threads">스레드 검색</string>
+    <string name="home_filter">필터 및 기타</string>
+    <string name="home_filter_on">필터 및 기타, 켜짐</string>
+    <string name="home_state_open">열림</string>
+    <string name="home_state_closed">닫힘</string>
+    <string name="home_open">열기</string>
+    <string name="home_close">닫기</string>
+    <string name="home_choose">선택</string>
+    <string name="home_count_partly">%1$d+</string>
+    <string name="home_group_actions">%1$s 그룹 작업</string>
+    <string name="home_new_thread_in">%1$s에서 새 스레드</string>
+    <plurals name="home_show_more">
+        <item quantity="other">%1$d개 더 보기</item>
+    </plurals>
+    <string name="home_show_more_plain">더 보기</string>
+    <string name="home_show_less">간략히 보기</string>
+    <string name="home_loading">불러오는 중</string>
+    <string name="home_older_failed">이전 스레드를 불러올 수 없습니다. 다시 시도</string>
+    <string name="home_unsent_draft">초안</string>
+    <string name="home_unsent_failed">전송 안 됨</string>
+    <string name="home_unsent_waiting">연결되면 전송</string>
+    <string name="home_new_thread">새 스레드</string>
+    <string name="home_no_project">프로젝트 없음</string>
+    <string name="home_status_woke">깨어남</string>
+    <string name="home_status_pending">대기 중</string>
+    <string name="home_status_reconnecting">다시 연결 중</string>
+    <string name="home_status_connecting">연결 중</string>
+    <string name="home_status_offline">오프라인</string>
+    <string name="home_status_setting_up">설정 중</string>
+    <string name="home_status_goal">목표</string>
+    <string name="home_status_working">작업 중</string>
+    <string name="home_status_waiting">대기 중</string>
+    <string name="home_status_failed">실패</string>
+    <string name="home_status_limited">한도 도달</string>
+    <string name="home_status_done">완료</string>
+    <string name="home_status_setting_up_for">%1$s째 설정 중</string>
+    <string name="home_status_goal_for">목표 %1$s</string>
+    <string name="home_status_working_for">%1$s째 작업 중</string>
+    <string name="home_time_seconds">%1$d초</string>
+    <string name="home_time_minutes">%1$d분</string>
+    <string name="home_time_hours">%1$d시간 %2$d분</string>
+    <plurals name="home_subagents">
+        <item quantity="other">서브에이전트 %1$d개</item>
+    </plurals>
+    <plurals name="home_pull_stack">
+        <item quantity="other">%1$d개 스택</item>
+    </plurals>
+    <string name="home_pull_open">열림</string>
+    <string name="home_pull_draft">초안</string>
+    <string name="home_pull_merged">병합됨</string>
+    <string name="home_pull_closed">닫힘</string>
+    <string name="home_pull_failing">검사 실패</string>
+    <string name="home_pull_running">검사 실행 중</string>
+    <string name="home_pull_passed">검사 통과</string>
+    <string name="home_pull_conflicts">충돌</string>
+    <string name="home_pull_changes">수정 요청됨</string>
+    <string name="home_pull_approved">승인됨</string>
+    <string name="home_spoken_pull_open">풀 리퀘스트 %1$d 열림</string>
+    <string name="home_spoken_pull_draft">풀 리퀘스트 %1$d 초안</string>
+    <string name="home_spoken_pull_merged">풀 리퀘스트 %1$d 병합됨</string>
+    <string name="home_spoken_pull_closed">풀 리퀘스트 %1$d 닫힘</string>
+    <string name="home_spoken_syncing">동기화 대기 중</string>
+    <string name="home_spoken_wakes">%1$s 후 깨어남</string>
+    <string name="home_spoken_queued">전송 대기 중인 메시지 있음</string>
+    <string name="home_spoken_pinned">고정됨</string>
+    <string name="home_pressure_memory_row">%2$s의 메모리가 부족한 동안 %1$s 사용 중입니다. 중지하면 나머지 작업에 도움이 됩니다.</string>
+    <string name="home_pressure_cpu_row">%2$s이(가) 과부하 상태인 동안 %1$s 사용 중입니다. 중지하면 나머지 작업에 도움이 됩니다.</string>
+    <string name="home_busy_computer">사용량이 많은 컴퓨터</string>
+    <string name="home_settle">정리</string>
+    <string name="home_reopen">다시 열기</string>
+    <string name="home_snooze">다시 알림</string>
+    <string name="home_wake">깨우기</string>
+    <string name="home_pin">고정</string>
+    <string name="home_unpin">고정 해제</string>
+    <string name="home_archive">보관</string>
+    <string name="home_unarchive">보관 해제</string>
+    <string name="home_copy_link">링크 복사</string>
+    <string name="home_mark_unread">읽지 않음으로 표시</string>
+    <string name="home_delete">삭제</string>
+    <string name="home_select">선택</string>
+    <string name="home_edit">편집</string>
+    <string name="home_discard">삭제</string>
+    <string name="home_undo">실행 취소</string>
+    <string name="home_show">표시</string>
+    <string name="home_copy">복사</string>
+    <string name="home_cancel">취소</string>
+    <string name="home_save">저장</string>
+    <string name="home_hide">숨기기</string>
+    <string name="home_try_again">다시 시도</string>
+    <string name="home_more_actions">추가 작업</string>
+    <string name="home_open_pull">풀 리퀘스트 열기</string>
+    <string name="home_open_issue">이슈 열기</string>
+    <string name="home_clear_woke">깨어남 표시 지우기</string>
+    <string name="home_why_warning">경고 이유</string>
+    <plurals name="home_new_titles">
+        <item quantity="other">새 제목 생성</item>
+    </plurals>
+    <string name="home_action_partly">%1$s(%2$d)</string>
+    <string name="home_move_up">위로 이동</string>
+    <string name="home_move_down">아래로 이동</string>
+    <string name="home_move">이동</string>
+    <string name="home_move_thread">%1$s 이동</string>
+    <string name="home_arrange">스레드 정렬</string>
+    <string name="home_group_edit">그룹 편집</string>
+    <string name="home_group_ungroup">스레드 그룹 해제</string>
+    <string name="home_two_sentences">%1$s. %2$s</string>
+    <plurals name="home_done_settled">
+        <item quantity="other">스레드 %1$d개 정리됨</item>
+    </plurals>
+    <plurals name="home_done_snoozed">
+        <item quantity="other">스레드 %1$d개 다시 알림 설정됨</item>
+    </plurals>
+    <plurals name="home_done_unpinned">
+        <item quantity="other">스레드 %1$d개 고정 해제됨</item>
+    </plurals>
+    <plurals name="home_done_archived">
+        <item quantity="other">스레드 %1$d개 보관됨</item>
+    </plurals>
+    <string name="home_syncs_later">%1$s이(가) 다시 연결되면 동기화</string>
+    <plurals name="home_still_working">
+        <item quantity="other">%1$d개 아직 작업 중</item>
+    </plurals>
+    <string name="home_auto_on">다시 자동으로 정리됨</string>
+    <string name="home_auto_off">자동으로 정리되지 않음</string>
+    <string name="home_unarchived">보관 해제됨</string>
+    <string name="home_command_copied">명령 복사됨</string>
+    <string name="home_moved">이동됨</string>
+    <string name="home_project_made">프로젝트 만듦</string>
+    <string name="home_already_sending">이미 보내는 중</string>
+    <string name="home_stopped">중지됨</string>
+    <string name="home_preparing_on">%1$s에서 준비 중</string>
+    <plurals name="home_could_settle">
+        <item quantity="other">스레드 %1$d개를 정리할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_reopen">
+        <item quantity="other">스레드 %1$d개를 다시 열 수 없음</item>
+    </plurals>
+    <plurals name="home_could_wake">
+        <item quantity="other">스레드 %1$d개를 깨울 수 없음</item>
+    </plurals>
+    <plurals name="home_could_snooze">
+        <item quantity="other">스레드 %1$d개에 다시 알림을 설정할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_pin">
+        <item quantity="other">스레드 %1$d개를 고정할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_unpin">
+        <item quantity="other">스레드 %1$d개를 고정 해제할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_archive">
+        <item quantity="other">스레드 %1$d개를 보관할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_delete">
+        <item quantity="other">스레드 %1$d개를 삭제할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_rename">
+        <item quantity="other">스레드 %1$d개의 이름을 바꿀 수 없음</item>
+    </plurals>
+    <plurals name="home_could_move">
+        <item quantity="other">스레드 %1$d개를 이동할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_unread">
+        <item quantity="other">스레드 %1$d개를 읽지 않음으로 표시할 수 없음</item>
+    </plurals>
+    <plurals name="home_could_title">
+        <item quantity="other">제목 %1$d개를 작성할 수 없음</item>
+    </plurals>
+    <string name="home_could_auto">스레드의 자동 정리 설정을 변경할 수 없음</string>
+    <string name="home_could_clear">깨어남 표시를 지울 수 없음</string>
+    <string name="home_could_group">그룹을 변경할 수 없음</string>
+    <string name="home_could_snooze_group">그룹에 다시 알림을 설정할 수 없음</string>
+    <string name="home_could_undo">실행 취소할 수 없음</string>
+    <string name="home_could_unarchive">스레드 보관을 해제할 수 없음</string>
+    <string name="home_could_project">프로젝트를 만들 수 없음</string>
+    <string name="home_could_stop">에이전트를 중지할 수 없음</string>
+    <string name="home_could_prepare">준비할 수 없음</string>
+    <string name="home_snooze_passed">해당 다시 알림 시간이 지남</string>
+    <string name="home_choose_other_time">다른 시간을 선택하세요</string>
+    <string name="home_archive_busy">스레드가 작업 중입니다. 먼저 중지하세요</string>
+    <string name="home_thread_gone">스레드가 더 이상 없습니다</string>
+    <string name="home_triage_none">준비할 수 있는 연결된 컴퓨터가 없습니다</string>
+    <string name="home_triage_instead">대신 %2$s에서 %1$s을(를) 실행하세요</string>
+    <string name="home_refused_gone">해당 컴퓨터가 더 이상 연결되어 있지 않습니다.</string>
+    <string name="home_refused_not_connected">%1$s이(가) 연결되어 있지 않습니다.</string>
+    <string name="home_refused_settling">이 스레드의 정리가 아직 %1$s을(를) 기다리고 있습니다.</string>
+    <string name="home_refused_working">스레드가 작업 중이고 %1$s이(가) 연결되어 있지 않습니다.</string>
+    <string name="home_refused_by">%1$s에서 요청을 거부했습니다.</string>
+    <string name="home_refused_dropped">완료하기 전에 %1$s과(와)의 연결이 끊어졌습니다.</string>
+    <string name="home_refused_not_saved">이 휴대폰에 변경 사항을 저장할 수 없습니다.</string>
+    <string name="home_refused_title">에이전트가 제목을 작성할 수 없습니다.</string>
+    <plurals name="home_delete_ask">
+        <item quantity="other">스레드 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <string name="home_delete_one">“%1$s” 스레드와 터미널 기록이 영구적으로 삭제됩니다.</string>
+    <string name="home_delete_many">스레드와 터미널 기록이 영구적으로 삭제됩니다.</string>
+    <string name="home_group_name">그룹 이름</string>
+    <string name="home_ungroup_ask">%1$s 그룹을 해제할까요?</string>
+    <string name="home_ungroup">그룹 해제</string>
+    <string name="home_discard_ask">이 초안을 삭제할까요?</string>
+    <string name="home_discard_about">“%1$s” 초안이 이 휴대폰에서 제거됩니다.</string>
+    <string name="home_unsent_delete_ask">이 작업을 삭제할까요?</string>
+    <string name="home_unsent_delete_about">“%1$s” 작업은 아직 보내지 않았습니다. 이 휴대폰에서 제거됩니다.</string>
+    <string name="home_stop_ask">이 에이전트를 강제 중지할까요?</string>
+    <string name="home_stop_about">“%1$s”의 프로세스와 턴이 종료됩니다.</string>
+    <string name="home_stop">강제 중지</string>
+    <string name="home_group_plain">기본</string>
+    <string name="home_group_emoji">이모지</string>
+    <string name="home_group_letters">글자</string>
+    <string name="home_one_emoji">이모지 하나</string>
+    <string name="home_two_letters">한두 글자</string>
+    <string name="home_color_gray">회색</string>
+    <string name="home_color_red">빨간색</string>
+    <string name="home_color_orange">주황색</string>
+    <string name="home_color_amber">호박색</string>
+    <string name="home_color_yellow">노란색</string>
+    <string name="home_color_lime">라임색</string>
+    <string name="home_color_green">초록색</string>
+    <string name="home_color_emerald">에메랄드색</string>
+    <string name="home_color_teal">청록색</string>
+    <string name="home_color_cyan">시안색</string>
+    <string name="home_color_sky">하늘색</string>
+    <string name="home_color_blue">파란색</string>
+    <string name="home_color_indigo">남색</string>
+    <string name="home_color_violet">바이올렛</string>
+    <string name="home_color_purple">보라색</string>
+    <string name="home_color_fuchsia">자홍색</string>
+    <string name="home_color_pink">분홍색</string>
+    <string name="home_color_rose">장미색</string>
+    <string name="home_archived_threads">보관된 스레드</string>
+    <string name="home_computer">컴퓨터</string>
+    <string name="home_all_computers">모든 컴퓨터</string>
+    <string name="home_project">프로젝트</string>
+    <string name="home_all_projects">모든 프로젝트</string>
+    <string name="home_stop_selecting">선택 종료</string>
+    <string name="home_choose_threads">스레드 선택</string>
+    <plurals name="home_selected">
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <string name="home_select_all">모두 선택</string>
+    <string name="home_deselect_all">모두 선택 해제</string>
+    <string name="home_arrange_own">스레드를 원하는 위치나 다른 섹션으로 드래그하세요.</string>
+    <string name="home_arrange_time">스레드를 원하는 위치나 다른 섹션으로 드래그하세요. 다시 작업을 마치면 고정된 경우가 아니면 맨 위로 돌아갑니다.</string>
+    <string name="home_arrange_projects">스레드를 다른 섹션으로 드래그하세요. 프로젝트 안의 스레드는 자체 순서를 유지합니다.</string>
+    <string name="home_tomorrow">내일</string>
+    <string name="home_search">모든 스레드 검색</string>
+    <string name="home_search_in">%1$s에서 검색</string>
+    <string name="home_search_messages">메시지</string>
+    <string name="home_search_actions">작업</string>
+    <string name="home_search_clear">검색어 지우기</string>
+    <string name="home_search_close">검색 닫기</string>
+    <string name="home_search_recent">최근 검색</string>
+    <string name="home_search_forget">검색 기록 지우기</string>
+    <string name="home_search_failed">메시지를 검색하지 못했습니다. 검색어를 바꿔 다시 시도하세요.</string>
+    <string name="home_search_running">메시지 검색 중</string>
+    <string name="home_nothing_found">검색 결과 없음</string>
+    <string name="home_search_none">“%1$s”과(와) 일치하는 스레드가 없습니다.</string>
+    <string name="home_command_project">프로젝트 추가</string>
+    <string name="home_command_settings">설정</string>
+    <string name="home_command_issue">앱 문제 살펴보기</string>
+    <string name="home_archive_title">보관함</string>
+    <string name="home_archive_search">보관함 검색</string>
+    <string name="home_archive_none">“%1$s”과(와) 일치하는 보관된 스레드가 없습니다.</string>
+    <string name="home_archive_empty_title">보관된 스레드 없음</string>
+    <string name="home_archive_empty">보관한 스레드는 다시 꺼내거나 삭제할 때까지 여기에 있습니다.</string>
+    <plurals name="home_archive_missing">
+        <item quantity="other">%2$s이(가) 응답하지 않았습니다.</item>
+    </plurals>
+    <string name="home_refresh">새로 고침</string>
+    <string name="home_newest">최신순</string>
+    <string name="home_oldest">오래된순</string>
+    <plurals name="home_pressure_memory_many">
+        <item quantity="other">컴퓨터 %1$d대의 메모리 부족</item>
+    </plurals>
+    <plurals name="home_pressure_disk_many">
+        <item quantity="other">컴퓨터 %1$d대의 디스크 공간이 거의 없음</item>
+    </plurals>
+    <plurals name="home_pressure_io_many">
+        <item quantity="other">컴퓨터 %1$d대에서 디스크 대기 중</item>
+    </plurals>
+    <plurals name="home_pressure_cpu_many">
+        <item quantity="other">컴퓨터 %1$d대 과부하</item>
+    </plurals>
+    <plurals name="home_pressure_many">
+        <item quantity="other">컴퓨터 %1$d대에 확인 필요</item>
+    </plurals>
+    <string name="home_pressure_clear_title">모두 해소됨</string>
+    <string name="home_pressure_clear">모든 컴퓨터에 다시 작업할 여유가 생겼습니다.</string>
+    <string name="home_pressure_hide_until">해소될 때까지 숨기기</string>
+    <string name="home_pressure_until">해소될 때까지</string>
+    <plurals name="home_pressure_hours">
+        <item quantity="other">%1$d시간</item>
+    </plurals>
+    <string name="home_move_agent">%1$s을(를) 다른 컴퓨터로 이동</string>
+    <string name="home_stop_agent">%1$s 강제 중지</string>
+
+    <string name="home_inbox">받은편지함</string>
+    <string name="home_board_waiting">확인 필요</string>
+    <string name="home_board_working">작업 중</string>
+    <string name="home_board_finished">최근 완료</string>
+    <string name="home_board_next">다음 할 일</string>
+    <string name="home_show_all">모두 보기</string>
+    <string name="home_board_unread">읽지 않음</string>
+    <string name="home_for_you">확인 필요</string>
+    <string name="home_board_reply">답장</string>
+    <string name="home_board_draft">답장 초안 작성</string>
+    <string name="home_board_continue">하던 작업 이어서 하기</string>
+    <string name="home_board_start">새 스레드 시작</string>
+    <string name="home_limit_near">%1$s 한도의 %2$s 사용</string>
+    <plurals name="home_board_files">
+        <item quantity="other">파일 %1$d개</item>
+    </plurals>
+    <string name="home_board_unfold">요청 내용 보기</string>
+    <string name="home_board_silent">연결할 수 없음</string>
+    <string name="home_board_silent_since">%1$s부터 연결할 수 없음</string>
+    <string name="home_menu_pull">풀 리퀘스트 %1$d</string>
+    <string name="home_menu_pulls">풀 리퀘스트</string>
+    <plurals name="home_menu_threads">
+        <item quantity="other">스레드 %1$d개</item>
+    </plurals>
+    <string name="home_day_today">오늘</string>
+    <string name="home_day_yesterday">어제</string>
+    <string name="home_day_earlier">이전</string>
+    <string name="home_only">%1$s만</string>
+    <string name="home_filter_reset">필터 초기화</string>
+    <string name="home_select_threads">스레드 선택</string>
+    <string name="home_arrange_about">직접 순서 변경</string>
+    <string name="home_arrange_about_time">드래그하여 고정, 고정 해제 또는 정리</string>
+    <plurals name="home_hidden_needs_you">
+        <item quantity="other">숨겨진 스레드 %1$d개 확인 필요</item>
+    </plurals>
+    <plurals name="home_new_titles_about">
+        <item quantity="other">대화 내용으로 작성됩니다</item>
+    </plurals>
+    <plurals name="home_archive_stay">
+        <item quantity="other">%1$d개는 아직 작업 중이라 남습니다</item>
+    </plurals>
+    <plurals name="home_delete_good">
+        <item quantity="other">스레드 %1$d개를 완전히 삭제할까요?</item>
+    </plurals>
+    <string name="home_reconnect">다시 연결</string>
+    <plurals name="home_delete_stay">
+        <item quantity="other">%1$d개는 여기서 삭제할 수 없어 남습니다.</item>
+    </plurals>
+</resources>

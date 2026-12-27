@@ -1,0 +1,852 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The conversation. Names of threads, computers, agents, models and files come in through placeholders and stay as they are. T3 Code, T3 Connect, MCP, Git and Vita Code are names. -->
+<resources>
+    <string name="thread_only_the_part_on_this_phone">Only the part on this phone</string>
+    <string name="thread_stop_searching">Stop searching</string>
+    <string name="thread_find_in_this_thread">Find in this thread</string>
+    <string name="thread_nothing_found">Nothing found</string>
+    <!-- A position, as in "3 of 12". -->
+    <string name="thread_of">%1$s of %2$s</string>
+    <string name="thread_previous">Previous</string>
+    <string name="thread_next">Next</string>
+    <string name="thread_go_back_to_before_this_message">Go back to before this message?</string>
+    <string name="thread_also_restore_the_files">Also restore the files</string>
+    <string name="thread_to_how_they_were_at_that">To how they were at that point</string>
+    <string name="thread_work_in_this_folder_that_is">Work in this folder that is not committed can be lost, also work of others.</string>
+    <string name="thread_the_files_stay_as_they_are">The files stay as they are. They were not saved at that point.</string>
+    <string name="thread_going_back">Going back…</string>
+    <string name="thread_go_back_and_restore_files">Go back and restore files</string>
+    <!-- Returns the conversation to an earlier message. -->
+    <string name="thread_go_back">Go back</string>
+    <string name="thread_went_back_these_folders_had_no">Went back. These folders had no saved state: %1$s</string>
+    <string name="thread_cancel">Cancel</string>
+    <string name="thread_show_all_steps">Show all steps</string>
+    <!-- How many steps of a list are done. -->
+    <string name="thread_of_done">%1$s of %2$s done</string>
+    <string name="thread_steps">Steps</string>
+    <string name="thread_when_the_agent_writes_itself_a">When the agent writes itself a list of steps, it shows up here.</string>
+    <string name="thread_done">Done</string>
+    <string name="thread_in_progress">In progress</string>
+    <string name="thread_not_started">Not started</string>
+    <string name="thread_subagent_of">Subagent of %1$s</string>
+    <string name="thread_no_project">No project</string>
+    <string name="thread_back">Back</string>
+    <string name="thread_thread_options">Thread options</string>
+    <string name="thread_new_thread">New thread</string>
+    <string name="thread_is_switched_off">%1$s is switched off</string>
+    <string name="thread_cant_reach">Can’t reach %1$s</string>
+    <string name="thread_connecting_to">Connecting to %1$s</string>
+    <string name="thread_could_not_sync_messages">Could not sync messages</string>
+    <string name="thread_syncing_messages">Syncing messages…</string>
+    <string name="thread_loading_messages">Loading messages…</string>
+    <string name="thread_git">Git</string>
+    <!-- The thread was put away as finished. -->
+    <string name="thread_settled">Settled</string>
+    <string name="thread_undo">Undo</string>
+    <string name="thread_snoozed">Snoozed</string>
+    <string name="thread_that_time_has_passed_choose_another">That time has passed. Choose another one.</string>
+    <string name="thread_agents_2">Agents</string>
+    <string name="thread_background_work">Background work</string>
+    <string name="thread_changes">Changes</string>
+    <string name="thread_files">Files</string>
+    <string name="thread_terminal">Terminal</string>
+    <!-- Hands the work of a forked thread to the thread it came from. -->
+    <string name="thread_merge_back">Report back to the first thread</string>
+    <string name="thread_open_in_devin">Open in Devin</string>
+    <string name="thread_copy_link">Copy link</string>
+    <string name="thread_there_is_no_finished_work_to">There is no finished work to merge back yet.</string>
+    <string name="thread_merged_back">Reported back</string>
+    <string name="thread_open">Open</string>
+    <string name="thread_refused_this">%1$s refused this.</string>
+    <string name="thread_isnt_connected">%1$s isn’t connected.</string>
+    <string name="thread_this_computer_isnt_added">This computer isn’t added</string>
+    <string name="thread_add_it_on_this_phone_to">Add it on this phone to open the thread.</string>
+    <string name="thread_add_computer">Add computer</string>
+    <string name="thread_that_message_isnt_in_this_thread">That message isn’t in this thread any more.</string>
+    <string name="thread_was_deleted">“%1$s” was deleted</string>
+    <string name="thread_new_task">New task</string>
+    <string name="thread_this_task_didnt_start">This task didn’t start</string>
+    <string name="thread_your_message_is_saved_change_what">Your message is saved. Change what went wrong and send it again.</string>
+    <string name="thread_edit_task">Edit task</string>
+    <string name="thread_thread_not_found">Thread not found</string>
+    <string name="thread_it_may_be_deleted_or_it">It may be deleted, or it isn’t on %1$s.</string>
+    <string name="thread_try_again">Try again</string>
+    <string name="thread_try_again_other">Try again with another model</string>
+    <string name="thread_try_again_ask">Try again?</string>
+    <string name="thread_try_again_other_ask">Try again with another model?</string>
+    <!-- What Try again does to the last answer. -->
+    <string name="thread_again_about">This answer is removed and your message is sent again.</string>
+    <!-- The same where there is no answer to remove. -->
+    <string name="thread_again_sends_about">Your message is sent again.</string>
+    <string name="thread_again_and_restore">Restore files and try again</string>
+    <!-- The placeholder is a list of names. -->
+    <string name="thread_again_without_files">Not sent again, because these files could not be loaded: %1$s</string>
+    <!-- After going back. The placeholder is a list of names. -->
+    <string name="thread_files_not_kept">These files could not be loaded and are not in your message: %1$s</string>
+    <!-- The placeholder is the name of a computer. -->
+    <string name="thread_back_not_told">%1$s has not said that it went back.</string>
+    <string name="thread_no_other_model">There is no other model here.</string>
+    <string name="thread_no_conversation_yet">No conversation yet</string>
+    <string name="thread_what_you_and_the_agent_say">What you and the agent say shows up here.</string>
+    <string name="thread_turn_it_on_to_load_the">Turn it on to load the conversation.</string>
+    <string name="thread_turn_on">Turn on</string>
+    <string name="thread_cant_open_this_thread">Can’t open this thread</string>
+    <string name="thread_open_connection">Open connection</string>
+    <string name="thread_this_conversation_isnt_saved_on_the">This conversation isn’t saved on the phone yet.</string>
+    <string name="thread_another_computer">another computer</string>
+    <!-- What an agent does, such as "Working", then the computer it does it on. -->
+    <string name="thread_on_2">%1$s on %2$s</string>
+    <!-- The state of an agent whose earlier answer was used again. -->
+    <string name="thread_from_before">%1$s, from before</string>
+    <string name="thread_read_this_agents_thread_on">Read this agent’s thread on %1$s</string>
+    <string name="thread_open_this_agents_thread">Open this agent’s thread</string>
+    <string name="thread_needs_your_approval">Needs your approval</string>
+    <string name="thread_has_a_question_for_you">Has a question for you</string>
+    <string name="thread_isnt_connected_its_agents_show_here">%1$s isn’t connected. Its agents show here once it is.</string>
+    <string name="thread_no_agents_yet_work_this_thread">No agents yet. Work this thread hands to other agents shows here.</string>
+    <!-- Spoken: this part of the screen is open or closed. -->
+    <string name="thread_open_state">Open</string>
+    <string name="thread_phase">Phase %1$s</string>
+    <string name="thread_completed">%1$s completed</string>
+    <string name="thread_no_agents_yet">No agents yet</string>
+    <string name="thread_show_its_phases">Show its phases</string>
+    <string name="thread_stop">Stop</string>
+    <string name="thread_stop_2">Stop %1$s</string>
+    <string name="thread_queued">Queued</string>
+    <string name="thread_working">Working</string>
+    <string name="thread_failed">Failed</string>
+    <string name="thread_completed_2">Completed</string>
+    <string name="thread_stopped">Stopped</string>
+    <string name="thread_isnt_connected_this_is_how_it">%1$s isn’t connected. This is how it was.</string>
+    <string name="thread_nothing_running_in_the_background">Nothing running in the background.</string>
+    <string name="thread_subagents">Subagents</string>
+    <string name="thread_commands">Commands</string>
+    <string name="thread_show_less">Show less</string>
+    <string name="thread_open_approval">Open approval</string>
+    <string name="thread_open_question">Open question</string>
+    <string name="thread_waiting_on_you">Waiting on you</string>
+    <string name="thread_command">Command</string>
+    <string name="thread_show_more_2">Show more</string>
+    <string name="thread_open_pull_request">Open pull request</string>
+    <string name="thread_subagent_it_runs_on_its_own">%1$s subagent, %2$s. It runs on its own and takes no messages.</string>
+    <!-- A button that opens what an agent did. -->
+    <string name="thread_work">Work</string>
+    <string name="thread_open_parent">Open parent</string>
+    <string name="thread_could_not_read_what_this_agents">%1$s could not read what this agent’s helpers did.</string>
+    <string name="thread_subagent_work">Subagent work</string>
+    <string name="thread_read_only_these_agents_take_no">Read only. These agents take no messages.</string>
+    <string name="thread_the_provider_has_no_record_of">The provider has no record of which agents this call started.</string>
+    <string name="thread_refresh">Reload</string>
+    <string name="thread_subagent">Subagent</string>
+    <string name="thread_earlier_steps_are_not_shown">Earlier steps are not shown.</string>
+    <string name="thread_no_transcript_yet">No transcript yet.</string>
+    <string name="thread_stop_this_workflow">Stop this workflow?</string>
+    <string name="thread_stop_this_agent">Stop this agent?</string>
+    <string name="thread_every_running_agent_in_stops">Every running agent in “%1$s” stops.</string>
+    <string name="thread_stops_where_it_is">“%1$s” stops where it is.</string>
+    <string name="thread_stop_workflow">Stop workflow</string>
+    <string name="thread_stop_agent">Stop agent</string>
+    <string name="thread_show">Show</string>
+    <string name="thread_open_agents">Open agents, %1$s</string>
+    <string name="thread_background_setup">Background setup</string>
+    <string name="thread_background_setup_is_still_running_show">Background setup is still running. Show its progress</string>
+    <string name="thread_open_background_work">Open background work, %1$s</string>
+    <string name="thread_approval_from">Approval from %1$s</string>
+    <string name="thread_open_1_of">Open, 1 of %1$s</string>
+    <string name="thread_delete_side_chat">Delete side chat</string>
+    <string name="thread_side_chats_2">Side chats</string>
+    <string name="thread_hold_one_to_delete_it">Hold one for more</string>
+    <string name="thread_no_side_chats_one_you_start">No side chats. One you start from this thread shows here.</string>
+    <string name="thread_open_side_chat">Open side chat</string>
+    <string name="thread_reading_aloud">Reading aloud</string>
+    <string name="thread_this_phone_has_no_voice_to">This phone has no voice to read with. Add one in Android’s text-to-speech settings.</string>
+    <string name="thread_this_voice_needs_an_internet_connection">This voice needs an internet connection.</string>
+    <string name="thread_this_voice_is_still_being_downloaded">This voice is still being downloaded.</string>
+    <string name="thread_the_phones_voice_stopped_working_try">The phone’s voice stopped working. Try again or pick another voice.</string>
+    <string name="thread_sent_no_speech">%1$s sent no speech.</string>
+    <string name="thread_the_speech_broke_off_try_again">The speech broke off. Try again.</string>
+    <string name="thread_could_not_read_aloud">Could not read aloud. %1$s</string>
+    <string name="thread_something_else_is_using_the_sound">Something else is using the sound right now.</string>
+    <string name="thread_connect_to_the_computer_chosen_for">Connect to the computer chosen for reading aloud in Settings, Voice.</string>
+    <string name="thread_the_connection_was_lost">The connection was lost.</string>
+    <string name="thread_something_went_wrong_with_the_voice">Something went wrong with the voice.</string>
+    <string name="thread_read_aloud">Read aloud</string>
+    <string name="thread_cancel_reading">Cancel reading</string>
+    <string name="thread_stop_reading">Stop reading</string>
+    <string name="thread_go_on_reading">Go on reading</string>
+    <string name="thread_pause_reading">Pause reading</string>
+    <string name="thread_jump_to_current">Jump to current</string>
+    <string name="thread_preparing_to_read">Preparing to read</string>
+    <string name="thread_paused">Paused</string>
+    <string name="thread_change_the_speed">Change the speed</string>
+    <string name="thread_reading_speed">Reading speed</string>
+    <!-- Spoken for the reading speed, such as 1.5×. -->
+    <string name="thread_speed">Speed %1$s</string>
+    <string name="thread_copied">Copied</string>
+    <string name="thread_copy_answer">Copy answer</string>
+    <string name="thread_more_about_this_answer">More about this answer</string>
+    <string name="thread_share">Share</string>
+    <!-- The title of a thread that was forked from another one. -->
+    <string name="thread_fork">%1$s fork</string>
+    <string name="thread_thread">Thread</string>
+    <string name="thread_use_template">Use template</string>
+    <string name="thread_your_message_has_no_room_left">Your message has no room left for this.</string>
+    <string name="thread_copy_plan">Copy plan</string>
+    <string name="thread_save_to_workspace">Save to workspace</string>
+    <string name="thread_save_plan">Save plan</string>
+    <string name="thread_the_path_starts_at_this_threads">The path starts at this thread’s folder. A file that is already there is replaced.</string>
+    <string name="thread_path_in_the_workspace">Path in the workspace</string>
+    <string name="thread_save">Save</string>
+    <string name="thread_saved_as">Saved as %1$s</string>
+    <string name="thread_no_output">No output.</string>
+    <string name="thread_output_is_no_longer_available">Output is no longer available.</string>
+    <!-- What a tool returned. The computer deletes old results to save space. -->
+    <string name="thread_result_deleted">The result was deleted from the history.</string>
+    <string name="thread_loading_output">Loading output…</string>
+    <string name="thread_nothing_printed_yet">Nothing printed yet.</string>
+    <string name="thread_couldnt_load_output">Couldn’t load output: %1$s</string>
+    <string name="thread_couldnt_load_output_there_is_no">Couldn’t load output. There is no connection.</string>
+    <string name="thread_height_of_the_output">Height of the output</string>
+    <!-- Makes the box with the output of a command higher. -->
+    <string name="thread_taller">Taller</string>
+    <!-- Makes the box with the output of a command less high. -->
+    <string name="thread_shorter">Shorter</string>
+    <string name="thread_earlier_output_not_shown">Earlier output not shown</string>
+    <!-- The agent got only a part of what a command printed. -->
+    <string name="thread_output_cut">Output cut short</string>
+    <!-- Copies where on the computer the whole output of a command lies. -->
+    <string name="thread_copy_log_path">Copy log path</string>
+    <string name="thread_context">Context</string>
+    <string name="thread_copy">Copy</string>
+    <!-- The title of a quoted passage. -->
+    <string name="thread_quote">Quote</string>
+    <string name="thread_show_in_conversation">Show in conversation</string>
+    <string name="thread_copy_quote">Copy quote</string>
+    <string name="thread_that_passage_is_too_long_to">That passage is too long to quote.</string>
+    <string name="thread_the_message_has_no_room_for">The message has no room for this quote.</string>
+    <string name="thread_select_words_of_one_answer_to">Select words of one answer to quote them.</string>
+    <string name="thread_which_one">Which one?</string>
+    <string name="thread_select_words_of_an_answer_first">Select words of an answer first.</string>
+    <string name="thread_choose_a_voice_for_reading_aloud">Choose a voice for reading aloud in Settings.</string>
+    <!-- Puts the selected words into the message. -->
+    <string name="thread_quote_action">Quote</string>
+    <string name="thread_read_from_here">Read from here</string>
+    <string name="thread_your_next_message_hands_this_conversation">Your next message hands this conversation to %1$s.</string>
+    <!-- A thread that was forked from this one was told to report back here. -->
+    <string name="thread_merge_waits">A fork has reported back. The agent reads it with your next message.</string>
+    <string name="thread_show_fewer_agents">Show fewer agents</string>
+    <string name="thread_jump_to_latest">Jump to latest</string>
+    <!-- The agent asked to link another computer. The placeholder is its name. -->
+    <string name="thread_link">Link %1$s</string>
+    <!-- The agent asked to move the thread. The placeholder is a computer. -->
+    <string name="thread_move_to">Move to %1$s</string>
+    <string name="thread_forked_from_another_thread">Forked from another thread</string>
+    <string name="thread_started_another_thread">Started another thread</string>
+    <string name="thread_context_compaction_failed">Context compaction failed. %1$s</string>
+    <!-- A sentence about compacting, then how long the memory was before and after. -->
+    <string name="thread_tokens">%1$s, %2$s → %3$s tokens</string>
+    <string name="thread_another_agent">another agent</string>
+    <!-- The placeholder is a model. -->
+    <string name="thread_the_handoff_to_failed">The handoff to %1$s failed</string>
+    <!-- The placeholder is a model. -->
+    <string name="thread_handed_over_to">Handed over to %1$s</string>
+    <!-- Two models. -->
+    <string name="thread_handed_over_from_to">Handed over from %1$s to %2$s</string>
+    <string name="thread_usage_limit_reached">Usage limit reached.</string>
+    <!-- A time and its time zone. -->
+    <string name="thread_usage_limit_reached_retry_after">Usage limit reached. Retry after %1$s (%2$s).</string>
+    <string name="thread_verify_google_account">Verify Google account</string>
+    <string name="thread_no_browser_on_this_phone_opens">No browser on this phone opens that page.</string>
+    <string name="thread_trying_again">Trying again…</string>
+    <string name="thread_you_stopped_this">You stopped this</string>
+    <string name="thread_stopped_2">Stopped: %1$s</string>
+    <!-- What became of a request for a secret. -->
+    <string name="thread_saved">Saved</string>
+    <!-- What became of a request to link a computer. -->
+    <string name="thread_linked">Linked</string>
+    <!-- What became of a request to move the thread. -->
+    <string name="thread_moved">Moved</string>
+    <string name="thread_sent">Sent</string>
+    <string name="thread_declined">Declined</string>
+    <string name="thread_cancelled">Cancelled</string>
+    <string name="thread_waiting_for_you">Waiting for you</string>
+    <string name="thread_not_sent">Not sent</string>
+    <!-- The subject of a report to the T3 team, then what became of it. -->
+    <string name="thread_report">Report: %1$s · %2$s</string>
+    <string name="thread_expected">Expected</string>
+    <string name="thread_what_happened">What happened</string>
+    <string name="thread_workaround">Workaround</string>
+    <string name="thread_show_all_of_it">Show all of it</string>
+    <string name="thread_loading">Loading…</string>
+    <string name="thread_load_earlier_activity">Load earlier activity</string>
+    <string name="thread_load_skipped_activity">Load skipped activity</string>
+    <string name="thread_couldnt_load_work_tap_to_retry">Couldn’t load work. Tap to retry.</string>
+    <string name="thread_snoozed_until_you_wake_it">Snoozed until you wake it</string>
+    <!-- The placeholder is a length of time. -->
+    <string name="thread_snoozed_left">Snoozed, %1$s left</string>
+    <string name="thread_wake_now">Wake now</string>
+    <string name="thread_woke_from_snooze">Woke from snooze</string>
+    <string name="thread_dismiss">Dismiss</string>
+    <string name="thread_the_agent_made_a_home_screen">The agent made a home screen widget. This app can’t show those yet.</string>
+    <string name="thread_compacting">Compacting…</string>
+    <string name="thread_asked_to_compact_the_context">Asked to compact the context</string>
+    <string name="thread_new_session">New session</string>
+    <string name="thread_thread_moved_from">Thread moved from %1$s</string>
+    <string name="thread_thread_moved_from_another_computer">Thread moved from another computer</string>
+    <string name="thread_show_full_message">Show full message</string>
+    <string name="thread_waiting_for">Waiting for %1$s</string>
+    <string name="thread_sending">Sending</string>
+    <!-- The message has not reached the computer yet. -->
+    <string name="thread_pending">Pending</string>
+    <!-- This message changes the course of a running turn, and the agent has not read it yet. -->
+    <string name="thread_steer_waiting_to_be_read">Steer, waiting to be read</string>
+    <string name="thread_sent_by_t3_code">Sent by T3 Code</string>
+    <!-- A label: this message was sent into a running turn, to change its course. -->
+    <string name="thread_steer">Steer</string>
+    <string name="thread_edit_this_message">Edit this message</string>
+    <!-- The placeholder is a model. Effort is how long it thinks. -->
+    <string name="thread_effort_changed_for">Effort changed for %1$s</string>
+    <!-- The placeholder is a model. -->
+    <string name="thread_now_with">Now with %1$s</string>
+    <string name="thread_that_message_is_already_on_its">That message is already on its way.</string>
+    <string name="thread_copy_prompt_link">Copy as a link</string>
+    <string name="thread_edit">Edit</string>
+    <string name="thread_go_back_to_before_this">Go back to before this</string>
+    <string name="thread_automation">Automation “%1$s”</string>
+    <string name="thread_automation_2">Automation</string>
+    <string name="thread_another_agent_2">Another agent</string>
+    <string name="thread_hide_the_message">Hide the message</string>
+    <string name="thread_show_the_message">Show the message</string>
+    <string name="thread_open_thread">Open thread</string>
+    <string name="thread_show_the_comment">Show the comment</string>
+    <string name="thread_show_the_quoted_lines">Show the quoted lines</string>
+    <string name="thread_quote_from">Quote from %1$s</string>
+    <string name="thread_no_files_named">No files named.</string>
+    <string name="thread_no_results">No results.</string>
+    <!-- The exit code of a command that failed. -->
+    <string name="thread_exit">Exit %1$s</string>
+    <string name="thread_open_2">Open “%1$s”</string>
+    <string name="thread_created">Created %1$s</string>
+    <string name="thread_deleted">Deleted %1$s</string>
+    <string name="thread_moved_2">Moved %1$s</string>
+    <string name="thread_moved_to">Moved %1$s to %2$s</string>
+    <string name="thread_edited">Edited %1$s</string>
+    <string name="thread_workflow_run">Workflow run</string>
+    <string name="thread_open_quote">Open quote</string>
+    <string name="thread_open_on_this_phone">Open on this phone</string>
+    <string name="thread_open_link">Open link</string>
+    <string name="thread_open_in_browser">Open in browser</string>
+    <string name="thread_no_app_on_this_phone_opens">No app on this phone opens that link.</string>
+    <string name="thread_hide_the_work">Hide the work</string>
+    <string name="thread_show_the_work">Show the work</string>
+    <string name="thread_show_agents">Show agents</string>
+    <!-- Spoken: this part of the screen is open or closed. -->
+    <string name="thread_closed_state">Closed</string>
+    <!-- The placeholder is a length of time that counts up. -->
+    <string name="thread_working_for">Working for %1$s</string>
+    <string name="thread_hide_the_steps">Hide the steps</string>
+    <string name="thread_show_the_steps">Show the steps</string>
+    <string name="thread_hide_details">Hide details</string>
+    <string name="thread_show_details">Show details</string>
+    <string name="thread_show_now">Show what happens now</string>
+    <string name="thread_failed_2">Failed: %1$s</string>
+    <string name="thread_this_phone_cant_reach_the_computer">This phone can’t reach the computer this thread is on.</string>
+    <string name="thread_the_linked_computer">the linked computer</string>
+    <string name="thread_thread_on">Thread on %1$s</string>
+    <string name="thread_working_on_read_through">Working on %1$s, read through %2$s</string>
+    <string name="thread_on_read_through">On %1$s, read through %2$s</string>
+    <string name="thread_nothing_in_this_thread_yet">Nothing in this thread yet.</string>
+    <string name="thread_loading_earlier_turns">Loading earlier turns</string>
+    <string name="thread_load_earlier">Load earlier</string>
+    <string name="thread_could_not_load_earlier_turns_tap">Could not load earlier turns. Tap to try again.</string>
+    <string name="thread_this_is_what_was_read_before">This is what was read before.</string>
+    <string name="thread_the_computer_did_not_say_why">The computer did not say why.</string>
+    <string name="thread_the_computer_is_not_connected">The computer is not connected.</string>
+    <string name="thread_close">Close</string>
+    <string name="thread_nothing_came_back">Nothing came back.</string>
+    <string name="thread_loading_the_output">Loading the output</string>
+    <string name="thread_could_not_load_the_output">Could not load the output. %1$s</string>
+    <string name="thread_the_output_is_no_longer_there">The output is no longer there.</string>
+    <string name="thread_this_phone_cant_reach_join_a">This phone can’t reach %1$s. Join a network it is on, such as its Tailscale network, and try again. You can keep reading here.</string>
+    <string name="thread_connect_to_interact">Connect to interact</string>
+    <string name="thread_video">Video, %1$s</string>
+    <string name="thread_show_controls">Show controls</string>
+    <string name="thread_save_or_share">Save or share</string>
+    <string name="thread_pause">Pause</string>
+    <string name="thread_play">Play</string>
+    <string name="thread_add_to_chat">Add to message</string>
+    <string name="thread_this_picture_cant_be_shown">This picture can’t be shown. %1$s</string>
+    <string name="thread_this_picture_cant_be_shown_2">This picture can’t be shown.</string>
+    <string name="thread_the_picture_cant_be_read">The picture can’t be read.</string>
+    <string name="thread_there_is_no_file">There is no file.</string>
+    <string name="thread_the_file_is_no_longer_there">The file is no longer there.</string>
+    <string name="thread_the_file_could_not_be_loaded">The file could not be loaded (%1$s).</string>
+    <string name="thread_no_app_on_this_phone_takes">No app on this phone takes it.</string>
+    <string name="thread_not_saved">Not saved.</string>
+    <string name="thread_saved_to">Saved to %1$s</string>
+    <string name="thread_not_shared">Not shared.</string>
+    <string name="thread_not_added">Not added.</string>
+    <string name="thread_added_to_your_message">Added to your message</string>
+    <string name="thread_save_to_phone">Save to phone</string>
+    <string name="thread_image">Image</string>
+    <string name="thread_video_2">Video</string>
+    <string name="thread_sound">Sound</string>
+    <string name="thread_it_cant_be_played">It can’t be played.</string>
+    <string name="thread_it_could_not_be_loaded">It could not be loaded.</string>
+    <string name="thread_this_phone_cant_play_it">This phone can’t play it.</string>
+    <string name="thread_opens_once_it_has_reached">%1$s opens once it has reached %2$s.</string>
+    <string name="thread_image_2">Image, %1$s</string>
+    <string name="thread_image_of">Image %1$s of %2$s</string>
+    <string name="thread_file">File</string>
+    <string name="thread_save_2">Save %1$s</string>
+    <!-- The placeholder is a sentence about what went wrong. -->
+    <string name="thread_tap_play_to_try_again">%1$s Tap play to try again.</string>
+    <string name="thread_pause_2">Pause %1$s</string>
+    <string name="thread_play_2">Play %1$s</string>
+    <string name="thread_loading_2">Loading</string>
+    <string name="thread_position">Position</string>
+    <string name="thread_voice_message">Voice message, %1$s</string>
+    <string name="thread_could_not_be_played">Could not be played</string>
+    <string name="thread_playing">Playing</string>
+    <string name="thread_this_phone_cant_read_files_on">This phone can’t read files on %1$s. Pair it again with a new link to see this.</string>
+    <string name="thread_it_loads_once_is_connected">It loads once %1$s is connected.</string>
+    <string name="thread_sound_unavailable">Sound unavailable. %1$s</string>
+    <!-- What a tap on a picture does. -->
+    <string name="thread_view">View</string>
+    <string name="thread_image_unavailable">Image unavailable</string>
+    <string name="thread_still_being_read">%1$s, still being read</string>
+    <string name="thread_image_3">Image %1$s</string>
+    <string name="thread_video_unavailable">Video unavailable. %1$s</string>
+    <!-- The placeholder is a sentence about what went wrong. -->
+    <string name="thread_tap_to_try_again">%1$s Tap to try again.</string>
+    <string name="thread_full_screen">Full screen</string>
+    <string name="thread_moving_to">Moving to %1$s…</string>
+    <string name="thread_moving_to_when_this_turn_ends">Moving to %1$s when this turn ends</string>
+    <string name="thread_sending_a_message_keeps_it_here">Sending a message keeps it here instead.</string>
+    <string name="thread_keep_it_here">Keep it here</string>
+    <string name="thread_could_not_move_to">Could not move to %1$s</string>
+    <string name="thread_connecting_to_2">Connecting to %1$s…</string>
+    <string name="thread_this_thread_continues_on">This thread continues on %1$s</string>
+    <string name="thread_moved_and_deleted">This thread moved to %1$s and was deleted there</string>
+    <string name="thread_this_copy_is_read_only">This copy is read-only.</string>
+    <string name="thread_open_on">Open on %1$s</string>
+    <string name="thread_the_other_computer">The other computer</string>
+    <string name="thread_this_thread_came_over_a_limited">This thread came over a limited link</string>
+    <string name="thread_its_agent_can_change_only_what">Its agent can change only what %1$s started here, and can’t use the links of %2$s, until you make it a normal thread.</string>
+    <string name="thread_making_it_normal">Making it normal…</string>
+    <string name="thread_make_it_a_normal_thread">Make it a normal thread</string>
+    <string name="thread_show_setup_details">Show setup details</string>
+    <string name="thread_skipped">Skipped</string>
+    <string name="thread_worktree_setup">Worktree setup</string>
+    <string name="thread_the_worktree_is_ready">The worktree is ready.</string>
+    <string name="thread_setup_script_output">Setup script output</string>
+    <string name="thread_work_locally_instead">Work locally instead</string>
+    <string name="thread_cancel_setup">Cancel setup</string>
+    <string name="thread_the_worktree_was_ready_already_so">The worktree was ready already, so the agent works there.</string>
+    <string name="thread_guest_link_expired">Guest link expired</string>
+    <string name="thread_guest_link_active">Guest link active</string>
+    <string name="thread_is_a_guest">%1$s is a guest</string>
+    <string name="thread_stop_sharing">Stop sharing</string>
+    <string name="thread_stop_sharing_2">Stop sharing?</string>
+    <string name="thread_the_guest_loses_access_and_the">The guest loses access and the link stops working.</string>
+    <!-- Stands for a guest who gave no name. -->
+    <string name="thread_guest">Guest</string>
+    <string name="thread_wants_to_send">%1$s wants to send</string>
+    <string name="thread_open_3">Open %1$s</string>
+    <string name="thread_open_file">Open file</string>
+    <string name="thread_dismiss_message_from">Dismiss message from %1$s</string>
+    <string name="thread_send">Send</string>
+    <string name="thread_send_message_from">Send message from %1$s</string>
+    <string name="thread_sign_in_to">Sign in to %1$s</string>
+    <string name="thread_needs_you_to_sign_in">%1$s needs you to sign in</string>
+    <string name="thread_sign_in">Sign in</string>
+    <string name="thread_signed_in">Signed in</string>
+    <string name="thread_turned_off">Turned off</string>
+    <string name="thread_the_agent_that_asked_for_is">The agent that asked for %1$s is gone.</string>
+    <string name="thread_the_sign_in_couldnt_continue_try">The sign-in couldn’t continue. Try again.</string>
+    <string name="thread_this_phone_has_no_browser_that">This phone has no browser that opens the sign-in page.</string>
+    <string name="thread_approve_access_in_your_browser_it">Approve access in your browser. It then opens a page that may not load. Copy that page’s address and paste it here.</string>
+    <string name="thread_open_sign_in_page_again">Open sign-in page again</string>
+    <string name="thread_opening">Opening…</string>
+    <string name="thread_open_sign_in_page">Open sign-in page</string>
+    <string name="thread_address_of_the_page_your_browser">Address of the page your browser opened</string>
+    <string name="thread_finishing">Finishing…</string>
+    <string name="thread_finish_sign_in">Finish sign-in</string>
+    <string name="thread_turn_off">Turn off</string>
+    <string name="thread_dont_ask_again">Don’t ask again</string>
+    <string name="thread_exit_full_screen">Exit full screen</string>
+    <string name="thread_open_full_screen">Open full screen</string>
+    <string name="thread_page_unavailable_tap_to_load_it">Page unavailable. Tap to load it again.</string>
+    <string name="thread_load_again">Reload</string>
+    <string name="thread_this_page_loads_once_is_connected">This page loads once %1$s is connected.</string>
+    <string name="thread_loading_page">Loading page…</string>
+    <string name="thread_the_app_is_open_full_screen">The %1$s app is open full screen</string>
+    <string name="thread_the_app_was_closed">The %1$s app was closed</string>
+    <!-- Under an MCP app that has sent the agent something to read. %1$s is the app's name. -->
+    <string name="thread_the_app_adds_to_what_the_agent_reads">The %1$s app adds to what the agent reads</string>
+    <string name="thread_show_app">Show app</string>
+    <string name="thread_the_app_left_its_page_and">The %1$s app left its page and was stopped</string>
+    <string name="thread_the_app_needs_a_newer_t3">The %1$s app needs a newer T3 Code server. Update it on %2$s to use the app.</string>
+    <string name="thread_the_app_needs_a_newer_android">The %1$s app needs a newer Android System WebView. Update it in the Play Store to use the app.</string>
+    <string name="thread_unable_to_load_the_app">Unable to load the %1$s app</string>
+    <string name="thread_the_app_loads_once_is_connected">The %1$s app loads once %2$s is connected.</string>
+    <string name="thread_app">%1$s app</string>
+    <string name="thread_loading_3">Loading %1$s…</string>
+    <string name="thread_let_use_the_camera_and_microphone">Let %1$s use the camera and microphone?</string>
+    <string name="thread_let_use_the_camera">Let %1$s use the camera?</string>
+    <string name="thread_let_use_the_microphone">Let %1$s use the microphone?</string>
+    <string name="thread_the_app_on_screen_can_use">The app on screen can use it until it closes.</string>
+    <string name="thread_allow">Allow</string>
+    <string name="thread_allow_to_run">Allow %1$s to run %2$s?</string>
+    <string name="thread_open_a_link_from">Open a link from %1$s?</string>
+    <string name="thread_send_this_message_from">Send this message from %1$s?</string>
+    <string name="thread_saved_2">Saved %1$s</string>
+    <string name="thread_not_sent_isnt_connected">Not sent. %1$s isn’t connected.</string>
+    <string name="thread_workflow_started">Workflow started</string>
+    <string name="thread_just_now">just now</string>
+    <!-- The placeholder is a time such as "3 minutes ago". -->
+    <string name="thread_asked">Asked %1$s</string>
+    <string name="thread_why_in_a_sentence">Why, in a sentence</string>
+    <!-- The placeholder is an answer the user picked. -->
+    <string name="thread_needs_a_reason">“%1$s” needs a reason.</string>
+    <string name="thread_ask_the_agent_first">Ask the agent first</string>
+    <string name="thread_this_phone_may_read_runs_on">This phone may read runs on %1$s but not answer them.</string>
+    <string name="thread_sending_2">Sending “%1$s”</string>
+    <string name="thread_not_on_this_phone">Not on this phone</string>
+    <string name="thread_pair_with_the_computer_this_run">Pair with the computer this run is on to read it.</string>
+    <string name="thread_add_a_computer">Add a computer</string>
+    <string name="thread_could_not_read_this_run">Could not read this run</string>
+    <string name="thread_no_such_run">No such run</string>
+    <string name="thread_no_longer_has_it">%1$s no longer has it.</string>
+    <string name="thread_is_offline">%1$s is offline</string>
+    <string name="thread_the_run_shows_here_once_the">The run shows here once the computer answers.</string>
+    <string name="thread_is_offline_this_is_what_was">%1$s is offline. This is what was last read.</string>
+    <string name="thread_its_first_step_has_not_started">Its first step has not started yet.</string>
+    <string name="thread_it_ended_without_a_step">It ended without a step.</string>
+    <string name="thread_cancel_run">Cancel run</string>
+    <string name="thread_cancel_this_run">Cancel this run?</string>
+    <string name="thread_its_agents_stop_and_the_run">Its agents stop and the run cannot be resumed.</string>
+    <!-- The name of a workflow, then a time such as "3 minutes ago". -->
+    <string name="thread_started">%1$s · started %2$s</string>
+    <string name="thread_a_step_failed">A step failed.</string>
+    <string name="thread_it_cannot_go_on_until_its">It cannot go on until its version of the workflow is registered again.</string>
+    <string name="thread_it_waits_for_you_to_resume">It waits for you to resume it.</string>
+    <string name="thread_it_tries_again_by_itself_or">It tries again by itself, or resume it now.</string>
+    <string name="thread_resume_now">Resume now</string>
+    <string name="thread_result">Result</string>
+    <string name="thread_did_not_say_why">%1$s did not say why.</string>
+    <string name="thread_done_with_nothing_to_report">Done, with nothing to report.</string>
+    <string name="thread_this_step_is_not_in_the">This step is not in the run anymore.</string>
+    <string name="thread_answered">Answered %1$s: %2$s</string>
+    <string name="thread_answered_2">Answered %1$s</string>
+    <string name="thread_by_you">By you</string>
+    <!-- Who answered a question. -->
+    <string name="thread_by">By %1$s</string>
+    <string name="thread_withdrawn_by">Withdrawn by %1$s: %2$s</string>
+    <string name="thread_withdrawn_by_2">Withdrawn by %1$s</string>
+    <string name="thread_watch_live">Watch live</string>
+    <string name="thread_transcript">Transcript</string>
+    <string name="thread_open_run">Open run</string>
+    <string name="thread_needs_you">Needs you</string>
+    <string name="thread_sleeping">Sleeping</string>
+    <string name="thread_waiting">Waiting</string>
+    <string name="thread_queued_next_in_line">Queued, next in line</string>
+    <!-- The state of a step in a workflow. -->
+    <string name="thread_under_way">Under way</string>
+    <string name="thread_nobody_answered">Nobody answered</string>
+    <string name="thread_you_answered">You answered %1$s</string>
+    <string name="thread_answered_3">%1$s answered %2$s</string>
+    <string name="thread_open_step">Open step</string>
+    <!-- The state of a step in a workflow. -->
+    <string name="thread_ended">Ended</string>
+    <string name="thread_workflows">Workflows</string>
+    <string name="thread_no_computer_connected">No computer connected</string>
+    <string name="thread_workflow_runs_on_your_computers_show">Workflow runs on your computers show here.</string>
+    <string name="thread_no_runs_yet">No runs yet</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">A workflow ties agents, code, schedules and questions to you into one run. Write one on your computer, under Workflows.</string>
+    <string name="thread_running_2">Running</string>
+    <string name="thread_all">All</string>
+    <string name="thread_is_offline_2">%1$s is offline.</string>
+    <string name="thread_all_kinds">All kinds</string>
+    <string name="thread_other">Other</string>
+    <string name="thread_no_question_of_this_kind_waits">No question of this kind waits for you.</string>
+    <string name="thread_nothing_waits_for_you">Nothing waits for you.</string>
+    <string name="thread_nothing_is_running">Nothing is running.</string>
+    <string name="thread_no_runs_yet_2">No runs yet.</string>
+    <string name="thread_hide_skipped">Hide skipped</string>
+
+    <!-- Agents as sentences. %1$s is the agent, %2$s the computer it works on. -->
+    <string name="thread_agent_starts">%1$s is about to start</string>
+    <string name="thread_agent_starts_on">%1$s is about to start on %2$s</string>
+    <string name="thread_agent_works">%1$s is working</string>
+    <string name="thread_agent_works_on">%1$s is working on %2$s</string>
+    <!-- The agent and what it says about its work, as in "Find flaky tests · Reading setup.ts". -->
+    <string name="thread_agent_says">%1$s · %2$s</string>
+    <!-- The agent, the computer, and what the agent says about its work. -->
+    <string name="thread_agent_says_on">%1$s on %2$s · %3$s</string>
+    <string name="thread_agent_waits">%1$s is waiting</string>
+    <string name="thread_agent_waits_on">%1$s is waiting on %2$s</string>
+    <string name="thread_agent_finished">%1$s finished</string>
+    <string name="thread_agent_finished_on">%1$s finished on %2$s</string>
+    <string name="thread_agent_failed">%1$s failed</string>
+    <string name="thread_agent_failed_on">%1$s failed on %2$s</string>
+    <!-- The agent and why it failed. -->
+    <string name="thread_agent_failed_with">%1$s failed: %2$s</string>
+    <!-- The agent, the computer, and why it failed. -->
+    <string name="thread_agent_failed_on_with">%1$s failed on %2$s: %3$s</string>
+    <string name="thread_agent_stopped">%1$s was stopped</string>
+    <string name="thread_agent_stopped_on">%1$s was stopped on %2$s</string>
+    <string name="thread_agent_idle">%1$s is idle</string>
+    <string name="thread_agent_idle_on">%1$s is idle on %2$s</string>
+    <string name="thread_agent_needs_approval">%1$s needs your approval</string>
+    <string name="thread_agent_has_question">%1$s has a question for you</string>
+
+    <!-- Amounts -->
+    <string name="thread_branch">Branch</string>
+    <string name="thread_find">Find</string>
+    <string name="thread_all_of_git">All of Git</string>
+    <string name="thread_device">Device</string>
+    <string name="thread_browser">Browser</string>
+    <string name="thread_in_background">In the background</string>
+    <string name="thread_also_running">Also open</string>
+    <plurals name="thread_rewind_messages">
+        <item quantity="one">The message and its answer are removed. The words go back into the composer.</item>
+        <item quantity="other">%1$d messages and their answers are removed. The words of this one go back into the composer.</item>
+    </plurals>
+    <!-- How many files changed after a point in the conversation. -->
+    <plurals name="thread_changed_since">
+        <item quantity="one">%1$d changed since</item>
+        <item quantity="other">%1$d changed since</item>
+    </plurals>
+    <!-- First how many agents there are, then how many are done. -->
+    <plurals name="thread_agents_done_of">
+        <item quantity="one">%2$d of %1$d agent done</item>
+        <item quantity="other">%2$d of %1$d agents done</item>
+    </plurals>
+    <plurals name="thread_active_agents">
+        <item quantity="one">%1$d active agent</item>
+        <item quantity="other">%1$d active agents</item>
+    </plurals>
+    <plurals name="thread_agents">
+        <item quantity="one">%1$d agent</item>
+        <item quantity="other">%1$d agents</item>
+    </plurals>
+    <plurals name="thread_more_agents">
+        <item quantity="one">Show %1$d more agent</item>
+        <item quantity="other">Show %1$d more agents</item>
+    </plurals>
+    <plurals name="thread_watching_pulls">
+        <item quantity="one">Watching %1$d pull request</item>
+        <item quantity="other">Watching %1$d pull requests</item>
+    </plurals>
+    <plurals name="thread_show_more">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
+    <!-- Stands under the first answer when there were several questions. -->
+    <plurals name="thread_and_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <!-- How many agents or steps are at work. -->
+    <plurals name="thread_running">
+        <item quantity="one">%1$d running</item>
+        <item quantity="other">%1$d running</item>
+    </plurals>
+    <plurals name="thread_side_chats">
+        <item quantity="one">%1$d side chat</item>
+        <item quantity="other">%1$d side chats</item>
+    </plurals>
+    <plurals name="thread_show_all_lines">
+        <item quantity="one">Show all %1$d line</item>
+        <item quantity="other">Show all %1$d lines</item>
+    </plurals>
+    <plurals name="thread_quick_steps">
+        <item quantity="one">%1$d quick step</item>
+        <item quantity="other">%1$d quick steps</item>
+    </plurals>
+    <!-- How many others come first. -->
+    <plurals name="thread_queued_ahead">
+        <item quantity="one">Queued, %1$d ahead</item>
+        <item quantity="other">Queued, %1$d ahead</item>
+    </plurals>
+    <!-- Names of steps, and how many others there are. -->
+    <plurals name="thread_names_and_more">
+        <item quantity="one">%2$s and %1$d more</item>
+        <item quantity="other">%2$s and %1$d more</item>
+    </plurals>
+    <plurals name="thread_agents_finished">
+        <item quantity="one">%1$d agent finished</item>
+        <item quantity="other">%1$d agents finished</item>
+    </plurals>
+    <!-- Steps of a workflow that ran at the same time. -->
+    <plurals name="thread_in_parallel">
+        <item quantity="one">%1$d in parallel</item>
+        <item quantity="other">%1$d in parallel</item>
+    </plurals>
+    <plurals name="thread_runs_need_you">
+        <item quantity="one">One run needs you</item>
+        <item quantity="other">%1$d runs need you</item>
+    </plurals>
+    <!-- Workflow runs that were skipped. -->
+    <plurals name="thread_show_skipped">
+        <item quantity="one">Show %1$d skipped</item>
+        <item quantity="other">Show %1$d skipped</item>
+    </plurals>
+    <!-- Spoken for the last picture of a collage. The first number is of pictures that are not shown. -->
+    <plurals name="thread_image_and_more">
+        <item quantity="one">Image %2$d of %3$d, and %1$d more</item>
+        <item quantity="other">Image %2$d of %3$d, and %1$d more</item>
+    </plurals>
+    <!-- The name is of an app inside the conversation. -->
+    <plurals name="thread_save_files_from">
+        <item quantity="one">Save a file from %2$s?</item>
+        <item quantity="other">Save %1$d files from %2$s?</item>
+    </plurals>
+    <plurals name="thread_saved_files">
+        <item quantity="one">Saved %1$d file</item>
+        <item quantity="other">Saved %1$d files</item>
+    </plurals>
+
+    <!-- A turn that failed, and when. -->
+    <string name="thread_failed_at">Failed · %1$s</string>
+    <!-- A sound file and its size. -->
+    <string name="thread_sound_size">Sound · %1$s</string>
+    <!-- A thread, file or skill that is mentioned but no longer there. -->
+    <string name="thread_gone">%1$s (unavailable)</string>
+    <!-- Spoken: an agent, and that its earlier answer was used again. -->
+    <string name="thread_agent_cached">%1$s, cached</string>
+
+    <!-- Stands in for a message or step that the app fails to draw. -->
+    <string name="thread_row_broken">This part can’t be shown. Tap to try again.</string>
+    <string name="thread_feed_broken">The conversation can’t be shown</string>
+    <string name="thread_feed_broken_detail">Something in it can’t be drawn. You can still write to the agent.</string>
+
+    <!-- Under a title: the computer that started this thread. -->
+    <string name="thread_from_computer">From %1$s</string>
+
+    <!-- Shown when going back to an earlier message. Worktree is a term of Git. -->
+    <string name="thread_files_need_worktree">The files stay as they are. Only a thread with its own worktree can take them back.</string>
+
+    <!-- Spoken by TalkBack. %1$s is a short phrase an agent wrote about what it does. -->
+    <string name="thread_progress_now">Currently: %1$s</string>
+
+    <!-- Spoken by TalkBack for a message sent into a running turn that shows “Cancelled”. -->
+    <string name="thread_steer_not_read">Stopped before the agent confirmed reading this. It may not have arrived.</string>
+    <!-- Opens the thread this one was forked from or started by. -->
+    <string name="thread_open_origin">Open the first thread</string>
+    <!-- %1$s is the title of the thread whose agent started this one. -->
+    <string name="thread_started_by">Started by %1$s</string>
+    <!-- %1$s is the title of the thread whose agent stopped the turn. -->
+    <string name="thread_stopped_by">Stopped by %1$s</string>
+    <!-- %1$s is the title of the thread whose agent answered a question. -->
+    <string name="thread_answered_by">Answered by %1$s</string>
+
+    <!-- Spoken by TalkBack for what a touch on the thread's title opens. -->
+    <string name="thread_details">Details of this thread</string>
+    <!-- The title of a sheet with everything that goes on in the thread at this moment, and the menu entry that opens it. -->
+    <string name="thread_now">Now</string>
+    <string name="thread_nothing_goes_on">Nothing is going on right now.</string>
+    <!-- Opens the full list of agents. -->
+    <string name="thread_all_agents">All agents</string>
+    <!-- Opens the full list of side chats. -->
+    <string name="thread_manage_side_chats">All side chats</string>
+    <!-- %1$s is the name of a phone, or the title of a web page. -->
+    <string name="thread_find_it_in_now">%1$s is connected. You find it under Now in the menu.</string>
+    <!-- How many files a turn changed. -->
+    <plurals name="thread_changed_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <!-- How many commands of a turn failed. -->
+    <plurals name="thread_failed_commands">
+        <item quantity="one">%1$d command failed</item>
+        <item quantity="other">%1$d commands failed</item>
+    </plurals>
+    <!-- Stands for steps of running work that are folded away. -->
+    <plurals name="thread_earlier_steps">
+        <item quantity="one">%1$d earlier step</item>
+        <item quantity="other">%1$d earlier steps</item>
+    </plurals>
+    <!-- Spoken by TalkBack for the button that scrolls to the end of the thread. -->
+    <plurals name="thread_jump_to_new">
+        <item quantity="one">Jump to latest, %1$d new message</item>
+        <item quantity="other">Jump to latest, %1$d new messages</item>
+    </plurals>
+    <!-- Messages that are sent once the agent is done. -->
+    <plurals name="thread_waiting_messages">
+        <item quantity="one">%1$d message is waiting</item>
+        <item quantity="other">%1$d messages are waiting</item>
+    </plurals>
+    <string name="thread_unarchived">Unarchived</string>
+    <string name="thread_archived">Archived</string>
+    <!-- What that does -->
+    <string name="thread_merge_back_about">Hands over what happened here</string>
+    <!-- How many commits wait to be pushed -->
+    <string name="thread_to_push">%1$d to push</string>
+    <!-- How many commits wait to be pulled -->
+    <string name="thread_to_pull">%1$d to pull</string>
+    <!-- Both of them -->
+    <string name="thread_to_push_and_pull">%1$d to push, %2$d to pull</string>
+    <string name="thread_auto_on">Settles by itself again</string>
+    <string name="thread_auto_off">Never settles by itself</string>
+    <string name="thread_project_made">Project made</string>
+    <!-- Said after a thread was archived -->
+    <string name="thread_archived_done">Archived</string>
+    <!-- Starts a new thread that has the conversation up to an answer -->
+    <string name="thread_new_from_here">New thread from here</string>
+    <!-- What that does -->
+    <string name="thread_new_from_here_about">Takes the conversation up to this answer along</string>
+    <!-- What the link does -->
+    <string name="thread_copy_prompt_link_about">Opens a new thread with this text</string>
+    <!-- Below going back to before a message -->
+    <string name="thread_go_back_about">Removes this message and all after it</string>
+    <!-- What the three dots under the user's newest message say to a screen reader -->
+    <string name="thread_more_about_message">More about this message</string>
+    <!-- Under the name of a chat, while somebody reads further up. %1$s is the message of theirs that the text on the screen answers. -->
+    <string name="thread_you_asked">You asked: %1$s</string>
+    <!-- What a touch on that line does, spoken. -->
+    <string name="thread_go_to_question">Go to your question</string>
+    <!-- For a screen reader: goes to the next chat that works or waits. -->
+    <string name="thread_next_chat">Next chat</string>
+    <string name="thread_previous_chat">Previous chat</string>
+    <!-- The state of a finished turn that is one row, for a screen reader. -->
+    <string name="thread_turn_folded">Folded</string>
+    <!-- What a touch on such a row does, for a screen reader. -->
+    <string name="thread_turn_unfold">Unfold</string>
+    <!-- Makes one row of a finished turn again: what was asked and what came of it. -->
+    <string name="thread_turn_fold">Fold this turn</string>
+    <string name="thread_turns_unfold_all">Unfold all turns</string>
+    <string name="thread_turns_fold_all">Fold all turns</string>
+    <!-- Stands in place of an answer. -->
+    <string name="thread_turn_failed">Failed before it answered</string>
+    <string name="thread_turn_stopped">Stopped before it answered</string>
+    <!-- Stands where the user’s message would, for a turn that nobody asked for. -->
+    <string name="thread_turn_by_itself">The agent went on by itself</string>
+    <string name="thread_workflow_read_access">This phone can’t read workflows on %1$s.</string>
+    <string name="thread_mark">Bookmark</string>
+    <string name="thread_unmark">Remove bookmark</string>
+    <string name="thread_bookmarks">Bookmarks</string>
+    <string name="thread_bookmark_older">Earlier message %1$d</string>
+    <string name="thread_requests_map">Jump to request</string>
+    <string name="thread_compare_answers">Compare answers</string>
+    <string name="thread_original_chat">Original</string>
+    <string name="thread_fork_chat">Fork</string>
+    <string name="thread_before_view">Before</string>
+    <string name="thread_after_view">After</string>
+    <string name="thread_checks_passed">Checks passed</string>
+    <string name="thread_checks_retry">Passed on retry</string>
+    <string name="thread_compare_images">Compare screenshots</string>
+    <string name="thread_no_match">No matching replies yet</string>
+    <string name="thread_only_here">Only here</string>
+    <string name="thread_return_reading">Return to reading</string>
+    <string name="thread_see_changes">See changes</string>
+    <string name="thread_choose_fork">Choose a fork</string>
+    <string name="thread_shared_request">Shared request</string>
+    <string name="thread_agents_active">Active</string>
+    <string name="thread_agents_history">History</string>
+    <string name="thread_agents_search">Search agents</string>
+    <string name="thread_agent_brief">Task instructions</string>
+    <string name="thread_navigate">Navigate</string>
+    <string name="thread_manage">Manage</string>
+</resources>

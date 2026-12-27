@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Markerad som läst</string>
+    <string name="app_alert_settled">Klar</string>
+    <string name="app_alert_changed">Tråden har ändrats. Öppna den för att se vad som är nytt.</string>
+</resources>

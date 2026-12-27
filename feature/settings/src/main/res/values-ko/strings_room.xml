@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">펫 이름</string>
+    <string name="room_share">사진 공유</string>
+    <string name="room_failed">사진을 공유할 수 없어요</string>
+    <string name="room_next">다음 목표</string>
+    <string name="room_today">오늘</string>
+    <string name="room_secret">아직 비밀</string>
+    <string name="room_start">펫을 골라 보세요. 메시지를 보내고 답장을 읽고 돌봐 주면 자라요.</string>
+    <string name="room_empty">산책길에 찾은 물건을 가져와요.</string>
+    <string name="room_wishes">오늘의 소원</string>
+    <string name="room_outfits">꾸미기</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">레벨 %1$d까지</string>
+    <string name="room_spurt">다음에 자라는 때</string>
+    <string name="room_grown">다 자랐어요</string>
+    <string name="room_last">마지막 레벨</string>
+    <string name="room_done">완료</string>
+    <string name="room_at_level">펫이 레벨 %1$d이 되면</string>
+    <string name="room_latest">최근 달성</string>
+    <string name="room_all">전체</string>
+</resources>

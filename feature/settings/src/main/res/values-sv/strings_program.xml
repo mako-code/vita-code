@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">Program</string>
+    <string name="program_recommended">Installera %1$s</string>
+    <string name="program_reinstall">Installera om</string>
+    <string name="program_failed">Ändringen kunde inte bekräftas. Kontrollera programmet på datorn innan du försöker igen.</string>
+    <string name="program_unavailable">Det gick inte att läsa installationsstatus.</string>
+    <string name="program_restart">Version %1$s körs fortfarande. Starta om programmet på datorn för att använda den nya versionen.</string>
+    <string name="program_kept">Din inloggning och trådhistorik sparas.</string>
+    <string name="program_installer">Leverantörens installationsprogram kan ändra skalprofilen på den här datorn.</string>
+    <string name="program_install_ask">Installera %1$s på %2$s?</string>
+    <string name="program_update_ask">Uppdatera %1$s på %2$s?</string>
+    <string name="program_remove_ask">Ta bort den hämtade kopian av %1$s från %2$s?</string>
+    <string name="program_unpack">Packar upp</string>
+    <string name="program_progress">Hämtar · %1$d %%</string>
+    <string name="program_downloading">Hämtar</string>
+    <string name="program_stop">Avbryt installationen</string>
+    <string name="program_remove">Ta bort hämtad kopia</string>
+    <string name="program_managed">Installera hanterad kopia</string>
+</resources>

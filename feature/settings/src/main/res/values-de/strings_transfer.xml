@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Auf einem anderen Computer anmelden</string>
+    <string name="transfer_target">%1$s auf %2$s einrichten</string>
+    <string name="transfer_trust">Wähle einen vertrauenswürdigen Computer. Er übernimmt die ChatGPT-Anmeldung und hat kurzzeitig Zugriff auf das Konto.</string>
+    <string name="transfer_copy">Anmeldelink kopieren</string>
+    <string name="transfer_paste">Öffne den Link im Browser auf %1$s. Lass diese Seite geöffnet und teile den Link mit niemandem.</string>
+    <string name="transfer_replace">Damit erhält %1$s Zugriff auf das Konto. Aktive Sitzungen dieses Agenten werden dort beendet.</string>
+    <string name="transfer_confirm">Dieses Konto auf %1$s verwenden</string>
+    <string name="transfer_incomplete">Übertragung fehlgeschlagen. Prüfe beide Computer und ihre T3 Code-Versionen.</string>
+    <string name="transfer_browser">Kehre zu Vita Code zurück, um die Anmeldung abzuschließen. Du kannst diesen Tab schließen.</string>
+    <string name="transfer_invalid">Dieser Link passt nicht zur aktuellen Anmeldung. Starte erneut.</string>
+</resources>

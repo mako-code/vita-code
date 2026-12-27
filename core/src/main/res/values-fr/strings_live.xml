@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Tâche en cours</string>
+    <string name="core_live_terminal_ready">Prêt</string>
+    <string name="core_live_terminal_starting">Démarrage</string>
+    <string name="core_live_terminal_exited">Terminé</string>
+    <string name="core_live_terminal_error">Erreur</string>
+    <string name="core_live_terminal_none">Non démarré</string>
+    <string name="core_live_new_terminal">Ouvrir un nouveau terminal</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d onglet ouvert</item>
+        <item quantity="many">%1$d d’onglets ouverts</item>
+        <item quantity="other">%1$d onglets ouverts</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d appareil ouvert</item>
+        <item quantity="many">%1$d d’appareils ouverts</item>
+        <item quantity="other">%1$d appareils ouverts</item>
+    </plurals>
+    <string name="core_live_open_browser">Ouvrir le navigateur, %1$s</string>
+    <string name="core_live_open_full_screen">ouvrir en plein écran</string>
+    <string name="core_live_close_float">Fermer l’aperçu flottant</string>
+    <string name="core_live_new_tab">Nouvel onglet</string>
+    <string name="core_live_control_connecting">Connexion…</string>
+    <string name="core_live_control_read_only">Lecture seule</string>
+    <string name="core_live_control_you">Vous avez le contrôle</string>
+    <string name="core_live_control_agent">L’agent a le contrôle</string>
+    <string name="core_live_control_other">Un autre spectateur a le contrôle</string>
+    <string name="core_live_control_watching">Vous regardez</string>
+    <string name="core_live_setup_libraries">Il manque à cet ordinateur des bibliothèques dont son navigateur a besoin. Exécutez-y ceci une fois, puis réessayez.</string>
+    <string name="core_live_setup_sandbox">Cet ordinateur bloque le bac à sable dans lequel tourne son navigateur. Exécutez-y ceci une fois, puis réessayez.</string>
+    <string name="core_live_answered_error">L’ordinateur a répondu par une erreur (%1$d).</string>
+    <string name="core_live_files_refused">L’ordinateur a refusé les fichiers.</string>
+    <string name="core_live_no_room">Ce téléphone n’a plus de place pour le fichier.</string>
+    <string name="core_live_cannot_write">Ce téléphone ne peut pas écrire le fichier.</string>
+</resources>

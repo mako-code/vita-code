@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">このコンピュータとのペアリングは解除されました。</string>
+    <string name="composer_choose_computer">別のコンピュータを選択</string>
+    <string name="composer_setup_hosts">コードホストを設定</string>
+    <string name="composer_hosts_unavailable">コードホストを読み込めませんでした。</string>
+    <string name="composer_public_of">公開 · %1$s</string>
+    <string name="composer_forget_token">トークンを破棄</string>
+    <string name="composer_private_access">非公開も含める</string>
+    <string name="composer_fork_label">フォーク</string>
+    <string name="composer_archived_label">アーカイブ済み</string>
+    <string name="composer_token_refused">GitHub によりアクセスが拒否されました。トークンとリポジトリの権限を確認してください。</string>
+    <string name="composer_repo_limit">GitHub のリクエスト上限に達しました。しばらくしてからもう一度お試しください。</string>
+    <string name="composer_repos_unavailable">リポジトリを読み込めませんでした。所有者/名前は直接入力できます。</string>
+    <string name="composer_change_token">トークンを変更</string>
+    <string name="composer_repos_empty">表示できるリポジトリがありません。所有者/名前を入力するとコンピュータで検索できます。</string>
+    <string name="composer_repos_no_matches">読み込んだリポジトリに一致するものはありません。</string>
+    <string name="composer_load_more_repos">さらに読み込む</string>
+    <string name="composer_filter_repos">検索または所有者/名前を入力</string>
+    <string name="composer_token_note">選択したリポジトリのメタデータの読み取りのみを許可したきめ細かいアクセス権のトークンを使ってください。Vita はトークンを GitHub にのみ送信し、一覧を離れると破棄します。クローンにはコンピュータ側でもアクセス権が必要です。</string>
+    <string name="composer_github_token">GitHub アクセストークン</string>
+    <string name="composer_load_repos">リポジトリを読み込む</string>
+</resources>

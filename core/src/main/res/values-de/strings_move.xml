@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">Von %1$s nach %2$s</string>
+    <string name="core_move_not_chosen">Noch nicht ausgewählt</string>
+    <string name="core_move_no_access">Dieses Handy darf auf %1$s keine Threads umziehen.</string>
+    <string name="core_move_none_ready">Keiner dieser Computer kann den Thread bisher übernehmen.</string>
+    <string name="core_move_choose_computer">Wähle zuerst einen Computer aus.</string>
+    <string name="core_move_choose_project">Wähle zuerst ein Projekt auf %1$s aus.</string>
+    <string name="core_move_after_turn">Der Umzug beginnt, wenn die aktuelle Runde endet.</string>
+</resources>

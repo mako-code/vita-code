@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">어디든 가는 바</string>
+    <string name="core_tour_bar_line">이름을 누르면 다른 곳으로 가고, 더하기를 누르면 새로 시작합니다.</string>
+    <string name="core_tour_rail_line">갈 수 있는 곳이 모두 옆에 있습니다. 더하기로 새로 시작합니다.</string>
+    <string name="core_tour_thread">스레드를 길게 누르기</string>
+    <string name="core_tour_thread_line">고정, 다시 알림, 정리가 모두 한 메뉴에 있습니다.</string>
+    <string name="core_tour_answer">여기서 바로 답하기</string>
+    <string name="core_tour_answer_line">허용하거나 거부하면 에이전트가 이어서 일합니다.</string>
+    <string name="core_tour_send">보내기를 길게 눌러 다듬기</string>
+    <string name="core_tour_send_line">떠오르는 대로 쓰고 보내기를 길게 누르면 글이 정돈됩니다.</string>
+    <string name="core_tour_push">머리글을 옆으로 밀기</string>
+    <string name="core_tour_push_line">일하고 있거나 답을 기다리는 다음 채팅이 나옵니다.</string>
+    <string name="core_tour_model">누가 일할지 고르기</string>
+    <string name="core_tour_model_line">모델을 누르면 모델과 생각의 깊이를 바꿀 수 있습니다.</string>
+    <string name="core_tour_count">%1$d / %2$d</string>
+    <string name="core_tour_leave">둘러보기 끝내기</string>
+    <string name="core_tour_next">다음</string>
+    <string name="core_tour_done">완료</string>
+</resources>

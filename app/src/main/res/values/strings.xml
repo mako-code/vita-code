@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vita Code, T3 Code and T3 Connect are names and stay as they are. -->
+<resources>
+    <color name="icon_background">#17181B</color>
+    <string name="app_name" translatable="false">Vita Code</string>
+    <string name="widget_agents">Agents</string>
+    <string name="widget_agents_about">What your agents are doing right now</string>
+    <string name="widget_usage">Usage</string>
+    <string name="widget_usage_about">What is left of your subscriptions</string>
+    <!-- Places -->
+    <!-- A thread is a conversation with an agent. -->
+    <string name="app_pull_requests">Pull requests</string>
+    <string name="app_issues">Issues</string>
+    <string name="app_usage">Usage</string>
+    <string name="app_settings">Settings</string>
+    <string name="app_new_thread">New thread</string>
+    <!-- Title. Another app has shared a text or files with this one, and the user picks the thread that gets them. -->
+    <string name="app_share_where">Where should this go?</string>
+    <!-- Below the name of the thread that is open in the app right now. -->
+    <string name="app_share_open">Open now</string>
+    <!-- A new thread whose first message the user is writing already. What was shared is added to that message. -->
+    <string name="app_share_start">Start a new thread</string>
+    <string name="app_share_writing">The new thread you are writing</string>
+    <!-- In an empty search field. -->
+    <string name="app_share_find">Find a thread</string>
+    <!-- In the empty space beside a list. -->
+    <string name="app_choose_thread">Choose a thread</string>
+    <string name="app_choose_pull_request">Choose a pull request</string>
+    <string name="app_choose_issue">Choose an issue</string>
+    <!-- Spoken by TalkBack: the handle between a conversation and what is open beside it. -->
+    <string name="app_divider">Divider</string>
+    <string name="app_divider_more">More room for the conversation</string>
+    <string name="app_divider_less">Less room for the conversation</string>
+    <string name="app_crashed">Vita Code stopped by itself. Your drafts are safe.</string>
+    <!-- Button that opens the crash log. -->
+    <string name="app_crashed_why">See why</string>
+
+    <!-- Commands for a keyboard, also listed in a search field -->
+    <string name="app_find">Find anything</string>
+    <string name="app_find_none">Nothing matches</string>
+    <string name="app_toggle_list">Show or hide the list</string>
+    <!-- What an agent changed in the files. -->
+    <string name="app_changes">Changes</string>
+    <string name="app_files">Files</string>
+    <string name="app_terminal">Terminal</string>
+    <string name="app_copy_link">Copy link</string>
+    <string name="app_workflows">Workflows</string>
+    <string name="app_thread_numbers">Thread 1 to 9</string>
+    <string name="app_back">Back</string>
+    <!-- A key to press together with Ctrl, as printed on keyboards in this language. -->
+    <string name="app_ctrl">Ctrl %1$s</string>
+    <!-- A key to press together with Ctrl and Shift. -->
+    <string name="app_ctrl_shift">Ctrl Shift %1$s</string>
+    <!-- Label of a copied link. Rarely seen. -->
+    <string name="app_link">Link</string>
+    <string name="app_copied_pull_link">Pull request link copied</string>
+    <string name="app_copied_thread_link">Thread link copied</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="app_new_thread_on">New thread on %1$s</string>
+
+    <!-- Links from outside -->
+    <string name="app_link_failed">Can’t open this link</string>
+    <string name="app_close">Close</string>
+    <!-- "It" is what the link leads to. -->
+    <string name="app_link_unknown_computer">It belongs to a computer this phone isn’t connected to.</string>
+    <string name="app_link_unknown_thread">This thread is on a computer this phone isn’t connected to.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="app_preview_title">Open a page on %1$s?</string>
+    <!-- %1$s is a port number. "There" is the computer the question names. -->
+    <string name="app_preview_about">This link shows what runs there on port %1$s. Open it only if you know where the link came from.</string>
+    <!-- %1$s is the address of a computer. -->
+    <!-- %1$s is an address with a port. -->
+    <string name="app_replace_title">Replace your draft?</string>
+    <string name="app_replace_about">This thread has a message you haven’t sent. The link brings another one.</string>
+    <string name="app_replace">Replace</string>
+    <string name="app_no_computer">No computer is connected right now. Open the link again when one is.</string>
+    <!-- %1$s is the name of a computer. "It" is a new thread without a project. -->
+    <string name="app_no_place">%1$s couldn’t prepare a place for it.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="app_no_answer">%1$s didn’t answer. Open the link again in a moment.</string>
+    <!-- %1$s is the name of a repository. -->
+    <string name="app_no_repository">No connected computer has %1$s.</string>
+    <!-- %1$s is the name of a repository. -->
+    <string name="app_missing_title">You don’t have %1$s</string>
+    <string name="app_missing_about">None of your computers has this repository. You can add it first, or start without a project.</string>
+    <string name="app_missing_add">Add the repository</string>
+    <string name="app_missing_without">Start without a project</string>
+    <string name="app_cancel">Cancel</string>
+
+    <!-- Notifications -->
+    <!-- Name of a kind of notification in Android settings. -->
+    <string name="app_channel_alerts">Agent alerts</string>
+    <string name="app_channel_alerts_about">When an agent asks, finishes or fails</string>
+    <!-- Name of a kind of notification in Android settings. -->
+    <string name="app_channel_activity">Ongoing activity</string>
+    <string name="app_channel_activity_about">One card for all working agents</string>
+    <!-- Name of a kind of notification in Android settings. -->
+    <string name="app_channel_quiet">Staying connected</string>
+    <string name="app_channel_quiet_about">Shown while Vita Code stays connected and no agent is working</string>
+    <string name="app_reply">Reply</string>
+    <!-- In place of a title, when a thread has none. -->
+    <string name="app_thread">Thread</string>
+    <!-- On the lock screen, where the content is hidden. -->
+    <string name="app_news">An agent has news for you</string>
+    <string name="app_staying">Staying connected</string>
+    <!-- %1$s lists the names of computers. -->
+    <string name="app_connected_to">Connected to %1$s</string>
+    <string name="app_waiting_for">Waiting for %1$s</string>
+    <!-- Button that opens what waits for approval. -->
+    <string name="app_review">Review</string>
+    <!-- Button that opens a question. -->
+    <string name="app_answer">Answer</string>
+    <string name="app_open">Open</string>
+    <string name="app_hide">Hide</string>
+    <!-- Below a list of working agents that is too long to show in full. -->
+    <plurals name="app_and_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <!-- What an agent is doing. Short, beside a title. -->
+    <string name="app_needs_approval">Needs approval</string>
+    <string name="app_has_question">Has a question</string>
+    <string name="app_starting">Starting</string>
+    <string name="app_working">Working</string>
+    <string name="app_finished">Finished</string>
+    <string name="app_failed">Failed</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_needs_approval_in">Needs approval in %1$s</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_has_question_in">Has a question in %1$s</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_starting_in">Starting in %1$s</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_working_in">Working in %1$s</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_finished_in">Finished in %1$s</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="app_failed_in">Failed in %1$s</string>
+    <!-- Below the title of a thread. "It" is the agent. -->
+    <string name="app_says_started">Something it started needs you.</string>
+    <!-- Below the title of a thread. The agent wants it. -->
+    <string name="app_says_approval">Wants your approval.</string>
+    <!-- In a notification, above a command that is too long or too risky to allow from there. "It" is what the agent wants to do. -->
+    <string name="app_read_first">Read it in the thread before you answer.</string>
+    <!-- Below the title of a thread. -->
+    <string name="app_says_question">Has a question for you.</string>
+    <!-- Below the title of a thread. -->
+    <string name="app_says_action">Needs you to do something.</string>
+    <!-- A turn is one round of work by an agent. -->
+    <string name="app_says_failed">The turn failed.</string>
+    <string name="app_says_finished">Finished.</string>
+    <!-- In an empty field for a message to an agent. -->
+    <string name="app_tell_it">Tell it what to do</string>
+    <!-- In an empty field. -->
+    <string name="app_your_answer">Your answer</string>
+    <string name="app_allow">Allow</string>
+    <string name="app_decline">Decline</string>
+    <string name="app_allowed">Allowed</string>
+    <string name="app_declined">Declined</string>
+    <!-- %1$s is the message the user just sent. -->
+    <string name="app_you_said">You: %1$s</string>
+    <string name="app_already_answered">It was already answered.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="app_not_sent">Not sent. %1$s isn’t connected.</string>
+    <string name="app_not_sent_computer">Not sent. The computer isn’t connected.</string>
+    <string name="app_reply_waits">Not sent yet. It goes out once %1$s is connected.</string>
+
+    <!-- Widgets -->
+    <string name="app_widget_connect">Connect a computer</string>
+    <!-- "One" is a computer. -->
+    <string name="app_widget_connect_about">Agents appear here once one is set up.</string>
+    <string name="app_widget_quiet">All quiet</string>
+    <string name="app_widget_quiet_about">No agent is working.</string>
+    <string name="app_widget_away">Not connected</string>
+    <string name="app_usage_connect">Tap to connect</string>
+    <!-- %1$s is a time. -->
+    <string name="app_usage_as_of">As of %1$s</string>
+    <!-- %2$s is a time, %1$d how many limits did not fit. -->
+    <plurals name="app_usage_as_of_more">
+        <item quantity="one">As of %2$s · %1$d more in the app</item>
+        <item quantity="other">As of %2$s · %1$d more in the app</item>
+    </plurals>
+
+    <!-- The button that brings back the list beside a conversation, and the one that puts it away. -->
+    <string name="app_show_list">Show the list</string>
+    <string name="app_hide_list">Hide the list</string>
+    <string name="app_find_here">Find on this page</string>
+    <string name="app_search_threads">Search all threads</string>
+    <!-- A keyboard command: a new thread that is being written moves to the next computer. -->
+    <string name="app_next_computer">Next computer</string>
+    <string name="app_try_again">Try again</string>
+    <!-- Title of a list of files that another app shared, with the reasons. -->
+    <plurals name="app_left_out">
+        <item quantity="one">%d file couldn’t be added</item>
+        <item quantity="other">%d files couldn’t be added</item>
+    </plurals>
+    <!-- The first tab: what the agents need and what happened since. Short, since it stands under an icon. -->
+    <string name="app_home">Home</string>
+    <string name="app_next_tab">Next tab</string>
+    <string name="app_previous_tab">Previous tab</string>
+    <!-- The two names in the bar at the bottom, where a word has about 50 dp. TalkBack speaks the full ones. -->
+    <!-- What is at a place now, at the end of its row in the bar. As short as it can be said: agents that work, agents that wait for the user, open threads. -->
+    <plurals name="app_now_working">
+        <item quantity="one">%1$s working</item>
+        <item quantity="other">%1$s working</item>
+    </plurals>
+    <plurals name="app_now_waiting">
+        <item quantity="one">%1$s waiting</item>
+        <item quantity="other">%1$s waiting</item>
+    </plurals>
+    <!-- Beside Settings: a computer, by its name, that cannot be reached. -->
+    <string name="app_now_offline">%1$s offline</string>
+    <plurals name="app_now_offline_many">
+        <item quantity="one">%1$s computers offline</item>
+        <item quantity="other">%1$s computers offline</item>
+    </plurals>
+    <!-- Title. The place for what another app has shared is chosen, and is asked about once more. -->
+    <string name="app_share_confirm">Add it here?</string>
+    <!-- Below the chosen thread. "It" is what was shared. -->
+    <string name="app_share_unsent">It joins your message there. Nothing is sent yet.</string>
+    <!-- Button. Leads back to the choice of a thread. -->
+    <string name="app_share_change">Choose another</string>
+    <!-- Button. Puts what was shared into the message that is being written in the chosen thread. -->
+    <string name="app_share_add">Add to message</string>
+    <!-- What kind of thing a search has found, before where it is: something that is done at once. -->
+    <string name="app_kind_action">Action</string>
+    <!-- What kind of thing a search has found: a page of the app. -->
+    <string name="app_kind_page">Page</string>
+    <!-- What kind of thing a search has found: words from a message in a thread. -->
+    <string name="app_kind_message">Message</string>
+    <!-- What kind of thing a search has found: a project. -->
+    <string name="app_kind_project">Project</string>
+    <!-- %1$s are the names of the first files, %2$d how many others there are. -->
+    <plurals name="app_share_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+</resources>

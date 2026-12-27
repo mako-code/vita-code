@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Vos ordinateurs ne peuvent pas être lus pour l’instant. Ils sont conservés. Si cela dure, redémarrez le téléphone.</string>
+    <string name="app_vault_waiting">Une partie de ce qui est enregistré sur ce téléphone ne peut pas être lue pour l’instant. Elle est conservée. Si cela dure, redémarrez le téléphone.</string>
+    <string name="app_vault_try">Réessayer maintenant</string>
+    <string name="app_vault_lost_signins">Les connexions enregistrées sur ce téléphone ne peuvent plus être lues. Appairez à nouveau vos ordinateurs.</string>
+    <string name="app_vault_lost">Une partie de ce qui était enregistré sur ce téléphone ne peut plus être lue.</string>
+    <string name="app_vault_unsaved">Vita Code n’a pas pu enregistrer sur ce téléphone. Libérez un peu d’espace. L’app réessaiera d’elle-même.</string>
+</resources>

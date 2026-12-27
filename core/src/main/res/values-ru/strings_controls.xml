@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cancel">Отмена</string>
+    <string name="core_back">Назад</string>
+    <string name="core_on">Вкл.</string>
+    <string name="core_off">Выкл.</string>
+    <string name="core_new_thread">Новый тред</string>
+    <string name="core_settings">Настройки</string>
+    <string name="core_places">Разделы</string>
+    <string name="core_show_places">Показать все разделы</string>
+    <string name="core_pane_grow">Развернуть на всё окно</string>
+    <string name="core_pane_shrink">Вернуть на место</string>
+    <string name="core_close">Закрыть</string>
+    <string name="core_dial_tonight">Сегодня вечером</string>
+    <string name="core_dial_when">%1$s, через %2$s</string>
+    <string name="core_dial_day">Выбрать день</string>
+    <string name="core_dial_time">Выбрать время</string>
+    <string name="core_dial_type">Ввести время</string>
+    <string name="core_clear_search">Очистить поиск</string>
+</resources>

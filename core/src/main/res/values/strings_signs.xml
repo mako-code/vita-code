@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What stands for a project in front of its threads: a small wave, an emoji, a letter or a picture -->
+    <string name="core_sign">Sign</string>
+    <!-- One kind of sign. A small wave made from the name of the project -->
+    <string name="core_sign_wave">Wave</string>
+    <!-- One kind of sign -->
+    <string name="core_sign_emoji">Emoji</string>
+    <!-- One kind of sign: a letter or two -->
+    <string name="core_sign_letter">Letter</string>
+    <!-- One kind of sign: the picture file from the folder of the project -->
+    <string name="core_sign_picture">Picture</string>
+    <!-- Over the colors a sign can have -->
+    <string name="core_sign_colors">Colors</string>
+    <!-- Over the shapes a wave can have -->
+    <string name="core_sign_shape">Shape</string>
+    <!-- Spoken. One of the sets of colors -->
+    <string name="core_sign_colors_of">Colors %1$d of %2$d</string>
+    <!-- Spoken. One of the shapes -->
+    <string name="core_sign_shape_of">Shape %1$d of %2$d</string>
+    <!-- In an empty field -->
+    <string name="core_sign_one_emoji">One emoji</string>
+    <!-- In an empty field -->
+    <string name="core_sign_letters">One or two letters</string>
+    <string name="core_sign_picture_about">The picture in the project’s folder</string>
+    <!-- A button. Takes back what was chosen for this one project -->
+    <string name="core_sign_reset">Same as other projects</string>
+</resources>

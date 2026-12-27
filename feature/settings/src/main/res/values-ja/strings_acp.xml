@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">ACP エージェント</string>
+    <string name="acp_add">ACP エージェントを追加</string>
+    <string name="acp_registry">ACP レジストリ</string>
+    <string name="acp_where">%1$s で実行するエージェントを選んでください。</string>
+    <string name="acp_fetch_failed">レジストリを読み込めません。このコンピュータの接続と T3 Code のバージョンを確認してください。</string>
+    <string name="acp_added">追加済み</string>
+    <string name="acp_trust">%1$s にサードパーティ製ソフトウェアをインストールします。自分の権限でファイルの読み書きができるため、信頼できるエージェントだけを追加してください。</string>
+    <string name="acp_no_checksum">レジストリにこのダウンロードの SHA-256 チェックサムがありません。</string>
+    <string name="acp_confirm">%1$s にインストール</string>
+    <string name="acp_add_failed">インストールを確認できませんでした。再試行の前にコンピュータ上のエージェントを確認してください。</string>
+    <string name="acp_changed">ダウンロードがこの項目と一致しません。レジストリを開き直して確認してください。</string>
+    <string name="acp_remove">エージェントを削除</string>
+    <string name="acp_remove_detail">%1$s からエージェントを削除し、管理対象のダウンロードが未使用なら削除します。既存のチャットは残ります。</string>
+    <string name="acp_leftover">エージェントを削除しました。コンピュータにファイルが残っていないか確認してください。</string>
+    <string name="acp_action_failed">変更を確認できませんでした。更新してから再試行してください。</string>
+    <string name="acp_sessions">エージェントのセッション</string>
+    <string name="acp_choose_project">%1$s のプロジェクトを選択</string>
+    <string name="acp_need_project">まずこのコンピュータでプロジェクトを追加してください。</string>
+    <string name="acp_session_failed">このエージェントのセッションを読み込めませんでした。</string>
+    <string name="acp_no_sessions">このプロジェクトにこのエージェントのセッションはありません。</string>
+    <string name="acp_more">さらに読み込む</string>
+    <string name="acp_open">チャットを開く</string>
+    <string name="acp_import">チャットとしてインポート</string>
+    <string name="acp_finish">履歴のインポートを完了</string>
+    <string name="acp_delete_ask">「%1$s」を %2$s から完全に削除しますか？</string>
+    <string name="acp_working">変更を適用中…</string>
+</resources>

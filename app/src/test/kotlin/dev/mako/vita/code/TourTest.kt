@@ -1,0 +1,170 @@
+package dev.mako.vita.code
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
+import dev.mako.vita.code.first.FirstPrefs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.geometry.Offset
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import dev.mako.vita.code.ui.Route
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The six cards of the tour, walked through and done. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TourTest {
+    private val titles = listOf("One bar for every place", "Hold a thread", "Answer right here", "Hold Send to polish", "Push the header aside", "Choose who does the work")
+
+    private fun Phone.begins() {
+        until("the offer") { on("Home") && hears("See how it works") }
+        turn(500)
+        tap("Take the tour", wait = 900)
+        card(0)
+    }
+
+    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(titles[at]) && hears("${at + 1} of 6") }
+
+    /** Somebody with a computer, right after an update. */
+    private fun with(phone: Phone, steps: Phone.() -> Unit) = workday().use { mac ->
+        phone.join(mac)
+        phone.graph.prefs[FirstPrefs.tourGone] = false
+        phone.steps()
+        phone.end()
+    }
+
+    @Test
+    fun `Next leads through all six, Back one back, and the end leads home`() = with(Phone()) {
+        begins()
+        for (at in 0..5) {
+            if (at > 0) tap("Next", wait = 900)
+            card(at)
+            turn(1_200)
+            val blocked = wrongs().filter { "is read at" in it }
+            assertTrue("Step ${at + 1}: $blocked", blocked.isEmpty())
+            shot("tour-${at + 1}")
+        }
+        back(900); card(4)
+        tap("Next", wait = 900); card(5)
+        tap("Done", wait = 1_200)
+        until("one's own Home") { on("Home") && !hears("Sample workspace") }
+        assertFalse("offered once", hears("See how it works"))
+    }
+
+    @Test @Config(sdk = [33])
+    fun `everything can be tried, and Next goes on whatever stands open`() = with(Phone()) {
+        begins()
+        assertEquals("one's own bar is out of reach below: ${spoken()}", 1, spoken().count { it == "New thread" })
+        shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(titles[0])); shot("tour-places")
+        tap("Next", wait = 900); card(1); assertFalse("the places are folded away", hears("Pull requests"))
+
+        hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(titles[1])); shot("tour-menu")
+        back(900); card(1); turn(1_500); card(1)
+        hold("Rounding of totals"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
+
+        // Done or not, nobody is pushed on.
+        tap("Allow once"); turn(3_000); card(2)
+        tap("Next", wait = 900); card(3); turn(900)
+        polishes()
+        until("the example rewrite", 5_000) { sees("The total in the cart is wrong when there is a discount.") }
+        turn(600); card(3); shot("tour-polished")
+        assertTrue("the words are in order: ${words()}", sees("The total in the cart is wrong when there is a discount."))
+
+        tap("Next", wait = 900); card(4); turn(900)
+        val hand = Hand(this); val high = 34 * 2.625f
+        hand.down(Offset(900f, high)); repeat(16) { hand.move(Offset(900f - 45f * (it + 1), high)) }; hand.up(Offset(180f, high)); turn(1_200)
+        assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(4); shot("tour-pushed")
+
+        tap("Next", wait = 1_200); card(5); turn(900); assertTrue("back in the chat of the tour", hears("Rounding of totals"))
+        tap(spoken().last { it.startsWith("Model") }, wait = 900); assertTrue("the card of the models leaves it within reach", "Done" in spoken()); shot("tour-model")
+        back(900); card(5)
+        tap("Done", wait = 1_200)
+        until("one's own Home") { on("Home") && !hears("Sample workspace") }
+    }
+
+    @Test @Config(sdk = [34])
+    fun `only what a step is about stands in the light, also after it was answered`() = with(Phone()) {
+        begins(); turn(1_200)
+        fun lit(which: String, vararg dark: String) {
+            assertTrue("$which is lit: ${bright(which)}", bright(which) > 0.88f)
+            for (one in dark) assertTrue("$one rests: ${bright(one)}", bright(one) < 0.75f)
+        }
+        tap("Next", wait = 900); card(1); turn(1_500)
+        lit("Rounding of totals", "New start page", "Clean up the build folder", "Finished recently")
+        tap("Next", wait = 900); card(2); turn(1_500)
+        lit("Clean up the build folder", "Rounding of totals", "Finished recently")
+        lit("Allow once")
+        tap("Allow once"); turn(2_000)
+        shot("tour-answered")
+        lit("Clean up the build folder", "Rounding of totals", "New start page", "Finished recently")
+        // The agent goes on and is done, and its thread goes where the finished ones are.
+        until("it is done") { sees("Finished recently") && height("Clean up the build folder") > height("Finished recently") }
+        turn(2_000); shot("tour-answered-done")
+        lit("Clean up the build folder", "Rounding of totals", "New start page")
+        tap("Next", wait = 900); card(3); turn(1_500)
+        lit("Runs the tests of the checkout")
+    }
+
+    @Test @Config(sdk = [35])
+    fun `a thread in the tour can be settled and put to sleep, as the card says`() = with(Phone()) {
+        begins(); tap("Next", wait = 900); card(1); turn(900)
+        hold("Rounding of totals"); turn(900)
+        assertTrue("${spoken()}", hears("Snooze") && hears("Pin") && hears("Settle"))
+    }
+
+    @Test @Config(sdk = [31], qualifiers = "w891dp-h411dp-land-420dpi")
+    fun `sideways the card covers neither what is lit nor its buttons`() = with(Phone()) {
+        // The clock above and the bar of Android below, as on a real one.
+        ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 74, 0, 0)).setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 63)).build())
+        turn(300); begins(); turn(900)
+        for (at in 1..5) {
+            tap("Next", wait = 900); card(at)
+            if (at == 2) until("the approval choices") { places("Allow once").isNotEmpty() && places("Decline").isNotEmpty() }
+            turn(1_500); shot("tour-low-${at + 1}")
+            val card = places(titles[at]).last()
+            if (at == 2) for (button in listOf("Decline", "Allow once")) assertTrue("$button at ${places(button)}, the card at $card", places(button).any { it.top > 74f && it.bottom < card.top })
+        }
+        tap("Done", wait = 1_200)
+    }
+
+    private fun Phone.node(words: String) = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
+        .last { node -> node.layoutInfo.isPlaced && node.boundsInRoot.height > 0f && node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == words } }
+    private fun Phone.height(words: String) = node(words).boundsInRoot.top
+
+    /** The brightest spot of these [words], from 0 to 1. */
+    private fun Phone.bright(words: String): Float {
+        val at = node(words).boundsInWindow
+        val root = activity.window.decorView
+        val picture = android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888).also { root.draw(android.graphics.Canvas(it)) }
+        var best = 0f
+        for (y in at.top.toInt()..<at.bottom.toInt().coerceAtMost(picture.height)) for (x in at.left.toInt()..<at.right.toInt().coerceAtMost(picture.width)) best = maxOf(best, android.graphics.Color.luminance(picture.getPixel(x, y)))
+        // As the eye sees it.
+        return Math.cbrt(best.toDouble()).toFloat()
+    }
+
+    /** Opens the places of the examples. Those of one's own Home lie beneath. */
+    private fun Phone.shows() {
+        val label = activity.getString(dev.mako.vita.code.core.R.string.core_show_places)
+        views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.first { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label && node.boundsInRoot.height > 0f }.config[SemanticsActions.OnClick].action!!()
+        turn(700)
+    }
+
+    /** Holds the white button, as TalkBack does it. */
+    private fun Phone.polishes() {
+        val button = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.last { node ->
+            node.config.getOrNull(SemanticsActions.OnLongClick) != null && node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == "Queue" }
+        }
+        button.config[SemanticsActions.OnLongClick].action!!()
+        turn(300)
+    }
+}

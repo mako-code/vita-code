@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_models_count">%1$d av %2$d visas</string>
+    <string name="settings_models_where">Sparas på %1$s för alla enheter.</string>
+    <string name="settings_models_favorite">Favorit</string>
+    <string name="settings_models_star">Lägg till i favoriter</string>
+    <string name="settings_models_unstar">Ta bort från favoriter</string>
+    <string name="settings_models_custom">Anpassad</string>
+    <string name="settings_models_add">Lägg till modell</string>
+    <string name="settings_models_id">Modell-ID</string>
+    <string name="settings_models_name">Visningsnamn (valfritt)</string>
+    <string name="settings_models_duplicate">Modellen finns redan i listan</string>
+    <string name="settings_models_invalid">Använd ett modell-ID på högst 256 tecken.</string>
+    <string name="settings_models_failed">Det gick inte att spara modelländringarna</string>
+    <string name="settings_models_changed">Kontot eller inställningarna har ändrats. Öppna listan igen och försök på nytt.</string>
+    <string name="settings_models_reset">Återställ modellordningen</string>
+    <string name="settings_models_missing">Finns inte längre i listan</string>
+    <string name="settings_models_removed">Ta bort %1$s från %2$s?</string>
+    <string name="settings_models_top">Flytta högst upp</string>
+    <string name="settings_models_edit">Redigera modell</string>
+    <string name="settings_models_gone">Kontot är inte tillgängligt.</string>
+</resources>

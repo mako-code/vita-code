@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Modelo de revisão de texto</string>
+    <string name="settings_cleanup_default">Usar o modelo de texto do T3</string>
+    <string name="settings_cleanup_detail">Com a escolha automática ou o mesmo modelo, o texto é escrito sem iniciar uma conversa. O modelo também revisa o ditado em %1$s.</string>
+    <string name="settings_cleanup_read_only">Você não pode alterar este ajuste aqui.</string>
+    <string name="settings_cleanup_confirm">Alterar a revisão de texto em %1$s?</string>
+    <string name="settings_cleanup_effect">O modelo de revisão será %1$s para todas as pessoas que usam este computador. Isso afeta o ditado e a ajuda automática de escrita.</string>
+    <string name="settings_cleanup_changed">As configurações do computador mudaram. Confira e tente novamente.</string>
+</resources>

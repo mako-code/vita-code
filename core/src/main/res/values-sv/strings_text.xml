@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Kod</string>
+    <string name="core_text_wrap_lines">Bryt rader</string>
+    <string name="core_text_on">På</string>
+    <string name="core_text_off">Av</string>
+    <string name="core_text_copy_code">Kopiera kod</string>
+    <string name="core_text_done">Klar</string>
+    <string name="core_text_not_done">Inte klar</string>
+    <string name="core_text_open_state">Öppen</string>
+    <string name="core_text_closed_state">Stängd</string>
+    <string name="core_text_close">Stäng</string>
+    <string name="core_text_open">Öppna</string>
+    <string name="core_text_table">Tabell</string>
+    <string name="core_text_copy_table">Kopiera tabell</string>
+    <string name="core_text_copy">Kopiera</string>
+    <string name="core_text_copy_as_markdown">Kopiera som Markdown</string>
+    <string name="core_text_copy_options">Kopieringsalternativ</string>
+    <string name="core_text_no_app_on_this_phone_opens">Ingen app på telefonen kan öppna länken.</string>
+    <string name="core_text_open_link">Öppna länk</string>
+    <string name="core_text_copy_link">Kopiera länk</string>
+    <string name="core_text_video">Video</string>
+    <string name="core_text_sound">Ljud</string>
+    <string name="core_text_image">Bild</string>
+    <string name="core_text_view">Visa</string>
+    <string name="core_text_image_unavailable">Bilden är inte tillgänglig. %1$s</string>
+    <string name="core_text_image_unavailable_2">Bilden är inte tillgänglig</string>
+    <string name="core_text_load_from">Läs in från %1$s</string>
+    <string name="core_text_loading_image">Läser in bild…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Formler kan inte ritas på den här telefonen.</string>
+    <string name="core_text_formula">Formel</string>
+    <string name="core_text_formula_2">Formel: %1$s</string>
+    <string name="core_text_show_diagram">Visa diagram</string>
+    <string name="core_text_show_code">Visa kod</string>
+    <string name="core_text_unable_to_draw_this_diagram">Det gick inte att rita diagrammet. %1$s</string>
+    <string name="core_text_diagram">Diagram</string>
+    <string name="core_text_view_full_screen">Visa i helskärm</string>
+    <string name="core_text_save_image">Spara bild</string>
+    <string name="core_text_saved_to_pictures">Sparad i Bilder.</string>
+    <string name="core_text_the_image_couldnt_be_saved">Det gick inte att spara bilden.</string>
+    <string name="core_text_the_renderer_didnt_answer">Renderaren svarade inte.</string>
+    <string name="core_text_the_picture_couldnt_be_read">Det gick inte att läsa bilden.</string>
+    <string name="core_text_could_not_load_earlier_activity">Kunde inte läsa in tidigare aktivitet.</string>
+    <string name="core_text_the_computer_didnt_say_why">Datorn angav ingen orsak</string>
+    <string name="core_text_show_all">Visa alla %1$s rader</string>
+    <string name="core_text_show_less">Visa mindre</string>
+</resources>

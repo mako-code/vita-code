@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">账户</string>
+    <string name="usage_together">%1$s，所有账户</string>
+    <string name="usage_today">今天</string>
+    <string name="usage_ever">全部时间</string>
+    <string name="usage_tokens">token</string>
+    <string name="usage_worth">按 API 价格估算的价值</string>
+    <string name="usage_more_today">比昨天此时多 %1$s</string>
+    <string name="usage_less_today">比昨天此时少 %1$s</string>
+    <string name="usage_same_today">与昨天此时差不多</string>
+    <string name="usage_more_week">比之前 7 天多 %1$s</string>
+    <string name="usage_less_week">比之前 7 天少 %1$s</string>
+    <string name="usage_same_week">与之前 7 天差不多</string>
+    <string name="usage_more_month">比之前 30 天多 %1$s</string>
+    <string name="usage_less_month">比之前 30 天少 %1$s</string>
+    <string name="usage_same_month">与之前 30 天差不多</string>
+    <string name="usage_since">自%1$s起</string>
+    <string name="usage_week_of">%1$s起的一周</string>
+    <string name="usage_chart_tokens">token 随时间变化</string>
+    <string name="usage_chart_worth">价值随时间变化</string>
+    <string name="usage_shared">%1$s共用一份日志，用量只能合并计算。</string>
+    <string name="usage_models">模型</string>
+    <string name="usage_projects">项目</string>
+    <string name="usage_threads">会话</string>
+    <string name="usage_no_project">无项目</string>
+    <string name="usage_elsewhere">这些会话之外</string>
+    <string name="usage_elsewhere_note">来自终端、已删除的会话，以及未按会话计数的助手。</string>
+    <string name="usage_threads_reading">正在读取会话，%1$d/%2$d</string>
+    <string name="usage_threads_failed">无法读取会话。</string>
+    <plurals name="usage_threads_left">
+        <item quantity="other">此处未计入 %1$d 个更早的会话。</item>
+    </plurals>
+    <string name="usage_busiest_day">用量最多的一天</string>
+    <string name="usage_busiest_hour">用量最多的一小时</string>
+    <string name="usage_busiest_week">用量最多的一周</string>
+    <string name="usage_average_day">每活跃日</string>
+    <string name="usage_average_hour">每活跃小时</string>
+    <string name="usage_average_turn">平均每轮</string>
+    <string name="usage_longest_turn">最长的一轮</string>
+    <string name="usage_turns_name">轮次</string>
+    <string name="usage_threads_name">会话</string>
+    <string name="usage_kinds">按 token 类型</string>
+    <string name="usage_prices">价值按 %1$s 价目表（%2$s）估算，订阅不会向你收取这笔费用。</string>
+    <string name="usage_prices_plain">价值按 API 价格估算，订阅不会向你收取这笔费用。</string>
+    <string name="usage_prices_said">其中 %1$s 由智能体自己报告。</string>
+    <string name="usage_unpriced">%1$s 的 token 没有已知价格，未计入价值。</string>
+    <string name="usage_away_since">%1$s 已离线，其数据来自%2$s。</string>
+    <string name="usage_computers">电脑</string>
+    <string name="usage_more_quarter">比之前 90 天多 %1$s</string>
+    <string name="usage_less_quarter">比之前 90 天少 %1$s</string>
+    <string name="usage_same_quarter">与之前 90 天差不多</string>
+    <string name="usage_sessions_name">会话次数</string>
+    <string name="usage_average_session">平均每次会话</string>
+    <string name="usage_empty_now">%1$s 已用完</string>
+    <string name="usage_empty_soon">%1$s 将在%2$s用完</string>
+    <string name="usage_low">%1$s 所剩不多</string>
+    <string name="usage_room_all">所有账户都有余量</string>
+    <string name="usage_room_one">%1$s 余量充足</string>
+    <string name="usage_lowest">最少：%1$s，%2$s</string>
+    <string name="usage_before_reset">按此速度，比重置早%1$s</string>
+    <string name="usage_lasts_until">可用到%1$s重置</string>
+    <string name="usage_empties">%1$s用完</string>
+    <string name="usage_resets">重置：%1$s</string>
+    <string name="usage_row_resets">%1$s，重置：%2$s</string>
+    <string name="usage_row_empty">用完：%1$s，重置：%2$s</string>
+    <string name="usage_tomorrow">明天</string>
+    <string name="usage_in">%1$s后</string>
+    <string name="usage_on_date">%1$s</string>
+    <string name="usage_at">%1$s%2$s</string>
+    <string name="usage_at_time">%1$s</string>
+    <string name="usage_since_reset">%1$s 重置后尚未读取。</string>
+    <string-array name="usage_on_days">
+        <item>周一</item>
+        <item>周二</item>
+        <item>周三</item>
+        <item>周四</item>
+        <item>周五</item>
+        <item>周六</item>
+        <item>周日</item>
+    </string-array>
+    <string name="usage_tokens_count">%1$s token</string>
+    <string name="usage_worth_line">按 API 价格值 %1$s</string>
+    <string name="usage_worth_of">%1$s按 API 价格的价值</string>
+    <string name="usage_join">%1$s，%2$s</string>
+    <string name="usage_period">时间段</string>
+    <string name="usage_more_numbers">更多数据</string>
+    <string name="usage_more_about">缓存、会话次数、最长的一轮</string>
+    <string name="usage_count_by">统计方式</string>
+    <string name="usage_by_tokens">token</string>
+    <string name="usage_by_worth">价值</string>
+</resources>

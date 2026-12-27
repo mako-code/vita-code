@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">No se pudieron cargar las carpetas. Puedes escribir la ruta completa.</string>
+    <string name="composer_folder_no_match">Ninguna carpeta coincide con este nombre.</string>
+    <string name="composer_folder_no_children">Aquí no hay subcarpetas.</string>
+    <string name="composer_publish_sign_in">La cuenta seleccionada ya no está disponible. Elige dónde publicar o selecciona Sin repositorio.</string>
+    <string name="composer_publish_incomplete">Se creó el proyecto, pero el ordenador no confirmó el repositorio privado. Comprueba el proyecto antes de intentarlo de nuevo.</string>
+    <string name="composer_remote_private">La dirección contiene datos de inicio de sesión. Quítalos e inicia sesión en tu ordenador.</string>
+</resources>

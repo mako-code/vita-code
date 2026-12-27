@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">Rensa</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">Rensa alla kakor?</string>
+    <string name="live_clear_cache_question">Rensa cachen?</string>
+    <string name="live_close_tab_question">Stänga den här fliken?</string>
+    <string name="live_device_apps_word">Appar</string>
+    <string name="live_device_rotate_word">Rotera</string>
+    <string name="live_shut_down_question">Stänga av %1$s?</string>
+    <string name="live_shut_down_yes">Stäng av</string>
+</resources>

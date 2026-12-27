@@ -1,0 +1,1821 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_thought">思考</string>
+    <string name="core_thread_thought_times">思考 (×%1$d)</string>
+    <string name="core_thread_thinking">思考中</string>
+    <string name="core_thread_command">コマンド</string>
+    <string name="core_thread_file_change">ファイルの変更</string>
+    <string name="core_thread_file_search">ファイル検索</string>
+    <string name="core_thread_web_search">Web 検索</string>
+    <string name="core_thread_tool">ツール</string>
+    <string name="core_thread_tool_call">ツール呼び出し</string>
+    <string name="core_thread_agent">サブエージェント</string>
+    <string name="core_thread_approval_requested">承認がリクエストされました</string>
+    <string name="core_thread_input_requested">入力がリクエストされました</string>
+    <string name="core_thread_run_interrupted">実行が中断されました</string>
+    <string name="core_thread_context_handed_off">コンテキストを引き継ぎました</string>
+    <string name="core_thread_thread_forked">スレッドをフォークしました</string>
+    <string name="core_thread_thread_created">スレッドを作成しました</string>
+    <string name="core_thread_feedback_for_t3">T3 チームへのフィードバック</string>
+    <string name="core_thread_move_this_thread">このスレッドを移動</string>
+    <string name="core_thread_link_machine">%1$s をリンク</string>
+    <string name="core_thread_another_machine">別のコンピューター</string>
+    <string name="core_thread_proposed_plan">提案されたプラン</string>
+    <string name="core_thread_changed_file">%1$s を変更しました</string>
+    <string name="core_thread_changed_files">変更されたファイル</string>
+    <string name="core_thread_searched_files">ファイルを検索しました</string>
+    <string name="core_thread_searched_the_web">Web を検索しました</string>
+    <string name="core_thread_searched_in">%1$s で検索しました</string>
+    <string name="core_thread_searched_for">%1$s を検索しました</string>
+    <string name="core_thread_searched_for_in">%2$s で %1$s を検索しました</string>
+    <string name="core_thread_searched_files_for">ファイル %1$s を検索しました</string>
+    <string name="core_thread_searched_files_for_in">%2$s でファイル %1$s を検索しました</string>
+    <string name="core_thread_read_file">ファイルを読み取りました</string>
+    <string name="core_thread_read_path">%1$s を読み取りました</string>
+    <string name="core_thread_read_file_and_more">ファイルと他 %1$d 件を読み取りました</string>
+    <string name="core_thread_read_path_and_more">%1$s と他 %2$d 件を読み取りました</string>
+    <string name="core_thread_path_and_more">%1$s と他 %2$d 件</string>
+    <string name="core_thread_computer_use">コンピューター操作</string>
+    <string name="core_thread_run_java_script">JavaScript を実行</string>
+    <string name="core_thread_looking_for_tools">ツールを探しています</string>
+    <string name="core_thread_looked_for_tools">ツールを探しました</string>
+    <string name="core_thread_skill">スキル: %1$s</string>
+    <string name="core_thread_ran_command">コマンドを実行しました</string>
+    <string name="core_thread_running_command">コマンドを実行中</string>
+    <string name="core_thread_failed_command">失敗したコマンド</string>
+    <string name="core_thread_declined_command">拒否されたコマンド</string>
+    <string name="core_thread_stopped_command">停止したコマンド</string>
+    <string name="core_thread_ran_program">%1$s を実行しました</string>
+    <string name="core_thread_running_program">%1$s を実行中</string>
+    <string name="core_thread_failed_program">%1$s が失敗しました</string>
+    <string name="core_thread_declined_program">%1$s が拒否されました</string>
+    <string name="core_thread_stopped_program">%1$s を停止しました</string>
+    <string name="core_thread_running_step">実行中 · %1$s</string>
+    <string name="core_thread_failed_step">失敗 · %1$s</string>
+    <string name="core_thread_declined_step">拒否 · %1$s</string>
+    <string name="core_thread_stopped_step">停止 · %1$s</string>
+    <string name="core_thread_creating_file">%1$s を作成中</string>
+    <string name="core_thread_created_file">%1$s を作成しました</string>
+    <string name="core_thread_create_file_failed">%1$s を作成できませんでした</string>
+    <string name="core_thread_editing_file">%1$s を編集中</string>
+    <string name="core_thread_reading_file">%1$s を読み込み中</string>
+    <string name="core_thread_edited_file">%1$s を編集しました</string>
+    <string name="core_thread_edit_file_failed">%1$s を編集できませんでした</string>
+    <plurals name="core_thread_linked_pulls">
+        <item quantity="other">%1$d 件のプルリクエストをリンク</item>
+    </plurals>
+    <plurals name="core_thread_unlinked_pulls">
+        <item quantity="other">%1$d 件のプルリクエストのリンクを解除</item>
+    </plurals>
+    <plurals name="core_thread_watching_pulls">
+        <item quantity="other">%1$d 件のプルリクエストをウォッチ中</item>
+    </plurals>
+    <plurals name="core_thread_stopped_watching_pulls">
+        <item quantity="other">%1$d 件のプルリクエストのウォッチを解除</item>
+    </plurals>
+    <string name="core_thread_checked_linked_pulls_once">リンクされたプルリクエストを確認</string>
+    <plurals name="core_thread_checked_linked_pulls">
+        <item quantity="other">リンクされたプルリクエストを %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_thread_read_files">
+        <item quantity="other">%1$d 個のファイルを読み取り</item>
+    </plurals>
+    <plurals name="core_thread_changed_file_count">
+        <item quantity="other">%1$d 個のファイルを変更</item>
+    </plurals>
+    <plurals name="core_thread_ran_commands">
+        <item quantity="other">%1$d 件のコマンドを実行</item>
+    </plurals>
+    <plurals name="core_thread_created_threads">
+        <item quantity="other">%1$d 件のスレッドを作成</item>
+    </plurals>
+    <plurals name="core_thread_used_device">
+        <item quantity="other">デバイスを %1$d 回操作</item>
+    </plurals>
+    <plurals name="core_thread_used_browser">
+        <item quantity="other">ブラウザーを %1$d 回使用</item>
+    </plurals>
+    <plurals name="core_thread_searched_the_web_times">
+        <item quantity="other">Web を %1$d 回検索</item>
+    </plurals>
+    <plurals name="core_thread_searched_code">
+        <item quantity="other">コードを %1$d 回検索</item>
+    </plurals>
+    <plurals name="core_thread_used_tools">
+        <item quantity="other">%1$d 個のツールを使用</item>
+    </plurals>
+    <plurals name="core_thread_received_updates">
+        <item quantity="other">%1$d 件の更新を受信</item>
+    </plurals>
+    <string name="core_thread_used_named">%1$s を使用</string>
+    <string name="core_thread_used_integration">%1$s 連携を使用</string>
+    <string name="core_thread_used_integrations">%1$s の各連携を使用</string>
+    <plurals name="core_thread_other_actions">
+        <item quantity="other">その他の操作を %1$d 件実行</item>
+    </plurals>
+    <string name="core_thread_compaction_failed">要約できませんでした</string>
+    <string name="core_thread_compaction_stopped">要約を中止しました</string>
+    <string name="core_thread_compacting">要約しています</string>
+    <string name="core_thread_compacted">要約しました</string>
+    <string name="core_thread_compacted_tokens">要約しました、%1$s → %2$s トークン</string>
+    <string name="core_thread_compacting_soon">要約しています…</string>
+    <string name="core_thread_compacting_before_expiry">要約しています…</string>
+    <string name="core_thread_compacted_before_expiry">休止中に要約しました</string>
+    <string name="core_thread_compacted_before_sending">メッセージの前に要約しました</string>
+    <string name="core_thread_compacted_after_idle">%1$s後に要約しました</string>
+    <string name="core_thread_usage_limit_reached">使用量の上限に達しました</string>
+    <string name="core_thread_provider_error">プロバイダーのエラー</string>
+    <string name="core_thread_retrying_provider">プロバイダーに再試行中 (%1$s)</string>
+    <plurals name="core_thread_provider_recovered">
+        <item quantity="other">プロバイダーが復旧しました (再試行 %2$s 回)</item>
+    </plurals>
+    <plurals name="core_thread_usage_limit_after_retries">
+        <item quantity="other">%2$s 回の再試行後、使用量の上限に達しました</item>
+    </plurals>
+    <plurals name="core_thread_provider_error_after_retries">
+        <item quantity="other">%2$s 回の再試行後、プロバイダーのエラー</item>
+    </plurals>
+    <string name="core_thread_provider_retry_stopped">プロバイダーへの再試行を停止しました (%1$s)</string>
+    <string name="core_thread_retrying_in">%1$s %2$s後に再試行します。</string>
+    <string name="core_thread_retrying_soon">%1$s後に再試行します。</string>
+    <string name="core_thread_stopped_after">%1$sで停止しました</string>
+    <string name="core_thread_worked_for">%1$s作業しました</string>
+    <string name="core_thread_continued_for">さらに %1$s作業しました</string>
+    <string name="core_thread_earlier_work">以前の作業</string>
+    <string name="core_thread_working">作業中</string>
+    <string name="core_thread_agents">エージェント</string>
+    <string name="core_thread_waiting_for_you">対応を待っています</string>
+    <string name="core_thread_none_selected">選択なし</string>
+    <string name="core_thread_starting">開始中</string>
+    <string name="core_thread_starting_agent">%1$s を起動中</string>
+    <string name="core_thread_loading_plugins">%1$s のプラグインを読み込み中</string>
+    <string name="core_thread_starting_mcp_servers">%1$s の MCP サーバーを起動中</string>
+    <string name="core_thread_loading_hooks">%1$s のフックを読み込み中</string>
+    <string name="core_thread_loading_skills">%1$s のルールとスキルを読み込み中</string>
+    <string name="core_thread_resuming_session">%1$s のセッションを再開中</string>
+    <string name="core_thread_connecting_to">%1$s に接続中</string>
+    <plurals name="core_thread_waiting_on_agents">
+        <item quantity="other">%1$d 件のサブエージェントを待機中</item>
+    </plurals>
+    <plurals name="core_thread_agents_working">
+        <item quantity="other">エージェント %1$d 件中 %2$d 件が作業中</item>
+    </plurals>
+    <plurals name="core_thread_agents_done">
+        <item quantity="other">%1$d 件のエージェントが完了</item>
+    </plurals>
+    <plurals name="core_thread_agent_count">
+        <item quantity="other">エージェント %1$d 件</item>
+    </plurals>
+    <plurals name="core_thread_kicked_off_agents">
+        <item quantity="other">%1$d 件のサブエージェントを開始</item>
+    </plurals>
+    <plurals name="core_thread_ran_agents">
+        <item quantity="other">%1$d 件のサブエージェントを実行</item>
+    </plurals>
+    <string name="core_thread_status_working">作業中</string>
+    <string name="core_thread_status_waiting">待機中</string>
+    <string name="core_thread_status_completed">完了</string>
+    <string name="core_thread_status_failed">失敗</string>
+    <string name="core_thread_status_cancelled">キャンセル済み</string>
+    <string name="core_thread_status_interrupted">中断</string>
+    <string name="core_thread_status_idle">アイドル</string>
+    <plurals name="core_thread_count_working">
+        <item quantity="other">作業中 %1$d</item>
+    </plurals>
+    <plurals name="core_thread_count_done">
+        <item quantity="other">完了 %1$d</item>
+    </plurals>
+    <plurals name="core_thread_count_failed">
+        <item quantity="other">失敗 %1$d</item>
+    </plurals>
+    <plurals name="core_thread_count_stopped">
+        <item quantity="other">停止 %1$d</item>
+    </plurals>
+    <plurals name="core_thread_count_idle">
+        <item quantity="other">アイドル %1$d</item>
+    </plurals>
+    <string name="core_thread_model_not_reported">報告なし</string>
+    <string name="core_thread_field_project">プロジェクト</string>
+    <string name="core_thread_field_branch">ブランチ</string>
+    <string name="core_thread_field_worktree">ワークツリー</string>
+    <string name="core_thread_field_workspace">ワークスペース</string>
+    <string name="core_thread_cached">キャッシュ済み</string>
+    <string name="core_thread_phase">フェーズ %1$d</string>
+    <string name="core_thread_workflow">ワークフロー</string>
+    <string name="core_thread_other_agents">その他</string>
+    <string name="core_thread_agent_needs_approval">サブエージェントで承認が必要</string>
+    <string name="core_thread_agent_needs_input">サブエージェントで入力が必要</string>
+    <plurals name="core_thread_agents_need_approval">
+        <item quantity="other">%1$d 件のサブエージェントで承認が必要</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_input">
+        <item quantity="other">%1$d 件のサブエージェントで入力が必要</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_you">
+        <item quantity="other">%1$d 件のサブエージェントで対応が必要</item>
+    </plurals>
+    <string name="core_thread_side_chat_needs_approval">サイドチャットで承認が必要</string>
+    <string name="core_thread_side_chat_needs_input">サイドチャットで入力が必要</string>
+    <plurals name="core_thread_side_chats_need_approval">
+        <item quantity="other">%1$d 件のサイドチャットで承認が必要</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_input">
+        <item quantity="other">%1$d 件のサイドチャットで入力が必要</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_you">
+        <item quantity="other">%1$d 件のサイドチャットで対応が必要</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_approval">
+        <item quantity="other">%1$d 件のスレッドで承認が必要</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_input">
+        <item quantity="other">%1$d 件のスレッドで入力が必要</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_you">
+        <item quantity="other">%1$d 件のスレッドで対応が必要</item>
+    </plurals>
+    <string name="core_thread_needs_approval">承認が必要</string>
+    <string name="core_thread_needs_input">入力が必要</string>
+    <string name="core_thread_work_agent">サブエージェント</string>
+    <string name="core_thread_work_command">コマンド</string>
+    <string name="core_thread_work_monitor">モニター</string>
+    <string name="core_thread_work_task">バックグラウンドタスク</string>
+    <plurals name="core_thread_work_agents">
+        <item quantity="other">サブエージェント %1$d 件</item>
+    </plurals>
+    <plurals name="core_thread_work_commands">
+        <item quantity="other">コマンド %1$d 件</item>
+    </plurals>
+    <plurals name="core_thread_work_monitors">
+        <item quantity="other">モニター %1$d 件</item>
+    </plurals>
+    <plurals name="core_thread_work_tasks">
+        <item quantity="other">バックグラウンドタスク %1$d 件</item>
+    </plurals>
+    <string name="core_thread_waiting_on_you">対応待ち · %1$s</string>
+    <string name="core_thread_waiting_named">待機中 · %1$s</string>
+    <string name="core_thread_running_named">実行中 · %1$s</string>
+    <string name="core_thread_waiting_on_agent">サブエージェントを待っています</string>
+    <string name="core_thread_waiting_on_command">コマンドを待っています</string>
+    <string name="core_thread_waiting_on_monitor">モニターを待っています</string>
+    <string name="core_thread_waiting_on_task">バックグラウンドタスクを待っています</string>
+    <string name="core_thread_running_agent">サブエージェントを実行中</string>
+    <string name="core_thread_running_one_command">コマンドを実行中</string>
+    <string name="core_thread_running_monitor">モニターを実行中</string>
+    <string name="core_thread_running_task">バックグラウンドタスクを実行中</string>
+    <string name="core_thread_waiting_on_list">%1$sを待機中</string>
+    <string name="core_thread_running_list">%1$sを実行中</string>
+    <string name="core_thread_pull_draft">下書き</string>
+    <string name="core_thread_pull_open">オープン</string>
+    <string name="core_thread_pull_closed">クローズ済み</string>
+    <string name="core_thread_pull_merged">マージ済み</string>
+    <string name="core_thread_pull_has_conflicts">競合あり</string>
+    <string name="core_thread_pull_conflicts_with">%1$s と競合</string>
+    <string name="core_thread_checks_passing">チェック成功</string>
+    <string name="core_thread_checks_failing">チェック失敗</string>
+    <string name="core_thread_checks_running">チェック実行中</string>
+    <string name="core_thread_changes_requested">変更をリクエスト</string>
+    <string name="core_thread_approved">承認済み</string>
+    <string name="core_thread_review_required">レビューが必要</string>
+    <string name="core_thread_setup_check_project">プロジェクトとベースブランチを確認</string>
+    <string name="core_thread_setup_fetch">ベースブランチをフェッチ</string>
+    <string name="core_thread_setup_checkout">ファイルをチェックアウト</string>
+    <string name="core_thread_setup_submodules">サブモジュールを初期化</string>
+    <string name="core_thread_setup_script">セットアップスクリプトを実行</string>
+    <string name="core_thread_setup_running">ワークツリーをセットアップ中</string>
+    <string name="core_thread_setup_cancelled">ワークツリーのセットアップがキャンセルされました</string>
+    <string name="core_thread_setup_failed">ワークツリーのセットアップに失敗しました</string>
+    <string name="core_thread_setup_script_failed">ワークツリーは準備できましたが、セットアップスクリプトが失敗しました</string>
+    <string name="core_thread_setup_ready">ワークツリーの準備ができました</string>
+    <string name="core_thread_say_needs_approval">承認が必要</string>
+    <string name="core_thread_say_needs_input">入力が必要</string>
+    <string name="core_thread_say_working">作業中</string>
+    <string name="core_thread_say_done">完了</string>
+    <string name="core_thread_say_failed">失敗</string>
+    <string name="core_thread_say_stopped">停止</string>
+    <string name="core_thread_linked_read_failed">%1$s 経由でこのスレッドを読み取れませんでした</string>
+    <string name="core_thread_linked_needs_update">リンクされたスレッドを読み取るには、%1$s の更新が必要な場合があります。</string>
+    <string name="core_thread_links_off">%1$s では他のコンピューターとのリンクがオフになっています</string>
+    <string name="core_thread_links_off_detail">リンク先のスレッドを読み取るには、設定でオンにしてください。</string>
+    <string name="core_thread_not_linked">%1$s と %2$s のリンクは解除されています</string>
+    <string name="core_thread_not_linked_detail">%1$s の設定の「接続」で、もう一度リンクしてください。</string>
+    <string name="core_thread_link_expired">%1$s から %2$s へのリンクの有効期限が切れました</string>
+    <string name="core_thread_link_expired_detail">%1$s の設定の「接続」で、新しいペアリングコードを使ってもう一度リンクしてください。</string>
+    <string name="core_thread_linked_read_refused">%1$s が読み取りを拒否しました</string>
+    <string name="core_thread_linked_thread_gone">このスレッドはもう %1$s にありません</string>
+    <string name="core_thread_linked_thread_gone_detail">そちらで削除された可能性があります。</string>
+    <string name="core_thread_machine_needs_update">%1$s の更新が必要です</string>
+    <string name="core_thread_machine_not_answering">%1$s が %2$s に応答していません</string>
+    <string name="core_thread_run_needs_you">対応が必要</string>
+    <string name="core_thread_run_paused">一時停止中</string>
+    <string name="core_thread_run_working">作業中</string>
+    <string name="core_thread_run_sleeping">スリープ中</string>
+    <string name="core_thread_run_queued">キュー内</string>
+    <string name="core_thread_run_waiting">待機中</string>
+    <string name="core_thread_run_done">完了</string>
+    <string name="core_thread_run_stopped">停止</string>
+    <string name="core_thread_run_skipped">スキップ</string>
+    <string name="core_thread_run_cancelled">キャンセル済み</string>
+    <string name="core_thread_run_asks">質問: %1$s</string>
+    <string name="core_thread_run_asks_more">質問: %1$s 他 %2$d 件</string>
+    <string name="core_thread_run_step_failed">ステップが失敗しました</string>
+    <string name="core_thread_run_own_steps">自身のステップを実行中</string>
+    <string name="core_thread_run_step_working">%1$s が作業中</string>
+    <string name="core_thread_run_sleeping_at">%1$s でスリープ中</string>
+    <string name="core_thread_run_queued_for">%1$s を待機中</string>
+    <string name="core_thread_run_runs">%1$s を実行</string>
+    <plurals name="core_thread_runs_under_way">
+        <item quantity="other">%1$d 件の実行が進行中</item>
+    </plurals>
+    <string name="core_thread_run_waiting_for">%1$s を待機中</string>
+    <string name="core_thread_run_finished">完了</string>
+    <string name="core_thread_run_ended_early">早期終了</string>
+    <string name="core_thread_answer_yes">はい</string>
+    <string name="core_thread_answer_no">いいえ</string>
+    <string name="core_thread_key_command">Command</string>
+    <string name="core_thread_key_option">Option</string>
+    <string name="core_thread_key_shift">Shift</string>
+    <string name="core_thread_key_control">Control</string>
+    <string name="core_thread_key_escape">Escape</string>
+    <string name="core_thread_key_return">Return</string>
+    <string name="core_thread_key_delete">Delete</string>
+    <string name="core_thread_key_forward_delete">Forward Delete</string>
+    <string name="core_thread_key_tab">Tab</string>
+    <string name="core_thread_key_enter">Enter</string>
+    <string name="core_thread_key_caps_lock">Caps Lock</string>
+    <string name="core_thread_key_page_up">Page Up</string>
+    <string name="core_thread_key_page_down">Page Down</string>
+    <string name="core_thread_key_up">上矢印</string>
+    <string name="core_thread_key_down">下矢印</string>
+    <string name="core_thread_key_left">左矢印</string>
+    <string name="core_thread_key_right">右矢印</string>
+    <string name="core_thread_spoken_line">%1$s %2$s 行目</string>
+    <string name="core_thread_spoken_lines">%1$s %2$s 行目から %3$s 行目</string>
+    <string name="core_thread_spoken_pull">%1$s のプルリクエスト %2$s</string>
+    <string name="core_thread_spoken_merge_request">%1$s のマージリクエスト %2$s</string>
+    <string name="core_thread_spoken_issue">%1$s の Issue %2$s</string>
+    <string name="core_thread_spoken_commit">%1$s のコミット %2$s</string>
+    <string name="core_thread_spoken_file_in">%2$s の %1$s</string>
+    <string name="core_thread_spoken_repository">%2$s の %1$s</string>
+    <string name="core_thread_speech_missing_key">設定の「音声」で %1$s の API キーを追加してください。</string>
+    <string name="core_thread_speech_locked_key_local">コンピューターのキー保管庫がロックされています。テキストは送信されていません。</string>
+    <string name="core_thread_speech_locked_key">コンピューターのキー保管庫がロックされています。%1$s にテキストは送信されていません。</string>
+    <string name="core_thread_speech_key_changed">%1$s の API キーが変更されました。読み上げをもう一度開始してください。</string>
+    <string name="core_thread_speech_rejected_key">%1$s が API キーを拒否しました。キーの権限と請求情報を確認してください。</string>
+    <string name="core_thread_speech_rate_limit">%1$s の使用量の上限に達しました。しばらくしてからもう一度お試しください。</string>
+    <string name="core_thread_speech_model_gone">設定の「音声」で、%1$s の別の音声モデルを選択してください。</string>
+    <string name="core_thread_speech_missing_model">設定の「音声」で音声モデルをダウンロードしてください。</string>
+    <string name="core_thread_speech_failed">%1$s で音声を生成できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="core_thread_speech_service_failed">音声サービスで音声を生成できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="core_thread_speech_local_failed">ローカルモデルで音声を生成できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="core_thread_alert_note">メモ</string>
+    <string name="core_thread_alert_tip">ヒント</string>
+    <string name="core_thread_alert_important">重要</string>
+    <string name="core_thread_alert_warning">警告</string>
+    <string name="core_thread_alert_caution">注意</string>
+    <string name="core_thread_details">詳細</string>
+    <string name="core_thread_file">ファイル</string>
+    <string name="core_thread_page">ページ</string>
+    <string name="core_thread_template_document">ドキュメントのテンプレート</string>
+    <string name="core_thread_template_presentation">プレゼンテーションのテンプレート</string>
+    <string name="core_thread_template_spreadsheet">スプレッドシートのテンプレート</string>
+    <string name="core_thread_template_site">サイトのテンプレート</string>
+    <string name="core_thread_template_google_doc">Google ドキュメントのテンプレート</string>
+    <string name="core_thread_template_google_slides">Google スライドのテンプレート</string>
+    <string name="core_thread_template_google_sheet">Google スプレッドシートのテンプレート</string>
+    <string name="core_thread_template_image">画像のテンプレート</string>
+    <string name="core_thread_template_email">メールのテンプレート</string>
+    <string name="core_thread_template_slack">Slack のテンプレート</string>
+    <string name="core_thread_template_named">%1$s (%2$s)</string>
+    <string name="core_thread_ask_document">この %1$s を使って次のドキュメントを作成して: …</string>
+    <string name="core_thread_ask_presentation">%1$s テンプレートを使って次のプレゼンテーションを作成して: …</string>
+    <string name="core_thread_ask_spreadsheet">この %1$s を使って次のスプレッドシートを作成して: …</string>
+    <string name="core_thread_ask_site">この %1$s を使って次のサイトを作成して: …</string>
+    <string name="core_thread_ask_google_doc">この %1$s を使って次の Google ドキュメントを作成して: …</string>
+    <string name="core_thread_ask_google_slides">この %1$s を使って次の Google スライドを作成して: …</string>
+    <string name="core_thread_ask_google_sheet">この %1$s を使って次の Google スプレッドシートを作成して: …</string>
+    <string name="core_thread_ask_image">この %1$s を使って次の画像を作成して: …</string>
+    <string name="core_thread_ask_email">この %1$s を使って次のメールの下書きを作成して: …</string>
+    <string name="core_thread_ask_slack">この %1$s を使って次の Slack メッセージの下書きを作成して: …</string>
+    <string name="core_thread_sent_messages_to">%2$sに %1$s</string>
+    <plurals name="core_thread_thread_count">
+        <item quantity="other">%1$d 件のスレッド</item>
+    </plurals>
+    <plurals name="core_thread_sent_message_to_each">
+        <item quantity="other">%1$d 件のスレッドにメッセージを送信</item>
+    </plurals>
+    <plurals name="core_thread_tried_message_to_each">
+        <item quantity="other">%1$d 件のスレッドへのメッセージ送信に失敗</item>
+    </plurals>
+    <plurals name="core_thread_sent_messages">
+        <item quantity="other">%1$d 件のメッセージを送信</item>
+    </plurals>
+    <plurals name="core_thread_tried_messages">
+        <item quantity="other">%1$d 件のメッセージの送信に失敗</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments">
+        <item quantity="other">%1$d 件の添付ファイルを送信</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments">
+        <item quantity="other">%1$d 件の添付ファイルの送信に失敗</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_times">
+        <item quantity="other">添付ファイルを %1$d 回送信</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_times">
+        <item quantity="other">添付ファイルの送信に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_to_times">
+        <item quantity="other">%2$sに添付ファイルを %1$d 回送信</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_to_times">
+        <item quantity="other">%2$sへの添付ファイルの送信に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_read_threads">
+        <item quantity="other">%1$d 件のスレッドを読み取り</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads">
+        <item quantity="other">%1$d 件のスレッドの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_thread_read_threads_times">
+        <item quantity="other">スレッドを %1$d 回読み取り</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads_times">
+        <item quantity="other">スレッドの読み取りに %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads">
+        <item quantity="other">%1$d 件のスレッドを待機</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads">
+        <item quantity="other">%1$d 件のスレッドの待機に失敗</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads_times">
+        <item quantity="other">スレッドを %1$d 回待機</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads_times">
+        <item quantity="other">スレッドの待機に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_requested_threads">
+        <item quantity="other">スレッドの作成を %1$d 回リクエスト</item>
+    </plurals>
+    <string name="core_thread_linked_some_pulls">プルリクエストをリンク</string>
+    <string name="core_thread_tried_link_some_pulls">プルリクエストのリンクに失敗</string>
+    <plurals name="core_thread_tried_link_pulls">
+        <item quantity="other">%1$d 件のプルリクエストのリンクに失敗</item>
+    </plurals>
+    <string name="core_thread_unlinked_some_pulls">プルリクエストのリンクを解除</string>
+    <string name="core_thread_tried_unlink_some_pulls">プルリクエストのリンク解除に失敗</string>
+    <plurals name="core_thread_tried_unlink_pulls">
+        <item quantity="other">%1$d 件のプルリクエストのリンク解除に失敗</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls">
+        <item quantity="other">%1$d 件のプルリクエストを作成</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls_found">
+        <item quantity="other">%1$d 件のプルリクエストを作成、%2$d 件は作成済み</item>
+    </plurals>
+    <plurals name="core_thread_found_open_pulls">
+        <item quantity="other">作成済みのプルリクエストが %1$d 件</item>
+    </plurals>
+    <plurals name="core_thread_tried_open_pulls">
+        <item quantity="other">%1$d 件のプルリクエストの作成に失敗</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls">
+        <item quantity="other">%1$d 件のプルリクエストをマージ</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls_queued">
+        <item quantity="other">%1$d 件のプルリクエストをマージ、%2$d 件をキューに追加</item>
+    </plurals>
+    <plurals name="core_thread_queued_pulls">
+        <item quantity="other">%1$d 件のプルリクエストをマージキューに追加</item>
+    </plurals>
+    <plurals name="core_thread_tried_merge_pulls">
+        <item quantity="other">%1$d 件のプルリクエストのマージに失敗</item>
+    </plurals>
+    <plurals name="core_thread_started_guides">
+        <item quantity="other">%1$d 件のレビューガイドの作成を開始</item>
+    </plurals>
+    <plurals name="core_thread_started_guides_failed">
+        <item quantity="other">%1$d 件のレビューガイドの作成を開始、%2$d 件は失敗</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides">
+        <item quantity="other">%1$d 件のレビューガイドの作成開始に失敗</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides_failed">
+        <item quantity="other">%1$d 件のレビューガイドの作成開始を試行、%2$d 件は失敗</item>
+    </plurals>
+    <string name="core_thread_started_writing_guides_once">レビューガイドの作成を開始</string>
+    <plurals name="core_thread_started_writing_guides">
+        <item quantity="other">レビューガイドの作成を %1$d 回開始</item>
+    </plurals>
+    <string name="core_thread_tried_writing_guides_once">レビューガイドの作成開始に失敗</string>
+    <plurals name="core_thread_tried_writing_guides">
+        <item quantity="other">レビューガイドの作成開始に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_guides_not_started">
+        <item quantity="other">%1$d 件のレビューガイドの作成を開始できず</item>
+    </plurals>
+    <string name="core_thread_no_failed_checks">再実行が必要な失敗したチェックはなし</string>
+    <plurals name="core_thread_reran_ci">
+        <item quantity="other">CI を %1$d 回再実行</item>
+    </plurals>
+    <plurals name="core_thread_tried_rerun_ci">
+        <item quantity="other">CI の再実行に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks">
+        <item quantity="other">%1$d 件のチェックを再実行</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks_refused">
+        <item quantity="other">%1$d 件のチェックを再実行、%2$d 件は拒否</item>
+    </plurals>
+    <plurals name="core_thread_checks_not_rerun">
+        <item quantity="other">%1$d 件のチェックを再実行できず</item>
+    </plurals>
+    <string name="core_thread_risk_deletes_files">ファイルを削除します</string>
+    <string name="core_thread_risk_rewrites_history">Git の履歴を書き換えます</string>
+    <string name="core_thread_risk_administrator">管理者権限を使用するか、権限を変更します</string>
+    <string name="core_thread_risk_internet_code">インターネット上のコードを直接実行します</string>
+    <string name="core_thread_risk_deletes_data">データを削除します</string>
+    <string name="core_thread_risk_writes_disk">ディスクに直接書き込みます</string>
+    <string name="core_thread_risk_public">他の人から見えるものを変更します</string>
+    <string name="core_thread_risk_network">ネットワークを使用します</string>
+    <plurals name="core_thread_characters_left_out">
+        <item quantity="other">他 %1$d 文字</item>
+    </plurals>
+    <string name="core_tool_link_pull_request">プルリクエストをリンク</string>
+    <string name="core_tool_link_pull_request_running">プルリクエストをリンク中</string>
+    <string name="core_tool_link_pull_request_completed">プルリクエストをリンクしました</string>
+    <string name="core_tool_link_pull_request_failed">プルリクエストをリンクできませんでした</string>
+    <string name="core_tool_link_pull_request_declined">プルリクエストのリンクは拒否されました</string>
+    <string name="core_tool_link_pull_request_stopped">プルリクエストのリンクを中止しました</string>
+    <string name="core_tool_link_pull_request_running_number">%1$s #%2$s をリンク中</string>
+    <string name="core_tool_link_pull_request_completed_number">%1$s #%2$s をリンクしました</string>
+    <string name="core_tool_link_pull_request_failed_number">%1$s #%2$s をリンクできませんでした</string>
+    <string name="core_tool_link_pull_request_declined_number">%1$s #%2$s のリンクは拒否されました</string>
+    <string name="core_tool_link_pull_request_stopped_number">%1$s #%2$s のリンクを中止しました</string>
+    <string name="core_tool_link_pull_requests">プルリクエストをリンク</string>
+    <string name="core_tool_link_pull_requests_running">プルリクエストをリンク中</string>
+    <string name="core_tool_link_pull_requests_completed">プルリクエストをリンクしました</string>
+    <string name="core_tool_link_pull_requests_failed">プルリクエストをリンクできませんでした</string>
+    <string name="core_tool_link_pull_requests_declined">プルリクエストのリンクは拒否されました</string>
+    <string name="core_tool_link_pull_requests_stopped">プルリクエストのリンクを中止しました</string>
+    <string name="core_tool_unlink_pull_request">プルリクエストのリンクを解除</string>
+    <string name="core_tool_unlink_pull_request_running">プルリクエストのリンクを解除中</string>
+    <string name="core_tool_unlink_pull_request_completed">プルリクエストのリンクを解除しました</string>
+    <string name="core_tool_unlink_pull_request_failed">プルリクエストのリンクを解除できませんでした</string>
+    <string name="core_tool_unlink_pull_request_declined">プルリクエストのリンク解除は拒否されました</string>
+    <string name="core_tool_unlink_pull_request_stopped">プルリクエストのリンク解除を中止しました</string>
+    <string name="core_tool_unlink_pull_request_running_number">%1$s #%2$s のリンクを解除中</string>
+    <string name="core_tool_unlink_pull_request_completed_number">%1$s #%2$s のリンクを解除しました</string>
+    <string name="core_tool_unlink_pull_request_failed_number">%1$s #%2$s のリンクを解除できませんでした</string>
+    <string name="core_tool_unlink_pull_request_declined_number">%1$s #%2$s のリンク解除は拒否されました</string>
+    <string name="core_tool_unlink_pull_request_stopped_number">%1$s #%2$s のリンク解除を中止しました</string>
+    <string name="core_tool_unlink_pull_requests">状態に応じてプルリクエストのリンクを解除</string>
+    <string name="core_tool_unlink_pull_requests_running">状態に応じてプルリクエストのリンクを解除中</string>
+    <string name="core_tool_unlink_pull_requests_completed">状態に応じてプルリクエストのリンクを解除しました</string>
+    <string name="core_tool_unlink_pull_requests_failed">状態に応じてプルリクエストのリンクを解除できませんでした</string>
+    <string name="core_tool_unlink_pull_requests_declined">状態に応じたプルリクエストのリンク解除は拒否されました</string>
+    <string name="core_tool_unlink_pull_requests_stopped">状態に応じたプルリクエストのリンク解除を中止しました</string>
+    <string name="core_tool_list_thread_pull_requests">リンクされたプルリクエストを確認</string>
+    <string name="core_tool_list_thread_pull_requests_running">リンクされたプルリクエストを確認中</string>
+    <string name="core_tool_list_thread_pull_requests_completed">リンクされたプルリクエストを確認しました</string>
+    <string name="core_tool_list_thread_pull_requests_failed">リンクされたプルリクエストを確認できませんでした</string>
+    <string name="core_tool_list_thread_pull_requests_declined">リンクされたプルリクエストの確認は拒否されました</string>
+    <string name="core_tool_list_thread_pull_requests_stopped">リンクされたプルリクエストの確認を中止しました</string>
+    <string name="core_tool_watch_pull_request">プルリクエストをウォッチ</string>
+    <string name="core_tool_watch_pull_request_running">プルリクエストをウォッチ中</string>
+    <string name="core_tool_watch_pull_request_failed">プルリクエストをウォッチできませんでした</string>
+    <string name="core_tool_watch_pull_request_declined">プルリクエストのウォッチは拒否されました</string>
+    <string name="core_tool_watch_pull_request_stopped">プルリクエストのウォッチを中止しました</string>
+    <string name="core_tool_unwatch_pull_request_completed">プルリクエストのウォッチを解除しました</string>
+    <string name="core_tool_watch_pull_request_running_number">%1$s #%2$s をウォッチ中</string>
+    <string name="core_tool_watch_pull_request_failed_number">%1$s #%2$s をウォッチできませんでした</string>
+    <string name="core_tool_watch_pull_request_declined_number">%1$s #%2$s のウォッチは拒否されました</string>
+    <string name="core_tool_watch_pull_request_stopped_number">%1$s #%2$s のウォッチを中止しました</string>
+    <string name="core_tool_unwatch_pull_request">プルリクエストのウォッチを解除</string>
+    <string name="core_tool_unwatch_pull_request_running">プルリクエストのウォッチを解除中</string>
+    <string name="core_tool_unwatch_pull_request_failed">プルリクエストのウォッチを解除できませんでした</string>
+    <string name="core_tool_unwatch_pull_request_declined">プルリクエストのウォッチの解除は拒否されました</string>
+    <string name="core_tool_unwatch_pull_request_stopped">プルリクエストのウォッチの解除を中止しました</string>
+    <string name="core_tool_unwatch_pull_request_running_number">%1$s #%2$s のウォッチを解除中</string>
+    <string name="core_tool_unwatch_pull_request_failed_number">%1$s #%2$s のウォッチを解除できませんでした</string>
+    <string name="core_tool_unwatch_pull_request_declined_number">%1$s #%2$s のウォッチの解除は拒否されました</string>
+    <string name="core_tool_unwatch_pull_request_stopped_number">%1$s #%2$s のウォッチの解除を中止しました</string>
+    <string name="core_tool_write_pull_request_guides">レビューガイドを作成</string>
+    <string name="core_tool_write_pull_request_guides_running">レビューガイドを作成中</string>
+    <string name="core_tool_write_pull_request_guides_completed">レビューガイドの作成を開始しました</string>
+    <string name="core_tool_write_pull_request_guides_failed">レビューガイドを作成できませんでした</string>
+    <string name="core_tool_write_pull_request_guides_declined">レビューガイドの作成は拒否されました</string>
+    <string name="core_tool_write_pull_request_guides_stopped">レビューガイドの作成を中止しました</string>
+    <string name="core_tool_read_pull_request_guide">レビューガイドを読み取る</string>
+    <string name="core_tool_read_pull_request_guide_running">レビューガイドを読み取り中</string>
+    <string name="core_tool_read_pull_request_guide_completed">レビューガイドを読み取りました</string>
+    <string name="core_tool_read_pull_request_guide_failed">レビューガイドを読み取れませんでした</string>
+    <string name="core_tool_read_pull_request_guide_declined">レビューガイドの読み取りは拒否されました</string>
+    <string name="core_tool_read_pull_request_guide_stopped">レビューガイドの読み取りを中止しました</string>
+    <string name="core_tool_pull_request_read">プルリクエストを読み取る</string>
+    <string name="core_tool_pull_request_read_running">プルリクエストを読み取り中</string>
+    <string name="core_tool_pull_request_read_completed">プルリクエストを読み取りました</string>
+    <string name="core_tool_pull_request_read_failed">プルリクエストを読み取れませんでした</string>
+    <string name="core_tool_pull_request_read_declined">プルリクエストの読み取りは拒否されました</string>
+    <string name="core_tool_pull_request_read_stopped">プルリクエストの読み取りを中止しました</string>
+    <string name="core_tool_pull_request_list">プルリクエストを一覧表示</string>
+    <string name="core_tool_pull_request_list_running">プルリクエストを一覧表示中</string>
+    <string name="core_tool_pull_request_list_completed">プルリクエストを一覧表示しました</string>
+    <string name="core_tool_pull_request_list_failed">プルリクエストを一覧表示できませんでした</string>
+    <string name="core_tool_pull_request_list_declined">プルリクエストの一覧表示は拒否されました</string>
+    <string name="core_tool_pull_request_list_stopped">プルリクエストの一覧表示を中止しました</string>
+    <string name="core_tool_pull_request_create">プルリクエストを作成</string>
+    <string name="core_tool_pull_request_create_running">プルリクエストを作成中</string>
+    <string name="core_tool_pull_request_create_completed">プルリクエストを作成しました</string>
+    <string name="core_tool_pull_request_create_failed">プルリクエストを作成できませんでした</string>
+    <string name="core_tool_pull_request_create_declined">プルリクエストの作成は拒否されました</string>
+    <string name="core_tool_pull_request_create_stopped">プルリクエストの作成を中止しました</string>
+    <string name="core_tool_pull_request_update">プルリクエストを更新</string>
+    <string name="core_tool_pull_request_update_running">プルリクエストを更新中</string>
+    <string name="core_tool_pull_request_update_completed">プルリクエストを更新しました</string>
+    <string name="core_tool_pull_request_update_failed">プルリクエストを更新できませんでした</string>
+    <string name="core_tool_pull_request_update_declined">プルリクエストの更新は拒否されました</string>
+    <string name="core_tool_pull_request_update_stopped">プルリクエストの更新を中止しました</string>
+    <string name="core_tool_pull_request_respond">プルリクエストに返信</string>
+    <string name="core_tool_pull_request_respond_running">プルリクエストに返信中</string>
+    <string name="core_tool_pull_request_respond_completed">プルリクエストに返信しました</string>
+    <string name="core_tool_pull_request_respond_failed">プルリクエストに返信できませんでした</string>
+    <string name="core_tool_pull_request_respond_declined">プルリクエストへの返信は拒否されました</string>
+    <string name="core_tool_pull_request_respond_stopped">プルリクエストへの返信を中止しました</string>
+    <string name="core_tool_pull_request_review">プルリクエストをレビュー</string>
+    <string name="core_tool_pull_request_review_running">プルリクエストをレビュー中</string>
+    <string name="core_tool_pull_request_review_completed">プルリクエストをレビューしました</string>
+    <string name="core_tool_pull_request_review_failed">プルリクエストをレビューできませんでした</string>
+    <string name="core_tool_pull_request_review_declined">プルリクエストのレビューは拒否されました</string>
+    <string name="core_tool_pull_request_review_stopped">プルリクエストのレビューを中止しました</string>
+    <string name="core_tool_ci_logs">CI ログを読み取る</string>
+    <string name="core_tool_ci_logs_running">CI ログを読み取り中</string>
+    <string name="core_tool_ci_logs_completed">CI ログを読み取りました</string>
+    <string name="core_tool_ci_logs_failed">CI ログを読み取れませんでした</string>
+    <string name="core_tool_ci_logs_declined">CI ログの読み取りは拒否されました</string>
+    <string name="core_tool_ci_logs_stopped">CI ログの読み取りを中止しました</string>
+    <string name="core_tool_ci_rerun">CI を再実行</string>
+    <string name="core_tool_ci_rerun_running">CI を再実行中</string>
+    <string name="core_tool_ci_rerun_completed">CI を再実行しました</string>
+    <string name="core_tool_ci_rerun_failed">CI を再実行できませんでした</string>
+    <string name="core_tool_ci_rerun_declined">CI の再実行は拒否されました</string>
+    <string name="core_tool_ci_rerun_stopped">CI の再実行を中止しました</string>
+    <string name="core_tool_pull_request_merge">プルリクエストをマージ</string>
+    <string name="core_tool_pull_request_merge_running">プルリクエストをマージ中</string>
+    <string name="core_tool_pull_request_merge_completed">プルリクエストをマージしました</string>
+    <string name="core_tool_pull_request_merge_failed">プルリクエストをマージできませんでした</string>
+    <string name="core_tool_pull_request_merge_declined">プルリクエストのマージは拒否されました</string>
+    <string name="core_tool_pull_request_merge_stopped">プルリクエストのマージを中止しました</string>
+    <string name="core_tool_list_issues">Issue を一覧表示</string>
+    <string name="core_tool_list_issues_running">Issue を一覧表示中</string>
+    <string name="core_tool_list_issues_completed">Issue を一覧表示しました</string>
+    <string name="core_tool_list_issues_failed">Issue を一覧表示できませんでした</string>
+    <string name="core_tool_list_issues_declined">Issue の一覧表示は拒否されました</string>
+    <string name="core_tool_list_issues_stopped">Issue の一覧表示を中止しました</string>
+    <string name="core_tool_read_issue">Issue を読み取る</string>
+    <string name="core_tool_read_issue_running">Issue を読み取り中</string>
+    <string name="core_tool_read_issue_completed">Issue を読み取りました</string>
+    <string name="core_tool_read_issue_failed">Issue を読み取れませんでした</string>
+    <string name="core_tool_read_issue_declined">Issue の読み取りは拒否されました</string>
+    <string name="core_tool_read_issue_stopped">Issue の読み取りを中止しました</string>
+    <string name="core_tool_create_issue">Issue を作成</string>
+    <string name="core_tool_create_issue_running">Issue を作成中</string>
+    <string name="core_tool_create_issue_completed">Issue を作成しました</string>
+    <string name="core_tool_create_issue_failed">Issue を作成できませんでした</string>
+    <string name="core_tool_create_issue_declined">Issue の作成は拒否されました</string>
+    <string name="core_tool_create_issue_stopped">Issue の作成を中止しました</string>
+    <string name="core_tool_comment_on_issue">Issue にコメント</string>
+    <string name="core_tool_comment_on_issue_running">Issue にコメント中</string>
+    <string name="core_tool_comment_on_issue_completed">Issue にコメントしました</string>
+    <string name="core_tool_comment_on_issue_failed">Issue にコメントできませんでした</string>
+    <string name="core_tool_comment_on_issue_declined">Issue へのコメントは拒否されました</string>
+    <string name="core_tool_comment_on_issue_stopped">Issue へのコメントを中止しました</string>
+    <string name="core_tool_set_issue_state">Issue の状態を変更</string>
+    <string name="core_tool_set_issue_state_running">Issue の状態を変更中</string>
+    <string name="core_tool_set_issue_state_completed">Issue の状態を変更しました</string>
+    <string name="core_tool_set_issue_state_failed">Issue の状態を変更できませんでした</string>
+    <string name="core_tool_set_issue_state_declined">Issue の状態の変更は拒否されました</string>
+    <string name="core_tool_set_issue_state_stopped">Issue の状態の変更を中止しました</string>
+    <string name="core_tool_link_issue">Issue をリンク</string>
+    <string name="core_tool_link_issue_running">Issue をリンク中</string>
+    <string name="core_tool_link_issue_completed">Issue をリンクしました</string>
+    <string name="core_tool_link_issue_failed">Issue をリンクできませんでした</string>
+    <string name="core_tool_link_issue_declined">Issue のリンクは拒否されました</string>
+    <string name="core_tool_link_issue_stopped">Issue のリンクを中止しました</string>
+    <string name="core_tool_unlink_issue">Issue のリンクを解除</string>
+    <string name="core_tool_unlink_issue_running">Issue のリンクを解除中</string>
+    <string name="core_tool_unlink_issue_completed">Issue のリンクを解除しました</string>
+    <string name="core_tool_unlink_issue_failed">Issue のリンクを解除できませんでした</string>
+    <string name="core_tool_unlink_issue_declined">Issue のリンク解除は拒否されました</string>
+    <string name="core_tool_unlink_issue_stopped">Issue のリンク解除を中止しました</string>
+    <string name="core_tool_list_thread_issues">リンクされた Issue を確認</string>
+    <string name="core_tool_list_thread_issues_running">リンクされた Issue を確認中</string>
+    <string name="core_tool_list_thread_issues_completed">リンクされた Issue を確認しました</string>
+    <string name="core_tool_list_thread_issues_failed">リンクされた Issue を確認できませんでした</string>
+    <string name="core_tool_list_thread_issues_declined">リンクされた Issue の確認は拒否されました</string>
+    <string name="core_tool_list_thread_issues_stopped">リンクされた Issue の確認を中止しました</string>
+    <string name="core_tool_orchestrator_capabilities">オーケストレーションの機能を取得</string>
+    <string name="core_tool_orchestrator_capabilities_running">オーケストレーションの機能を取得中</string>
+    <string name="core_tool_orchestrator_capabilities_completed">オーケストレーションの機能を取得しました</string>
+    <string name="core_tool_orchestrator_capabilities_failed">オーケストレーションの機能を取得できませんでした</string>
+    <string name="core_tool_orchestrator_capabilities_declined">オーケストレーションの機能の取得は拒否されました</string>
+    <string name="core_tool_orchestrator_capabilities_stopped">オーケストレーションの機能の取得を中止しました</string>
+    <string name="core_tool_delegate_task">子タスクを委任</string>
+    <string name="core_tool_delegate_task_running">子タスクを委任中</string>
+    <string name="core_tool_delegate_task_completed">子タスクを委任しました</string>
+    <string name="core_tool_delegate_task_failed">子タスクを委任できませんでした</string>
+    <string name="core_tool_delegate_task_declined">子タスクの委任は拒否されました</string>
+    <string name="core_tool_delegate_task_stopped">子タスクの委任を中止しました</string>
+    <string name="core_tool_task_status">委任したタスクの状態を取得</string>
+    <string name="core_tool_task_status_running">委任したタスクの状態を取得中</string>
+    <string name="core_tool_task_status_completed">委任したタスクの状態を取得しました</string>
+    <string name="core_tool_task_status_failed">委任したタスクの状態を取得できませんでした</string>
+    <string name="core_tool_task_status_declined">委任したタスクの状態の取得は拒否されました</string>
+    <string name="core_tool_task_status_stopped">委任したタスクの状態の取得を中止しました</string>
+    <string name="core_tool_task_cancel">委任したタスクをキャンセル</string>
+    <string name="core_tool_task_cancel_running">委任したタスクをキャンセル中</string>
+    <string name="core_tool_task_cancel_completed">委任したタスクのキャンセルをリクエストしました</string>
+    <string name="core_tool_task_cancel_failed">委任したタスクをキャンセルできませんでした</string>
+    <string name="core_tool_task_cancel_declined">委任したタスクのキャンセルは拒否されました</string>
+    <string name="core_tool_task_cancel_stopped">委任したタスクのキャンセルを中止しました</string>
+    <string name="core_tool_schedule_task">タスクをスケジュール</string>
+    <string name="core_tool_schedule_task_running">タスクをスケジュール中</string>
+    <string name="core_tool_schedule_task_completed">タスクをスケジュールしました</string>
+    <string name="core_tool_schedule_task_failed">タスクをスケジュールできませんでした</string>
+    <string name="core_tool_schedule_task_declined">タスクのスケジュールは拒否されました</string>
+    <string name="core_tool_schedule_task_stopped">タスクのスケジュールを中止しました</string>
+    <string name="core_tool_list_scheduled_tasks">スケジュールタスクを一覧表示</string>
+    <string name="core_tool_list_scheduled_tasks_running">スケジュールタスクを一覧表示中</string>
+    <string name="core_tool_list_scheduled_tasks_completed">スケジュールタスクを一覧表示しました</string>
+    <string name="core_tool_list_scheduled_tasks_failed">スケジュールタスクを一覧表示できませんでした</string>
+    <string name="core_tool_list_scheduled_tasks_declined">スケジュールタスクの一覧表示は拒否されました</string>
+    <string name="core_tool_list_scheduled_tasks_stopped">スケジュールタスクの一覧表示を中止しました</string>
+    <string name="core_tool_update_scheduled_task">スケジュールタスクを更新</string>
+    <string name="core_tool_update_scheduled_task_running">スケジュールタスクを更新中</string>
+    <string name="core_tool_update_scheduled_task_completed">スケジュールタスクを更新しました</string>
+    <string name="core_tool_update_scheduled_task_failed">スケジュールタスクを更新できませんでした</string>
+    <string name="core_tool_update_scheduled_task_declined">スケジュールタスクの更新は拒否されました</string>
+    <string name="core_tool_update_scheduled_task_stopped">スケジュールタスクの更新を中止しました</string>
+    <string name="core_tool_delete_scheduled_task">スケジュールタスクを削除</string>
+    <string name="core_tool_delete_scheduled_task_running">スケジュールタスクを削除中</string>
+    <string name="core_tool_delete_scheduled_task_completed">スケジュールタスクの削除をリクエストしました</string>
+    <string name="core_tool_delete_scheduled_task_failed">スケジュールタスクを削除できませんでした</string>
+    <string name="core_tool_delete_scheduled_task_declined">スケジュールタスクの削除は拒否されました</string>
+    <string name="core_tool_delete_scheduled_task_stopped">スケジュールタスクの削除を中止しました</string>
+    <string name="core_tool_request_secret">シークレットをリクエスト</string>
+    <string name="core_tool_request_secret_running">シークレットをリクエスト中</string>
+    <string name="core_tool_request_secret_completed">シークレットをリクエストしました</string>
+    <string name="core_tool_request_secret_failed">シークレットをリクエストできませんでした</string>
+    <string name="core_tool_request_secret_declined">シークレットのリクエストは拒否されました</string>
+    <string name="core_tool_request_secret_stopped">シークレットのリクエストを中止しました</string>
+    <string name="core_tool_create_threads">T3 スレッドを作成</string>
+    <string name="core_tool_create_threads_running">T3 スレッドを作成中</string>
+    <string name="core_tool_create_threads_completed">T3 スレッドを作成しました</string>
+    <string name="core_tool_create_threads_failed">T3 スレッドを作成できませんでした</string>
+    <string name="core_tool_create_threads_declined">T3 スレッドの作成は拒否されました</string>
+    <string name="core_tool_create_threads_stopped">T3 スレッドの作成を中止しました</string>
+    <string name="core_tool_t3_thread_start">T3 スレッドを開始</string>
+    <string name="core_tool_t3_thread_start_running">T3 スレッドを開始中</string>
+    <string name="core_tool_t3_thread_start_completed">T3 スレッドを開始しました</string>
+    <string name="core_tool_t3_thread_start_failed">T3 スレッドを開始できませんでした</string>
+    <string name="core_tool_t3_thread_start_declined">T3 スレッドの開始は拒否されました</string>
+    <string name="core_tool_t3_thread_start_stopped">T3 スレッドの開始を中止しました</string>
+    <string name="core_tool_t3_thread_list">T3 スレッドを一覧表示</string>
+    <string name="core_tool_t3_thread_list_running">T3 スレッドを一覧表示中</string>
+    <string name="core_tool_t3_thread_list_completed">T3 スレッドを一覧表示しました</string>
+    <string name="core_tool_t3_thread_list_failed">T3 スレッドを一覧表示できませんでした</string>
+    <string name="core_tool_t3_thread_list_declined">T3 スレッドの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_thread_list_stopped">T3 スレッドの一覧表示を中止しました</string>
+    <string name="core_tool_t3_thread_read">T3 スレッドを読み取る</string>
+    <string name="core_tool_t3_thread_read_running">T3 スレッドを読み取り中</string>
+    <string name="core_tool_t3_thread_read_completed">T3 スレッドを読み取りました</string>
+    <string name="core_tool_t3_thread_read_failed">T3 スレッドを読み取れませんでした</string>
+    <string name="core_tool_t3_thread_read_declined">T3 スレッドの読み取りは拒否されました</string>
+    <string name="core_tool_t3_thread_read_stopped">T3 スレッドの読み取りを中止しました</string>
+    <string name="core_tool_t3_thread_send">T3 スレッドに送信</string>
+    <string name="core_tool_t3_thread_send_running">T3 スレッドに送信中</string>
+    <string name="core_tool_t3_thread_send_completed">T3 スレッドに送信しました</string>
+    <string name="core_tool_t3_thread_send_failed">T3 スレッドに送信できませんでした</string>
+    <string name="core_tool_t3_thread_send_declined">T3 スレッドへの送信は拒否されました</string>
+    <string name="core_tool_t3_thread_send_stopped">T3 スレッドへの送信を中止しました</string>
+    <string name="core_tool_t3_thread_wait">T3 スレッドを待機</string>
+    <string name="core_tool_t3_thread_wait_running">T3 スレッドを待機中</string>
+    <string name="core_tool_t3_thread_wait_completed">T3 スレッドを待機しました</string>
+    <string name="core_tool_t3_thread_wait_failed">T3 スレッドを待機できませんでした</string>
+    <string name="core_tool_t3_thread_wait_declined">T3 スレッドの待機は拒否されました</string>
+    <string name="core_tool_t3_thread_wait_stopped">T3 スレッドの待機を中止しました</string>
+    <string name="core_tool_t3_workflow_stop">ワークフローを停止</string>
+    <string name="core_tool_t3_workflow_stop_running">ワークフローを停止中</string>
+    <string name="core_tool_t3_workflow_stop_completed">ワークフローの停止をリクエストしました</string>
+    <string name="core_tool_t3_workflow_stop_failed">ワークフローを停止できませんでした</string>
+    <string name="core_tool_t3_workflow_stop_declined">ワークフローの停止は拒否されました</string>
+    <string name="core_tool_t3_workflow_stop_stopped">ワークフローの停止を中止しました</string>
+    <string name="core_tool_t3_background_wait">バックグラウンドの待機を更新</string>
+    <string name="core_tool_t3_background_wait_running">バックグラウンドの待機を更新中</string>
+    <string name="core_tool_t3_background_wait_completed">バックグラウンドの待機を更新しました</string>
+    <string name="core_tool_t3_background_wait_failed">バックグラウンドの待機を更新できませんでした</string>
+    <string name="core_tool_t3_background_wait_declined">バックグラウンドの待機の更新は拒否されました</string>
+    <string name="core_tool_t3_background_wait_stopped">バックグラウンドの待機の更新を中止しました</string>
+    <string name="core_tool_t3_thread_interrupt">T3 スレッドを中断</string>
+    <string name="core_tool_t3_thread_interrupt_running">T3 スレッドを中断中</string>
+    <string name="core_tool_t3_thread_interrupt_completed">T3 スレッドの中断をリクエストしました</string>
+    <string name="core_tool_t3_thread_interrupt_failed">T3 スレッドを中断できませんでした</string>
+    <string name="core_tool_t3_thread_interrupt_declined">T3 スレッドの中断は拒否されました</string>
+    <string name="core_tool_t3_thread_interrupt_stopped">T3 スレッドの中断を中止しました</string>
+    <string name="core_tool_t3_worktree_handoff">スレッドを Git ワークツリーに引き継ぐ</string>
+    <string name="core_tool_t3_worktree_handoff_running">スレッドを Git ワークツリーに引き継ぎ中</string>
+    <string name="core_tool_t3_worktree_handoff_completed">スレッドを Git ワークツリーに引き継ぎました</string>
+    <string name="core_tool_t3_worktree_handoff_failed">スレッドを Git ワークツリーに引き継げませんでした</string>
+    <string name="core_tool_t3_worktree_handoff_declined">Git ワークツリーへのスレッドの引き継ぎは拒否されました</string>
+    <string name="core_tool_t3_worktree_handoff_stopped">Git ワークツリーへのスレッドの引き継ぎを中止しました</string>
+    <string name="core_tool_t3_worktree_status">スレッドのワークツリーの状態を取得</string>
+    <string name="core_tool_t3_worktree_status_running">スレッドのワークツリーの状態を取得中</string>
+    <string name="core_tool_t3_worktree_status_completed">スレッドのワークツリーの状態を取得しました</string>
+    <string name="core_tool_t3_worktree_status_failed">スレッドのワークツリーの状態を取得できませんでした</string>
+    <string name="core_tool_t3_worktree_status_declined">スレッドのワークツリーの状態の取得は拒否されました</string>
+    <string name="core_tool_t3_worktree_status_stopped">スレッドのワークツリーの状態の取得を中止しました</string>
+    <string name="core_tool_run_scheduled_task_now">スケジュールタスクを実行</string>
+    <string name="core_tool_run_scheduled_task_now_running">スケジュールタスクを実行中</string>
+    <string name="core_tool_run_scheduled_task_now_completed">スケジュールタスクの実行をリクエストしました</string>
+    <string name="core_tool_run_scheduled_task_now_failed">スケジュールタスクを実行できませんでした</string>
+    <string name="core_tool_run_scheduled_task_now_declined">スケジュールタスクの実行は拒否されました</string>
+    <string name="core_tool_run_scheduled_task_now_stopped">スケジュールタスクの実行を中止しました</string>
+    <string name="core_tool_t3_queue">キュー内のメッセージを管理</string>
+    <string name="core_tool_t3_queue_running">キュー内のメッセージを管理中</string>
+    <string name="core_tool_t3_queue_completed">キュー内のメッセージを管理しました</string>
+    <string name="core_tool_t3_queue_failed">キュー内のメッセージを管理できませんでした</string>
+    <string name="core_tool_t3_queue_declined">キュー内のメッセージの管理は拒否されました</string>
+    <string name="core_tool_t3_queue_stopped">キュー内のメッセージの管理を中止しました</string>
+    <string name="core_tool_t3_pending_request">保留中の質問を処理</string>
+    <string name="core_tool_t3_pending_request_running">保留中の質問を処理中</string>
+    <string name="core_tool_t3_pending_request_completed">保留中の質問を処理しました</string>
+    <string name="core_tool_t3_pending_request_failed">保留中の質問を処理できませんでした</string>
+    <string name="core_tool_t3_pending_request_declined">保留中の質問の処理は拒否されました</string>
+    <string name="core_tool_t3_pending_request_stopped">保留中の質問の処理を中止しました</string>
+    <string name="core_tool_t3_workflow">ワークフローの実行を利用</string>
+    <string name="core_tool_t3_workflow_running">ワークフローの実行を利用中</string>
+    <string name="core_tool_t3_workflow_completed">ワークフローの実行を利用しました</string>
+    <string name="core_tool_t3_workflow_failed">ワークフローの実行を利用できませんでした</string>
+    <string name="core_tool_t3_workflow_declined">ワークフローの実行の利用は拒否されました</string>
+    <string name="core_tool_t3_workflow_stopped">ワークフローの実行の利用を中止しました</string>
+    <string name="core_tool_t3_submit_output">結果を提出</string>
+    <string name="core_tool_t3_submit_output_running">結果を提出中</string>
+    <string name="core_tool_t3_submit_output_completed">結果を提出しました</string>
+    <string name="core_tool_t3_submit_output_failed">結果を提出できませんでした</string>
+    <string name="core_tool_t3_submit_output_declined">結果の提出は拒否されました</string>
+    <string name="core_tool_t3_submit_output_stopped">結果の提出を中止しました</string>
+    <string name="core_tool_t3_queue_list">キュー内のメッセージを一覧表示</string>
+    <string name="core_tool_t3_queue_list_running">キュー内のメッセージを一覧表示中</string>
+    <string name="core_tool_t3_queue_list_completed">キュー内のメッセージを一覧表示しました</string>
+    <string name="core_tool_t3_queue_list_failed">キュー内のメッセージを一覧表示できませんでした</string>
+    <string name="core_tool_t3_queue_list_declined">キュー内のメッセージの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_queue_list_stopped">キュー内のメッセージの一覧表示を中止しました</string>
+    <string name="core_tool_t3_queue_read">キュー内のメッセージを読み取る</string>
+    <string name="core_tool_t3_queue_read_running">キュー内のメッセージを読み取り中</string>
+    <string name="core_tool_t3_queue_read_completed">キュー内のメッセージを読み取りました</string>
+    <string name="core_tool_t3_queue_read_failed">キュー内のメッセージを読み取れませんでした</string>
+    <string name="core_tool_t3_queue_read_declined">キュー内のメッセージの読み取りは拒否されました</string>
+    <string name="core_tool_t3_queue_read_stopped">キュー内のメッセージの読み取りを中止しました</string>
+    <string name="core_tool_t3_queue_edit">キュー内のメッセージを編集</string>
+    <string name="core_tool_t3_queue_edit_running">キュー内のメッセージを編集中</string>
+    <string name="core_tool_t3_queue_edit_completed">キュー内のメッセージを編集しました</string>
+    <string name="core_tool_t3_queue_edit_failed">キュー内のメッセージを編集できませんでした</string>
+    <string name="core_tool_t3_queue_edit_declined">キュー内のメッセージの編集は拒否されました</string>
+    <string name="core_tool_t3_queue_edit_stopped">キュー内のメッセージの編集を中止しました</string>
+    <string name="core_tool_t3_queue_cancel">キュー内の実行をキャンセル</string>
+    <string name="core_tool_t3_queue_cancel_running">キュー内の実行をキャンセル中</string>
+    <string name="core_tool_t3_queue_cancel_completed">キュー内の実行のキャンセルをリクエストしました</string>
+    <string name="core_tool_t3_queue_cancel_failed">キュー内の実行をキャンセルできませんでした</string>
+    <string name="core_tool_t3_queue_cancel_declined">キュー内の実行のキャンセルは拒否されました</string>
+    <string name="core_tool_t3_queue_cancel_stopped">キュー内の実行のキャンセルを中止しました</string>
+    <string name="core_tool_t3_queue_reorder">キュー内の実行を並べ替える</string>
+    <string name="core_tool_t3_queue_reorder_running">キュー内の実行を並べ替え中</string>
+    <string name="core_tool_t3_queue_reorder_completed">キュー内の実行を並べ替えました</string>
+    <string name="core_tool_t3_queue_reorder_failed">キュー内の実行を並べ替えられませんでした</string>
+    <string name="core_tool_t3_queue_reorder_declined">キュー内の実行の並べ替えは拒否されました</string>
+    <string name="core_tool_t3_queue_reorder_stopped">キュー内の実行の並べ替えを中止しました</string>
+    <string name="core_tool_t3_queue_promote_to_steer">キュー内のメッセージで軌道修正</string>
+    <string name="core_tool_t3_queue_promote_to_steer_running">キュー内のメッセージで軌道修正中</string>
+    <string name="core_tool_t3_queue_promote_to_steer_completed">キュー内のメッセージでの軌道修正をリクエストしました</string>
+    <string name="core_tool_t3_queue_promote_to_steer_failed">キュー内のメッセージで軌道修正できませんでした</string>
+    <string name="core_tool_t3_queue_promote_to_steer_declined">キュー内のメッセージでの軌道修正は拒否されました</string>
+    <string name="core_tool_t3_queue_promote_to_steer_stopped">キュー内のメッセージでの軌道修正を中止しました</string>
+    <string name="core_tool_t3_pending_request_list">保留中の質問を一覧表示</string>
+    <string name="core_tool_t3_pending_request_list_running">保留中の質問を一覧表示中</string>
+    <string name="core_tool_t3_pending_request_list_completed">保留中の質問を一覧表示しました</string>
+    <string name="core_tool_t3_pending_request_list_failed">保留中の質問を一覧表示できませんでした</string>
+    <string name="core_tool_t3_pending_request_list_declined">保留中の質問の一覧表示は拒否されました</string>
+    <string name="core_tool_t3_pending_request_list_stopped">保留中の質問の一覧表示を中止しました</string>
+    <string name="core_tool_t3_pending_request_read">保留中の質問を読み取る</string>
+    <string name="core_tool_t3_pending_request_read_running">保留中の質問を読み取り中</string>
+    <string name="core_tool_t3_pending_request_read_completed">保留中の質問を読み取りました</string>
+    <string name="core_tool_t3_pending_request_read_failed">保留中の質問を読み取れませんでした</string>
+    <string name="core_tool_t3_pending_request_read_declined">保留中の質問の読み取りは拒否されました</string>
+    <string name="core_tool_t3_pending_request_read_stopped">保留中の質問の読み取りを中止しました</string>
+    <string name="core_tool_t3_pending_request_respond">保留中の質問に回答</string>
+    <string name="core_tool_t3_pending_request_respond_running">保留中の質問に回答中</string>
+    <string name="core_tool_t3_pending_request_respond_completed">保留中の質問に回答しました</string>
+    <string name="core_tool_t3_pending_request_respond_failed">保留中の質問に回答できませんでした</string>
+    <string name="core_tool_t3_pending_request_respond_declined">保留中の質問への回答は拒否されました</string>
+    <string name="core_tool_t3_pending_request_respond_stopped">保留中の質問への回答を中止しました</string>
+    <string name="core_tool_t3_thread_configuration">スレッドの構成を読み取る</string>
+    <string name="core_tool_t3_thread_configuration_running">スレッドの構成を読み取り中</string>
+    <string name="core_tool_t3_thread_configuration_completed">スレッドの構成を読み取りました</string>
+    <string name="core_tool_t3_thread_configuration_failed">スレッドの構成を読み取れませんでした</string>
+    <string name="core_tool_t3_thread_configuration_declined">スレッドの構成の読み取りは拒否されました</string>
+    <string name="core_tool_t3_thread_configuration_stopped">スレッドの構成の読み取りを中止しました</string>
+    <string name="core_tool_t3_thread_configure">スレッドのモデル設定を使用</string>
+    <string name="core_tool_t3_thread_configure_running">スレッドのモデル設定を使用中</string>
+    <string name="core_tool_t3_thread_configure_completed">スレッドのモデル設定を使用しました</string>
+    <string name="core_tool_t3_thread_configure_failed">スレッドのモデル設定を使用できませんでした</string>
+    <string name="core_tool_t3_thread_configure_declined">スレッドのモデル設定の使用は拒否されました</string>
+    <string name="core_tool_t3_thread_configure_stopped">スレッドのモデル設定の使用を中止しました</string>
+    <string name="core_tool_t3_thread_transfer">スレッドの移動を使用</string>
+    <string name="core_tool_t3_thread_transfer_running">スレッドの移動を使用中</string>
+    <string name="core_tool_t3_thread_transfer_completed">スレッドの移動を使用しました</string>
+    <string name="core_tool_t3_thread_transfer_failed">スレッドの移動を使用できませんでした</string>
+    <string name="core_tool_t3_thread_transfer_declined">スレッドの移動の使用は拒否されました</string>
+    <string name="core_tool_t3_thread_transfer_stopped">スレッドの移動の使用を中止しました</string>
+    <string name="core_tool_t3_thread_fork">このスレッドをフォーク</string>
+    <string name="core_tool_t3_thread_fork_running">このスレッドをフォーク中</string>
+    <string name="core_tool_t3_thread_fork_completed">このスレッドのフォークをリクエストしました</string>
+    <string name="core_tool_t3_thread_fork_failed">このスレッドをフォークできませんでした</string>
+    <string name="core_tool_t3_thread_fork_declined">このスレッドのフォークは拒否されました</string>
+    <string name="core_tool_t3_thread_fork_stopped">このスレッドのフォークを中止しました</string>
+    <string name="core_tool_t3_thread_merge_back">スレッドのコンテキストをマージ</string>
+    <string name="core_tool_t3_thread_merge_back_running">スレッドのコンテキストをマージ中</string>
+    <string name="core_tool_t3_thread_merge_back_completed">スレッドのコンテキストのマージをリクエストしました</string>
+    <string name="core_tool_t3_thread_merge_back_failed">スレッドのコンテキストをマージできませんでした</string>
+    <string name="core_tool_t3_thread_merge_back_declined">スレッドのコンテキストのマージは拒否されました</string>
+    <string name="core_tool_t3_thread_merge_back_stopped">スレッドのコンテキストのマージを中止しました</string>
+    <string name="core_tool_t3_thread_search">スレッドの内容を検索</string>
+    <string name="core_tool_t3_thread_search_running">スレッドの内容を検索中</string>
+    <string name="core_tool_t3_thread_search_completed">スレッドの内容を検索しました</string>
+    <string name="core_tool_t3_thread_search_failed">スレッドの内容を検索できませんでした</string>
+    <string name="core_tool_t3_thread_search_declined">スレッドの内容の検索は拒否されました</string>
+    <string name="core_tool_t3_thread_search_stopped">スレッドの内容の検索を中止しました</string>
+    <string name="core_tool_t3_thread_transfers">スレッドの移動を読み取る</string>
+    <string name="core_tool_t3_thread_transfers_running">スレッドの移動を読み取り中</string>
+    <string name="core_tool_t3_thread_transfers_completed">スレッドの移動を読み取りました</string>
+    <string name="core_tool_t3_thread_transfers_failed">スレッドの移動を読み取れませんでした</string>
+    <string name="core_tool_t3_thread_transfers_declined">スレッドの移動の読み取りは拒否されました</string>
+    <string name="core_tool_t3_thread_transfers_stopped">スレッドの移動の読み取りを中止しました</string>
+    <string name="core_tool_t3_thread_organize">スレッドを整理</string>
+    <string name="core_tool_t3_thread_organize_running">スレッドを整理中</string>
+    <string name="core_tool_t3_thread_organize_completed">スレッドを整理しました</string>
+    <string name="core_tool_t3_thread_organize_failed">スレッドを整理できませんでした</string>
+    <string name="core_tool_t3_thread_organize_declined">スレッドの整理は拒否されました</string>
+    <string name="core_tool_t3_thread_organize_stopped">スレッドの整理を中止しました</string>
+    <string name="core_tool_t3_thread_update">T3 スレッドのメタデータを更新</string>
+    <string name="core_tool_t3_thread_update_running">T3 スレッドのメタデータを更新中</string>
+    <string name="core_tool_t3_thread_update_completed">T3 スレッドのメタデータを更新しました</string>
+    <string name="core_tool_t3_thread_update_failed">T3 スレッドのメタデータを更新できませんでした</string>
+    <string name="core_tool_t3_thread_update_declined">T3 スレッドのメタデータの更新は拒否されました</string>
+    <string name="core_tool_t3_thread_update_stopped">T3 スレッドのメタデータの更新を中止しました</string>
+    <string name="core_tool_t3_worktree_list">ワークスペースのブランチを一覧表示</string>
+    <string name="core_tool_t3_worktree_list_running">ワークスペースのブランチを一覧表示中</string>
+    <string name="core_tool_t3_worktree_list_completed">ワークスペースのブランチを一覧表示しました</string>
+    <string name="core_tool_t3_worktree_list_failed">ワークスペースのブランチを一覧表示できませんでした</string>
+    <string name="core_tool_t3_worktree_list_declined">ワークスペースのブランチの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_worktree_list_stopped">ワークスペースのブランチの一覧表示を中止しました</string>
+    <string name="core_tool_t3_environment_read">環境の設定を読み取る</string>
+    <string name="core_tool_t3_environment_read_running">環境の設定を読み取り中</string>
+    <string name="core_tool_t3_environment_read_completed">環境の設定を読み取りました</string>
+    <string name="core_tool_t3_environment_read_failed">環境の設定を読み取れませんでした</string>
+    <string name="core_tool_t3_environment_read_declined">環境の設定の読み取りは拒否されました</string>
+    <string name="core_tool_t3_environment_read_stopped">環境の設定の読み取りを中止しました</string>
+    <string name="core_tool_t3_thread_handoff">別の環境へのこのスレッドの移動をリクエスト</string>
+    <string name="core_tool_t3_thread_handoff_running">別の環境へのこのスレッドの移動をリクエスト中</string>
+    <string name="core_tool_t3_thread_handoff_completed">別の環境へのこのスレッドの移動をリクエストしました</string>
+    <string name="core_tool_t3_thread_handoff_failed">別の環境へのこのスレッドの移動をリクエストできませんでした</string>
+    <string name="core_tool_t3_thread_handoff_declined">別の環境へのこのスレッドの移動のリクエストは拒否されました</string>
+    <string name="core_tool_t3_thread_handoff_stopped">別の環境へのこのスレッドの移動のリクエストを中止しました</string>
+    <string name="core_tool_t3_environment_links">リンク済みの環境を一覧表示</string>
+    <string name="core_tool_t3_environment_links_running">リンク済みの環境を一覧表示中</string>
+    <string name="core_tool_t3_environment_links_completed">リンク済みの環境を一覧表示しました</string>
+    <string name="core_tool_t3_environment_links_failed">リンク済みの環境を一覧表示できませんでした</string>
+    <string name="core_tool_t3_environment_links_declined">リンク済みの環境の一覧表示は拒否されました</string>
+    <string name="core_tool_t3_environment_links_stopped">リンク済みの環境の一覧表示を中止しました</string>
+    <string name="core_tool_t3_environment_link">環境のリンクをリクエスト</string>
+    <string name="core_tool_t3_environment_link_running">環境のリンクをリクエスト中</string>
+    <string name="core_tool_t3_environment_link_completed">環境のリンクをリクエストしました</string>
+    <string name="core_tool_t3_environment_link_failed">環境のリンクをリクエストできませんでした</string>
+    <string name="core_tool_t3_environment_link_declined">環境のリンクのリクエストは拒否されました</string>
+    <string name="core_tool_t3_environment_link_stopped">環境のリンクのリクエストを中止しました</string>
+    <string name="core_tool_t3_environment_unlink">リンク済みの環境を削除</string>
+    <string name="core_tool_t3_environment_unlink_running">リンク済みの環境を削除中</string>
+    <string name="core_tool_t3_environment_unlink_completed">リンク済みの環境を削除しました</string>
+    <string name="core_tool_t3_environment_unlink_failed">リンク済みの環境を削除できませんでした</string>
+    <string name="core_tool_t3_environment_unlink_declined">リンク済みの環境の削除は拒否されました</string>
+    <string name="core_tool_t3_environment_unlink_stopped">リンク済みの環境の削除を中止しました</string>
+    <string name="core_tool_t3_environment_preferences_update">環境の設定を更新</string>
+    <string name="core_tool_t3_environment_preferences_update_running">環境の設定を更新中</string>
+    <string name="core_tool_t3_environment_preferences_update_completed">環境の設定を更新しました</string>
+    <string name="core_tool_t3_environment_preferences_update_failed">環境の設定を更新できませんでした</string>
+    <string name="core_tool_t3_environment_preferences_update_declined">環境の設定の更新は拒否されました</string>
+    <string name="core_tool_t3_environment_preferences_update_stopped">環境の設定の更新を中止しました</string>
+    <string name="core_tool_t3_theme_read">テーマを読み取る</string>
+    <string name="core_tool_t3_theme_read_running">テーマを読み取り中</string>
+    <string name="core_tool_t3_theme_read_completed">テーマを読み取りました</string>
+    <string name="core_tool_t3_theme_read_failed">テーマを読み取れませんでした</string>
+    <string name="core_tool_t3_theme_read_declined">テーマの読み取りは拒否されました</string>
+    <string name="core_tool_t3_theme_read_stopped">テーマの読み取りを中止しました</string>
+    <string name="core_tool_t3_theme_set">テーマを設定</string>
+    <string name="core_tool_t3_theme_set_running">テーマを設定中</string>
+    <string name="core_tool_t3_theme_set_completed">テーマを設定しました</string>
+    <string name="core_tool_t3_theme_set_failed">テーマを設定できませんでした</string>
+    <string name="core_tool_t3_theme_set_declined">テーマの設定は拒否されました</string>
+    <string name="core_tool_t3_theme_set_stopped">テーマの設定を中止しました</string>
+    <string name="core_tool_t3_widget_set">ホーム画面のウィジェットを設定</string>
+    <string name="core_tool_t3_widget_set_running">ホーム画面のウィジェットを設定中</string>
+    <string name="core_tool_t3_widget_set_completed">ホーム画面のウィジェットを設定しました</string>
+    <string name="core_tool_t3_widget_set_failed">ホーム画面のウィジェットを設定できませんでした</string>
+    <string name="core_tool_t3_widget_set_declined">ホーム画面のウィジェットの設定は拒否されました</string>
+    <string name="core_tool_t3_widget_set_stopped">ホーム画面のウィジェットの設定を中止しました</string>
+    <string name="core_tool_t3_widget_list">ホーム画面のウィジェットを一覧表示</string>
+    <string name="core_tool_t3_widget_list_running">ホーム画面のウィジェットを一覧表示中</string>
+    <string name="core_tool_t3_widget_list_completed">ホーム画面のウィジェットを一覧表示しました</string>
+    <string name="core_tool_t3_widget_list_failed">ホーム画面のウィジェットを一覧表示できませんでした</string>
+    <string name="core_tool_t3_widget_list_declined">ホーム画面のウィジェットの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_widget_list_stopped">ホーム画面のウィジェットの一覧表示を中止しました</string>
+    <string name="core_tool_t3_widget_delete">ホーム画面のウィジェットを削除</string>
+    <string name="core_tool_t3_widget_delete_running">ホーム画面のウィジェットを削除中</string>
+    <string name="core_tool_t3_widget_delete_completed">ホーム画面のウィジェットを削除しました</string>
+    <string name="core_tool_t3_widget_delete_failed">ホーム画面のウィジェットを削除できませんでした</string>
+    <string name="core_tool_t3_widget_delete_declined">ホーム画面のウィジェットの削除は拒否されました</string>
+    <string name="core_tool_t3_widget_delete_stopped">ホーム画面のウィジェットの削除を中止しました</string>
+    <string name="core_tool_t3_mcp_servers_read">MCP サーバーを一覧表示</string>
+    <string name="core_tool_t3_mcp_servers_read_running">MCP サーバーを一覧表示中</string>
+    <string name="core_tool_t3_mcp_servers_read_completed">MCP サーバーを一覧表示しました</string>
+    <string name="core_tool_t3_mcp_servers_read_failed">MCP サーバーを一覧表示できませんでした</string>
+    <string name="core_tool_t3_mcp_servers_read_declined">MCP サーバーの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_mcp_servers_read_stopped">MCP サーバーの一覧表示を中止しました</string>
+    <string name="core_tool_t3_mcp_server_update">MCP サーバーを設定</string>
+    <string name="core_tool_t3_mcp_server_update_running">MCP サーバーを設定中</string>
+    <string name="core_tool_t3_mcp_server_update_completed">MCP サーバーを設定しました</string>
+    <string name="core_tool_t3_mcp_server_update_failed">MCP サーバーを設定できませんでした</string>
+    <string name="core_tool_t3_mcp_server_update_declined">MCP サーバーの設定は拒否されました</string>
+    <string name="core_tool_t3_mcp_server_update_stopped">MCP サーバーの設定を中止しました</string>
+    <string name="core_tool_t3_thread_launch">プロジェクトのスレッドを起動</string>
+    <string name="core_tool_t3_thread_launch_running">プロジェクトのスレッドを起動中</string>
+    <string name="core_tool_t3_thread_launch_completed">プロジェクトのスレッドを起動しました</string>
+    <string name="core_tool_t3_thread_launch_failed">プロジェクトのスレッドを起動できませんでした</string>
+    <string name="core_tool_t3_thread_launch_declined">プロジェクトのスレッドの起動は拒否されました</string>
+    <string name="core_tool_t3_thread_launch_stopped">プロジェクトのスレッドの起動を中止しました</string>
+    <string name="core_tool_t3_thread_import">別の環境からスレッドをインポート</string>
+    <string name="core_tool_t3_thread_import_running">別の環境からスレッドをインポート中</string>
+    <string name="core_tool_t3_thread_import_completed">別の環境からスレッドをインポートしました</string>
+    <string name="core_tool_t3_thread_import_failed">別の環境からスレッドをインポートできませんでした</string>
+    <string name="core_tool_t3_thread_import_declined">別の環境からのスレッドのインポートは拒否されました</string>
+    <string name="core_tool_t3_thread_import_stopped">別の環境からのスレッドのインポートを中止しました</string>
+    <string name="core_tool_t3_project_list">プロジェクトを一覧表示</string>
+    <string name="core_tool_t3_project_list_running">プロジェクトを一覧表示中</string>
+    <string name="core_tool_t3_project_list_completed">プロジェクトを一覧表示しました</string>
+    <string name="core_tool_t3_project_list_failed">プロジェクトを一覧表示できませんでした</string>
+    <string name="core_tool_t3_project_list_declined">プロジェクトの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_project_list_stopped">プロジェクトの一覧表示を中止しました</string>
+    <string name="core_tool_t3_project_read">プロジェクトを読み取る</string>
+    <string name="core_tool_t3_project_read_running">プロジェクトを読み取り中</string>
+    <string name="core_tool_t3_project_read_completed">プロジェクトを読み取りました</string>
+    <string name="core_tool_t3_project_read_failed">プロジェクトを読み取れませんでした</string>
+    <string name="core_tool_t3_project_read_declined">プロジェクトの読み取りは拒否されました</string>
+    <string name="core_tool_t3_project_read_stopped">プロジェクトの読み取りを中止しました</string>
+    <string name="core_tool_t3_project_create">プロジェクトを登録</string>
+    <string name="core_tool_t3_project_create_running">プロジェクトを登録中</string>
+    <string name="core_tool_t3_project_create_completed">プロジェクトを登録しました</string>
+    <string name="core_tool_t3_project_create_failed">プロジェクトを登録できませんでした</string>
+    <string name="core_tool_t3_project_create_declined">プロジェクトの登録は拒否されました</string>
+    <string name="core_tool_t3_project_create_stopped">プロジェクトの登録を中止しました</string>
+    <string name="core_tool_t3_project_update">プロジェクトを更新</string>
+    <string name="core_tool_t3_project_update_running">プロジェクトを更新中</string>
+    <string name="core_tool_t3_project_update_completed">プロジェクトを更新しました</string>
+    <string name="core_tool_t3_project_update_failed">プロジェクトを更新できませんでした</string>
+    <string name="core_tool_t3_project_update_declined">プロジェクトの更新は拒否されました</string>
+    <string name="core_tool_t3_project_update_stopped">プロジェクトの更新を中止しました</string>
+    <string name="core_tool_t3_project_delete">プロジェクトを削除</string>
+    <string name="core_tool_t3_project_delete_running">プロジェクトを削除中</string>
+    <string name="core_tool_t3_project_delete_completed">プロジェクトを削除しました</string>
+    <string name="core_tool_t3_project_delete_failed">プロジェクトを削除できませんでした</string>
+    <string name="core_tool_t3_project_delete_declined">プロジェクトの削除は拒否されました</string>
+    <string name="core_tool_t3_project_delete_stopped">プロジェクトの削除を中止しました</string>
+    <string name="core_tool_t3_project_clone">リポジトリをクローン</string>
+    <string name="core_tool_t3_project_clone_running">リポジトリをクローン中</string>
+    <string name="core_tool_t3_project_clone_completed">リポジトリをクローンしました</string>
+    <string name="core_tool_t3_project_clone_failed">リポジトリをクローンできませんでした</string>
+    <string name="core_tool_t3_project_clone_declined">リポジトリのクローンは拒否されました</string>
+    <string name="core_tool_t3_project_clone_stopped">リポジトリのクローンを中止しました</string>
+    <string name="core_tool_t3_attachment_prepare_upload">添付ファイルのアップロードを準備</string>
+    <string name="core_tool_t3_attachment_prepare_upload_running">添付ファイルのアップロードを準備中</string>
+    <string name="core_tool_t3_attachment_prepare_upload_completed">添付ファイルのアップロードを準備しました</string>
+    <string name="core_tool_t3_attachment_prepare_upload_failed">添付ファイルのアップロードを準備できませんでした</string>
+    <string name="core_tool_t3_attachment_prepare_upload_declined">添付ファイルのアップロードの準備は拒否されました</string>
+    <string name="core_tool_t3_attachment_prepare_upload_stopped">添付ファイルのアップロードの準備を中止しました</string>
+    <string name="core_tool_t3_attachment_discard">保留中の添付ファイルを破棄</string>
+    <string name="core_tool_t3_attachment_discard_running">保留中の添付ファイルを破棄中</string>
+    <string name="core_tool_t3_attachment_discard_completed">保留中の添付ファイルを破棄しました</string>
+    <string name="core_tool_t3_attachment_discard_failed">保留中の添付ファイルを破棄できませんでした</string>
+    <string name="core_tool_t3_attachment_discard_declined">保留中の添付ファイルの破棄は拒否されました</string>
+    <string name="core_tool_t3_attachment_discard_stopped">保留中の添付ファイルの破棄を中止しました</string>
+    <string name="core_tool_t3_thread_send_attachments">添付ファイルを送信</string>
+    <string name="core_tool_t3_thread_send_attachments_running">添付ファイルを送信中</string>
+    <string name="core_tool_t3_thread_send_attachments_completed">添付ファイルを送信しました</string>
+    <string name="core_tool_t3_thread_send_attachments_failed">添付ファイルを送信できませんでした</string>
+    <string name="core_tool_t3_thread_send_attachments_declined">添付ファイルの送信は拒否されました</string>
+    <string name="core_tool_t3_thread_send_attachments_stopped">添付ファイルの送信を中止しました</string>
+    <string name="core_tool_html_preview">HTML ページをプレビュー</string>
+    <string name="core_tool_html_preview_running">HTML ページをプレビュー中</string>
+    <string name="core_tool_html_preview_completed">HTML ページをプレビューしました</string>
+    <string name="core_tool_html_preview_failed">HTML ページをプレビューできませんでした</string>
+    <string name="core_tool_html_preview_declined">HTML ページのプレビューは拒否されました</string>
+    <string name="core_tool_html_preview_stopped">HTML ページのプレビューを中止しました</string>
+    <string name="core_tool_html_render">HTML ページをレンダリング</string>
+    <string name="core_tool_html_render_running">HTML ページをレンダリング中</string>
+    <string name="core_tool_html_render_completed">HTML ページをレンダリングしました</string>
+    <string name="core_tool_html_render_failed">HTML ページをレンダリングできませんでした</string>
+    <string name="core_tool_html_render_declined">HTML ページのレンダリングは拒否されました</string>
+    <string name="core_tool_html_render_stopped">HTML ページのレンダリングを中止しました</string>
+    <string name="core_tool_send_to_user">メッセージを送信</string>
+    <string name="core_tool_send_to_user_running">メッセージを送信中</string>
+    <string name="core_tool_send_to_user_completed">メッセージを送信しました</string>
+    <string name="core_tool_send_to_user_failed">メッセージを送信できませんでした</string>
+    <string name="core_tool_send_to_user_declined">メッセージの送信は拒否されました</string>
+    <string name="core_tool_send_to_user_stopped">メッセージの送信を中止しました</string>
+    <string name="core_tool_t3_feedback">T3 へのフィードバックを作成</string>
+    <string name="core_tool_t3_feedback_running">T3 へのフィードバックを作成中</string>
+    <string name="core_tool_t3_feedback_completed">T3 へのフィードバックを作成しました</string>
+    <string name="core_tool_t3_feedback_failed">T3 へのフィードバックを作成できませんでした</string>
+    <string name="core_tool_t3_feedback_declined">T3 へのフィードバックの作成は拒否されました</string>
+    <string name="core_tool_t3_feedback_stopped">T3 へのフィードバックの作成を中止しました</string>
+    <string name="core_tool_tool_search">T3 ツールを検索</string>
+    <string name="core_tool_tool_search_running">T3 ツールを検索中</string>
+    <string name="core_tool_tool_search_completed">T3 ツールを検索しました</string>
+    <string name="core_tool_tool_search_failed">T3 ツールを検索できませんでした</string>
+    <string name="core_tool_tool_search_declined">T3 ツールの検索は拒否されました</string>
+    <string name="core_tool_tool_search_stopped">T3 ツールの検索を中止しました</string>
+    <string name="core_tool_preview_status">プレビューブラウザーの状態を取得</string>
+    <string name="core_tool_preview_status_running">プレビューブラウザーの状態を取得中</string>
+    <string name="core_tool_preview_status_completed">プレビューブラウザーの状態を取得しました</string>
+    <string name="core_tool_preview_status_failed">プレビューブラウザーの状態を取得できませんでした</string>
+    <string name="core_tool_preview_status_declined">プレビューブラウザーの状態の取得は拒否されました</string>
+    <string name="core_tool_preview_status_stopped">プレビューブラウザーの状態の取得を中止しました</string>
+    <string name="core_tool_preview_open">プレビューブラウザーでページを開く</string>
+    <string name="core_tool_preview_open_running">プレビューブラウザーでページを開いています</string>
+    <string name="core_tool_preview_open_completed">プレビューブラウザーでページを開きました</string>
+    <string name="core_tool_preview_open_failed">プレビューブラウザーでページを開けませんでした</string>
+    <string name="core_tool_preview_open_declined">プレビューブラウザーでページを開く操作は拒否されました</string>
+    <string name="core_tool_preview_open_stopped">プレビューブラウザーでページを開く操作を中止しました</string>
+    <string name="core_tool_preview_navigate">プレビューブラウザーでページを移動</string>
+    <string name="core_tool_preview_navigate_running">プレビューブラウザーでページを移動中</string>
+    <string name="core_tool_preview_navigate_completed">プレビューブラウザーでページを移動しました</string>
+    <string name="core_tool_preview_navigate_failed">プレビューブラウザーでページを移動できませんでした</string>
+    <string name="core_tool_preview_navigate_declined">プレビューブラウザーでのページ移動は拒否されました</string>
+    <string name="core_tool_preview_navigate_stopped">プレビューブラウザーでのページ移動を中止しました</string>
+    <string name="core_tool_preview_dialog">プレビューブラウザーのダイアログに応答</string>
+    <string name="core_tool_preview_dialog_running">プレビューブラウザーのダイアログに応答中</string>
+    <string name="core_tool_preview_dialog_completed">プレビューブラウザーのダイアログに応答しました</string>
+    <string name="core_tool_preview_dialog_failed">プレビューブラウザーのダイアログに応答できませんでした</string>
+    <string name="core_tool_preview_dialog_declined">プレビューブラウザーのダイアログへの応答は拒否されました</string>
+    <string name="core_tool_preview_dialog_stopped">プレビューブラウザーのダイアログへの応答を中止しました</string>
+    <string name="core_tool_preview_snapshot">プレビューページのスナップショットを撮影</string>
+    <string name="core_tool_preview_snapshot_running">プレビューページのスナップショットを撮影中</string>
+    <string name="core_tool_preview_snapshot_completed">プレビューページのスナップショットを撮影しました</string>
+    <string name="core_tool_preview_snapshot_failed">プレビューページのスナップショットを撮影できませんでした</string>
+    <string name="core_tool_preview_snapshot_declined">プレビューページのスナップショットの撮影は拒否されました</string>
+    <string name="core_tool_preview_snapshot_stopped">プレビューページのスナップショットの撮影を中止しました</string>
+    <string name="core_tool_preview_act">プレビューブラウザーを使用</string>
+    <string name="core_tool_preview_act_running">プレビューブラウザーを使用中</string>
+    <string name="core_tool_preview_act_completed">プレビューブラウザーを使用しました</string>
+    <string name="core_tool_preview_act_failed">プレビューブラウザーを使用できませんでした</string>
+    <string name="core_tool_preview_act_declined">プレビューブラウザーの使用は拒否されました</string>
+    <string name="core_tool_preview_act_stopped">プレビューブラウザーの使用を中止しました</string>
+    <string name="core_tool_preview_click">プレビューブラウザーでクリック</string>
+    <string name="core_tool_preview_click_running">プレビューブラウザーでクリック中</string>
+    <string name="core_tool_preview_click_completed">プレビューブラウザーでクリックしました</string>
+    <string name="core_tool_preview_click_failed">プレビューブラウザーでクリックできませんでした</string>
+    <string name="core_tool_preview_click_declined">プレビューブラウザーでのクリックは拒否されました</string>
+    <string name="core_tool_preview_click_stopped">プレビューブラウザーでのクリックを中止しました</string>
+    <string name="core_tool_preview_press">プレビューブラウザーでキーを押す</string>
+    <string name="core_tool_preview_press_running">プレビューブラウザーでキーを押しています</string>
+    <string name="core_tool_preview_press_completed">プレビューブラウザーでキーを押しました</string>
+    <string name="core_tool_preview_press_failed">プレビューブラウザーでキーを押せませんでした</string>
+    <string name="core_tool_preview_press_declined">プレビューブラウザーでのキー操作は拒否されました</string>
+    <string name="core_tool_preview_press_stopped">プレビューブラウザーでのキー操作を中止しました</string>
+    <string name="core_tool_preview_type">プレビューブラウザーで入力</string>
+    <string name="core_tool_preview_type_running">プレビューブラウザーで入力中</string>
+    <string name="core_tool_preview_type_completed">プレビューブラウザーで入力しました</string>
+    <string name="core_tool_preview_type_failed">プレビューブラウザーで入力できませんでした</string>
+    <string name="core_tool_preview_type_declined">プレビューブラウザーでの入力は拒否されました</string>
+    <string name="core_tool_preview_type_stopped">プレビューブラウザーでの入力を中止しました</string>
+    <string name="core_tool_preview_hover">プレビューブラウザーでホバー</string>
+    <string name="core_tool_preview_hover_running">プレビューブラウザーでホバー中</string>
+    <string name="core_tool_preview_hover_completed">プレビューブラウザーでホバーしました</string>
+    <string name="core_tool_preview_hover_failed">プレビューブラウザーでホバーできませんでした</string>
+    <string name="core_tool_preview_hover_declined">プレビューブラウザーでのホバーは拒否されました</string>
+    <string name="core_tool_preview_hover_stopped">プレビューブラウザーでのホバーを中止しました</string>
+    <string name="core_tool_preview_select">プレビューブラウザーでオプションを選択</string>
+    <string name="core_tool_preview_select_running">プレビューブラウザーでオプションを選択中</string>
+    <string name="core_tool_preview_select_completed">プレビューブラウザーでオプションを選択しました</string>
+    <string name="core_tool_preview_select_failed">プレビューブラウザーでオプションを選択できませんでした</string>
+    <string name="core_tool_preview_select_declined">プレビューブラウザーでのオプションの選択は拒否されました</string>
+    <string name="core_tool_preview_select_stopped">プレビューブラウザーでのオプションの選択を中止しました</string>
+    <string name="core_tool_preview_drag">プレビューブラウザーでドラッグ</string>
+    <string name="core_tool_preview_drag_running">プレビューブラウザーでドラッグ中</string>
+    <string name="core_tool_preview_drag_completed">プレビューブラウザーでドラッグしました</string>
+    <string name="core_tool_preview_drag_failed">プレビューブラウザーでドラッグできませんでした</string>
+    <string name="core_tool_preview_drag_declined">プレビューブラウザーでのドラッグは拒否されました</string>
+    <string name="core_tool_preview_drag_stopped">プレビューブラウザーでのドラッグを中止しました</string>
+    <string name="core_tool_preview_upload">プレビューブラウザーにファイルをアップロード</string>
+    <string name="core_tool_preview_upload_running">プレビューブラウザーにファイルをアップロード中</string>
+    <string name="core_tool_preview_upload_completed">プレビューブラウザーにファイルをアップロードしました</string>
+    <string name="core_tool_preview_upload_failed">プレビューブラウザーにファイルをアップロードできませんでした</string>
+    <string name="core_tool_preview_upload_declined">プレビューブラウザーへのファイルのアップロードは拒否されました</string>
+    <string name="core_tool_preview_upload_stopped">プレビューブラウザーへのファイルのアップロードを中止しました</string>
+    <string name="core_tool_preview_scroll">プレビューブラウザーをスクロール</string>
+    <string name="core_tool_preview_scroll_running">プレビューブラウザーをスクロール中</string>
+    <string name="core_tool_preview_scroll_completed">プレビューブラウザーをスクロールしました</string>
+    <string name="core_tool_preview_scroll_failed">プレビューブラウザーをスクロールできませんでした</string>
+    <string name="core_tool_preview_scroll_declined">プレビューブラウザーのスクロールは拒否されました</string>
+    <string name="core_tool_preview_scroll_stopped">プレビューブラウザーのスクロールを中止しました</string>
+    <string name="core_tool_preview_resize">プレビューブラウザーのサイズを変更</string>
+    <string name="core_tool_preview_resize_running">プレビューブラウザーのサイズを変更中</string>
+    <string name="core_tool_preview_resize_completed">プレビューブラウザーのサイズを変更しました</string>
+    <string name="core_tool_preview_resize_failed">プレビューブラウザーのサイズを変更できませんでした</string>
+    <string name="core_tool_preview_resize_declined">プレビューブラウザーのサイズの変更は拒否されました</string>
+    <string name="core_tool_preview_resize_stopped">プレビューブラウザーのサイズの変更を中止しました</string>
+    <string name="core_tool_preview_evaluate">プレビューブラウザーでスクリプトを評価</string>
+    <string name="core_tool_preview_evaluate_running">プレビューブラウザーでスクリプトを評価中</string>
+    <string name="core_tool_preview_evaluate_completed">プレビューブラウザーでスクリプトを評価しました</string>
+    <string name="core_tool_preview_evaluate_failed">プレビューブラウザーでスクリプトを評価できませんでした</string>
+    <string name="core_tool_preview_evaluate_declined">プレビューブラウザーでのスクリプトの評価は拒否されました</string>
+    <string name="core_tool_preview_evaluate_stopped">プレビューブラウザーでのスクリプトの評価を中止しました</string>
+    <string name="core_tool_preview_wait_for">プレビューページを待機</string>
+    <string name="core_tool_preview_wait_for_running">プレビューページを待機中</string>
+    <string name="core_tool_preview_wait_for_completed">プレビューページを待機しました</string>
+    <string name="core_tool_preview_wait_for_failed">プレビューページを待機できませんでした</string>
+    <string name="core_tool_preview_wait_for_declined">プレビューページの待機は拒否されました</string>
+    <string name="core_tool_preview_wait_for_stopped">プレビューページの待機を中止しました</string>
+    <string name="core_tool_preview_set_appearance">プレビューブラウザーの外観を設定</string>
+    <string name="core_tool_preview_set_appearance_running">プレビューブラウザーの外観を設定中</string>
+    <string name="core_tool_preview_set_appearance_failed">プレビューブラウザーの外観を設定できませんでした</string>
+    <string name="core_tool_preview_set_appearance_declined">プレビューブラウザーの外観の設定は拒否されました</string>
+    <string name="core_tool_preview_set_appearance_stopped">プレビューブラウザーの外観の設定を中止しました</string>
+    <string name="core_tool_preview_recording_start">プレビューブラウザーの録画を開始</string>
+    <string name="core_tool_preview_recording_start_running">プレビューブラウザーの録画を開始中</string>
+    <string name="core_tool_preview_recording_start_completed">プレビューブラウザーの録画を開始しました</string>
+    <string name="core_tool_preview_recording_start_failed">プレビューブラウザーの録画を開始できませんでした</string>
+    <string name="core_tool_preview_recording_start_declined">プレビューブラウザーの録画の開始は拒否されました</string>
+    <string name="core_tool_preview_recording_start_stopped">プレビューブラウザーの録画の開始を中止しました</string>
+    <string name="core_tool_preview_recording_stop">プレビューブラウザーの録画を停止</string>
+    <string name="core_tool_preview_recording_stop_running">プレビューブラウザーの録画を停止中</string>
+    <string name="core_tool_preview_recording_stop_completed">プレビューブラウザーの録画を停止しました</string>
+    <string name="core_tool_preview_recording_stop_failed">プレビューブラウザーの録画を停止できませんでした</string>
+    <string name="core_tool_preview_recording_stop_declined">プレビューブラウザーの録画の停止は拒否されました</string>
+    <string name="core_tool_preview_recording_stop_stopped">プレビューブラウザーの録画の停止を中止しました</string>
+    <string name="core_tool_t3_preview_list">プレビュータブを一覧表示</string>
+    <string name="core_tool_t3_preview_list_running">プレビュータブを一覧表示中</string>
+    <string name="core_tool_t3_preview_list_completed">プレビュータブを一覧表示しました</string>
+    <string name="core_tool_t3_preview_list_failed">プレビュータブを一覧表示できませんでした</string>
+    <string name="core_tool_t3_preview_list_declined">プレビュータブの一覧表示は拒否されました</string>
+    <string name="core_tool_t3_preview_list_stopped">プレビュータブの一覧表示を中止しました</string>
+    <string name="core_tool_t3_preview_close">プレビュータブを閉じる</string>
+    <string name="core_tool_t3_preview_close_running">プレビュータブを閉じています</string>
+    <string name="core_tool_t3_preview_close_completed">プレビュータブを閉じました</string>
+    <string name="core_tool_t3_preview_close_failed">プレビュータブを閉じられませんでした</string>
+    <string name="core_tool_t3_preview_close_declined">プレビュータブを閉じる操作は拒否されました</string>
+    <string name="core_tool_t3_preview_close_stopped">プレビュータブを閉じる操作を中止しました</string>
+    <string name="core_tool_device_list">シミュレーターとエミュレーターを一覧表示</string>
+    <string name="core_tool_device_list_running">シミュレーターとエミュレーターを一覧表示中</string>
+    <string name="core_tool_device_list_completed">シミュレーターとエミュレーターを一覧表示しました</string>
+    <string name="core_tool_device_list_failed">シミュレーターとエミュレーターを一覧表示できませんでした</string>
+    <string name="core_tool_device_list_declined">シミュレーターとエミュレーターの一覧表示は拒否されました</string>
+    <string name="core_tool_device_list_stopped">シミュレーターとエミュレーターの一覧表示を中止しました</string>
+    <string name="core_tool_device_open">デバイスパネルでデバイスを開く</string>
+    <string name="core_tool_device_open_running">デバイスパネルでデバイスを開いています</string>
+    <string name="core_tool_device_open_completed">デバイスパネルでデバイスを開きました</string>
+    <string name="core_tool_device_open_failed">デバイスパネルでデバイスを開けませんでした</string>
+    <string name="core_tool_device_open_declined">デバイスパネルでデバイスを開く操作は拒否されました</string>
+    <string name="core_tool_device_open_stopped">デバイスパネルでデバイスを開く操作を中止しました</string>
+    <string name="core_tool_device_screenshot">デバイスのスクリーンショットを撮影</string>
+    <string name="core_tool_device_screenshot_running">デバイスのスクリーンショットを撮影中</string>
+    <string name="core_tool_device_screenshot_completed">デバイスのスクリーンショットを撮影しました</string>
+    <string name="core_tool_device_screenshot_failed">デバイスのスクリーンショットを撮影できませんでした</string>
+    <string name="core_tool_device_screenshot_declined">デバイスのスクリーンショットの撮影は拒否されました</string>
+    <string name="core_tool_device_screenshot_stopped">デバイスのスクリーンショットの撮影を中止しました</string>
+    <string name="core_tool_device_close">デバイスを閉じる</string>
+    <string name="core_tool_device_close_running">デバイスを閉じています</string>
+    <string name="core_tool_device_close_completed">デバイスを閉じました</string>
+    <string name="core_tool_device_close_failed">デバイスを閉じられませんでした</string>
+    <string name="core_tool_device_close_declined">デバイスを閉じる操作は拒否されました</string>
+    <string name="core_tool_device_close_stopped">デバイスを閉じる操作を中止しました</string>
+    <string name="core_tool_pull_request_search">プルリクエストを検索</string>
+    <string name="core_tool_pull_request_search_running">プルリクエストを検索中</string>
+    <string name="core_tool_pull_request_search_completed">プルリクエストを検索しました</string>
+    <string name="core_tool_pull_request_search_failed">プルリクエストを検索できませんでした</string>
+    <string name="core_tool_pull_request_search_declined">プルリクエストの検索は拒否されました</string>
+    <string name="core_tool_pull_request_search_stopped">プルリクエストの検索を中止しました</string>
+    <string name="core_tool_t3_mcp_server_remove">MCP サーバーを削除</string>
+    <string name="core_tool_t3_mcp_server_remove_running">MCP サーバーを削除中</string>
+    <string name="core_tool_t3_mcp_server_remove_completed">MCP サーバーを削除しました</string>
+    <string name="core_tool_t3_mcp_server_remove_failed">MCP サーバーを削除できませんでした</string>
+    <string name="core_tool_t3_mcp_server_remove_declined">MCP サーバーの削除は拒否されました</string>
+    <string name="core_tool_t3_mcp_server_remove_stopped">MCP サーバーの削除を中止しました</string>
+    <plurals name="core_tool_calls_delegate">
+        <item quantity="other">%1$d 件のタスクを委任</item>
+    </plurals>
+    <plurals name="core_tool_calls_delegate_tried">
+        <item quantity="other">%1$d 件のタスクの委任に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt">
+        <item quantity="other">%1$d 件のスレッドの中断をリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt_tried">
+        <item quantity="other">%1$d 件のスレッドの中断に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop">
+        <item quantity="other">%1$d 件のワークフローの停止をリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop_tried">
+        <item quantity="other">%1$d 件のワークフローの停止に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel">
+        <item quantity="other">%1$d 件のタスクのキャンセルをリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel_tried">
+        <item quantity="other">%1$d 件のタスクのキャンセルに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create">
+        <item quantity="other">%1$d 件のタスクをスケジュール</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create_tried">
+        <item quantity="other">%1$d 件のタスクのスケジュールに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update">
+        <item quantity="other">%1$d 件のスケジュールタスクを更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update_tried">
+        <item quantity="other">%1$d 件のスケジュールタスクの更新に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete">
+        <item quantity="other">%1$d 件のスケジュールタスクの削除をリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete_tried">
+        <item quantity="other">%1$d 件のスケジュールタスクの削除に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run">
+        <item quantity="other">%1$d 件のスケジュールタスクの実行をリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run_tried">
+        <item quantity="other">%1$d 件のスケジュールタスクの実行に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork">
+        <item quantity="other">スレッドのフォークを %1$d 回リクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork_tried">
+        <item quantity="other">スレッドのフォークのリクエストに %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge">
+        <item quantity="other">コンテキストのマージを %1$d 回リクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge_tried">
+        <item quantity="other">コンテキストのマージのリクエストに %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update">
+        <item quantity="other">%1$d 件のスレッドを更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update_tried">
+        <item quantity="other">%1$d 件のスレッドの更新に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read">
+        <item quantity="other">キュー内の %1$d 件のメッセージを読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read_tried">
+        <item quantity="other">キュー内の %1$d 件のメッセージの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit">
+        <item quantity="other">キュー内の %1$d 件のメッセージを編集</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit_tried">
+        <item quantity="other">キュー内の %1$d 件のメッセージの編集に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel">
+        <item quantity="other">キュー内の %1$d 件の実行のキャンセルをリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel_tried">
+        <item quantity="other">キュー内の %1$d 件の実行のキャンセルに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder">
+        <item quantity="other">キュー内の %1$d 件の実行を並べ替え</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder_tried">
+        <item quantity="other">キュー内の %1$d 件の実行の並べ替えに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer">
+        <item quantity="other">キュー内の %1$d 件のメッセージでの軌道修正をリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer_tried">
+        <item quantity="other">キュー内の %1$d 件のメッセージでの軌道修正に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read">
+        <item quantity="other">保留中の %1$d 件の質問リクエストを読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read_tried">
+        <item quantity="other">保留中の %1$d 件の質問リクエストの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond">
+        <item quantity="other">保留中の %1$d 件の質問リクエストに回答</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond_tried">
+        <item quantity="other">保留中の %1$d 件の質問リクエストへの回答に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request">
+        <item quantity="other">%1$d 件のシークレットをリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request_tried">
+        <item quantity="other">%1$d 件のシークレットのリクエストに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff">
+        <item quantity="other">%1$d 件のワークツリーに引き継ぎ</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff_tried">
+        <item quantity="other">%1$d 件のワークツリーへの引き継ぎに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read">
+        <item quantity="other">%1$d 件のプロジェクトを読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read_tried">
+        <item quantity="other">%1$d 件のプロジェクトの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create">
+        <item quantity="other">%1$d 件のプロジェクトを登録</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create_tried">
+        <item quantity="other">%1$d 件のプロジェクトの登録に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update">
+        <item quantity="other">%1$d 件のプロジェクトを更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update_tried">
+        <item quantity="other">%1$d 件のプロジェクトの更新に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete">
+        <item quantity="other">%1$d 件のプロジェクトを削除</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete_tried">
+        <item quantity="other">%1$d 件のプロジェクトの削除に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone">
+        <item quantity="other">%1$d 件のリポジトリをクローン</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone_tried">
+        <item quantity="other">%1$d 件のリポジトリのクローンに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link">
+        <item quantity="other">%1$d 件の環境のリンクをリクエスト</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link_tried">
+        <item quantity="other">%1$d 件の環境のリンクのリクエストに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink">
+        <item quantity="other">%1$d 件のリンク済みの環境を削除</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink_tried">
+        <item quantity="other">%1$d 件のリンク済みの環境の削除に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare">
+        <item quantity="other">%1$d 件の添付ファイルのアップロードを準備</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare_tried">
+        <item quantity="other">%1$d 件の添付ファイルのアップロードの準備に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard">
+        <item quantity="other">保留中の %1$d 件の添付ファイルを破棄</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard_tried">
+        <item quantity="other">保留中の %1$d 件の添付ファイルの破棄に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr">
+        <item quantity="other">%1$d 件のプルリクエストをウォッチ</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr_tried">
+        <item quantity="other">%1$d 件のプルリクエストのウォッチに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr">
+        <item quantity="other">%1$d 件のプルリクエストのウォッチを解除</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr_tried">
+        <item quantity="other">%1$d 件のプルリクエストのウォッチの解除に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide">
+        <item quantity="other">%1$d 件のレビューガイドを読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide_tried">
+        <item quantity="other">%1$d 件のレビューガイドの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues">
+        <item quantity="other">Issue を %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues_tried">
+        <item quantity="other">Issue の一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue">
+        <item quantity="other">%1$d 件の Issue を読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue_tried">
+        <item quantity="other">%1$d 件の Issue の読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue">
+        <item quantity="other">%1$d 件の Issue を作成</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue_tried">
+        <item quantity="other">%1$d 件の Issue の作成に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue">
+        <item quantity="other">%1$d 件の Issue にコメント</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue_tried">
+        <item quantity="other">%1$d 件の Issue へのコメントに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state">
+        <item quantity="other">%1$d 件の Issue の状態を変更</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state_tried">
+        <item quantity="other">%1$d 件の Issue の状態の変更に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue">
+        <item quantity="other">%1$d 件の Issue をリンク</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue_tried">
+        <item quantity="other">%1$d 件の Issue のリンクに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue">
+        <item quantity="other">%1$d 件の Issue のリンクを解除</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue_tried">
+        <item quantity="other">%1$d 件の Issue のリンク解除に失敗</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_once">リンクされた Issue を確認</string>
+    <plurals name="core_tool_calls_list_thread_issues">
+        <item quantity="other">リンクされた Issue を %1$d 回確認</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_tried_once">リンクされた Issue の確認に失敗</string>
+    <plurals name="core_tool_calls_list_thread_issues_tried">
+        <item quantity="other">リンクされた Issue の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview">
+        <item quantity="other">%1$d 件の HTML ページをプレビュー</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview_tried">
+        <item quantity="other">%1$d 件の HTML ページのプレビューに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render">
+        <item quantity="other">%1$d 件の HTML ページをレンダリング</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render_tried">
+        <item quantity="other">%1$d 件の HTML ページのレンダリングに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user">
+        <item quantity="other">%1$d 件のメッセージを送信</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user_tried">
+        <item quantity="other">%1$d 件のメッセージの送信に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback">
+        <item quantity="other">T3 へのフィードバックを %1$d 件作成</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback_tried">
+        <item quantity="other">T3 へのフィードバック %1$d 件の作成に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search">
+        <item quantity="other">T3 ツールを %1$d 回検索</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search_tried">
+        <item quantity="other">T3 ツールの検索に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list">
+        <item quantity="other">スレッドを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list_tried">
+        <item quantity="other">スレッドの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status">
+        <item quantity="other">タスクの状態を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status_tried">
+        <item quantity="other">タスクの状態の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait">
+        <item quantity="other">バックグラウンドの待機を %1$d 回更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait_tried">
+        <item quantity="other">バックグラウンドの待機の更新に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list">
+        <item quantity="other">スケジュールタスクを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list_tried">
+        <item quantity="other">スケジュールタスクの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration">
+        <item quantity="other">スレッドの構成を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration_tried">
+        <item quantity="other">スレッドの構成の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure">
+        <item quantity="other">スレッドのモデルを %1$d 回設定</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure_tried">
+        <item quantity="other">スレッドのモデルの設定に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search">
+        <item quantity="other">スレッドを %1$d 回検索</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search_tried">
+        <item quantity="other">スレッドの検索に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers">
+        <item quantity="other">スレッドの移動を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers_tried">
+        <item quantity="other">スレッドの移動の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize">
+        <item quantity="other">スレッドを %1$d 回整理</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize_tried">
+        <item quantity="other">スレッドの整理に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list">
+        <item quantity="other">キュー内のメッセージを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list_tried">
+        <item quantity="other">キュー内のメッセージの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list">
+        <item quantity="other">保留中の質問を %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list_tried">
+        <item quantity="other">保留中の質問の一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list">
+        <item quantity="other">ワークスペースのブランチを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list_tried">
+        <item quantity="other">ワークスペースのブランチの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status">
+        <item quantity="other">ワークツリーの状態を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status_tried">
+        <item quantity="other">ワークツリーの状態の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list">
+        <item quantity="other">プロジェクトを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list_tried">
+        <item quantity="other">プロジェクトの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read">
+        <item quantity="other">環境の設定を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read_tried">
+        <item quantity="other">環境の設定の確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update">
+        <item quantity="other">環境の設定を %1$d 回更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update_tried">
+        <item quantity="other">環境の設定の更新に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read">
+        <item quantity="other">テーマを %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read_tried">
+        <item quantity="other">テーマの確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set">
+        <item quantity="other">ホーム画面のウィジェットを %1$d 回設定</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set_tried">
+        <item quantity="other">ホーム画面のウィジェットの設定に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list">
+        <item quantity="other">ホーム画面のウィジェットを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list_tried">
+        <item quantity="other">ホーム画面のウィジェットの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete">
+        <item quantity="other">ホーム画面のウィジェットを %1$d 回削除</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete_tried">
+        <item quantity="other">ホーム画面のウィジェットの削除に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set">
+        <item quantity="other">テーマを %1$d 回設定</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set_tried">
+        <item quantity="other">テーマの設定に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list">
+        <item quantity="other">MCP サーバーを %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list_tried">
+        <item quantity="other">MCP サーバーの確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update">
+        <item quantity="other">%1$d 件の MCP サーバーを設定</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update_tried">
+        <item quantity="other">%1$d 件の MCP サーバーの設定に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove">
+        <item quantity="other">%1$d 件の MCP サーバーを削除</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove_tried">
+        <item quantity="other">%1$d 件の MCP サーバーの削除に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links">
+        <item quantity="other">リンク済みの環境を %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links_tried">
+        <item quantity="other">リンク済みの環境の一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser">
+        <item quantity="other">ブラウザーを %1$d 回使用</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser_tried">
+        <item quantity="other">ブラウザーの使用に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_device">
+        <item quantity="other">デバイスを %1$d 回操作</item>
+    </plurals>
+    <plurals name="core_tool_calls_device_tried">
+        <item quantity="other">デバイスの操作に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities">
+        <item quantity="other">オーケストレーションの機能を %1$d 回確認</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities_tried">
+        <item quantity="other">オーケストレーションの機能の確認に %1$d 回失敗</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_once">リンクされたプルリクエストを確認</string>
+    <plurals name="core_tool_calls_list_prs">
+        <item quantity="other">リンクされたプルリクエストを %1$d 回確認</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_tried_once">リンクされたプルリクエストの確認に失敗</string>
+    <plurals name="core_tool_calls_list_prs_tried">
+        <item quantity="other">リンクされたプルリクエストの確認に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr">
+        <item quantity="other">%1$d 件のプルリクエストを読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_tried">
+        <item quantity="other">%1$d 件のプルリクエストの読み取りに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs">
+        <item quantity="other">プルリクエストを %1$d 回一覧表示</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs_tried">
+        <item quantity="other">プルリクエストの一覧表示に %1$d 回失敗</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_once">プルリクエストを検索</string>
+    <plurals name="core_tool_calls_search_repo_prs">
+        <item quantity="other">プルリクエストを %1$d 回検索</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_tried_once">プルリクエストの検索に失敗</string>
+    <plurals name="core_tool_calls_search_repo_prs_tried">
+        <item quantity="other">プルリクエストの検索に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr">
+        <item quantity="other">%1$d 件のプルリクエストを更新</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr_tried">
+        <item quantity="other">%1$d 件のプルリクエストの更新に失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr">
+        <item quantity="other">プルリクエストに %1$d 回返信</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr_tried">
+        <item quantity="other">プルリクエストへの返信に %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs">
+        <item quantity="other">CI ログを %1$d 回読み取り</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs_tried">
+        <item quantity="other">CI ログの読み取りに %1$d 回失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr">
+        <item quantity="other">%1$d 件のプルリクエストをレビュー</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr_tried">
+        <item quantity="other">%1$d 件のプルリクエストのレビューに失敗</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other">
+        <item quantity="other">%1$d 個のツールを使用</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other_tried">
+        <item quantity="other">%1$d 個のツールの使用に失敗</item>
+    </plurals>
+</resources>

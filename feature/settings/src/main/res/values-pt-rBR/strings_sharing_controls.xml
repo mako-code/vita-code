@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">Exigir aprovação de dispositivos</string>
+    <string name="share_approval_note">Exigir aprovação antes que um novo dispositivo use o T3 Connect.</string>
+    <string name="share_tunnel">Túnel do T3 Connect</string>
+    <string name="share_tunnel_note">Acesse este computador de fora da rede dele.</string>
+    <string name="share_preview">Túneis de prévia</string>
+    <string name="share_preview_note">Permitir links para servidores de desenvolvimento locais por um túnel.</string>
+    <string name="share_activity">Atividade dos agentes</string>
+    <string name="share_activity_note">Enviar a atividade dos agentes ao T3 Connect para receber notificações.</string>
+    <string name="share_webhooks">Reter webhooks enquanto estiver offline</string>
+    <string name="share_webhooks_note">O T3 Connect guarda os webhooks recebidos até que o computador volte a ficar online.</string>
+    <string name="share_absent">Este computador não está mais pareado.</string>
+    <string name="share_denied">Este celular não pode alterar esta configuração.</string>
+    <string name="share_policy">Sua organização gerencia esta configuração.</string>
+    <string name="share_sign_in">Entre no T3 Connect para fazer alterações.</string>
+    <string name="share_other">Vinculado a outra conta do T3 Connect.</string>
+    <string name="share_host">Configure no computador.</string>
+    <string name="share_protected">Conecte-se primeiro por HTTPS.</string>
+    <string name="share_stop">Primeiro, desative a atividade dos agentes.</string>
+    <string name="share_applies">Aplica-se a %1$s</string>
+    <string name="share_read">Não foi possível carregar as configurações do T3 Connect em %1$s.</string>
+    <string name="share_client">Configure o túnel em %1$s primeiro.</string>
+    <string name="share_failed">Não foi possível confirmar a alteração em %1$s. Verifique a configuração antes de tentar novamente.</string>
+    <string name="share_disconnect">Os dispositivos que usam este túnel podem perder o acesso, inclusive este celular.</string>
+    <string name="share_allow">Novos dispositivos poderão usar o T3 Connect sem sua aprovação.</string>
+    <string name="share_check_permissions">Não foi possível verificar as permissões deste celular em %1$s.</string>
+</resources>

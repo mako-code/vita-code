@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">アカウント</string>
+    <string name="usage_together">%1$s、全アカウント</string>
+    <string name="usage_today">今日</string>
+    <string name="usage_ever">全期間</string>
+    <string name="usage_tokens">トークン</string>
+    <string name="usage_worth">API 価格での推定額</string>
+    <string name="usage_more_today">昨日の同じ時刻より%1$s多い</string>
+    <string name="usage_less_today">昨日の同じ時刻より%1$s少ない</string>
+    <string name="usage_same_today">昨日の同じ時刻とほぼ同じ</string>
+    <string name="usage_more_week">その前の 7 日間より%1$s多い</string>
+    <string name="usage_less_week">その前の 7 日間より%1$s少ない</string>
+    <string name="usage_same_week">その前の 7 日間とほぼ同じ</string>
+    <string name="usage_more_month">その前の 30 日間より%1$s多い</string>
+    <string name="usage_less_month">その前の 30 日間より%1$s少ない</string>
+    <string name="usage_same_month">その前の 30 日間とほぼ同じ</string>
+    <string name="usage_since">%1$sから</string>
+    <string name="usage_week_of">%1$sからの週</string>
+    <string name="usage_chart_tokens">トークンの推移</string>
+    <string name="usage_chart_worth">推定額の推移</string>
+    <string name="usage_shared">%1$sは同じログに書き込むため、使用量は合計でしか数えられません。</string>
+    <string name="usage_models">モデル</string>
+    <string name="usage_projects">プロジェクト</string>
+    <string name="usage_threads">スレッド</string>
+    <string name="usage_no_project">プロジェクトなし</string>
+    <string name="usage_elsewhere">これらのスレッド以外</string>
+    <string name="usage_elsewhere_note">ターミナル、削除したスレッド、スレッドごとに数えられないヘルパーによる使用です。</string>
+    <string name="usage_threads_reading">スレッドを読み取り中、%1$d / %2$d</string>
+    <string name="usage_threads_failed">スレッドを読み取れませんでした。</string>
+    <plurals name="usage_threads_left">
+        <item quantity="other">これより古い %1$d 件のスレッドはここに含まれていません。</item>
+    </plurals>
+    <string name="usage_busiest_day">最も使った日</string>
+    <string name="usage_busiest_hour">最も使った時間</string>
+    <string name="usage_busiest_week">最も使った週</string>
+    <string name="usage_average_day">アクティブな 1 日あたり</string>
+    <string name="usage_average_hour">アクティブな 1 時間あたり</string>
+    <string name="usage_average_turn">平均的なターン</string>
+    <string name="usage_longest_turn">最長のターン</string>
+    <string name="usage_turns_name">ターン</string>
+    <string name="usage_threads_name">スレッド</string>
+    <string name="usage_kinds">トークンの種類別</string>
+    <string name="usage_prices">金額は %1$s の価格表（%2$s）による推定です。サブスクリプションで請求されるものではありません。</string>
+    <string name="usage_prices_plain">金額は API 価格による推定です。サブスクリプションで請求されるものではありません。</string>
+    <string name="usage_prices_said">そのうち %1$s はエージェント自身が示した額です。</string>
+    <string name="usage_unpriced">トークンの%1$sは価格が不明なため、金額に含まれていません。</string>
+    <string name="usage_away_since">%1$s はオフラインです。数値は%2$sのものです。</string>
+    <string name="usage_computers">コンピューター</string>
+    <string name="usage_more_quarter">その前の 90 日間より%1$s多い</string>
+    <string name="usage_less_quarter">その前の 90 日間より%1$s少ない</string>
+    <string name="usage_same_quarter">その前の 90 日間とほぼ同じ</string>
+    <string name="usage_sessions_name">セッション</string>
+    <string name="usage_average_session">平均的なセッション</string>
+    <string name="usage_empty_now">%1$s は空です</string>
+    <string name="usage_empty_soon">%2$s、%1$s が空になります</string>
+    <string name="usage_low">%1$s は残りわずかです</string>
+    <string name="usage_room_all">すべてのアカウントに余裕があります</string>
+    <string name="usage_room_one">%1$s には余裕があります</string>
+    <string name="usage_lowest">最少: %1$s、%2$s</string>
+    <string name="usage_before_reset">このペースだとリセットの%1$s前です</string>
+    <string name="usage_lasts_until">%1$sのリセットまで持ちます</string>
+    <string name="usage_empties">%1$sになくなる見込み</string>
+    <string name="usage_resets">リセット: %1$s</string>
+    <string name="usage_row_resets">%1$s、リセット: %2$s</string>
+    <string name="usage_row_empty">使い切り: %1$s、リセット: %2$s</string>
+    <string name="usage_tomorrow">明日</string>
+    <string name="usage_in">%1$s後</string>
+    <string name="usage_on_date">%1$s</string>
+    <string name="usage_at">%1$sの%2$s</string>
+    <string name="usage_at_time">%1$s</string>
+    <string name="usage_since_reset">%1$s はリセット後まだ読み取られていません。</string>
+    <string-array name="usage_on_days">
+        <item>月曜日</item>
+        <item>火曜日</item>
+        <item>水曜日</item>
+        <item>木曜日</item>
+        <item>金曜日</item>
+        <item>土曜日</item>
+        <item>日曜日</item>
+    </string-array>
+    <string name="usage_tokens_count">%1$s トークン</string>
+    <string name="usage_worth_line">API 価格で %1$s 相当</string>
+    <string name="usage_worth_of">%1$sの API 価格での推定額</string>
+    <string name="usage_join">%1$s、%2$s</string>
+    <string name="usage_period">期間</string>
+    <string name="usage_more_numbers">その他の数値</string>
+    <string name="usage_more_about">キャッシュ、セッション、最長のターン</string>
+    <string name="usage_count_by">集計の単位</string>
+    <string name="usage_by_tokens">トークン</string>
+    <string name="usage_by_worth">金額</string>
+</resources>

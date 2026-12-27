@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The last step on the computer when the phone has no camera to scan with. Create link is written as T3 Code writes it in this language. -->
+    <string name="settings_pair_step_link">Choose Create link, then copy the link or note the code</string>
+</resources>

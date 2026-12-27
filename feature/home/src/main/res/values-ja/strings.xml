@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_headline_connecting">接続中</string>
+    <string name="home_headline_no_computer">コンピューター未追加</string>
+    <string name="home_headline_not_connected">未接続</string>
+    <string name="home_headline_offline">オフラインです</string>
+    <string name="home_headline_unreachable">%1$s に接続できません</string>
+    <string name="home_headline_unreachable_all">コンピューターに接続できません</string>
+    <string name="home_headline_waiting">%1$s の承認待ち</string>
+    <string name="home_headline_waits">%1$s が対応を待っています</string>
+    <plurals name="home_headline_needs_you">
+        <item quantity="other">%1$d 件のスレッドで対応が必要</item>
+    </plurals>
+    <plurals name="home_headline_working">
+        <item quantity="other">%1$d 件のエージェントが作業中</item>
+    </plurals>
+    <string name="home_headline_quiet">作業なし</string>
+    <string name="home_notice_offline">このスマートフォンはオフラインです</string>
+    <string name="home_notice_approve">%1$s でこのスマートフォンの承認が必要です。コードは %2$s です</string>
+    <string name="home_notice_trying">再試行しています</string>
+    <string name="home_notice_reconnecting">%1$s に再接続しています</string>
+    <plurals name="home_notice_reconnecting_many">
+        <item quantity="other">%1$d 台のコンピューターに再接続しています</item>
+    </plurals>
+    <string name="home_notice_not_connected">未接続</string>
+    <string name="home_open_computers">コンピューターを開く</string>
+    <string name="home_empty_no_computer">エージェントはあなたのコンピューターで動きます。追加すると、作業の様子を見て返答できます。</string>
+    <string name="home_empty_off_title">オフになっています</string>
+    <string name="home_empty_off">スレッドを表示するには、設定でコンピューターをオンに戻してください。</string>
+    <string name="home_empty_unreachable_title">表示できるものはまだありません</string>
+    <string name="home_empty_unreachable">%1$s に接続すると、ここにスレッドが表示されます。</string>
+    <string name="home_empty_unreachable_all">コンピューターに接続すると、ここにスレッドが表示されます。</string>
+    <string name="home_empty_project_title">%1$s にスレッドはありません</string>
+    <string name="home_empty_project">このプロジェクトで開始したスレッドがここに表示されます。</string>
+    <string name="home_empty_computer_title">%1$s にスレッドはありません</string>
+    <string name="home_empty_computer">このコンピューターで開始したスレッドがここに表示されます。</string>
+    <string name="home_empty_no_project_title">プロジェクトはまだありません</string>
+    <string name="home_empty_no_project">プロジェクトを追加して、スレッドを開始してください。</string>
+    <string name="home_empty_title">スレッドはまだありません</string>
+    <string name="home_empty">ここまたはコンピューターで開始したスレッドがここに表示されます。</string>
+    <string name="home_add_computer">コンピューターを追加</string>
+    <string name="home_loading_threads">スレッドを読み込んでいます</string>
+    <string name="home_section_unsent">未送信</string>
+    <string name="home_section_pinned">ピン留め済み</string>
+    <string name="home_section_recent">最近</string>
+    <string name="home_section_snoozed">スヌーズ中</string>
+    <string name="home_section_settled">対応済み</string>
+    <string name="home_threads">スレッド</string>
+    <string name="home_search_threads">スレッドを検索</string>
+    <string name="home_filter">絞り込みなど</string>
+    <string name="home_filter_on">絞り込みなど、オン</string>
+    <string name="home_state_open">展開済み</string>
+    <string name="home_state_closed">折りたたみ済み</string>
+    <string name="home_open">開く</string>
+    <string name="home_close">閉じる</string>
+    <string name="home_choose">選択</string>
+    <string name="home_count_partly">%1$d+</string>
+    <string name="home_group_actions">グループ %1$s の操作</string>
+    <string name="home_new_thread_in">%1$s で新しいスレッド</string>
+    <plurals name="home_show_more">
+        <item quantity="other">さらに %1$d 件を表示</item>
+    </plurals>
+    <string name="home_show_more_plain">さらに表示</string>
+    <string name="home_show_less">表示を減らす</string>
+    <string name="home_loading">読み込み中</string>
+    <string name="home_older_failed">以前のスレッドを読み込めませんでした。もう一度お試しください</string>
+    <string name="home_unsent_draft">下書き</string>
+    <string name="home_unsent_failed">未送信</string>
+    <string name="home_unsent_waiting">接続後に送信</string>
+    <string name="home_new_thread">新しいスレッド</string>
+    <string name="home_no_project">プロジェクトなし</string>
+    <string name="home_status_woke">再開</string>
+    <string name="home_status_pending">同期待ち</string>
+    <string name="home_status_reconnecting">再接続中</string>
+    <string name="home_status_connecting">接続中</string>
+    <string name="home_status_offline">オフライン</string>
+    <string name="home_status_setting_up">セットアップ中</string>
+    <string name="home_status_goal">ゴール</string>
+    <string name="home_status_working">作業中</string>
+    <string name="home_status_waiting">待機中</string>
+    <string name="home_status_failed">失敗</string>
+    <string name="home_status_limited">上限</string>
+    <string name="home_status_done">完了</string>
+    <string name="home_status_setting_up_for">準備中 %1$s</string>
+    <string name="home_status_goal_for">ゴール %1$s</string>
+    <string name="home_status_working_for">作業中 %1$s</string>
+    <string name="home_time_seconds">%1$d秒</string>
+    <string name="home_time_minutes">%1$d分</string>
+    <string name="home_time_hours">%1$d時間%2$d分</string>
+    <plurals name="home_subagents">
+        <item quantity="other">サブエージェント %1$d 件</item>
+    </plurals>
+    <plurals name="home_pull_stack">
+        <item quantity="other">%1$d 件のスタック</item>
+    </plurals>
+    <string name="home_pull_open">オープン</string>
+    <string name="home_pull_draft">下書き</string>
+    <string name="home_pull_merged">マージ済み</string>
+    <string name="home_pull_closed">クローズ済み</string>
+    <string name="home_pull_failing">チェック失敗</string>
+    <string name="home_pull_running">チェック実行中</string>
+    <string name="home_pull_passed">チェック成功</string>
+    <string name="home_pull_conflicts">競合あり</string>
+    <string name="home_pull_changes">変更をリクエスト</string>
+    <string name="home_pull_approved">承認済み</string>
+    <string name="home_spoken_pull_open">プルリクエスト %1$d はオープンです</string>
+    <string name="home_spoken_pull_draft">プルリクエスト %1$d は下書きです</string>
+    <string name="home_spoken_pull_merged">プルリクエスト %1$d はマージ済みです</string>
+    <string name="home_spoken_pull_closed">プルリクエスト %1$d はクローズ済みです</string>
+    <string name="home_spoken_syncing">同期待ち</string>
+    <string name="home_spoken_wakes">%1$s後に再開</string>
+    <string name="home_spoken_queued">送信待ちのメッセージがあります</string>
+    <string name="home_spoken_pinned">ピン留め済み</string>
+    <string name="home_pressure_memory_row">%1$s 使用中。%2$s のメモリが不足しています。停止すると余裕ができます。</string>
+    <string name="home_pressure_cpu_row">%1$s 使用中。%2$s が過負荷です。停止すると余裕ができます。</string>
+    <string name="home_busy_computer">負荷の高いコンピューター</string>
+    <string name="home_settle">対応済みにする</string>
+    <string name="home_reopen">対応済みを解除</string>
+    <string name="home_snooze">スヌーズ</string>
+    <string name="home_wake">再開</string>
+    <string name="home_pin">ピン留め</string>
+    <string name="home_unpin">ピン留めを解除</string>
+    <string name="home_archive">アーカイブ</string>
+    <string name="home_unarchive">アーカイブ解除</string>
+    <string name="home_copy_link">リンクをコピー</string>
+    <string name="home_mark_unread">未読にする</string>
+    <string name="home_delete">削除</string>
+    <string name="home_select">選択</string>
+    <string name="home_edit">編集</string>
+    <string name="home_discard">破棄</string>
+    <string name="home_undo">元に戻す</string>
+    <string name="home_show">表示</string>
+    <string name="home_copy">コピー</string>
+    <string name="home_cancel">キャンセル</string>
+    <string name="home_save">保存</string>
+    <string name="home_hide">非表示</string>
+    <string name="home_try_again">再試行</string>
+    <string name="home_more_actions">その他の操作</string>
+    <string name="home_open_pull">プルリクエストを開く</string>
+    <string name="home_open_issue">Issue を開く</string>
+    <string name="home_clear_woke">「再開」の表示を消す</string>
+    <string name="home_why_warning">警告の理由</string>
+    <plurals name="home_new_titles">
+        <item quantity="other">新しいタイトルを生成</item>
+    </plurals>
+    <string name="home_action_partly">%1$s (%2$d)</string>
+    <string name="home_move_up">上へ移動</string>
+    <string name="home_move_down">下へ移動</string>
+    <string name="home_move">移動</string>
+    <string name="home_move_thread">%1$s を移動</string>
+    <string name="home_arrange">スレッドを並べ替え</string>
+    <string name="home_group_edit">グループを編集</string>
+    <string name="home_group_ungroup">グループを解除</string>
+    <string name="home_two_sentences">%1$s。%2$s</string>
+    <plurals name="home_done_settled">
+        <item quantity="other">%1$d 件のスレッドを対応済みにしました</item>
+    </plurals>
+    <plurals name="home_done_snoozed">
+        <item quantity="other">%1$d 件のスレッドをスヌーズしました</item>
+    </plurals>
+    <plurals name="home_done_unpinned">
+        <item quantity="other">%1$d 件のスレッドのピン留めを解除しました</item>
+    </plurals>
+    <plurals name="home_done_archived">
+        <item quantity="other">%1$d 件のスレッドをアーカイブしました</item>
+    </plurals>
+    <string name="home_syncs_later">%1$s が復帰したら同期します</string>
+    <plurals name="home_still_working">
+        <item quantity="other">%1$d 件はまだ作業中です</item>
+    </plurals>
+    <string name="home_auto_on">再び自動で対応済みになります</string>
+    <string name="home_auto_off">自動では対応済みになりません</string>
+    <string name="home_unarchived">アーカイブを解除しました</string>
+    <string name="home_command_copied">コマンドをコピーしました</string>
+    <string name="home_moved">移動しました</string>
+    <string name="home_project_made">プロジェクトを作成しました</string>
+    <string name="home_already_sending">すでに送信中です</string>
+    <string name="home_stopped">停止しました</string>
+    <string name="home_preparing_on">%1$s で準備中</string>
+    <plurals name="home_could_settle">
+        <item quantity="other">%1$d 件のスレッドを対応済みにできませんでした</item>
+    </plurals>
+    <plurals name="home_could_reopen">
+        <item quantity="other">%1$d 件のスレッドの対応済みを解除できませんでした</item>
+    </plurals>
+    <plurals name="home_could_wake">
+        <item quantity="other">%1$d 件のスレッドを再開できませんでした</item>
+    </plurals>
+    <plurals name="home_could_snooze">
+        <item quantity="other">%1$d 件のスレッドをスヌーズできませんでした</item>
+    </plurals>
+    <plurals name="home_could_pin">
+        <item quantity="other">%1$d 件のスレッドをピン留めできませんでした</item>
+    </plurals>
+    <plurals name="home_could_unpin">
+        <item quantity="other">%1$d 件のスレッドのピン留めを解除できませんでした</item>
+    </plurals>
+    <plurals name="home_could_archive">
+        <item quantity="other">%1$d 件のスレッドをアーカイブできませんでした</item>
+    </plurals>
+    <plurals name="home_could_delete">
+        <item quantity="other">%1$d 件のスレッドを削除できませんでした</item>
+    </plurals>
+    <plurals name="home_could_rename">
+        <item quantity="other">%1$d 件のスレッドの名前を変更できませんでした</item>
+    </plurals>
+    <plurals name="home_could_move">
+        <item quantity="other">%1$d 件のスレッドを移動できませんでした</item>
+    </plurals>
+    <plurals name="home_could_unread">
+        <item quantity="other">%1$d 件のスレッドを未読にできませんでした</item>
+    </plurals>
+    <plurals name="home_could_title">
+        <item quantity="other">%1$d 件のタイトルを生成できませんでした</item>
+    </plurals>
+    <string name="home_could_auto">自動で対応済みにする設定を変更できませんでした</string>
+    <string name="home_could_clear">「再開」の表示を消せませんでした</string>
+    <string name="home_could_group">グループを変更できませんでした</string>
+    <string name="home_could_snooze_group">グループをスヌーズできませんでした</string>
+    <string name="home_could_undo">元に戻せませんでした</string>
+    <string name="home_could_unarchive">スレッドのアーカイブを解除できませんでした</string>
+    <string name="home_could_project">プロジェクトを作成できませんでした</string>
+    <string name="home_could_stop">エージェントを停止できませんでした</string>
+    <string name="home_could_prepare">準備できませんでした</string>
+    <string name="home_snooze_passed">指定したスヌーズの日時を過ぎています</string>
+    <string name="home_choose_other_time">別の日時を選択してください</string>
+    <string name="home_archive_busy">スレッドが作業中です。先に停止してください</string>
+    <string name="home_thread_gone">スレッドはもうありません</string>
+    <string name="home_triage_none">準備に使える接続中のコンピューターがありません</string>
+    <string name="home_triage_instead">代わりに %2$s で %1$s を実行してください</string>
+    <string name="home_refused_gone">そのコンピューターは接続されていません。</string>
+    <string name="home_refused_not_connected">%1$s は接続されていません。</string>
+    <string name="home_refused_settling">このスレッドの対応済みへの変更は、まだ %1$s の応答待ちです。</string>
+    <string name="home_refused_working">スレッドが作業中ですが、%1$s は接続されていません。</string>
+    <string name="home_refused_by">%1$s がこれを拒否しました。</string>
+    <string name="home_refused_dropped">完了する前に %1$s との接続が切れました。</string>
+    <string name="home_refused_not_saved">このスマートフォンに変更を保存できませんでした。</string>
+    <string name="home_refused_title">エージェントがタイトルを生成できませんでした。</string>
+    <plurals name="home_delete_ask">
+        <item quantity="other">%1$d 件のスレッドを削除しますか？</item>
+    </plurals>
+    <string name="home_delete_one">「%1$s」とそのターミナル履歴が完全に削除されます。</string>
+    <string name="home_delete_many">スレッドとそのターミナル履歴が完全に削除されます。</string>
+    <string name="home_group_name">グループ名</string>
+    <string name="home_ungroup_ask">%1$s のグループを解除しますか？</string>
+    <string name="home_ungroup">グループを解除</string>
+    <string name="home_discard_ask">この下書きを破棄しますか？</string>
+    <string name="home_discard_about">「%1$s」がこのスマートフォンから削除されます。</string>
+    <string name="home_unsent_delete_ask">このタスクを削除しますか？</string>
+    <string name="home_unsent_delete_about">「%1$s」はまだ送信されていません。このスマートフォンから削除されます。</string>
+    <string name="home_stop_ask">このエージェントを強制停止しますか？</string>
+    <string name="home_stop_about">「%1$s」のプロセスとターンを終了します。</string>
+    <string name="home_stop">強制停止</string>
+    <string name="home_group_plain">なし</string>
+    <string name="home_group_emoji">絵文字</string>
+    <string name="home_group_letters">文字</string>
+    <string name="home_one_emoji">絵文字 1 つ</string>
+    <string name="home_two_letters">1〜2 文字</string>
+    <string name="home_color_gray">グレー</string>
+    <string name="home_color_red">レッド</string>
+    <string name="home_color_orange">オレンジ</string>
+    <string name="home_color_amber">アンバー</string>
+    <string name="home_color_yellow">イエロー</string>
+    <string name="home_color_lime">ライム</string>
+    <string name="home_color_green">グリーン</string>
+    <string name="home_color_emerald">エメラルド</string>
+    <string name="home_color_teal">ティール</string>
+    <string name="home_color_cyan">シアン</string>
+    <string name="home_color_sky">スカイ</string>
+    <string name="home_color_blue">ブルー</string>
+    <string name="home_color_indigo">インディゴ</string>
+    <string name="home_color_violet">バイオレット</string>
+    <string name="home_color_purple">パープル</string>
+    <string name="home_color_fuchsia">フューシャ</string>
+    <string name="home_color_pink">ピンク</string>
+    <string name="home_color_rose">ローズ</string>
+    <string name="home_archived_threads">アーカイブ済みのスレッド</string>
+    <string name="home_computer">コンピューター</string>
+    <string name="home_all_computers">すべてのコンピューター</string>
+    <string name="home_project">プロジェクト</string>
+    <string name="home_all_projects">すべてのプロジェクト</string>
+    <string name="home_stop_selecting">選択を終了</string>
+    <string name="home_choose_threads">スレッドを選択</string>
+    <plurals name="home_selected">
+        <item quantity="other">%1$d 件を選択中</item>
+    </plurals>
+    <string name="home_select_all">すべて選択</string>
+    <string name="home_deselect_all">すべて選択解除</string>
+    <string name="home_arrange_own">スレッドを好きな位置や別のセクションにドラッグします。</string>
+    <string name="home_arrange_time">スレッドを好きな位置や別のセクションにドラッグします。再び作業を終えると、ピン留めしていない限り先頭に戻ります。</string>
+    <string name="home_arrange_projects">スレッドを別のセクションにドラッグします。プロジェクト内のスレッドの順序は変わりません。</string>
+    <string name="home_tomorrow">明日</string>
+    <string name="home_search">すべてのスレッドを検索</string>
+    <string name="home_search_in">%1$s を検索</string>
+    <string name="home_search_messages">メッセージ</string>
+    <string name="home_search_actions">操作</string>
+    <string name="home_search_clear">検索をクリア</string>
+    <string name="home_search_close">検索を閉じる</string>
+    <string name="home_search_recent">最近の検索</string>
+    <string name="home_search_forget">検索履歴を消去</string>
+    <string name="home_search_failed">メッセージを検索できませんでした。検索語句を変えてもう一度お試しください。</string>
+    <string name="home_search_running">メッセージを検索しています</string>
+    <string name="home_nothing_found">見つかりませんでした</string>
+    <string name="home_search_none">「%1$s」に一致するスレッドはありません。</string>
+    <string name="home_command_project">プロジェクトを追加</string>
+    <string name="home_command_settings">設定</string>
+    <string name="home_command_issue">アプリの問題を調査</string>
+    <string name="home_archive_title">アーカイブ</string>
+    <string name="home_archive_search">アーカイブを検索</string>
+    <string name="home_archive_none">「%1$s」に一致するアーカイブ済みのスレッドはありません。</string>
+    <string name="home_archive_empty_title">アーカイブ済みのスレッドはありません</string>
+    <string name="home_archive_empty">アーカイブしたスレッドは、元に戻すか削除するまでここに保管されます。</string>
+    <plurals name="home_archive_missing">
+        <item quantity="other">%2$s が応答しませんでした。</item>
+    </plurals>
+    <string name="home_refresh">再読み込み</string>
+    <string name="home_newest">新しい順</string>
+    <string name="home_oldest">古い順</string>
+    <plurals name="home_pressure_memory_many">
+        <item quantity="other">%1$d 台のコンピューターでメモリが不足しています</item>
+    </plurals>
+    <plurals name="home_pressure_disk_many">
+        <item quantity="other">%1$d 台のコンピューターでディスクの空きがほとんどありません</item>
+    </plurals>
+    <plurals name="home_pressure_io_many">
+        <item quantity="other">%1$d 台のコンピューターがディスクの応答を待っています</item>
+    </plurals>
+    <plurals name="home_pressure_cpu_many">
+        <item quantity="other">%1$d 台のコンピューターが過負荷です</item>
+    </plurals>
+    <plurals name="home_pressure_many">
+        <item quantity="other">%1$d 台のコンピューターに対応が必要です</item>
+    </plurals>
+    <string name="home_pressure_clear_title">解消しました</string>
+    <string name="home_pressure_clear">すべてのコンピューターに余裕が戻りました。</string>
+    <string name="home_pressure_hide_until">解消するまで非表示</string>
+    <string name="home_pressure_until">解消するまで</string>
+    <plurals name="home_pressure_hours">
+        <item quantity="other">%1$d 時間</item>
+    </plurals>
+    <string name="home_move_agent">%1$s を別のコンピューターに移動</string>
+    <string name="home_stop_agent">%1$s を強制停止</string>
+
+    <string name="home_inbox">受信トレイ</string>
+    <string name="home_board_waiting">対応が必要</string>
+    <string name="home_board_working">作業中</string>
+    <string name="home_board_finished">最近完了</string>
+    <string name="home_board_next">次にすること</string>
+    <string name="home_show_all">すべて表示</string>
+    <string name="home_board_unread">未読</string>
+    <string name="home_for_you">要対応</string>
+    <string name="home_board_reply">返信</string>
+    <string name="home_board_draft">返信の下書きを作成</string>
+    <string name="home_board_continue">前回の続きから</string>
+    <string name="home_board_start">新しいスレッドを開始</string>
+    <string name="home_limit_near">%1$s は上限の %2$s を使用しました</string>
+    <plurals name="home_board_files">
+        <item quantity="other">%1$d 個のファイル</item>
+    </plurals>
+    <string name="home_board_unfold">依頼の内容を表示</string>
+    <string name="home_board_silent">接続できません</string>
+    <string name="home_board_silent_since">%1$s から接続できません</string>
+    <string name="home_menu_pull">プルリクエスト %1$d</string>
+    <string name="home_menu_pulls">プルリクエスト</string>
+    <plurals name="home_menu_threads">
+        <item quantity="other">%1$d 件のスレッド</item>
+    </plurals>
+    <string name="home_day_today">今日</string>
+    <string name="home_day_yesterday">昨日</string>
+    <string name="home_day_earlier">それ以前</string>
+    <string name="home_only">%1$s のみ</string>
+    <string name="home_filter_reset">フィルターをリセット</string>
+    <string name="home_select_threads">スレッドを選択</string>
+    <string name="home_arrange_about">順序を手動で変更</string>
+    <string name="home_arrange_about_time">ドラッグでピン留め、解除、対応済みに</string>
+    <plurals name="home_hidden_needs_you">
+        <item quantity="other">非表示の %1$d 件で対応が必要</item>
+    </plurals>
+    <plurals name="home_new_titles_about">
+        <item quantity="other">会話の内容から作成されます</item>
+    </plurals>
+    <plurals name="home_archive_stay">
+        <item quantity="other">%1$d 件は作業中のため残ります</item>
+    </plurals>
+    <plurals name="home_delete_good">
+        <item quantity="other">%1$d 件のスレッドを完全に削除しますか？</item>
+    </plurals>
+    <string name="home_reconnect">再接続</string>
+    <plurals name="home_delete_stay">
+        <item quantity="other">%1$d 件はここから削除できないため残ります。</item>
+    </plurals>
+</resources>

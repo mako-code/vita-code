@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On the warning about a computer that is short of something. Opens the page with its processor, memory and disk. -->
+    <string name="home_pressure_health">View computer health</string>
+</resources>

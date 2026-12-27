@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">現在、コンピューターの情報を読み取れません。情報は残っています。続く場合は、スマートフォンを再起動してください。</string>
+    <string name="app_vault_waiting">現在、このスマートフォンに保存した情報の一部を読み取れません。情報は残っています。続く場合は、スマートフォンを再起動してください。</string>
+    <string name="app_vault_try">今すぐ試す</string>
+    <string name="app_vault_lost_signins">このスマートフォンのサインイン情報を読み取れなくなりました。コンピューターをもう一度ペアリングしてください。</string>
+    <string name="app_vault_lost">このスマートフォンに保存した情報の一部を読み取れなくなりました。</string>
+    <string name="app_vault_unsaved">Vita Code はこのスマートフォンに保存できませんでした。空き容量を増やしてください。自動的に再試行します。</string>
+</resources>

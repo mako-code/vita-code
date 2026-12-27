@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">ヘッダーのリング</string>
+    <string name="composer_ring_model">モデルの使用量</string>
+    <string name="composer_ring_used">モデルの使用量：%1$s 使用済み</string>
+</resources>

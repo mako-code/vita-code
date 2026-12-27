@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Iniciar sesión en otro equipo</string>
+    <string name="transfer_target">Configurar %1$s en %2$s</string>
+    <string name="transfer_trust">Elige un equipo de confianza. Gestionará el inicio de sesión en ChatGPT y tendrá acceso temporal a la cuenta.</string>
+    <string name="transfer_copy">Copiar enlace de acceso</string>
+    <string name="transfer_paste">Abre el enlace en un navegador de %1$s. Mantén esta pantalla abierta y no compartas el enlace con nadie.</string>
+    <string name="transfer_replace">%1$s tendrá acceso a la cuenta y se cerrarán las sesiones activas de este agente en ese equipo.</string>
+    <string name="transfer_confirm">Usar esta cuenta en %1$s</string>
+    <string name="transfer_incomplete">No se pudo completar la transferencia. Comprueba los dos equipos y sus versiones de T3 Code.</string>
+    <string name="transfer_browser">Vuelve a Vita Code para terminar de iniciar sesión. Puedes cerrar esta pestaña.</string>
+    <string name="transfer_invalid">El enlace no corresponde al inicio de sesión actual. Vuelve a empezar.</string>
+</resources>

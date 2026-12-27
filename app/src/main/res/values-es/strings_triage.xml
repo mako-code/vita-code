@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Marcado como leído</string>
+    <string name="app_alert_settled">Resuelto</string>
+    <string name="app_alert_changed">El hilo ha cambiado. Ábrelo para ver las novedades.</string>
+</resources>

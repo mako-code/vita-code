@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_pair_step_open">在电脑上打开 T3 Code</string>
+    <string name="settings_pair_step_page">进入“设置”，再到“共享与访问”</string>
+    <string name="settings_pair_step_code">选择“创建链接”，再用手机对准二维码</string>
+    <string name="settings_pair_try_network">在家时：两台设备要连同一个 Wi-Fi。访客网络会把设备隔开。</string>
+    <string name="settings_pair_try_access">在 T3 Code 的“设置”、“共享与访问”里，“网络访问”要打开。</string>
+    <string name="settings_pair_try_tailnet">在外面时：两边都打开 Tailscale，并使用电脑的 tailnet 地址。</string>
+    <string name="settings_pair_try_address">请和电脑上显示的地址对照，包括末尾的数字，例如 :3773。</string>
+    <string name="settings_pair_try_version">那边的 T3 Code 可能太旧。请更新后重新创建一个码。</string>
+</resources>

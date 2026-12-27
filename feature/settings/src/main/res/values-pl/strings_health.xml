@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">Procesor</string>
+    <string name="health_memory">Pamięć</string>
+    <string name="health_disk">Dysk</string>
+    <string name="health_system">Dysk systemowy</string>
+    <string name="health_t3">%1$s z T3</string>
+    <string name="health_of">%1$s z %2$s</string>
+    <string name="health_free">%1$s wolne</string>
+    <string name="health_measured">Zmierzono %1$s</string>
+    <string name="health_say_processor">Procesor, zajęty w %1$s</string>
+    <string name="health_say_unmeasured">Procesor, jeszcze niezmierzony</string>
+    <string name="health_say_memory">Pamięć, zajęte %1$s z %2$s</string>
+    <string name="health_say_disk">%1$s, wolne %2$s z %3$s</string>
+    <string name="health_busy">Zajęty w %1$s</string>
+    <string name="health_full">Pamięć %1$s</string>
+    <string name="health_short_memory">Mało pamięci</string>
+    <string name="health_short_disk">Kończy się miejsce na dysku</string>
+    <string name="health_short_io">Czeka na dysk</string>
+    <string name="health_short_cpu">Przeciążony</string>
+    <string name="health_short_over">Znów ma zapas mocy</string>
+</resources>

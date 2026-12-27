@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">ACP agents</string>
+    <string name="acp_add">Add an ACP agent</string>
+    <string name="acp_registry">ACP Registry</string>
+    <string name="acp_where">Choose an agent to run on %1$s.</string>
+    <string name="acp_fetch_failed">Couldn’t load the registry. Check the connection and the version of T3 Code on this computer.</string>
+    <string name="acp_added">Already added</string>
+    <string name="acp_trust">This installs third-party software on %1$s. It can read and change files with your permissions. Only add agents you trust.</string>
+    <string name="acp_no_checksum">The registry lists no SHA-256 checksum for this download.</string>
+    <string name="acp_confirm">Install on %1$s</string>
+    <string name="acp_add_failed">Couldn’t confirm the installation. Check the agents on the computer before trying again.</string>
+    <string name="acp_changed">The download doesn’t match this listing. Reopen the registry to review it.</string>
+    <string name="acp_remove">Remove agent</string>
+    <string name="acp_remove_detail">This removes the agent from %1$s and deletes its managed download if it’s no longer in use. Existing chats stay.</string>
+    <string name="acp_leftover">Agent removed. Check the computer for remaining files.</string>
+    <string name="acp_action_failed">Couldn’t confirm the change. Refresh and try again.</string>
+    <string name="acp_sessions">Agent sessions</string>
+    <string name="acp_choose_project">Choose a project on %1$s</string>
+    <string name="acp_need_project">Add a project on this computer first.</string>
+    <string name="acp_session_failed">Couldn’t load sessions from this agent.</string>
+    <string name="acp_no_sessions">This agent has no sessions in this project.</string>
+    <string name="acp_more">Load more</string>
+    <string name="acp_open">Open chat</string>
+    <string name="acp_import">Import as a chat</string>
+    <string name="acp_finish">Finish importing history</string>
+    <string name="acp_delete_ask">Permanently delete “%1$s” from %2$s?</string>
+    <string name="acp_working">Applying changes…</string>
+</resources>

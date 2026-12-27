@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <!-- What a computer is short of. %1$s is a computer. -->
+    <string name="core_pressure_memory">%1$s is low on memory</string>
+    <string name="core_pressure_disk">%1$s is almost out of disk space</string>
+    <string name="core_pressure_io">%1$s waits for its disk</string>
+    <string name="core_pressure_cpu">%1$s is overloaded</string>
+    <!-- What that means for the agents there. -->
+    <string name="core_pressure_memory_about">Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest one helps the rest.</string>
+    <!-- %1$s is an amount of memory. -->
+    <string name="core_pressure_mac_usage">Agents and their tools use about %1$s on this Mac.</string>
+    <string name="core_pressure_mac">Agents and their tools count toward this Mac’s memory.</string>
+    <!-- %1$s is an amount of storage. -->
+    <string name="core_pressure_disk_left">%1$s left. Agents fail once the disk is full. Remove worktrees you no longer need.</string>
+    <string name="core_pressure_disk_about">Agents fail once the disk is full. Remove worktrees you no longer need.</string>
+    <string name="core_pressure_cpu_about">Some tasks wait for a free processor.</string>
+    <string name="core_pressure_io_about">Some tasks wait for disk reads or writes.</string>
+    <!-- %1$s is an agent such as Codex whose process serves several threads. -->
+    <string name="core_agent_shared">%1$s (shared)</string>
+    <!-- %1$s is a number and can have a decimal, such as 1.5. Those use "other". -->
+    <plurals name="core_cores">
+        <item quantity="one">%1$s core</item>
+        <item quantity="other">%1$s cores</item>
+    </plurals>
+</resources>

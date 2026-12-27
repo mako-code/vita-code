@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">Taille du texte</string>
+    <string name="settings_spot_code_size">Taille du code</string>
+    <string name="settings_spot_code_font">Police du code</string>
+    <string name="settings_spot_terminal_size">Taille du texte du terminal</string>
+    <string name="settings_look">Aspect</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">Modèle pour chaque tâche</string>
+    <string name="settings_help_each_same">Le même pour toutes</string>
+    <string name="settings_help_sends">Ce qui est envoyé : %1$s</string>
+    <string name="settings_help_remove_title">Supprimer tous les fils auxiliaires ?</string>
+    <string name="settings_revoke_one">Demander à nouveau avant %1$s ?</string>
+    <string name="settings_revoke_all_title">Demander à nouveau avant chacun ?</string>
+    <string name="settings_storage_pictures_title">Effacer les images enregistrées ?</string>
+    <string name="settings_licenses_kind">Licence</string>
+    <string name="settings_worktrees_new">Nouveaux worktrees</string>
+    <string name="settings_check_version">Rechercher une mise à jour</string>
+    <string name="settings_copy">Copier</string>
+    <string name="settings_folder_remove_action">Retirer du projet</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d différent</item>
+        <item quantity="many">%1$d différents</item>
+        <item quantity="other">%1$d différents</item>
+    </plurals>
+    <string name="settings_terms_aloud">lire à voix haute,synthèse vocale,parole,voix,vitesse,lecture en arrière-plan,ignorer les blocs de code,aperçu,minutage des mots,fournisseur vocal,modèle local,clé api</string>
+    <string name="settings_terms_notifications">notifications,push,alertes,alertes des agents</string>
+    <string name="settings_terms_language">langue,français,traduction</string>
+</resources>

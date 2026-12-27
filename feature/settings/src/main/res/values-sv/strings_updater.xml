@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Uppdateringar</string>
+    <string name="vita_available">Uppdatering tillgänglig</string>
+    <string name="vita_updated">Uppdaterad till %1$s</string>
+    <string name="vita_ready">Klar att installera</string>
+    <string name="vita_check">Sök efter uppdateringar</string>
+    <string name="vita_install">Installera</string>
+    <string name="vita_wifi">Automatiskt via wifi</string>
+    <string name="vita_notify">Meddela bara</string>
+    <string name="vita_installed">Installerad</string>
+    <string name="vita_new">Ny version</string>
+    <string name="vita_download_size">Storlek</string>
+    <string name="vita_notes">Nyheter</string>
+    <string name="vita_permission">Behörighet krävs</string>
+    <string name="vita_permission_detail">Tillåt att Vita Code installerar uppdateringar i Androids inställningar.</string>
+    <string name="vita_missing">Det går inte att söka efter uppdateringar. Logga in på GitHub för att se privata versioner.</string>
+    <string name="vita_releases">Visa versioner på GitHub</string>
+    <string name="vita_limit">GitHub är upptaget. Försök igen senare.</string>
+    <string name="vita_source">Filen hämtades inte från GitHub.</string>
+    <string name="vita_size">Filstorleken stämmer inte.</string>
+    <string name="vita_checksum">Filen stämmer inte överens med den på GitHub.</string>
+    <string name="vita_package">Uppdateringen gäller en annan app.</string>
+    <string name="vita_version">Den här versionen är inte nyare.</string>
+    <string name="vita_signer">Appens signatur stämmer inte.</string>
+    <string name="vita_asset">Det gick inte att verifiera versionen.</string>
+    <string name="vita_failed">Android kunde inte installera uppdateringen.</string>
+    <string name="vita_storage">Det gick inte att spara ändringarna. Försök igen senare.</string>
+    <string name="vita_interrupted">Hämtningen avbröts. Kontrollera anslutningen.</string>
+    <string name="vita_recording">Avsluta inspelningen först.</string>
+    <string name="vita_refused">Det går inte att installera uppdateringen</string>
+    <string name="vita_last_checked">Senast kontrollerat</string>
+    <string name="vita_not_checked">Inte kontrollerat än</string>
+    <string name="vita_stale">Vita Code har inte kunnat söka efter uppdateringar på minst 14 dagar.</string>
+</resources>

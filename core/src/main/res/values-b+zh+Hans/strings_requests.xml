@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">返回%2$s中的%1$s</string>
+    <string name="core_more_waiting">另有%1$d个</string>
+</resources>

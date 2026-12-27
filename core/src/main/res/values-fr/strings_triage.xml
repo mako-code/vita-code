@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">Alertes</string>
+    <string name="core_thread_alerts_all">Toutes</string>
+    <string name="core_thread_alerts_needed">Seulement si votre intervention est requise</string>
+    <string name="core_thread_muted">Alertes désactivées</string>
+</resources>

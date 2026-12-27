@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Pictures</string>
+    <string name="thread_gallery_none">No pictures yet</string>
+    <string name="thread_gallery_none_detail">Screenshots and films your agents make, show or look at appear here.</string>
+    <string name="thread_gallery_in_chat">Show in chat</string>
+    <string name="thread_gallery_gone">No longer on the computer</string>
+    <string name="thread_gallery_copy">The picture is no longer on %1$s. This is the small copy on this phone.</string>
+    <string name="thread_gallery_away">%1$s isn’t connected. You see what this phone has seen before.</string>
+    <string name="thread_gallery_older">Look through older chats</string>
+    <string name="thread_gallery_looking">Looking through chats</string>
+    <string name="thread_gallery_earlier">Load earlier pictures</string>
+    <string name="thread_gallery_compare">Compare</string>
+    <string name="thread_gallery_before">Before</string>
+    <string name="thread_gallery_after">After</string>
+    <string name="thread_gallery_today">Today</string>
+    <string name="thread_gallery_yesterday">Yesterday</string>
+    <string name="thread_gallery_divider">Line between before and after</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures that look alike</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d picture is no longer on the computer</item>
+        <item quantity="other">%1$d pictures are no longer on the computer</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d picture in this chat</item>
+        <item quantity="other">All %1$d pictures</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">Some chats couldn’t be opened. Tap to try again.</string>
+    <string name="thread_gallery_read_access">This phone can’t read chats on %1$s.</string>
+</resources>

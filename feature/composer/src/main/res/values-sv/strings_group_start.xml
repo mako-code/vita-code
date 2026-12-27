@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">I gruppen %1$s</string>
+    <string name="composer_group_off">Trådgrupper är avstängda på den här datorn. Tråden startar utanför %1$s.</string>
+</resources>

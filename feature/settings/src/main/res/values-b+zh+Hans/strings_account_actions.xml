@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">不加密保存</string>
+    <string name="settings_plaintext_warning">%1$s 无法使用 %2$s 上的系统钥匙串。登录信息将保存在该电脑上的未加密文件中。任何能读取该文件的人都可能使用此账号。</string>
+    <string name="settings_copilot_login">Copilot 使用 GitHub CLI 的登录信息。你可以在那里退出登录，也可以在这里切换账号，为 Copilot 单独登录。</string>
+    <string name="settings_auth_unavailable">无法加载 %1$s 的登录选项。</string>
+</resources>

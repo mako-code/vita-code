@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">Accounts</string>
+    <!-- %1$s is an agent such as Claude. All its accounts taken together -->
+    <string name="usage_together">%1$s, all accounts</string>
+    <string name="usage_today">Today</string>
+    <!-- All the time anything is known of -->
+    <string name="usage_ever">All time</string>
+    <!-- Below a large number of tokens -->
+    <string name="usage_tokens">tokens</string>
+    <!-- Below an amount of money, such as $39.25. It is what the tokens are worth and not what was paid -->
+    <string name="usage_worth">estimated worth at API prices</string>
+    <!-- %1$s is a percentage, such as 32% -->
+    <string name="usage_more_today">%1$s more than yesterday by now</string>
+    <string name="usage_less_today">%1$s less than yesterday by now</string>
+    <string name="usage_same_today">About as much as yesterday by now</string>
+    <string name="usage_more_week">%1$s more than the week before</string>
+    <string name="usage_less_week">%1$s less than the week before</string>
+    <string name="usage_same_week">About as much as the week before</string>
+    <string name="usage_more_month">%1$s more than the 30 days before</string>
+    <string name="usage_less_month">%1$s less than the 30 days before</string>
+    <string name="usage_same_month">About as much as the 30 days before</string>
+    <!-- %1$s is a date. Nothing is known of the time before it -->
+    <string name="usage_since">Since %1$s</string>
+    <!-- %1$s is a date, the first day of a week -->
+    <string name="usage_week_of">Week of %1$s</string>
+    <string name="usage_chart_tokens">Tokens over time</string>
+    <string name="usage_chart_worth">Worth over time</string>
+    <!-- Several accounts work out of one folder. %1$s is a list of their names -->
+    <string name="usage_shared">%1$s write one log together, so their use can only be counted together.</string>
+    <string name="usage_models">Models</string>
+    <string name="usage_projects">Projects</string>
+    <string name="usage_threads">Threads</string>
+    <string name="usage_no_project">No project</string>
+    <!-- What was used in a terminal, in another app or in threads that are gone -->
+    <string name="usage_elsewhere">Outside these threads</string>
+    <string name="usage_elsewhere_note">In a terminal, in deleted threads, and by helpers that aren’t counted per thread.</string>
+    <!-- %1$d threads of %2$d were read so far -->
+    <string name="usage_threads_reading">Reading threads, %1$d of %2$d</string>
+    <string name="usage_threads_failed">Couldn’t read the threads.</string>
+    <plurals name="usage_threads_left">
+        <item quantity="one">%1$d older thread isn’t counted here.</item>
+        <item quantity="other">%1$d older threads aren’t counted here.</item>
+    </plurals>
+    <string name="usage_busiest_day">Busiest day</string>
+    <string name="usage_busiest_hour">Busiest hour</string>
+    <string name="usage_busiest_week">Busiest week</string>
+    <string name="usage_average_day">Per active day</string>
+    <string name="usage_average_hour">Per active hour</string>
+    <string name="usage_average_turn">Average turn</string>
+    <string name="usage_longest_turn">Longest turn</string>
+    <string name="usage_turns_name">Turns</string>
+    <string name="usage_threads_name">Threads</string>
+    <string name="usage_kinds">By kind of token</string>
+    <!-- %1$s is the name of a price list, %2$s a date -->
+    <string name="usage_prices">Worth is an estimate from the price list %1$s of %2$s. A subscription doesn’t charge you this.</string>
+    <string name="usage_prices_plain">Worth is an estimate at API prices. A subscription doesn’t charge you this.</string>
+    <!-- %1$s is an amount of money -->
+    <string name="usage_prices_said">%1$s of it was named by the agents themselves.</string>
+    <!-- %1$s is a percentage of all tokens -->
+    <string name="usage_unpriced">%1$s of the tokens have no known price and count as nothing.</string>
+    <!-- %1$s is a computer, %2$s says how long ago, such as "2 hours ago" -->
+    <string name="usage_away_since">%1$s is offline. Its numbers are from %2$s.</string>
+    <string name="usage_computers">Computers</string>
+    <string name="usage_more_quarter">%1$s more than the 90 days before</string>
+    <string name="usage_less_quarter">%1$s less than the 90 days before</string>
+    <string name="usage_same_quarter">About as much as the 90 days before</string>
+    <string name="usage_sessions_name">Sessions</string>
+    <string name="usage_average_session">Average session</string>
+    <!-- %1$s is an account, such as Claude Work. Nothing is left of its limit -->
+    <string name="usage_empty_now">%1$s is empty</string>
+    <!-- %1$s is an account. %2$s says when, such as "tomorrow", "on Friday" or "in 39m" -->
+    <string name="usage_empty_soon">%1$s is empty %2$s</string>
+    <!-- %1$s is an account. Little is left of its limit, but it lasts -->
+    <string name="usage_low">%1$s is running low</string>
+    <string name="usage_room_all">All accounts have room</string>
+    <string name="usage_room_one">%1$s has room</string>
+    <!-- %1$s is an account, %2$s says what is left, such as "43% left" -->
+    <string name="usage_lowest">Lowest: %1$s, %2$s</string>
+    <!-- %1$s is a stretch of time, such as "3 days" -->
+    <string name="usage_before_reset">At this pace, %1$s before it resets</string>
+    <!-- %1$s says when, such as "on Saturday" -->
+    <string name="usage_lasts_until">Lasts until it resets %1$s</string>
+    <!-- %1$s says when, such as "tomorrow at 2 AM" -->
+    <string name="usage_empties">Empty %1$s</string>
+    <!-- %1$s is short: a day such as "Sat", a time or a date -->
+    <string name="usage_resets">Resets %1$s</string>
+    <!-- %1$s is a limit such as "Weekly", %2$s is short: a day such as "Sat", a time or a date -->
+    <string name="usage_row_resets">%1$s, resets %2$s</string>
+    <!-- An account that is empty before its limit is given back. Both are short: a day such as "Sat", a time or a date -->
+    <string name="usage_row_empty">Empty %1$s, resets %2$s</string>
+    <!-- These say when, within a sentence such as "Claude Work is empty tomorrow" -->
+    <string name="usage_tomorrow">tomorrow</string>
+    <!-- %1$s is a stretch of time, such as 39m -->
+    <string name="usage_in">in %1$s</string>
+    <!-- %1$s is a date, such as Jan 3 -->
+    <string name="usage_on_date">on %1$s</string>
+    <!-- %1$s says the day, such as "tomorrow" or "on Friday", %2$s is a time -->
+    <string name="usage_at">%1$s at %2$s</string>
+    <!-- A time today, as it stands within a sentence: "Claude is empty at 6 PM", "Lasts until it resets at 6:02 PM" -->
+    <string name="usage_at_time">at %1$s</string>
+    <!-- %1$s is an agent or an account such as Claude. Its limit was given back, and nobody has read how much is left of the new one -->
+    <string name="usage_since_reset">%1$s hasn’t been read since its reset.</string>
+    <!-- Monday to Sunday -->
+    <string-array name="usage_on_days">
+        <item>on Monday</item>
+        <item>on Tuesday</item>
+        <item>on Wednesday</item>
+        <item>on Thursday</item>
+        <item>on Friday</item>
+        <item>on Saturday</item>
+        <item>on Sunday</item>
+    </string-array>
+    <!-- %1$s is a shortened number, such as 18.1B -->
+    <string name="usage_tokens_count">%1$s tokens</string>
+    <!-- %1$s is an amount of money. It is what the tokens are worth and not what was paid -->
+    <string name="usage_worth_line">Worth %1$s at API prices</string>
+    <!-- Below an amount of money. %1$s is such as "18.1B tokens" -->
+    <string name="usage_worth_of">What %1$s are worth at API prices</string>
+    <!-- Two parts of one sentence -->
+    <string name="usage_join">%1$s, %2$s</string>
+    <string name="usage_period">Period</string>
+    <string name="usage_more_numbers">More numbers</string>
+    <string name="usage_more_about">Cache, sessions, longest turn</string>
+    <string name="usage_count_by">Count</string>
+    <string name="usage_by_tokens">Tokens</string>
+    <string name="usage_by_worth">Worth</string>
+</resources>

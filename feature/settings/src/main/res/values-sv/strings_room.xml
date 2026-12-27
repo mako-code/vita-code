@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Djurets namn</string>
+    <string name="room_share">Dela bild</string>
+    <string name="room_failed">Kunde inte dela bilden</string>
+    <string name="room_next">Härnäst</string>
+    <string name="room_today">I dag</string>
+    <string name="room_secret">Ännu dolda</string>
+    <string name="room_start">Välj ett djur. Det växer när du skickar meddelanden, läser svar och tar hand om det.</string>
+    <string name="room_empty">Ditt djur tar med sig saker från sina promenader.</string>
+    <string name="room_wishes">Dagens önskningar</string>
+    <string name="room_outfits">Tillbehör</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Till nivå %1$d</string>
+    <string name="room_spurt">Nästa växtspurt</string>
+    <string name="room_grown">Fullvuxen</string>
+    <string name="room_last">Sista nivån</string>
+    <string name="room_done">Klart</string>
+    <string name="room_at_level">När ett djur når nivå %1$d</string>
+    <string name="room_latest">Senaste</string>
+    <string name="room_all">Alla</string>
+</resources>

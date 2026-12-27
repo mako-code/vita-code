@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The headline over the list. It says in a few words what matters now. -->
+    <string name="home_headline_connecting">Connecting</string>
+    <string name="home_headline_no_computer">No computer yet</string>
+    <string name="home_headline_not_connected">Not connected</string>
+    <string name="home_headline_offline">This phone is offline</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="home_headline_unreachable">Can’t reach %1$s</string>
+    <string name="home_headline_unreachable_all">Can’t reach your computers</string>
+    <!-- %1$s is a computer whose owner has to let this phone in. -->
+    <string name="home_headline_waiting">Waiting for %1$s</string>
+    <!-- The headline while a single thread waits for the user. %1$s is the name of the thread. -->
+    <string name="home_headline_waits">%1$s waits for you</string>
+    <!-- An action TalkBack offers on the headline, one for every agent on the wave above it. %1$s is the name of a thread. -->
+    <!-- Where "one" also stands for 21 or 101, write %1$d in it. This goes for every plural in this file. -->
+    <plurals name="home_headline_needs_you">
+        <item quantity="one">One thread needs you</item>
+        <item quantity="other">%1$d threads need you</item>
+    </plurals>
+    <plurals name="home_headline_working">
+        <item quantity="one">One agent working</item>
+        <item quantity="other">%1$d agents working</item>
+    </plurals>
+    <string name="home_headline_quiet">All quiet</string>
+
+    <!-- The line under the headline while a connection has trouble. %1$s is the name of a computer. -->
+    <string name="home_notice_offline">This phone is offline</string>
+    <!-- %2$s is a short code to compare. -->
+    <string name="home_notice_approve">%1$s asks to let this phone in. The code is %2$s</string>
+    <string name="home_notice_trying">Trying again</string>
+    <string name="home_notice_reconnecting">Reconnecting to %1$s</string>
+    <plurals name="home_notice_reconnecting_many">
+        <item quantity="one">Reconnecting to %1$d computer</item>
+        <item quantity="other">Reconnecting to %1$d computers</item>
+    </plurals>
+    <string name="home_notice_not_connected">Not connected</string>
+    <!-- What a tap on that line does. -->
+    <string name="home_open_computers">Open computers</string>
+
+    <!-- An empty list. -->
+    <string name="home_empty_no_computer">Your agents run on your computer. Add it to see here what they do, and to answer them.</string>
+    <string name="home_empty_off_title">Switched off</string>
+    <string name="home_empty_off">Switch a computer back on in Settings to see its threads.</string>
+    <string name="home_empty_unreachable_title">Nothing to show yet</string>
+    <string name="home_empty_unreachable">Threads show up here once %1$s is connected.</string>
+    <string name="home_empty_unreachable_all">Threads show up here once a computer is connected.</string>
+    <!-- %1$s is a project. -->
+    <string name="home_empty_project_title">Nothing in %1$s</string>
+    <string name="home_empty_project">Threads you start in this project show up here.</string>
+    <!-- %1$s is a computer. -->
+    <string name="home_empty_computer_title">Nothing on %1$s</string>
+    <string name="home_empty_computer">Threads you start on this computer show up here.</string>
+    <string name="home_empty_no_project_title">No projects yet</string>
+    <string name="home_empty_no_project">Add a project, then start a thread in it.</string>
+    <string name="home_empty_title">No threads yet</string>
+    <string name="home_empty">Threads you start here or on your computer show up here.</string>
+    <string name="home_add_computer">Add a computer</string>
+    <string name="home_loading_threads">Loading threads</string>
+
+    <!-- Sections of the list. -->
+    <string name="home_section_unsent">Not sent</string>
+    <string name="home_section_pinned">Pinned</string>
+    <string name="home_section_recent">Recent</string>
+    <string name="home_section_snoozed">Snoozed</string>
+    <string name="home_section_settled">Settled</string>
+    <string name="home_threads">Threads</string>
+    <string name="home_search_threads">Search threads</string>
+    <string name="home_filter">Filter and more</string>
+    <!-- The filter button while it holds something back. -->
+    <string name="home_filter_on">Filter and more, on</string>
+    <!-- State of a section, not an action. -->
+    <string name="home_state_open">Open</string>
+    <!-- State of a section, not an action. -->
+    <string name="home_state_closed">Closed</string>
+    <!-- An action. -->
+    <string name="home_open">Open</string>
+    <!-- An action. -->
+    <string name="home_close">Close</string>
+    <!-- Marks a thread while several are being chosen. -->
+    <string name="home_choose">Choose</string>
+    <!-- At least this many. More are not loaded yet. -->
+    <string name="home_count_partly">%1$d+</string>
+    <string name="home_group_actions">Actions for group %1$s</string>
+    <!-- %1$s is a project. -->
+    <string name="home_new_thread_in">New thread in %1$s</string>
+    <plurals name="home_show_more">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
+    <string name="home_show_more_plain">Show more</string>
+    <string name="home_show_less">Show less</string>
+    <string name="home_loading">Loading</string>
+    <string name="home_older_failed">Could not load older threads. Try again</string>
+    <string name="home_unsent_draft">Draft</string>
+    <string name="home_unsent_failed">Not sent</string>
+    <string name="home_unsent_waiting">Sends once connected</string>
+    <string name="home_new_thread">New thread</string>
+    <string name="home_no_project">No project</string>
+
+    <!-- What a thread is doing. Stands in a narrow column at the end of a row, so keep these short. -->
+    <!-- The snooze is over. -->
+    <string name="home_status_woke">Woke</string>
+    <!-- Changed on this phone, not on the computer yet. -->
+    <string name="home_status_pending">Pending</string>
+    <string name="home_status_reconnecting">Reconnecting</string>
+    <string name="home_status_connecting">Connecting</string>
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_setting_up">Setting up</string>
+    <!-- Works on until a goal is reached. -->
+    <string name="home_status_goal">Goal</string>
+    <string name="home_status_working">Working</string>
+    <string name="home_status_waiting">Waiting</string>
+    <string name="home_status_failed">Failed</string>
+    <!-- The usage limit is reached. -->
+    <string name="home_status_limited">Limited</string>
+    <string name="home_status_done">Done</string>
+    <!-- %1$s is how long, such as 42s or 5m. -->
+    <string name="home_status_setting_up_for">Setting up %1$s</string>
+    <string name="home_status_goal_for">Goal %1$s</string>
+    <string name="home_status_working_for">Working %1$s</string>
+    <!-- Seconds, minutes and hours, as short as the language allows. -->
+    <string name="home_time_seconds">%1$ds</string>
+    <string name="home_time_minutes">%1$dm</string>
+    <string name="home_time_hours">%1$dh %2$dm</string>
+
+    <!-- What a thread asks of the user. The subject is the thread. -->
+
+    <!-- Facts on a row, and what TalkBack says about it. -->
+    <plurals name="home_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+    <!-- Pull requests that build on each other. -->
+    <plurals name="home_pull_stack">
+        <item quantity="one">Stack of %1$d</item>
+        <item quantity="other">Stack of %1$d</item>
+    </plurals>
+    <!-- State of a pull request. -->
+    <string name="home_pull_open">Open</string>
+    <string name="home_pull_draft">Draft</string>
+    <string name="home_pull_merged">Merged</string>
+    <string name="home_pull_closed">Closed</string>
+    <!-- What stands in the way of a pull request, or that nothing does. -->
+    <string name="home_pull_failing">Checks failing</string>
+    <string name="home_pull_running">Checks running</string>
+    <string name="home_pull_passed">Checks passed</string>
+    <string name="home_pull_conflicts">Conflicts</string>
+    <string name="home_pull_changes">Changes requested</string>
+    <string name="home_pull_approved">Approved</string>
+    <string name="home_spoken_pull_open">Pull request %1$d is open</string>
+    <string name="home_spoken_pull_draft">Pull request %1$d is a draft</string>
+    <string name="home_spoken_pull_merged">Pull request %1$d is merged</string>
+    <string name="home_spoken_pull_closed">Pull request %1$d is closed</string>
+    <string name="home_spoken_syncing">Waiting to sync</string>
+    <!-- %1$s is a short time such as 3h. -->
+    <string name="home_spoken_wakes">Wakes in %1$s</string>
+    <string name="home_spoken_queued">Has a message waiting to be sent</string>
+    <string name="home_spoken_pinned">Pinned</string>
+    <!-- %1$s is an amount of memory, %2$s a computer. -->
+    <string name="home_pressure_memory_row">Using %1$s while %2$s is low on memory. Stopping it helps the rest.</string>
+    <!-- %1$s is a number of processor cores, %2$s a computer. -->
+    <string name="home_pressure_cpu_row">Using %1$s while %2$s is overloaded. Stopping it helps the rest.</string>
+    <string name="home_busy_computer">Busy computer</string>
+
+    <!-- What can be done with a thread. -->
+    <!-- Puts a thread away as finished. -->
+    <string name="home_settle">Settle</string>
+    <!-- Brings a settled thread back. -->
+    <string name="home_reopen">Reopen</string>
+    <string name="home_snooze">Snooze</string>
+    <!-- Ends a snooze. -->
+    <string name="home_wake">Wake</string>
+    <string name="home_pin">Pin</string>
+    <string name="home_unpin">Unpin</string>
+    <!-- An action. -->
+    <string name="home_archive">Archive</string>
+    <string name="home_unarchive">Unarchive</string>
+    <string name="home_copy_link">Copy link</string>
+    <string name="home_mark_unread">Mark unread</string>
+    <string name="home_delete">Delete</string>
+    <string name="home_select">Select</string>
+    <string name="home_edit">Edit</string>
+    <string name="home_discard">Discard</string>
+    <string name="home_undo">Undo</string>
+    <string name="home_show">Show</string>
+    <string name="home_copy">Copy</string>
+    <string name="home_cancel">Cancel</string>
+    <string name="home_save">Save</string>
+    <string name="home_hide">Hide</string>
+    <string name="home_try_again">Try again</string>
+    <string name="home_more_actions">More actions</string>
+    <string name="home_open_pull">Open pull request</string>
+    <string name="home_open_issue">Open issue</string>
+    <!-- Removes the word Woke from the row. -->
+    <string name="home_clear_woke">Clear Woke</string>
+    <string name="home_why_warning">Why the warning</string>
+    <plurals name="home_new_titles">
+        <item quantity="one">Generate a new title</item>
+        <item quantity="other">Generate new titles</item>
+    </plurals>
+    <!-- An action that reaches only some of the chosen threads. %2$d is how many. -->
+    <string name="home_action_partly">%1$s (%2$d)</string>
+    <string name="home_move_up">Move up</string>
+    <string name="home_move_down">Move down</string>
+    <string name="home_move">Move</string>
+    <!-- %1$s is the title of a thread. -->
+    <string name="home_move_thread">Move %1$s</string>
+    <string name="home_arrange">Arrange threads</string>
+    <string name="home_group_edit">Edit group</string>
+    <string name="home_group_ungroup">Ungroup threads</string>
+
+    <!-- Short messages at the bottom after something was done. -->
+    <!-- Two full sentences, one after the other. The last one has no full stop. -->
+    <string name="home_two_sentences">%1$s. %2$s</string>
+    <plurals name="home_done_settled">
+        <item quantity="one">Settled</item>
+        <item quantity="other">%1$d threads settled</item>
+    </plurals>
+    <plurals name="home_done_snoozed">
+        <item quantity="one">Snoozed</item>
+        <item quantity="other">%1$d threads snoozed</item>
+    </plurals>
+    <plurals name="home_done_unpinned">
+        <item quantity="one">Unpinned</item>
+        <item quantity="other">%1$d threads unpinned</item>
+    </plurals>
+    <plurals name="home_done_archived">
+        <item quantity="one">Archived</item>
+        <item quantity="other">%1$d threads archived</item>
+    </plurals>
+    <!-- %1$s is a computer. -->
+    <string name="home_syncs_later">Syncs when %1$s is back</string>
+    <!-- Threads that were not archived. -->
+    <plurals name="home_still_working">
+        <item quantity="one">%1$d still working</item>
+        <item quantity="other">%1$d still working</item>
+    </plurals>
+    <string name="home_auto_on">Settles by itself again</string>
+    <string name="home_auto_off">Never settles by itself</string>
+    <string name="home_unarchived">Unarchived</string>
+    <string name="home_command_copied">Command copied</string>
+    <string name="home_moved">Moved</string>
+    <string name="home_project_made">Project made</string>
+    <string name="home_already_sending">Already on its way</string>
+    <string name="home_stopped">Stopped</string>
+    <string name="home_preparing_on">Preparing on %1$s</string>
+
+    <!-- What went wrong. The reason can follow as a sentence of its own. -->
+    <plurals name="home_could_settle">
+        <item quantity="one">Could not settle the thread</item>
+        <item quantity="other">Could not settle %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_reopen">
+        <item quantity="one">Could not reopen the thread</item>
+        <item quantity="other">Could not reopen %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_wake">
+        <item quantity="one">Could not wake the thread</item>
+        <item quantity="other">Could not wake %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_snooze">
+        <item quantity="one">Could not snooze the thread</item>
+        <item quantity="other">Could not snooze %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_pin">
+        <item quantity="one">Could not pin the thread</item>
+        <item quantity="other">Could not pin %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_unpin">
+        <item quantity="one">Could not unpin the thread</item>
+        <item quantity="other">Could not unpin %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_archive">
+        <item quantity="one">Could not archive the thread</item>
+        <item quantity="other">Could not archive %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_delete">
+        <item quantity="one">Could not delete the thread</item>
+        <item quantity="other">Could not delete %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_rename">
+        <item quantity="one">Could not rename the thread</item>
+        <item quantity="other">Could not rename %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_move">
+        <item quantity="one">Could not move the thread</item>
+        <item quantity="other">Could not move %1$d threads</item>
+    </plurals>
+    <plurals name="home_could_unread">
+        <item quantity="one">Could not mark the thread unread</item>
+        <item quantity="other">Could not mark %1$d threads unread</item>
+    </plurals>
+    <plurals name="home_could_title">
+        <item quantity="one">Could not write a new title</item>
+        <item quantity="other">Could not write %1$d titles</item>
+    </plurals>
+    <string name="home_could_auto">Could not change when the thread settles</string>
+    <string name="home_could_clear">Could not clear Woke</string>
+    <string name="home_could_group">Could not change the group</string>
+    <string name="home_could_snooze_group">Could not snooze the group</string>
+    <string name="home_could_undo">Could not undo</string>
+    <string name="home_could_unarchive">Could not unarchive the thread</string>
+    <string name="home_could_project">Could not make a project</string>
+    <string name="home_could_stop">Could not stop the agent</string>
+    <string name="home_could_prepare">Could not prepare it</string>
+    <string name="home_snooze_passed">That snooze time has passed</string>
+    <string name="home_choose_other_time">Choose another time</string>
+    <string name="home_archive_busy">The thread is working. Stop it first</string>
+    <string name="home_thread_gone">The thread is gone</string>
+    <string name="home_triage_none">No connected computer can prepare it</string>
+    <!-- %1$s is a command, %2$s a computer. -->
+    <string name="home_triage_instead">Run %1$s on %2$s instead</string>
+    <string name="home_refused_gone">That computer is no longer connected.</string>
+    <!-- %1$s is a computer here and in the next lines. -->
+    <string name="home_refused_not_connected">%1$s isn’t connected.</string>
+    <string name="home_refused_settling">Settling this thread still waits for %1$s.</string>
+    <string name="home_refused_working">The thread is working and %1$s isn’t connected.</string>
+    <string name="home_refused_by">%1$s refused this.</string>
+    <string name="home_refused_dropped">The connection to %1$s dropped before this finished.</string>
+    <string name="home_refused_not_saved">This phone could not save the change.</string>
+    <string name="home_refused_title">The agent could not write a title.</string>
+
+    <!-- Questions. -->
+    <plurals name="home_delete_ask">
+        <item quantity="one">Delete this thread?</item>
+        <item quantity="other">Delete %1$d threads?</item>
+    </plurals>
+    <string name="home_delete_one">“%1$s” and its terminal history are deleted for good.</string>
+    <string name="home_delete_many">They and their terminal history are deleted for good.</string>
+    <string name="home_group_name">Group name</string>
+    <string name="home_ungroup_ask">Ungroup %1$s?</string>
+    <string name="home_ungroup">Ungroup</string>
+    <string name="home_discard_ask">Discard this draft?</string>
+    <string name="home_discard_about">“%1$s” is removed from this phone.</string>
+    <string name="home_unsent_delete_ask">Delete this task?</string>
+    <string name="home_unsent_delete_about">“%1$s” has not been sent yet. It is removed from this phone.</string>
+    <string name="home_stop_ask">Force stop this agent?</string>
+    <!-- %1$s is the title of a thread. -->
+    <string name="home_stop_about">It ends the processes of “%1$s” and its turn.</string>
+    <string name="home_stop">Force stop</string>
+
+    <!-- Editing a group. -->
+    <string name="home_group_plain">Plain</string>
+    <string name="home_group_emoji">Emoji</string>
+    <string name="home_group_letters">Letters</string>
+    <string name="home_one_emoji">One emoji</string>
+    <string name="home_two_letters">One or two letters</string>
+    <string name="home_color_gray">Gray</string>
+    <string name="home_color_red">Red</string>
+    <string name="home_color_orange">Orange</string>
+    <string name="home_color_amber">Amber</string>
+    <string name="home_color_yellow">Yellow</string>
+    <string name="home_color_lime">Lime</string>
+    <string name="home_color_green">Green</string>
+    <string name="home_color_emerald">Emerald</string>
+    <string name="home_color_teal">Teal</string>
+    <string name="home_color_cyan">Cyan</string>
+    <string name="home_color_sky">Sky</string>
+    <string name="home_color_blue">Blue</string>
+    <string name="home_color_indigo">Indigo</string>
+    <string name="home_color_violet">Violet</string>
+    <string name="home_color_purple">Purple</string>
+    <string name="home_color_fuchsia">Fuchsia</string>
+    <string name="home_color_pink">Pink</string>
+    <string name="home_color_rose">Rose</string>
+
+    <!-- Filter, projects and other computers. -->
+    <string name="home_archived_threads">Archived threads</string>
+    <string name="home_computer">Computer</string>
+    <string name="home_all_computers">All computers</string>
+    <string name="home_project">Project</string>
+    <string name="home_all_projects">All projects</string>
+
+    <!-- Choosing several threads. -->
+    <string name="home_stop_selecting">Stop selecting</string>
+    <string name="home_choose_threads">Choose threads</string>
+    <plurals name="home_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="home_select_all">Select all</string>
+    <string name="home_deselect_all">Deselect all</string>
+
+    <!-- Arranging threads by hand. -->
+    <string name="home_arrange_own">Drag a thread to its place, or into another section.</string>
+    <string name="home_arrange_time">Drag a thread to its place, or into another section. Once it has worked again it returns to the top, unless it is pinned.</string>
+    <string name="home_arrange_projects">Drag a thread into another section. Within a project, threads keep their own order.</string>
+
+    <string name="home_tomorrow">Tomorrow</string>
+
+    <!-- Search. -->
+    <string name="home_search">Search all threads</string>
+    <!-- %1$s is the project or computer the list is narrowed to. -->
+    <string name="home_search_in">Search in %1$s</string>
+    <!-- Heads the threads whose messages match, and the things to do that match. -->
+    <string name="home_search_messages">Messages</string>
+    <string name="home_search_actions">Actions</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_search_close">Close search</string>
+    <string name="home_search_recent">Recent searches</string>
+    <string name="home_search_forget">Clear search history</string>
+    <string name="home_search_failed">The search did not reach your messages. Change it to try again.</string>
+    <string name="home_search_running">Searching messages</string>
+    <string name="home_nothing_found">Nothing found</string>
+    <string name="home_search_none">No thread matches “%1$s”.</string>
+    <string name="home_command_project">Add a project</string>
+    <string name="home_command_settings">Settings</string>
+    <string name="home_command_issue">Look into an issue with the app</string>
+
+    <!-- Archive. -->
+    <!-- The name of the screen. -->
+    <string name="home_archive_title">Archive</string>
+    <string name="home_archive_search">Search archive</string>
+    <string name="home_archive_none">No archived thread matches “%1$s”.</string>
+    <string name="home_archive_empty_title">No archived threads</string>
+    <string name="home_archive_empty">Threads you archive wait here until you bring them back or delete them.</string>
+    <!-- %2$s names one computer or lists several. The number of computers is %1$d. -->
+    <plurals name="home_archive_missing">
+        <item quantity="one">%2$s did not answer.</item>
+        <item quantity="other">%2$s did not answer.</item>
+    </plurals>
+    <string name="home_refresh">Reload</string>
+    <string name="home_newest">Newest first</string>
+    <string name="home_oldest">Oldest first</string>
+
+    <!-- Several computers that run out of something. %1$d is how many. -->
+    <plurals name="home_pressure_memory_many">
+        <item quantity="one">%1$d computer is low on memory</item>
+        <item quantity="other">%1$d computers are low on memory</item>
+    </plurals>
+    <plurals name="home_pressure_disk_many">
+        <item quantity="one">%1$d computer is almost out of disk space</item>
+        <item quantity="other">%1$d computers are almost out of disk space</item>
+    </plurals>
+    <plurals name="home_pressure_io_many">
+        <item quantity="one">%1$d computer waits for its disk</item>
+        <item quantity="other">%1$d computers wait for their disks</item>
+    </plurals>
+    <plurals name="home_pressure_cpu_many">
+        <item quantity="one">%1$d computer is overloaded</item>
+        <item quantity="other">%1$d computers are overloaded</item>
+    </plurals>
+    <plurals name="home_pressure_many">
+        <item quantity="one">%1$d computer needs attention</item>
+        <item quantity="other">%1$d computers need attention</item>
+    </plurals>
+    <string name="home_pressure_clear_title">All clear</string>
+    <string name="home_pressure_clear">Every computer has room to work again.</string>
+    <string name="home_pressure_hide_until">Hide until it clears</string>
+    <string name="home_pressure_until">Until it clears</string>
+    <plurals name="home_pressure_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <!-- %1$s is the title of a thread. -->
+    <string name="home_move_agent">Move %1$s to another computer</string>
+    <string name="home_stop_agent">Force stop %1$s</string>
+
+    <!-- Home, the first screen: what the agents need and what they finished. -->
+    <string name="home_inbox">Inbox</string>
+    <string name="home_board_waiting">Needs you</string>
+    <string name="home_board_working">Working</string>
+    <string name="home_board_finished">Finished recently</string>
+    <!-- Heads what the user could do next, when no agent needs anything. -->
+    <string name="home_board_next">Next</string>
+    <string name="home_show_all">Show all</string>
+    <!-- Spoken for the dot before a thread the user has not read. -->
+    <string name="home_board_unread">Unread</string>
+    <!-- Across from the name of a thread that waits for the user, in the place of a time. As short as possible. -->
+    <string name="home_for_you">For you</string>
+    <string name="home_board_reply">Reply</string>
+    <!-- Has an agent write the user's next message, for them to check. -->
+    <string name="home_board_draft">Draft a reply</string>
+    <!-- Below the title of the thread the user worked on last. -->
+    <string name="home_board_continue">Continue where you left off</string>
+    <!-- Below the name of a project. -->
+    <string name="home_board_start">Start a new thread</string>
+    <plurals name="home_board_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <!-- %1$s is an account such as Claude, %2$s a percentage such as 92%. -->
+    <string name="home_limit_near">%1$s has used %2$s of its limit</string>
+    <!-- Spoken for a waiting thread that shows only its title until it is touched. -->
+    <string name="home_board_unfold">Show what it asks</string>
+    <!-- A computer whose agents were working when it stopped answering. -->
+    <string name="home_board_silent">Not reachable</string>
+    <!-- %1$s is a time of day, or a date and time. -->
+    <string name="home_board_silent_since">Not reachable since %1$s</string>
+    <string name="home_menu_pull">Pull request %1$d</string>
+    <string name="home_menu_pulls">Pull requests</string>
+    <plurals name="home_menu_threads">
+        <item quantity="one">%1$d thread</item>
+        <item quantity="other">%1$d threads</item>
+    </plurals>
+    <!-- The days the newest threads are listed under. -->
+    <string name="home_day_today">Today</string>
+    <string name="home_day_yesterday">Yesterday</string>
+    <string name="home_day_earlier">Earlier</string>
+    <!-- %1$s is the project or computer the page is narrowed to. -->
+    <string name="home_only">Only %1$s</string>
+    <string name="home_filter_reset">Reset filters</string>
+    <string name="home_select_threads">Select threads</string>
+    <!-- Below "Arrange threads" in the menu. The second is for a list in the order of time. -->
+    <string name="home_arrange_about">Change the order by hand</string>
+    <string name="home_arrange_about_time">Pin, unpin or settle by dragging</string>
+    <!-- Below that line: threads that the filter hides and that wait for the user. -->
+    <plurals name="home_hidden_needs_you">
+        <item quantity="one">One hidden thread needs you</item>
+        <item quantity="other">%1$d hidden threads need you</item>
+    </plurals>
+    <!-- Where those titles come from -->
+    <plurals name="home_new_titles_about">
+        <item quantity="one">Written from the conversation</item>
+        <item quantity="other">Written from the conversations</item>
+    </plurals>
+    <!-- Below Archive for several chosen threads. %1$d is how many can not be archived now -->
+    <plurals name="home_archive_stay">
+        <item quantity="one">%1$d is still working and stays</item>
+        <item quantity="other">%1$d are still working and stay</item>
+    </plurals>
+    <!-- The question before several chosen threads are deleted -->
+    <plurals name="home_delete_good">
+        <item quantity="one">Delete %1$d thread for good?</item>
+        <item quantity="other">Delete %1$d threads for good?</item>
+    </plurals>
+    <!-- Button. Tries at once to reach a computer that is out of reach. -->
+    <string name="home_reconnect">Reconnect</string>
+    <!-- Right behind "Delete 2 threads for good?": the chosen threads this phone may not delete. -->
+    <plurals name="home_delete_stay">
+        <item quantity="one">%1$d can’t be deleted from here and stays.</item>
+        <item quantity="other">%1$d can’t be deleted from here and stay.</item>
+    </plurals>
+</resources>

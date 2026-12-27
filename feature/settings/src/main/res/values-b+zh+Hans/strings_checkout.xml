@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">移除所有检出目录后，此项目中尚未发送的任务也会被删除。</string>
+    <string name="settings_project_drafts_moved">尚未发送的任务将移到此项目的其他检出目录。</string>
+</resources>

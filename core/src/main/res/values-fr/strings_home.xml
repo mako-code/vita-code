@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Aucun projet</string>
+    <string name="core_home_until_woken">Jusqu’à ce que vous le réveilliez</string>
+    <string name="core_home_this_morning">Ce matin</string>
+    <string name="core_home_this_afternoon">Cet après-midi</string>
+    <string name="core_home_this_evening">Ce soir</string>
+    <string name="core_home_tomorrow">Demain</string>
+    <string name="core_home_next_week">La semaine prochaine</string>
+    <string name="core_home_next_weekday">%1$s prochain</string>
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">Dans %1$d minute</item>
+        <item quantity="many">Dans %1$d de minutes</item>
+        <item quantity="other">Dans %1$d minutes</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">Dans %1$d heure</item>
+        <item quantity="many">Dans %1$d d’heures</item>
+        <item quantity="other">Dans %1$d heures</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">Dans %1$d jour</item>
+        <item quantity="many">Dans %1$d de jours</item>
+        <item quantity="other">Dans %1$d jours</item>
+    </plurals>
+    <string name="core_home_wakes_now">&lt; 1 min</string>
+    <string name="core_home_wakes_in_minutes">%1$d min</string>
+    <string name="core_home_wakes_in_hours">%1$d h</string>
+    <string name="core_home_wakes_in_days">%1$d j</string>
+    <string name="core_home_snooze_waits_on_user">Ce fil vous attend. Répondez-lui avant de le reporter.</string>
+    <string name="core_home_snooze_guest">Un invité a envoyé un message à ce fil. Lisez-le avant de reporter le fil.</string>
+    <string name="core_home_snooze_starting">Ce fil est encore en train de démarrer. Réessayez une fois qu’il est lancé.</string>
+</resources>

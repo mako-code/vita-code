@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Pokaż podgląd odpowiedzi</string>
+    <string name="thread_detail_hide_preview">Ukryj podgląd odpowiedzi</string>
+    <string name="thread_detail_filter">Filtruj według prośby lub odpowiedzi</string>
+    <string name="thread_detail_no_match">Brak pasujących wśród wczytanych próśb i odpowiedzi</string>
+    <string name="thread_detail_older_unloaded">Starsze prośby nie są wczytane. Numeracja zaczyna się od najstarszej widocznej.</string>
+    <string name="thread_detail_open_chat">Otwórz czat</string>
+    <string name="thread_detail_read_only">Tylko do odczytu</string>
+    <string name="thread_detail_reader_offline">Brak połączenia z %1$s. Widoczna treść może być nieaktualna.</string>
+    <string name="thread_detail_reconnect">Połącz ponownie</string>
+    <string name="thread_detail_route">Z %1$s na %2$s</string>
+    <string name="thread_detail_move_offline">Najpierw trzeba połączyć się z %1$s.</string>
+    <string name="thread_detail_move_access">Ten telefon nie może przenosić wątków na %1$s.</string>
+    <string name="thread_detail_move_turn">Najpierw musi zakończyć się bieżąca tura.</string>
+    <string name="thread_detail_source_app">Aplikacja z %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Strona utworzona przez agenta · %1$s</string>
+    <string name="thread_detail_back_to_chat">Wróć do czatu</string>
+    <string name="thread_detail_current_step">Bieżący krok</string>
+    <string name="thread_detail_next_step">Następny krok</string>
+    <string name="thread_detail_preview">Podgląd</string>
+    <string name="thread_detail_loading_original">Wczytywanie oryginału…</string>
+    <string name="thread_detail_runs">Uruchomienia</string>
+    <string name="thread_detail_never_run">Brak uruchomień na liście</string>
+    <string name="thread_detail_show_all">Pokaż wszystkie (%1$d)</string>
+    <string name="thread_detail_jump_failure">Przejdź do błędu</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d ukończony krok</item>
+        <item quantity="few">%1$d ukończone kroki</item>
+        <item quantity="many">%1$d ukończonych kroków</item>
+        <item quantity="other">%1$d ukończonego kroku</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d ukończony</item>
+        <item quantity="few">%1$d ukończone</item>
+        <item quantity="many">%1$d ukończonych</item>
+        <item quantity="other">%1$d ukończonego</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d nieudany</item>
+        <item quantity="few">%1$d nieudane</item>
+        <item quantity="many">%1$d nieudanych</item>
+        <item quantity="other">%1$d nieudanego</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d w toku</item>
+        <item quantity="few">%1$d w toku</item>
+        <item quantity="many">%1$d w toku</item>
+        <item quantity="other">%1$d w toku</item>
+    </plurals>
+</resources>

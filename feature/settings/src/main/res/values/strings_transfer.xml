@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Sign in on another computer</string>
+    <string name="transfer_target">Set up %1$s on %2$s</string>
+    <string name="transfer_trust">Choose a computer you trust. It will handle your ChatGPT sign-in and briefly have access to the account.</string>
+    <string name="transfer_copy">Copy sign-in link</string>
+    <string name="transfer_paste">Open this link in a browser on %1$s. Keep this screen open and don’t share the link with anyone.</string>
+    <string name="transfer_replace">This gives %1$s access to the account and stops its active sessions for this agent.</string>
+    <string name="transfer_confirm">Use this account on %1$s</string>
+    <string name="transfer_incomplete">Couldn’t finish the transfer. Check both computers and their T3 Code versions.</string>
+    <string name="transfer_browser">Return to Vita Code to finish signing in. You can close this tab.</string>
+    <string name="transfer_invalid">This link doesn’t match the current sign-in. Start again.</string>
+</resources>

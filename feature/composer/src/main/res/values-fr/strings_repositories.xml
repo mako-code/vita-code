@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Cet ordinateur n’est plus associé.</string>
+    <string name="composer_choose_computer">Choisir un autre ordinateur</string>
+    <string name="composer_setup_hosts">Configurer les hébergeurs de code</string>
+    <string name="composer_hosts_unavailable">Impossible de charger les hébergeurs de code.</string>
+    <string name="composer_public_of">Publics · %1$s</string>
+    <string name="composer_forget_token">Oublier le jeton</string>
+    <string name="composer_private_access">Inclure les dépôts privés</string>
+    <string name="composer_fork_label">Fork</string>
+    <string name="composer_archived_label">Archivé</string>
+    <string name="composer_token_refused">GitHub a refusé l’accès. Vérifiez le jeton et ses autorisations sur les dépôts.</string>
+    <string name="composer_repo_limit">La limite de requêtes GitHub est atteinte. Réessayez plus tard.</string>
+    <string name="composer_repos_unavailable">Impossible de charger les dépôts. Vous pouvez saisir propriétaire/nom.</string>
+    <string name="composer_change_token">Changer de jeton</string>
+    <string name="composer_repos_empty">Aucun dépôt à afficher. Saisissez propriétaire/nom pour en chercher un sur votre ordinateur.</string>
+    <string name="composer_repos_no_matches">Aucun résultat dans les dépôts déjà chargés.</string>
+    <string name="composer_load_more_repos">Charger plus de dépôts</string>
+    <string name="composer_filter_repos">Rechercher ou saisir propriétaire/nom</string>
+    <string name="composer_token_note">Utilisez un jeton à autorisations précises avec accès en lecture seule aux métadonnées des dépôts choisis. Vita l’envoie uniquement à GitHub et l’oublie quand vous quittez la liste. Votre ordinateur doit disposer de son propre accès pour le clonage.</string>
+    <string name="composer_github_token">Jeton d’accès GitHub</string>
+    <string name="composer_load_repos">Charger les dépôts</string>
+</resources>

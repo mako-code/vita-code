@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Fäll ihop</string>
+    <string name="home_expand">Fäll ut</string>
+    <string name="home_collapsed">Hopfälld</string>
+    <string name="home_expanded">Utfälld</string>
+    <string name="home_collapse_all">Fäll ihop alla</string>
+    <string name="home_expand_all">Fäll ut alla</string>
+    <string name="home_select_visible">Välj synliga</string>
+    <string name="home_arrange_includes">Även trådar i hopfällda avsnitt ingår.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d väntar</item>
+        <item quantity="other">%1$d väntar</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d oläst</item>
+        <item quantity="other">%1$d olästa</item>
+    </plurals>
+</resources>

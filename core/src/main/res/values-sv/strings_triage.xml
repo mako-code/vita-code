@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">Aviseringar</string>
+    <string name="core_thread_alerts_all">Alla</string>
+    <string name="core_thread_alerts_needed">Bara när den behöver dig</string>
+    <string name="core_thread_muted">Aviseringar av</string>
+</resources>

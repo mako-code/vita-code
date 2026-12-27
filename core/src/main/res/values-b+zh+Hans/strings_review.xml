@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_words_check_passed">已通过</string>
+    <string name="review_words_check_failed">失败</string>
+    <string name="review_words_check_action_required">需要操作</string>
+    <string name="review_words_check_pending">等待中</string>
+    <string name="review_words_check_cancelled">已取消</string>
+    <string name="review_words_check_skipped">已跳过</string>
+    <string name="review_words_check_neutral">中性</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="other">%1$s 项检查失败</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="other">%1$s 项检查需要处理</item>
+    </plurals>
+    <string name="review_words_checks_running">检查运行中</string>
+    <plurals name="review_words_checks_pending">
+        <item quantity="other">%1$s 项等待中</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">所有检查均已通过</string>
+    <string name="review_words_checks_completed">检查已完成</string>
+    <string name="review_words_checks_none">未报告任何检查</string>
+    <string name="review_words_checks_passed_of">%1$s/%2$s</string>
+    <string name="review_words_changes_requested">已请求修改</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="other">%1$s 位审查者</item>
+    </plurals>
+    <string name="review_words_approved_by">%1$s 已批准</string>
+    <string name="review_words_reviews_approved">已批准</string>
+    <plurals name="review_words_approved_count">
+        <item quantity="other">%1$s 人已批准</item>
+    </plurals>
+    <string name="review_words_reviewed">已审查</string>
+    <plurals name="review_words_commented_count">
+        <item quantity="other">%1$s 人已评论</item>
+    </plurals>
+    <string name="review_words_awaiting_review">等待审查</string>
+    <plurals name="review_words_requested_count">
+        <item quantity="other">已请求 %1$s 人</item>
+    </plurals>
+    <string name="review_words_request_review">请求审查</string>
+    <string name="review_words_no_reviewers">尚未请求任何人</string>
+    <string name="review_words_conflicts_with">与 %1$s 冲突</string>
+    <string name="review_words_behind">落后于 %1$s</string>
+    <plurals name="review_words_behind_by">
+        <item quantity="other">落后 %2$s %1$s 个提交</item>
+    </plurals>
+    <string name="review_words_up_to_date">已是最新</string>
+    <string name="review_words_no_conflicts">无冲突</string>
+    <string name="review_words_not_reported">未报告</string>
+    <string name="review_words_merged_into">已合并到 %1$s</string>
+    <string name="review_words_closed_without_merging">未合并即关闭</string>
+    <string name="review_words_still_draft">仍是草稿</string>
+    <string name="review_words_in_merge_queue">在合并队列中排第 %1$d</string>
+    <string name="review_words_asked_for_changes">%1$s 请求修改</string>
+    <string name="review_words_not_ready">未就绪</string>
+    <string name="review_words_merges_by_itself">就绪后自动合并</string>
+    <string name="review_words_almost_there">即将就绪</string>
+    <string name="review_words_ready_to_merge">可以合并</string>
+    <string name="review_words_open">开放</string>
+    <plurals name="review_words_part_approvals">
+        <item quantity="other">%1$s 个批准</item>
+    </plurals>
+    <string name="review_words_part_approved">已批准</string>
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="other">%1$s 项检查失败</item>
+    </plurals>
+    <string name="review_words_part_checks_attention">检查需要处理</string>
+    <string name="review_words_part_checks_running">检查仍在运行</string>
+    <string name="review_words_part_checks_passed">检查已通过</string>
+    <string name="review_words_two">%1$s，%2$s</string>
+    <string name="review_words_three">%1$s，%2$s，%3$s</string>
+    <string name="review_words_merge_pull">合并 PR</string>
+    <string name="review_words_merge_merge">合并 MR</string>
+    <string name="review_words_merge_change">合并变更请求</string>
+    <string name="review_words_close_pull">关闭 PR</string>
+    <string name="review_words_close_merge">关闭 MR</string>
+    <string name="review_words_close_change">关闭变更请求</string>
+    <string name="review_words_reopen_pull">重新打开 PR</string>
+    <string name="review_words_reopen_merge">重新打开 MR</string>
+    <string name="review_words_reopen_change">重新打开变更请求</string>
+    <string name="review_words_mark_ready">标记为可供审查</string>
+    <string name="review_words_convert_to_draft">转为草稿</string>
+    <string name="review_words_update_branch">更新分支</string>
+    <string name="review_words_merge_when_ready">就绪后合并</string>
+    <string name="review_words_cancel_auto_merge">取消自动合并</string>
+    <string name="review_words_create_revert">创建还原 PR</string>
+    <string name="review_words_delete_branch">删除分支</string>
+    <string name="review_words_approve_workflows">批准工作流</string>
+    <string name="review_words_squash">压缩并合并</string>
+    <string name="review_words_merge_commit">创建合并提交</string>
+    <string name="review_words_rebase">变基并合并</string>
+    <string name="review_words_fast_forward">快进合并</string>
+    <string name="review_words_squash_detail">将所有提交合为一个</string>
+    <string name="review_words_merge_commit_detail">保留各个提交并添加一个合并提交</string>
+    <string name="review_words_rebase_detail">添加各个提交，不产生合并提交</string>
+    <string name="review_words_fast_forward_detail">原样添加各个提交。分支必须包含基础分支</string>
+    <string name="review_words_block_merged">这已经合并过了。</string>
+    <string name="review_words_block_closed">请先重新打开再合并。</string>
+    <string name="review_words_block_read_only">此手机在这里只能查看，不能更改。</string>
+    <string name="review_words_block_host">%1$s 不支持在此处合并。</string>
+    <string name="review_words_block_account">你的账户无法在此合并。</string>
+    <string name="review_words_block_draft">合并前请将此草稿标记为可供审查。</string>
+    <string name="review_words_block_conflicts">合并前请解决与 %1$s 的冲突。</string>
+    <string name="review_words_block_threads">合并前请解决所有审查对话。</string>
+    <string name="review_words_block_methods">此仓库不允许任何合并方式。</string>
+    <string name="review_words_stack_gone">#%1$d 已不在堆叠中。请刷新。</string>
+    <string name="review_words_stack_done">此堆叠到这里已没有可合并的内容。</string>
+    <string name="review_words_stack_closed">合并此堆叠前，请重新打开已关闭的层。</string>
+    <string name="review_words_stack_draft">请将所有要合并的层标记为可供审查。</string>
+    <string name="review_words_stack_stale">合并前请刷新堆叠以加载最新版本。</string>
+    <string name="review_words_patch_cut">此差异超出大小限制，已被截断。</string>
+    <string name="review_words_patch_unreadable">此差异的格式无法排版，因此按原样显示。</string>
+    <string name="review_words_view_name_missing">请输入此视图的名称。</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="other">请使用不超过 %1$s 个字符。</item>
+    </plurals>
+    <string name="review_words_view_name_taken">已存在同名视图。</string>
+    <string name="review_words_unknown_host">托管平台</string>
+    <string name="review_words_peer_silent">电脑没有响应。请重试。</string>
+    <string name="review_words_code">代码</string>
+    <string name="review_words_tests">测试</string>
+    <string name="review_words_mocks">模拟</string>
+    <string name="review_words_generated">生成文件</string>
+    <string name="review_words_docs">文档</string>
+</resources>

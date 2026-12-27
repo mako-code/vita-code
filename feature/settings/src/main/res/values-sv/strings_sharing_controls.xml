@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">Kräv godkännande av enheter</string>
+    <string name="share_approval_note">Kräv godkännande innan en ny enhet får använda T3 Connect.</string>
+    <string name="share_tunnel">T3 Connect-tunnel</string>
+    <string name="share_tunnel_note">Anslut till datorn utanför det egna nätverket.</string>
+    <string name="share_preview">Tunnlar för förhandsvisning</string>
+    <string name="share_preview_note">Tillåt länkar till lokala utvecklingsservrar via en tunnel.</string>
+    <string name="share_activity">Agentaktivitet</string>
+    <string name="share_activity_note">Skicka agentaktivitet till T3 Connect för aviseringar.</string>
+    <string name="share_webhooks">Spara webhooks i frånkopplat läge</string>
+    <string name="share_webhooks_note">T3 Connect sparar inkommande webhooks tills datorn är ansluten igen.</string>
+    <string name="share_absent">Den här datorn är inte längre parkopplad.</string>
+    <string name="share_denied">Telefonen får inte ändra inställningen.</string>
+    <string name="share_policy">Din organisation hanterar inställningen.</string>
+    <string name="share_sign_in">Logga in på T3 Connect för att göra ändringar.</string>
+    <string name="share_other">Länkat till ett annat T3 Connect-konto.</string>
+    <string name="share_host">Ställ in det här på datorn.</string>
+    <string name="share_protected">Anslut först via HTTPS.</string>
+    <string name="share_stop">Stäng av agentaktivitet först.</string>
+    <string name="share_applies">Gäller %1$s</string>
+    <string name="share_read">Det gick inte att läsa in T3 Connect-inställningarna på %1$s.</string>
+    <string name="share_client">Ställ först in tunneln på %1$s.</string>
+    <string name="share_failed">Det gick inte att bekräfta ändringen på %1$s. Kontrollera inställningen innan du försöker igen.</string>
+    <string name="share_disconnect">Enheter som använder tunneln kan förlora åtkomsten, även den här telefonen.</string>
+    <string name="share_allow">Nya enheter kommer att kunna använda T3 Connect utan ditt godkännande.</string>
+    <string name="share_check_permissions">Det gick inte att kontrollera telefonens behörigheter på %1$s.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">제공업체 활동</string>
+    <string name="settings_activity_updates">제공업체 자동 업데이트</string>
+    <string name="settings_activity_checks">제공업체 상태 확인</string>
+    <string name="settings_activity_pause">배터리 사용 시 백그라운드 확인 일시 중지</string>
+    <string name="settings_activity_power">%1$s에서 배터리 전원을 사용할 때 적용됩니다.</string>
+    <string name="settings_activity_compact">비활성 채팅 압축</string>
+    <string name="settings_activity_return">돌아올 때</string>
+    <string name="settings_activity_cache">캐시 만료 전 (베타)</string>
+    <string name="settings_activity_changed">설정 또는 권한이 변경되었습니다. 다시 시도하세요.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">텍스트 교정 모델</string>
+    <string name="settings_cleanup_default">T3 텍스트 모델 따르기</string>
+    <string name="settings_cleanup_detail">자동 또는 같은 모델을 선택하면 새 채팅 없이 작성합니다. %1$s의 음성 입력도 이 모델이 교정합니다.</string>
+    <string name="settings_cleanup_read_only">여기서는 이 설정을 변경할 수 없습니다.</string>
+    <string name="settings_cleanup_confirm">%1$s의 텍스트 교정을 변경할까요?</string>
+    <string name="settings_cleanup_effect">이 컴퓨터의 모든 사용자에게 교정 모델로 %1$s을(를) 설정합니다. 음성 입력과 자동 글쓰기 지원에 적용됩니다.</string>
+    <string name="settings_cleanup_changed">컴퓨터의 설정이 변경되었습니다. 확인한 후 다시 시도하세요.</string>
+</resources>

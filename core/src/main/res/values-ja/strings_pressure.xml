@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">%1$s のメモリが不足しています</string>
+    <string name="core_pressure_disk">%1$s のディスクの空きがほとんどありません</string>
+    <string name="core_pressure_io">%1$s がディスクの応答を待っています</string>
+    <string name="core_pressure_cpu">%1$s が過負荷です</string>
+    <string name="core_pressure_memory_about">システムがメモリを空けるまでエージェントは待たされるため、応答しなくなることがあります。最も使用量の多いものを停止すると余裕ができます。</string>
+    <string name="core_pressure_mac_usage">この Mac では、エージェントとそのツールが約 %1$s を使用しています。</string>
+    <string name="core_pressure_mac">エージェントとそのツールは、この Mac のメモリを使用します。</string>
+    <string name="core_pressure_disk_left">残り %1$s です。ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。</string>
+    <string name="core_pressure_disk_about">ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。</string>
+    <string name="core_pressure_cpu_about">一部のタスクがプロセッサーの空きを待っています。</string>
+    <string name="core_pressure_io_about">一部のタスクがディスクの読み書きを待っています。</string>
+    <string name="core_agent_shared">%1$s (共有)</string>
+    <plurals name="core_cores">
+        <item quantity="other">%1$s コア</item>
+    </plurals>
+</resources>

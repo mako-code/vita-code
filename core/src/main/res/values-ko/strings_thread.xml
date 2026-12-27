@@ -1,0 +1,1821 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_thought">생각</string>
+    <string name="core_thread_thought_times">생각(×%1$d)</string>
+    <string name="core_thread_thinking">생각 중</string>
+    <string name="core_thread_command">명령</string>
+    <string name="core_thread_file_change">파일 변경</string>
+    <string name="core_thread_file_search">파일 검색</string>
+    <string name="core_thread_web_search">웹 검색</string>
+    <string name="core_thread_tool">도구</string>
+    <string name="core_thread_tool_call">도구 호출</string>
+    <string name="core_thread_agent">서브에이전트</string>
+    <string name="core_thread_approval_requested">승인 요청됨</string>
+    <string name="core_thread_input_requested">입력 요청됨</string>
+    <string name="core_thread_run_interrupted">실행 중단됨</string>
+    <string name="core_thread_context_handed_off">컨텍스트 넘김</string>
+    <string name="core_thread_thread_forked">스레드 포크됨</string>
+    <string name="core_thread_thread_created">스레드 생성됨</string>
+    <string name="core_thread_feedback_for_t3">T3 팀에 보내는 피드백</string>
+    <string name="core_thread_move_this_thread">이 스레드 이동</string>
+    <string name="core_thread_link_machine">%1$s 연결</string>
+    <string name="core_thread_another_machine">다른 컴퓨터</string>
+    <string name="core_thread_proposed_plan">제안된 계획</string>
+    <string name="core_thread_changed_file">%1$s 변경함</string>
+    <string name="core_thread_changed_files">변경된 파일</string>
+    <string name="core_thread_searched_files">파일 검색함</string>
+    <string name="core_thread_searched_the_web">웹 검색함</string>
+    <string name="core_thread_searched_in">%1$s에서 검색함</string>
+    <string name="core_thread_searched_for">%1$s 검색함</string>
+    <string name="core_thread_searched_for_in">%2$s에서 %1$s 검색함</string>
+    <string name="core_thread_searched_files_for">파일 %1$s 검색함</string>
+    <string name="core_thread_searched_files_for_in">%2$s에서 파일 %1$s 검색함</string>
+    <string name="core_thread_read_file">파일 읽음</string>
+    <string name="core_thread_read_path">%1$s 읽음</string>
+    <string name="core_thread_read_file_and_more">파일 외 %1$d개 읽음</string>
+    <string name="core_thread_read_path_and_more">%1$s 외 %2$d개 읽음</string>
+    <string name="core_thread_path_and_more">%1$s 외 %2$d개</string>
+    <string name="core_thread_computer_use">컴퓨터 사용</string>
+    <string name="core_thread_run_java_script">JavaScript 실행</string>
+    <string name="core_thread_looking_for_tools">도구 찾는 중</string>
+    <string name="core_thread_looked_for_tools">도구를 찾아봄</string>
+    <string name="core_thread_skill">스킬: %1$s</string>
+    <string name="core_thread_ran_command">명령 실행함</string>
+    <string name="core_thread_running_command">명령 실행 중</string>
+    <string name="core_thread_failed_command">명령 실패</string>
+    <string name="core_thread_declined_command">명령 거부됨</string>
+    <string name="core_thread_stopped_command">명령 중지됨</string>
+    <string name="core_thread_ran_program">%1$s 실행함</string>
+    <string name="core_thread_running_program">%1$s 실행 중</string>
+    <string name="core_thread_failed_program">%1$s 실패</string>
+    <string name="core_thread_declined_program">%1$s 거부됨</string>
+    <string name="core_thread_stopped_program">%1$s 중지됨</string>
+    <string name="core_thread_running_step">실행 중 · %1$s</string>
+    <string name="core_thread_failed_step">실패 · %1$s</string>
+    <string name="core_thread_declined_step">거부됨 · %1$s</string>
+    <string name="core_thread_stopped_step">중지됨 · %1$s</string>
+    <string name="core_thread_creating_file">%1$s 생성 중</string>
+    <string name="core_thread_created_file">%1$s 생성함</string>
+    <string name="core_thread_create_file_failed">%1$s 생성 실패</string>
+    <string name="core_thread_editing_file">%1$s 편집 중</string>
+    <string name="core_thread_reading_file">%1$s 읽는 중</string>
+    <string name="core_thread_edited_file">%1$s 편집함</string>
+    <string name="core_thread_edit_file_failed">%1$s 편집 실패</string>
+    <plurals name="core_thread_linked_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 연결함</item>
+    </plurals>
+    <plurals name="core_thread_unlinked_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 연결 해제함</item>
+    </plurals>
+    <plurals name="core_thread_watching_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보는 중</item>
+    </plurals>
+    <plurals name="core_thread_stopped_watching_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보기 중지함</item>
+    </plurals>
+    <string name="core_thread_checked_linked_pulls_once">연결된 풀 리퀘스트 확인함</string>
+    <plurals name="core_thread_checked_linked_pulls">
+        <item quantity="other">연결된 풀 리퀘스트 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_thread_read_files">
+        <item quantity="other">파일 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_thread_changed_file_count">
+        <item quantity="other">파일 %1$d개 변경함</item>
+    </plurals>
+    <plurals name="core_thread_ran_commands">
+        <item quantity="other">명령 %1$d개 실행함</item>
+    </plurals>
+    <plurals name="core_thread_created_threads">
+        <item quantity="other">스레드 %1$d개 만듦</item>
+    </plurals>
+    <plurals name="core_thread_used_device">
+        <item quantity="other">기기 제어 %1$d회 사용함</item>
+    </plurals>
+    <plurals name="core_thread_used_browser">
+        <item quantity="other">브라우저 %1$d회 사용함</item>
+    </plurals>
+    <plurals name="core_thread_searched_the_web_times">
+        <item quantity="other">웹 %1$d회 검색함</item>
+    </plurals>
+    <plurals name="core_thread_searched_code">
+        <item quantity="other">코드 %1$d회 검색함</item>
+    </plurals>
+    <plurals name="core_thread_used_tools">
+        <item quantity="other">도구 %1$d개 사용함</item>
+    </plurals>
+    <plurals name="core_thread_received_updates">
+        <item quantity="other">업데이트 %1$d개 받음</item>
+    </plurals>
+    <string name="core_thread_used_named">%1$s 사용함</string>
+    <string name="core_thread_used_integration">%1$s 연동 사용함</string>
+    <string name="core_thread_used_integrations">%1$s 연동 사용함</string>
+    <plurals name="core_thread_other_actions">
+        <item quantity="other">기타 작업 %1$d개 수행함</item>
+    </plurals>
+    <string name="core_thread_compaction_failed">요약하지 못했습니다</string>
+    <string name="core_thread_compaction_stopped">요약이 중단됨</string>
+    <string name="core_thread_compacting">요약하는 중</string>
+    <string name="core_thread_compacted">요약됨</string>
+    <string name="core_thread_compacted_tokens">요약됨, %1$s → %2$s 토큰</string>
+    <string name="core_thread_compacting_soon">요약하는 중…</string>
+    <string name="core_thread_compacting_before_expiry">요약하는 중…</string>
+    <string name="core_thread_compacted_before_expiry">쉬는 동안 요약됨</string>
+    <string name="core_thread_compacted_before_sending">메시지 전에 요약됨</string>
+    <string name="core_thread_compacted_after_idle">%1$s 후 요약됨</string>
+    <string name="core_thread_usage_limit_reached">사용량 한도에 도달함</string>
+    <string name="core_thread_provider_error">제공자 오류</string>
+    <string name="core_thread_retrying_provider">제공자 재시도 중(%1$s)</string>
+    <plurals name="core_thread_provider_recovered">
+        <item quantity="other">제공자 복구됨(%2$s회 재시도)</item>
+    </plurals>
+    <plurals name="core_thread_usage_limit_after_retries">
+        <item quantity="other">%2$s회 재시도 후 사용량 한도에 도달함</item>
+    </plurals>
+    <plurals name="core_thread_provider_error_after_retries">
+        <item quantity="other">%2$s회 재시도 후 제공자 오류</item>
+    </plurals>
+    <string name="core_thread_provider_retry_stopped">제공자 재시도 중지됨(%1$s)</string>
+    <string name="core_thread_retrying_in">%1$s %2$s 후 다시 시도합니다.</string>
+    <string name="core_thread_retrying_soon">%1$s 후 다시 시도합니다.</string>
+    <string name="core_thread_stopped_after">%1$s 후 중지함</string>
+    <string name="core_thread_worked_for">%1$s 동안 작업함</string>
+    <string name="core_thread_continued_for">%1$s 동안 계속함</string>
+    <string name="core_thread_earlier_work">이전 작업</string>
+    <string name="core_thread_working">작업 중</string>
+    <string name="core_thread_agents">에이전트</string>
+    <string name="core_thread_waiting_for_you">내 확인을 기다리는 중</string>
+    <string name="core_thread_none_selected">선택한 항목 없음</string>
+    <string name="core_thread_starting">시작 중</string>
+    <string name="core_thread_starting_agent">%1$s 시작 중</string>
+    <string name="core_thread_loading_plugins">%1$s 플러그인 불러오는 중</string>
+    <string name="core_thread_starting_mcp_servers">%1$s MCP 서버 시작 중</string>
+    <string name="core_thread_loading_hooks">%1$s 훅 불러오는 중</string>
+    <string name="core_thread_loading_skills">%1$s 규칙 및 스킬 불러오는 중</string>
+    <string name="core_thread_resuming_session">%1$s 세션 재개 중</string>
+    <string name="core_thread_connecting_to">%1$s에 연결 중</string>
+    <plurals name="core_thread_waiting_on_agents">
+        <item quantity="other">서브에이전트 %1$d개 대기 중</item>
+    </plurals>
+    <plurals name="core_thread_agents_working">
+        <item quantity="other">에이전트 %1$d개 중 %2$d개 작업 중</item>
+    </plurals>
+    <plurals name="core_thread_agents_done">
+        <item quantity="other">에이전트 %1$d개 완료</item>
+    </plurals>
+    <plurals name="core_thread_agent_count">
+        <item quantity="other">에이전트 %1$d개</item>
+    </plurals>
+    <plurals name="core_thread_kicked_off_agents">
+        <item quantity="other">서브에이전트 %1$d개 시작함</item>
+    </plurals>
+    <plurals name="core_thread_ran_agents">
+        <item quantity="other">서브에이전트 %1$d개 실행함</item>
+    </plurals>
+    <string name="core_thread_status_working">작업 중</string>
+    <string name="core_thread_status_waiting">대기 중</string>
+    <string name="core_thread_status_completed">완료됨</string>
+    <string name="core_thread_status_failed">실패</string>
+    <string name="core_thread_status_cancelled">취소됨</string>
+    <string name="core_thread_status_interrupted">중단됨</string>
+    <string name="core_thread_status_idle">유휴</string>
+    <plurals name="core_thread_count_working">
+        <item quantity="other">%1$d개 작업 중</item>
+    </plurals>
+    <plurals name="core_thread_count_done">
+        <item quantity="other">%1$d개 완료</item>
+    </plurals>
+    <plurals name="core_thread_count_failed">
+        <item quantity="other">%1$d개 실패</item>
+    </plurals>
+    <plurals name="core_thread_count_stopped">
+        <item quantity="other">%1$d개 중지됨</item>
+    </plurals>
+    <plurals name="core_thread_count_idle">
+        <item quantity="other">%1$d개 유휴</item>
+    </plurals>
+    <string name="core_thread_model_not_reported">보고되지 않음</string>
+    <string name="core_thread_field_project">프로젝트</string>
+    <string name="core_thread_field_branch">브랜치</string>
+    <string name="core_thread_field_worktree">워크트리</string>
+    <string name="core_thread_field_workspace">작업 영역</string>
+    <string name="core_thread_cached">캐시됨</string>
+    <string name="core_thread_phase">%1$d단계</string>
+    <string name="core_thread_workflow">워크플로</string>
+    <string name="core_thread_other_agents">기타</string>
+    <string name="core_thread_agent_needs_approval">서브에이전트 승인 필요</string>
+    <string name="core_thread_agent_needs_input">서브에이전트 입력 필요</string>
+    <plurals name="core_thread_agents_need_approval">
+        <item quantity="other">서브에이전트 %1$d개 승인 필요</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_input">
+        <item quantity="other">서브에이전트 %1$d개 입력 필요</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_you">
+        <item quantity="other">서브에이전트 %1$d개 확인 필요</item>
+    </plurals>
+    <string name="core_thread_side_chat_needs_approval">사이드 채팅 승인 필요</string>
+    <string name="core_thread_side_chat_needs_input">사이드 채팅 입력 필요</string>
+    <plurals name="core_thread_side_chats_need_approval">
+        <item quantity="other">사이드 채팅 %1$d개 승인 필요</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_input">
+        <item quantity="other">사이드 채팅 %1$d개 입력 필요</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_you">
+        <item quantity="other">사이드 채팅 %1$d개 확인 필요</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_approval">
+        <item quantity="other">스레드 %1$d개 승인 필요</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_input">
+        <item quantity="other">스레드 %1$d개 입력 필요</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_you">
+        <item quantity="other">스레드 %1$d개 확인 필요</item>
+    </plurals>
+    <string name="core_thread_needs_approval">승인 필요</string>
+    <string name="core_thread_needs_input">입력 필요</string>
+    <string name="core_thread_work_agent">서브에이전트</string>
+    <string name="core_thread_work_command">명령</string>
+    <string name="core_thread_work_monitor">모니터</string>
+    <string name="core_thread_work_task">백그라운드 작업</string>
+    <plurals name="core_thread_work_agents">
+        <item quantity="other">서브에이전트 %1$d개</item>
+    </plurals>
+    <plurals name="core_thread_work_commands">
+        <item quantity="other">명령 %1$d개</item>
+    </plurals>
+    <plurals name="core_thread_work_monitors">
+        <item quantity="other">모니터 %1$d개</item>
+    </plurals>
+    <plurals name="core_thread_work_tasks">
+        <item quantity="other">백그라운드 작업 %1$d개</item>
+    </plurals>
+    <string name="core_thread_waiting_on_you">내 확인 필요 · %1$s</string>
+    <string name="core_thread_waiting_named">대기 중 · %1$s</string>
+    <string name="core_thread_running_named">실행 중 · %1$s</string>
+    <string name="core_thread_waiting_on_agent">서브에이전트 대기 중</string>
+    <string name="core_thread_waiting_on_command">명령 대기 중</string>
+    <string name="core_thread_waiting_on_monitor">모니터 대기 중</string>
+    <string name="core_thread_waiting_on_task">백그라운드 작업 대기 중</string>
+    <string name="core_thread_running_agent">서브에이전트 실행 중</string>
+    <string name="core_thread_running_one_command">명령 실행 중</string>
+    <string name="core_thread_running_monitor">모니터 실행 중</string>
+    <string name="core_thread_running_task">백그라운드 작업 실행 중</string>
+    <string name="core_thread_waiting_on_list">%1$s 대기 중</string>
+    <string name="core_thread_running_list">%1$s 실행 중</string>
+    <string name="core_thread_pull_draft">초안</string>
+    <string name="core_thread_pull_open">열림</string>
+    <string name="core_thread_pull_closed">닫힘</string>
+    <string name="core_thread_pull_merged">병합됨</string>
+    <string name="core_thread_pull_has_conflicts">충돌 있음</string>
+    <string name="core_thread_pull_conflicts_with">%1$s과(와) 충돌</string>
+    <string name="core_thread_checks_passing">검사 통과</string>
+    <string name="core_thread_checks_failing">검사 실패</string>
+    <string name="core_thread_checks_running">검사 실행 중</string>
+    <string name="core_thread_changes_requested">수정 요청됨</string>
+    <string name="core_thread_approved">승인됨</string>
+    <string name="core_thread_review_required">검토 필요</string>
+    <string name="core_thread_setup_check_project">프로젝트와 기준 브랜치 확인</string>
+    <string name="core_thread_setup_fetch">기준 브랜치 가져오기</string>
+    <string name="core_thread_setup_checkout">파일 체크아웃</string>
+    <string name="core_thread_setup_submodules">하위 모듈 초기화</string>
+    <string name="core_thread_setup_script">설정 스크립트 실행</string>
+    <string name="core_thread_setup_running">워크트리 설정 중</string>
+    <string name="core_thread_setup_cancelled">워크트리 설정 취소됨</string>
+    <string name="core_thread_setup_failed">워크트리 설정 실패</string>
+    <string name="core_thread_setup_script_failed">워크트리 준비됨, 설정 스크립트 실패</string>
+    <string name="core_thread_setup_ready">워크트리 준비됨</string>
+    <string name="core_thread_say_needs_approval">승인 필요</string>
+    <string name="core_thread_say_needs_input">입력 필요</string>
+    <string name="core_thread_say_working">작업 중</string>
+    <string name="core_thread_say_done">완료</string>
+    <string name="core_thread_say_failed">실패</string>
+    <string name="core_thread_say_stopped">중지됨</string>
+    <string name="core_thread_linked_read_failed">%1$s을(를) 통해 이 스레드를 읽지 못했습니다</string>
+    <string name="core_thread_linked_needs_update">연결된 스레드를 읽으려면 %1$s을(를) 업데이트해야 할 수 있습니다.</string>
+    <string name="core_thread_links_off">%1$s에서 다른 컴퓨터와의 연결이 꺼져 있습니다</string>
+    <string name="core_thread_links_off_detail">그곳의 스레드를 읽으려면 해당 컴퓨터의 설정에서 켜세요.</string>
+    <string name="core_thread_not_linked">%1$s이(가) 더 이상 %2$s에 연결되어 있지 않습니다</string>
+    <string name="core_thread_not_linked_detail">%1$s의 설정에 있는 연결에서 다시 연결하세요.</string>
+    <string name="core_thread_link_expired">%1$s에서 %2$s(으)로의 연결이 만료되었습니다</string>
+    <string name="core_thread_link_expired_detail">%1$s의 설정에 있는 연결에서 새 페어링 코드로 다시 연결하세요.</string>
+    <string name="core_thread_linked_read_refused">%1$s이(가) 읽기를 거부했습니다</string>
+    <string name="core_thread_linked_thread_gone">이 스레드는 더 이상 %1$s에 없습니다</string>
+    <string name="core_thread_linked_thread_gone_detail">그곳에서 삭제되었을 수 있습니다.</string>
+    <string name="core_thread_machine_needs_update">%1$s을(를) 업데이트해야 합니다</string>
+    <string name="core_thread_machine_not_answering">%1$s이(가) %2$s에 응답하지 않습니다</string>
+    <string name="core_thread_run_needs_you">확인 필요</string>
+    <string name="core_thread_run_paused">일시 중지됨</string>
+    <string name="core_thread_run_working">작업 중</string>
+    <string name="core_thread_run_sleeping">시간 대기 중</string>
+    <string name="core_thread_run_queued">대기 중</string>
+    <string name="core_thread_run_waiting">대기 중</string>
+    <string name="core_thread_run_done">완료</string>
+    <string name="core_thread_run_stopped">중지됨</string>
+    <string name="core_thread_run_skipped">건너뜀</string>
+    <string name="core_thread_run_cancelled">취소됨</string>
+    <string name="core_thread_run_asks">질문: %1$s</string>
+    <string name="core_thread_run_asks_more">질문: %1$s 외 %2$d개</string>
+    <string name="core_thread_run_step_failed">단계 실패</string>
+    <string name="core_thread_run_own_steps">자체 단계 실행 중</string>
+    <string name="core_thread_run_step_working">%1$s 작업 중</string>
+    <string name="core_thread_run_sleeping_at">%1$s에서 시간 대기 중</string>
+    <string name="core_thread_run_queued_for">%1$s 대기열에서 대기 중</string>
+    <string name="core_thread_run_runs">%1$s 실행</string>
+    <plurals name="core_thread_runs_under_way">
+        <item quantity="other">실행 %1$d개 진행 중</item>
+    </plurals>
+    <string name="core_thread_run_waiting_for">%1$s 대기 중</string>
+    <string name="core_thread_run_finished">완료</string>
+    <string name="core_thread_run_ended_early">조기 종료</string>
+    <string name="core_thread_answer_yes">예</string>
+    <string name="core_thread_answer_no">아니요</string>
+    <string name="core_thread_key_command">Command</string>
+    <string name="core_thread_key_option">Option</string>
+    <string name="core_thread_key_shift">Shift</string>
+    <string name="core_thread_key_control">Control</string>
+    <string name="core_thread_key_escape">Escape</string>
+    <string name="core_thread_key_return">Return</string>
+    <string name="core_thread_key_delete">Delete</string>
+    <string name="core_thread_key_forward_delete">Forward Delete</string>
+    <string name="core_thread_key_tab">Tab</string>
+    <string name="core_thread_key_enter">Enter</string>
+    <string name="core_thread_key_caps_lock">Caps Lock</string>
+    <string name="core_thread_key_page_up">Page Up</string>
+    <string name="core_thread_key_page_down">Page Down</string>
+    <string name="core_thread_key_up">위쪽 화살표</string>
+    <string name="core_thread_key_down">아래쪽 화살표</string>
+    <string name="core_thread_key_left">왼쪽 화살표</string>
+    <string name="core_thread_key_right">오른쪽 화살표</string>
+    <string name="core_thread_spoken_line">%1$s %2$s번째 줄</string>
+    <string name="core_thread_spoken_lines">%1$s %2$s~%3$s번째 줄</string>
+    <string name="core_thread_spoken_pull">%1$s 풀 리퀘스트 %2$s</string>
+    <string name="core_thread_spoken_merge_request">%1$s 머지 리퀘스트 %2$s</string>
+    <string name="core_thread_spoken_issue">%1$s 이슈 %2$s</string>
+    <string name="core_thread_spoken_commit">%1$s 커밋 %2$s</string>
+    <string name="core_thread_spoken_file_in">%2$s의 %1$s</string>
+    <string name="core_thread_spoken_repository">%2$s의 %1$s</string>
+    <string name="core_thread_speech_missing_key">설정의 음성에서 %1$s API 키를 추가하세요.</string>
+    <string name="core_thread_speech_locked_key_local">컴퓨터의 키 보관함이 잠겨 있습니다. 텍스트를 보내지 않았습니다.</string>
+    <string name="core_thread_speech_locked_key">컴퓨터의 키 보관함이 잠겨 있습니다. %1$s에 텍스트를 보내지 않았습니다.</string>
+    <string name="core_thread_speech_key_changed">%1$s API 키가 변경되었습니다. 읽기를 다시 시작하세요.</string>
+    <string name="core_thread_speech_rejected_key">%1$s에서 API 키를 거부했습니다. 키의 권한과 결제 상태를 확인하세요.</string>
+    <string name="core_thread_speech_rate_limit">%1$s 사용량 한도에 도달했습니다. 나중에 다시 시도하세요.</string>
+    <string name="core_thread_speech_model_gone">설정의 음성에서 %1$s의 다른 음성 모델을 선택하세요.</string>
+    <string name="core_thread_speech_missing_model">설정의 음성에서 음성 모델을 다운로드하세요.</string>
+    <string name="core_thread_speech_failed">%1$s에서 음성을 만들 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="core_thread_speech_service_failed">음성 서비스에서 음성을 만들 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="core_thread_speech_local_failed">로컬 모델이 음성을 만들 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="core_thread_alert_note">참고</string>
+    <string name="core_thread_alert_tip">팁</string>
+    <string name="core_thread_alert_important">중요</string>
+    <string name="core_thread_alert_warning">경고</string>
+    <string name="core_thread_alert_caution">주의</string>
+    <string name="core_thread_details">세부 정보</string>
+    <string name="core_thread_file">파일</string>
+    <string name="core_thread_page">페이지</string>
+    <string name="core_thread_template_document">문서 템플릿</string>
+    <string name="core_thread_template_presentation">프레젠테이션 템플릿</string>
+    <string name="core_thread_template_spreadsheet">스프레드시트 템플릿</string>
+    <string name="core_thread_template_site">사이트 템플릿</string>
+    <string name="core_thread_template_google_doc">Google Docs 템플릿</string>
+    <string name="core_thread_template_google_slides">Google Slides 템플릿</string>
+    <string name="core_thread_template_google_sheet">Google Sheets 템플릿</string>
+    <string name="core_thread_template_image">이미지 템플릿</string>
+    <string name="core_thread_template_email">이메일 템플릿</string>
+    <string name="core_thread_template_slack">Slack 템플릿</string>
+    <string name="core_thread_template_named">%1$s(%2$s)</string>
+    <string name="core_thread_ask_document">이 %1$s을(를) 사용해 다음 주제로 문서 작성:</string>
+    <string name="core_thread_ask_presentation">%1$s 템플릿을 사용해 다음 주제로 프레젠테이션 작성:</string>
+    <string name="core_thread_ask_spreadsheet">이 %1$s을(를) 사용해 다음 주제로 스프레드시트 작성:</string>
+    <string name="core_thread_ask_site">이 %1$s을(를) 사용해 다음 주제로 Site 만들기:</string>
+    <string name="core_thread_ask_google_doc">이 %1$s을(를) 사용해 다음 주제로 Google Docs 문서 작성:</string>
+    <string name="core_thread_ask_google_slides">이 %1$s을(를) 사용해 다음 주제로 Google Slides 프레젠테이션 작성:</string>
+    <string name="core_thread_ask_google_sheet">이 %1$s을(를) 사용해 다음 주제로 Google Sheets 스프레드시트 작성:</string>
+    <string name="core_thread_ask_image">이 %1$s을(를) 사용해 다음 이미지 만들기:</string>
+    <string name="core_thread_ask_email">이 %1$s을(를) 사용해 다음 주제로 이메일 초안 작성:</string>
+    <string name="core_thread_ask_slack">이 %1$s을(를) 사용해 다음 주제로 Slack 메시지 초안 작성:</string>
+    <string name="core_thread_sent_messages_to">%2$s에 %1$s</string>
+    <plurals name="core_thread_thread_count">
+        <item quantity="other">스레드 %1$d개</item>
+    </plurals>
+    <plurals name="core_thread_sent_message_to_each">
+        <item quantity="other">스레드 %1$d개에 메시지 보냄</item>
+    </plurals>
+    <plurals name="core_thread_tried_message_to_each">
+        <item quantity="other">스레드 %1$d개에 메시지 전송 시도함</item>
+    </plurals>
+    <plurals name="core_thread_sent_messages">
+        <item quantity="other">메시지 %1$d개 보냄</item>
+    </plurals>
+    <plurals name="core_thread_tried_messages">
+        <item quantity="other">메시지 %1$d개 전송 시도함</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments">
+        <item quantity="other">첨부 파일 %1$d개 보냄</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments">
+        <item quantity="other">첨부 파일 %1$d개 전송 시도함</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_times">
+        <item quantity="other">첨부 파일 %1$d회 보냄</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_times">
+        <item quantity="other">첨부 파일 전송 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_to_times">
+        <item quantity="other">%2$s에 첨부 파일 %1$d회 보냄</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_to_times">
+        <item quantity="other">%2$s에 첨부 파일 전송 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_read_threads">
+        <item quantity="other">스레드 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads">
+        <item quantity="other">스레드 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_thread_read_threads_times">
+        <item quantity="other">스레드 %1$d회 읽음</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads_times">
+        <item quantity="other">스레드 읽기 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads">
+        <item quantity="other">스레드 %1$d개 기다림</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads">
+        <item quantity="other">스레드 %1$d개 기다리기 시도함</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads_times">
+        <item quantity="other">스레드 %1$d회 기다림</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads_times">
+        <item quantity="other">스레드 기다리기 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_requested_threads">
+        <item quantity="other">스레드 생성 %1$d회 요청함</item>
+    </plurals>
+    <string name="core_thread_linked_some_pulls">풀 리퀘스트 연결함</string>
+    <string name="core_thread_tried_link_some_pulls">풀 리퀘스트 연결 시도함</string>
+    <plurals name="core_thread_tried_link_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 연결 시도함</item>
+    </plurals>
+    <string name="core_thread_unlinked_some_pulls">풀 리퀘스트 연결 해제함</string>
+    <string name="core_thread_tried_unlink_some_pulls">풀 리퀘스트 연결 해제 시도함</string>
+    <plurals name="core_thread_tried_unlink_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 연결 해제 시도함</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 생성함</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls_found">
+        <item quantity="other">풀 리퀘스트 %1$d개 생성함, 이미 열린 %2$d개 찾음</item>
+    </plurals>
+    <plurals name="core_thread_found_open_pulls">
+        <item quantity="other">열린 풀 리퀘스트 %1$d개 찾음</item>
+    </plurals>
+    <plurals name="core_thread_tried_open_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 생성 시도함</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 병합함</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls_queued">
+        <item quantity="other">풀 리퀘스트 %1$d개 병합함, %2$d개 대기열에 추가함</item>
+    </plurals>
+    <plurals name="core_thread_queued_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 병합 대기열에 추가함</item>
+    </plurals>
+    <plurals name="core_thread_tried_merge_pulls">
+        <item quantity="other">풀 리퀘스트 %1$d개 병합 시도함</item>
+    </plurals>
+    <plurals name="core_thread_started_guides">
+        <item quantity="other">검토 가이드 %1$d개 시작함</item>
+    </plurals>
+    <plurals name="core_thread_started_guides_failed">
+        <item quantity="other">검토 가이드 %1$d개 시작함, %2$d개 실패</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides">
+        <item quantity="other">검토 가이드 %1$d개 시작 시도함</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides_failed">
+        <item quantity="other">검토 가이드 %1$d개 시작 시도함, %2$d개 실패</item>
+    </plurals>
+    <string name="core_thread_started_writing_guides_once">검토 가이드 작성 시작함</string>
+    <plurals name="core_thread_started_writing_guides">
+        <item quantity="other">검토 가이드 작성 %1$d회 시작함</item>
+    </plurals>
+    <string name="core_thread_tried_writing_guides_once">검토 가이드 작성 시작 시도함</string>
+    <plurals name="core_thread_tried_writing_guides">
+        <item quantity="other">검토 가이드 작성 시작 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_guides_not_started">
+        <item quantity="other">검토 가이드 %1$d개를 시작할 수 없음</item>
+    </plurals>
+    <string name="core_thread_no_failed_checks">재실행할 실패한 검사가 없음</string>
+    <plurals name="core_thread_reran_ci">
+        <item quantity="other">CI %1$d회 재실행함</item>
+    </plurals>
+    <plurals name="core_thread_tried_rerun_ci">
+        <item quantity="other">CI 재실행 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks">
+        <item quantity="other">검사 %1$d개 재실행함</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks_refused">
+        <item quantity="other">검사 %1$d개 재실행함, %2$d개 거부됨</item>
+    </plurals>
+    <plurals name="core_thread_checks_not_rerun">
+        <item quantity="other">검사 %1$d개를 재실행할 수 없음</item>
+    </plurals>
+    <string name="core_thread_risk_deletes_files">파일을 삭제합니다</string>
+    <string name="core_thread_risk_rewrites_history">Git 기록을 다시 씁니다</string>
+    <string name="core_thread_risk_administrator">관리자 권한을 사용하거나 권한을 변경합니다</string>
+    <string name="core_thread_risk_internet_code">인터넷에서 받은 코드를 바로 실행합니다</string>
+    <string name="core_thread_risk_deletes_data">데이터를 삭제합니다</string>
+    <string name="core_thread_risk_writes_disk">디스크에 직접 씁니다</string>
+    <string name="core_thread_risk_public">다른 사람에게 보이는 내용을 변경합니다</string>
+    <string name="core_thread_risk_network">네트워크를 사용합니다</string>
+    <plurals name="core_thread_characters_left_out">
+        <item quantity="other">%1$d자 더 있음</item>
+    </plurals>
+    <string name="core_tool_link_pull_request">풀 리퀘스트 연결</string>
+    <string name="core_tool_link_pull_request_running">풀 리퀘스트 연결 중</string>
+    <string name="core_tool_link_pull_request_completed">풀 리퀘스트 연결함</string>
+    <string name="core_tool_link_pull_request_failed">풀 리퀘스트 연결 실패</string>
+    <string name="core_tool_link_pull_request_declined">풀 리퀘스트 연결 거부됨</string>
+    <string name="core_tool_link_pull_request_stopped">풀 리퀘스트 연결 중지됨</string>
+    <string name="core_tool_link_pull_request_running_number">%1$s #%2$s 연결 중</string>
+    <string name="core_tool_link_pull_request_completed_number">%1$s #%2$s 연결함</string>
+    <string name="core_tool_link_pull_request_failed_number">%1$s #%2$s 연결 실패</string>
+    <string name="core_tool_link_pull_request_declined_number">%1$s #%2$s 연결 거부됨</string>
+    <string name="core_tool_link_pull_request_stopped_number">%1$s #%2$s 연결 중지됨</string>
+    <string name="core_tool_link_pull_requests">풀 리퀘스트 연결</string>
+    <string name="core_tool_link_pull_requests_running">풀 리퀘스트 연결 중</string>
+    <string name="core_tool_link_pull_requests_completed">풀 리퀘스트 연결함</string>
+    <string name="core_tool_link_pull_requests_failed">풀 리퀘스트 연결 실패</string>
+    <string name="core_tool_link_pull_requests_declined">풀 리퀘스트 연결 거부됨</string>
+    <string name="core_tool_link_pull_requests_stopped">풀 리퀘스트 연결 중지됨</string>
+    <string name="core_tool_unlink_pull_request">풀 리퀘스트 연결 해제</string>
+    <string name="core_tool_unlink_pull_request_running">풀 리퀘스트 연결 해제 중</string>
+    <string name="core_tool_unlink_pull_request_completed">풀 리퀘스트 연결 해제함</string>
+    <string name="core_tool_unlink_pull_request_failed">풀 리퀘스트 연결 해제 실패</string>
+    <string name="core_tool_unlink_pull_request_declined">풀 리퀘스트 연결 해제 거부됨</string>
+    <string name="core_tool_unlink_pull_request_stopped">풀 리퀘스트 연결 해제 중지됨</string>
+    <string name="core_tool_unlink_pull_request_running_number">%1$s #%2$s 연결 해제 중</string>
+    <string name="core_tool_unlink_pull_request_completed_number">%1$s #%2$s 연결 해제함</string>
+    <string name="core_tool_unlink_pull_request_failed_number">%1$s #%2$s 연결 해제 실패</string>
+    <string name="core_tool_unlink_pull_request_declined_number">%1$s #%2$s 연결 해제 거부됨</string>
+    <string name="core_tool_unlink_pull_request_stopped_number">%1$s #%2$s 연결 해제 중지됨</string>
+    <string name="core_tool_unlink_pull_requests">상태별 풀 리퀘스트 연결 해제</string>
+    <string name="core_tool_unlink_pull_requests_running">상태별 풀 리퀘스트 연결 해제 중</string>
+    <string name="core_tool_unlink_pull_requests_completed">상태별 풀 리퀘스트 연결 해제함</string>
+    <string name="core_tool_unlink_pull_requests_failed">상태별 풀 리퀘스트 연결 해제 실패</string>
+    <string name="core_tool_unlink_pull_requests_declined">상태별 풀 리퀘스트 연결 해제 거부됨</string>
+    <string name="core_tool_unlink_pull_requests_stopped">상태별 풀 리퀘스트 연결 해제 중지됨</string>
+    <string name="core_tool_list_thread_pull_requests">연결된 풀 리퀘스트 확인</string>
+    <string name="core_tool_list_thread_pull_requests_running">연결된 풀 리퀘스트 확인 중</string>
+    <string name="core_tool_list_thread_pull_requests_completed">연결된 풀 리퀘스트 확인함</string>
+    <string name="core_tool_list_thread_pull_requests_failed">연결된 풀 리퀘스트 확인 실패</string>
+    <string name="core_tool_list_thread_pull_requests_declined">연결된 풀 리퀘스트 확인 거부됨</string>
+    <string name="core_tool_list_thread_pull_requests_stopped">연결된 풀 리퀘스트 확인 중지됨</string>
+    <string name="core_tool_watch_pull_request">풀 리퀘스트 지켜보기</string>
+    <string name="core_tool_watch_pull_request_running">풀 리퀘스트 지켜보는 중</string>
+    <string name="core_tool_watch_pull_request_failed">풀 리퀘스트 지켜보기 실패</string>
+    <string name="core_tool_watch_pull_request_declined">풀 리퀘스트 지켜보기 거부됨</string>
+    <string name="core_tool_watch_pull_request_stopped">풀 리퀘스트 지켜보기 중지됨</string>
+    <string name="core_tool_unwatch_pull_request_completed">풀 리퀘스트 지켜보기 해제함</string>
+    <string name="core_tool_watch_pull_request_running_number">%1$s #%2$s 지켜보는 중</string>
+    <string name="core_tool_watch_pull_request_failed_number">%1$s #%2$s 지켜보기 실패</string>
+    <string name="core_tool_watch_pull_request_declined_number">%1$s #%2$s 지켜보기 거부됨</string>
+    <string name="core_tool_watch_pull_request_stopped_number">%1$s #%2$s 지켜보기 중지됨</string>
+    <string name="core_tool_unwatch_pull_request">풀 리퀘스트 지켜보기 중지</string>
+    <string name="core_tool_unwatch_pull_request_running">풀 리퀘스트 지켜보기 중지하는 중</string>
+    <string name="core_tool_unwatch_pull_request_failed">풀 리퀘스트 지켜보기 중지 실패</string>
+    <string name="core_tool_unwatch_pull_request_declined">풀 리퀘스트 지켜보기 중지 거부됨</string>
+    <string name="core_tool_unwatch_pull_request_stopped">풀 리퀘스트 지켜보기 중지 중단됨</string>
+    <string name="core_tool_unwatch_pull_request_running_number">%1$s #%2$s 지켜보기 중지하는 중</string>
+    <string name="core_tool_unwatch_pull_request_failed_number">%1$s #%2$s 지켜보기 중지 실패</string>
+    <string name="core_tool_unwatch_pull_request_declined_number">%1$s #%2$s 지켜보기 중지 거부됨</string>
+    <string name="core_tool_unwatch_pull_request_stopped_number">%1$s #%2$s 지켜보기 중지 중단됨</string>
+    <string name="core_tool_write_pull_request_guides">검토 가이드 작성</string>
+    <string name="core_tool_write_pull_request_guides_running">검토 가이드 작성 중</string>
+    <string name="core_tool_write_pull_request_guides_completed">검토 가이드 작성 시작함</string>
+    <string name="core_tool_write_pull_request_guides_failed">검토 가이드 작성 실패</string>
+    <string name="core_tool_write_pull_request_guides_declined">검토 가이드 작성 거부됨</string>
+    <string name="core_tool_write_pull_request_guides_stopped">검토 가이드 작성 중지됨</string>
+    <string name="core_tool_read_pull_request_guide">검토 가이드 읽기</string>
+    <string name="core_tool_read_pull_request_guide_running">검토 가이드 읽는 중</string>
+    <string name="core_tool_read_pull_request_guide_completed">검토 가이드 읽음</string>
+    <string name="core_tool_read_pull_request_guide_failed">검토 가이드 읽기 실패</string>
+    <string name="core_tool_read_pull_request_guide_declined">검토 가이드 읽기 거부됨</string>
+    <string name="core_tool_read_pull_request_guide_stopped">검토 가이드 읽기 중지됨</string>
+    <string name="core_tool_pull_request_read">풀 리퀘스트 읽기</string>
+    <string name="core_tool_pull_request_read_running">풀 리퀘스트 읽는 중</string>
+    <string name="core_tool_pull_request_read_completed">풀 리퀘스트 읽음</string>
+    <string name="core_tool_pull_request_read_failed">풀 리퀘스트 읽기 실패</string>
+    <string name="core_tool_pull_request_read_declined">풀 리퀘스트 읽기 거부됨</string>
+    <string name="core_tool_pull_request_read_stopped">풀 리퀘스트 읽기 중지됨</string>
+    <string name="core_tool_pull_request_list">풀 리퀘스트 목록 조회</string>
+    <string name="core_tool_pull_request_list_running">풀 리퀘스트 목록 조회 중</string>
+    <string name="core_tool_pull_request_list_completed">풀 리퀘스트 목록 조회함</string>
+    <string name="core_tool_pull_request_list_failed">풀 리퀘스트 목록 조회 실패</string>
+    <string name="core_tool_pull_request_list_declined">풀 리퀘스트 목록 조회 거부됨</string>
+    <string name="core_tool_pull_request_list_stopped">풀 리퀘스트 목록 조회 중지됨</string>
+    <string name="core_tool_pull_request_create">풀 리퀘스트 생성</string>
+    <string name="core_tool_pull_request_create_running">풀 리퀘스트 생성 중</string>
+    <string name="core_tool_pull_request_create_completed">풀 리퀘스트 생성함</string>
+    <string name="core_tool_pull_request_create_failed">풀 리퀘스트 생성 실패</string>
+    <string name="core_tool_pull_request_create_declined">풀 리퀘스트 생성 거부됨</string>
+    <string name="core_tool_pull_request_create_stopped">풀 리퀘스트 생성 중지됨</string>
+    <string name="core_tool_pull_request_update">풀 리퀘스트 업데이트</string>
+    <string name="core_tool_pull_request_update_running">풀 리퀘스트 업데이트 중</string>
+    <string name="core_tool_pull_request_update_completed">풀 리퀘스트 업데이트함</string>
+    <string name="core_tool_pull_request_update_failed">풀 리퀘스트 업데이트 실패</string>
+    <string name="core_tool_pull_request_update_declined">풀 리퀘스트 업데이트 거부됨</string>
+    <string name="core_tool_pull_request_update_stopped">풀 리퀘스트 업데이트 중지됨</string>
+    <string name="core_tool_pull_request_respond">풀 리퀘스트에 응답</string>
+    <string name="core_tool_pull_request_respond_running">풀 리퀘스트에 응답 중</string>
+    <string name="core_tool_pull_request_respond_completed">풀 리퀘스트에 응답함</string>
+    <string name="core_tool_pull_request_respond_failed">풀 리퀘스트에 응답 실패</string>
+    <string name="core_tool_pull_request_respond_declined">풀 리퀘스트에 응답 거부됨</string>
+    <string name="core_tool_pull_request_respond_stopped">풀 리퀘스트에 응답 중지됨</string>
+    <string name="core_tool_pull_request_review">풀 리퀘스트 검토</string>
+    <string name="core_tool_pull_request_review_running">풀 리퀘스트 검토 중</string>
+    <string name="core_tool_pull_request_review_completed">풀 리퀘스트 검토함</string>
+    <string name="core_tool_pull_request_review_failed">풀 리퀘스트 검토 실패</string>
+    <string name="core_tool_pull_request_review_declined">풀 리퀘스트 검토 거부됨</string>
+    <string name="core_tool_pull_request_review_stopped">풀 리퀘스트 검토 중지됨</string>
+    <string name="core_tool_ci_logs">CI 로그 읽기</string>
+    <string name="core_tool_ci_logs_running">CI 로그 읽는 중</string>
+    <string name="core_tool_ci_logs_completed">CI 로그 읽음</string>
+    <string name="core_tool_ci_logs_failed">CI 로그 읽기 실패</string>
+    <string name="core_tool_ci_logs_declined">CI 로그 읽기 거부됨</string>
+    <string name="core_tool_ci_logs_stopped">CI 로그 읽기 중지됨</string>
+    <string name="core_tool_ci_rerun">CI 재실행</string>
+    <string name="core_tool_ci_rerun_running">CI 재실행 중</string>
+    <string name="core_tool_ci_rerun_completed">CI 재실행함</string>
+    <string name="core_tool_ci_rerun_failed">CI 재실행 실패</string>
+    <string name="core_tool_ci_rerun_declined">CI 재실행 거부됨</string>
+    <string name="core_tool_ci_rerun_stopped">CI 재실행 중지됨</string>
+    <string name="core_tool_pull_request_merge">풀 리퀘스트 병합</string>
+    <string name="core_tool_pull_request_merge_running">풀 리퀘스트 병합 중</string>
+    <string name="core_tool_pull_request_merge_completed">풀 리퀘스트 병합함</string>
+    <string name="core_tool_pull_request_merge_failed">풀 리퀘스트 병합 실패</string>
+    <string name="core_tool_pull_request_merge_declined">풀 리퀘스트 병합 거부됨</string>
+    <string name="core_tool_pull_request_merge_stopped">풀 리퀘스트 병합 중지됨</string>
+    <string name="core_tool_list_issues">이슈 목록 조회</string>
+    <string name="core_tool_list_issues_running">이슈 목록 조회 중</string>
+    <string name="core_tool_list_issues_completed">이슈 목록 조회함</string>
+    <string name="core_tool_list_issues_failed">이슈 목록 조회 실패</string>
+    <string name="core_tool_list_issues_declined">이슈 목록 조회 거부됨</string>
+    <string name="core_tool_list_issues_stopped">이슈 목록 조회 중지됨</string>
+    <string name="core_tool_read_issue">이슈 읽기</string>
+    <string name="core_tool_read_issue_running">이슈 읽는 중</string>
+    <string name="core_tool_read_issue_completed">이슈 읽음</string>
+    <string name="core_tool_read_issue_failed">이슈 읽기 실패</string>
+    <string name="core_tool_read_issue_declined">이슈 읽기 거부됨</string>
+    <string name="core_tool_read_issue_stopped">이슈 읽기 중지됨</string>
+    <string name="core_tool_create_issue">이슈 작성</string>
+    <string name="core_tool_create_issue_running">이슈 작성 중</string>
+    <string name="core_tool_create_issue_completed">이슈 작성함</string>
+    <string name="core_tool_create_issue_failed">이슈 작성 실패</string>
+    <string name="core_tool_create_issue_declined">이슈 작성 거부됨</string>
+    <string name="core_tool_create_issue_stopped">이슈 작성 중지됨</string>
+    <string name="core_tool_comment_on_issue">이슈에 댓글 작성</string>
+    <string name="core_tool_comment_on_issue_running">이슈에 댓글 작성 중</string>
+    <string name="core_tool_comment_on_issue_completed">이슈에 댓글 작성함</string>
+    <string name="core_tool_comment_on_issue_failed">이슈에 댓글 작성 실패</string>
+    <string name="core_tool_comment_on_issue_declined">이슈에 댓글 작성 거부됨</string>
+    <string name="core_tool_comment_on_issue_stopped">이슈에 댓글 작성 중지됨</string>
+    <string name="core_tool_set_issue_state">이슈 상태 변경</string>
+    <string name="core_tool_set_issue_state_running">이슈 상태 변경 중</string>
+    <string name="core_tool_set_issue_state_completed">이슈 상태 변경함</string>
+    <string name="core_tool_set_issue_state_failed">이슈 상태 변경 실패</string>
+    <string name="core_tool_set_issue_state_declined">이슈 상태 변경 거부됨</string>
+    <string name="core_tool_set_issue_state_stopped">이슈 상태 변경 중지됨</string>
+    <string name="core_tool_link_issue">이슈 연결</string>
+    <string name="core_tool_link_issue_running">이슈 연결 중</string>
+    <string name="core_tool_link_issue_completed">이슈 연결함</string>
+    <string name="core_tool_link_issue_failed">이슈 연결 실패</string>
+    <string name="core_tool_link_issue_declined">이슈 연결 거부됨</string>
+    <string name="core_tool_link_issue_stopped">이슈 연결 중지됨</string>
+    <string name="core_tool_unlink_issue">이슈 연결 해제</string>
+    <string name="core_tool_unlink_issue_running">이슈 연결 해제 중</string>
+    <string name="core_tool_unlink_issue_completed">이슈 연결 해제함</string>
+    <string name="core_tool_unlink_issue_failed">이슈 연결 해제 실패</string>
+    <string name="core_tool_unlink_issue_declined">이슈 연결 해제 거부됨</string>
+    <string name="core_tool_unlink_issue_stopped">이슈 연결 해제 중지됨</string>
+    <string name="core_tool_list_thread_issues">연결된 이슈 확인</string>
+    <string name="core_tool_list_thread_issues_running">연결된 이슈 확인 중</string>
+    <string name="core_tool_list_thread_issues_completed">연결된 이슈 확인함</string>
+    <string name="core_tool_list_thread_issues_failed">연결된 이슈 확인 실패</string>
+    <string name="core_tool_list_thread_issues_declined">연결된 이슈 확인 거부됨</string>
+    <string name="core_tool_list_thread_issues_stopped">연결된 이슈 확인 중지됨</string>
+    <string name="core_tool_orchestrator_capabilities">오케스트레이션 기능 조회</string>
+    <string name="core_tool_orchestrator_capabilities_running">오케스트레이션 기능 조회 중</string>
+    <string name="core_tool_orchestrator_capabilities_completed">오케스트레이션 기능 조회함</string>
+    <string name="core_tool_orchestrator_capabilities_failed">오케스트레이션 기능 조회 실패</string>
+    <string name="core_tool_orchestrator_capabilities_declined">오케스트레이션 기능 조회 거부됨</string>
+    <string name="core_tool_orchestrator_capabilities_stopped">오케스트레이션 기능 조회 중지됨</string>
+    <string name="core_tool_delegate_task">하위 작업 위임</string>
+    <string name="core_tool_delegate_task_running">하위 작업 위임 중</string>
+    <string name="core_tool_delegate_task_completed">하위 작업 위임함</string>
+    <string name="core_tool_delegate_task_failed">하위 작업 위임 실패</string>
+    <string name="core_tool_delegate_task_declined">하위 작업 위임 거부됨</string>
+    <string name="core_tool_delegate_task_stopped">하위 작업 위임 중지됨</string>
+    <string name="core_tool_task_status">위임된 작업 상태 조회</string>
+    <string name="core_tool_task_status_running">위임된 작업 상태 조회 중</string>
+    <string name="core_tool_task_status_completed">위임된 작업 상태 조회함</string>
+    <string name="core_tool_task_status_failed">위임된 작업 상태 조회 실패</string>
+    <string name="core_tool_task_status_declined">위임된 작업 상태 조회 거부됨</string>
+    <string name="core_tool_task_status_stopped">위임된 작업 상태 조회 중지됨</string>
+    <string name="core_tool_task_cancel">위임된 작업 취소</string>
+    <string name="core_tool_task_cancel_running">위임된 작업 취소 중</string>
+    <string name="core_tool_task_cancel_completed">위임된 작업 취소 요청함</string>
+    <string name="core_tool_task_cancel_failed">위임된 작업 취소 실패</string>
+    <string name="core_tool_task_cancel_declined">위임된 작업 취소 거부됨</string>
+    <string name="core_tool_task_cancel_stopped">위임된 작업 취소 중지됨</string>
+    <string name="core_tool_schedule_task">작업 예약</string>
+    <string name="core_tool_schedule_task_running">작업 예약 중</string>
+    <string name="core_tool_schedule_task_completed">작업 예약함</string>
+    <string name="core_tool_schedule_task_failed">작업 예약 실패</string>
+    <string name="core_tool_schedule_task_declined">작업 예약 거부됨</string>
+    <string name="core_tool_schedule_task_stopped">작업 예약 중지됨</string>
+    <string name="core_tool_list_scheduled_tasks">예약된 작업 목록 조회</string>
+    <string name="core_tool_list_scheduled_tasks_running">예약된 작업 목록 조회 중</string>
+    <string name="core_tool_list_scheduled_tasks_completed">예약된 작업 목록 조회함</string>
+    <string name="core_tool_list_scheduled_tasks_failed">예약된 작업 목록 조회 실패</string>
+    <string name="core_tool_list_scheduled_tasks_declined">예약된 작업 목록 조회 거부됨</string>
+    <string name="core_tool_list_scheduled_tasks_stopped">예약된 작업 목록 조회 중지됨</string>
+    <string name="core_tool_update_scheduled_task">예약된 작업 업데이트</string>
+    <string name="core_tool_update_scheduled_task_running">예약된 작업 업데이트 중</string>
+    <string name="core_tool_update_scheduled_task_completed">예약된 작업 업데이트함</string>
+    <string name="core_tool_update_scheduled_task_failed">예약된 작업 업데이트 실패</string>
+    <string name="core_tool_update_scheduled_task_declined">예약된 작업 업데이트 거부됨</string>
+    <string name="core_tool_update_scheduled_task_stopped">예약된 작업 업데이트 중지됨</string>
+    <string name="core_tool_delete_scheduled_task">예약된 작업 삭제</string>
+    <string name="core_tool_delete_scheduled_task_running">예약된 작업 삭제 중</string>
+    <string name="core_tool_delete_scheduled_task_completed">예약된 작업 삭제 요청함</string>
+    <string name="core_tool_delete_scheduled_task_failed">예약된 작업 삭제 실패</string>
+    <string name="core_tool_delete_scheduled_task_declined">예약된 작업 삭제 거부됨</string>
+    <string name="core_tool_delete_scheduled_task_stopped">예약된 작업 삭제 중지됨</string>
+    <string name="core_tool_request_secret">시크릿 요청</string>
+    <string name="core_tool_request_secret_running">시크릿 요청 중</string>
+    <string name="core_tool_request_secret_completed">시크릿 요청함</string>
+    <string name="core_tool_request_secret_failed">시크릿 요청 실패</string>
+    <string name="core_tool_request_secret_declined">시크릿 요청 거부됨</string>
+    <string name="core_tool_request_secret_stopped">시크릿 요청 중지됨</string>
+    <string name="core_tool_create_threads">T3 스레드 생성</string>
+    <string name="core_tool_create_threads_running">T3 스레드 생성 중</string>
+    <string name="core_tool_create_threads_completed">T3 스레드 생성함</string>
+    <string name="core_tool_create_threads_failed">T3 스레드 생성 실패</string>
+    <string name="core_tool_create_threads_declined">T3 스레드 생성 거부됨</string>
+    <string name="core_tool_create_threads_stopped">T3 스레드 생성 중지됨</string>
+    <string name="core_tool_t3_thread_start">T3 스레드 시작</string>
+    <string name="core_tool_t3_thread_start_running">T3 스레드 시작 중</string>
+    <string name="core_tool_t3_thread_start_completed">T3 스레드 시작함</string>
+    <string name="core_tool_t3_thread_start_failed">T3 스레드 시작 실패</string>
+    <string name="core_tool_t3_thread_start_declined">T3 스레드 시작 거부됨</string>
+    <string name="core_tool_t3_thread_start_stopped">T3 스레드 시작 중지됨</string>
+    <string name="core_tool_t3_thread_list">T3 스레드 목록 조회</string>
+    <string name="core_tool_t3_thread_list_running">T3 스레드 목록 조회 중</string>
+    <string name="core_tool_t3_thread_list_completed">T3 스레드 목록 조회함</string>
+    <string name="core_tool_t3_thread_list_failed">T3 스레드 목록 조회 실패</string>
+    <string name="core_tool_t3_thread_list_declined">T3 스레드 목록 조회 거부됨</string>
+    <string name="core_tool_t3_thread_list_stopped">T3 스레드 목록 조회 중지됨</string>
+    <string name="core_tool_t3_thread_read">T3 스레드 읽기</string>
+    <string name="core_tool_t3_thread_read_running">T3 스레드 읽는 중</string>
+    <string name="core_tool_t3_thread_read_completed">T3 스레드 읽음</string>
+    <string name="core_tool_t3_thread_read_failed">T3 스레드 읽기 실패</string>
+    <string name="core_tool_t3_thread_read_declined">T3 스레드 읽기 거부됨</string>
+    <string name="core_tool_t3_thread_read_stopped">T3 스레드 읽기 중지됨</string>
+    <string name="core_tool_t3_thread_send">T3 스레드로 보내기</string>
+    <string name="core_tool_t3_thread_send_running">T3 스레드로 보내는 중</string>
+    <string name="core_tool_t3_thread_send_completed">T3 스레드로 보냄</string>
+    <string name="core_tool_t3_thread_send_failed">T3 스레드로 보내기 실패</string>
+    <string name="core_tool_t3_thread_send_declined">T3 스레드로 보내기 거부됨</string>
+    <string name="core_tool_t3_thread_send_stopped">T3 스레드로 보내기 중지됨</string>
+    <string name="core_tool_t3_thread_wait">T3 스레드 기다리기</string>
+    <string name="core_tool_t3_thread_wait_running">T3 스레드 기다리는 중</string>
+    <string name="core_tool_t3_thread_wait_completed">T3 스레드 기다림</string>
+    <string name="core_tool_t3_thread_wait_failed">T3 스레드 기다리기 실패</string>
+    <string name="core_tool_t3_thread_wait_declined">T3 스레드 기다리기 거부됨</string>
+    <string name="core_tool_t3_thread_wait_stopped">T3 스레드 기다리기 중지됨</string>
+    <string name="core_tool_t3_workflow_stop">워크플로 중지</string>
+    <string name="core_tool_t3_workflow_stop_running">워크플로 중지하는 중</string>
+    <string name="core_tool_t3_workflow_stop_completed">워크플로 중지 요청함</string>
+    <string name="core_tool_t3_workflow_stop_failed">워크플로 중지 실패</string>
+    <string name="core_tool_t3_workflow_stop_declined">워크플로 중지 거부됨</string>
+    <string name="core_tool_t3_workflow_stop_stopped">워크플로 중지 중단됨</string>
+    <string name="core_tool_t3_background_wait">백그라운드 대기 업데이트</string>
+    <string name="core_tool_t3_background_wait_running">백그라운드 대기 업데이트 중</string>
+    <string name="core_tool_t3_background_wait_completed">백그라운드 대기 업데이트함</string>
+    <string name="core_tool_t3_background_wait_failed">백그라운드 대기 업데이트 실패</string>
+    <string name="core_tool_t3_background_wait_declined">백그라운드 대기 업데이트 거부됨</string>
+    <string name="core_tool_t3_background_wait_stopped">백그라운드 대기 업데이트 중지됨</string>
+    <string name="core_tool_t3_thread_interrupt">T3 스레드 중단</string>
+    <string name="core_tool_t3_thread_interrupt_running">T3 스레드 중단 중</string>
+    <string name="core_tool_t3_thread_interrupt_completed">T3 스레드 중단 요청함</string>
+    <string name="core_tool_t3_thread_interrupt_failed">T3 스레드 중단 실패</string>
+    <string name="core_tool_t3_thread_interrupt_declined">T3 스레드 중단 거부됨</string>
+    <string name="core_tool_t3_thread_interrupt_stopped">T3 스레드 중단 중지됨</string>
+    <string name="core_tool_t3_worktree_handoff">Git 워크트리로 스레드 넘기기</string>
+    <string name="core_tool_t3_worktree_handoff_running">Git 워크트리로 스레드 넘기는 중</string>
+    <string name="core_tool_t3_worktree_handoff_completed">Git 워크트리로 스레드 넘김</string>
+    <string name="core_tool_t3_worktree_handoff_failed">Git 워크트리로 스레드 넘기기 실패</string>
+    <string name="core_tool_t3_worktree_handoff_declined">Git 워크트리로 스레드 넘기기 거부됨</string>
+    <string name="core_tool_t3_worktree_handoff_stopped">Git 워크트리로 스레드 넘기기 중지됨</string>
+    <string name="core_tool_t3_worktree_status">스레드 워크트리 상태 조회</string>
+    <string name="core_tool_t3_worktree_status_running">스레드 워크트리 상태 조회 중</string>
+    <string name="core_tool_t3_worktree_status_completed">스레드 워크트리 상태 조회함</string>
+    <string name="core_tool_t3_worktree_status_failed">스레드 워크트리 상태 조회 실패</string>
+    <string name="core_tool_t3_worktree_status_declined">스레드 워크트리 상태 조회 거부됨</string>
+    <string name="core_tool_t3_worktree_status_stopped">스레드 워크트리 상태 조회 중지됨</string>
+    <string name="core_tool_run_scheduled_task_now">예약된 작업 실행</string>
+    <string name="core_tool_run_scheduled_task_now_running">예약된 작업 실행 중</string>
+    <string name="core_tool_run_scheduled_task_now_completed">예약된 작업 실행 요청함</string>
+    <string name="core_tool_run_scheduled_task_now_failed">예약된 작업 실행 실패</string>
+    <string name="core_tool_run_scheduled_task_now_declined">예약된 작업 실행 거부됨</string>
+    <string name="core_tool_run_scheduled_task_now_stopped">예약된 작업 실행 중지됨</string>
+    <string name="core_tool_t3_queue">대기 메시지 관리</string>
+    <string name="core_tool_t3_queue_running">대기 메시지 관리 중</string>
+    <string name="core_tool_t3_queue_completed">대기 메시지 관리함</string>
+    <string name="core_tool_t3_queue_failed">대기 메시지 관리 실패</string>
+    <string name="core_tool_t3_queue_declined">대기 메시지 관리 거부됨</string>
+    <string name="core_tool_t3_queue_stopped">대기 메시지 관리 중지됨</string>
+    <string name="core_tool_t3_pending_request">대기 중인 질문 처리</string>
+    <string name="core_tool_t3_pending_request_running">대기 중인 질문 처리 중</string>
+    <string name="core_tool_t3_pending_request_completed">대기 중인 질문 처리함</string>
+    <string name="core_tool_t3_pending_request_failed">대기 중인 질문 처리 실패</string>
+    <string name="core_tool_t3_pending_request_declined">대기 중인 질문 처리 거부됨</string>
+    <string name="core_tool_t3_pending_request_stopped">대기 중인 질문 처리 중지됨</string>
+    <string name="core_tool_t3_workflow">워크플로 실행 사용</string>
+    <string name="core_tool_t3_workflow_running">워크플로 실행 사용 중</string>
+    <string name="core_tool_t3_workflow_completed">워크플로 실행 사용함</string>
+    <string name="core_tool_t3_workflow_failed">워크플로 실행 사용 실패</string>
+    <string name="core_tool_t3_workflow_declined">워크플로 실행 사용 거부됨</string>
+    <string name="core_tool_t3_workflow_stopped">워크플로 실행 사용 중지됨</string>
+    <string name="core_tool_t3_submit_output">결과 제출</string>
+    <string name="core_tool_t3_submit_output_running">결과 제출 중</string>
+    <string name="core_tool_t3_submit_output_completed">결과 제출함</string>
+    <string name="core_tool_t3_submit_output_failed">결과 제출 실패</string>
+    <string name="core_tool_t3_submit_output_declined">결과 제출 거부됨</string>
+    <string name="core_tool_t3_submit_output_stopped">결과 제출 중지됨</string>
+    <string name="core_tool_t3_queue_list">대기 메시지 목록 조회</string>
+    <string name="core_tool_t3_queue_list_running">대기 메시지 목록 조회 중</string>
+    <string name="core_tool_t3_queue_list_completed">대기 메시지 목록 조회함</string>
+    <string name="core_tool_t3_queue_list_failed">대기 메시지 목록 조회 실패</string>
+    <string name="core_tool_t3_queue_list_declined">대기 메시지 목록 조회 거부됨</string>
+    <string name="core_tool_t3_queue_list_stopped">대기 메시지 목록 조회 중지됨</string>
+    <string name="core_tool_t3_queue_read">대기 메시지 읽기</string>
+    <string name="core_tool_t3_queue_read_running">대기 메시지 읽는 중</string>
+    <string name="core_tool_t3_queue_read_completed">대기 메시지 읽음</string>
+    <string name="core_tool_t3_queue_read_failed">대기 메시지 읽기 실패</string>
+    <string name="core_tool_t3_queue_read_declined">대기 메시지 읽기 거부됨</string>
+    <string name="core_tool_t3_queue_read_stopped">대기 메시지 읽기 중지됨</string>
+    <string name="core_tool_t3_queue_edit">대기 메시지 편집</string>
+    <string name="core_tool_t3_queue_edit_running">대기 메시지 편집 중</string>
+    <string name="core_tool_t3_queue_edit_completed">대기 메시지 편집함</string>
+    <string name="core_tool_t3_queue_edit_failed">대기 메시지 편집 실패</string>
+    <string name="core_tool_t3_queue_edit_declined">대기 메시지 편집 거부됨</string>
+    <string name="core_tool_t3_queue_edit_stopped">대기 메시지 편집 중지됨</string>
+    <string name="core_tool_t3_queue_cancel">대기 중인 실행 취소</string>
+    <string name="core_tool_t3_queue_cancel_running">대기 중인 실행 취소 중</string>
+    <string name="core_tool_t3_queue_cancel_completed">대기 중인 실행 취소 요청함</string>
+    <string name="core_tool_t3_queue_cancel_failed">대기 중인 실행 취소 실패</string>
+    <string name="core_tool_t3_queue_cancel_declined">대기 중인 실행 취소 거부됨</string>
+    <string name="core_tool_t3_queue_cancel_stopped">대기 중인 실행 취소 중지됨</string>
+    <string name="core_tool_t3_queue_reorder">대기 중인 실행 순서 변경</string>
+    <string name="core_tool_t3_queue_reorder_running">대기 중인 실행 순서 변경 중</string>
+    <string name="core_tool_t3_queue_reorder_completed">대기 중인 실행 순서 변경함</string>
+    <string name="core_tool_t3_queue_reorder_failed">대기 중인 실행 순서 변경 실패</string>
+    <string name="core_tool_t3_queue_reorder_declined">대기 중인 실행 순서 변경 거부됨</string>
+    <string name="core_tool_t3_queue_reorder_stopped">대기 중인 실행 순서 변경 중지됨</string>
+    <string name="core_tool_t3_queue_promote_to_steer">대기 메시지로 방향 조정</string>
+    <string name="core_tool_t3_queue_promote_to_steer_running">대기 메시지로 방향 조정 중</string>
+    <string name="core_tool_t3_queue_promote_to_steer_completed">대기 메시지로 방향 조정 요청함</string>
+    <string name="core_tool_t3_queue_promote_to_steer_failed">대기 메시지로 방향 조정 실패</string>
+    <string name="core_tool_t3_queue_promote_to_steer_declined">대기 메시지로 방향 조정 거부됨</string>
+    <string name="core_tool_t3_queue_promote_to_steer_stopped">대기 메시지로 방향 조정 중지됨</string>
+    <string name="core_tool_t3_pending_request_list">대기 중인 질문 목록 조회</string>
+    <string name="core_tool_t3_pending_request_list_running">대기 중인 질문 목록 조회 중</string>
+    <string name="core_tool_t3_pending_request_list_completed">대기 중인 질문 목록 조회함</string>
+    <string name="core_tool_t3_pending_request_list_failed">대기 중인 질문 목록 조회 실패</string>
+    <string name="core_tool_t3_pending_request_list_declined">대기 중인 질문 목록 조회 거부됨</string>
+    <string name="core_tool_t3_pending_request_list_stopped">대기 중인 질문 목록 조회 중지됨</string>
+    <string name="core_tool_t3_pending_request_read">대기 중인 질문 읽기</string>
+    <string name="core_tool_t3_pending_request_read_running">대기 중인 질문 읽는 중</string>
+    <string name="core_tool_t3_pending_request_read_completed">대기 중인 질문 읽음</string>
+    <string name="core_tool_t3_pending_request_read_failed">대기 중인 질문 읽기 실패</string>
+    <string name="core_tool_t3_pending_request_read_declined">대기 중인 질문 읽기 거부됨</string>
+    <string name="core_tool_t3_pending_request_read_stopped">대기 중인 질문 읽기 중지됨</string>
+    <string name="core_tool_t3_pending_request_respond">대기 중인 질문에 답변</string>
+    <string name="core_tool_t3_pending_request_respond_running">대기 중인 질문에 답변 중</string>
+    <string name="core_tool_t3_pending_request_respond_completed">대기 중인 질문에 답변함</string>
+    <string name="core_tool_t3_pending_request_respond_failed">대기 중인 질문에 답변 실패</string>
+    <string name="core_tool_t3_pending_request_respond_declined">대기 중인 질문에 답변 거부됨</string>
+    <string name="core_tool_t3_pending_request_respond_stopped">대기 중인 질문에 답변 중지됨</string>
+    <string name="core_tool_t3_thread_configuration">스레드 구성 읽기</string>
+    <string name="core_tool_t3_thread_configuration_running">스레드 구성 읽는 중</string>
+    <string name="core_tool_t3_thread_configuration_completed">스레드 구성 읽음</string>
+    <string name="core_tool_t3_thread_configuration_failed">스레드 구성 읽기 실패</string>
+    <string name="core_tool_t3_thread_configuration_declined">스레드 구성 읽기 거부됨</string>
+    <string name="core_tool_t3_thread_configuration_stopped">스레드 구성 읽기 중지됨</string>
+    <string name="core_tool_t3_thread_configure">스레드 모델 설정 사용</string>
+    <string name="core_tool_t3_thread_configure_running">스레드 모델 설정 사용 중</string>
+    <string name="core_tool_t3_thread_configure_completed">스레드 모델 설정 사용함</string>
+    <string name="core_tool_t3_thread_configure_failed">스레드 모델 설정 사용 실패</string>
+    <string name="core_tool_t3_thread_configure_declined">스레드 모델 설정 사용 거부됨</string>
+    <string name="core_tool_t3_thread_configure_stopped">스레드 모델 설정 사용 중지됨</string>
+    <string name="core_tool_t3_thread_transfer">스레드 이전 사용</string>
+    <string name="core_tool_t3_thread_transfer_running">스레드 이전 사용 중</string>
+    <string name="core_tool_t3_thread_transfer_completed">스레드 이전 사용함</string>
+    <string name="core_tool_t3_thread_transfer_failed">스레드 이전 사용 실패</string>
+    <string name="core_tool_t3_thread_transfer_declined">스레드 이전 사용 거부됨</string>
+    <string name="core_tool_t3_thread_transfer_stopped">스레드 이전 사용 중지됨</string>
+    <string name="core_tool_t3_thread_fork">이 스레드 포크</string>
+    <string name="core_tool_t3_thread_fork_running">이 스레드 포크 중</string>
+    <string name="core_tool_t3_thread_fork_completed">이 스레드 포크 요청함</string>
+    <string name="core_tool_t3_thread_fork_failed">이 스레드 포크 실패</string>
+    <string name="core_tool_t3_thread_fork_declined">이 스레드 포크 거부됨</string>
+    <string name="core_tool_t3_thread_fork_stopped">이 스레드 포크 중지됨</string>
+    <string name="core_tool_t3_thread_merge_back">스레드 컨텍스트 병합</string>
+    <string name="core_tool_t3_thread_merge_back_running">스레드 컨텍스트 병합 중</string>
+    <string name="core_tool_t3_thread_merge_back_completed">스레드 컨텍스트 병합 요청함</string>
+    <string name="core_tool_t3_thread_merge_back_failed">스레드 컨텍스트 병합 실패</string>
+    <string name="core_tool_t3_thread_merge_back_declined">스레드 컨텍스트 병합 거부됨</string>
+    <string name="core_tool_t3_thread_merge_back_stopped">스레드 컨텍스트 병합 중지됨</string>
+    <string name="core_tool_t3_thread_search">스레드 내용 검색</string>
+    <string name="core_tool_t3_thread_search_running">스레드 내용 검색 중</string>
+    <string name="core_tool_t3_thread_search_completed">스레드 내용 검색함</string>
+    <string name="core_tool_t3_thread_search_failed">스레드 내용 검색 실패</string>
+    <string name="core_tool_t3_thread_search_declined">스레드 내용 검색 거부됨</string>
+    <string name="core_tool_t3_thread_search_stopped">스레드 내용 검색 중지됨</string>
+    <string name="core_tool_t3_thread_transfers">스레드 이전 읽기</string>
+    <string name="core_tool_t3_thread_transfers_running">스레드 이전 읽는 중</string>
+    <string name="core_tool_t3_thread_transfers_completed">스레드 이전 읽음</string>
+    <string name="core_tool_t3_thread_transfers_failed">스레드 이전 읽기 실패</string>
+    <string name="core_tool_t3_thread_transfers_declined">스레드 이전 읽기 거부됨</string>
+    <string name="core_tool_t3_thread_transfers_stopped">스레드 이전 읽기 중지됨</string>
+    <string name="core_tool_t3_thread_organize">스레드 분류</string>
+    <string name="core_tool_t3_thread_organize_running">스레드 분류 중</string>
+    <string name="core_tool_t3_thread_organize_completed">스레드 분류함</string>
+    <string name="core_tool_t3_thread_organize_failed">스레드 분류 실패</string>
+    <string name="core_tool_t3_thread_organize_declined">스레드 분류 거부됨</string>
+    <string name="core_tool_t3_thread_organize_stopped">스레드 분류 중지됨</string>
+    <string name="core_tool_t3_thread_update">T3 스레드 메타데이터 업데이트</string>
+    <string name="core_tool_t3_thread_update_running">T3 스레드 메타데이터 업데이트 중</string>
+    <string name="core_tool_t3_thread_update_completed">T3 스레드 메타데이터 업데이트함</string>
+    <string name="core_tool_t3_thread_update_failed">T3 스레드 메타데이터 업데이트 실패</string>
+    <string name="core_tool_t3_thread_update_declined">T3 스레드 메타데이터 업데이트 거부됨</string>
+    <string name="core_tool_t3_thread_update_stopped">T3 스레드 메타데이터 업데이트 중지됨</string>
+    <string name="core_tool_t3_worktree_list">작업 영역 브랜치 목록 조회</string>
+    <string name="core_tool_t3_worktree_list_running">작업 영역 브랜치 목록 조회 중</string>
+    <string name="core_tool_t3_worktree_list_completed">작업 영역 브랜치 목록 조회함</string>
+    <string name="core_tool_t3_worktree_list_failed">작업 영역 브랜치 목록 조회 실패</string>
+    <string name="core_tool_t3_worktree_list_declined">작업 영역 브랜치 목록 조회 거부됨</string>
+    <string name="core_tool_t3_worktree_list_stopped">작업 영역 브랜치 목록 조회 중지됨</string>
+    <string name="core_tool_t3_environment_read">환경 기본 설정 읽기</string>
+    <string name="core_tool_t3_environment_read_running">환경 기본 설정 읽는 중</string>
+    <string name="core_tool_t3_environment_read_completed">환경 기본 설정 읽음</string>
+    <string name="core_tool_t3_environment_read_failed">환경 기본 설정 읽기 실패</string>
+    <string name="core_tool_t3_environment_read_declined">환경 기본 설정 읽기 거부됨</string>
+    <string name="core_tool_t3_environment_read_stopped">환경 기본 설정 읽기 중지됨</string>
+    <string name="core_tool_t3_thread_handoff">이 스레드를 다른 환경으로 이동 요청</string>
+    <string name="core_tool_t3_thread_handoff_running">이 스레드를 다른 환경으로 이동 요청 중</string>
+    <string name="core_tool_t3_thread_handoff_completed">이 스레드를 다른 환경으로 이동 요청함</string>
+    <string name="core_tool_t3_thread_handoff_failed">이 스레드를 다른 환경으로 이동 요청 실패</string>
+    <string name="core_tool_t3_thread_handoff_declined">이 스레드를 다른 환경으로 이동 요청 거부됨</string>
+    <string name="core_tool_t3_thread_handoff_stopped">이 스레드를 다른 환경으로 이동 요청 중지됨</string>
+    <string name="core_tool_t3_environment_links">연결된 환경 목록 조회</string>
+    <string name="core_tool_t3_environment_links_running">연결된 환경 목록 조회 중</string>
+    <string name="core_tool_t3_environment_links_completed">연결된 환경 목록 조회함</string>
+    <string name="core_tool_t3_environment_links_failed">연결된 환경 목록 조회 실패</string>
+    <string name="core_tool_t3_environment_links_declined">연결된 환경 목록 조회 거부됨</string>
+    <string name="core_tool_t3_environment_links_stopped">연결된 환경 목록 조회 중지됨</string>
+    <string name="core_tool_t3_environment_link">환경 연결 요청</string>
+    <string name="core_tool_t3_environment_link_running">환경 연결 요청 중</string>
+    <string name="core_tool_t3_environment_link_completed">환경 연결 요청함</string>
+    <string name="core_tool_t3_environment_link_failed">환경 연결 요청 실패</string>
+    <string name="core_tool_t3_environment_link_declined">환경 연결 요청 거부됨</string>
+    <string name="core_tool_t3_environment_link_stopped">환경 연결 요청 중지됨</string>
+    <string name="core_tool_t3_environment_unlink">연결된 환경 삭제</string>
+    <string name="core_tool_t3_environment_unlink_running">연결된 환경 삭제 중</string>
+    <string name="core_tool_t3_environment_unlink_completed">연결된 환경 삭제함</string>
+    <string name="core_tool_t3_environment_unlink_failed">연결된 환경 삭제 실패</string>
+    <string name="core_tool_t3_environment_unlink_declined">연결된 환경 삭제 거부됨</string>
+    <string name="core_tool_t3_environment_unlink_stopped">연결된 환경 삭제 중지됨</string>
+    <string name="core_tool_t3_environment_preferences_update">환경 기본 설정 업데이트</string>
+    <string name="core_tool_t3_environment_preferences_update_running">환경 기본 설정 업데이트 중</string>
+    <string name="core_tool_t3_environment_preferences_update_completed">환경 기본 설정 업데이트함</string>
+    <string name="core_tool_t3_environment_preferences_update_failed">환경 기본 설정 업데이트 실패</string>
+    <string name="core_tool_t3_environment_preferences_update_declined">환경 기본 설정 업데이트 거부됨</string>
+    <string name="core_tool_t3_environment_preferences_update_stopped">환경 기본 설정 업데이트 중지됨</string>
+    <string name="core_tool_t3_theme_read">테마 읽기</string>
+    <string name="core_tool_t3_theme_read_running">테마 읽는 중</string>
+    <string name="core_tool_t3_theme_read_completed">테마 읽음</string>
+    <string name="core_tool_t3_theme_read_failed">테마 읽기 실패</string>
+    <string name="core_tool_t3_theme_read_declined">테마 읽기 거부됨</string>
+    <string name="core_tool_t3_theme_read_stopped">테마 읽기 중지됨</string>
+    <string name="core_tool_t3_theme_set">테마 설정</string>
+    <string name="core_tool_t3_theme_set_running">테마 설정 중</string>
+    <string name="core_tool_t3_theme_set_completed">테마 설정함</string>
+    <string name="core_tool_t3_theme_set_failed">테마 설정 실패</string>
+    <string name="core_tool_t3_theme_set_declined">테마 설정 거부됨</string>
+    <string name="core_tool_t3_theme_set_stopped">테마 설정 중지됨</string>
+    <string name="core_tool_t3_widget_set">홈 화면 위젯 설정</string>
+    <string name="core_tool_t3_widget_set_running">홈 화면 위젯 설정 중</string>
+    <string name="core_tool_t3_widget_set_completed">홈 화면 위젯 설정함</string>
+    <string name="core_tool_t3_widget_set_failed">홈 화면 위젯 설정 실패</string>
+    <string name="core_tool_t3_widget_set_declined">홈 화면 위젯 설정 거부됨</string>
+    <string name="core_tool_t3_widget_set_stopped">홈 화면 위젯 설정 중지됨</string>
+    <string name="core_tool_t3_widget_list">홈 화면 위젯 목록 조회</string>
+    <string name="core_tool_t3_widget_list_running">홈 화면 위젯 목록 조회 중</string>
+    <string name="core_tool_t3_widget_list_completed">홈 화면 위젯 목록 조회함</string>
+    <string name="core_tool_t3_widget_list_failed">홈 화면 위젯 목록 조회 실패</string>
+    <string name="core_tool_t3_widget_list_declined">홈 화면 위젯 목록 조회 거부됨</string>
+    <string name="core_tool_t3_widget_list_stopped">홈 화면 위젯 목록 조회 중지됨</string>
+    <string name="core_tool_t3_widget_delete">홈 화면 위젯 삭제</string>
+    <string name="core_tool_t3_widget_delete_running">홈 화면 위젯 삭제 중</string>
+    <string name="core_tool_t3_widget_delete_completed">홈 화면 위젯 삭제함</string>
+    <string name="core_tool_t3_widget_delete_failed">홈 화면 위젯 삭제 실패</string>
+    <string name="core_tool_t3_widget_delete_declined">홈 화면 위젯 삭제 거부됨</string>
+    <string name="core_tool_t3_widget_delete_stopped">홈 화면 위젯 삭제 중지됨</string>
+    <string name="core_tool_t3_mcp_servers_read">MCP 서버 목록 조회</string>
+    <string name="core_tool_t3_mcp_servers_read_running">MCP 서버 목록 조회 중</string>
+    <string name="core_tool_t3_mcp_servers_read_completed">MCP 서버 목록 조회함</string>
+    <string name="core_tool_t3_mcp_servers_read_failed">MCP 서버 목록 조회 실패</string>
+    <string name="core_tool_t3_mcp_servers_read_declined">MCP 서버 목록 조회 거부됨</string>
+    <string name="core_tool_t3_mcp_servers_read_stopped">MCP 서버 목록 조회 중지됨</string>
+    <string name="core_tool_t3_mcp_server_update">MCP 서버 설정</string>
+    <string name="core_tool_t3_mcp_server_update_running">MCP 서버 설정 중</string>
+    <string name="core_tool_t3_mcp_server_update_completed">MCP 서버 설정함</string>
+    <string name="core_tool_t3_mcp_server_update_failed">MCP 서버 설정 실패</string>
+    <string name="core_tool_t3_mcp_server_update_declined">MCP 서버 설정 거부됨</string>
+    <string name="core_tool_t3_mcp_server_update_stopped">MCP 서버 설정 중지됨</string>
+    <string name="core_tool_t3_thread_launch">프로젝트 스레드 시작</string>
+    <string name="core_tool_t3_thread_launch_running">프로젝트 스레드 시작 중</string>
+    <string name="core_tool_t3_thread_launch_completed">프로젝트 스레드 시작함</string>
+    <string name="core_tool_t3_thread_launch_failed">프로젝트 스레드 시작 실패</string>
+    <string name="core_tool_t3_thread_launch_declined">프로젝트 스레드 시작 거부됨</string>
+    <string name="core_tool_t3_thread_launch_stopped">프로젝트 스레드 시작 중지됨</string>
+    <string name="core_tool_t3_thread_import">다른 환경에서 스레드 가져오기</string>
+    <string name="core_tool_t3_thread_import_running">다른 환경에서 스레드 가져오는 중</string>
+    <string name="core_tool_t3_thread_import_completed">다른 환경에서 스레드 가져옴</string>
+    <string name="core_tool_t3_thread_import_failed">다른 환경에서 스레드 가져오기 실패</string>
+    <string name="core_tool_t3_thread_import_declined">다른 환경에서 스레드 가져오기 거부됨</string>
+    <string name="core_tool_t3_thread_import_stopped">다른 환경에서 스레드 가져오기 중지됨</string>
+    <string name="core_tool_t3_project_list">프로젝트 목록 조회</string>
+    <string name="core_tool_t3_project_list_running">프로젝트 목록 조회 중</string>
+    <string name="core_tool_t3_project_list_completed">프로젝트 목록 조회함</string>
+    <string name="core_tool_t3_project_list_failed">프로젝트 목록 조회 실패</string>
+    <string name="core_tool_t3_project_list_declined">프로젝트 목록 조회 거부됨</string>
+    <string name="core_tool_t3_project_list_stopped">프로젝트 목록 조회 중지됨</string>
+    <string name="core_tool_t3_project_read">프로젝트 읽기</string>
+    <string name="core_tool_t3_project_read_running">프로젝트 읽는 중</string>
+    <string name="core_tool_t3_project_read_completed">프로젝트 읽음</string>
+    <string name="core_tool_t3_project_read_failed">프로젝트 읽기 실패</string>
+    <string name="core_tool_t3_project_read_declined">프로젝트 읽기 거부됨</string>
+    <string name="core_tool_t3_project_read_stopped">프로젝트 읽기 중지됨</string>
+    <string name="core_tool_t3_project_create">프로젝트 등록</string>
+    <string name="core_tool_t3_project_create_running">프로젝트 등록 중</string>
+    <string name="core_tool_t3_project_create_completed">프로젝트 등록함</string>
+    <string name="core_tool_t3_project_create_failed">프로젝트 등록 실패</string>
+    <string name="core_tool_t3_project_create_declined">프로젝트 등록 거부됨</string>
+    <string name="core_tool_t3_project_create_stopped">프로젝트 등록 중지됨</string>
+    <string name="core_tool_t3_project_update">프로젝트 업데이트</string>
+    <string name="core_tool_t3_project_update_running">프로젝트 업데이트 중</string>
+    <string name="core_tool_t3_project_update_completed">프로젝트 업데이트함</string>
+    <string name="core_tool_t3_project_update_failed">프로젝트 업데이트 실패</string>
+    <string name="core_tool_t3_project_update_declined">프로젝트 업데이트 거부됨</string>
+    <string name="core_tool_t3_project_update_stopped">프로젝트 업데이트 중지됨</string>
+    <string name="core_tool_t3_project_delete">프로젝트 삭제</string>
+    <string name="core_tool_t3_project_delete_running">프로젝트 삭제 중</string>
+    <string name="core_tool_t3_project_delete_completed">프로젝트 삭제함</string>
+    <string name="core_tool_t3_project_delete_failed">프로젝트 삭제 실패</string>
+    <string name="core_tool_t3_project_delete_declined">프로젝트 삭제 거부됨</string>
+    <string name="core_tool_t3_project_delete_stopped">프로젝트 삭제 중지됨</string>
+    <string name="core_tool_t3_project_clone">저장소 복제</string>
+    <string name="core_tool_t3_project_clone_running">저장소 복제 중</string>
+    <string name="core_tool_t3_project_clone_completed">저장소 복제함</string>
+    <string name="core_tool_t3_project_clone_failed">저장소 복제 실패</string>
+    <string name="core_tool_t3_project_clone_declined">저장소 복제 거부됨</string>
+    <string name="core_tool_t3_project_clone_stopped">저장소 복제 중지됨</string>
+    <string name="core_tool_t3_attachment_prepare_upload">첨부 파일 업로드 준비</string>
+    <string name="core_tool_t3_attachment_prepare_upload_running">첨부 파일 업로드 준비 중</string>
+    <string name="core_tool_t3_attachment_prepare_upload_completed">첨부 파일 업로드 준비함</string>
+    <string name="core_tool_t3_attachment_prepare_upload_failed">첨부 파일 업로드 준비 실패</string>
+    <string name="core_tool_t3_attachment_prepare_upload_declined">첨부 파일 업로드 준비 거부됨</string>
+    <string name="core_tool_t3_attachment_prepare_upload_stopped">첨부 파일 업로드 준비 중지됨</string>
+    <string name="core_tool_t3_attachment_discard">대기 중인 첨부 파일 삭제</string>
+    <string name="core_tool_t3_attachment_discard_running">대기 중인 첨부 파일 삭제 중</string>
+    <string name="core_tool_t3_attachment_discard_completed">대기 중인 첨부 파일 삭제함</string>
+    <string name="core_tool_t3_attachment_discard_failed">대기 중인 첨부 파일 삭제 실패</string>
+    <string name="core_tool_t3_attachment_discard_declined">대기 중인 첨부 파일 삭제 거부됨</string>
+    <string name="core_tool_t3_attachment_discard_stopped">대기 중인 첨부 파일 삭제 중지됨</string>
+    <string name="core_tool_t3_thread_send_attachments">첨부 파일 보내기</string>
+    <string name="core_tool_t3_thread_send_attachments_running">첨부 파일 보내는 중</string>
+    <string name="core_tool_t3_thread_send_attachments_completed">첨부 파일 보냄</string>
+    <string name="core_tool_t3_thread_send_attachments_failed">첨부 파일 보내기 실패</string>
+    <string name="core_tool_t3_thread_send_attachments_declined">첨부 파일 보내기 거부됨</string>
+    <string name="core_tool_t3_thread_send_attachments_stopped">첨부 파일 보내기 중지됨</string>
+    <string name="core_tool_html_preview">HTML 페이지 미리 보기</string>
+    <string name="core_tool_html_preview_running">HTML 페이지 미리 보는 중</string>
+    <string name="core_tool_html_preview_completed">HTML 페이지 미리 봄</string>
+    <string name="core_tool_html_preview_failed">HTML 페이지 미리 보기 실패</string>
+    <string name="core_tool_html_preview_declined">HTML 페이지 미리 보기 거부됨</string>
+    <string name="core_tool_html_preview_stopped">HTML 페이지 미리 보기 중지됨</string>
+    <string name="core_tool_html_render">HTML 페이지 렌더링</string>
+    <string name="core_tool_html_render_running">HTML 페이지 렌더링 중</string>
+    <string name="core_tool_html_render_completed">HTML 페이지 렌더링함</string>
+    <string name="core_tool_html_render_failed">HTML 페이지 렌더링 실패</string>
+    <string name="core_tool_html_render_declined">HTML 페이지 렌더링 거부됨</string>
+    <string name="core_tool_html_render_stopped">HTML 페이지 렌더링 중지됨</string>
+    <string name="core_tool_send_to_user">메시지 보내기</string>
+    <string name="core_tool_send_to_user_running">메시지 보내는 중</string>
+    <string name="core_tool_send_to_user_completed">메시지 보냄</string>
+    <string name="core_tool_send_to_user_failed">메시지 보내기 실패</string>
+    <string name="core_tool_send_to_user_declined">메시지 보내기 거부됨</string>
+    <string name="core_tool_send_to_user_stopped">메시지 보내기 중지됨</string>
+    <string name="core_tool_t3_feedback">T3 피드백 작성</string>
+    <string name="core_tool_t3_feedback_running">T3 피드백 작성 중</string>
+    <string name="core_tool_t3_feedback_completed">T3 피드백 작성함</string>
+    <string name="core_tool_t3_feedback_failed">T3 피드백 작성 실패</string>
+    <string name="core_tool_t3_feedback_declined">T3 피드백 작성 거부됨</string>
+    <string name="core_tool_t3_feedback_stopped">T3 피드백 작성 중지됨</string>
+    <string name="core_tool_tool_search">T3 도구 검색</string>
+    <string name="core_tool_tool_search_running">T3 도구 검색 중</string>
+    <string name="core_tool_tool_search_completed">T3 도구 검색함</string>
+    <string name="core_tool_tool_search_failed">T3 도구 검색 실패</string>
+    <string name="core_tool_tool_search_declined">T3 도구 검색 거부됨</string>
+    <string name="core_tool_tool_search_stopped">T3 도구 검색 중지됨</string>
+    <string name="core_tool_preview_status">미리 보기 브라우저 상태 조회</string>
+    <string name="core_tool_preview_status_running">미리 보기 브라우저 상태 조회 중</string>
+    <string name="core_tool_preview_status_completed">미리 보기 브라우저 상태 조회함</string>
+    <string name="core_tool_preview_status_failed">미리 보기 브라우저 상태 조회 실패</string>
+    <string name="core_tool_preview_status_declined">미리 보기 브라우저 상태 조회 거부됨</string>
+    <string name="core_tool_preview_status_stopped">미리 보기 브라우저 상태 조회 중지됨</string>
+    <string name="core_tool_preview_open">미리 보기 브라우저에서 페이지 열기</string>
+    <string name="core_tool_preview_open_running">미리 보기 브라우저에서 페이지 여는 중</string>
+    <string name="core_tool_preview_open_completed">미리 보기 브라우저에서 페이지 엶</string>
+    <string name="core_tool_preview_open_failed">미리 보기 브라우저에서 페이지 열기 실패</string>
+    <string name="core_tool_preview_open_declined">미리 보기 브라우저에서 페이지 열기 거부됨</string>
+    <string name="core_tool_preview_open_stopped">미리 보기 브라우저에서 페이지 열기 중지됨</string>
+    <string name="core_tool_preview_navigate">미리 보기 브라우저 탐색</string>
+    <string name="core_tool_preview_navigate_running">미리 보기 브라우저 탐색 중</string>
+    <string name="core_tool_preview_navigate_completed">미리 보기 브라우저 탐색함</string>
+    <string name="core_tool_preview_navigate_failed">미리 보기 브라우저 탐색 실패</string>
+    <string name="core_tool_preview_navigate_declined">미리 보기 브라우저 탐색 거부됨</string>
+    <string name="core_tool_preview_navigate_stopped">미리 보기 브라우저 탐색 중지됨</string>
+    <string name="core_tool_preview_dialog">미리 보기 브라우저 대화 상자에 응답</string>
+    <string name="core_tool_preview_dialog_running">미리 보기 브라우저 대화 상자에 응답 중</string>
+    <string name="core_tool_preview_dialog_completed">미리 보기 브라우저 대화 상자에 응답함</string>
+    <string name="core_tool_preview_dialog_failed">미리 보기 브라우저 대화 상자에 응답 실패</string>
+    <string name="core_tool_preview_dialog_declined">미리 보기 브라우저 대화 상자에 응답 거부됨</string>
+    <string name="core_tool_preview_dialog_stopped">미리 보기 브라우저 대화 상자에 응답 중지됨</string>
+    <string name="core_tool_preview_snapshot">미리 보기 페이지 스냅샷 찍기</string>
+    <string name="core_tool_preview_snapshot_running">미리 보기 페이지 스냅샷 찍는 중</string>
+    <string name="core_tool_preview_snapshot_completed">미리 보기 페이지 스냅샷 찍음</string>
+    <string name="core_tool_preview_snapshot_failed">미리 보기 페이지 스냅샷 찍기 실패</string>
+    <string name="core_tool_preview_snapshot_declined">미리 보기 페이지 스냅샷 찍기 거부됨</string>
+    <string name="core_tool_preview_snapshot_stopped">미리 보기 페이지 스냅샷 찍기 중지됨</string>
+    <string name="core_tool_preview_act">미리 보기 브라우저 사용</string>
+    <string name="core_tool_preview_act_running">미리 보기 브라우저 사용 중</string>
+    <string name="core_tool_preview_act_completed">미리 보기 브라우저 사용함</string>
+    <string name="core_tool_preview_act_failed">미리 보기 브라우저 사용 실패</string>
+    <string name="core_tool_preview_act_declined">미리 보기 브라우저 사용 거부됨</string>
+    <string name="core_tool_preview_act_stopped">미리 보기 브라우저 사용 중지됨</string>
+    <string name="core_tool_preview_click">미리 보기 브라우저에서 클릭</string>
+    <string name="core_tool_preview_click_running">미리 보기 브라우저에서 클릭 중</string>
+    <string name="core_tool_preview_click_completed">미리 보기 브라우저에서 클릭함</string>
+    <string name="core_tool_preview_click_failed">미리 보기 브라우저에서 클릭 실패</string>
+    <string name="core_tool_preview_click_declined">미리 보기 브라우저에서 클릭 거부됨</string>
+    <string name="core_tool_preview_click_stopped">미리 보기 브라우저에서 클릭 중지됨</string>
+    <string name="core_tool_preview_press">미리 보기 브라우저에서 키 누르기</string>
+    <string name="core_tool_preview_press_running">미리 보기 브라우저에서 키 누르는 중</string>
+    <string name="core_tool_preview_press_completed">미리 보기 브라우저에서 키 누름</string>
+    <string name="core_tool_preview_press_failed">미리 보기 브라우저에서 키 누르기 실패</string>
+    <string name="core_tool_preview_press_declined">미리 보기 브라우저에서 키 누르기 거부됨</string>
+    <string name="core_tool_preview_press_stopped">미리 보기 브라우저에서 키 누르기 중지됨</string>
+    <string name="core_tool_preview_type">미리 보기 브라우저에 입력</string>
+    <string name="core_tool_preview_type_running">미리 보기 브라우저에 입력 중</string>
+    <string name="core_tool_preview_type_completed">미리 보기 브라우저에 입력함</string>
+    <string name="core_tool_preview_type_failed">미리 보기 브라우저에 입력 실패</string>
+    <string name="core_tool_preview_type_declined">미리 보기 브라우저에 입력 거부됨</string>
+    <string name="core_tool_preview_type_stopped">미리 보기 브라우저에 입력 중지됨</string>
+    <string name="core_tool_preview_hover">미리 보기 브라우저에서 마우스 올리기</string>
+    <string name="core_tool_preview_hover_running">미리 보기 브라우저에서 마우스 올리는 중</string>
+    <string name="core_tool_preview_hover_completed">미리 보기 브라우저에서 마우스 올림</string>
+    <string name="core_tool_preview_hover_failed">미리 보기 브라우저에서 마우스 올리기 실패</string>
+    <string name="core_tool_preview_hover_declined">미리 보기 브라우저에서 마우스 올리기 거부됨</string>
+    <string name="core_tool_preview_hover_stopped">미리 보기 브라우저에서 마우스 올리기 중지됨</string>
+    <string name="core_tool_preview_select">미리 보기 브라우저에서 옵션 선택</string>
+    <string name="core_tool_preview_select_running">미리 보기 브라우저에서 옵션 선택 중</string>
+    <string name="core_tool_preview_select_completed">미리 보기 브라우저에서 옵션 선택함</string>
+    <string name="core_tool_preview_select_failed">미리 보기 브라우저에서 옵션 선택 실패</string>
+    <string name="core_tool_preview_select_declined">미리 보기 브라우저에서 옵션 선택 거부됨</string>
+    <string name="core_tool_preview_select_stopped">미리 보기 브라우저에서 옵션 선택 중지됨</string>
+    <string name="core_tool_preview_drag">미리 보기 브라우저에서 드래그</string>
+    <string name="core_tool_preview_drag_running">미리 보기 브라우저에서 드래그 중</string>
+    <string name="core_tool_preview_drag_completed">미리 보기 브라우저에서 드래그함</string>
+    <string name="core_tool_preview_drag_failed">미리 보기 브라우저에서 드래그 실패</string>
+    <string name="core_tool_preview_drag_declined">미리 보기 브라우저에서 드래그 거부됨</string>
+    <string name="core_tool_preview_drag_stopped">미리 보기 브라우저에서 드래그 중지됨</string>
+    <string name="core_tool_preview_upload">미리 보기 브라우저에 파일 업로드</string>
+    <string name="core_tool_preview_upload_running">미리 보기 브라우저에 파일 업로드 중</string>
+    <string name="core_tool_preview_upload_completed">미리 보기 브라우저에 파일 업로드함</string>
+    <string name="core_tool_preview_upload_failed">미리 보기 브라우저에 파일 업로드 실패</string>
+    <string name="core_tool_preview_upload_declined">미리 보기 브라우저에 파일 업로드 거부됨</string>
+    <string name="core_tool_preview_upload_stopped">미리 보기 브라우저에 파일 업로드 중지됨</string>
+    <string name="core_tool_preview_scroll">미리 보기 브라우저 스크롤</string>
+    <string name="core_tool_preview_scroll_running">미리 보기 브라우저 스크롤 중</string>
+    <string name="core_tool_preview_scroll_completed">미리 보기 브라우저 스크롤함</string>
+    <string name="core_tool_preview_scroll_failed">미리 보기 브라우저 스크롤 실패</string>
+    <string name="core_tool_preview_scroll_declined">미리 보기 브라우저 스크롤 거부됨</string>
+    <string name="core_tool_preview_scroll_stopped">미리 보기 브라우저 스크롤 중지됨</string>
+    <string name="core_tool_preview_resize">미리 보기 브라우저 크기 조정</string>
+    <string name="core_tool_preview_resize_running">미리 보기 브라우저 크기 조정 중</string>
+    <string name="core_tool_preview_resize_completed">미리 보기 브라우저 크기 조정함</string>
+    <string name="core_tool_preview_resize_failed">미리 보기 브라우저 크기 조정 실패</string>
+    <string name="core_tool_preview_resize_declined">미리 보기 브라우저 크기 조정 거부됨</string>
+    <string name="core_tool_preview_resize_stopped">미리 보기 브라우저 크기 조정 중지됨</string>
+    <string name="core_tool_preview_evaluate">미리 보기 브라우저에서 스크립트 실행</string>
+    <string name="core_tool_preview_evaluate_running">미리 보기 브라우저에서 스크립트 실행 중</string>
+    <string name="core_tool_preview_evaluate_completed">미리 보기 브라우저에서 스크립트 실행함</string>
+    <string name="core_tool_preview_evaluate_failed">미리 보기 브라우저에서 스크립트 실행 실패</string>
+    <string name="core_tool_preview_evaluate_declined">미리 보기 브라우저에서 스크립트 실행 거부됨</string>
+    <string name="core_tool_preview_evaluate_stopped">미리 보기 브라우저에서 스크립트 실행 중지됨</string>
+    <string name="core_tool_preview_wait_for">미리 보기 페이지 기다리기</string>
+    <string name="core_tool_preview_wait_for_running">미리 보기 페이지 기다리는 중</string>
+    <string name="core_tool_preview_wait_for_completed">미리 보기 페이지 기다림</string>
+    <string name="core_tool_preview_wait_for_failed">미리 보기 페이지 기다리기 실패</string>
+    <string name="core_tool_preview_wait_for_declined">미리 보기 페이지 기다리기 거부됨</string>
+    <string name="core_tool_preview_wait_for_stopped">미리 보기 페이지 기다리기 중지됨</string>
+    <string name="core_tool_preview_set_appearance">미리 보기 브라우저 모양 설정</string>
+    <string name="core_tool_preview_set_appearance_running">미리 보기 브라우저 모양 설정 중</string>
+    <string name="core_tool_preview_set_appearance_failed">미리 보기 브라우저 모양 설정 실패</string>
+    <string name="core_tool_preview_set_appearance_declined">미리 보기 브라우저 모양 설정 거부됨</string>
+    <string name="core_tool_preview_set_appearance_stopped">미리 보기 브라우저 모양 설정 중지됨</string>
+    <string name="core_tool_preview_recording_start">미리 보기 브라우저 녹화 시작</string>
+    <string name="core_tool_preview_recording_start_running">미리 보기 브라우저 녹화 시작 중</string>
+    <string name="core_tool_preview_recording_start_completed">미리 보기 브라우저 녹화 시작함</string>
+    <string name="core_tool_preview_recording_start_failed">미리 보기 브라우저 녹화 시작 실패</string>
+    <string name="core_tool_preview_recording_start_declined">미리 보기 브라우저 녹화 시작 거부됨</string>
+    <string name="core_tool_preview_recording_start_stopped">미리 보기 브라우저 녹화 시작 중지됨</string>
+    <string name="core_tool_preview_recording_stop">미리 보기 브라우저 녹화 중지</string>
+    <string name="core_tool_preview_recording_stop_running">미리 보기 브라우저 녹화 중지하는 중</string>
+    <string name="core_tool_preview_recording_stop_completed">미리 보기 브라우저 녹화 중지함</string>
+    <string name="core_tool_preview_recording_stop_failed">미리 보기 브라우저 녹화 중지 실패</string>
+    <string name="core_tool_preview_recording_stop_declined">미리 보기 브라우저 녹화 중지 거부됨</string>
+    <string name="core_tool_preview_recording_stop_stopped">미리 보기 브라우저 녹화 중지 중단됨</string>
+    <string name="core_tool_t3_preview_list">미리 보기 탭 목록 조회</string>
+    <string name="core_tool_t3_preview_list_running">미리 보기 탭 목록 조회 중</string>
+    <string name="core_tool_t3_preview_list_completed">미리 보기 탭 목록 조회함</string>
+    <string name="core_tool_t3_preview_list_failed">미리 보기 탭 목록 조회 실패</string>
+    <string name="core_tool_t3_preview_list_declined">미리 보기 탭 목록 조회 거부됨</string>
+    <string name="core_tool_t3_preview_list_stopped">미리 보기 탭 목록 조회 중지됨</string>
+    <string name="core_tool_t3_preview_close">미리 보기 탭 닫기</string>
+    <string name="core_tool_t3_preview_close_running">미리 보기 탭 닫는 중</string>
+    <string name="core_tool_t3_preview_close_completed">미리 보기 탭 닫음</string>
+    <string name="core_tool_t3_preview_close_failed">미리 보기 탭 닫기 실패</string>
+    <string name="core_tool_t3_preview_close_declined">미리 보기 탭 닫기 거부됨</string>
+    <string name="core_tool_t3_preview_close_stopped">미리 보기 탭 닫기 중지됨</string>
+    <string name="core_tool_device_list">시뮬레이터 및 에뮬레이터 목록 조회</string>
+    <string name="core_tool_device_list_running">시뮬레이터 및 에뮬레이터 목록 조회 중</string>
+    <string name="core_tool_device_list_completed">시뮬레이터 및 에뮬레이터 목록 조회함</string>
+    <string name="core_tool_device_list_failed">시뮬레이터 및 에뮬레이터 목록 조회 실패</string>
+    <string name="core_tool_device_list_declined">시뮬레이터 및 에뮬레이터 목록 조회 거부됨</string>
+    <string name="core_tool_device_list_stopped">시뮬레이터 및 에뮬레이터 목록 조회 중지됨</string>
+    <string name="core_tool_device_open">기기 패널에서 기기 열기</string>
+    <string name="core_tool_device_open_running">기기 패널에서 기기 여는 중</string>
+    <string name="core_tool_device_open_completed">기기 패널에서 기기 엶</string>
+    <string name="core_tool_device_open_failed">기기 패널에서 기기 열기 실패</string>
+    <string name="core_tool_device_open_declined">기기 패널에서 기기 열기 거부됨</string>
+    <string name="core_tool_device_open_stopped">기기 패널에서 기기 열기 중지됨</string>
+    <string name="core_tool_device_screenshot">기기 스크린샷 찍기</string>
+    <string name="core_tool_device_screenshot_running">기기 스크린샷 찍는 중</string>
+    <string name="core_tool_device_screenshot_completed">기기 스크린샷 찍음</string>
+    <string name="core_tool_device_screenshot_failed">기기 스크린샷 찍기 실패</string>
+    <string name="core_tool_device_screenshot_declined">기기 스크린샷 찍기 거부됨</string>
+    <string name="core_tool_device_screenshot_stopped">기기 스크린샷 찍기 중지됨</string>
+    <string name="core_tool_device_close">기기 닫기</string>
+    <string name="core_tool_device_close_running">기기 닫는 중</string>
+    <string name="core_tool_device_close_completed">기기 닫음</string>
+    <string name="core_tool_device_close_failed">기기 닫기 실패</string>
+    <string name="core_tool_device_close_declined">기기 닫기 거부됨</string>
+    <string name="core_tool_device_close_stopped">기기 닫기 중지됨</string>
+    <string name="core_tool_pull_request_search">풀 리퀘스트 검색</string>
+    <string name="core_tool_pull_request_search_running">풀 리퀘스트 검색 중</string>
+    <string name="core_tool_pull_request_search_completed">풀 리퀘스트 검색함</string>
+    <string name="core_tool_pull_request_search_failed">풀 리퀘스트 검색 실패</string>
+    <string name="core_tool_pull_request_search_declined">풀 리퀘스트 검색 거부됨</string>
+    <string name="core_tool_pull_request_search_stopped">풀 리퀘스트 검색 중지됨</string>
+    <string name="core_tool_t3_mcp_server_remove">MCP 서버 제거</string>
+    <string name="core_tool_t3_mcp_server_remove_running">MCP 서버 제거 중</string>
+    <string name="core_tool_t3_mcp_server_remove_completed">MCP 서버 제거함</string>
+    <string name="core_tool_t3_mcp_server_remove_failed">MCP 서버 제거 실패</string>
+    <string name="core_tool_t3_mcp_server_remove_declined">MCP 서버 제거 거부됨</string>
+    <string name="core_tool_t3_mcp_server_remove_stopped">MCP 서버 제거 중지됨</string>
+    <plurals name="core_tool_calls_delegate">
+        <item quantity="other">작업 %1$d개 위임함</item>
+    </plurals>
+    <plurals name="core_tool_calls_delegate_tried">
+        <item quantity="other">작업 %1$d개 위임 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt">
+        <item quantity="other">스레드 %1$d개 중단 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt_tried">
+        <item quantity="other">스레드 %1$d개 중단 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop">
+        <item quantity="other">워크플로 %1$d개 중지 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop_tried">
+        <item quantity="other">워크플로 %1$d개 중지 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel">
+        <item quantity="other">작업 %1$d개 취소 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel_tried">
+        <item quantity="other">작업 %1$d개 취소 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create">
+        <item quantity="other">작업 %1$d개 예약함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create_tried">
+        <item quantity="other">작업 %1$d개 예약 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update">
+        <item quantity="other">예약된 작업 %1$d개 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update_tried">
+        <item quantity="other">예약된 작업 %1$d개 업데이트 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete">
+        <item quantity="other">예약된 작업 %1$d개 삭제 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete_tried">
+        <item quantity="other">예약된 작업 %1$d개 삭제 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run">
+        <item quantity="other">예약된 작업 실행 %1$d회 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run_tried">
+        <item quantity="other">예약된 작업 실행 요청 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork">
+        <item quantity="other">스레드 포크 %1$d회 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork_tried">
+        <item quantity="other">스레드 포크 요청 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge">
+        <item quantity="other">컨텍스트 병합 %1$d회 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge_tried">
+        <item quantity="other">컨텍스트 병합 요청 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update">
+        <item quantity="other">스레드 %1$d개 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update_tried">
+        <item quantity="other">스레드 %1$d개 업데이트 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read">
+        <item quantity="other">대기 메시지 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read_tried">
+        <item quantity="other">대기 메시지 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit">
+        <item quantity="other">대기 메시지 %1$d개 편집함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit_tried">
+        <item quantity="other">대기 메시지 %1$d개 편집 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel">
+        <item quantity="other">대기 중인 실행 %1$d개 취소 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel_tried">
+        <item quantity="other">대기 중인 실행 %1$d개 취소 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder">
+        <item quantity="other">대기 중인 실행 %1$d개 순서 변경함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder_tried">
+        <item quantity="other">대기 중인 실행 %1$d개 순서 변경 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer">
+        <item quantity="other">대기 메시지 %1$d개로 방향 조정 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer_tried">
+        <item quantity="other">대기 메시지 %1$d개로 방향 조정 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read">
+        <item quantity="other">대기 중인 질문 요청 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read_tried">
+        <item quantity="other">대기 중인 질문 요청 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond">
+        <item quantity="other">대기 중인 질문 요청 %1$d개에 답변함</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond_tried">
+        <item quantity="other">대기 중인 질문 요청 %1$d개에 답변 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request">
+        <item quantity="other">시크릿 %1$d개 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request_tried">
+        <item quantity="other">시크릿 %1$d개 요청 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff">
+        <item quantity="other">워크트리 %1$d개로 넘김</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff_tried">
+        <item quantity="other">워크트리 %1$d개로 넘기기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read">
+        <item quantity="other">프로젝트 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read_tried">
+        <item quantity="other">프로젝트 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create">
+        <item quantity="other">프로젝트 %1$d개 등록함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create_tried">
+        <item quantity="other">프로젝트 %1$d개 등록 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update">
+        <item quantity="other">프로젝트 %1$d개 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update_tried">
+        <item quantity="other">프로젝트 %1$d개 업데이트 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete">
+        <item quantity="other">프로젝트 %1$d개 삭제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete_tried">
+        <item quantity="other">프로젝트 %1$d개 삭제 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone">
+        <item quantity="other">저장소 %1$d개 복제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone_tried">
+        <item quantity="other">저장소 %1$d개 복제 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link">
+        <item quantity="other">환경 %1$d개 연결 요청함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link_tried">
+        <item quantity="other">환경 %1$d개 연결 요청 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink">
+        <item quantity="other">연결된 환경 %1$d개 삭제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink_tried">
+        <item quantity="other">연결된 환경 %1$d개 삭제 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare">
+        <item quantity="other">첨부 파일 업로드 %1$d개 준비함</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare_tried">
+        <item quantity="other">첨부 파일 업로드 %1$d개 준비 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard">
+        <item quantity="other">대기 중인 첨부 파일 %1$d개 삭제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard_tried">
+        <item quantity="other">대기 중인 첨부 파일 %1$d개 삭제 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보는 중</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr_tried">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보기 중지함</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr_tried">
+        <item quantity="other">풀 리퀘스트 %1$d개 지켜보기 중지 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide">
+        <item quantity="other">검토 가이드 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide_tried">
+        <item quantity="other">검토 가이드 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues">
+        <item quantity="other">이슈 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues_tried">
+        <item quantity="other">이슈 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue">
+        <item quantity="other">이슈 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue_tried">
+        <item quantity="other">이슈 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue">
+        <item quantity="other">이슈 %1$d개 작성함</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue_tried">
+        <item quantity="other">이슈 %1$d개 작성 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue">
+        <item quantity="other">이슈 %1$d개에 댓글 작성함</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue_tried">
+        <item quantity="other">이슈 %1$d개에 댓글 작성 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state">
+        <item quantity="other">이슈 %1$d개 상태 변경함</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state_tried">
+        <item quantity="other">이슈 %1$d개 상태 변경 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue">
+        <item quantity="other">이슈 %1$d개 연결함</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue_tried">
+        <item quantity="other">이슈 %1$d개 연결 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue">
+        <item quantity="other">이슈 %1$d개 연결 해제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue_tried">
+        <item quantity="other">이슈 %1$d개 연결 해제 시도함</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_once">연결된 이슈 확인함</string>
+    <plurals name="core_tool_calls_list_thread_issues">
+        <item quantity="other">연결된 이슈 %1$d회 확인함</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_tried_once">연결된 이슈 확인 시도함</string>
+    <plurals name="core_tool_calls_list_thread_issues_tried">
+        <item quantity="other">연결된 이슈 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview">
+        <item quantity="other">HTML 페이지 %1$d개 미리 봄</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview_tried">
+        <item quantity="other">HTML 페이지 %1$d개 미리 보기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render">
+        <item quantity="other">HTML 페이지 %1$d개 렌더링함</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render_tried">
+        <item quantity="other">HTML 페이지 %1$d개 렌더링 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user">
+        <item quantity="other">메시지 %1$d개 보냄</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user_tried">
+        <item quantity="other">메시지 %1$d개 전송 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback">
+        <item quantity="other">T3 피드백 보고서 %1$d개 작성함</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback_tried">
+        <item quantity="other">T3 피드백 보고서 %1$d개 작성 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search">
+        <item quantity="other">T3 도구 %1$d회 검색함</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search_tried">
+        <item quantity="other">T3 도구 검색 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list">
+        <item quantity="other">스레드 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list_tried">
+        <item quantity="other">스레드 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status">
+        <item quantity="other">작업 상태 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status_tried">
+        <item quantity="other">작업 상태 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait">
+        <item quantity="other">백그라운드 대기 %1$d회 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait_tried">
+        <item quantity="other">백그라운드 대기 업데이트 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list">
+        <item quantity="other">예약된 작업 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list_tried">
+        <item quantity="other">예약된 작업 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration">
+        <item quantity="other">스레드 구성 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration_tried">
+        <item quantity="other">스레드 구성 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure">
+        <item quantity="other">스레드 모델 %1$d회 설정함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure_tried">
+        <item quantity="other">스레드 모델 설정 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search">
+        <item quantity="other">스레드 %1$d회 검색함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search_tried">
+        <item quantity="other">스레드 검색 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers">
+        <item quantity="other">스레드 이전 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers_tried">
+        <item quantity="other">스레드 이전 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize">
+        <item quantity="other">스레드 %1$d회 분류함</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize_tried">
+        <item quantity="other">스레드 분류 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list">
+        <item quantity="other">대기 메시지 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list_tried">
+        <item quantity="other">대기 메시지 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list">
+        <item quantity="other">대기 중인 질문 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list_tried">
+        <item quantity="other">대기 중인 질문 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list">
+        <item quantity="other">작업 영역 브랜치 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list_tried">
+        <item quantity="other">작업 영역 브랜치 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status">
+        <item quantity="other">워크트리 상태 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status_tried">
+        <item quantity="other">워크트리 상태 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list">
+        <item quantity="other">프로젝트 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list_tried">
+        <item quantity="other">프로젝트 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read">
+        <item quantity="other">환경 기본 설정 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read_tried">
+        <item quantity="other">환경 기본 설정 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update">
+        <item quantity="other">환경 기본 설정 %1$d회 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update_tried">
+        <item quantity="other">환경 기본 설정 업데이트 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read">
+        <item quantity="other">테마 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read_tried">
+        <item quantity="other">테마 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set">
+        <item quantity="other">홈 화면 위젯 %1$d회 설정함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set_tried">
+        <item quantity="other">홈 화면 위젯 설정 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list">
+        <item quantity="other">홈 화면 위젯 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list_tried">
+        <item quantity="other">홈 화면 위젯 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete">
+        <item quantity="other">홈 화면 위젯 %1$d회 삭제함</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete_tried">
+        <item quantity="other">홈 화면 위젯 삭제 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set">
+        <item quantity="other">테마 %1$d회 설정함</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set_tried">
+        <item quantity="other">테마 설정 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list">
+        <item quantity="other">MCP 서버 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list_tried">
+        <item quantity="other">MCP 서버 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update">
+        <item quantity="other">MCP 서버 %1$d개 설정함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update_tried">
+        <item quantity="other">MCP 서버 %1$d개 설정 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove">
+        <item quantity="other">MCP 서버 %1$d개 제거함</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove_tried">
+        <item quantity="other">MCP 서버 %1$d개 제거 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links">
+        <item quantity="other">연결된 환경 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links_tried">
+        <item quantity="other">연결된 환경 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser">
+        <item quantity="other">브라우저 %1$d회 사용함</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser_tried">
+        <item quantity="other">브라우저 사용 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_device">
+        <item quantity="other">기기 제어 %1$d회 사용함</item>
+    </plurals>
+    <plurals name="core_tool_calls_device_tried">
+        <item quantity="other">기기 제어 사용 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities">
+        <item quantity="other">오케스트레이션 기능 %1$d회 확인함</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities_tried">
+        <item quantity="other">오케스트레이션 기능 확인 %1$d회 시도함</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_once">연결된 풀 리퀘스트 확인함</string>
+    <plurals name="core_tool_calls_list_prs">
+        <item quantity="other">연결된 풀 리퀘스트 %1$d회 확인함</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_tried_once">연결된 풀 리퀘스트 확인 시도함</string>
+    <plurals name="core_tool_calls_list_prs_tried">
+        <item quantity="other">연결된 풀 리퀘스트 확인 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr">
+        <item quantity="other">풀 리퀘스트 %1$d개 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_tried">
+        <item quantity="other">풀 리퀘스트 %1$d개 읽기 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs">
+        <item quantity="other">풀 리퀘스트 목록 %1$d회 조회함</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs_tried">
+        <item quantity="other">풀 리퀘스트 목록 조회 %1$d회 시도함</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_once">풀 리퀘스트 검색함</string>
+    <plurals name="core_tool_calls_search_repo_prs">
+        <item quantity="other">풀 리퀘스트 %1$d회 검색함</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_tried_once">풀 리퀘스트 검색 시도함</string>
+    <plurals name="core_tool_calls_search_repo_prs_tried">
+        <item quantity="other">풀 리퀘스트 검색 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr">
+        <item quantity="other">풀 리퀘스트 %1$d개 업데이트함</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr_tried">
+        <item quantity="other">풀 리퀘스트 %1$d개 업데이트 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr">
+        <item quantity="other">풀 리퀘스트에 %1$d회 응답함</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr_tried">
+        <item quantity="other">풀 리퀘스트에 응답 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs">
+        <item quantity="other">CI 로그 %1$d회 읽음</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs_tried">
+        <item quantity="other">CI 로그 읽기 %1$d회 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr">
+        <item quantity="other">풀 리퀘스트 %1$d개 검토함</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr_tried">
+        <item quantity="other">풀 리퀘스트 %1$d개 검토 시도함</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other">
+        <item quantity="other">도구 %1$d개 사용함</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other_tried">
+        <item quantity="other">도구 %1$d개 사용 시도함</item>
+    </plurals>
+</resources>

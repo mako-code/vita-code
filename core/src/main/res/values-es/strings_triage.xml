@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">Avisos</string>
+    <string name="core_thread_alerts_all">Todos</string>
+    <string name="core_thread_alerts_needed">Solo cuando te necesite</string>
+    <string name="core_thread_muted">Avisos desactivados</string>
+</resources>

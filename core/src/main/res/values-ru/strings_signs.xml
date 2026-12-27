@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">Знак</string>
+    <string name="core_sign_wave">Волна</string>
+    <string name="core_sign_emoji">Эмодзи</string>
+    <string name="core_sign_letter">Буква</string>
+    <string name="core_sign_picture">Картинка</string>
+    <string name="core_sign_colors">Цвета</string>
+    <string name="core_sign_shape">Форма</string>
+    <string name="core_sign_colors_of">Цвета %1$d из %2$d</string>
+    <string name="core_sign_shape_of">Форма %1$d из %2$d</string>
+    <string name="core_sign_one_emoji">Один эмодзи</string>
+    <string name="core_sign_letters">Одна или две буквы</string>
+    <string name="core_sign_picture_about">Картинка из папки проекта</string>
+    <string name="core_sign_reset">Как у других проектов</string>
+</resources>

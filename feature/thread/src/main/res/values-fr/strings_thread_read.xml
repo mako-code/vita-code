@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_read_access">Ce téléphone n’a pas l’autorisation de lire cette conversation sur %1$s.</string>
+    <string name="thread_read_sync">%1$s n’a pas pu envoyer cette conversation. Vita va réessayer.</string>
+</resources>

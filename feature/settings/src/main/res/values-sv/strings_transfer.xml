@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Logga in på en annan dator</string>
+    <string name="transfer_target">Ställ in %1$s på %2$s</string>
+    <string name="transfer_trust">Välj en dator du litar på. Den sköter inloggningen på ChatGPT och får tillfällig åtkomst till kontot.</string>
+    <string name="transfer_copy">Kopiera inloggningslänken</string>
+    <string name="transfer_paste">Öppna länken i en webbläsare på %1$s. Håll den här vyn öppen och dela inte länken med någon.</string>
+    <string name="transfer_replace">%1$s får åtkomst till kontot. Pågående sessioner för agenten avslutas på den datorn.</string>
+    <string name="transfer_confirm">Använd kontot på %1$s</string>
+    <string name="transfer_incomplete">Överföringen misslyckades. Kontrollera båda datorerna och deras versioner av T3 Code.</string>
+    <string name="transfer_browser">Gå tillbaka till Vita Code för att slutföra inloggningen. Du kan stänga den här fliken.</string>
+    <string name="transfer_invalid">Länken tillhör inte den aktuella inloggningen. Börja om.</string>
+</resources>

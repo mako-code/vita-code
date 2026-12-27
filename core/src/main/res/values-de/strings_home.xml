@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Kein Projekt</string>
+    <string name="core_home_until_woken">Bis du ihn weckst</string>
+    <string name="core_home_this_morning">Heute Vormittag</string>
+    <string name="core_home_this_afternoon">Heute Nachmittag</string>
+    <string name="core_home_this_evening">Heute Abend</string>
+    <string name="core_home_tomorrow">Morgen</string>
+    <string name="core_home_next_week">Nächste Woche</string>
+    <string name="core_home_next_weekday">Nächsten %1$s</string>
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">In %1$d Minute</item>
+        <item quantity="other">In %1$d Minuten</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">In %1$d Stunde</item>
+        <item quantity="other">In %1$d Stunden</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">In %1$d Tag</item>
+        <item quantity="other">In %1$d Tagen</item>
+    </plurals>
+    <string name="core_home_wakes_now">jetzt</string>
+    <string name="core_home_wakes_in_minutes">%1$d min</string>
+    <string name="core_home_wakes_in_hours">%1$d h</string>
+    <string name="core_home_wakes_in_days">%1$d T.</string>
+    <string name="core_home_snooze_waits_on_user">Dieser Thread wartet auf dich. Antworte, bevor du ihn zurückstellst.</string>
+    <string name="core_home_snooze_guest">Ein Gast hat diesem Thread eine Nachricht geschickt. Lies sie, bevor du den Thread zurückstellst.</string>
+    <string name="core_home_snooze_starting">Dieser Thread startet noch. Versuche es erneut, sobald er läuft.</string>
+</resources>

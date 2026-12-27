@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Said by connections, sign-ins and links. T3 Connect, T3 Code and Vita Code are names and stay as they are. -->
+<resources>
+    <string name="connect_nowhere">This link leads nowhere in this app.</string>
+    <!-- A link that should open a new thread with text filled in. -->
+    <string name="connect_link_without_prompt">This link has no prompt.</string>
+    <string name="connect_unreadable_pull_request">This link names a pull request this app can’t read.</string>
+    <string name="connect_unreadable_repository">This link names a repository this app can’t read.</string>
+    <!-- %1$s is a number, already formatted. -->
+    <string name="connect_prompt_too_long">This prompt is longer than %1$s characters, so it was not opened.</string>
+    <string name="connect_prompt_only_hidden">This prompt had only hidden characters and may be malicious. It was not opened.</string>
+    <!-- Shown above a message that a link filled in. -->
+    <string name="connect_prompt_from_link">This prompt came from a link. Read it before you send.</string>
+    <string name="connect_prompt_was_hidden">This prompt had hidden characters and may be malicious. They were removed. Read it before you send.</string>
+    <!-- Name of a network route that stays on the phone itself. -->
+    <string name="connect_route_this_device">This device</string>
+    <!-- Name of a network route over the internet. -->
+    <string name="connect_route_remote">Remote link</string>
+    <string name="connect_account_no_email_code">This account can’t sign in with an email code.</string>
+    <string name="connect_account_more_steps">The sign-in needs a step this app doesn’t have.</string>
+    <string name="connect_account_no_answer">The account service sent an answer this app can’t read.</string>
+    <!-- %1$d is an error number. -->
+    <string name="connect_account_trouble">The account service has a problem (%1$d).</string>
+    <string name="connect_account_unreachable">Can’t reach the account service.</string>
+    <string name="connect_account_incomplete">The sign-in didn’t complete. Try again.</string>
+    <string name="connect_sign_in_again">Sign in to T3 Connect again.</string>
+    <string name="connect_relay_clock">T3 Connect couldn’t verify this phone. Check that date and time are set automatically.</string>
+    <string name="connect_relay_refused">T3 Connect didn’t accept your sign-in.</string>
+    <!-- "There" is on that computer. -->
+    <string name="connect_relay_not_linked">This computer is no longer on your account. Link it again there.</string>
+    <!-- The tunnel is the connection from a computer to T3 Connect. -->
+    <string name="connect_relay_tunnel_pending">This computer’s tunnel is still being set up.</string>
+    <!-- "Settings" and "Sharing & access" are menu names in T3 Code on the computer. -->
+    <string name="connect_relay_activity_only">This computer only shares its activity. Turn on T3 Connect there, under Settings, Sharing &amp; access.</string>
+    <string name="connect_relay_not_allowed">T3 Connect didn’t allow this connection.</string>
+    <string name="connect_relay_no_reach">T3 Connect can’t reach this computer.</string>
+    <string name="connect_relay_slow_computer">This computer took too long to answer T3 Connect.</string>
+    <string name="connect_relay_no_tunnel">This computer’s tunnel isn’t available.</string>
+    <!-- A computer asks to join the account and shows a code. -->
+    <string name="connect_request_key_changed">This computer’s key changed. Refresh and compare the code again.</string>
+    <string name="connect_request_turned_down">T3 Connect turned the request down.</string>
+    <string name="connect_request_gone">This request is no longer there.</string>
+    <string name="connect_request_answered">This request was already answered.</string>
+    <string name="connect_request_too_many">Too many computers are waiting.</string>
+    <string name="connect_relay_busy">T3 Connect ran out of time. Try again in a few minutes.</string>
+    <!-- %1$d is an error number. -->
+    <string name="connect_relay_trouble">T3 Connect has a problem (%1$d).</string>
+    <string name="connect_relay_slow">T3 Connect took too long to answer.</string>
+    <string name="connect_relay_unreadable">T3 Connect sent an answer this app can’t read.</string>
+    <string name="connect_relay_scopes">T3 Connect granted different access than this app asked for.</string>
+    <string name="connect_relay_other_computer">T3 Connect led to a different computer.</string>
+    <string name="connect_machine_clock">This phone’s clock is off. Turn on automatic date and time.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_removed_phone">%1$s removed this phone. Pair it again.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_sign_in_over">Your sign-in to %1$s ran out. Pair again.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_refuses">%1$s no longer accepts this phone. Pair again.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_forbids">%1$s doesn’t allow this phone to connect.</string>
+    <!-- %1$s is the name of a computer, %2$d an error number. -->
+    <string name="connect_machine_error">%1$s has a problem right now.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_lost">The connection to %1$s was lost.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_slow">%1$s took too long to answer.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_not_secure">The secure connection to %1$s failed.</string>
+    <!-- %1$s is the name of a computer. "Nearby devices" is what Android calls this permission. -->
+    <string name="connect_local_blocked">Android keeps Vita Code away from your local network, so it can’t reach %1$s there. Allow nearby devices for it in Android’s settings.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_silent">%1$s isn’t answering.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_offline">%1$s isn’t connected.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_outdated">Update T3 Code on %1$s to connect.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_newer">%1$s is newer than this app. Update Vita Code.</string>
+    <!-- %1$s is the name of a computer, %2$s a short code shown on both devices. -->
+    <string name="connect_machine_approve">Approve this phone on %1$s. The code is %2$s.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_machine_no_route">No way to reach %1$s is saved. Pair it again.</string>
+    <string name="connect_machine_other">Another computer answers at this address.</string>
+    <string name="connect_route_no_sign_in">The sign-in for this address is missing. Pair again.</string>
+    <string name="connect_server_stopped">The computer stopped answering.</string>
+    <string name="connect_server_protocol">The computer sent something this app can’t read.</string>
+    <!-- Shown when a request failed and gave no reason. -->
+    <string name="connect_server_failed">The computer couldn’t do that.</string>
+    <string name="connect_closed">The connection was closed.</string>
+    <!-- %1$s is the name of a computer. The user was adding an address to another one. -->
+    <string name="connect_pair_other">That address reaches %1$s, a different computer. Add it on its own instead.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_pair_known">That address says it is %1$s, which is already here. Add it as a route in that computer’s settings.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_pair_needs_encryption">The connection to %1$s isn’t encrypted, and its T3 Code is too old to sign in safely that way. Update it, or use an https address.</string>
+    <string name="connect_computer_gone">This computer is no longer here.</string>
+    <string name="connect_direct_only_found">Only an address found through T3 Connect can be paired directly.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_direct_connect_first">Connect to %1$s through T3 Connect first.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_direct_update">Update T3 Code on %1$s to pair directly.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_direct_no_code">%1$s sent no pairing code.</string>
+    <string name="connect_direct_no_signature">This phone couldn’t sign the pairing request.</string>
+    <string name="connect_direct_changed">This route changed while pairing.</string>
+    <!-- The address can't be edited by hand. -->
+    <string name="connect_address_managed">T3 Connect looks after this address.</string>
+    <!-- In lists, where other rows say 12m or 3h: less than a minute ago. -->
+    <string name="connect_just_now">now</string>
+
+    <!-- On the page of a computer: how this phone reaches it. -->
+    <string name="connect_over_lan">Connected directly on this network</string>
+    <string name="connect_over_tailscale">Connected directly over Tailscale</string>
+    <string name="connect_over_vpn">Connected directly over your VPN</string>
+    <string name="connect_over_loopback">Connected to this device itself</string>
+    <!-- %1$s is the name of a server. -->
+    <string name="connect_over_address">Connected at %1$s</string>
+    <!-- Stands below "Studio is connected". -->
+    <string name="connect_over_connect">Through T3 Connect</string>
+    <!-- %1$s is a file, %2$s its size, %3$s the most T3 Connect takes and %4$s the most without it. -->
+    <string name="connect_file_needs_direct">%1$s is %2$s. T3 Connect carries files up to %3$s. On the same Wi-Fi or over Tailscale it can be up to %4$s.</string>
+    <!-- The same for another way to the computer. -->
+    <string name="connect_file_needs_direct_here">%1$s is %2$s. This connection carries files up to %3$s. On the same Wi-Fi or over Tailscale it can be up to %4$s.</string>
+</resources>

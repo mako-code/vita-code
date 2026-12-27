@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">Konten</string>
+    <string name="usage_together">%1$s, alle Konten</string>
+    <string name="usage_today">Heute</string>
+    <string name="usage_ever">Gesamt</string>
+    <string name="usage_tokens">Tokens</string>
+    <string name="usage_worth">geschätzter Wert zu API-Preisen</string>
+    <string name="usage_more_today">%1$s mehr als gestern um diese Zeit</string>
+    <string name="usage_less_today">%1$s weniger als gestern um diese Zeit</string>
+    <string name="usage_same_today">Etwa so viel wie gestern um diese Zeit</string>
+    <string name="usage_more_week">%1$s mehr als in den 7 Tagen davor</string>
+    <string name="usage_less_week">%1$s weniger als in den 7 Tagen davor</string>
+    <string name="usage_same_week">Etwa so viel wie in den 7 Tagen davor</string>
+    <string name="usage_more_month">%1$s mehr als in den 30 Tagen davor</string>
+    <string name="usage_less_month">%1$s weniger als in den 30 Tagen davor</string>
+    <string name="usage_same_month">Etwa so viel wie in den 30 Tagen davor</string>
+    <string name="usage_since">Seit %1$s</string>
+    <string name="usage_week_of">Woche ab %1$s</string>
+    <string name="usage_chart_tokens">Tokens im Verlauf</string>
+    <string name="usage_chart_worth">Wert im Verlauf</string>
+    <string name="usage_shared">%1$s schreiben ein gemeinsames Protokoll. Ihr Verbrauch lässt sich nur zusammen zählen.</string>
+    <string name="usage_models">Modelle</string>
+    <string name="usage_projects">Projekte</string>
+    <string name="usage_threads">Threads</string>
+    <string name="usage_no_project">Kein Projekt</string>
+    <string name="usage_elsewhere">Außerhalb dieser Threads</string>
+    <string name="usage_elsewhere_note">Im Terminal, in gelöschten Threads und durch Helfer, die nicht pro Thread gezählt werden.</string>
+    <string name="usage_threads_reading">Threads werden gelesen, %1$d von %2$d</string>
+    <string name="usage_threads_failed">Die Threads konnten nicht gelesen werden.</string>
+    <plurals name="usage_threads_left">
+        <item quantity="one">%1$d älterer Thread ist hier nicht mitgezählt.</item>
+        <item quantity="other">%1$d ältere Threads sind hier nicht mitgezählt.</item>
+    </plurals>
+    <string name="usage_busiest_day">Stärkster Tag</string>
+    <string name="usage_busiest_hour">Stärkste Stunde</string>
+    <string name="usage_busiest_week">Stärkste Woche</string>
+    <string name="usage_average_day">Pro aktivem Tag</string>
+    <string name="usage_average_hour">Pro aktiver Stunde</string>
+    <string name="usage_average_turn">Mittlerer Durchgang</string>
+    <string name="usage_longest_turn">Längster Durchgang</string>
+    <string name="usage_turns_name">Durchgänge</string>
+    <string name="usage_threads_name">Threads</string>
+    <string name="usage_kinds">Nach Art der Tokens</string>
+    <string name="usage_prices">Der Wert ist nach der Preisliste %1$s vom %2$s geschätzt. Ein Abo berechnet dir das nicht.</string>
+    <string name="usage_prices_plain">Der Wert ist zu API-Preisen geschätzt. Ein Abo berechnet dir das nicht.</string>
+    <string name="usage_prices_said">%1$s davon haben die Agenten selbst genannt.</string>
+    <string name="usage_unpriced">Für %1$s der Tokens ist kein Preis bekannt. Sie zählen beim Wert nicht mit.</string>
+    <string name="usage_away_since">%1$s ist offline. Die Zahlen von dort: %2$s.</string>
+    <string name="usage_computers">Computer</string>
+    <string name="usage_more_quarter">%1$s mehr als in den 90 Tagen davor</string>
+    <string name="usage_less_quarter">%1$s weniger als in den 90 Tagen davor</string>
+    <string name="usage_same_quarter">Etwa so viel wie in den 90 Tagen davor</string>
+    <string name="usage_sessions_name">Sitzungen</string>
+    <string name="usage_average_session">Mittlere Sitzung</string>
+    <string name="usage_empty_now">%1$s ist leer</string>
+    <string name="usage_empty_soon">%1$s ist %2$s leer</string>
+    <string name="usage_low">%1$s wird knapp</string>
+    <string name="usage_room_all">Alle Konten haben Luft</string>
+    <string name="usage_room_one">%1$s hat Luft</string>
+    <string name="usage_lowest">Am knappsten: %1$s, %2$s</string>
+    <string name="usage_before_reset">In diesem Tempo %1$s vor dem Reset</string>
+    <string name="usage_lasts_until">Reicht bis zum Reset %1$s</string>
+    <string name="usage_empties">Leer %1$s</string>
+    <string name="usage_resets">Reset: %1$s</string>
+    <string name="usage_row_resets">%1$s, Reset: %2$s</string>
+    <string name="usage_row_empty">Leer: %1$s, Reset: %2$s</string>
+    <string name="usage_tomorrow">morgen</string>
+    <string name="usage_in">in %1$s</string>
+    <string name="usage_on_date">am %1$s</string>
+    <string name="usage_at">%1$s um %2$s</string>
+    <string name="usage_at_time">um %1$s</string>
+    <string name="usage_since_reset">%1$s wurde seit dem Reset nicht gelesen.</string>
+    <string-array name="usage_on_days">
+        <item>am Montag</item>
+        <item>am Dienstag</item>
+        <item>am Mittwoch</item>
+        <item>am Donnerstag</item>
+        <item>am Freitag</item>
+        <item>am Samstag</item>
+        <item>am Sonntag</item>
+    </string-array>
+    <string name="usage_tokens_count">%1$s Tokens</string>
+    <string name="usage_worth_line">Zu API-Preisen %1$s wert</string>
+    <string name="usage_worth_of">Wert von: %1$s, zu API-Preisen</string>
+    <string name="usage_join">%1$s, %2$s</string>
+    <string name="usage_period">Zeitraum</string>
+    <string name="usage_more_numbers">Mehr Zahlen</string>
+    <string name="usage_more_about">Cache, Sitzungen, längster Durchgang</string>
+    <string name="usage_count_by">Zählen</string>
+    <string name="usage_by_tokens">Tokens</string>
+    <string name="usage_by_worth">Wert</string>
+</resources>

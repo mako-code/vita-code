@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">在用量中显示</string>
+    <string name="settings_usage_access_allow">允许访问 %1$s 的用量数据？</string>
+    <string name="settings_usage_access_deny">停止访问 %1$s 的用量数据？</string>
+    <string name="settings_usage_access_detail">这会更改 T3 Code 在 %1$s 上可以读取的数据，并影响使用这台电脑的所有人。</string>
+</resources>

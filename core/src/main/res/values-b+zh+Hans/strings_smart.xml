@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">写作帮助已在设置中关闭。</string>
+    <string name="core_smart_no_computer">目前没有已连接的电脑可以为你写作。请连接一台允许此手机启动工作的电脑。</string>
+    <string name="core_smart_not_here">%1$s 现在无法为你写作。你可以在设置中选择一台代替它的电脑。</string>
+    <string name="core_smart_no_model">%1$s 上没有可以写这段内容的模型。请检查那里是否有已登录的智能体。</string>
+    <string name="core_smart_slow">智能体用时过长。请重试。</string>
+    <string name="core_smart_acted">智能体没有写作，而是试图使用工具，因此已被停止。请重试。</string>
+    <string name="core_smart_failed">%1$s 无法在 %2$s 上回答。请检查它是否已在那里登录。</string>
+    <string name="core_smart_empty">智能体没有给出任何内容。请重试。</string>
+    <string name="core_smart_unread">无法读取此会话。请检查与其电脑的连接，然后重试。</string>
+    <string name="core_smart_no_agent">%1$s 上没有会在操作前征求许可的智能体，因此无法在那里替你写作。请设置其他智能体，例如 Codex。</string>
+    <string name="core_smart_text_model">%1$s 未能写出内容：%2$s</string>
+</resources>

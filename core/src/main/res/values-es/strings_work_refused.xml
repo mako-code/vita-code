@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Hay tareas en segundo plano. Espera a que terminen o detenlas antes de volver a enviar.</string>
+    <string name="core_background_stop">¿Detener las tareas en segundo plano?</string>
+    <string name="core_background_effect">Se detendrán las tareas en segundo plano de «%1$s». Tu borrador seguirá aquí para que lo envíes.</string>
+    <string name="core_background_changed">Cambiaron las tareas o tu acceso. No se detuvo nada.</string>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Atualizações</string>
+    <string name="vita_available">Atualização disponível</string>
+    <string name="vita_updated">Atualizado para %1$s</string>
+    <string name="vita_ready">Pronta para instalar</string>
+    <string name="vita_check">Buscar atualizações</string>
+    <string name="vita_install">Instalar</string>
+    <string name="vita_wifi">Automaticamente por Wi-Fi</string>
+    <string name="vita_notify">Apenas notificar</string>
+    <string name="vita_installed">Versão instalada</string>
+    <string name="vita_new">Nova versão</string>
+    <string name="vita_download_size">Tamanho</string>
+    <string name="vita_notes">Novidades</string>
+    <string name="vita_permission">Permissão necessária</string>
+    <string name="vita_permission_detail">Nas configurações do Android, permita que o Vita Code instale atualizações.</string>
+    <string name="vita_missing">Não foi possível verificar atualizações. Entre no GitHub para ver versões privadas.</string>
+    <string name="vita_releases">Ver versões no GitHub</string>
+    <string name="vita_limit">O GitHub está ocupado. Tente mais tarde.</string>
+    <string name="vita_source">O download não veio do GitHub.</string>
+    <string name="vita_size">O tamanho do arquivo não corresponde.</string>
+    <string name="vita_checksum">O arquivo é diferente do que está no GitHub.</string>
+    <string name="vita_package">Esta atualização é de outro app.</string>
+    <string name="vita_version">Esta versão não é mais recente.</string>
+    <string name="vita_signer">A assinatura do app não corresponde.</string>
+    <string name="vita_asset">Não foi possível verificar esta versão.</string>
+    <string name="vita_failed">O Android não conseguiu instalar a atualização.</string>
+    <string name="vita_storage">Não foi possível salvar as alterações. Tente mais tarde.</string>
+    <string name="vita_interrupted">Download interrompido. Verifique sua conexão.</string>
+    <string name="vita_recording">Primeiro, termine a gravação.</string>
+    <string name="vita_refused">Não foi possível instalar a atualização</string>
+    <string name="vita_last_checked">Última verificação</string>
+    <string name="vita_not_checked">Ainda não verificado</string>
+    <string name="vita_stale">O Vita Code não consegue verificar se há atualizações há pelo menos 14 dias.</string>
+</resources>

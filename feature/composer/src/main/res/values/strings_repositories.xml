@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">This computer is no longer paired.</string>
+    <string name="composer_choose_computer">Choose another computer</string>
+    <string name="composer_setup_hosts">Set up code hosts</string>
+    <string name="composer_hosts_unavailable">Couldn’t load code hosts.</string>
+    <string name="composer_public_of">Public · %1$s</string>
+    <string name="composer_forget_token">Forget token</string>
+    <string name="composer_private_access">Include private repos</string>
+    <string name="composer_fork_label">Fork</string>
+    <string name="composer_archived_label">Archived</string>
+    <string name="composer_token_refused">GitHub denied access. Check the token and its repository permissions.</string>
+    <string name="composer_repo_limit">GitHub’s request limit was reached. Try again later.</string>
+    <string name="composer_repos_unavailable">Couldn’t load repositories. You can still enter owner/name.</string>
+    <string name="composer_change_token">Change token</string>
+    <string name="composer_repos_empty">No repositories to show. Enter owner/name to look one up on your computer.</string>
+    <string name="composer_repos_no_matches">No matches in the repositories loaded so far.</string>
+    <string name="composer_load_more_repos">Load more repositories</string>
+    <string name="composer_filter_repos">Search or enter owner/name</string>
+    <string name="composer_token_note">Use a fine-grained token with read-only metadata access for the repositories you choose. Vita sends it only to GitHub and forgets it when you leave this list. Your computer still needs access to clone.</string>
+    <string name="composer_github_token">GitHub access token</string>
+    <string name="composer_load_repos">Load repositories</string>
+</resources>

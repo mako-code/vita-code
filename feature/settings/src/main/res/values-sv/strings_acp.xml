@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">ACP-agenter</string>
+    <string name="acp_add">Lägg till en ACP-agent</string>
+    <string name="acp_registry">ACP-registret</string>
+    <string name="acp_where">Välj en agent att köra på %1$s.</string>
+    <string name="acp_fetch_failed">Det gick inte att läsa in registret. Kontrollera anslutningen och versionen av T3 Code på datorn.</string>
+    <string name="acp_added">Redan tillagd</string>
+    <string name="acp_trust">Programvara från tredje part installeras på %1$s. Den kan läsa och ändra filer med dina behörigheter. Lägg bara till agenter du litar på.</string>
+    <string name="acp_no_checksum">Registret saknar SHA-256-kontrollsumma för den här hämtningen.</string>
+    <string name="acp_confirm">Installera på %1$s</string>
+    <string name="acp_add_failed">Installationen kunde inte bekräftas. Kontrollera agenterna på datorn innan du försöker igen.</string>
+    <string name="acp_changed">Hämtningen stämmer inte med uppgifterna. Öppna registret igen och granska dem.</string>
+    <string name="acp_remove">Ta bort agent</string>
+    <string name="acp_remove_detail">Agenten tas bort från %1$s och den hanterade hämtningen raderas om den inte används längre. Chattar sparas.</string>
+    <string name="acp_leftover">Agenten har tagits bort. Kontrollera om det finns filer kvar på datorn.</string>
+    <string name="acp_action_failed">Ändringen kunde inte bekräftas. Uppdatera och försök igen.</string>
+    <string name="acp_sessions">Agentsessioner</string>
+    <string name="acp_choose_project">Välj ett projekt på %1$s</string>
+    <string name="acp_need_project">Lägg först till ett projekt på den här datorn.</string>
+    <string name="acp_session_failed">Det gick inte att läsa in agentens sessioner.</string>
+    <string name="acp_no_sessions">Den här agenten har inga sessioner i projektet.</string>
+    <string name="acp_more">Läs in fler</string>
+    <string name="acp_open">Öppna chatt</string>
+    <string name="acp_import">Importera som chatt</string>
+    <string name="acp_finish">Slutför import av historik</string>
+    <string name="acp_delete_ask">Radera ”%1$s” permanent från %2$s?</string>
+    <string name="acp_working">Tillämpar ändringar…</string>
+</resources>

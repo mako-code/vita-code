@@ -1,0 +1,78 @@
+# Contributing to Vita Code
+
+Bug fixes, regression tests, translations, documentation and accessibility improvements are welcome. For a new feature or a large change, open an issue first so the maintainer can discuss the scope with you. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Setup
+
+Use JDK 17, Android SDK command-line tools, Python 3.11 or later and Node.js 22 or later. Set `ANDROID_HOME` to the SDK directory, or set `sdk.dir` in an untracked `local.properties`. Install the following SDK packages and accept the SDK licenses.
+
+```sh
+sdkmanager "platforms;android-37.2" "build-tools;36.0.0" "ndk;30.0.16248370" "cmake;3.22.1"
+./gradlew :app:assembleDebug
+```
+
+Android Studio can open the project root. The debug build installs alongside the release and uses separate data. Building and running the local tests does not require push configuration, a signing key or a T3 Code account.
+
+## Tests
+
+Run the checks for the code you changed. For example, a change to the composer usually needs these tests.
+
+```sh
+./gradlew :protocol:test :feature:composer:testDebugUnitTest
+tools/github/ci.sh app
+```
+
+- `tools/github/ci.sh tools` runs the source, translation, drawing, pull request and relay tests. Use `npm test --prefix relay` for the relay alone. The Android push tests also start a loopback Node relay with a local Firebase stand-in. They need no cloud credentials.
+- `tools/github/ci.sh release` builds the release variants and the benchmark APK, checks the app sizes and contents, and verifies the notices. Run `python3 tools/licenses.py` after changing dependencies and review the diff.
+- `tools/github/ci.sh full` runs the full app unit suite with a longer timeout. CI runs it nightly and on manual dispatch in 12 parallel jobs. Reproduce one job with `tools/github/ci.sh full-3/12`. Settings uses two jobs, for example `tools/github/ci.sh settings-1/2`. `tools/github/ci.sh composer` runs the full composer suite in a single job. Omit the suffix to run the entire suite locally. Tests that need a live server or a picture directory skip when these are absent.
+- `tools/readme/generate.sh` redraws the [README pictures](docs/images/) with Robolectric and invented data. Run it from a clean checkout before updating the pictures. Check the result in both themes.
+
+See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
+
+## Measuring frame timing
+
+Use a test phone with the English phone layout, the default destinations and the release installed. Pair a disposable server, add enough conversations to scroll and keep a long, finished conversation titled `A long investigation` near the top. A replay server can use the `bench-heavy` model for that one. Let the server finish before measuring. If a device inspection session is using UI Automator, close that session first.
+
+```sh
+./gradlew :benchmark:assembleRelease
+adb install --no-incremental -r benchmark/build/outputs/apk/release/benchmark-release.apk
+adb shell am instrument -w -e class dev.mako.vita.code.benchmark.FrameTiming \
+  dev.mako.vita.code.benchmark/androidx.test.runner.AndroidJUnitRunner
+```
+
+The benchmark runs four warm iterations each for scrolling Home, scrolling a conversation, opening and closing a thread, and switching destinations. To choose another fixture, pass the exact title as the `threadTitle` instrumentation argument. Save the JSON and Perfetto traces that the runner lists. Confirm the active display rate during each run and compare the same content, compilation mode and device state. Emulator runs are useful for checking the scenarios. Only report 120 Hz results measured on a display running at 120 Hz.
+
+For a longer conversation run, replace the class argument with `-e class 'dev.mako.vita.code.benchmark.FrameTiming#scrollConversation'` and add `-e runs 1 -e scrolls 48 -e swipeSteps 60 -e pauseMs 90`. Each gesture reverses the previous one. The default is six faster swipes of 12 steps with 700 ms between swipes. Keep the two workloads separate. Use the measure block in the trace for elapsed time, since the input rate varies by device.
+
+To measure drags at a specified input rate, add `-e touchHz 120` (30–240 Hz). This paces motion events independently of UI Automator’s default swipe speed. With 60 steps at 120 Hz, each drag lasts about half a second. Check the actual `dispatchInputEvent` timestamps in Perfetto and report them alongside presentation intervals. An input rate alone cannot establish the display rate.
+
+Report the frame count and positive overruns, including the longest consecutive run. Check presentation intervals in the trace alongside CPU percentiles. Android can pipeline multiple frames, so its rendering deadline can be longer than a display interval.
+
+Install both APKs under comparison with `adb install --no-incremental -r` and the
+appropriate APK path. A nearby .idsig file can otherwise cause adb to choose a
+different delivery mode for one build. Keep the AndroidX benchmark JSON from each run. Compare two builds with
+`python3 tools/check_frames.py baseline.json candidate.json`. Use the same physical phone,
+OS build, display mode, compilation mode, thread, scroll parameters and iteration count.
+Expand Settled on Home if recent threads fit on one screen. Keep the device viewer
+disconnected during the run because Android allows only one automation service.
+
+The check requires all four workloads and at least two iterations of 100 frames each.
+Use `--only scrollConversation` for a diagnostic comparison. Investigate a CPU p95 increase
+above 10% plus 0.5 ms, a missed deadline rate increase above two percentage points,
+or a run of consecutive misses more than three frames longer. Passing this comparison
+does not establish a sustained refresh rate. Check the Perfetto presentation intervals separately with
+`trace_processor_shell -q tools/display_frames.sql capture.perfetto-trace`.
+Use a trace containing Android FrameTimeline data. The query matches the activity
+surface to actual display frames and excludes independent decorative surfaces.
+Zero intervals or unmatched frames indicate insufficient trace coverage. Gaps
+include deliberate pauses between gestures. Inspect the trace before treating a
+long gap as a stall.
+
+## Pull requests
+
+1. Branch from `main`. Use a short name such as `fix/offline-search` or `docs/setup`.
+2. Keep the change focused. Include a regression test for a bug and pictures with invented data for a visible change.
+3. Open a pull request against `main`. Explain what changed, select the kinds of change and list what you tested. Link the issue if there is one.
+4. Address review comments and update your branch if needed. The maintainer squash-merges after CI passes and conversations are resolved.
+
+For vulnerabilities, use [private reporting](SECURITY.md). For help with the app, [ask a question](https://github.com/mako-code/vita-code/issues/new?template=question.yml).

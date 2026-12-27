@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Zapisz bez szyfrowania</string>
+    <string name="settings_plaintext_warning">%1$s nie może użyć systemowego pęku kluczy na komputerze %2$s. Dane logowania zostaną zapisane na tym komputerze w niezaszyfrowanym pliku. Każdy, kto go odczyta, może uzyskać dostęp do konta.</string>
+    <string name="settings_copilot_login">Copilot korzysta z sesji GitHub CLI. Wyloguj się tam lub zmień konto tutaj, aby Copilot mógł użyć własnej sesji.</string>
+    <string name="settings_auth_unavailable">Nie udało się wczytać opcji logowania do %1$s.</string>
+</resources>

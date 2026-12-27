@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">En el grupo %1$s</string>
+    <string name="composer_group_off">Los grupos de hilos están desactivados en este equipo. El hilo se iniciará fuera de %1$s.</string>
+</resources>

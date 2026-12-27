@@ -1,0 +1,2323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_thought">Réflexion</string>
+    <string name="core_thread_thought_times">Réflexion (×%1$d)</string>
+    <string name="core_thread_thinking">Réflexion</string>
+    <string name="core_thread_command">Commande</string>
+    <string name="core_thread_file_change">Modification de fichier</string>
+    <string name="core_thread_file_search">Recherche de fichiers</string>
+    <string name="core_thread_web_search">Recherche web</string>
+    <string name="core_thread_tool">Outil</string>
+    <string name="core_thread_tool_call">Appel d’outil</string>
+    <string name="core_thread_agent">Sous-agent</string>
+    <string name="core_thread_approval_requested">Approbation demandée</string>
+    <string name="core_thread_input_requested">Réponse attendue</string>
+    <string name="core_thread_run_interrupted">Exécution interrompue</string>
+    <string name="core_thread_context_handed_off">Contexte transféré</string>
+    <string name="core_thread_thread_forked">Fork du fil créé</string>
+    <string name="core_thread_thread_created">Fil créé</string>
+    <string name="core_thread_feedback_for_t3">Retour pour l’équipe T3</string>
+    <string name="core_thread_move_this_thread">Déplacer ce fil</string>
+    <string name="core_thread_link_machine">Associer %1$s</string>
+    <string name="core_thread_another_machine">une autre machine</string>
+    <string name="core_thread_proposed_plan">Plan proposé</string>
+    <string name="core_thread_changed_file">Fichier modifié · %1$s</string>
+    <string name="core_thread_changed_files">Fichiers modifiés</string>
+    <string name="core_thread_searched_files">Recherche dans les fichiers</string>
+    <string name="core_thread_searched_the_web">Recherche web effectuée</string>
+    <string name="core_thread_searched_in">Recherche dans %1$s</string>
+    <string name="core_thread_searched_for">Recherche de %1$s</string>
+    <string name="core_thread_searched_for_in">Recherche de %1$s dans %2$s</string>
+    <string name="core_thread_searched_files_for">Recherche des fichiers %1$s</string>
+    <string name="core_thread_searched_files_for_in">Recherche des fichiers %1$s dans %2$s</string>
+    <string name="core_thread_read_file">Fichier lu</string>
+    <string name="core_thread_read_path">Fichier lu · %1$s</string>
+    <string name="core_thread_read_file_and_more">Fichier lu, et %1$d de plus</string>
+    <string name="core_thread_read_path_and_more">Fichier lu · %1$s, et %2$d de plus</string>
+    <string name="core_thread_path_and_more">%1$s, et %2$d de plus</string>
+    <string name="core_thread_computer_use">Utilisation de l’ordinateur</string>
+    <string name="core_thread_run_java_script">Exécuter du JavaScript</string>
+    <string name="core_thread_looking_for_tools">Recherche d’outils</string>
+    <string name="core_thread_looked_for_tools">Recherche d’outils effectuée</string>
+    <string name="core_thread_skill">Skill : %1$s</string>
+    <string name="core_thread_ran_command">Commande exécutée</string>
+    <string name="core_thread_running_command">Exécution de la commande</string>
+    <string name="core_thread_failed_command">Commande en échec</string>
+    <string name="core_thread_declined_command">Commande refusée</string>
+    <string name="core_thread_stopped_command">Commande arrêtée</string>
+    <string name="core_thread_ran_program">%1$s exécuté</string>
+    <string name="core_thread_running_program">Exécution de %1$s</string>
+    <string name="core_thread_failed_program">Échec de %1$s</string>
+    <string name="core_thread_declined_program">%1$s refusé</string>
+    <string name="core_thread_stopped_program">%1$s arrêté</string>
+    <string name="core_thread_running_step">En cours · %1$s</string>
+    <string name="core_thread_failed_step">Échec · %1$s</string>
+    <string name="core_thread_declined_step">Refusé · %1$s</string>
+    <string name="core_thread_stopped_step">Arrêté · %1$s</string>
+    <string name="core_thread_creating_file">Création de %1$s</string>
+    <string name="core_thread_created_file">Fichier créé · %1$s</string>
+    <string name="core_thread_create_file_failed">Échec de la création de %1$s</string>
+    <string name="core_thread_editing_file">Modification de %1$s</string>
+    <string name="core_thread_reading_file">Lecture de %1$s</string>
+    <string name="core_thread_edited_file">Fichier modifié · %1$s</string>
+    <string name="core_thread_edit_file_failed">Échec de la modification de %1$s</string>
+    <plurals name="core_thread_linked_pulls">
+        <item quantity="one">%1$d pull request associée</item>
+        <item quantity="many">%1$d de pull requests associées</item>
+        <item quantity="other">%1$d pull requests associées</item>
+    </plurals>
+    <plurals name="core_thread_unlinked_pulls">
+        <item quantity="one">%1$d pull request dissociée</item>
+        <item quantity="many">%1$d de pull requests dissociées</item>
+        <item quantity="other">%1$d pull requests dissociées</item>
+    </plurals>
+    <plurals name="core_thread_watching_pulls">
+        <item quantity="one">Suivi de %1$d pull request</item>
+        <item quantity="many">Suivi de %1$d de pull requests</item>
+        <item quantity="other">Suivi de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_stopped_watching_pulls">
+        <item quantity="one">Suivi de %1$d pull request arrêté</item>
+        <item quantity="many">Suivi de %1$d de pull requests arrêté</item>
+        <item quantity="other">Suivi de %1$d pull requests arrêté</item>
+    </plurals>
+    <string name="core_thread_checked_linked_pulls_once">Pull requests associées vérifiées</string>
+    <plurals name="core_thread_checked_linked_pulls">
+        <item quantity="one">Pull requests associées vérifiées %1$d fois</item>
+        <item quantity="many">Pull requests associées vérifiées %1$d de fois</item>
+        <item quantity="other">Pull requests associées vérifiées %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_read_files">
+        <item quantity="one">%1$d fichier lu</item>
+        <item quantity="many">%1$d de fichiers lus</item>
+        <item quantity="other">%1$d fichiers lus</item>
+    </plurals>
+    <plurals name="core_thread_changed_file_count">
+        <item quantity="one">%1$d fichier modifié</item>
+        <item quantity="many">%1$d de fichiers modifiés</item>
+        <item quantity="other">%1$d fichiers modifiés</item>
+    </plurals>
+    <plurals name="core_thread_ran_commands">
+        <item quantity="one">%1$d commande exécutée</item>
+        <item quantity="many">%1$d de commandes exécutées</item>
+        <item quantity="other">%1$d commandes exécutées</item>
+    </plurals>
+    <plurals name="core_thread_created_threads">
+        <item quantity="one">%1$d fil créé</item>
+        <item quantity="many">%1$d de fils créés</item>
+        <item quantity="other">%1$d fils créés</item>
+    </plurals>
+    <plurals name="core_thread_used_device">
+        <item quantity="one">Commandes d’appareil utilisées %1$d fois</item>
+        <item quantity="many">Commandes d’appareil utilisées %1$d de fois</item>
+        <item quantity="other">Commandes d’appareil utilisées %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_used_browser">
+        <item quantity="one">Navigateur utilisé %1$d fois</item>
+        <item quantity="many">Navigateur utilisé %1$d de fois</item>
+        <item quantity="other">Navigateur utilisé %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_searched_the_web_times">
+        <item quantity="one">%1$d recherche web effectuée</item>
+        <item quantity="many">%1$d de recherches web effectuées</item>
+        <item quantity="other">%1$d recherches web effectuées</item>
+    </plurals>
+    <plurals name="core_thread_searched_code">
+        <item quantity="one">%1$d recherche dans le code</item>
+        <item quantity="many">%1$d de recherches dans le code</item>
+        <item quantity="other">%1$d recherches dans le code</item>
+    </plurals>
+    <plurals name="core_thread_used_tools">
+        <item quantity="one">%1$d outil utilisé</item>
+        <item quantity="many">%1$d d’outils utilisés</item>
+        <item quantity="other">%1$d outils utilisés</item>
+    </plurals>
+    <plurals name="core_thread_received_updates">
+        <item quantity="one">%1$d mise à jour reçue</item>
+        <item quantity="many">%1$d de mises à jour reçues</item>
+        <item quantity="other">%1$d mises à jour reçues</item>
+    </plurals>
+    <string name="core_thread_used_named">Utilisation de %1$s</string>
+    <string name="core_thread_used_integration">Utilisation de l’intégration %1$s</string>
+    <string name="core_thread_used_integrations">Utilisation des intégrations %1$s</string>
+    <plurals name="core_thread_other_actions">
+        <item quantity="one">%1$d autre action effectuée</item>
+        <item quantity="many">%1$d d’autres actions effectuées</item>
+        <item quantity="other">%1$d autres actions effectuées</item>
+    </plurals>
+    <string name="core_thread_compaction_failed">Le résumé a échoué</string>
+    <string name="core_thread_compaction_stopped">Résumé arrêté</string>
+    <string name="core_thread_compacting">Résume</string>
+    <string name="core_thread_compacted">Résumé</string>
+    <string name="core_thread_compacted_tokens">Résumé, %1$s → %2$s tokens</string>
+    <string name="core_thread_compacting_soon">Résume…</string>
+    <string name="core_thread_compacting_before_expiry">Résume…</string>
+    <string name="core_thread_compacted_before_expiry">Résumé pendant la pause</string>
+    <string name="core_thread_compacted_before_sending">Résumé avant votre message</string>
+    <string name="core_thread_compacted_after_idle">Résumé après %1$s</string>
+    <string name="core_thread_usage_limit_reached">Limite d’utilisation atteinte</string>
+    <string name="core_thread_provider_error">Erreur du fournisseur</string>
+    <string name="core_thread_retrying_provider">Nouvelle tentative auprès du fournisseur (%1$s)</string>
+    <plurals name="core_thread_provider_recovered">
+        <item quantity="one">Fournisseur rétabli (%2$s tentative)</item>
+        <item quantity="many">Fournisseur rétabli (%2$s tentatives)</item>
+        <item quantity="other">Fournisseur rétabli (%2$s tentatives)</item>
+    </plurals>
+    <plurals name="core_thread_usage_limit_after_retries">
+        <item quantity="one">Limite d’utilisation atteinte après %2$s tentative</item>
+        <item quantity="many">Limite d’utilisation atteinte après %2$s tentatives</item>
+        <item quantity="other">Limite d’utilisation atteinte après %2$s tentatives</item>
+    </plurals>
+    <plurals name="core_thread_provider_error_after_retries">
+        <item quantity="one">Erreur du fournisseur après %2$s tentative</item>
+        <item quantity="many">Erreur du fournisseur après %2$s tentatives</item>
+        <item quantity="other">Erreur du fournisseur après %2$s tentatives</item>
+    </plurals>
+    <string name="core_thread_provider_retry_stopped">Nouvelles tentatives auprès du fournisseur arrêtées (%1$s)</string>
+    <string name="core_thread_retrying_in">%1$s Nouvelle tentative dans %2$s.</string>
+    <string name="core_thread_retrying_soon">Nouvelle tentative dans %1$s.</string>
+    <string name="core_thread_stopped_after">Vous avez arrêté après %1$s</string>
+    <string name="core_thread_worked_for">A travaillé pendant %1$s</string>
+    <string name="core_thread_continued_for">A continué pendant %1$s</string>
+    <string name="core_thread_earlier_work">Travail antérieur</string>
+    <string name="core_thread_working">Au travail</string>
+    <string name="core_thread_agents">Agents</string>
+    <string name="core_thread_waiting_for_you">Vous attend</string>
+    <string name="core_thread_none_selected">Aucune sélection</string>
+    <string name="core_thread_starting">Démarrage</string>
+    <string name="core_thread_starting_agent">Démarrage de %1$s</string>
+    <string name="core_thread_loading_plugins">Chargement des plugins de %1$s</string>
+    <string name="core_thread_starting_mcp_servers">Démarrage des serveurs MCP de %1$s</string>
+    <string name="core_thread_loading_hooks">Chargement des hooks de %1$s</string>
+    <string name="core_thread_loading_skills">Chargement des règles et des skills de %1$s</string>
+    <string name="core_thread_resuming_session">Reprise de la session de %1$s</string>
+    <string name="core_thread_connecting_to">Connexion à %1$s</string>
+    <plurals name="core_thread_waiting_on_agents">
+        <item quantity="one">En attente de %1$d sous-agent</item>
+        <item quantity="many">En attente de %1$d de sous-agents</item>
+        <item quantity="other">En attente de %1$d sous-agents</item>
+    </plurals>
+    <plurals name="core_thread_agents_working">
+        <item quantity="one">%2$d agent sur %1$d au travail</item>
+        <item quantity="many">%2$d agents sur %1$d au travail</item>
+        <item quantity="other">%2$d agents sur %1$d au travail</item>
+    </plurals>
+    <plurals name="core_thread_agents_done">
+        <item quantity="one">%1$d agent a terminé</item>
+        <item quantity="many">%1$d d’agents ont terminé</item>
+        <item quantity="other">%1$d agents ont terminé</item>
+    </plurals>
+    <plurals name="core_thread_agent_count">
+        <item quantity="one">%1$d agent</item>
+        <item quantity="many">%1$d d’agents</item>
+        <item quantity="other">%1$d agents</item>
+    </plurals>
+    <plurals name="core_thread_kicked_off_agents">
+        <item quantity="one">%1$d sous-agent lancé</item>
+        <item quantity="many">%1$d de sous-agents lancés</item>
+        <item quantity="other">%1$d sous-agents lancés</item>
+    </plurals>
+    <plurals name="core_thread_ran_agents">
+        <item quantity="one">%1$d sous-agent exécuté</item>
+        <item quantity="many">%1$d de sous-agents exécutés</item>
+        <item quantity="other">%1$d sous-agents exécutés</item>
+    </plurals>
+    <string name="core_thread_status_working">Au travail</string>
+    <string name="core_thread_status_waiting">En attente</string>
+    <string name="core_thread_status_completed">Terminé</string>
+    <string name="core_thread_status_failed">En échec</string>
+    <string name="core_thread_status_cancelled">Annulé</string>
+    <string name="core_thread_status_interrupted">Interrompu</string>
+    <string name="core_thread_status_idle">Inactif</string>
+    <plurals name="core_thread_count_working">
+        <item quantity="one">%1$d au travail</item>
+        <item quantity="many">%1$d au travail</item>
+        <item quantity="other">%1$d au travail</item>
+    </plurals>
+    <plurals name="core_thread_count_done">
+        <item quantity="one">%1$d terminé</item>
+        <item quantity="many">%1$d terminés</item>
+        <item quantity="other">%1$d terminés</item>
+    </plurals>
+    <plurals name="core_thread_count_failed">
+        <item quantity="one">%1$d en échec</item>
+        <item quantity="many">%1$d en échec</item>
+        <item quantity="other">%1$d en échec</item>
+    </plurals>
+    <plurals name="core_thread_count_stopped">
+        <item quantity="one">%1$d arrêté</item>
+        <item quantity="many">%1$d arrêtés</item>
+        <item quantity="other">%1$d arrêtés</item>
+    </plurals>
+    <plurals name="core_thread_count_idle">
+        <item quantity="one">%1$d inactif</item>
+        <item quantity="many">%1$d inactifs</item>
+        <item quantity="other">%1$d inactifs</item>
+    </plurals>
+    <string name="core_thread_model_not_reported">Non signalé</string>
+    <string name="core_thread_field_project">Projet</string>
+    <string name="core_thread_field_branch">Branche</string>
+    <string name="core_thread_field_worktree">Worktree</string>
+    <string name="core_thread_field_workspace">Espace de travail</string>
+    <string name="core_thread_cached">En cache</string>
+    <string name="core_thread_phase">Phase %1$d</string>
+    <string name="core_thread_workflow">Workflow</string>
+    <string name="core_thread_other_agents">Autres</string>
+    <string name="core_thread_agent_needs_approval">Un sous-agent demande une approbation</string>
+    <string name="core_thread_agent_needs_input">Un sous-agent attend une réponse</string>
+    <plurals name="core_thread_agents_need_approval">
+        <item quantity="one">%1$d sous-agent demande une approbation</item>
+        <item quantity="many">%1$d de sous-agents demandent une approbation</item>
+        <item quantity="other">%1$d sous-agents demandent une approbation</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_input">
+        <item quantity="one">%1$d sous-agent attend une réponse</item>
+        <item quantity="many">%1$d de sous-agents attendent une réponse</item>
+        <item quantity="other">%1$d sous-agents attendent une réponse</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_you">
+        <item quantity="one">%1$d sous-agent vous attend</item>
+        <item quantity="many">%1$d de sous-agents vous attendent</item>
+        <item quantity="other">%1$d sous-agents vous attendent</item>
+    </plurals>
+    <string name="core_thread_side_chat_needs_approval">Une discussion annexe demande une approbation</string>
+    <string name="core_thread_side_chat_needs_input">Une discussion annexe attend une réponse</string>
+    <plurals name="core_thread_side_chats_need_approval">
+        <item quantity="one">%1$d discussion annexe demande une approbation</item>
+        <item quantity="many">%1$d de discussions annexes demandent une approbation</item>
+        <item quantity="other">%1$d discussions annexes demandent une approbation</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_input">
+        <item quantity="one">%1$d discussion annexe attend une réponse</item>
+        <item quantity="many">%1$d de discussions annexes attendent une réponse</item>
+        <item quantity="other">%1$d discussions annexes attendent une réponse</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_you">
+        <item quantity="one">%1$d discussion annexe vous attend</item>
+        <item quantity="many">%1$d de discussions annexes vous attendent</item>
+        <item quantity="other">%1$d discussions annexes vous attendent</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_approval">
+        <item quantity="one">%1$d fil demande une approbation</item>
+        <item quantity="many">%1$d de fils demandent une approbation</item>
+        <item quantity="other">%1$d fils demandent une approbation</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_input">
+        <item quantity="one">%1$d fil attend une réponse</item>
+        <item quantity="many">%1$d de fils attendent une réponse</item>
+        <item quantity="other">%1$d fils attendent une réponse</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_you">
+        <item quantity="one">%1$d fil vous attend</item>
+        <item quantity="many">%1$d de fils vous attendent</item>
+        <item quantity="other">%1$d fils vous attendent</item>
+    </plurals>
+    <string name="core_thread_needs_approval">approbation requise</string>
+    <string name="core_thread_needs_input">réponse attendue</string>
+    <string name="core_thread_work_agent">sous-agent</string>
+    <string name="core_thread_work_command">commande</string>
+    <string name="core_thread_work_monitor">moniteur</string>
+    <string name="core_thread_work_task">tâche en arrière-plan</string>
+    <plurals name="core_thread_work_agents">
+        <item quantity="one">%1$d sous-agent</item>
+        <item quantity="many">%1$d de sous-agents</item>
+        <item quantity="other">%1$d sous-agents</item>
+    </plurals>
+    <plurals name="core_thread_work_commands">
+        <item quantity="one">%1$d commande</item>
+        <item quantity="many">%1$d de commandes</item>
+        <item quantity="other">%1$d commandes</item>
+    </plurals>
+    <plurals name="core_thread_work_monitors">
+        <item quantity="one">%1$d moniteur</item>
+        <item quantity="many">%1$d de moniteurs</item>
+        <item quantity="other">%1$d moniteurs</item>
+    </plurals>
+    <plurals name="core_thread_work_tasks">
+        <item quantity="one">%1$d tâche en arrière-plan</item>
+        <item quantity="many">%1$d de tâches en arrière-plan</item>
+        <item quantity="other">%1$d tâches en arrière-plan</item>
+    </plurals>
+    <string name="core_thread_waiting_on_you">En attente de votre réponse · %1$s</string>
+    <string name="core_thread_waiting_named">En attente · %1$s</string>
+    <string name="core_thread_running_named">En cours · %1$s</string>
+    <string name="core_thread_waiting_on_agent">En attente d’un sous-agent</string>
+    <string name="core_thread_waiting_on_command">En attente d’une commande</string>
+    <string name="core_thread_waiting_on_monitor">En attente d’un moniteur</string>
+    <string name="core_thread_waiting_on_task">En attente d’une tâche en arrière-plan</string>
+    <string name="core_thread_running_agent">Exécution d’un sous-agent</string>
+    <string name="core_thread_running_one_command">Exécution d’une commande</string>
+    <string name="core_thread_running_monitor">Exécution d’un moniteur</string>
+    <string name="core_thread_running_task">Exécution d’une tâche en arrière-plan</string>
+    <string name="core_thread_waiting_on_list">En attente de %1$s</string>
+    <string name="core_thread_running_list">Exécution de %1$s</string>
+    <string name="core_thread_pull_draft">Brouillon</string>
+    <string name="core_thread_pull_open">Ouverte</string>
+    <string name="core_thread_pull_closed">Fermée</string>
+    <string name="core_thread_pull_merged">Fusionnée</string>
+    <string name="core_thread_pull_has_conflicts">A des conflits</string>
+    <string name="core_thread_pull_conflicts_with">En conflit avec %1$s</string>
+    <string name="core_thread_checks_passing">Vérifications réussies</string>
+    <string name="core_thread_checks_failing">Vérifications en échec</string>
+    <string name="core_thread_checks_running">Vérifications en cours</string>
+    <string name="core_thread_changes_requested">Modifications demandées</string>
+    <string name="core_thread_approved">Approuvée</string>
+    <string name="core_thread_review_required">Revue requise</string>
+    <string name="core_thread_setup_check_project">Vérification du projet et de la branche de base</string>
+    <string name="core_thread_setup_fetch">Récupération de la branche de base</string>
+    <string name="core_thread_setup_checkout">Extraction des fichiers</string>
+    <string name="core_thread_setup_submodules">Initialisation des sous-modules</string>
+    <string name="core_thread_setup_script">Exécution du script de configuration</string>
+    <string name="core_thread_setup_running">Configuration du worktree</string>
+    <string name="core_thread_setup_cancelled">Configuration du worktree annulée</string>
+    <string name="core_thread_setup_failed">Échec de la configuration du worktree</string>
+    <string name="core_thread_setup_script_failed">Worktree prêt, échec du script de configuration</string>
+    <string name="core_thread_setup_ready">Worktree prêt</string>
+    <string name="core_thread_say_needs_approval">Approbation requise</string>
+    <string name="core_thread_say_needs_input">Attend votre réponse</string>
+    <string name="core_thread_say_working">Au travail</string>
+    <string name="core_thread_say_done">Terminé</string>
+    <string name="core_thread_say_failed">En échec</string>
+    <string name="core_thread_say_stopped">Arrêté</string>
+    <string name="core_thread_linked_read_failed">Impossible de lire ce fil via %1$s</string>
+    <string name="core_thread_linked_needs_update">%1$s a peut-être besoin d’une mise à jour pour lire les fils associés.</string>
+    <string name="core_thread_links_off">Les associations avec d’autres ordinateurs sont désactivées sur %1$s</string>
+    <string name="core_thread_links_off_detail">Activez-les dans ses paramètres pour y lire des fils.</string>
+    <string name="core_thread_not_linked">%1$s n’est plus associé à %2$s</string>
+    <string name="core_thread_not_linked_detail">Refaites l’association dans les paramètres de %1$s, sous Connexions.</string>
+    <string name="core_thread_link_expired">L’association de %1$s à %2$s a expiré</string>
+    <string name="core_thread_link_expired_detail">Refaites l’association dans les paramètres de %1$s, sous Connexions, avec un nouveau code d’appairage.</string>
+    <string name="core_thread_linked_read_refused">%1$s a refusé la lecture</string>
+    <string name="core_thread_linked_thread_gone">Ce fil n’est plus sur %1$s</string>
+    <string name="core_thread_linked_thread_gone_detail">Il y a peut-être été supprimé.</string>
+    <string name="core_thread_machine_needs_update">%1$s a besoin d’une mise à jour</string>
+    <string name="core_thread_machine_not_answering">%1$s ne répond pas à %2$s</string>
+    <string name="core_thread_run_needs_you">Vous attend</string>
+    <string name="core_thread_run_paused">En pause</string>
+    <string name="core_thread_run_working">Au travail</string>
+    <string name="core_thread_run_sleeping">En veille</string>
+    <string name="core_thread_run_queued">En file d’attente</string>
+    <string name="core_thread_run_waiting">En attente</string>
+    <string name="core_thread_run_done">Terminée</string>
+    <string name="core_thread_run_stopped">Arrêtée</string>
+    <string name="core_thread_run_skipped">Ignorée</string>
+    <string name="core_thread_run_cancelled">Annulée</string>
+    <string name="core_thread_run_asks">Demande : %1$s</string>
+    <string name="core_thread_run_asks_more">Demande : %1$s et %2$d de plus</string>
+    <string name="core_thread_run_step_failed">Une étape a échoué</string>
+    <string name="core_thread_run_own_steps">Exécute ses propres étapes</string>
+    <string name="core_thread_run_step_working">%1$s est au travail</string>
+    <string name="core_thread_run_sleeping_at">En veille à %1$s</string>
+    <string name="core_thread_run_queued_for">En attente de %1$s</string>
+    <string name="core_thread_run_runs">Exécute %1$s</string>
+    <plurals name="core_thread_runs_under_way">
+        <item quantity="one">%1$d exécution en cours</item>
+        <item quantity="many">%1$d d’exécutions en cours</item>
+        <item quantity="other">%1$d exécutions en cours</item>
+    </plurals>
+    <string name="core_thread_run_waiting_for">En attente de %1$s</string>
+    <string name="core_thread_run_finished">Terminée</string>
+    <string name="core_thread_run_ended_early">Terminée prématurément</string>
+    <string name="core_thread_answer_yes">oui</string>
+    <string name="core_thread_answer_no">non</string>
+    <string name="core_thread_key_command">Commande</string>
+    <string name="core_thread_key_option">Option</string>
+    <string name="core_thread_key_shift">Majuscule</string>
+    <string name="core_thread_key_control">Contrôle</string>
+    <string name="core_thread_key_escape">Échap</string>
+    <string name="core_thread_key_return">Retour</string>
+    <string name="core_thread_key_delete">Supprimer</string>
+    <string name="core_thread_key_forward_delete">Supprimer vers l’avant</string>
+    <string name="core_thread_key_tab">Tabulation</string>
+    <string name="core_thread_key_enter">Entrée</string>
+    <string name="core_thread_key_caps_lock">Verrouillage majuscules</string>
+    <string name="core_thread_key_page_up">Page précédente</string>
+    <string name="core_thread_key_page_down">Page suivante</string>
+    <string name="core_thread_key_up">Haut</string>
+    <string name="core_thread_key_down">Bas</string>
+    <string name="core_thread_key_left">Gauche</string>
+    <string name="core_thread_key_right">Droite</string>
+    <string name="core_thread_spoken_line">%1$s ligne %2$s</string>
+    <string name="core_thread_spoken_lines">%1$s lignes %2$s à %3$s</string>
+    <string name="core_thread_spoken_pull">%1$s pull request %2$s</string>
+    <string name="core_thread_spoken_merge_request">%1$s merge request %2$s</string>
+    <string name="core_thread_spoken_issue">%1$s ticket %2$s</string>
+    <string name="core_thread_spoken_commit">%1$s commit %2$s</string>
+    <string name="core_thread_spoken_file_in">%1$s dans %2$s</string>
+    <string name="core_thread_spoken_repository">%1$s sur %2$s</string>
+    <string name="core_thread_speech_missing_key">Ajoutez votre clé d’API %1$s dans Paramètres, Voix.</string>
+    <string name="core_thread_speech_locked_key_local">Le coffre à clés de l’ordinateur est verrouillé. Aucun texte n’a été envoyé.</string>
+    <string name="core_thread_speech_locked_key">Le coffre à clés de l’ordinateur est verrouillé. Aucun texte n’a été envoyé à %1$s.</string>
+    <string name="core_thread_speech_key_changed">La clé d’API %1$s a changé. Relancez la lecture.</string>
+    <string name="core_thread_speech_rejected_key">%1$s a rejeté la clé d’API. Vérifiez ses autorisations et sa facturation.</string>
+    <string name="core_thread_speech_rate_limit">%1$s a atteint une limite d’utilisation. Réessayez plus tard.</string>
+    <string name="core_thread_speech_model_gone">Choisissez un autre modèle vocal pour %1$s dans Paramètres, Voix.</string>
+    <string name="core_thread_speech_missing_model">Téléchargez un modèle vocal dans Paramètres, Voix.</string>
+    <string name="core_thread_speech_failed">%1$s n’a pas pu générer la voix. Réessayez plus tard.</string>
+    <string name="core_thread_speech_service_failed">Le service vocal n’a pas pu générer la voix. Réessayez plus tard.</string>
+    <string name="core_thread_speech_local_failed">Le modèle local n’a pas pu générer la voix. Réessayez plus tard.</string>
+    <string name="core_thread_alert_note">Remarque</string>
+    <string name="core_thread_alert_tip">Conseil</string>
+    <string name="core_thread_alert_important">Important</string>
+    <string name="core_thread_alert_warning">Avertissement</string>
+    <string name="core_thread_alert_caution">Attention</string>
+    <string name="core_thread_details">Détails</string>
+    <string name="core_thread_file">Fichier</string>
+    <string name="core_thread_page">Page</string>
+    <string name="core_thread_template_document">Modèle de document</string>
+    <string name="core_thread_template_presentation">Modèle de présentation</string>
+    <string name="core_thread_template_spreadsheet">Modèle de feuille de calcul</string>
+    <string name="core_thread_template_site">Modèle de site</string>
+    <string name="core_thread_template_google_doc">Modèle Google Docs</string>
+    <string name="core_thread_template_google_slides">Modèle Google Slides</string>
+    <string name="core_thread_template_google_sheet">Modèle Google Sheets</string>
+    <string name="core_thread_template_image">Modèle d’image</string>
+    <string name="core_thread_template_email">Modèle d’e-mail</string>
+    <string name="core_thread_template_slack">Modèle Slack</string>
+    <string name="core_thread_template_named">%1$s (%2$s)</string>
+    <string name="core_thread_ask_document">Crée un document avec ce %1$s sur…</string>
+    <string name="core_thread_ask_presentation">Crée une présentation avec le modèle %1$s sur…</string>
+    <string name="core_thread_ask_spreadsheet">Crée une feuille de calcul avec ce %1$s sur…</string>
+    <string name="core_thread_ask_site">Crée un site avec ce %1$s sur…</string>
+    <string name="core_thread_ask_google_doc">Crée un document Google Docs avec ce %1$s sur…</string>
+    <string name="core_thread_ask_google_slides">Crée une présentation Google Slides avec ce %1$s sur…</string>
+    <string name="core_thread_ask_google_sheet">Crée une feuille Google Sheets avec ce %1$s sur…</string>
+    <string name="core_thread_ask_image">Crée une image avec ce %1$s représentant…</string>
+    <string name="core_thread_ask_email">Rédige un e-mail avec ce %1$s sur…</string>
+    <string name="core_thread_ask_slack">Rédige un message Slack avec ce %1$s sur…</string>
+    <string name="core_thread_sent_messages_to">%1$s à %2$s</string>
+    <plurals name="core_thread_thread_count">
+        <item quantity="one">%1$d fil</item>
+        <item quantity="many">%1$d de fils</item>
+        <item quantity="other">%1$d fils</item>
+    </plurals>
+    <plurals name="core_thread_sent_message_to_each">
+        <item quantity="one">Messages envoyés à %1$d fil</item>
+        <item quantity="many">Messages envoyés à %1$d de fils</item>
+        <item quantity="other">Messages envoyés à %1$d fils</item>
+    </plurals>
+    <plurals name="core_thread_tried_message_to_each">
+        <item quantity="one">Tentative d’envoi de messages à %1$d fil</item>
+        <item quantity="many">Tentative d’envoi de messages à %1$d de fils</item>
+        <item quantity="other">Tentative d’envoi de messages à %1$d fils</item>
+    </plurals>
+    <plurals name="core_thread_sent_messages">
+        <item quantity="one">%1$d message envoyé</item>
+        <item quantity="many">%1$d de messages envoyés</item>
+        <item quantity="other">%1$d messages envoyés</item>
+    </plurals>
+    <plurals name="core_thread_tried_messages">
+        <item quantity="one">Tentative d’envoi de %1$d message</item>
+        <item quantity="many">Tentative d’envoi de %1$d de messages</item>
+        <item quantity="other">Tentative d’envoi de %1$d messages</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments">
+        <item quantity="one">%1$d pièce jointe envoyée</item>
+        <item quantity="many">%1$d de pièces jointes envoyées</item>
+        <item quantity="other">%1$d pièces jointes envoyées</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments">
+        <item quantity="one">Tentative d’envoi de %1$d pièce jointe</item>
+        <item quantity="many">Tentative d’envoi de %1$d de pièces jointes</item>
+        <item quantity="other">Tentative d’envoi de %1$d pièces jointes</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_times">
+        <item quantity="one">Pièces jointes envoyées %1$d fois</item>
+        <item quantity="many">Pièces jointes envoyées %1$d de fois</item>
+        <item quantity="other">Pièces jointes envoyées %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_times">
+        <item quantity="one">Tentative d’envoi de pièces jointes, %1$d fois</item>
+        <item quantity="many">Tentative d’envoi de pièces jointes, %1$d de fois</item>
+        <item quantity="other">Tentative d’envoi de pièces jointes, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_to_times">
+        <item quantity="one">Pièces jointes envoyées à %2$s, %1$d fois</item>
+        <item quantity="many">Pièces jointes envoyées à %2$s, %1$d de fois</item>
+        <item quantity="other">Pièces jointes envoyées à %2$s, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_to_times">
+        <item quantity="one">Tentative d’envoi de pièces jointes à %2$s, %1$d fois</item>
+        <item quantity="many">Tentative d’envoi de pièces jointes à %2$s, %1$d de fois</item>
+        <item quantity="other">Tentative d’envoi de pièces jointes à %2$s, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_read_threads">
+        <item quantity="one">%1$d fil lu</item>
+        <item quantity="many">%1$d de fils lus</item>
+        <item quantity="other">%1$d fils lus</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads">
+        <item quantity="one">Tentative de lecture de %1$d fil</item>
+        <item quantity="many">Tentative de lecture de %1$d de fils</item>
+        <item quantity="other">Tentative de lecture de %1$d fils</item>
+    </plurals>
+    <plurals name="core_thread_read_threads_times">
+        <item quantity="one">Fils lus %1$d fois</item>
+        <item quantity="many">Fils lus %1$d de fois</item>
+        <item quantity="other">Fils lus %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads_times">
+        <item quantity="one">Tentative de lecture de fils, %1$d fois</item>
+        <item quantity="many">Tentative de lecture de fils, %1$d de fois</item>
+        <item quantity="other">Tentative de lecture de fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads">
+        <item quantity="one">Attente de %1$d fil terminée</item>
+        <item quantity="many">Attente de %1$d de fils terminée</item>
+        <item quantity="other">Attente de %1$d fils terminée</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads">
+        <item quantity="one">Tentative d’attente de %1$d fil</item>
+        <item quantity="many">Tentative d’attente de %1$d de fils</item>
+        <item quantity="other">Tentative d’attente de %1$d fils</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads_times">
+        <item quantity="one">Attente de fils, %1$d fois</item>
+        <item quantity="many">Attente de fils, %1$d de fois</item>
+        <item quantity="other">Attente de fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads_times">
+        <item quantity="one">Tentative d’attente de fils, %1$d fois</item>
+        <item quantity="many">Tentative d’attente de fils, %1$d de fois</item>
+        <item quantity="other">Tentative d’attente de fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_requested_threads">
+        <item quantity="one">Création de fils demandée %1$d fois</item>
+        <item quantity="many">Création de fils demandée %1$d de fois</item>
+        <item quantity="other">Création de fils demandée %1$d fois</item>
+    </plurals>
+    <string name="core_thread_linked_some_pulls">Pull requests associées</string>
+    <string name="core_thread_tried_link_some_pulls">Tentative d’association de pull requests</string>
+    <plurals name="core_thread_tried_link_pulls">
+        <item quantity="one">Tentative d’association de %1$d pull request</item>
+        <item quantity="many">Tentative d’association de %1$d de pull requests</item>
+        <item quantity="other">Tentative d’association de %1$d pull requests</item>
+    </plurals>
+    <string name="core_thread_unlinked_some_pulls">Pull requests dissociées</string>
+    <string name="core_thread_tried_unlink_some_pulls">Tentative de dissociation de pull requests</string>
+    <plurals name="core_thread_tried_unlink_pulls">
+        <item quantity="one">Tentative de dissociation de %1$d pull request</item>
+        <item quantity="many">Tentative de dissociation de %1$d de pull requests</item>
+        <item quantity="other">Tentative de dissociation de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls">
+        <item quantity="one">%1$d pull request ouverte</item>
+        <item quantity="many">%1$d de pull requests ouvertes</item>
+        <item quantity="other">%1$d pull requests ouvertes</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls_found">
+        <item quantity="one">%1$d pull request ouverte, %2$d déjà là</item>
+        <item quantity="many">%1$d de pull requests ouvertes, %2$d déjà là</item>
+        <item quantity="other">%1$d pull requests ouvertes, %2$d déjà là</item>
+    </plurals>
+    <plurals name="core_thread_found_open_pulls">
+        <item quantity="one">%1$d pull request déjà ouverte trouvée</item>
+        <item quantity="many">%1$d de pull requests déjà ouvertes trouvées</item>
+        <item quantity="other">%1$d pull requests déjà ouvertes trouvées</item>
+    </plurals>
+    <plurals name="core_thread_tried_open_pulls">
+        <item quantity="one">Tentative d’ouverture de %1$d pull request</item>
+        <item quantity="many">Tentative d’ouverture de %1$d de pull requests</item>
+        <item quantity="other">Tentative d’ouverture de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls">
+        <item quantity="one">%1$d pull request fusionnée</item>
+        <item quantity="many">%1$d de pull requests fusionnées</item>
+        <item quantity="other">%1$d pull requests fusionnées</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls_queued">
+        <item quantity="one">%1$d pull request fusionnée, %2$d en file d’attente</item>
+        <item quantity="many">%1$d de pull requests fusionnées, %2$d en file d’attente</item>
+        <item quantity="other">%1$d pull requests fusionnées, %2$d en file d’attente</item>
+    </plurals>
+    <plurals name="core_thread_queued_pulls">
+        <item quantity="one">%1$d pull request mise en file de fusion</item>
+        <item quantity="many">%1$d de pull requests mises en file de fusion</item>
+        <item quantity="other">%1$d pull requests mises en file de fusion</item>
+    </plurals>
+    <plurals name="core_thread_tried_merge_pulls">
+        <item quantity="one">Tentative de fusion de %1$d pull request</item>
+        <item quantity="many">Tentative de fusion de %1$d de pull requests</item>
+        <item quantity="other">Tentative de fusion de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_started_guides">
+        <item quantity="one">%1$d guide de revue lancé</item>
+        <item quantity="many">%1$d de guides de revue lancés</item>
+        <item quantity="other">%1$d guides de revue lancés</item>
+    </plurals>
+    <plurals name="core_thread_started_guides_failed">
+        <item quantity="one">%1$d guide de revue lancé, %2$d en échec</item>
+        <item quantity="many">%1$d de guides de revue lancés, %2$d en échec</item>
+        <item quantity="other">%1$d guides de revue lancés, %2$d en échec</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides">
+        <item quantity="one">Tentative de lancement de %1$d guide de revue</item>
+        <item quantity="many">Tentative de lancement de %1$d de guides de revue</item>
+        <item quantity="other">Tentative de lancement de %1$d guides de revue</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides_failed">
+        <item quantity="one">Tentative de lancement de %1$d guide de revue, %2$d en échec</item>
+        <item quantity="many">Tentative de lancement de %1$d de guides de revue, %2$d en échec</item>
+        <item quantity="other">Tentative de lancement de %1$d guides de revue, %2$d en échec</item>
+    </plurals>
+    <string name="core_thread_started_writing_guides_once">Rédaction des guides de revue lancée</string>
+    <plurals name="core_thread_started_writing_guides">
+        <item quantity="one">Rédaction de guides de revue lancée %1$d fois</item>
+        <item quantity="many">Rédaction de guides de revue lancée %1$d de fois</item>
+        <item quantity="other">Rédaction de guides de revue lancée %1$d fois</item>
+    </plurals>
+    <string name="core_thread_tried_writing_guides_once">Tentative de lancer la rédaction des guides de revue</string>
+    <plurals name="core_thread_tried_writing_guides">
+        <item quantity="one">Tentative de lancer la rédaction de guides de revue, %1$d fois</item>
+        <item quantity="many">Tentative de lancer la rédaction de guides de revue, %1$d de fois</item>
+        <item quantity="other">Tentative de lancer la rédaction de guides de revue, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_guides_not_started">
+        <item quantity="one">Impossible de lancer %1$d guide de revue</item>
+        <item quantity="many">Impossible de lancer %1$d de guides de revue</item>
+        <item quantity="other">Impossible de lancer %1$d guides de revue</item>
+    </plurals>
+    <string name="core_thread_no_failed_checks">Aucune vérification en échec à relancer</string>
+    <plurals name="core_thread_reran_ci">
+        <item quantity="one">Relance de la CI, %1$d fois</item>
+        <item quantity="many">Relance de la CI, %1$d de fois</item>
+        <item quantity="other">Relance de la CI, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_tried_rerun_ci">
+        <item quantity="one">Tentative de relance de la CI, %1$d fois</item>
+        <item quantity="many">Tentative de relance de la CI, %1$d de fois</item>
+        <item quantity="other">Tentative de relance de la CI, %1$d fois</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks">
+        <item quantity="one">%1$d vérification relancée</item>
+        <item quantity="many">%1$d de vérifications relancées</item>
+        <item quantity="other">%1$d vérifications relancées</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks_refused">
+        <item quantity="one">%1$d vérification relancée, %2$d refus</item>
+        <item quantity="many">%1$d de vérifications relancées, %2$d refus</item>
+        <item quantity="other">%1$d vérifications relancées, %2$d refus</item>
+    </plurals>
+    <plurals name="core_thread_checks_not_rerun">
+        <item quantity="one">Impossible de relancer %1$d vérification</item>
+        <item quantity="many">Impossible de relancer %1$d de vérifications</item>
+        <item quantity="other">Impossible de relancer %1$d vérifications</item>
+    </plurals>
+    <string name="core_thread_risk_deletes_files">Supprime des fichiers</string>
+    <string name="core_thread_risk_rewrites_history">Réécrit l’historique Git</string>
+    <string name="core_thread_risk_administrator">Utilise les droits d’administrateur ou modifie des permissions</string>
+    <string name="core_thread_risk_internet_code">Exécute du code venu directement d’internet</string>
+    <string name="core_thread_risk_deletes_data">Supprime des données</string>
+    <string name="core_thread_risk_writes_disk">Écrit directement sur un disque</string>
+    <string name="core_thread_risk_public">Modifie quelque chose que d’autres voient</string>
+    <string name="core_thread_risk_network">Utilise le réseau</string>
+    <plurals name="core_thread_characters_left_out">
+        <item quantity="one">%1$d caractère de plus</item>
+        <item quantity="many">%1$d de caractères de plus</item>
+        <item quantity="other">%1$d caractères de plus</item>
+    </plurals>
+    <string name="core_tool_link_pull_request">Associer une pull request</string>
+    <string name="core_tool_link_pull_request_running">Association d’une pull request</string>
+    <string name="core_tool_link_pull_request_completed">Pull request associée</string>
+    <string name="core_tool_link_pull_request_failed">Échec de l’association d’une pull request</string>
+    <string name="core_tool_link_pull_request_declined">Refusé · Association d’une pull request</string>
+    <string name="core_tool_link_pull_request_stopped">Arrêté · Association d’une pull request</string>
+    <string name="core_tool_link_pull_request_running_number">Association de %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_completed_number">Associée : %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_failed_number">Échec de l’association de %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_declined_number">Refusé · Association de %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_stopped_number">Arrêté · Association de %1$s #%2$s</string>
+    <string name="core_tool_link_pull_requests">Associer des pull requests</string>
+    <string name="core_tool_link_pull_requests_running">Association de pull requests</string>
+    <string name="core_tool_link_pull_requests_completed">Pull requests associées</string>
+    <string name="core_tool_link_pull_requests_failed">Échec de l’association de pull requests</string>
+    <string name="core_tool_link_pull_requests_declined">Refusé · Association de pull requests</string>
+    <string name="core_tool_link_pull_requests_stopped">Arrêté · Association de pull requests</string>
+    <string name="core_tool_unlink_pull_request">Dissocier une pull request</string>
+    <string name="core_tool_unlink_pull_request_running">Dissociation d’une pull request</string>
+    <string name="core_tool_unlink_pull_request_completed">Pull request dissociée</string>
+    <string name="core_tool_unlink_pull_request_failed">Échec de la dissociation d’une pull request</string>
+    <string name="core_tool_unlink_pull_request_declined">Refusé · Dissociation d’une pull request</string>
+    <string name="core_tool_unlink_pull_request_stopped">Arrêté · Dissociation d’une pull request</string>
+    <string name="core_tool_unlink_pull_request_running_number">Dissociation de %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_completed_number">Dissociée : %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_failed_number">Échec de la dissociation de %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_declined_number">Refusé · Dissociation de %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_stopped_number">Arrêté · Dissociation de %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_requests">Dissocier des pull requests par état</string>
+    <string name="core_tool_unlink_pull_requests_running">Dissociation de pull requests par état</string>
+    <string name="core_tool_unlink_pull_requests_completed">Pull requests dissociées par état</string>
+    <string name="core_tool_unlink_pull_requests_failed">Échec de la dissociation de pull requests par état</string>
+    <string name="core_tool_unlink_pull_requests_declined">Refusé · Dissociation de pull requests par état</string>
+    <string name="core_tool_unlink_pull_requests_stopped">Arrêté · Dissociation de pull requests par état</string>
+    <string name="core_tool_list_thread_pull_requests">Vérifier les pull requests associées</string>
+    <string name="core_tool_list_thread_pull_requests_running">Vérification des pull requests associées</string>
+    <string name="core_tool_list_thread_pull_requests_completed">Pull requests associées vérifiées</string>
+    <string name="core_tool_list_thread_pull_requests_failed">Échec de la vérification des pull requests associées</string>
+    <string name="core_tool_list_thread_pull_requests_declined">Refusé · Vérification des pull requests associées</string>
+    <string name="core_tool_list_thread_pull_requests_stopped">Arrêté · Vérification des pull requests associées</string>
+    <string name="core_tool_watch_pull_request">Suivre une pull request</string>
+    <string name="core_tool_watch_pull_request_running">Suivi d’une pull request</string>
+    <string name="core_tool_watch_pull_request_failed">Échec du suivi d’une pull request</string>
+    <string name="core_tool_watch_pull_request_declined">Refusé · Suivi d’une pull request</string>
+    <string name="core_tool_watch_pull_request_stopped">Suivi d’une pull request arrêté</string>
+    <string name="core_tool_unwatch_pull_request_completed">Suivi d’une pull request terminé</string>
+    <string name="core_tool_watch_pull_request_running_number">Suivi de %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_failed_number">Échec du suivi de %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_declined_number">Refusé · Suivi de %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_stopped_number">Suivi de %1$s #%2$s arrêté</string>
+    <string name="core_tool_unwatch_pull_request">Arrêter de suivre une pull request</string>
+    <string name="core_tool_unwatch_pull_request_running">Arrêt du suivi d’une pull request</string>
+    <string name="core_tool_unwatch_pull_request_failed">Échec de l’arrêt du suivi d’une pull request</string>
+    <string name="core_tool_unwatch_pull_request_declined">Refusé · Arrêt du suivi d’une pull request</string>
+    <string name="core_tool_unwatch_pull_request_stopped">Arrêté · Arrêt du suivi d’une pull request</string>
+    <string name="core_tool_unwatch_pull_request_running_number">Arrêt du suivi de %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_failed_number">Échec de l’arrêt du suivi de %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_declined_number">Refusé · Arrêt du suivi de %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_stopped_number">Arrêté · Arrêt du suivi de %1$s #%2$s</string>
+    <string name="core_tool_write_pull_request_guides">Rédiger des guides de revue</string>
+    <string name="core_tool_write_pull_request_guides_running">Rédaction de guides de revue</string>
+    <string name="core_tool_write_pull_request_guides_completed">Rédaction des guides de revue lancée</string>
+    <string name="core_tool_write_pull_request_guides_failed">Échec de la rédaction de guides de revue</string>
+    <string name="core_tool_write_pull_request_guides_declined">Refusé · Rédaction de guides de revue</string>
+    <string name="core_tool_write_pull_request_guides_stopped">Arrêté · Rédaction de guides de revue</string>
+    <string name="core_tool_read_pull_request_guide">Lire un guide de revue</string>
+    <string name="core_tool_read_pull_request_guide_running">Lecture d’un guide de revue</string>
+    <string name="core_tool_read_pull_request_guide_completed">Guide de revue lu</string>
+    <string name="core_tool_read_pull_request_guide_failed">Échec de la lecture d’un guide de revue</string>
+    <string name="core_tool_read_pull_request_guide_declined">Refusé · Lecture d’un guide de revue</string>
+    <string name="core_tool_read_pull_request_guide_stopped">Arrêté · Lecture d’un guide de revue</string>
+    <string name="core_tool_pull_request_read">Lire une pull request</string>
+    <string name="core_tool_pull_request_read_running">Lecture d’une pull request</string>
+    <string name="core_tool_pull_request_read_completed">Pull request lue</string>
+    <string name="core_tool_pull_request_read_failed">Échec de la lecture d’une pull request</string>
+    <string name="core_tool_pull_request_read_declined">Refusé · Lecture d’une pull request</string>
+    <string name="core_tool_pull_request_read_stopped">Arrêté · Lecture d’une pull request</string>
+    <string name="core_tool_pull_request_list">Lister les pull requests</string>
+    <string name="core_tool_pull_request_list_running">Affichage de la liste des pull requests</string>
+    <string name="core_tool_pull_request_list_completed">Pull requests listées</string>
+    <string name="core_tool_pull_request_list_failed">Échec de l’affichage de la liste des pull requests</string>
+    <string name="core_tool_pull_request_list_declined">Refusé · Affichage de la liste des pull requests</string>
+    <string name="core_tool_pull_request_list_stopped">Arrêté · Affichage de la liste des pull requests</string>
+    <string name="core_tool_pull_request_create">Ouvrir une pull request</string>
+    <string name="core_tool_pull_request_create_running">Ouverture d’une pull request</string>
+    <string name="core_tool_pull_request_create_completed">Pull request ouverte</string>
+    <string name="core_tool_pull_request_create_failed">Échec de l’ouverture d’une pull request</string>
+    <string name="core_tool_pull_request_create_declined">Refusé · Ouverture d’une pull request</string>
+    <string name="core_tool_pull_request_create_stopped">Arrêté · Ouverture d’une pull request</string>
+    <string name="core_tool_pull_request_update">Mettre à jour une pull request</string>
+    <string name="core_tool_pull_request_update_running">Mise à jour d’une pull request</string>
+    <string name="core_tool_pull_request_update_completed">Pull request mise à jour</string>
+    <string name="core_tool_pull_request_update_failed">Échec de la mise à jour d’une pull request</string>
+    <string name="core_tool_pull_request_update_declined">Refusé · Mise à jour d’une pull request</string>
+    <string name="core_tool_pull_request_update_stopped">Arrêté · Mise à jour d’une pull request</string>
+    <string name="core_tool_pull_request_respond">Répondre sur une pull request</string>
+    <string name="core_tool_pull_request_respond_running">Réponse sur une pull request</string>
+    <string name="core_tool_pull_request_respond_completed">Réponse publiée sur une pull request</string>
+    <string name="core_tool_pull_request_respond_failed">Échec de la réponse sur une pull request</string>
+    <string name="core_tool_pull_request_respond_declined">Refusé · Réponse sur une pull request</string>
+    <string name="core_tool_pull_request_respond_stopped">Arrêté · Réponse sur une pull request</string>
+    <string name="core_tool_pull_request_review">Relire une pull request</string>
+    <string name="core_tool_pull_request_review_running">Relecture d’une pull request</string>
+    <string name="core_tool_pull_request_review_completed">Pull request relue</string>
+    <string name="core_tool_pull_request_review_failed">Échec de la relecture d’une pull request</string>
+    <string name="core_tool_pull_request_review_declined">Refusé · Relecture d’une pull request</string>
+    <string name="core_tool_pull_request_review_stopped">Arrêté · Relecture d’une pull request</string>
+    <string name="core_tool_ci_logs">Lire les journaux de CI</string>
+    <string name="core_tool_ci_logs_running">Lecture des journaux de CI</string>
+    <string name="core_tool_ci_logs_completed">Journaux de CI lus</string>
+    <string name="core_tool_ci_logs_failed">Échec de la lecture des journaux de CI</string>
+    <string name="core_tool_ci_logs_declined">Refusé · Lecture des journaux de CI</string>
+    <string name="core_tool_ci_logs_stopped">Arrêté · Lecture des journaux de CI</string>
+    <string name="core_tool_ci_rerun">Relancer la CI</string>
+    <string name="core_tool_ci_rerun_running">Relance de la CI</string>
+    <string name="core_tool_ci_rerun_completed">Vérifications de CI relancées</string>
+    <string name="core_tool_ci_rerun_failed">Échec de la relance de la CI</string>
+    <string name="core_tool_ci_rerun_declined">Refusé · Relance de la CI</string>
+    <string name="core_tool_ci_rerun_stopped">Arrêté · Relance de la CI</string>
+    <string name="core_tool_pull_request_merge">Fusionner une pull request</string>
+    <string name="core_tool_pull_request_merge_running">Fusion d’une pull request</string>
+    <string name="core_tool_pull_request_merge_completed">Pull request fusionnée</string>
+    <string name="core_tool_pull_request_merge_failed">Échec de la fusion d’une pull request</string>
+    <string name="core_tool_pull_request_merge_declined">Refusé · Fusion d’une pull request</string>
+    <string name="core_tool_pull_request_merge_stopped">Arrêté · Fusion d’une pull request</string>
+    <string name="core_tool_list_issues">Lister les tickets</string>
+    <string name="core_tool_list_issues_running">Affichage de la liste des tickets</string>
+    <string name="core_tool_list_issues_completed">Tickets listés</string>
+    <string name="core_tool_list_issues_failed">Échec de l’affichage de la liste des tickets</string>
+    <string name="core_tool_list_issues_declined">Refusé · Affichage de la liste des tickets</string>
+    <string name="core_tool_list_issues_stopped">Arrêté · Affichage de la liste des tickets</string>
+    <string name="core_tool_read_issue">Lire un ticket</string>
+    <string name="core_tool_read_issue_running">Lecture d’un ticket</string>
+    <string name="core_tool_read_issue_completed">Ticket lu</string>
+    <string name="core_tool_read_issue_failed">Échec de la lecture d’un ticket</string>
+    <string name="core_tool_read_issue_declined">Refusé · Lecture d’un ticket</string>
+    <string name="core_tool_read_issue_stopped">Arrêté · Lecture d’un ticket</string>
+    <string name="core_tool_create_issue">Ouvrir un ticket</string>
+    <string name="core_tool_create_issue_running">Ouverture d’un ticket</string>
+    <string name="core_tool_create_issue_completed">Ticket ouvert</string>
+    <string name="core_tool_create_issue_failed">Échec de l’ouverture d’un ticket</string>
+    <string name="core_tool_create_issue_declined">Refusé · Ouverture d’un ticket</string>
+    <string name="core_tool_create_issue_stopped">Arrêté · Ouverture d’un ticket</string>
+    <string name="core_tool_comment_on_issue">Commenter un ticket</string>
+    <string name="core_tool_comment_on_issue_running">Commentaire d’un ticket</string>
+    <string name="core_tool_comment_on_issue_completed">Ticket commenté</string>
+    <string name="core_tool_comment_on_issue_failed">Échec du commentaire d’un ticket</string>
+    <string name="core_tool_comment_on_issue_declined">Refusé · Commentaire d’un ticket</string>
+    <string name="core_tool_comment_on_issue_stopped">Arrêté · Commentaire d’un ticket</string>
+    <string name="core_tool_set_issue_state">Modifier l’état d’un ticket</string>
+    <string name="core_tool_set_issue_state_running">Modification de l’état d’un ticket</string>
+    <string name="core_tool_set_issue_state_completed">État d’un ticket modifié</string>
+    <string name="core_tool_set_issue_state_failed">Échec de la modification de l’état d’un ticket</string>
+    <string name="core_tool_set_issue_state_declined">Refusé · Modification de l’état d’un ticket</string>
+    <string name="core_tool_set_issue_state_stopped">Arrêté · Modification de l’état d’un ticket</string>
+    <string name="core_tool_link_issue">Associer un ticket</string>
+    <string name="core_tool_link_issue_running">Association d’un ticket</string>
+    <string name="core_tool_link_issue_completed">Ticket associé</string>
+    <string name="core_tool_link_issue_failed">Échec de l’association d’un ticket</string>
+    <string name="core_tool_link_issue_declined">Refusé · Association d’un ticket</string>
+    <string name="core_tool_link_issue_stopped">Arrêté · Association d’un ticket</string>
+    <string name="core_tool_unlink_issue">Dissocier un ticket</string>
+    <string name="core_tool_unlink_issue_running">Dissociation d’un ticket</string>
+    <string name="core_tool_unlink_issue_completed">Ticket dissocié</string>
+    <string name="core_tool_unlink_issue_failed">Échec de la dissociation d’un ticket</string>
+    <string name="core_tool_unlink_issue_declined">Refusé · Dissociation d’un ticket</string>
+    <string name="core_tool_unlink_issue_stopped">Arrêté · Dissociation d’un ticket</string>
+    <string name="core_tool_list_thread_issues">Vérifier les tickets associés</string>
+    <string name="core_tool_list_thread_issues_running">Vérification des tickets associés</string>
+    <string name="core_tool_list_thread_issues_completed">Tickets associés vérifiés</string>
+    <string name="core_tool_list_thread_issues_failed">Échec de la vérification des tickets associés</string>
+    <string name="core_tool_list_thread_issues_declined">Refusé · Vérification des tickets associés</string>
+    <string name="core_tool_list_thread_issues_stopped">Arrêté · Vérification des tickets associés</string>
+    <string name="core_tool_orchestrator_capabilities">Récupérer les capacités d’orchestration</string>
+    <string name="core_tool_orchestrator_capabilities_running">Récupération des capacités d’orchestration</string>
+    <string name="core_tool_orchestrator_capabilities_completed">Capacités d’orchestration récupérées</string>
+    <string name="core_tool_orchestrator_capabilities_failed">Échec de la récupération des capacités d’orchestration</string>
+    <string name="core_tool_orchestrator_capabilities_declined">Refusé · Récupération des capacités d’orchestration</string>
+    <string name="core_tool_orchestrator_capabilities_stopped">Arrêté · Récupération des capacités d’orchestration</string>
+    <string name="core_tool_delegate_task">Déléguer une tâche enfant</string>
+    <string name="core_tool_delegate_task_running">Délégation d’une tâche enfant</string>
+    <string name="core_tool_delegate_task_completed">Tâche enfant déléguée</string>
+    <string name="core_tool_delegate_task_failed">Échec de la délégation d’une tâche enfant</string>
+    <string name="core_tool_delegate_task_declined">Refusé · Délégation d’une tâche enfant</string>
+    <string name="core_tool_delegate_task_stopped">Arrêté · Délégation d’une tâche enfant</string>
+    <string name="core_tool_task_status">Récupérer le statut d’une tâche déléguée</string>
+    <string name="core_tool_task_status_running">Récupération du statut d’une tâche déléguée</string>
+    <string name="core_tool_task_status_completed">Statut d’une tâche déléguée récupéré</string>
+    <string name="core_tool_task_status_failed">Échec de la récupération du statut d’une tâche déléguée</string>
+    <string name="core_tool_task_status_declined">Refusé · Récupération du statut d’une tâche déléguée</string>
+    <string name="core_tool_task_status_stopped">Arrêté · Récupération du statut d’une tâche déléguée</string>
+    <string name="core_tool_task_cancel">Annuler une tâche déléguée</string>
+    <string name="core_tool_task_cancel_running">Annulation d’une tâche déléguée</string>
+    <string name="core_tool_task_cancel_completed">Annulation d’une tâche déléguée demandée</string>
+    <string name="core_tool_task_cancel_failed">Échec de l’annulation d’une tâche déléguée</string>
+    <string name="core_tool_task_cancel_declined">Refusé · Annulation d’une tâche déléguée</string>
+    <string name="core_tool_task_cancel_stopped">Arrêté · Annulation d’une tâche déléguée</string>
+    <string name="core_tool_schedule_task">Planifier une tâche</string>
+    <string name="core_tool_schedule_task_running">Planification d’une tâche</string>
+    <string name="core_tool_schedule_task_completed">Tâche planifiée</string>
+    <string name="core_tool_schedule_task_failed">Échec de la planification d’une tâche</string>
+    <string name="core_tool_schedule_task_declined">Refusé · Planification d’une tâche</string>
+    <string name="core_tool_schedule_task_stopped">Arrêté · Planification d’une tâche</string>
+    <string name="core_tool_list_scheduled_tasks">Lister les tâches planifiées</string>
+    <string name="core_tool_list_scheduled_tasks_running">Affichage de la liste des tâches planifiées</string>
+    <string name="core_tool_list_scheduled_tasks_completed">Tâches planifiées listées</string>
+    <string name="core_tool_list_scheduled_tasks_failed">Échec de l’affichage de la liste des tâches planifiées</string>
+    <string name="core_tool_list_scheduled_tasks_declined">Refusé · Affichage de la liste des tâches planifiées</string>
+    <string name="core_tool_list_scheduled_tasks_stopped">Arrêté · Affichage de la liste des tâches planifiées</string>
+    <string name="core_tool_update_scheduled_task">Mettre à jour une tâche planifiée</string>
+    <string name="core_tool_update_scheduled_task_running">Mise à jour d’une tâche planifiée</string>
+    <string name="core_tool_update_scheduled_task_completed">Tâche planifiée mise à jour</string>
+    <string name="core_tool_update_scheduled_task_failed">Échec de la mise à jour d’une tâche planifiée</string>
+    <string name="core_tool_update_scheduled_task_declined">Refusé · Mise à jour d’une tâche planifiée</string>
+    <string name="core_tool_update_scheduled_task_stopped">Arrêté · Mise à jour d’une tâche planifiée</string>
+    <string name="core_tool_delete_scheduled_task">Supprimer une tâche planifiée</string>
+    <string name="core_tool_delete_scheduled_task_running">Suppression d’une tâche planifiée</string>
+    <string name="core_tool_delete_scheduled_task_completed">Suppression d’une tâche planifiée demandée</string>
+    <string name="core_tool_delete_scheduled_task_failed">Échec de la suppression d’une tâche planifiée</string>
+    <string name="core_tool_delete_scheduled_task_declined">Refusé · Suppression d’une tâche planifiée</string>
+    <string name="core_tool_delete_scheduled_task_stopped">Arrêté · Suppression d’une tâche planifiée</string>
+    <string name="core_tool_request_secret">Demander un secret</string>
+    <string name="core_tool_request_secret_running">Demande d’un secret</string>
+    <string name="core_tool_request_secret_completed">Secret demandé</string>
+    <string name="core_tool_request_secret_failed">Échec de la demande d’un secret</string>
+    <string name="core_tool_request_secret_declined">Refusé · Demande d’un secret</string>
+    <string name="core_tool_request_secret_stopped">Arrêté · Demande d’un secret</string>
+    <string name="core_tool_create_threads">Créer des fils T3</string>
+    <string name="core_tool_create_threads_running">Création de fils T3</string>
+    <string name="core_tool_create_threads_completed">Fils T3 créés</string>
+    <string name="core_tool_create_threads_failed">Échec de la création de fils T3</string>
+    <string name="core_tool_create_threads_declined">Refusé · Création de fils T3</string>
+    <string name="core_tool_create_threads_stopped">Arrêté · Création de fils T3</string>
+    <string name="core_tool_t3_thread_start">Démarrer un fil T3</string>
+    <string name="core_tool_t3_thread_start_running">Démarrage d’un fil T3</string>
+    <string name="core_tool_t3_thread_start_completed">Fil T3 démarré</string>
+    <string name="core_tool_t3_thread_start_failed">Échec du démarrage d’un fil T3</string>
+    <string name="core_tool_t3_thread_start_declined">Refusé · Démarrage d’un fil T3</string>
+    <string name="core_tool_t3_thread_start_stopped">Arrêté · Démarrage d’un fil T3</string>
+    <string name="core_tool_t3_thread_list">Lister les fils T3</string>
+    <string name="core_tool_t3_thread_list_running">Affichage de la liste des fils T3</string>
+    <string name="core_tool_t3_thread_list_completed">Fils T3 listés</string>
+    <string name="core_tool_t3_thread_list_failed">Échec de l’affichage de la liste des fils T3</string>
+    <string name="core_tool_t3_thread_list_declined">Refusé · Affichage de la liste des fils T3</string>
+    <string name="core_tool_t3_thread_list_stopped">Arrêté · Affichage de la liste des fils T3</string>
+    <string name="core_tool_t3_thread_read">Lire un fil T3</string>
+    <string name="core_tool_t3_thread_read_running">Lecture d’un fil T3</string>
+    <string name="core_tool_t3_thread_read_completed">Fil T3 lu</string>
+    <string name="core_tool_t3_thread_read_failed">Échec de la lecture d’un fil T3</string>
+    <string name="core_tool_t3_thread_read_declined">Refusé · Lecture d’un fil T3</string>
+    <string name="core_tool_t3_thread_read_stopped">Arrêté · Lecture d’un fil T3</string>
+    <string name="core_tool_t3_thread_send">Envoyer vers un fil T3</string>
+    <string name="core_tool_t3_thread_send_running">Envoi vers un fil T3</string>
+    <string name="core_tool_t3_thread_send_completed">Envoyé vers un fil T3</string>
+    <string name="core_tool_t3_thread_send_failed">Échec de l’envoi vers un fil T3</string>
+    <string name="core_tool_t3_thread_send_declined">Refusé · Envoi vers un fil T3</string>
+    <string name="core_tool_t3_thread_send_stopped">Arrêté · Envoi vers un fil T3</string>
+    <string name="core_tool_t3_thread_wait">Attendre un fil T3</string>
+    <string name="core_tool_t3_thread_wait_running">Attente d’un fil T3</string>
+    <string name="core_tool_t3_thread_wait_completed">Attente d’un fil T3 terminée</string>
+    <string name="core_tool_t3_thread_wait_failed">Échec de l’attente d’un fil T3</string>
+    <string name="core_tool_t3_thread_wait_declined">Refusé · Attente d’un fil T3</string>
+    <string name="core_tool_t3_thread_wait_stopped">Arrêté · Attente d’un fil T3</string>
+    <string name="core_tool_t3_workflow_stop">Arrêter un workflow</string>
+    <string name="core_tool_t3_workflow_stop_running">Arrêt d’un workflow</string>
+    <string name="core_tool_t3_workflow_stop_completed">Arrêt d’un workflow demandé</string>
+    <string name="core_tool_t3_workflow_stop_failed">Échec de l’arrêt d’un workflow</string>
+    <string name="core_tool_t3_workflow_stop_declined">Refusé · Arrêt d’un workflow</string>
+    <string name="core_tool_t3_workflow_stop_stopped">Arrêté · Arrêt d’un workflow</string>
+    <string name="core_tool_t3_background_wait">Mettre à jour les attentes en arrière-plan</string>
+    <string name="core_tool_t3_background_wait_running">Mise à jour des attentes en arrière-plan</string>
+    <string name="core_tool_t3_background_wait_completed">Attentes en arrière-plan mises à jour</string>
+    <string name="core_tool_t3_background_wait_failed">Échec de la mise à jour des attentes en arrière-plan</string>
+    <string name="core_tool_t3_background_wait_declined">Refusé · Mise à jour des attentes en arrière-plan</string>
+    <string name="core_tool_t3_background_wait_stopped">Arrêté · Mise à jour des attentes en arrière-plan</string>
+    <string name="core_tool_t3_thread_interrupt">Interrompre un fil T3</string>
+    <string name="core_tool_t3_thread_interrupt_running">Interruption d’un fil T3</string>
+    <string name="core_tool_t3_thread_interrupt_completed">Interruption d’un fil T3 demandée</string>
+    <string name="core_tool_t3_thread_interrupt_failed">Échec de l’interruption d’un fil T3</string>
+    <string name="core_tool_t3_thread_interrupt_declined">Refusé · Interruption d’un fil T3</string>
+    <string name="core_tool_t3_thread_interrupt_stopped">Arrêté · Interruption d’un fil T3</string>
+    <string name="core_tool_t3_worktree_handoff">Transférer le fil vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_handoff_running">Transfert du fil vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_handoff_completed">Fil transféré vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_handoff_failed">Échec du transfert du fil vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_handoff_declined">Refusé · Transfert du fil vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_handoff_stopped">Arrêté · Transfert du fil vers un worktree Git</string>
+    <string name="core_tool_t3_worktree_status">Récupérer le statut du worktree du fil</string>
+    <string name="core_tool_t3_worktree_status_running">Récupération du statut du worktree du fil</string>
+    <string name="core_tool_t3_worktree_status_completed">Statut du worktree du fil récupéré</string>
+    <string name="core_tool_t3_worktree_status_failed">Échec de la récupération du statut du worktree du fil</string>
+    <string name="core_tool_t3_worktree_status_declined">Refusé · Récupération du statut du worktree du fil</string>
+    <string name="core_tool_t3_worktree_status_stopped">Arrêté · Récupération du statut du worktree du fil</string>
+    <string name="core_tool_run_scheduled_task_now">Exécuter une tâche planifiée</string>
+    <string name="core_tool_run_scheduled_task_now_running">Exécution d’une tâche planifiée</string>
+    <string name="core_tool_run_scheduled_task_now_completed">Exécution d’une tâche planifiée demandée</string>
+    <string name="core_tool_run_scheduled_task_now_failed">Échec de l’exécution d’une tâche planifiée</string>
+    <string name="core_tool_run_scheduled_task_now_declined">Refusé · Exécution d’une tâche planifiée</string>
+    <string name="core_tool_run_scheduled_task_now_stopped">Arrêté · Exécution d’une tâche planifiée</string>
+    <string name="core_tool_t3_queue">Gérer les messages en file d’attente</string>
+    <string name="core_tool_t3_queue_running">Gestion des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_completed">Messages en file d’attente gérés</string>
+    <string name="core_tool_t3_queue_failed">Échec de la gestion des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_declined">Refusé · Gestion des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_stopped">Arrêté · Gestion des messages en file d’attente</string>
+    <string name="core_tool_t3_pending_request">Traiter les questions en attente</string>
+    <string name="core_tool_t3_pending_request_running">Traitement des questions en attente</string>
+    <string name="core_tool_t3_pending_request_completed">Questions en attente traitées</string>
+    <string name="core_tool_t3_pending_request_failed">Échec du traitement des questions en attente</string>
+    <string name="core_tool_t3_pending_request_declined">Refusé · Traitement des questions en attente</string>
+    <string name="core_tool_t3_pending_request_stopped">Arrêté · Traitement des questions en attente</string>
+    <string name="core_tool_t3_workflow">Utiliser des exécutions de workflow</string>
+    <string name="core_tool_t3_workflow_running">Utilisation d’exécutions de workflow</string>
+    <string name="core_tool_t3_workflow_completed">Exécutions de workflow utilisées</string>
+    <string name="core_tool_t3_workflow_failed">Échec de l’utilisation d’exécutions de workflow</string>
+    <string name="core_tool_t3_workflow_declined">Refusé · Utilisation d’exécutions de workflow</string>
+    <string name="core_tool_t3_workflow_stopped">Arrêté · Utilisation d’exécutions de workflow</string>
+    <string name="core_tool_t3_submit_output">Remettre le résultat</string>
+    <string name="core_tool_t3_submit_output_running">Remise du résultat</string>
+    <string name="core_tool_t3_submit_output_completed">Résultat remis</string>
+    <string name="core_tool_t3_submit_output_failed">Échec de la remise du résultat</string>
+    <string name="core_tool_t3_submit_output_declined">Refusé · Remise du résultat</string>
+    <string name="core_tool_t3_submit_output_stopped">Arrêté · Remise du résultat</string>
+    <string name="core_tool_t3_queue_list">Lister les messages en file d’attente</string>
+    <string name="core_tool_t3_queue_list_running">Affichage de la liste des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_list_completed">Messages en file d’attente listés</string>
+    <string name="core_tool_t3_queue_list_failed">Échec de l’affichage de la liste des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_list_declined">Refusé · Affichage de la liste des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_list_stopped">Arrêté · Affichage de la liste des messages en file d’attente</string>
+    <string name="core_tool_t3_queue_read">Lire un message en file d’attente</string>
+    <string name="core_tool_t3_queue_read_running">Lecture d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_read_completed">Message en file d’attente lu</string>
+    <string name="core_tool_t3_queue_read_failed">Échec de la lecture d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_read_declined">Refusé · Lecture d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_read_stopped">Arrêté · Lecture d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_edit">Modifier un message en file d’attente</string>
+    <string name="core_tool_t3_queue_edit_running">Modification d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_edit_completed">Message en file d’attente modifié</string>
+    <string name="core_tool_t3_queue_edit_failed">Échec de la modification d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_edit_declined">Refusé · Modification d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_edit_stopped">Arrêté · Modification d’un message en file d’attente</string>
+    <string name="core_tool_t3_queue_cancel">Annuler une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_cancel_running">Annulation d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_cancel_completed">Annulation d’une exécution en file d’attente demandée</string>
+    <string name="core_tool_t3_queue_cancel_failed">Échec de l’annulation d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_cancel_declined">Refusé · Annulation d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_cancel_stopped">Arrêté · Annulation d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_reorder">Déplacer une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_reorder_running">Déplacement d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_reorder_completed">Exécution en file d’attente déplacée</string>
+    <string name="core_tool_t3_queue_reorder_failed">Échec du déplacement d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_reorder_declined">Refusé · Déplacement d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_reorder_stopped">Arrêté · Déplacement d’une exécution en file d’attente</string>
+    <string name="core_tool_t3_queue_promote_to_steer">Réorienter avec un message en file d’attente</string>
+    <string name="core_tool_t3_queue_promote_to_steer_running">Réorientation avec un message en file d’attente</string>
+    <string name="core_tool_t3_queue_promote_to_steer_completed">Réorientation avec un message en file d’attente demandée</string>
+    <string name="core_tool_t3_queue_promote_to_steer_failed">Échec de la réorientation avec un message en file d’attente</string>
+    <string name="core_tool_t3_queue_promote_to_steer_declined">Refusé · Réorientation avec un message en file d’attente</string>
+    <string name="core_tool_t3_queue_promote_to_steer_stopped">Arrêté · Réorientation avec un message en file d’attente</string>
+    <string name="core_tool_t3_pending_request_list">Lister les questions en attente</string>
+    <string name="core_tool_t3_pending_request_list_running">Affichage de la liste des questions en attente</string>
+    <string name="core_tool_t3_pending_request_list_completed">Questions en attente listées</string>
+    <string name="core_tool_t3_pending_request_list_failed">Échec de l’affichage de la liste des questions en attente</string>
+    <string name="core_tool_t3_pending_request_list_declined">Refusé · Affichage de la liste des questions en attente</string>
+    <string name="core_tool_t3_pending_request_list_stopped">Arrêté · Affichage de la liste des questions en attente</string>
+    <string name="core_tool_t3_pending_request_read">Lire les questions en attente</string>
+    <string name="core_tool_t3_pending_request_read_running">Lecture des questions en attente</string>
+    <string name="core_tool_t3_pending_request_read_completed">Questions en attente lues</string>
+    <string name="core_tool_t3_pending_request_read_failed">Échec de la lecture des questions en attente</string>
+    <string name="core_tool_t3_pending_request_read_declined">Refusé · Lecture des questions en attente</string>
+    <string name="core_tool_t3_pending_request_read_stopped">Arrêté · Lecture des questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond">Répondre aux questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond_running">Réponse aux questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond_completed">Réponse donnée aux questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond_failed">Échec de la réponse aux questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond_declined">Refusé · Réponse aux questions en attente</string>
+    <string name="core_tool_t3_pending_request_respond_stopped">Arrêté · Réponse aux questions en attente</string>
+    <string name="core_tool_t3_thread_configuration">Lire la configuration du fil</string>
+    <string name="core_tool_t3_thread_configuration_running">Lecture de la configuration du fil</string>
+    <string name="core_tool_t3_thread_configuration_completed">Configuration du fil lue</string>
+    <string name="core_tool_t3_thread_configuration_failed">Échec de la lecture de la configuration du fil</string>
+    <string name="core_tool_t3_thread_configuration_declined">Refusé · Lecture de la configuration du fil</string>
+    <string name="core_tool_t3_thread_configuration_stopped">Arrêté · Lecture de la configuration du fil</string>
+    <string name="core_tool_t3_thread_configure">Utiliser les paramètres de modèle du fil</string>
+    <string name="core_tool_t3_thread_configure_running">Utilisation des paramètres de modèle du fil</string>
+    <string name="core_tool_t3_thread_configure_completed">Paramètres de modèle du fil utilisés</string>
+    <string name="core_tool_t3_thread_configure_failed">Échec de l’utilisation des paramètres de modèle du fil</string>
+    <string name="core_tool_t3_thread_configure_declined">Refusé · Utilisation des paramètres de modèle du fil</string>
+    <string name="core_tool_t3_thread_configure_stopped">Arrêté · Utilisation des paramètres de modèle du fil</string>
+    <string name="core_tool_t3_thread_transfer">Utiliser les transferts de fil</string>
+    <string name="core_tool_t3_thread_transfer_running">Utilisation des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfer_completed">Transferts de fil utilisés</string>
+    <string name="core_tool_t3_thread_transfer_failed">Échec de l’utilisation des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfer_declined">Refusé · Utilisation des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfer_stopped">Arrêté · Utilisation des transferts de fil</string>
+    <string name="core_tool_t3_thread_fork">Créer un fork de ce fil</string>
+    <string name="core_tool_t3_thread_fork_running">Création d’un fork de ce fil</string>
+    <string name="core_tool_t3_thread_fork_completed">Fork de ce fil demandé</string>
+    <string name="core_tool_t3_thread_fork_failed">Échec de la création d’un fork de ce fil</string>
+    <string name="core_tool_t3_thread_fork_declined">Refusé · Création d’un fork de ce fil</string>
+    <string name="core_tool_t3_thread_fork_stopped">Arrêté · Création d’un fork de ce fil</string>
+    <string name="core_tool_t3_thread_merge_back">Fusionner le contexte du fil</string>
+    <string name="core_tool_t3_thread_merge_back_running">Fusion du contexte du fil</string>
+    <string name="core_tool_t3_thread_merge_back_completed">Fusion du contexte du fil demandée</string>
+    <string name="core_tool_t3_thread_merge_back_failed">Échec de la fusion du contexte du fil</string>
+    <string name="core_tool_t3_thread_merge_back_declined">Refusé · Fusion du contexte du fil</string>
+    <string name="core_tool_t3_thread_merge_back_stopped">Arrêté · Fusion du contexte du fil</string>
+    <string name="core_tool_t3_thread_search">Rechercher dans le contenu des fils</string>
+    <string name="core_tool_t3_thread_search_running">Recherche dans le contenu des fils</string>
+    <string name="core_tool_t3_thread_search_completed">Recherche dans le contenu des fils effectuée</string>
+    <string name="core_tool_t3_thread_search_failed">Échec de la recherche dans le contenu des fils</string>
+    <string name="core_tool_t3_thread_search_declined">Refusé · Recherche dans le contenu des fils</string>
+    <string name="core_tool_t3_thread_search_stopped">Arrêté · Recherche dans le contenu des fils</string>
+    <string name="core_tool_t3_thread_transfers">Lire les transferts de fil</string>
+    <string name="core_tool_t3_thread_transfers_running">Lecture des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfers_completed">Transferts de fil lus</string>
+    <string name="core_tool_t3_thread_transfers_failed">Échec de la lecture des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfers_declined">Refusé · Lecture des transferts de fil</string>
+    <string name="core_tool_t3_thread_transfers_stopped">Arrêté · Lecture des transferts de fil</string>
+    <string name="core_tool_t3_thread_organize">Organiser un fil</string>
+    <string name="core_tool_t3_thread_organize_running">Organisation d’un fil</string>
+    <string name="core_tool_t3_thread_organize_completed">Fil organisé</string>
+    <string name="core_tool_t3_thread_organize_failed">Échec de l’organisation d’un fil</string>
+    <string name="core_tool_t3_thread_organize_declined">Refusé · Organisation d’un fil</string>
+    <string name="core_tool_t3_thread_organize_stopped">Arrêté · Organisation d’un fil</string>
+    <string name="core_tool_t3_thread_update">Mettre à jour les métadonnées d’un fil T3</string>
+    <string name="core_tool_t3_thread_update_running">Mise à jour des métadonnées d’un fil T3</string>
+    <string name="core_tool_t3_thread_update_completed">Métadonnées d’un fil T3 mises à jour</string>
+    <string name="core_tool_t3_thread_update_failed">Échec de la mise à jour des métadonnées d’un fil T3</string>
+    <string name="core_tool_t3_thread_update_declined">Refusé · Mise à jour des métadonnées d’un fil T3</string>
+    <string name="core_tool_t3_thread_update_stopped">Arrêté · Mise à jour des métadonnées d’un fil T3</string>
+    <string name="core_tool_t3_worktree_list">Lister les branches de l’espace de travail</string>
+    <string name="core_tool_t3_worktree_list_running">Affichage de la liste des branches de l’espace de travail</string>
+    <string name="core_tool_t3_worktree_list_completed">Branches de l’espace de travail listées</string>
+    <string name="core_tool_t3_worktree_list_failed">Échec de l’affichage de la liste des branches de l’espace de travail</string>
+    <string name="core_tool_t3_worktree_list_declined">Refusé · Affichage de la liste des branches de l’espace de travail</string>
+    <string name="core_tool_t3_worktree_list_stopped">Arrêté · Affichage de la liste des branches de l’espace de travail</string>
+    <string name="core_tool_t3_environment_read">Lire les préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_read_running">Lecture des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_read_completed">Préférences de l’environnement lues</string>
+    <string name="core_tool_t3_environment_read_failed">Échec de la lecture des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_read_declined">Refusé · Lecture des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_read_stopped">Arrêté · Lecture des préférences de l’environnement</string>
+    <string name="core_tool_t3_thread_handoff">Demander le déplacement de ce fil vers un autre environnement</string>
+    <string name="core_tool_t3_thread_handoff_running">Demande de déplacement de ce fil vers un autre environnement</string>
+    <string name="core_tool_t3_thread_handoff_completed">Déplacement de ce fil vers un autre environnement demandé</string>
+    <string name="core_tool_t3_thread_handoff_failed">Échec de la demande de déplacement de ce fil vers un autre environnement</string>
+    <string name="core_tool_t3_thread_handoff_declined">Refusé · Demande de déplacement de ce fil vers un autre environnement</string>
+    <string name="core_tool_t3_thread_handoff_stopped">Arrêté · Demande de déplacement de ce fil vers un autre environnement</string>
+    <string name="core_tool_t3_environment_links">Lister les environnements associés</string>
+    <string name="core_tool_t3_environment_links_running">Affichage de la liste des environnements associés</string>
+    <string name="core_tool_t3_environment_links_completed">Environnements associés listés</string>
+    <string name="core_tool_t3_environment_links_failed">Échec de l’affichage de la liste des environnements associés</string>
+    <string name="core_tool_t3_environment_links_declined">Refusé · Affichage de la liste des environnements associés</string>
+    <string name="core_tool_t3_environment_links_stopped">Arrêté · Affichage de la liste des environnements associés</string>
+    <string name="core_tool_t3_environment_link">Demander l’association d’un environnement</string>
+    <string name="core_tool_t3_environment_link_running">Demande d’association d’un environnement</string>
+    <string name="core_tool_t3_environment_link_completed">Association d’un environnement demandée</string>
+    <string name="core_tool_t3_environment_link_failed">Échec de la demande d’association d’un environnement</string>
+    <string name="core_tool_t3_environment_link_declined">Refusé · Demande d’association d’un environnement</string>
+    <string name="core_tool_t3_environment_link_stopped">Arrêté · Demande d’association d’un environnement</string>
+    <string name="core_tool_t3_environment_unlink">Oublier un environnement associé</string>
+    <string name="core_tool_t3_environment_unlink_running">Oubli d’un environnement associé</string>
+    <string name="core_tool_t3_environment_unlink_completed">Environnement associé oublié</string>
+    <string name="core_tool_t3_environment_unlink_failed">Échec de l’oubli d’un environnement associé</string>
+    <string name="core_tool_t3_environment_unlink_declined">Refusé · Oubli d’un environnement associé</string>
+    <string name="core_tool_t3_environment_unlink_stopped">Arrêté · Oubli d’un environnement associé</string>
+    <string name="core_tool_t3_environment_preferences_update">Mettre à jour les préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_preferences_update_running">Mise à jour des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_preferences_update_completed">Préférences de l’environnement mises à jour</string>
+    <string name="core_tool_t3_environment_preferences_update_failed">Échec de la mise à jour des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_preferences_update_declined">Refusé · Mise à jour des préférences de l’environnement</string>
+    <string name="core_tool_t3_environment_preferences_update_stopped">Arrêté · Mise à jour des préférences de l’environnement</string>
+    <string name="core_tool_t3_theme_read">Lire les thèmes</string>
+    <string name="core_tool_t3_theme_read_running">Lecture des thèmes</string>
+    <string name="core_tool_t3_theme_read_completed">Thèmes lus</string>
+    <string name="core_tool_t3_theme_read_failed">Échec de la lecture des thèmes</string>
+    <string name="core_tool_t3_theme_read_declined">Refusé · Lecture des thèmes</string>
+    <string name="core_tool_t3_theme_read_stopped">Arrêté · Lecture des thèmes</string>
+    <string name="core_tool_t3_theme_set">Régler le thème</string>
+    <string name="core_tool_t3_theme_set_running">Réglage du thème</string>
+    <string name="core_tool_t3_theme_set_completed">Thème réglé</string>
+    <string name="core_tool_t3_theme_set_failed">Échec du réglage du thème</string>
+    <string name="core_tool_t3_theme_set_declined">Refusé · Réglage du thème</string>
+    <string name="core_tool_t3_theme_set_stopped">Arrêté · Réglage du thème</string>
+    <string name="core_tool_t3_widget_set">Régler un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_set_running">Réglage d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_set_completed">Widget d’écran d’accueil réglé</string>
+    <string name="core_tool_t3_widget_set_failed">Échec du réglage d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_set_declined">Refusé · Réglage d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_set_stopped">Arrêté · Réglage d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_list">Lister les widgets d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_list_running">Affichage de la liste des widgets d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_list_completed">Widgets d’écran d’accueil listés</string>
+    <string name="core_tool_t3_widget_list_failed">Échec de l’affichage de la liste des widgets d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_list_declined">Refusé · Affichage de la liste des widgets d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_list_stopped">Arrêté · Affichage de la liste des widgets d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_delete">Supprimer un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_delete_running">Suppression d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_delete_completed">Widget d’écran d’accueil supprimé</string>
+    <string name="core_tool_t3_widget_delete_failed">Échec de la suppression d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_delete_declined">Refusé · Suppression d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_widget_delete_stopped">Arrêté · Suppression d’un widget d’écran d’accueil</string>
+    <string name="core_tool_t3_mcp_servers_read">Lister les serveurs MCP</string>
+    <string name="core_tool_t3_mcp_servers_read_running">Affichage de la liste des serveurs MCP</string>
+    <string name="core_tool_t3_mcp_servers_read_completed">Serveurs MCP listés</string>
+    <string name="core_tool_t3_mcp_servers_read_failed">Échec de l’affichage de la liste des serveurs MCP</string>
+    <string name="core_tool_t3_mcp_servers_read_declined">Refusé · Affichage de la liste des serveurs MCP</string>
+    <string name="core_tool_t3_mcp_servers_read_stopped">Arrêté · Affichage de la liste des serveurs MCP</string>
+    <string name="core_tool_t3_mcp_server_update">Configurer un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_update_running">Configuration d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_update_completed">Serveur MCP configuré</string>
+    <string name="core_tool_t3_mcp_server_update_failed">Échec de la configuration d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_update_declined">Refusé · Configuration d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_update_stopped">Arrêté · Configuration d’un serveur MCP</string>
+    <string name="core_tool_t3_thread_launch">Lancer un fil de projet</string>
+    <string name="core_tool_t3_thread_launch_running">Lancement d’un fil de projet</string>
+    <string name="core_tool_t3_thread_launch_completed">Fil de projet lancé</string>
+    <string name="core_tool_t3_thread_launch_failed">Échec du lancement d’un fil de projet</string>
+    <string name="core_tool_t3_thread_launch_declined">Refusé · Lancement d’un fil de projet</string>
+    <string name="core_tool_t3_thread_launch_stopped">Arrêté · Lancement d’un fil de projet</string>
+    <string name="core_tool_t3_thread_import">Importer un fil depuis un autre environnement</string>
+    <string name="core_tool_t3_thread_import_running">Importation d’un fil depuis un autre environnement</string>
+    <string name="core_tool_t3_thread_import_completed">Fil importé depuis un autre environnement</string>
+    <string name="core_tool_t3_thread_import_failed">Échec de l’importation d’un fil depuis un autre environnement</string>
+    <string name="core_tool_t3_thread_import_declined">Refusé · Importation d’un fil depuis un autre environnement</string>
+    <string name="core_tool_t3_thread_import_stopped">Arrêté · Importation d’un fil depuis un autre environnement</string>
+    <string name="core_tool_t3_project_list">Lister les projets</string>
+    <string name="core_tool_t3_project_list_running">Affichage de la liste des projets</string>
+    <string name="core_tool_t3_project_list_completed">Projets listés</string>
+    <string name="core_tool_t3_project_list_failed">Échec de l’affichage de la liste des projets</string>
+    <string name="core_tool_t3_project_list_declined">Refusé · Affichage de la liste des projets</string>
+    <string name="core_tool_t3_project_list_stopped">Arrêté · Affichage de la liste des projets</string>
+    <string name="core_tool_t3_project_read">Lire un projet</string>
+    <string name="core_tool_t3_project_read_running">Lecture d’un projet</string>
+    <string name="core_tool_t3_project_read_completed">Projet lu</string>
+    <string name="core_tool_t3_project_read_failed">Échec de la lecture d’un projet</string>
+    <string name="core_tool_t3_project_read_declined">Refusé · Lecture d’un projet</string>
+    <string name="core_tool_t3_project_read_stopped">Arrêté · Lecture d’un projet</string>
+    <string name="core_tool_t3_project_create">Enregistrer un projet</string>
+    <string name="core_tool_t3_project_create_running">Enregistrement d’un projet</string>
+    <string name="core_tool_t3_project_create_completed">Projet enregistré</string>
+    <string name="core_tool_t3_project_create_failed">Échec de l’enregistrement d’un projet</string>
+    <string name="core_tool_t3_project_create_declined">Refusé · Enregistrement d’un projet</string>
+    <string name="core_tool_t3_project_create_stopped">Arrêté · Enregistrement d’un projet</string>
+    <string name="core_tool_t3_project_update">Mettre à jour un projet</string>
+    <string name="core_tool_t3_project_update_running">Mise à jour d’un projet</string>
+    <string name="core_tool_t3_project_update_completed">Projet mis à jour</string>
+    <string name="core_tool_t3_project_update_failed">Échec de la mise à jour d’un projet</string>
+    <string name="core_tool_t3_project_update_declined">Refusé · Mise à jour d’un projet</string>
+    <string name="core_tool_t3_project_update_stopped">Arrêté · Mise à jour d’un projet</string>
+    <string name="core_tool_t3_project_delete">Supprimer un projet</string>
+    <string name="core_tool_t3_project_delete_running">Suppression d’un projet</string>
+    <string name="core_tool_t3_project_delete_completed">Projet supprimé</string>
+    <string name="core_tool_t3_project_delete_failed">Échec de la suppression d’un projet</string>
+    <string name="core_tool_t3_project_delete_declined">Refusé · Suppression d’un projet</string>
+    <string name="core_tool_t3_project_delete_stopped">Arrêté · Suppression d’un projet</string>
+    <string name="core_tool_t3_project_clone">Cloner un dépôt</string>
+    <string name="core_tool_t3_project_clone_running">Clonage d’un dépôt</string>
+    <string name="core_tool_t3_project_clone_completed">Dépôt cloné</string>
+    <string name="core_tool_t3_project_clone_failed">Échec du clonage d’un dépôt</string>
+    <string name="core_tool_t3_project_clone_declined">Refusé · Clonage d’un dépôt</string>
+    <string name="core_tool_t3_project_clone_stopped">Arrêté · Clonage d’un dépôt</string>
+    <string name="core_tool_t3_attachment_prepare_upload">Préparer l’envoi d’une pièce jointe</string>
+    <string name="core_tool_t3_attachment_prepare_upload_running">Préparation de l’envoi d’une pièce jointe</string>
+    <string name="core_tool_t3_attachment_prepare_upload_completed">Envoi d’une pièce jointe préparé</string>
+    <string name="core_tool_t3_attachment_prepare_upload_failed">Échec de la préparation de l’envoi d’une pièce jointe</string>
+    <string name="core_tool_t3_attachment_prepare_upload_declined">Refusé · Préparation de l’envoi d’une pièce jointe</string>
+    <string name="core_tool_t3_attachment_prepare_upload_stopped">Arrêté · Préparation de l’envoi d’une pièce jointe</string>
+    <string name="core_tool_t3_attachment_discard">Abandonner une pièce jointe en attente</string>
+    <string name="core_tool_t3_attachment_discard_running">Abandon d’une pièce jointe en attente</string>
+    <string name="core_tool_t3_attachment_discard_completed">Pièce jointe en attente abandonnée</string>
+    <string name="core_tool_t3_attachment_discard_failed">Échec de l’abandon d’une pièce jointe en attente</string>
+    <string name="core_tool_t3_attachment_discard_declined">Refusé · Abandon d’une pièce jointe en attente</string>
+    <string name="core_tool_t3_attachment_discard_stopped">Arrêté · Abandon d’une pièce jointe en attente</string>
+    <string name="core_tool_t3_thread_send_attachments">Envoyer des pièces jointes</string>
+    <string name="core_tool_t3_thread_send_attachments_running">Envoi de pièces jointes</string>
+    <string name="core_tool_t3_thread_send_attachments_completed">Pièces jointes envoyées</string>
+    <string name="core_tool_t3_thread_send_attachments_failed">Échec de l’envoi de pièces jointes</string>
+    <string name="core_tool_t3_thread_send_attachments_declined">Refusé · Envoi de pièces jointes</string>
+    <string name="core_tool_t3_thread_send_attachments_stopped">Arrêté · Envoi de pièces jointes</string>
+    <string name="core_tool_html_preview">Prévisualiser une page HTML</string>
+    <string name="core_tool_html_preview_running">Prévisualisation d’une page HTML</string>
+    <string name="core_tool_html_preview_completed">Page HTML prévisualisée</string>
+    <string name="core_tool_html_preview_failed">Échec de la prévisualisation d’une page HTML</string>
+    <string name="core_tool_html_preview_declined">Refusé · Prévisualisation d’une page HTML</string>
+    <string name="core_tool_html_preview_stopped">Arrêté · Prévisualisation d’une page HTML</string>
+    <string name="core_tool_html_render">Rendre une page HTML</string>
+    <string name="core_tool_html_render_running">Rendu d’une page HTML</string>
+    <string name="core_tool_html_render_completed">Page HTML rendue</string>
+    <string name="core_tool_html_render_failed">Échec du rendu d’une page HTML</string>
+    <string name="core_tool_html_render_declined">Refusé · Rendu d’une page HTML</string>
+    <string name="core_tool_html_render_stopped">Arrêté · Rendu d’une page HTML</string>
+    <string name="core_tool_send_to_user">Envoyer un message</string>
+    <string name="core_tool_send_to_user_running">Envoi d’un message</string>
+    <string name="core_tool_send_to_user_completed">Message envoyé</string>
+    <string name="core_tool_send_to_user_failed">Échec de l’envoi d’un message</string>
+    <string name="core_tool_send_to_user_declined">Refusé · Envoi d’un message</string>
+    <string name="core_tool_send_to_user_stopped">Arrêté · Envoi d’un message</string>
+    <string name="core_tool_t3_feedback">Rédiger un retour pour T3</string>
+    <string name="core_tool_t3_feedback_running">Rédaction d’un retour pour T3</string>
+    <string name="core_tool_t3_feedback_completed">Retour pour T3 rédigé</string>
+    <string name="core_tool_t3_feedback_failed">Échec de la rédaction d’un retour pour T3</string>
+    <string name="core_tool_t3_feedback_declined">Refusé · Rédaction d’un retour pour T3</string>
+    <string name="core_tool_t3_feedback_stopped">Arrêté · Rédaction d’un retour pour T3</string>
+    <string name="core_tool_tool_search">Rechercher dans les outils T3</string>
+    <string name="core_tool_tool_search_running">Recherche dans les outils T3</string>
+    <string name="core_tool_tool_search_completed">Recherche dans les outils T3 effectuée</string>
+    <string name="core_tool_tool_search_failed">Échec de la recherche dans les outils T3</string>
+    <string name="core_tool_tool_search_declined">Refusé · Recherche dans les outils T3</string>
+    <string name="core_tool_tool_search_stopped">Arrêté · Recherche dans les outils T3</string>
+    <string name="core_tool_preview_status">Récupérer le statut du navigateur d’aperçu</string>
+    <string name="core_tool_preview_status_running">Récupération du statut du navigateur d’aperçu</string>
+    <string name="core_tool_preview_status_completed">Statut du navigateur d’aperçu récupéré</string>
+    <string name="core_tool_preview_status_failed">Échec de la récupération du statut du navigateur d’aperçu</string>
+    <string name="core_tool_preview_status_declined">Refusé · Récupération du statut du navigateur d’aperçu</string>
+    <string name="core_tool_preview_status_stopped">Arrêté · Récupération du statut du navigateur d’aperçu</string>
+    <string name="core_tool_preview_open">Ouvrir une page dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_open_running">Ouverture d’une page dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_open_completed">Page ouverte dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_open_failed">Échec de l’ouverture d’une page dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_open_declined">Refusé · Ouverture d’une page dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_open_stopped">Arrêté · Ouverture d’une page dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_navigate">Naviguer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_navigate_running">Navigation dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_navigate_completed">Navigation dans le navigateur d’aperçu effectuée</string>
+    <string name="core_tool_preview_navigate_failed">Échec de la navigation dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_navigate_declined">Refusé · Navigation dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_navigate_stopped">Arrêté · Navigation dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog">Répondre à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog_running">Réponse à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog_completed">Réponse donnée à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog_failed">Échec de la réponse à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog_declined">Refusé · Réponse à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_dialog_stopped">Arrêté · Réponse à une boîte de dialogue du navigateur d’aperçu</string>
+    <string name="core_tool_preview_snapshot">Prendre un instantané de la page d’aperçu</string>
+    <string name="core_tool_preview_snapshot_running">Prise d’un instantané de la page d’aperçu</string>
+    <string name="core_tool_preview_snapshot_completed">Instantané de la page d’aperçu pris</string>
+    <string name="core_tool_preview_snapshot_failed">Échec de la prise d’un instantané de la page d’aperçu</string>
+    <string name="core_tool_preview_snapshot_declined">Refusé · Prise d’un instantané de la page d’aperçu</string>
+    <string name="core_tool_preview_snapshot_stopped">Arrêté · Prise d’un instantané de la page d’aperçu</string>
+    <string name="core_tool_preview_act">Utiliser le navigateur d’aperçu</string>
+    <string name="core_tool_preview_act_running">Utilisation du navigateur d’aperçu</string>
+    <string name="core_tool_preview_act_completed">Navigateur d’aperçu utilisé</string>
+    <string name="core_tool_preview_act_failed">Échec de l’utilisation du navigateur d’aperçu</string>
+    <string name="core_tool_preview_act_declined">Refusé · Utilisation du navigateur d’aperçu</string>
+    <string name="core_tool_preview_act_stopped">Arrêté · Utilisation du navigateur d’aperçu</string>
+    <string name="core_tool_preview_click">Cliquer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_click_running">Clic dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_click_completed">Clic effectué dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_click_failed">Échec du clic dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_click_declined">Refusé · Clic dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_click_stopped">Arrêté · Clic dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press">Appuyer sur une touche dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press_running">Appui sur une touche dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press_completed">Touche pressée dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press_failed">Échec de l’appui sur une touche dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press_declined">Refusé · Appui sur une touche dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_press_stopped">Arrêté · Appui sur une touche dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type">Saisir dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type_running">Saisie dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type_completed">Saisie effectuée dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type_failed">Échec de la saisie dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type_declined">Refusé · Saisie dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_type_stopped">Arrêté · Saisie dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover">Survoler dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover_running">Survol dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover_completed">Survol effectué dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover_failed">Échec du survol dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover_declined">Refusé · Survol dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_hover_stopped">Arrêté · Survol dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select">Choisir une option dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select_running">Choix d’une option dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select_completed">Option choisie dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select_failed">Échec du choix d’une option dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select_declined">Refusé · Choix d’une option dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_select_stopped">Arrêté · Choix d’une option dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag">Faire glisser dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag_running">Glisser-déposer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag_completed">Glisser-déposer effectué dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag_failed">Échec du glisser-déposer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag_declined">Refusé · Glisser-déposer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_drag_stopped">Arrêté · Glisser-déposer dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload">Envoyer des fichiers vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload_running">Envoi de fichiers vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload_completed">Fichiers envoyés vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload_failed">Échec de l’envoi de fichiers vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload_declined">Refusé · Envoi de fichiers vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_upload_stopped">Arrêté · Envoi de fichiers vers le navigateur d’aperçu</string>
+    <string name="core_tool_preview_scroll">Faire défiler le navigateur d’aperçu</string>
+    <string name="core_tool_preview_scroll_running">Défilement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_scroll_completed">Défilement du navigateur d’aperçu effectué</string>
+    <string name="core_tool_preview_scroll_failed">Échec du défilement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_scroll_declined">Refusé · Défilement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_scroll_stopped">Arrêté · Défilement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_resize">Redimensionner le navigateur d’aperçu</string>
+    <string name="core_tool_preview_resize_running">Redimensionnement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_resize_completed">Navigateur d’aperçu redimensionné</string>
+    <string name="core_tool_preview_resize_failed">Échec du redimensionnement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_resize_declined">Refusé · Redimensionnement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_resize_stopped">Arrêté · Redimensionnement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate">Évaluer un script dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate_running">Évaluation d’un script dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate_completed">Script évalué dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate_failed">Échec de l’évaluation d’un script dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate_declined">Refusé · Évaluation d’un script dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_evaluate_stopped">Arrêté · Évaluation d’un script dans le navigateur d’aperçu</string>
+    <string name="core_tool_preview_wait_for">Attendre la page d’aperçu</string>
+    <string name="core_tool_preview_wait_for_running">Attente de la page d’aperçu</string>
+    <string name="core_tool_preview_wait_for_completed">Attente de la page d’aperçu terminée</string>
+    <string name="core_tool_preview_wait_for_failed">Échec de l’attente de la page d’aperçu</string>
+    <string name="core_tool_preview_wait_for_declined">Refusé · Attente de la page d’aperçu</string>
+    <string name="core_tool_preview_wait_for_stopped">Arrêté · Attente de la page d’aperçu</string>
+    <string name="core_tool_preview_set_appearance">Réglage de l’apparence du navigateur d’aperçu</string>
+    <string name="core_tool_preview_set_appearance_running">Réglage de l’apparence du navigateur d’aperçu</string>
+    <string name="core_tool_preview_set_appearance_failed">Échec du réglage de l’apparence du navigateur d’aperçu</string>
+    <string name="core_tool_preview_set_appearance_declined">Refusé · Réglage de l’apparence du navigateur d’aperçu</string>
+    <string name="core_tool_preview_set_appearance_stopped">Arrêté · Réglage de l’apparence du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_start">Démarrer l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_start_running">Démarrage de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_start_completed">Enregistrement du navigateur d’aperçu démarré</string>
+    <string name="core_tool_preview_recording_start_failed">Échec du démarrage de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_start_declined">Refusé · Démarrage de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_start_stopped">Arrêté · Démarrage de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_stop">Arrêter l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_stop_running">Arrêt de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_stop_completed">Enregistrement du navigateur d’aperçu arrêté</string>
+    <string name="core_tool_preview_recording_stop_failed">Échec de l’arrêt de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_stop_declined">Refusé · Arrêt de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_preview_recording_stop_stopped">Arrêté · Arrêt de l’enregistrement du navigateur d’aperçu</string>
+    <string name="core_tool_t3_preview_list">Lister les onglets d’aperçu</string>
+    <string name="core_tool_t3_preview_list_running">Affichage de la liste des onglets d’aperçu</string>
+    <string name="core_tool_t3_preview_list_completed">Onglets d’aperçu listés</string>
+    <string name="core_tool_t3_preview_list_failed">Échec de l’affichage de la liste des onglets d’aperçu</string>
+    <string name="core_tool_t3_preview_list_declined">Refusé · Affichage de la liste des onglets d’aperçu</string>
+    <string name="core_tool_t3_preview_list_stopped">Arrêté · Affichage de la liste des onglets d’aperçu</string>
+    <string name="core_tool_t3_preview_close">Fermer un onglet d’aperçu</string>
+    <string name="core_tool_t3_preview_close_running">Fermeture d’un onglet d’aperçu</string>
+    <string name="core_tool_t3_preview_close_completed">Onglet d’aperçu fermé</string>
+    <string name="core_tool_t3_preview_close_failed">Échec de la fermeture d’un onglet d’aperçu</string>
+    <string name="core_tool_t3_preview_close_declined">Refusé · Fermeture d’un onglet d’aperçu</string>
+    <string name="core_tool_t3_preview_close_stopped">Arrêté · Fermeture d’un onglet d’aperçu</string>
+    <string name="core_tool_device_list">Lister les simulateurs et émulateurs</string>
+    <string name="core_tool_device_list_running">Affichage de la liste des simulateurs et émulateurs</string>
+    <string name="core_tool_device_list_completed">Simulateurs et émulateurs listés</string>
+    <string name="core_tool_device_list_failed">Échec de l’affichage de la liste des simulateurs et émulateurs</string>
+    <string name="core_tool_device_list_declined">Refusé · Affichage de la liste des simulateurs et émulateurs</string>
+    <string name="core_tool_device_list_stopped">Arrêté · Affichage de la liste des simulateurs et émulateurs</string>
+    <string name="core_tool_device_open">Ouvrir un appareil dans le panneau Appareil</string>
+    <string name="core_tool_device_open_running">Ouverture d’un appareil dans le panneau Appareil</string>
+    <string name="core_tool_device_open_completed">Appareil ouvert dans le panneau Appareil</string>
+    <string name="core_tool_device_open_failed">Échec de l’ouverture d’un appareil dans le panneau Appareil</string>
+    <string name="core_tool_device_open_declined">Refusé · Ouverture d’un appareil dans le panneau Appareil</string>
+    <string name="core_tool_device_open_stopped">Arrêté · Ouverture d’un appareil dans le panneau Appareil</string>
+    <string name="core_tool_device_screenshot">Prendre une capture d’écran de l’appareil</string>
+    <string name="core_tool_device_screenshot_running">Prise d’une capture d’écran de l’appareil</string>
+    <string name="core_tool_device_screenshot_completed">Capture d’écran de l’appareil prise</string>
+    <string name="core_tool_device_screenshot_failed">Échec de la prise d’une capture d’écran de l’appareil</string>
+    <string name="core_tool_device_screenshot_declined">Refusé · Prise d’une capture d’écran de l’appareil</string>
+    <string name="core_tool_device_screenshot_stopped">Arrêté · Prise d’une capture d’écran de l’appareil</string>
+    <string name="core_tool_device_close">Fermer un appareil</string>
+    <string name="core_tool_device_close_running">Fermeture d’un appareil</string>
+    <string name="core_tool_device_close_completed">Appareil fermé</string>
+    <string name="core_tool_device_close_failed">Échec de la fermeture d’un appareil</string>
+    <string name="core_tool_device_close_declined">Refusé · Fermeture d’un appareil</string>
+    <string name="core_tool_device_close_stopped">Arrêté · Fermeture d’un appareil</string>
+    <string name="core_tool_pull_request_search">Rechercher des pull requests</string>
+    <string name="core_tool_pull_request_search_running">Recherche de pull requests</string>
+    <string name="core_tool_pull_request_search_completed">Recherche de pull requests effectuée</string>
+    <string name="core_tool_pull_request_search_failed">Échec de la recherche de pull requests</string>
+    <string name="core_tool_pull_request_search_declined">Refusé · Recherche de pull requests</string>
+    <string name="core_tool_pull_request_search_stopped">Arrêté · Recherche de pull requests</string>
+    <string name="core_tool_t3_mcp_server_remove">Retirer un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_remove_running">Retrait d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_remove_completed">Serveur MCP retiré</string>
+    <string name="core_tool_t3_mcp_server_remove_failed">Échec du retrait d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_remove_declined">Refusé · Retrait d’un serveur MCP</string>
+    <string name="core_tool_t3_mcp_server_remove_stopped">Arrêté · Retrait d’un serveur MCP</string>
+    <plurals name="core_tool_calls_delegate">
+        <item quantity="one">%1$d tâche déléguée</item>
+        <item quantity="many">%1$d de tâches déléguées</item>
+        <item quantity="other">%1$d tâches déléguées</item>
+    </plurals>
+    <plurals name="core_tool_calls_delegate_tried">
+        <item quantity="one">Tentative de délégation de %1$d tâche</item>
+        <item quantity="many">Tentative de délégation de %1$d de tâches</item>
+        <item quantity="other">Tentative de délégation de %1$d tâches</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt">
+        <item quantity="one">Interruption demandée pour %1$d fil</item>
+        <item quantity="many">Interruption demandée pour %1$d de fils</item>
+        <item quantity="other">Interruption demandée pour %1$d fils</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt_tried">
+        <item quantity="one">Tentative d’interruption de %1$d fil</item>
+        <item quantity="many">Tentative d’interruption de %1$d de fils</item>
+        <item quantity="other">Tentative d’interruption de %1$d fils</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop">
+        <item quantity="one">Arrêt demandé pour %1$d workflow</item>
+        <item quantity="many">Arrêt demandé pour %1$d de workflows</item>
+        <item quantity="other">Arrêt demandé pour %1$d workflows</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop_tried">
+        <item quantity="one">Tentative d’arrêt de %1$d workflow</item>
+        <item quantity="many">Tentative d’arrêt de %1$d de workflows</item>
+        <item quantity="other">Tentative d’arrêt de %1$d workflows</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel">
+        <item quantity="one">Annulation demandée pour %1$d tâche</item>
+        <item quantity="many">Annulation demandée pour %1$d de tâches</item>
+        <item quantity="other">Annulation demandée pour %1$d tâches</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel_tried">
+        <item quantity="one">Tentative d’annulation de %1$d tâche</item>
+        <item quantity="many">Tentative d’annulation de %1$d de tâches</item>
+        <item quantity="other">Tentative d’annulation de %1$d tâches</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create">
+        <item quantity="one">%1$d tâche planifiée</item>
+        <item quantity="many">%1$d de tâches planifiées</item>
+        <item quantity="other">%1$d tâches planifiées</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create_tried">
+        <item quantity="one">Tentative de planification de %1$d tâche</item>
+        <item quantity="many">Tentative de planification de %1$d de tâches</item>
+        <item quantity="other">Tentative de planification de %1$d tâches</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update">
+        <item quantity="one">%1$d tâche planifiée mise à jour</item>
+        <item quantity="many">%1$d de tâches planifiées mises à jour</item>
+        <item quantity="other">%1$d tâches planifiées mises à jour</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update_tried">
+        <item quantity="one">Tentative de mise à jour de %1$d tâche planifiée</item>
+        <item quantity="many">Tentative de mise à jour de %1$d de tâches planifiées</item>
+        <item quantity="other">Tentative de mise à jour de %1$d tâches planifiées</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete">
+        <item quantity="one">Suppression demandée pour %1$d tâche planifiée</item>
+        <item quantity="many">Suppression demandée pour %1$d de tâches planifiées</item>
+        <item quantity="other">Suppression demandée pour %1$d tâches planifiées</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete_tried">
+        <item quantity="one">Tentative de suppression de %1$d tâche planifiée</item>
+        <item quantity="many">Tentative de suppression de %1$d de tâches planifiées</item>
+        <item quantity="other">Tentative de suppression de %1$d tâches planifiées</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run">
+        <item quantity="one">%1$d exécution de tâche planifiée demandée</item>
+        <item quantity="many">%1$d d’exécutions de tâches planifiées demandées</item>
+        <item quantity="other">%1$d exécutions de tâches planifiées demandées</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run_tried">
+        <item quantity="one">Tentative de demande de %1$d exécution de tâche planifiée</item>
+        <item quantity="many">Tentative de demande de %1$d d’exécutions de tâches planifiées</item>
+        <item quantity="other">Tentative de demande de %1$d exécutions de tâches planifiées</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork">
+        <item quantity="one">%1$d fork de fil demandé</item>
+        <item quantity="many">%1$d de forks de fils demandés</item>
+        <item quantity="other">%1$d forks de fils demandés</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork_tried">
+        <item quantity="one">Tentative de demande de %1$d fork de fil</item>
+        <item quantity="many">Tentative de demande de %1$d de forks de fils</item>
+        <item quantity="other">Tentative de demande de %1$d forks de fils</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge">
+        <item quantity="one">%1$d fusion de contexte demandée</item>
+        <item quantity="many">%1$d de fusions de contexte demandées</item>
+        <item quantity="other">%1$d fusions de contexte demandées</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge_tried">
+        <item quantity="one">Tentative de demande de %1$d fusion de contexte</item>
+        <item quantity="many">Tentative de demande de %1$d de fusions de contexte</item>
+        <item quantity="other">Tentative de demande de %1$d fusions de contexte</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update">
+        <item quantity="one">%1$d fil mis à jour</item>
+        <item quantity="many">%1$d de fils mis à jour</item>
+        <item quantity="other">%1$d fils mis à jour</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update_tried">
+        <item quantity="one">Tentative de mise à jour de %1$d fil</item>
+        <item quantity="many">Tentative de mise à jour de %1$d de fils</item>
+        <item quantity="other">Tentative de mise à jour de %1$d fils</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read">
+        <item quantity="one">%1$d message en file d’attente lu</item>
+        <item quantity="many">%1$d de messages en file d’attente lus</item>
+        <item quantity="other">%1$d messages en file d’attente lus</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read_tried">
+        <item quantity="one">Tentative de lecture de %1$d message en file d’attente</item>
+        <item quantity="many">Tentative de lecture de %1$d de messages en file d’attente</item>
+        <item quantity="other">Tentative de lecture de %1$d messages en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit">
+        <item quantity="one">%1$d message en file d’attente modifié</item>
+        <item quantity="many">%1$d de messages en file d’attente modifiés</item>
+        <item quantity="other">%1$d messages en file d’attente modifiés</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit_tried">
+        <item quantity="one">Tentative de modification de %1$d message en file d’attente</item>
+        <item quantity="many">Tentative de modification de %1$d de messages en file d’attente</item>
+        <item quantity="other">Tentative de modification de %1$d messages en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel">
+        <item quantity="one">Annulation demandée pour %1$d exécution en file d’attente</item>
+        <item quantity="many">Annulation demandée pour %1$d d’exécutions en file d’attente</item>
+        <item quantity="other">Annulation demandée pour %1$d exécutions en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel_tried">
+        <item quantity="one">Tentative d’annulation de %1$d exécution en file d’attente</item>
+        <item quantity="many">Tentative d’annulation de %1$d d’exécutions en file d’attente</item>
+        <item quantity="other">Tentative d’annulation de %1$d exécutions en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder">
+        <item quantity="one">%1$d exécution en file d’attente déplacée</item>
+        <item quantity="many">%1$d d’exécutions en file d’attente déplacées</item>
+        <item quantity="other">%1$d exécutions en file d’attente déplacées</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder_tried">
+        <item quantity="one">Tentative de déplacement de %1$d exécution en file d’attente</item>
+        <item quantity="many">Tentative de déplacement de %1$d d’exécutions en file d’attente</item>
+        <item quantity="other">Tentative de déplacement de %1$d exécutions en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer">
+        <item quantity="one">Réorientation demandée avec %1$d message en file d’attente</item>
+        <item quantity="many">Réorientation demandée avec %1$d de messages en file d’attente</item>
+        <item quantity="other">Réorientation demandée avec %1$d messages en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer_tried">
+        <item quantity="one">Tentative de réorientation avec %1$d message en file d’attente</item>
+        <item quantity="many">Tentative de réorientation avec %1$d de messages en file d’attente</item>
+        <item quantity="other">Tentative de réorientation avec %1$d messages en file d’attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read">
+        <item quantity="one">%1$d demande de réponse en attente lue</item>
+        <item quantity="many">%1$d de demandes de réponse en attente lues</item>
+        <item quantity="other">%1$d demandes de réponse en attente lues</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read_tried">
+        <item quantity="one">Tentative de lecture de %1$d demande de réponse en attente</item>
+        <item quantity="many">Tentative de lecture de %1$d de demandes de réponse en attente</item>
+        <item quantity="other">Tentative de lecture de %1$d demandes de réponse en attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond">
+        <item quantity="one">Réponse donnée à %1$d demande en attente</item>
+        <item quantity="many">Réponse donnée à %1$d de demandes en attente</item>
+        <item quantity="other">Réponse donnée à %1$d demandes en attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond_tried">
+        <item quantity="one">Tentative de réponse à %1$d demande en attente</item>
+        <item quantity="many">Tentative de réponse à %1$d de demandes en attente</item>
+        <item quantity="other">Tentative de réponse à %1$d demandes en attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request">
+        <item quantity="one">%1$d secret demandé</item>
+        <item quantity="many">%1$d de secrets demandés</item>
+        <item quantity="other">%1$d secrets demandés</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request_tried">
+        <item quantity="one">Tentative de demande de %1$d secret</item>
+        <item quantity="many">Tentative de demande de %1$d de secrets</item>
+        <item quantity="other">Tentative de demande de %1$d secrets</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff">
+        <item quantity="one">Transfert vers %1$d worktree</item>
+        <item quantity="many">Transfert vers %1$d de worktrees</item>
+        <item quantity="other">Transfert vers %1$d worktrees</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff_tried">
+        <item quantity="one">Tentative de transfert vers %1$d worktree</item>
+        <item quantity="many">Tentative de transfert vers %1$d de worktrees</item>
+        <item quantity="other">Tentative de transfert vers %1$d worktrees</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read">
+        <item quantity="one">%1$d projet lu</item>
+        <item quantity="many">%1$d de projets lus</item>
+        <item quantity="other">%1$d projets lus</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read_tried">
+        <item quantity="one">Tentative de lecture de %1$d projet</item>
+        <item quantity="many">Tentative de lecture de %1$d de projets</item>
+        <item quantity="other">Tentative de lecture de %1$d projets</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create">
+        <item quantity="one">%1$d projet enregistré</item>
+        <item quantity="many">%1$d de projets enregistrés</item>
+        <item quantity="other">%1$d projets enregistrés</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create_tried">
+        <item quantity="one">Tentative d’enregistrement de %1$d projet</item>
+        <item quantity="many">Tentative d’enregistrement de %1$d de projets</item>
+        <item quantity="other">Tentative d’enregistrement de %1$d projets</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update">
+        <item quantity="one">%1$d projet mis à jour</item>
+        <item quantity="many">%1$d de projets mis à jour</item>
+        <item quantity="other">%1$d projets mis à jour</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update_tried">
+        <item quantity="one">Tentative de mise à jour de %1$d projet</item>
+        <item quantity="many">Tentative de mise à jour de %1$d de projets</item>
+        <item quantity="other">Tentative de mise à jour de %1$d projets</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete">
+        <item quantity="one">%1$d projet supprimé</item>
+        <item quantity="many">%1$d de projets supprimés</item>
+        <item quantity="other">%1$d projets supprimés</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete_tried">
+        <item quantity="one">Tentative de suppression de %1$d projet</item>
+        <item quantity="many">Tentative de suppression de %1$d de projets</item>
+        <item quantity="other">Tentative de suppression de %1$d projets</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone">
+        <item quantity="one">%1$d dépôt cloné</item>
+        <item quantity="many">%1$d de dépôts clonés</item>
+        <item quantity="other">%1$d dépôts clonés</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone_tried">
+        <item quantity="one">Tentative de clonage de %1$d dépôt</item>
+        <item quantity="many">Tentative de clonage de %1$d de dépôts</item>
+        <item quantity="other">Tentative de clonage de %1$d dépôts</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link">
+        <item quantity="one">Association demandée pour %1$d environnement</item>
+        <item quantity="many">Association demandée pour %1$d d’environnements</item>
+        <item quantity="other">Association demandée pour %1$d environnements</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link_tried">
+        <item quantity="one">Tentative de demande d’association de %1$d environnement</item>
+        <item quantity="many">Tentative de demande d’association de %1$d d’environnements</item>
+        <item quantity="other">Tentative de demande d’association de %1$d environnements</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink">
+        <item quantity="one">%1$d environnement associé oublié</item>
+        <item quantity="many">%1$d d’environnements associés oubliés</item>
+        <item quantity="other">%1$d environnements associés oubliés</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink_tried">
+        <item quantity="one">Tentative d’oubli de %1$d environnement associé</item>
+        <item quantity="many">Tentative d’oubli de %1$d d’environnements associés</item>
+        <item quantity="other">Tentative d’oubli de %1$d environnements associés</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare">
+        <item quantity="one">%1$d envoi de pièce jointe préparé</item>
+        <item quantity="many">%1$d d’envois de pièces jointes préparés</item>
+        <item quantity="other">%1$d envois de pièces jointes préparés</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare_tried">
+        <item quantity="one">Tentative de préparation de %1$d envoi de pièce jointe</item>
+        <item quantity="many">Tentative de préparation de %1$d d’envois de pièces jointes</item>
+        <item quantity="other">Tentative de préparation de %1$d envois de pièces jointes</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard">
+        <item quantity="one">%1$d pièce jointe en attente abandonnée</item>
+        <item quantity="many">%1$d de pièces jointes en attente abandonnées</item>
+        <item quantity="other">%1$d pièces jointes en attente abandonnées</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard_tried">
+        <item quantity="one">Tentative d’abandon de %1$d pièce jointe en attente</item>
+        <item quantity="many">Tentative d’abandon de %1$d de pièces jointes en attente</item>
+        <item quantity="other">Tentative d’abandon de %1$d pièces jointes en attente</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr">
+        <item quantity="one">Suivi de %1$d pull request</item>
+        <item quantity="many">Suivi de %1$d de pull requests</item>
+        <item quantity="other">Suivi de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr_tried">
+        <item quantity="one">Tentative de suivi de %1$d pull request</item>
+        <item quantity="many">Tentative de suivi de %1$d de pull requests</item>
+        <item quantity="other">Tentative de suivi de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr">
+        <item quantity="one">Suivi de %1$d pull request arrêté</item>
+        <item quantity="many">Suivi de %1$d de pull requests arrêté</item>
+        <item quantity="other">Suivi de %1$d pull requests arrêté</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr_tried">
+        <item quantity="one">Tentative d’arrêt du suivi de %1$d pull request</item>
+        <item quantity="many">Tentative d’arrêt du suivi de %1$d de pull requests</item>
+        <item quantity="other">Tentative d’arrêt du suivi de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide">
+        <item quantity="one">%1$d guide de revue lu</item>
+        <item quantity="many">%1$d de guides de revue lus</item>
+        <item quantity="other">%1$d guides de revue lus</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide_tried">
+        <item quantity="one">Tentative de lecture de %1$d guide de revue</item>
+        <item quantity="many">Tentative de lecture de %1$d de guides de revue</item>
+        <item quantity="other">Tentative de lecture de %1$d guides de revue</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues">
+        <item quantity="one">Tickets listés %1$d fois</item>
+        <item quantity="many">Tickets listés %1$d de fois</item>
+        <item quantity="other">Tickets listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues_tried">
+        <item quantity="one">Tentative de lister les tickets, %1$d fois</item>
+        <item quantity="many">Tentative de lister les tickets, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les tickets, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue">
+        <item quantity="one">%1$d ticket lu</item>
+        <item quantity="many">%1$d de tickets lus</item>
+        <item quantity="other">%1$d tickets lus</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue_tried">
+        <item quantity="one">Tentative de lecture de %1$d ticket</item>
+        <item quantity="many">Tentative de lecture de %1$d de tickets</item>
+        <item quantity="other">Tentative de lecture de %1$d tickets</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue">
+        <item quantity="one">%1$d ticket ouvert</item>
+        <item quantity="many">%1$d de tickets ouverts</item>
+        <item quantity="other">%1$d tickets ouverts</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue_tried">
+        <item quantity="one">Tentative d’ouverture de %1$d ticket</item>
+        <item quantity="many">Tentative d’ouverture de %1$d de tickets</item>
+        <item quantity="other">Tentative d’ouverture de %1$d tickets</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue">
+        <item quantity="one">%1$d ticket commenté</item>
+        <item quantity="many">%1$d de tickets commentés</item>
+        <item quantity="other">%1$d tickets commentés</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue_tried">
+        <item quantity="one">Tentative de commentaire de %1$d ticket</item>
+        <item quantity="many">Tentative de commentaire de %1$d de tickets</item>
+        <item quantity="other">Tentative de commentaire de %1$d tickets</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state">
+        <item quantity="one">État de %1$d ticket modifié</item>
+        <item quantity="many">État de %1$d de tickets modifié</item>
+        <item quantity="other">État de %1$d tickets modifié</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state_tried">
+        <item quantity="one">Tentative de modification de l’état de %1$d ticket</item>
+        <item quantity="many">Tentative de modification de l’état de %1$d de tickets</item>
+        <item quantity="other">Tentative de modification de l’état de %1$d tickets</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue">
+        <item quantity="one">%1$d ticket associé</item>
+        <item quantity="many">%1$d de tickets associés</item>
+        <item quantity="other">%1$d tickets associés</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue_tried">
+        <item quantity="one">Tentative d’association de %1$d ticket</item>
+        <item quantity="many">Tentative d’association de %1$d de tickets</item>
+        <item quantity="other">Tentative d’association de %1$d tickets</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue">
+        <item quantity="one">%1$d ticket dissocié</item>
+        <item quantity="many">%1$d de tickets dissociés</item>
+        <item quantity="other">%1$d tickets dissociés</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue_tried">
+        <item quantity="one">Tentative de dissociation de %1$d ticket</item>
+        <item quantity="many">Tentative de dissociation de %1$d de tickets</item>
+        <item quantity="other">Tentative de dissociation de %1$d tickets</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_once">Tickets associés vérifiés</string>
+    <plurals name="core_tool_calls_list_thread_issues">
+        <item quantity="one">Tickets associés vérifiés %1$d fois</item>
+        <item quantity="many">Tickets associés vérifiés %1$d de fois</item>
+        <item quantity="other">Tickets associés vérifiés %1$d fois</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_tried_once">Tentative de vérification des tickets associés</string>
+    <plurals name="core_tool_calls_list_thread_issues_tried">
+        <item quantity="one">Tentative de vérification des tickets associés, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des tickets associés, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des tickets associés, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview">
+        <item quantity="one">%1$d page HTML prévisualisée</item>
+        <item quantity="many">%1$d de pages HTML prévisualisées</item>
+        <item quantity="other">%1$d pages HTML prévisualisées</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview_tried">
+        <item quantity="one">Tentative de prévisualisation de %1$d page HTML</item>
+        <item quantity="many">Tentative de prévisualisation de %1$d de pages HTML</item>
+        <item quantity="other">Tentative de prévisualisation de %1$d pages HTML</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render">
+        <item quantity="one">%1$d page HTML rendue</item>
+        <item quantity="many">%1$d de pages HTML rendues</item>
+        <item quantity="other">%1$d pages HTML rendues</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render_tried">
+        <item quantity="one">Tentative de rendu de %1$d page HTML</item>
+        <item quantity="many">Tentative de rendu de %1$d de pages HTML</item>
+        <item quantity="other">Tentative de rendu de %1$d pages HTML</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user">
+        <item quantity="one">%1$d message envoyé</item>
+        <item quantity="many">%1$d de messages envoyés</item>
+        <item quantity="other">%1$d messages envoyés</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user_tried">
+        <item quantity="one">Tentative d’envoi de %1$d message</item>
+        <item quantity="many">Tentative d’envoi de %1$d de messages</item>
+        <item quantity="other">Tentative d’envoi de %1$d messages</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback">
+        <item quantity="one">%1$d retour pour T3 rédigé</item>
+        <item quantity="many">%1$d de retours pour T3 rédigés</item>
+        <item quantity="other">%1$d retours pour T3 rédigés</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback_tried">
+        <item quantity="one">Tentative de rédaction de %1$d retour pour T3</item>
+        <item quantity="many">Tentative de rédaction de %1$d de retours pour T3</item>
+        <item quantity="other">Tentative de rédaction de %1$d retours pour T3</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search">
+        <item quantity="one">Recherche dans les outils T3, %1$d fois</item>
+        <item quantity="many">Recherche dans les outils T3, %1$d de fois</item>
+        <item quantity="other">Recherche dans les outils T3, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search_tried">
+        <item quantity="one">Tentative de recherche dans les outils T3, %1$d fois</item>
+        <item quantity="many">Tentative de recherche dans les outils T3, %1$d de fois</item>
+        <item quantity="other">Tentative de recherche dans les outils T3, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list">
+        <item quantity="one">Fils listés %1$d fois</item>
+        <item quantity="many">Fils listés %1$d de fois</item>
+        <item quantity="other">Fils listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list_tried">
+        <item quantity="one">Tentative de lister les fils, %1$d fois</item>
+        <item quantity="many">Tentative de lister les fils, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status">
+        <item quantity="one">Statut de tâches vérifié %1$d fois</item>
+        <item quantity="many">Statut de tâches vérifié %1$d de fois</item>
+        <item quantity="other">Statut de tâches vérifié %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status_tried">
+        <item quantity="one">Tentative de vérification du statut de tâches, %1$d fois</item>
+        <item quantity="many">Tentative de vérification du statut de tâches, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification du statut de tâches, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait">
+        <item quantity="one">Attentes en arrière-plan mises à jour %1$d fois</item>
+        <item quantity="many">Attentes en arrière-plan mises à jour %1$d de fois</item>
+        <item quantity="other">Attentes en arrière-plan mises à jour %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait_tried">
+        <item quantity="one">Tentative de mise à jour des attentes en arrière-plan, %1$d fois</item>
+        <item quantity="many">Tentative de mise à jour des attentes en arrière-plan, %1$d de fois</item>
+        <item quantity="other">Tentative de mise à jour des attentes en arrière-plan, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list">
+        <item quantity="one">Tâches planifiées listées %1$d fois</item>
+        <item quantity="many">Tâches planifiées listées %1$d de fois</item>
+        <item quantity="other">Tâches planifiées listées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list_tried">
+        <item quantity="one">Tentative de lister les tâches planifiées, %1$d fois</item>
+        <item quantity="many">Tentative de lister les tâches planifiées, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les tâches planifiées, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration">
+        <item quantity="one">Configuration du fil vérifiée %1$d fois</item>
+        <item quantity="many">Configuration du fil vérifiée %1$d de fois</item>
+        <item quantity="other">Configuration du fil vérifiée %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration_tried">
+        <item quantity="one">Tentative de vérification de la configuration du fil, %1$d fois</item>
+        <item quantity="many">Tentative de vérification de la configuration du fil, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification de la configuration du fil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure">
+        <item quantity="one">Modèle du fil défini %1$d fois</item>
+        <item quantity="many">Modèle du fil défini %1$d de fois</item>
+        <item quantity="other">Modèle du fil défini %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure_tried">
+        <item quantity="one">Tentative de définition du modèle du fil, %1$d fois</item>
+        <item quantity="many">Tentative de définition du modèle du fil, %1$d de fois</item>
+        <item quantity="other">Tentative de définition du modèle du fil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search">
+        <item quantity="one">Recherche dans les fils, %1$d fois</item>
+        <item quantity="many">Recherche dans les fils, %1$d de fois</item>
+        <item quantity="other">Recherche dans les fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search_tried">
+        <item quantity="one">Tentative de recherche dans les fils, %1$d fois</item>
+        <item quantity="many">Tentative de recherche dans les fils, %1$d de fois</item>
+        <item quantity="other">Tentative de recherche dans les fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers">
+        <item quantity="one">Transferts de fil vérifiés %1$d fois</item>
+        <item quantity="many">Transferts de fil vérifiés %1$d de fois</item>
+        <item quantity="other">Transferts de fil vérifiés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers_tried">
+        <item quantity="one">Tentative de vérification des transferts de fil, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des transferts de fil, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des transferts de fil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize">
+        <item quantity="one">Fils organisés %1$d fois</item>
+        <item quantity="many">Fils organisés %1$d de fois</item>
+        <item quantity="other">Fils organisés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize_tried">
+        <item quantity="one">Tentative d’organisation des fils, %1$d fois</item>
+        <item quantity="many">Tentative d’organisation des fils, %1$d de fois</item>
+        <item quantity="other">Tentative d’organisation des fils, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list">
+        <item quantity="one">Messages en file d’attente listés %1$d fois</item>
+        <item quantity="many">Messages en file d’attente listés %1$d de fois</item>
+        <item quantity="other">Messages en file d’attente listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list_tried">
+        <item quantity="one">Tentative de lister les messages en file d’attente, %1$d fois</item>
+        <item quantity="many">Tentative de lister les messages en file d’attente, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les messages en file d’attente, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list">
+        <item quantity="one">Questions en attente listées %1$d fois</item>
+        <item quantity="many">Questions en attente listées %1$d de fois</item>
+        <item quantity="other">Questions en attente listées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list_tried">
+        <item quantity="one">Tentative de lister les questions en attente, %1$d fois</item>
+        <item quantity="many">Tentative de lister les questions en attente, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les questions en attente, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list">
+        <item quantity="one">Branches de l’espace de travail listées %1$d fois</item>
+        <item quantity="many">Branches de l’espace de travail listées %1$d de fois</item>
+        <item quantity="other">Branches de l’espace de travail listées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list_tried">
+        <item quantity="one">Tentative de lister les branches de l’espace de travail, %1$d fois</item>
+        <item quantity="many">Tentative de lister les branches de l’espace de travail, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les branches de l’espace de travail, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status">
+        <item quantity="one">Statut du worktree vérifié %1$d fois</item>
+        <item quantity="many">Statut du worktree vérifié %1$d de fois</item>
+        <item quantity="other">Statut du worktree vérifié %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status_tried">
+        <item quantity="one">Tentative de vérification du statut du worktree, %1$d fois</item>
+        <item quantity="many">Tentative de vérification du statut du worktree, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification du statut du worktree, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list">
+        <item quantity="one">Projets listés %1$d fois</item>
+        <item quantity="many">Projets listés %1$d de fois</item>
+        <item quantity="other">Projets listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list_tried">
+        <item quantity="one">Tentative de lister les projets, %1$d fois</item>
+        <item quantity="many">Tentative de lister les projets, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les projets, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read">
+        <item quantity="one">Préférences de l’environnement vérifiées %1$d fois</item>
+        <item quantity="many">Préférences de l’environnement vérifiées %1$d de fois</item>
+        <item quantity="other">Préférences de l’environnement vérifiées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read_tried">
+        <item quantity="one">Tentative de vérification des préférences de l’environnement, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des préférences de l’environnement, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des préférences de l’environnement, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update">
+        <item quantity="one">Préférences de l’environnement mises à jour %1$d fois</item>
+        <item quantity="many">Préférences de l’environnement mises à jour %1$d de fois</item>
+        <item quantity="other">Préférences de l’environnement mises à jour %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update_tried">
+        <item quantity="one">Tentative de mise à jour des préférences de l’environnement, %1$d fois</item>
+        <item quantity="many">Tentative de mise à jour des préférences de l’environnement, %1$d de fois</item>
+        <item quantity="other">Tentative de mise à jour des préférences de l’environnement, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read">
+        <item quantity="one">Thèmes vérifiés %1$d fois</item>
+        <item quantity="many">Thèmes vérifiés %1$d de fois</item>
+        <item quantity="other">Thèmes vérifiés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read_tried">
+        <item quantity="one">Tentative de vérification des thèmes, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des thèmes, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des thèmes, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set">
+        <item quantity="one">Widget d’écran d’accueil réglé %1$d fois</item>
+        <item quantity="many">Widgets d’écran d’accueil réglés %1$d de fois</item>
+        <item quantity="other">Widgets d’écran d’accueil réglés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set_tried">
+        <item quantity="one">Tentative de réglage d’un widget d’écran d’accueil, %1$d fois</item>
+        <item quantity="many">Tentative de réglage de widgets d’écran d’accueil, %1$d de fois</item>
+        <item quantity="other">Tentative de réglage de widgets d’écran d’accueil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list">
+        <item quantity="one">Widgets d’écran d’accueil listés %1$d fois</item>
+        <item quantity="many">Widgets d’écran d’accueil listés %1$d de fois</item>
+        <item quantity="other">Widgets d’écran d’accueil listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list_tried">
+        <item quantity="one">Tentative de lister les widgets d’écran d’accueil, %1$d fois</item>
+        <item quantity="many">Tentative de lister les widgets d’écran d’accueil, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les widgets d’écran d’accueil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete">
+        <item quantity="one">Widget d’écran d’accueil supprimé %1$d fois</item>
+        <item quantity="many">Widgets d’écran d’accueil supprimés %1$d de fois</item>
+        <item quantity="other">Widgets d’écran d’accueil supprimés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete_tried">
+        <item quantity="one">Tentative de suppression d’un widget d’écran d’accueil, %1$d fois</item>
+        <item quantity="many">Tentative de suppression de widgets d’écran d’accueil, %1$d de fois</item>
+        <item quantity="other">Tentative de suppression de widgets d’écran d’accueil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set">
+        <item quantity="one">Thème défini %1$d fois</item>
+        <item quantity="many">Thème défini %1$d de fois</item>
+        <item quantity="other">Thème défini %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set_tried">
+        <item quantity="one">Tentative de définition du thème, %1$d fois</item>
+        <item quantity="many">Tentative de définition du thème, %1$d de fois</item>
+        <item quantity="other">Tentative de définition du thème, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list">
+        <item quantity="one">Serveurs MCP vérifiés %1$d fois</item>
+        <item quantity="many">Serveurs MCP vérifiés %1$d de fois</item>
+        <item quantity="other">Serveurs MCP vérifiés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list_tried">
+        <item quantity="one">Tentative de vérification des serveurs MCP, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des serveurs MCP, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des serveurs MCP, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update">
+        <item quantity="one">%1$d serveur MCP configuré</item>
+        <item quantity="many">%1$d de serveurs MCP configurés</item>
+        <item quantity="other">%1$d serveurs MCP configurés</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update_tried">
+        <item quantity="one">Tentative de configuration de %1$d serveur MCP</item>
+        <item quantity="many">Tentative de configuration de %1$d de serveurs MCP</item>
+        <item quantity="other">Tentative de configuration de %1$d serveurs MCP</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove">
+        <item quantity="one">%1$d serveur MCP retiré</item>
+        <item quantity="many">%1$d de serveurs MCP retirés</item>
+        <item quantity="other">%1$d serveurs MCP retirés</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove_tried">
+        <item quantity="one">Tentative de retrait de %1$d serveur MCP</item>
+        <item quantity="many">Tentative de retrait de %1$d de serveurs MCP</item>
+        <item quantity="other">Tentative de retrait de %1$d serveurs MCP</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links">
+        <item quantity="one">Environnements associés listés %1$d fois</item>
+        <item quantity="many">Environnements associés listés %1$d de fois</item>
+        <item quantity="other">Environnements associés listés %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links_tried">
+        <item quantity="one">Tentative de lister les environnements associés, %1$d fois</item>
+        <item quantity="many">Tentative de lister les environnements associés, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les environnements associés, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser">
+        <item quantity="one">Navigateur utilisé %1$d fois</item>
+        <item quantity="many">Navigateur utilisé %1$d de fois</item>
+        <item quantity="other">Navigateur utilisé %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser_tried">
+        <item quantity="one">Tentative d’utilisation du navigateur, %1$d fois</item>
+        <item quantity="many">Tentative d’utilisation du navigateur, %1$d de fois</item>
+        <item quantity="other">Tentative d’utilisation du navigateur, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_device">
+        <item quantity="one">Commandes d’appareil utilisées %1$d fois</item>
+        <item quantity="many">Commandes d’appareil utilisées %1$d de fois</item>
+        <item quantity="other">Commandes d’appareil utilisées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_device_tried">
+        <item quantity="one">Tentative d’utilisation des commandes d’appareil, %1$d fois</item>
+        <item quantity="many">Tentative d’utilisation des commandes d’appareil, %1$d de fois</item>
+        <item quantity="other">Tentative d’utilisation des commandes d’appareil, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities">
+        <item quantity="one">Capacités d’orchestration vérifiées %1$d fois</item>
+        <item quantity="many">Capacités d’orchestration vérifiées %1$d de fois</item>
+        <item quantity="other">Capacités d’orchestration vérifiées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities_tried">
+        <item quantity="one">Tentative de vérification des capacités d’orchestration, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des capacités d’orchestration, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des capacités d’orchestration, %1$d fois</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_once">Pull requests associées vérifiées</string>
+    <plurals name="core_tool_calls_list_prs">
+        <item quantity="one">Pull requests associées vérifiées %1$d fois</item>
+        <item quantity="many">Pull requests associées vérifiées %1$d de fois</item>
+        <item quantity="other">Pull requests associées vérifiées %1$d fois</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_tried_once">Tentative de vérification des pull requests associées</string>
+    <plurals name="core_tool_calls_list_prs_tried">
+        <item quantity="one">Tentative de vérification des pull requests associées, %1$d fois</item>
+        <item quantity="many">Tentative de vérification des pull requests associées, %1$d de fois</item>
+        <item quantity="other">Tentative de vérification des pull requests associées, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr">
+        <item quantity="one">%1$d pull request lue</item>
+        <item quantity="many">%1$d de pull requests lues</item>
+        <item quantity="other">%1$d pull requests lues</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_tried">
+        <item quantity="one">Tentative de lecture de %1$d pull request</item>
+        <item quantity="many">Tentative de lecture de %1$d de pull requests</item>
+        <item quantity="other">Tentative de lecture de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs">
+        <item quantity="one">Pull requests listées %1$d fois</item>
+        <item quantity="many">Pull requests listées %1$d de fois</item>
+        <item quantity="other">Pull requests listées %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs_tried">
+        <item quantity="one">Tentative de lister les pull requests, %1$d fois</item>
+        <item quantity="many">Tentative de lister les pull requests, %1$d de fois</item>
+        <item quantity="other">Tentative de lister les pull requests, %1$d fois</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_once">Recherche de pull requests effectuée</string>
+    <plurals name="core_tool_calls_search_repo_prs">
+        <item quantity="one">Recherche de pull requests, %1$d fois</item>
+        <item quantity="many">Recherche de pull requests, %1$d de fois</item>
+        <item quantity="other">Recherche de pull requests, %1$d fois</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_tried_once">Tentative de recherche de pull requests</string>
+    <plurals name="core_tool_calls_search_repo_prs_tried">
+        <item quantity="one">Tentative de recherche de pull requests, %1$d fois</item>
+        <item quantity="many">Tentative de recherche de pull requests, %1$d de fois</item>
+        <item quantity="other">Tentative de recherche de pull requests, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr">
+        <item quantity="one">%1$d pull request mise à jour</item>
+        <item quantity="many">%1$d de pull requests mises à jour</item>
+        <item quantity="other">%1$d pull requests mises à jour</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr_tried">
+        <item quantity="one">Tentative de mise à jour de %1$d pull request</item>
+        <item quantity="many">Tentative de mise à jour de %1$d de pull requests</item>
+        <item quantity="other">Tentative de mise à jour de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr">
+        <item quantity="one">Réponse sur des pull requests, %1$d fois</item>
+        <item quantity="many">Réponse sur des pull requests, %1$d de fois</item>
+        <item quantity="other">Réponse sur des pull requests, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr_tried">
+        <item quantity="one">Tentative de réponse sur des pull requests, %1$d fois</item>
+        <item quantity="many">Tentative de réponse sur des pull requests, %1$d de fois</item>
+        <item quantity="other">Tentative de réponse sur des pull requests, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs">
+        <item quantity="one">Journaux de CI lus %1$d fois</item>
+        <item quantity="many">Journaux de CI lus %1$d de fois</item>
+        <item quantity="other">Journaux de CI lus %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs_tried">
+        <item quantity="one">Tentative de lecture des journaux de CI, %1$d fois</item>
+        <item quantity="many">Tentative de lecture des journaux de CI, %1$d de fois</item>
+        <item quantity="other">Tentative de lecture des journaux de CI, %1$d fois</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr">
+        <item quantity="one">%1$d pull request relue</item>
+        <item quantity="many">%1$d de pull requests relues</item>
+        <item quantity="other">%1$d pull requests relues</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr_tried">
+        <item quantity="one">Tentative de relecture de %1$d pull request</item>
+        <item quantity="many">Tentative de relecture de %1$d de pull requests</item>
+        <item quantity="other">Tentative de relecture de %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other">
+        <item quantity="one">%1$d outil utilisé</item>
+        <item quantity="many">%1$d d’outils utilisés</item>
+        <item quantity="other">%1$d outils utilisés</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other_tried">
+        <item quantity="one">Tentative d’utilisation de %1$d outil</item>
+        <item quantity="many">Tentative d’utilisation de %1$d d’outils</item>
+        <item quantity="other">Tentative d’utilisation de %1$d outils</item>
+    </plurals>
+</resources>

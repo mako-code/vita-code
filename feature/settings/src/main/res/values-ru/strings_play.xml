@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Питомцы и праздники</string>
+    <string name="settings_terms_play">питомцы и праздники,питомец,питомцы,талисман,животное,спутник,конфетти,праздник,веселье,снег,время года,зима,калан,кот,сова,лис,уровень,xp,опыт,растёт,достижения,значки,находки,желания,одежда,гардероб,наряд,шапка,шляпа,шарф,очки</string>
+    <string name="settings_play_pet">Питомец</string>
+    <string name="settings_play_pet_detail">Сидит на поле сообщения и показывает, как дела у агента.</string>
+    <string name="settings_play_none">Нет</string>
+    <string name="settings_play_waits">Показывать, кто ещё ждёт</string>
+    <string name="settings_play_waits_detail">Если вас ждёт другая ветка, рядом с питомцем стоит её проект. Коснитесь, чтобы перейти.</string>
+    <string name="settings_play_celebrate">Праздники</string>
+    <string name="settings_play_celebrate_detail">Когда пул-реквест слит, тесты прошли после сбоя, закончился долгий запуск или ничего не осталось открытым. Никогда, пока что-то ждёт вас.</string>
+    <string name="settings_play_off">Выкл.</string>
+    <string name="settings_play_subtle">Скромно</string>
+    <string name="settings_play_full">Полностью</string>
+    <string name="settings_play_show">Показать</string>
+    <string name="settings_play_snow">Снег в декабре</string>
+    <string name="settings_play_snow_detail">Ложится на поле сообщения, пока ничего не происходит. Стоит начать писать, и он осыпается.</string>
+</resources>

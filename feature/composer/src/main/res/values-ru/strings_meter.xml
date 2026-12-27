@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Индикатор в заголовке</string>
+    <string name="composer_ring_model">Лимит модели</string>
+    <string name="composer_ring_used">Использовано %1$s лимита модели</string>
+</resources>

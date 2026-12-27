@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Updates</string>
+    <string name="vita_available">Update verfügbar</string>
+    <string name="vita_updated">Auf %1$s aktualisiert</string>
+    <string name="vita_ready">Bereit zur Installation</string>
+    <string name="vita_check">Nach Updates suchen</string>
+    <string name="vita_install">Installieren</string>
+    <string name="vita_wifi">Automatisch über WLAN</string>
+    <string name="vita_notify">Nur benachrichtigen</string>
+    <string name="vita_installed">Installiert</string>
+    <string name="vita_new">Neue Version</string>
+    <string name="vita_download_size">Größe</string>
+    <string name="vita_notes">Was ist neu?</string>
+    <string name="vita_permission">Berechtigung erforderlich</string>
+    <string name="vita_permission_detail">Erlaube Vita Code in den Android-Einstellungen, Updates zu installieren.</string>
+    <string name="vita_missing">Updates können nicht geprüft werden. Melde dich für private Versionen bei GitHub an.</string>
+    <string name="vita_releases">Versionen auf GitHub ansehen</string>
+    <string name="vita_limit">GitHub ist ausgelastet. Versuche es später erneut.</string>
+    <string name="vita_source">Der Download stammt nicht von GitHub.</string>
+    <string name="vita_size">Die Dateigröße stimmt nicht überein.</string>
+    <string name="vita_checksum">Die Datei stimmt nicht mit der auf GitHub überein.</string>
+    <string name="vita_package">Dieses Update ist für eine andere App.</string>
+    <string name="vita_version">Diese Version ist nicht neuer.</string>
+    <string name="vita_signer">Die Signatur der App stimmt nicht überein.</string>
+    <string name="vita_asset">Diese Version konnte nicht überprüft werden.</string>
+    <string name="vita_failed">Android konnte das Update nicht installieren.</string>
+    <string name="vita_storage">Änderungen konnten nicht gespeichert werden. Versuche es später erneut.</string>
+    <string name="vita_interrupted">Download unterbrochen. Prüfe deine Verbindung.</string>
+    <string name="vita_recording">Beende zuerst die Aufnahme.</string>
+    <string name="vita_refused">Update kann nicht installiert werden</string>
+    <string name="vita_last_checked">Zuletzt geprüft</string>
+    <string name="vita_not_checked">Noch nicht geprüft</string>
+    <string name="vita_stale">Vita Code konnte seit mindestens 14 Tagen nicht nach Updates suchen.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">Powiadomienia</string>
+    <string name="core_thread_alerts_all">Wszystkie</string>
+    <string name="core_thread_alerts_needed">Tylko gdy potrzebna jest Twoja odpowiedź</string>
+    <string name="core_thread_muted">Powiadomienia wyłączone</string>
+</resources>

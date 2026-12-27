@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Kvotkällor</string>
+    <string name="service_add_limits">Lägg till kvotkälla</string>
+    <string name="service_writing">Textgeneratorer</string>
+    <string name="service_add_writing">Lägg till textgenerator</string>
+    <string name="service_http">HTTP-källa för kvoter</string>
+    <string name="service_hub">CLIProxyAPI-hubb</string>
+    <string name="service_compatible">OpenAI-kompatibelt API</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Ange en HTTP- eller HTTPS-adress utan användarnamn eller lösenord.</string>
+    <string name="service_base">Ange basadressen utan frågesträng eller fragment.</string>
+    <string name="service_changed">Den sparade nyckeln hör till den gamla adressen. Ange en annan nyckel eller återställ adressen.</string>
+    <string name="service_required">Ange hanteringsnyckeln.</string>
+    <string name="service_management">Hanteringsnyckel</string>
+    <string name="service_key">API-nyckel (valfritt)</string>
+    <string name="service_saved">Nyckeln är sparad. Lämna tomt för att behålla den.</string>
+    <string name="service_forget">Ta bort sparad nyckel</string>
+    <string name="service_taken">Adressen används redan på %1$s.</string>
+    <string name="service_unsafe">Adressen använder okrypterad HTTP. Andra i nätverket kan se vad som skickas.</string>
+    <string name="service_trust">Ansluta till %1$s?</string>
+    <string name="service_quota_detail">%1$s hämtar kvoter från den här adressen och skickar nyckeln om du anger en.</string>
+    <string name="service_write_detail">%1$s hämtar modellerna från detta API. Om du senare väljer en modell skickas texten du vill bearbeta till tjänsten.</string>
+    <string name="service_failed">Kunde inte hämta modellerna. Kontrollera adressen och nyckeln.</string>
+    <string name="service_quota_failed">Kunde inte läsa kvotkällan</string>
+    <string name="service_pick">Välj modell för textkorrigering</string>
+    <string name="service_custom">Egen server</string>
+    <string name="service_review">Används för textkorrigering. Välj en annan modell innan du stänger av tjänsten.</string>
+</resources>

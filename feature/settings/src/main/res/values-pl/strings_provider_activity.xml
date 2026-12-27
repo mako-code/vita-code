@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Aktywność dostawców</string>
+    <string name="settings_activity_updates">Automatycznie aktualizuj dostawców</string>
+    <string name="settings_activity_checks">Sprawdzanie stanu dostawców</string>
+    <string name="settings_activity_pause">Wstrzymaj sprawdzanie w tle na baterii</string>
+    <string name="settings_activity_power">Gdy komputer %1$s jest zasilany z baterii.</string>
+    <string name="settings_activity_compact">Kompaktuj nieaktywne czaty</string>
+    <string name="settings_activity_return">Po powrocie</string>
+    <string name="settings_activity_cache">Przed wygaśnięciem pamięci podręcznej (beta)</string>
+    <string name="settings_activity_changed">Ustawienia lub uprawnienia się zmieniły. Spróbuj ponownie.</string>
+</resources>

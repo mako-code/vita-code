@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and answers
+    url: https://github.com/mako-code/vita-code/issues?q=is%3Aissue%20label%3Aquestion
+    about: Search previous questions before opening a new one.
+  - name: Report a security vulnerability
+    url: https://github.com/mako-code/vita-code/security/advisories/new
+    about: Send a private report to the maintainer.

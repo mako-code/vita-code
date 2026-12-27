@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_limits_failed">Не удалось прочитать лимиты учётных записей на %1$s.</string>
+</resources>

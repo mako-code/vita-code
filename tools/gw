@@ -1,0 +1,12 @@
+#!/bin/sh
+# Serialize builds in one checkout with the native lock tool.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p build
+if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ]; then
+    export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+fi
+if command -v flock >/dev/null 2>&1; then
+    exec flock build/.gradle-turn ./gradlew --console=plain -q "$@"
+fi
+exec lockf -k build/.gradle-turn ./gradlew --console=plain -q "$@"

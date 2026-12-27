@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tile">Framför en tråd</string>
+    <string name="settings_tile_sign_progress">Eget tecken</string>
+    <string name="settings_tile_sign">Eget tecken, alltid stilla</string>
+    <string name="settings_tile_state">Läge</string>
+    <string name="settings_tile_agent">Agent</string>
+    <string name="settings_tile_emoji">Emoji</string>
+    <string name="settings_tile_letter">Bokstav</string>
+    <string name="settings_tile_nothing">Inget</string>
+    <string name="settings_tile_pictures">Projektens bilder</string>
+    <string name="settings_tile_pictures_about">Projektets egen bild går före dess tecken</string>
+    <string name="settings_tile_works">Jämför båda temana</string>
+    <string name="settings_tile_asks">Ber att få köra ett kommando</string>
+</resources>

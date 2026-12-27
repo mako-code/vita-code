@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">Push</string>
+    <string name="push_wake_about">Google budzi ten telefon, gdy jest coś nowego, a o co chodzi, mówi mu tylko twój komputer.</string>
+    <string name="push_without">Brak powiadomień push z: %s. Ten telefon pozostaje połączony zgodnie z ustawieniem poniżej.</string>
+    <string name="push_without_open">Brak powiadomień push z: %s. Połączenie tutaj nie jest szyfrowane. T3 Connect lub Tailscale to umożliwi.</string>
+    <string name="push_relay">Przekaźnik</string>
+    <string name="push_relay_none">Nie ustawiono</string>
+    <string name="push_relay_about">Potrzebny tylko do budzenia tego telefonu, gdy nie jest połączony z twoimi komputerami.</string>
+    <string name="push_relay_intro">Powiadomienia działają bez przekaźnika, dopóki aplikacja jest połączona z twoimi komputerami. Przekaźnik jest potrzebny tylko do obudzenia telefonu, który nie jest połączony. Każdy prowadzi własny, z własnym projektem Firebase. Folder „relay” w kodzie źródłowym Vita Code wyjaśnia, jak to zrobić.</string>
+    <string name="push_relay_privacy">Przekaźnik widzi, kiedy któryś z twoich komputerów ma coś nowego, jakiego to jest rodzaju, jak zakończyło się uruchomienie oraz identyfikatory projektu, wątku i uruchomienia. Nie widzi wiadomości, nazw ani kodu. Na przekaźniku innej osoby może działać inne oprogramowanie niż to z Vita Code, więc używaj tylko zaufanego.</string>
+    <string name="push_relay_field">Adres przekaźnika</string>
+    <string name="push_relay_use">Użyj do powiadomień push</string>
+    <string name="push_relay_checking">Sprawdzanie…</string>
+    <string name="push_relay_scan">Skanuj kod</string>
+    <string name="push_relay_in_use">Ten telefon używa tego przekaźnika.</string>
+    <string name="push_relay_alerts_off">Powiadomienia push zaczną przychodzić po włączeniu alertów.</string>
+    <string name="push_relay_share">Udostępnij przekaźnik</string>
+    <string name="push_relay_share_about">Zeskanuj ten kod innym telefonem lub otwórz na nim link. Każdy, kto go ma, może używać tego przekaźnika.</string>
+    <string name="push_relay_code">Kod QR z adresem przekaźnika</string>
+    <string name="push_relay_send">Wyślij link</string>
+    <string name="push_relay_remove">Usuń</string>
+    <string name="push_relay_remove_ask">Usunąć ten przekaźnik?</string>
+    <string name="push_relay_remove_about">Powiadomienia push przestaną przychodzić. Twoje komputery i Google zapomną ten telefon.</string>
+    <string name="push_relay_no_address">Wpisz adres, na przykład https://relay.example.com.</string>
+    <string name="push_relay_not_https">Adres musi zaczynać się od https://.</string>
+    <string name="push_relay_unreachable">Nie można połączyć się z tym przekaźnikiem. Sprawdź adres i połączenie.</string>
+    <string name="push_relay_not_a_relay">Pod tym adresem nie ma przekaźnika.</string>
+    <string name="push_relay_too_old">Ten przekaźnik jest za stary dla tej wersji aplikacji. Osoba, która go prowadzi, musi opublikować go ponownie.</string>
+    <string name="push_relay_not_ready">Ten przekaźnik nie zna jeszcze tej aplikacji. Osoba, która go prowadzi, musi dodać plik google-services.json aplikacji.</string>
+    <string name="push_relay_no_google">Powiadomienia push wymagają Usług Google Play, których nie ma na tym telefonie.</string>
+    <string name="push_relay_replaces">Zastąpi %s.</string>
+    <string name="push_relay_password">Hasło</string>
+    <string name="push_relay_no_password">Ten przekaźnik wymaga hasła. Może je podać osoba, która go prowadzi.</string>
+    <string name="push_relay_wrong_password">To hasło jest nieprawidłowe.</string>
+    <string name="push_relay_name_goes">Google nie usunął jeszcze starej nazwy tego telefonu. Aplikacja próbuje dalej. Nowy przekaźnik zacznie działać najpóźniej %s.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">Tecken</string>
+    <string name="core_sign_wave">Våg</string>
+    <string name="core_sign_emoji">Emoji</string>
+    <string name="core_sign_letter">Bokstav</string>
+    <string name="core_sign_picture">Bild</string>
+    <string name="core_sign_colors">Färger</string>
+    <string name="core_sign_shape">Form</string>
+    <string name="core_sign_colors_of">Färger %1$d av %2$d</string>
+    <string name="core_sign_shape_of">Form %1$d av %2$d</string>
+    <string name="core_sign_one_emoji">En emoji</string>
+    <string name="core_sign_letters">En eller två bokstäver</string>
+    <string name="core_sign_picture_about">Bilden i projektets mapp</string>
+    <string name="core_sign_reset">Som andra projekt</string>
+</resources>

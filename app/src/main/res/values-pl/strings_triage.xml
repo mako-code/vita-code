@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Oznaczono jako przeczytane</string>
+    <string name="app_alert_settled">Dokończono</string>
+    <string name="app_alert_changed">Wątek się zmienił. Otwórz go, aby zobaczyć, co nowego.</string>
+</resources>

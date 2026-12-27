@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Pierścień w nagłówku</string>
+    <string name="composer_ring_model">Użycie modelu</string>
+    <string name="composer_ring_used">Użycie modelu: wykorzystano %1$s</string>
+</resources>

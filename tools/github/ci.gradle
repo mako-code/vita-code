@@ -1,0 +1,43 @@
+// Partition compiled classes, including inherited tests and classes without a Test suffix.
+// Keep nested classes together. Never filter directories during Gradle's traversal.
+class OutsideShard implements Spec<FileTreeElement>, Serializable {
+    int index
+    int count
+
+    boolean isSatisfiedBy(FileTreeElement file) {
+        if (file.directory || !file.path.endsWith('.class')) return false
+        def name = file.path.substring(0, file.path.length() - 6).split('\\$', 2)[0]
+        return Math.floorMod(name.hashCode(), count) != index
+    }
+}
+
+gradle.projectsEvaluated {
+    rootProject.allprojects { module ->
+        module.tasks.withType(Test).configureEach { task ->
+            if (module.path != ':protocol') task.maxParallelForks = 2
+            def shard = module.providers.gradleProperty('testShard').orNull
+            if (shard != null) {
+                if (!(shard ==~ /[1-9][0-9]*\/[1-9][0-9]*/)) throw new GradleException("Invalid testShard: $shard")
+                def (part, total) = shard.split('/').collect { it.toInteger() }
+                if (part > total) throw new GradleException("Invalid testShard: $shard")
+                task.inputs.property('testShard', shard)
+                task.exclude(new OutsideShard(index: part - 1, count: total))
+            }
+            if (module.path == ':app') {
+                boolean full = module.providers.gradleProperty('fullAppTests').isPresent()
+                if (module.providers.gradleProperty('appSmoke').isPresent()) {
+                    if (full || shard != null) throw new GradleException("Smoke selection cannot be combined with a full suite or shard")
+                    // Filter the class files before Gradle allocates isolated Robolectric workers.
+                    // Keep the entire push and update packages, including tests without a Test suffix.
+                    for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
+                                        'PreviewLinkTest', 'ImageRecoveryTest', 'PairedAssetsTest', 'PaletteGoTest']) {
+                        task.include("dev/mako/vita/code/" + name + ".class")
+                    }
+                    task.include("dev/mako/vita/code/push/**")
+                    task.include("dev/mako/vita/code/update/**")
+                }
+                task.timeout = java.time.Duration.ofMinutes(!full ? 20 : (shard == null ? 240 : 45))
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Actividad de proveedores</string>
+    <string name="settings_activity_updates">Actualizar proveedores automáticamente</string>
+    <string name="settings_activity_checks">Comprobar el estado de los proveedores</string>
+    <string name="settings_activity_pause">Pausar comprobaciones en segundo plano con batería</string>
+    <string name="settings_activity_power">Se aplica cuando %1$s funciona con batería.</string>
+    <string name="settings_activity_compact">Compactar chats inactivos</string>
+    <string name="settings_activity_return">Al volver</string>
+    <string name="settings_activity_cache">Antes de que caduque la caché (beta)</string>
+    <string name="settings_activity_changed">Los ajustes o tus permisos han cambiado. Vuelve a intentarlo.</string>
+</resources>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">계정</string>
+    <string name="usage_together">%1$s, 모든 계정</string>
+    <string name="usage_today">오늘</string>
+    <string name="usage_ever">전체 기간</string>
+    <string name="usage_tokens">토큰</string>
+    <string name="usage_worth">API 가격 기준 추정 가치</string>
+    <string name="usage_more_today">어제 이 시각보다 %1$s 많음</string>
+    <string name="usage_less_today">어제 이 시각보다 %1$s 적음</string>
+    <string name="usage_same_today">어제 이 시각과 비슷함</string>
+    <string name="usage_more_week">이전 7일보다 %1$s 많음</string>
+    <string name="usage_less_week">이전 7일보다 %1$s 적음</string>
+    <string name="usage_same_week">이전 7일과 비슷함</string>
+    <string name="usage_more_month">이전 30일보다 %1$s 많음</string>
+    <string name="usage_less_month">이전 30일보다 %1$s 적음</string>
+    <string name="usage_same_month">이전 30일과 비슷함</string>
+    <string name="usage_since">%1$s부터</string>
+    <string name="usage_week_of">%1$s부터 한 주</string>
+    <string name="usage_chart_tokens">시간별 토큰</string>
+    <string name="usage_chart_worth">시간별 가치</string>
+    <string name="usage_shared">%1$s: 하나의 로그를 함께 쓰므로 사용량을 합쳐서만 셀 수 있습니다.</string>
+    <string name="usage_models">모델</string>
+    <string name="usage_projects">프로젝트</string>
+    <string name="usage_threads">스레드</string>
+    <string name="usage_no_project">프로젝트 없음</string>
+    <string name="usage_elsewhere">이 스레드 밖</string>
+    <string name="usage_elsewhere_note">터미널, 삭제된 스레드, 스레드별로 집계되지 않는 도우미가 쓴 양입니다.</string>
+    <string name="usage_threads_reading">스레드 읽는 중, %2$d개 중 %1$d개</string>
+    <string name="usage_threads_failed">스레드를 읽지 못했습니다.</string>
+    <plurals name="usage_threads_left">
+        <item quantity="other">더 오래된 스레드 %1$d개는 여기에 포함되지 않습니다.</item>
+    </plurals>
+    <string name="usage_busiest_day">가장 많이 쓴 날</string>
+    <string name="usage_busiest_hour">가장 많이 쓴 시간</string>
+    <string name="usage_busiest_week">가장 많이 쓴 주</string>
+    <string name="usage_average_day">활동일당</string>
+    <string name="usage_average_hour">활동 시간당</string>
+    <string name="usage_average_turn">평균 턴</string>
+    <string name="usage_longest_turn">가장 긴 턴</string>
+    <string name="usage_turns_name">턴</string>
+    <string name="usage_threads_name">스레드</string>
+    <string name="usage_kinds">토큰 종류별</string>
+    <string name="usage_prices">가치는 %2$s자 %1$s 가격표로 추정한 값입니다. 구독에서 청구되는 금액이 아닙니다.</string>
+    <string name="usage_prices_plain">가치는 API 가격으로 추정한 값입니다. 구독에서 청구되는 금액이 아닙니다.</string>
+    <string name="usage_prices_said">그중 %1$s는 에이전트가 직접 알려 준 금액입니다.</string>
+    <string name="usage_unpriced">토큰의 %1$s는 가격을 알 수 없어 가치에 포함되지 않습니다.</string>
+    <string name="usage_away_since">%1$s: 오프라인입니다. 수치는 %2$s 기준입니다.</string>
+    <string name="usage_computers">컴퓨터</string>
+    <string name="usage_more_quarter">이전 90일보다 %1$s 많음</string>
+    <string name="usage_less_quarter">이전 90일보다 %1$s 적음</string>
+    <string name="usage_same_quarter">이전 90일과 비슷함</string>
+    <string name="usage_sessions_name">세션</string>
+    <string name="usage_average_session">평균 세션</string>
+    <string name="usage_empty_now">%1$s 소진됨</string>
+    <string name="usage_empty_soon">%2$s %1$s 소진 예정</string>
+    <string name="usage_low">%1$s 얼마 남지 않음</string>
+    <string name="usage_room_all">모든 계정에 여유 있음</string>
+    <string name="usage_room_one">%1$s 여유 있음</string>
+    <string name="usage_lowest">가장 적음: %1$s, %2$s</string>
+    <string name="usage_before_reset">이 속도라면 초기화 %1$s 전</string>
+    <string name="usage_lasts_until">%1$s 초기화까지 충분</string>
+    <string name="usage_empties">%1$s 소진 예정</string>
+    <string name="usage_resets">초기화: %1$s</string>
+    <string name="usage_row_resets">%1$s, 초기화: %2$s</string>
+    <string name="usage_row_empty">소진: %1$s, 초기화: %2$s</string>
+    <string name="usage_tomorrow">내일</string>
+    <string name="usage_in">%1$s 후</string>
+    <string name="usage_on_date">%1$s</string>
+    <string name="usage_at">%1$s %2$s</string>
+    <string name="usage_at_time">%1$s</string>
+    <string name="usage_since_reset">%1$s: 초기화된 뒤로 아직 읽지 못했습니다.</string>
+    <string-array name="usage_on_days">
+        <item>월요일</item>
+        <item>화요일</item>
+        <item>수요일</item>
+        <item>목요일</item>
+        <item>금요일</item>
+        <item>토요일</item>
+        <item>일요일</item>
+    </string-array>
+    <string name="usage_tokens_count">토큰 %1$s</string>
+    <string name="usage_worth_line">API 가격으로 %1$s 상당</string>
+    <string name="usage_worth_of">%1$s의 API 가격 기준 가치</string>
+    <string name="usage_join">%1$s, %2$s</string>
+    <string name="usage_period">기간</string>
+    <string name="usage_more_numbers">더 많은 수치</string>
+    <string name="usage_more_about">캐시, 세션, 가장 긴 턴</string>
+    <string name="usage_count_by">집계 기준</string>
+    <string name="usage_by_tokens">토큰</string>
+    <string name="usage_by_worth">가치</string>
+</resources>

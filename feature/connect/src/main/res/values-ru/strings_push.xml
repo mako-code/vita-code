@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">Push</string>
+    <string name="push_wake_about">Google будит этот телефон, когда есть новости, а о чём они, ему говорит только ваш компьютер.</string>
+    <string name="push_without">Нет push от: %s. Телефон остаётся на связи, как задано ниже.</string>
+    <string name="push_without_open">Нет push от: %s. Здесь соединение без шифрования. С T3 Connect или Tailscale push будет приходить.</string>
+    <string name="push_relay">Ретранслятор</string>
+    <string name="push_relay_none">Не настроен</string>
+    <string name="push_relay_about">Нужен, только чтобы будить этот телефон, когда он не подключён к вашим компьютерам.</string>
+    <string name="push_relay_intro">Уведомления приходят и без ретранслятора, пока приложение подключено к вашим компьютерам. Ретранслятор нужен, только чтобы разбудить телефон, который не подключён. Каждый запускает свой, с собственным проектом Firebase. Как это сделать, описано в папке «relay» исходного кода Vita Code.</string>
+    <string name="push_relay_privacy">Ретранслятор видит, когда на одном из ваших компьютеров есть новости, какого они рода, чем закончился запуск, а также идентификаторы проекта, ветки и запуска. Сообщений, названий и кода он не видит. На чужом ретрансляторе может работать не та программа, что в Vita Code, поэтому используйте только тот, которому доверяете.</string>
+    <string name="push_relay_field">Адрес ретранслятора</string>
+    <string name="push_relay_use">Использовать для push</string>
+    <string name="push_relay_checking">Проверка…</string>
+    <string name="push_relay_scan">Сканировать код</string>
+    <string name="push_relay_in_use">Этот телефон использует этот ретранслятор.</string>
+    <string name="push_relay_alerts_off">Push начнут приходить, когда вы включите оповещения.</string>
+    <string name="push_relay_share">Поделиться ретранслятором</string>
+    <string name="push_relay_share_about">Отсканируйте этот код другим телефоном или откройте на нём ссылку. Любой, у кого она есть, может использовать этот ретранслятор.</string>
+    <string name="push_relay_code">QR-код с адресом ретранслятора</string>
+    <string name="push_relay_send">Отправить ссылку</string>
+    <string name="push_relay_remove">Удалить</string>
+    <string name="push_relay_remove_ask">Удалить этот ретранслятор?</string>
+    <string name="push_relay_remove_about">Push перестанут приходить. Ваши компьютеры и Google забудут этот телефон.</string>
+    <string name="push_relay_no_address">Введите адрес, например https://relay.example.com.</string>
+    <string name="push_relay_not_https">Адрес должен начинаться с https://.</string>
+    <string name="push_relay_unreachable">Не удаётся связаться с ретранслятором. Проверьте адрес и подключение.</string>
+    <string name="push_relay_not_a_relay">По этому адресу нет ретранслятора.</string>
+    <string name="push_relay_too_old">Этот ретранслятор слишком старый для этой версии приложения. Его владельцу нужно опубликовать его заново.</string>
+    <string name="push_relay_not_ready">Этот ретранслятор ещё не знает это приложение. Его владельцу нужно добавить файл google-services.json приложения.</string>
+    <string name="push_relay_no_google">Для push нужны сервисы Google Play, которых нет на этом телефоне.</string>
+    <string name="push_relay_replaces">Заменит %s.</string>
+    <string name="push_relay_password">Пароль</string>
+    <string name="push_relay_no_password">Этот ретранслятор требует пароль. Его может сообщить владелец.</string>
+    <string name="push_relay_wrong_password">Неверный пароль.</string>
+    <string name="push_relay_name_goes">Google ещё не удалил старое имя этого телефона. Приложение продолжает попытки. Новый ретранслятор заработает не позднее %s.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Usuń wątek agenta</string>
+    <string name="thread_child_confirm">Usunąć wątek „%1$s” wraz z wiadomościami, czatami pobocznymi i agentami podrzędnymi? Tej czynności nie można cofnąć.</string>
+    <string name="thread_child_changed">Stan agenta lub Twoje uprawnienia uległy zmianie. Niczego nie usunięto.</string>
+</resources>

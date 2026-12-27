@@ -1,0 +1,12 @@
+<resources>
+    <string name="room_level">Poziom %1$d</string>
+    <string name="room_achievements">Osiągnięcia</string>
+    <string name="room_has_grown">%1$s rośnie</string>
+    <string name="room_achievement">Osiągnięcie: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="one">%d osiągnięcie</item>
+        <item quantity="few">%d osiągnięcia</item>
+        <item quantity="many">%d osiągnięć</item>
+        <item quantity="other">%d osiągnięcia</item>
+    </plurals>
+</resources>

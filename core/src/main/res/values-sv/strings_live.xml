@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Uppgift körs</string>
+    <string name="core_live_terminal_ready">Redo</string>
+    <string name="core_live_terminal_starting">Startar</string>
+    <string name="core_live_terminal_exited">Avslutad</string>
+    <string name="core_live_terminal_error">Fel</string>
+    <string name="core_live_terminal_none">Inte startad</string>
+    <string name="core_live_new_terminal">Öppna ny terminal</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d flik öppen</item>
+        <item quantity="other">%1$d flikar öppna</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d enhet öppen</item>
+        <item quantity="other">%1$d enheter öppna</item>
+    </plurals>
+    <string name="core_live_open_browser">Öppna webbläsaren, %1$s</string>
+    <string name="core_live_open_full_screen">öppna i helskärm</string>
+    <string name="core_live_close_float">Stäng svävande förhandsvisning</string>
+    <string name="core_live_new_tab">Ny flik</string>
+    <string name="core_live_control_connecting">Ansluter…</string>
+    <string name="core_live_control_read_only">Skrivskyddad</string>
+    <string name="core_live_control_you">Du har kontrollen</string>
+    <string name="core_live_control_agent">Agenten har kontrollen</string>
+    <string name="core_live_control_other">En annan tittare har kontrollen</string>
+    <string name="core_live_control_watching">Tittar</string>
+    <string name="core_live_setup_libraries">Datorn saknar bibliotek som dess webbläsare behöver. Kör det här på den en gång och försök sedan igen.</string>
+    <string name="core_live_setup_sandbox">Datorn blockerar sandlådan som dess webbläsare körs i. Kör det här på den en gång och försök sedan igen.</string>
+    <string name="core_live_answered_error">Datorn svarade med ett fel (%1$d).</string>
+    <string name="core_live_files_refused">Datorn tog inte emot filerna.</string>
+    <string name="core_live_no_room">Telefonen har inte plats för filen.</string>
+    <string name="core_live_cannot_write">Telefonen kan inte skriva filen.</string>
+</resources>

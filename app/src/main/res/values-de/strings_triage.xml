@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Als gelesen markiert</string>
+    <string name="app_alert_settled">Erledigt</string>
+    <string name="app_alert_changed">Der Thread hat sich geändert. Öffne ihn, um zu sehen, was es Neues gibt.</string>
+</resources>

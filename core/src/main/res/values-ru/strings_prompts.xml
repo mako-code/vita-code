@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">Сохранить как промпт</string>
+    <string name="core_prompt_saved">Сохранено. Введите /, чтобы вставить.</string>
+    <string name="core_prompt_there">Такой промпт уже есть.</string>
+</resources>

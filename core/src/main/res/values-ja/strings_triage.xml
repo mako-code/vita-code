@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">通知</string>
+    <string name="core_thread_alerts_all">すべて</string>
+    <string name="core_thread_alerts_needed">対応が必要なときのみ</string>
+    <string name="core_thread_muted">通知オフ</string>
+</resources>

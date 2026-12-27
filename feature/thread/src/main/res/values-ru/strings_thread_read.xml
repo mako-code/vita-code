@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_read_access">У этого телефона нет разрешения на чтение этого разговора на устройстве %1$s.</string>
+    <string name="thread_read_sync">Не удалось получить разговор с устройства %1$s. Vita продолжит попытки.</string>
+</resources>

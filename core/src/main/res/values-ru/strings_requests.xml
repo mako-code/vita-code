@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">Вернуться к «%1$s» в чате «%2$s»</string>
+    <string name="core_more_waiting">Ещё %1$d</string>
+</resources>

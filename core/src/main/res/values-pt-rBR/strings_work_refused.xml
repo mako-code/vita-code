@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Há tarefas em segundo plano. Aguarde a conclusão ou pare as tarefas antes de enviar novamente.</string>
+    <string name="core_background_stop">Parar as tarefas em segundo plano?</string>
+    <string name="core_background_effect">As tarefas em segundo plano de “%1$s” serão interrompidas. O rascunho continuará aqui para você enviar.</string>
+    <string name="core_background_changed">As tarefas ou seu acesso mudaram. Nada foi interrompido.</string>
+</resources>

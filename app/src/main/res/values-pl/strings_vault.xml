@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Nie można teraz odczytać Twoich komputerów. Są nadal zapisane. Jeśli to nie minie, uruchom telefon ponownie.</string>
+    <string name="app_vault_waiting">Nie można teraz odczytać części danych zapisanych na tym telefonie. Są nadal zapisane. Jeśli to nie minie, uruchom telefon ponownie.</string>
+    <string name="app_vault_try">Spróbuj teraz</string>
+    <string name="app_vault_lost_signins">Nie można już odczytać logowań zapisanych na tym telefonie. Sparuj komputery ponownie.</string>
+    <string name="app_vault_lost">Nie można już odczytać części danych zapisanych na tym telefonie.</string>
+    <string name="app_vault_unsaved">Vita Code nie może zapisać danych na tym telefonie. Zwolnij trochę miejsca. Aplikacja spróbuje ponownie sama.</string>
+</resources>

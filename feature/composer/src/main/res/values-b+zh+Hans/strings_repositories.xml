@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">此电脑已解除配对。</string>
+    <string name="composer_choose_computer">选择其他电脑</string>
+    <string name="composer_setup_hosts">设置代码托管平台</string>
+    <string name="composer_hosts_unavailable">无法载入代码托管平台。</string>
+    <string name="composer_public_of">公开 · %1$s</string>
+    <string name="composer_forget_token">忘记令牌</string>
+    <string name="composer_private_access">包含私有仓库</string>
+    <string name="composer_fork_label">派生仓库</string>
+    <string name="composer_archived_label">已归档</string>
+    <string name="composer_token_refused">GitHub 拒绝访问。请检查令牌及其仓库权限。</string>
+    <string name="composer_repo_limit">已达到 GitHub 请求上限，请稍后重试。</string>
+    <string name="composer_repos_unavailable">无法载入仓库。你仍可输入所有者/仓库名。</string>
+    <string name="composer_change_token">更换令牌</string>
+    <string name="composer_repos_empty">没有可显示的仓库。输入所有者/仓库名可在电脑上查找。</string>
+    <string name="composer_repos_no_matches">已载入的仓库中没有匹配项。</string>
+    <string name="composer_load_more_repos">载入更多仓库</string>
+    <string name="composer_filter_repos">搜索或输入所有者/仓库名</string>
+    <string name="composer_token_note">请使用细粒度令牌，仅授予所选仓库元数据的只读权限。Vita 仅将令牌发送给 GitHub，并在你离开列表时丢弃。克隆仓库仍需电脑具备访问权限。</string>
+    <string name="composer_github_token">GitHub 访问令牌</string>
+    <string name="composer_load_repos">载入仓库</string>
+</resources>

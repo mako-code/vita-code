@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Stan</string>
+    <string name="home_filter_status_all">Wszystkie stany</string>
+    <string name="home_filter_none">Brak pasujących wątków</string>
+    <string name="home_filter_change">Spróbuj zmienić filtry.</string>
+    <string name="home_could_read">Nie udało się oznaczyć jako przeczytane</string>
+    <string name="home_search_coverage">Przeszukano %1$d z %2$d komputerów.</string>
+    <string name="home_search_retry">Ponów</string>
+</resources>

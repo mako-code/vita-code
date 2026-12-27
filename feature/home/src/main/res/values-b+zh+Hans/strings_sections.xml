@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">收起</string>
+    <string name="home_expand">展开</string>
+    <string name="home_collapsed">已收起</string>
+    <string name="home_expanded">已展开</string>
+    <string name="home_collapse_all">全部收起</string>
+    <string name="home_expand_all">全部展开</string>
+    <string name="home_select_visible">选择可见项</string>
+    <string name="home_arrange_includes">包含已收起分区中的对话。</string>
+    <plurals name="home_count_waiting">
+        <item quantity="other">%1$d 个待回复</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="other">%1$d 个未读</item>
+    </plurals>
+</resources>

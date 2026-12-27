@@ -1,0 +1,942 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Pull requests, issues, changes and files. T3 Code, GitHub, ZIP and PDF are names and stay as they are.
+Numbers and sizes that arrive as %1$s are already formatted.
+-->
+<resources>
+    <string name="review_try_again">Try again</string>
+    <string name="review_loading">Loading</string>
+    <!-- Button that opens a menu. -->
+    <string name="review_more">More</string>
+    <string name="review_offline">Offline</string>
+    <string name="review_undo">Undo</string>
+    <string name="review_save">Save</string>
+    <string name="review_saving">Saving</string>
+    <string name="review_search">Search</string>
+    <string name="review_cancel">Cancel</string>
+    <!-- Stands where the name of a person is not known. -->
+    <string name="review_someone">Someone</string>
+    <!-- Spoken for a picture without a description. -->
+    <string name="review_image">Image</string>
+    <string name="review_share">Share</string>
+    <string name="review_copy_link">Copy link</string>
+    <string name="review_link_copied">Link copied</string>
+    <string name="review_gallery_close">Close</string>
+    <string name="review_load_again">Reload</string>
+    <string name="review_load_more">Load more</string>
+    <string name="review_show_less">Show less</string>
+    <string name="review_show_more">Show more</string>
+    <string name="review_open_settings">Open settings</string>
+    <string name="review_add_computer">Add a computer</string>
+    <string name="review_refresh">Reload</string>
+    <string name="review_wrap_lines">Wrap lines</string>
+    <!-- Ends a line of code that is too long to be wrapped whole. It has room for about 40 letters. -->
+    <string name="review_line_goes_on">… More without “Wrap lines”</string>
+    <string name="review_close_search">Close search</string>
+    <!-- State of a row that shows more under it. Not a button. -->
+    <string name="review_expanded">Open</string>
+    <!-- State of a row whose details are hidden. -->
+    <string name="review_collapsed">Closed</string>
+    <!-- State of a file whose lines are hidden. -->
+    <string name="review_folded">Folded</string>
+    <!-- State of a tick. -->
+    <string name="review_ticked">On</string>
+    <!-- State of a tick. -->
+    <string name="review_unticked">Off</string>
+    <!-- What touching a ticked box does. -->
+    <string name="review_untick">Clear</string>
+    <!-- What touching an empty box does. -->
+    <string name="review_tick">Tick</string>
+    <string name="review_video_failed">This video could not be played. Open it in the browser.</string>
+    <string name="review_picture_failed">This picture could not be loaded. Open it in the browser.</string>
+    <!-- Which one is shown, out of how many. -->
+    <string name="review_position">%1$s of %2$s</string>
+    <string name="review_connection_lost">The connection was lost. Try again when it is back.</string>
+    <string name="review_request_refused">The request was refused.</string>
+    <string name="review_not_allowed">This phone may not read that.</string>
+    <string name="review_request_failed">The request failed.</string>
+    <string name="review_answer_unreadable">The answer could not be read. An update of this app may help.</string>
+    <string name="review_no_answer">The computer did not answer. Try again.</string>
+    <string name="review_unknown_problem">Something went wrong.</string>
+    <string name="review_drafts_unreadable">Earlier review drafts could not be read.</string>
+    <string name="review_drafts_unsaved">Your drafts are safe until the app closes, but could not be saved on this phone.</string>
+    <!-- What touching the name of a folded file does. -->
+    <string name="review_unfold">Unfold</string>
+    <!-- What touching the name of a file does: it hides its lines. -->
+    <string name="review_fold">Fold</string>
+    <!-- Spoken for the box that marks a file as read. %1$s is a file name. -->
+    <string name="review_read_file">Read: %1$s</string>
+    <string name="review_file_too_long">This file is too long to show in full.</string>
+    <string name="review_not_text">This is not a text file.</string>
+    <string name="review_renamed_only">Renamed without changes.</string>
+    <string name="review_new_empty">A new, empty file.</string>
+    <string name="review_deleted_empty">An empty file was deleted.</string>
+    <string name="review_no_lines_changed">No lines changed.</string>
+    <string name="review_no_newline">No newline at the end of the file</string>
+    <string name="review_no_newline_new">The new file has no newline at its end</string>
+    <string name="review_no_newline_old">The old file had no newline at its end</string>
+    <string name="review_code_failed">This code could not be shown.</string>
+    <!-- Spoken between two parts of a file. -->
+    <string name="review_lines_left_out">Lines left out</string>
+    <!-- What holding a line does: a second line then ends the range. -->
+    <string name="review_start_range">Start a range</string>
+    <string name="review_spoken_added">Added line %1$s: %2$s</string>
+    <string name="review_spoken_deleted">Deleted line %1$s: %2$s</string>
+    <!-- Spoken. %2$s is the line's code. -->
+    <string name="review_spoken_line">Line %1$s: %2$s</string>
+    <!-- Spoken in place of a line without any text. -->
+    <string name="review_spoken_empty">empty</string>
+    <!-- Button: write a comment on a line. -->
+    <string name="review_comment_action">Comment</string>
+    <string name="review_saved">Saved to your phone</string>
+    <string name="review_no_app">No app on this phone opens this kind of file. It was saved instead.</string>
+    <string name="review_taken_out">Taken out of your message</string>
+    <string name="review_added">Added to your message</string>
+    <string name="review_contents_copied">Contents copied</string>
+    <string name="review_too_long_to_copy">This file is too long to copy.</string>
+    <string name="review_add_to_message">Add to message</string>
+    <string name="review_save_to_phone">Save to phone</string>
+    <string name="review_open_elsewhere">Open in another app</string>
+    <string name="review_take_out">Take out of the message</string>
+    <string name="review_not_sent">Not sent yet</string>
+    <!-- Shows a document as its plain text. -->
+    <string name="review_source">Source</string>
+    <string name="review_table">Table</string>
+    <string name="review_preview">Preview</string>
+    <string name="review_book_not_sent">This book can be read here once it is sent.</string>
+    <string name="review_kind_not_shown">This kind of file can’t be shown here.</string>
+    <string name="review_file_not_shown">This file can’t be shown here.</string>
+    <string name="review_book_not_shown">This book can’t be shown here.</string>
+    <string name="review_page_failed">This page could not be shown.</string>
+    <string name="review_file_empty">This file is empty.</string>
+    <string name="review_first_megabyte">Only the first megabyte is shown.</string>
+    <string name="review_page_too_large">This page is too large to be shown before it is sent.</string>
+    <string name="review_file_waits_unnamed">This file loads once its computer is reachable.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="review_file_waits">This file loads once %1$s is reachable.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="review_files_wait">The files load once %1$s is reachable.</string>
+    <string name="review_files_wait_unnamed">The files load once their computer is reachable.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="review_may_not_read">This phone may not read files on %1$s.</string>
+    <string name="review_may_not_read_unnamed">This phone may not read files on that computer.</string>
+    <string name="review_file_gone">The file is no longer there.</string>
+    <!-- %1$d is an error number. -->
+    <string name="review_file_load_failed">The file could not be loaded (%1$d).</string>
+    <string name="review_no_new_file">The phone could not make a new file.</string>
+    <string name="review_back">Back</string>
+    <string name="review_bad_path">This path doesn’t lead to a file.</string>
+    <string name="review_full_screen">Full screen</string>
+    <string name="review_back_to_document">Back to the document</string>
+    <string name="review_file_cut">Only the beginning of this file is shown.</string>
+    <string name="review_file_cut_long">Only the beginning of this file is shown. It is too long to load whole.</string>
+    <!-- Context is code, files and pull requests attached to a message for an agent. -->
+    <string name="review_message_full">This message already holds as much context as fits. Take something out first.</string>
+    <string name="review_quoted">Quoted in your message</string>
+    <!-- Goes on to the message. -->
+    <string name="review_write">Write</string>
+    <string name="review_pick_line">Pick line</string>
+    <string name="review_hide_files">Hide files</string>
+    <string name="review_show_files">Show files</string>
+    <string name="review_search_files">Search files</string>
+    <string name="review_no_folder">This thread has no folder.</string>
+    <string name="review_no_file_named">No file has that name.</string>
+    <string name="review_folder_empty">This folder is empty.</string>
+    <string name="review_matches_cut">Only the first 200 matches are shown. Type more to narrow it down.</string>
+    <string name="review_folder_cut">This folder has more files than can be listed.</string>
+    <!-- %1$s is a file, %2$s a size. -->
+    <string name="review_too_large_to_send">%1$s is too large to send. The most is %2$s.</string>
+    <string name="review_no_room">This message has no room for another file.</string>
+    <string name="review_table_cut">Only the beginning of this table is shown.</string>
+    <!-- Spoken for the slider of a sound. -->
+    <string name="review_audio_position">Position</string>
+    <string name="review_pause">Pause</string>
+    <string name="review_play">Play</string>
+    <!-- Jumps back 15 seconds. -->
+    <string name="review_back_15">−15 s</string>
+    <!-- Jumps ahead 15 seconds. -->
+    <string name="review_forward_15">+15 s</string>
+    <string name="review_pdf_locked">This PDF is locked</string>
+    <string name="review_wrong_password">That password is not right.</string>
+    <string name="review_pdf_damaged">This PDF could not be read. It may be damaged.</string>
+    <string name="review_page_of">Page %1$s of %2$s</string>
+    <string name="review_pdf_locked_old">This version of Android can’t open locked PDFs. Save it to open it in another app.</string>
+    <string name="review_password">Password</string>
+    <!-- Button. -->
+    <string name="review_open_action">Open</string>
+    <string name="review_zip_stopped">Loading was stopped.</string>
+    <string name="review_zip_damaged">This ZIP is damaged and can’t be opened.</string>
+    <!-- %1$s is a size. -->
+    <string name="review_zip_large">This ZIP is %1$s. Looking inside downloads all of it.</string>
+    <string name="review_load_anyway">Load anyway</string>
+    <string name="review_zip_save">Save the ZIP to the phone</string>
+    <!-- How much has been downloaded. Both are sizes. -->
+    <string name="review_loaded_of">%1$s of %2$s</string>
+    <plurals name="review_seconds_left">
+        <item quantity="one">About %1$s second left</item>
+        <item quantity="other">About %1$s seconds left</item>
+    </plurals>
+    <plurals name="review_minutes_left">
+        <item quantity="one">About %1$s minute left</item>
+        <item quantity="other">About %1$s minutes left</item>
+    </plurals>
+    <string name="review_stop">Stop</string>
+    <string name="review_zip_empty">This ZIP is empty.</string>
+    <string name="review_zip_locked">This ZIP is locked</string>
+    <string name="review_zip_find">Find in this ZIP</string>
+    <string name="review_zip_no_file">No file in this ZIP has that name.</string>
+    <!-- Goes back to the list of files in a ZIP. -->
+    <string name="review_zip_all_files">All files</string>
+    <!-- %1$s is a size. -->
+    <string name="review_entry_too_large">This file is %1$s, too large to show here. It can still be saved.</string>
+    <string name="review_entry_damaged">This file can’t be read. The ZIP may be damaged.</string>
+    <string name="review_entry_not_text">This is not a text file. It can still be saved.</string>
+    <string name="review_connect_to_change">Connect again to make changes.</string>
+    <string name="review_issues_read_only">This phone may read issues but not change them.</string>
+    <string name="review_no_comment_allowed">Your account can’t comment here.</string>
+    <!-- A team in Linear. -->
+    <string name="review_issue_unbound_team">No project here is connected to this issue’s team, so it can only be read.</string>
+    <!-- The second project is one in Jira. -->
+    <string name="review_issue_unbound_project">No project here is connected to this issue’s project, so it can only be read.</string>
+    <!-- Title of a list of states an issue can be moved to. -->
+    <string name="review_move_to">Move to</string>
+    <!-- %1$s is a time such as: 5 min. ago. -->
+    <string name="review_closed_ago">Closed %1$s</string>
+    <!-- %1$s is a time such as: 5 min. ago. -->
+    <string name="review_opened_ago">Opened %1$s</string>
+    <string name="review_issue_failed">This issue could not be loaded.</string>
+    <string name="review_no_description">No description</string>
+    <string name="review_pull_requests">Pull requests</string>
+    <!-- A pull request that closes the issue once it is merged. -->
+    <string name="review_closes_this">Closes this</string>
+    <string name="review_threads">Threads</string>
+    <string name="review_archived">Archived</string>
+    <string name="review_activity">Activity</string>
+    <string name="review_older_comments">Load older comments</string>
+    <string name="review_comments_failed">The comments could not be loaded.</string>
+    <string name="review_nothing_happened">Nothing has happened here yet.</string>
+    <string name="review_labels">Labels</string>
+    <!-- Before the people who work on an issue. -->
+    <string name="review_assigned">Assigned</string>
+    <string name="review_nobody">Nobody</string>
+    <string name="review_internal_note">Internal note</string>
+    <!-- What someone did with an issue. %1$s is a person. -->
+    <string name="review_event_closed">%1$s closed this</string>
+    <!-- %2$s is a reason such as: not planned. -->
+    <string name="review_event_closed_as">%1$s closed this as %2$s</string>
+    <string name="review_event_reopened">%1$s opened this again</string>
+    <!-- %2$s is a label. -->
+    <string name="review_event_labeled">%1$s added %2$s</string>
+    <string name="review_event_labeled_some">%1$s added a label</string>
+    <string name="review_event_unlabeled">%1$s removed %2$s</string>
+    <string name="review_event_unlabeled_some">%1$s removed a label</string>
+    <!-- %2$s is a person. -->
+    <string name="review_event_assigned">%1$s assigned %2$s</string>
+    <string name="review_event_assigned_some">%1$s assigned someone</string>
+    <string name="review_event_unassigned">%1$s unassigned %2$s</string>
+    <string name="review_event_unassigned_some">%1$s unassigned someone</string>
+    <string name="review_event_renamed">%1$s renamed this to “%2$s”</string>
+    <string name="review_event_mentioned">%1$s mentioned this in %2$s</string>
+    <string name="review_event_mentioned_some">%1$s mentioned this somewhere else</string>
+    <!-- %2$s is a state. -->
+    <string name="review_event_moved">%1$s moved this to %2$s</string>
+    <string name="review_event_moved_some">%1$s changed the state</string>
+    <string name="review_note_public">Reply to the customer</string>
+    <string name="review_write_note">Write a note</string>
+    <string name="review_write_comment">Write a comment</string>
+    <string name="review_edit_title">Edit title</string>
+    <string name="review_edit_description">Edit description</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_open_on">Open on %1$s</string>
+    <string name="review_title">Title</string>
+    <string name="review_description">Description</string>
+    <string name="review_search_labels">Search labels</string>
+    <string name="review_no_labels">There are no labels here.</string>
+    <string name="review_no_label_named">No label has that name.</string>
+    <string name="review_labels_cut">There are more labels than fit here.</string>
+    <string name="review_assigned_to">Assigned to</string>
+    <string name="review_search_people">Search people</string>
+    <string name="review_nobody_assignable">Nobody can be assigned here.</string>
+    <string name="review_nobody_named">Nobody has that name.</string>
+    <string name="review_people_cut">This is only a part of the people who could be assigned.</string>
+    <string name="review_all_states">All states</string>
+    <string name="review_everyone">Everyone</string>
+    <string name="review_recently_updated">Recently updated</string>
+    <string name="review_newest">Newest</string>
+    <string name="review_issues">Issues</string>
+    <string name="review_nothing_open">Nothing open</string>
+    <string name="review_nothing_matches">Nothing matches</string>
+    <!-- Headline over a list of issues. -->
+    <plurals name="review_issues_assigned">
+        <item quantity="one">%1$s assigned to you</item>
+        <item quantity="other">%1$s assigned to you</item>
+    </plurals>
+    <!-- Headline over a list of issues. -->
+    <plurals name="review_issues_closed">
+        <item quantity="one">%1$s closed</item>
+        <item quantity="other">%1$s closed</item>
+    </plurals>
+    <plurals name="review_issues_all">
+        <item quantity="one">%1$s issue</item>
+        <item quantity="other">%1$s issues</item>
+    </plurals>
+    <!-- Headline over a list of issues. -->
+    <plurals name="review_issues_open">
+        <item quantity="one">%1$s open</item>
+        <item quantity="other">%1$s open</item>
+    </plurals>
+    <string name="review_search_issues">Search issues</string>
+    <string name="review_state">State</string>
+    <string name="review_filters">Filter</string>
+    <string name="review_issues_no_computer">Issues of your projects show up here once a computer is connected.</string>
+    <string name="review_issues_old_server">Your computer’s version can’t list issues yet. Update T3 Code on it.</string>
+    <string name="review_issues_unreachable">Your computer isn’t reachable. Issues are read from it directly.</string>
+    <string name="review_issues_failed">Issues could not be loaded.</string>
+    <string name="review_issues_filtered">No issue fits these filters.</string>
+    <string name="review_reset_filters">Reset filters</string>
+    <string name="review_issues_empty">Open issues of your projects show up here.</string>
+    <!-- Spoken in a list of facts about a pull request or an issue. %1$s is a person. -->
+    <string name="review_spoken_by">by %1$s</string>
+    <!-- Spoken in a list of facts. %1$s is a list of labels. -->
+    <string name="review_spoken_labels">labels: %1$s</string>
+    <plurals name="review_comments">
+        <item quantity="one">%1$s comment</item>
+        <item quantity="other">%1$s comments</item>
+    </plurals>
+    <!-- Suggested name for a saved view. -->
+    <string name="review_view_assigned">Issues assigned to me</string>
+    <!-- No filter by label. -->
+    <string name="review_all_labels">All</string>
+    <string name="review_assignee">Assignee</string>
+    <string name="review_anyone">Anyone</string>
+    <string name="review_project">Project</string>
+    <string name="review_all_projects">All projects</string>
+    <string name="review_repositories">Repositories</string>
+    <string name="review_repositories_all">All</string>
+    <string name="review_repositories_some">%1$s of %2$s</string>
+    <string name="review_search_repositories">Search repositories</string>
+    <string name="review_repositories_note">What is ticked is listed, among pull requests and issues. New repositories join by themselves.</string>
+    <string name="review_repositories_none">No repository is chosen</string>
+    <string name="review_repositories_none_about">Choose which repositories this page looks at.</string>
+    <string name="review_repositories_choose">Choose repositories</string>
+    <string name="review_repository_copy">Your copy: %1$s</string>
+    <plurals name="review_repositories_hidden">
+        <item quantity="one">%1$s repository is not shown</item>
+        <item quantity="other">%1$s repositories are not shown</item>
+    </plurals>
+    <!-- How a list is sorted. -->
+    <string name="review_order">Order</string>
+    <string name="review_offline_list">Offline. This is what was here last. Reviews and merges need a connection.</string>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_waiting">
+        <item quantity="one">%1$s waiting for your review</item>
+        <item quantity="other">%1$s waiting for your review</item>
+    </plurals>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_merged">
+        <item quantity="one">%1$s merged</item>
+        <item quantity="other">%1$s merged</item>
+    </plurals>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_closed">
+        <item quantity="one">%1$s closed</item>
+        <item quantity="other">%1$s closed</item>
+    </plurals>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_all">
+        <item quantity="one">%1$s pull request</item>
+        <item quantity="other">%1$s pull requests</item>
+    </plurals>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_yours">
+        <item quantity="one">%1$s of yours open</item>
+        <item quantity="other">%1$s of yours open</item>
+    </plurals>
+    <!-- Headline over a list of pull requests. -->
+    <plurals name="review_pulls_open">
+        <item quantity="one">%1$s open</item>
+        <item quantity="other">%1$s open</item>
+    </plurals>
+    <!-- A number that is not final, because more of the list has not been loaded. -->
+    <string name="review_more_than">%1$s+</string>
+    <string name="review_search_pulls">Search pull requests</string>
+    <string name="review_merged">Merged</string>
+    <!-- State of a pull request or an issue. -->
+    <string name="review_closed">Closed</string>
+    <!-- State of a pull request that is not ready. -->
+    <string name="review_draft">Draft</string>
+    <string name="review_changes_requested">Changes requested</string>
+    <string name="review_approved">Approved</string>
+    <string name="review_your_review">Your review</string>
+    <string name="review_needs_review">Needs review</string>
+    <string name="review_checks_failing">Checks failing</string>
+    <string name="review_checks_running">Checks running</string>
+    <string name="review_checks_blocked">Checks blocked</string>
+    <string name="review_conflicts">Conflicts</string>
+    <string name="review_checks_passed">Checks passed</string>
+    <!-- State of a pull request, an issue or a discussion. Not a button. -->
+    <string name="review_open">Open</string>
+    <!-- Spoken. %1$s is a repository. -->
+    <string name="review_spoken_number">%1$s number %2$d</string>
+    <!-- Spoken in a list of facts. A stack is a row of pull requests that build on each other. -->
+    <string name="review_spoken_layer">layer %1$d of %2$d in a stack</string>
+    <!-- Spoken in a list of facts about a pull request. -->
+    <string name="review_spoken_private">private</string>
+    <!-- Spoken. -->
+    <string name="review_spoken_lines">%1$s lines added, %2$s removed</string>
+    <string name="review_pulls_no_computer">Pull requests of your projects show up here once a computer that can list them is connected.</string>
+    <string name="review_pulls_unreachable">Your computer isn’t reachable, and nothing was saved here before.</string>
+    <string name="review_pulls_failed">Pull requests could not be loaded.</string>
+    <string name="review_pulls_filtered">No pull request fits these filters.</string>
+    <string name="review_pulls_empty">Open pull requests of your projects show up here.</string>
+    <string name="review_no_review_requests">Reviews can’t be requested here.</string>
+    <string name="review_changed_meanwhile">It has changed in the meantime, so this is no longer possible.</string>
+    <string name="review_request_review">Request review</string>
+    <string name="review_newest_created">Newest created</string>
+    <string name="review_oldest_updated">Oldest updated</string>
+    <string name="review_drafts_only">Drafts only</string>
+    <string name="review_hide_drafts">Hide drafts</string>
+    <string name="review_review_required">Review required</string>
+    <string name="review_no_reviews">No reviews</string>
+    <string name="review_passing">Passing</string>
+    <string name="review_failing">Failing</string>
+    <string name="review_computer">Computer</string>
+    <string name="review_all_computers">All computers</string>
+    <string name="review_author">Author</string>
+    <string name="review_me">Me</string>
+    <string name="review_reviews">Reviews</string>
+    <string name="review_checks">Checks</string>
+    <string name="review_check_no_page">This check has no page to open.</string>
+    <string name="review_drafts">Drafts</string>
+    <string name="review_host_not_searched">The host could not be searched. These names come from the list.</string>
+    <string name="review_every_label">All labels</string>
+    <!-- Suggested name for a saved view. -->
+    <string name="review_view_reviewing">Waiting for my review</string>
+    <!-- Saved sets of filters. -->
+    <string name="review_views">Views</string>
+    <string name="review_view_update">Update “%1$s”</string>
+    <string name="review_view_save_this">Save this view</string>
+    <string name="review_view_save">Save view</string>
+    <string name="review_view_rename_named">Rename “%1$s”</string>
+    <string name="review_view_rename">Rename view</string>
+    <string name="review_view_delete_named">Delete “%1$s”</string>
+    <string name="review_view_delete_ask">Delete “%1$s”?</string>
+    <string name="review_view_name">Name</string>
+    <string name="review_patch_large">This file’s changes are large. Touch to load them.</string>
+    <string name="review_patch_too_large">This file’s changes are too large to show here.</string>
+    <string name="review_patch_slow">The changes took too long to arrive.</string>
+    <string name="review_patch_no_text">This file has no changes that can be shown as text.</string>
+    <string name="review_patch_failed">The changes could not be loaded. Touch to try again.</string>
+    <string name="review_connect_to_tick">Connect again to mark files as read.</string>
+    <string name="review_may_not_tick">This phone may not mark files as read.</string>
+    <string name="review_changes_not_saved">The changes were not saved on this phone.</string>
+    <string name="review_more_files">Load more files</string>
+    <!-- A file that was added. -->
+    <string name="review_file_new">New</string>
+    <!-- A file that was deleted. -->
+    <string name="review_file_deleted">Deleted</string>
+    <!-- The earlier name of a renamed file. -->
+    <string name="review_file_was">Was %1$s</string>
+    <string name="review_top_folder">Top folder</string>
+    <string name="review_more_files_again">Try loading more again</string>
+    <string name="review_hide_tests">Hide tests</string>
+    <!-- Hides files that were marked as read. -->
+    <string name="review_hide_read">Hide read</string>
+    <plurals name="review_changed_files">
+        <item quantity="one">%1$s changed file</item>
+        <item quantity="other">%1$s changed files</item>
+    </plurals>
+    <plurals name="review_files">
+        <item quantity="one">%1$s file</item>
+        <item quantity="other">%1$s files</item>
+    </plurals>
+    <!-- Files that were marked as read. -->
+    <plurals name="review_files_read">
+        <item quantity="one">%1$s read</item>
+        <item quantity="other">%1$s read</item>
+    </plurals>
+    <!-- Files that a filter hides. -->
+    <plurals name="review_files_hidden">
+        <item quantity="one">%1$s hidden</item>
+        <item quantity="other">%1$s hidden</item>
+    </plurals>
+    <plurals name="review_show_tests">
+        <item quantity="one">Show %1$s test file</item>
+        <item quantity="other">Show %1$s test files</item>
+    </plurals>
+    <plurals name="review_show_read">
+        <item quantity="one">Show %1$s read file</item>
+        <item quantity="other">Show %1$s read files</item>
+    </plurals>
+    <string name="review_comment_on_line">Comment on line %1$s</string>
+    <string name="review_move_here">Move here</string>
+    <!-- Keeps a comment on the phone until the review is sent. -->
+    <string name="review_keep_for_review">Keep for review</string>
+    <string name="review_delete">Delete</string>
+    <string name="review_draft_deleted">Draft deleted</string>
+    <string name="review_line">Line %1$s</string>
+    <!-- %1$s is the short name of a commit. -->
+    <string name="review_commit">Commit %1$s</string>
+    <string name="review_changes">Changes</string>
+    <string name="review_show_test_files">Show test files</string>
+    <string name="review_hide_test_files">Hide test files</string>
+    <string name="review_hide_read_files">Hide read files</string>
+    <string name="review_write_review">Write a review</string>
+    <string name="review_add_comment">Add a comment</string>
+    <string name="review_branch_moved">The branch has moved since these changes were loaded.</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_changes_partial">Some of the changes can’t be shown here. %1$s has all of them.</string>
+    <!-- %1$s is a comment. -->
+    <string name="review_touch_new_line">Touch the line this belongs to now: “%1$s”</string>
+    <string name="review_leave_it">Leave it</string>
+    <!-- Moves a comment to another line. -->
+    <string name="review_move">Move</string>
+    <plurals name="review_stale_drafts">
+        <item quantity="one">%1$s draft belongs to an older version.</item>
+        <item quantity="other">%1$s drafts belong to an older version.</item>
+    </plurals>
+    <string name="review_only_tests">Only test files changed.</string>
+    <string name="review_all_read">You have read every file.</string>
+    <string name="review_show_again">Show them again</string>
+    <string name="review_nothing_changed">Nothing changed.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="review_changes_wait">These changes were not saved on this phone. They load once %1$s is reachable.</string>
+    <string name="review_changes_wait_unnamed">These changes were not saved on this phone. They load once their computer is reachable.</string>
+    <string name="review_discussion">Discussion</string>
+    <string name="review_resolved">Resolved</string>
+    <string name="review_goes_with_review">Goes out with your review</string>
+    <plurals name="review_replies">
+        <item quantity="one">%1$s reply</item>
+        <item quantity="other">%1$s replies</item>
+    </plurals>
+    <string name="review_outdated">Outdated</string>
+    <!-- A tour of the change that an agent writes. -->
+    <string name="review_guide">Guide</string>
+    <!-- Files that checks made for this version. -->
+    <string name="review_artifacts">Artifacts</string>
+    <string name="review_private">Private</string>
+    <string name="review_copy_branch">Copy branch name</string>
+    <string name="review_branch_copied">Copied %1$s</string>
+    <string name="review_pull_failed_pull">This pull request could not be loaded.</string>
+    <string name="review_pull_failed_merge">This merge request could not be loaded.</string>
+    <string name="review_pull_failed_change">This change request could not be loaded.</string>
+    <string name="review_branch">Branch</string>
+    <string name="review_update_merge">Update with a merge</string>
+    <string name="review_branch_updated">Branch updated</string>
+    <string name="review_update_rebase">Update with a rebase</string>
+    <string name="review_resolve_conflicts">Resolve conflicts</string>
+    <!-- %1$s is a person or an organization on GitHub. -->
+    <string name="review_app_missing">This computer’s GitHub app is not installed for %1$s, so requests use your own sign-in and its lower limits.</string>
+    <string name="review_app_install">Install for %1$s</string>
+    <string name="review_fix_checks">Fix failing checks</string>
+    <!-- Automatic checks on the host that wait for a person. -->
+    <plurals name="review_approve_runs">
+        <item quantity="one">Approve %1$s waiting run</item>
+        <item quantity="other">Approve %1$s waiting runs</item>
+    </plurals>
+    <plurals name="review_approve_runs_ask">
+        <item quantity="one">Approve %1$s workflow run?</item>
+        <item quantity="other">Approve %1$s workflow runs?</item>
+    </plurals>
+    <string name="review_approve_runs_detail">The workflows of this fork run with the code it contains. Read the changes to them first.</string>
+    <string name="review_approve_workflows">Approve workflows</string>
+    <string name="review_workflows_approved">Workflows approved</string>
+    <string name="review_open_checks">Open checks on GitHub</string>
+    <!-- The change has new commits since. -->
+    <string name="review_approved_outdated">Approved, outdated</string>
+    <string name="review_approved_before">Previously approved</string>
+    <string name="review_approval_withdrawn">Approval withdrawn</string>
+    <string name="review_commented">Commented</string>
+    <!-- A person who was asked for a review. -->
+    <string name="review_requested">Requested</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_reviewers_on">View reviewers on %1$s</string>
+    <!-- A row of pull requests that build on each other. -->
+    <string name="review_stack">Stack</string>
+    <string name="review_delete_branch">Delete branch</string>
+    <plurals name="review_merge_layers_ask">
+        <item quantity="one">Merge %1$s layer?</item>
+        <item quantity="other">Merge %1$s layers?</item>
+    </plurals>
+    <!-- %2$s is the name of a branch. -->
+    <string name="review_merge_one_squash">#%1$d goes into %2$s with one squashed commit.</string>
+    <!-- %1$s is a row of numbers such as: #1 → #2. %2$s is the name of a branch. -->
+    <string name="review_merge_stack_squash">%1$s go into %2$s with one squashed commit. Layers above #%3$d stay open.</string>
+    <string name="review_merge_one_merge">#%1$d goes into %2$s with a merge commit.</string>
+    <string name="review_merge_stack_merge">%1$s go into %2$s with a merge commit. Layers above #%3$d stay open.</string>
+    <string name="review_merge_one_rebase">#%1$d goes into %2$s with a rebase.</string>
+    <string name="review_merge_stack_rebase">%1$s go into %2$s with a rebase. Layers above #%3$d stay open.</string>
+    <string name="review_merge_one_fast_forward">#%1$d goes into %2$s with a fast-forward.</string>
+    <string name="review_merge_stack_fast_forward">%1$s go into %2$s with a fast-forward. Layers above #%3$d stay open.</string>
+    <string name="review_merge_ready">Merge when ready</string>
+    <string name="review_merge_ask">Merge #%1$d?</string>
+    <!-- %1$s is a whole sentence that says what is merged and how. -->
+    <string name="review_merge_ready_detail">%1$s It happens by itself once every requirement is met, which may be right away.</string>
+    <!-- %1$s is the name of a branch. -->
+    <string name="review_delete_branch_ask">Delete %1$s?</string>
+    <!-- %1$s is a repository. -->
+    <string name="review_delete_branch_detail">The branch is removed from %1$s. Its commits stay in #%2$d.</string>
+    <string name="review_branch_deleted">Branch deleted</string>
+    <string name="review_stack_again">Check the stack again</string>
+    <string name="review_working">Working</string>
+    <string name="review_ask_agent">Ask the agent</string>
+    <string name="review_explain">Explain the change</string>
+    <string name="review_address_feedback">Address feedback</string>
+    <string name="review_watch">Watch for news</string>
+    <string name="review_something_else">Something else</string>
+    <string name="review_new_thread">Start a new thread</string>
+    <string name="review_which_thread">Which thread?</string>
+    <!-- A thread that was put aside as finished. -->
+    <string name="review_settled">Settled</string>
+    <string name="review_maintainers_stop">Stop maintainers from editing</string>
+    <string name="review_maintainers_let">Let maintainers edit</string>
+    <string name="review_maintainers_stopped">Maintainers can no longer edit</string>
+    <string name="review_maintainers_can">Maintainers can edit now</string>
+    <string name="review_maintainers_ask">Let maintainers edit?</string>
+    <!-- %1$s is a repository, %2$s a branch. -->
+    <string name="review_maintainers_detail">People who maintain %1$s can push to %2$s. If your fork runs workflows, they can also reach the secrets those workflows use.</string>
+    <string name="review_leave_queue">Remove from the queue</string>
+    <string name="review_close_ask">Close #%1$d?</string>
+    <string name="review_revert_ask">Create a revert?</string>
+    <string name="review_revert_detail">A change that undoes #%1$d is opened for review.</string>
+    <string name="review_revert_created">Revert created</string>
+    <string name="review_auto_merge_off">#%1$d will wait for someone to merge it.</string>
+    <!-- %1$s is the name of a branch. -->
+    <string name="review_merged_into">Merged into %1$s</string>
+    <string name="review_stack_no_merge">This computer can show stacks but can’t merge them.</string>
+    <string name="review_stack_refresh">Refresh the stack before merging.</string>
+    <string name="review_stack_failed">The stack could not be checked. Refresh before merging.</string>
+    <string name="review_stack_checking">Checking the stack</string>
+    <string name="review_work_needs_write">Starting work on this needs permission to change its repository.</string>
+    <string name="review_list_stuck">The list could not go on from here.</string>
+    <string name="review_guide_rewriting">Rewriting the guide</string>
+    <string name="review_guide_writing">Writing the guide</string>
+    <string name="review_guide_failed">The guide could not be written</string>
+    <string name="review_guide_stale_failed">The guide could not be refreshed</string>
+    <string name="review_guide_looking">Looking for a saved guide</string>
+    <string name="review_guide_old">The change has moved on</string>
+    <string name="review_guide_old_detail">This guide was written for an older version. You can read it, or have it written again.</string>
+    <string name="review_guide_none">No guide yet</string>
+    <string name="review_guide_none_detail">An agent can write a tour of this change, with the code that matters and what needs a closer look.</string>
+    <string name="review_guide_working">An agent is reading the change. You can leave and come back.</string>
+    <string name="review_guide_working_old">An agent is reading the change. You can leave and come back. The old guide stays readable meanwhile.</string>
+    <!-- %1$s is a time such as: 5 min. ago. -->
+    <string name="review_guide_since">Started %1$s</string>
+    <string name="review_tour_start">Start the tour</string>
+    <string name="review_guide_again">Write again</string>
+    <string name="review_guide_write">Write guide</string>
+    <string name="review_no_agents">This phone may not start agents.</string>
+    <string name="review_stop_context">Context, no code</string>
+    <string name="review_look_closely">Look closely</string>
+    <string name="review_guide_replaced">The guide was written again in the meantime. Go back to start from its new beginning.</string>
+    <string name="review_attention_tradeoff">A trade-off</string>
+    <!-- A contract is what other code relies on. -->
+    <string name="review_attention_contract">Changes a contract</string>
+    <string name="review_attention_product">A product decision</string>
+    <string name="review_attention_risk">A risk</string>
+    <string name="review_attention_accessibility">Accessibility</string>
+    <string name="review_worth_asking">Worth asking</string>
+    <string name="review_next">Next</string>
+    <string name="review_done">Done</string>
+    <!-- Goes to the stop of a tour before this one. -->
+    <string name="review_previous_stop">Back</string>
+    <string name="review_write_review_step">Write a review</string>
+    <string name="review_artifacts_none">This version has no artifacts.</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_opens_on">Opens on %1$s</string>
+    <string name="review_previous">Previous</string>
+    <string name="review_connect_to_label">Connect again to change labels.</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_labels_unsupported">%1$s doesn’t let labels be changed from here.</string>
+    <string name="review_labels_no_access">Changing labels needs triage access to this repository.</string>
+    <string name="review_repository_no_labels">This repository has no labels.</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_labels_cut_host">There are more labels than fit here. The rest can be set on %1$s.</string>
+    <string name="review_search_people_teams">Search people and teams</string>
+    <string name="review_team">Team</string>
+    <string name="review_connect_to_ask">Connect again to ask for reviews.</string>
+    <string name="review_no_ask_allowed">Your account can’t request reviews here.</string>
+    <string name="review_nobody_to_ask">Nobody can be asked for a review here.</string>
+    <string name="review_reviewers_cut">This is only a part of the people who could review.</string>
+    <string name="review_type_to_search">Type a name to search everyone.</string>
+    <string name="review_search_partial">The search failed, so this is only a part of the matches.</string>
+    <string name="review_search_more">More people match. Keep typing to narrow it down.</string>
+    <string name="review_user_name">User name</string>
+    <string name="review_take_back_request">Take back a request</string>
+    <!-- Kind of review: only a comment, no approval. -->
+    <string name="review_verdict_comment">Comment</string>
+    <string name="review_approve">Approve</string>
+    <string name="review_request_changes">Request changes</string>
+    <!-- Title of the sheet where a review is written. -->
+    <string name="review_review_title">Review</string>
+    <string name="review_summary_needed">Say what has to change</string>
+    <string name="review_summary">Summary</string>
+    <plurals name="review_line_comments">
+        <item quantity="one">%1$s comment on lines</item>
+        <item quantity="other">%1$s comments on lines</item>
+    </plurals>
+    <string name="review_draft_moved">The branch has moved. Open this comment to find its line again.</string>
+    <string name="review_drafts_unsendable">Comments on lines can no longer be sent here. Your drafts stay on this phone.</string>
+    <!-- %1$s is the short name of a commit. -->
+    <string name="review_for_version">For version %1$s</string>
+    <string name="review_sending">Sending</string>
+    <string name="review_send_review">Send review</string>
+    <string name="review_review_sent">Review sent</string>
+    <!-- A line that the change removes. -->
+    <string name="review_position_old">Old line %1$d</string>
+    <string name="review_position_new">Line %1$d</string>
+    <string name="review_posting">Posting</string>
+    <string name="review_post_comment">Post comment</string>
+    <string name="review_comment_posted">Comment posted</string>
+    <string name="review_connect_to_save">Connect again to save. Your text stays here while this is open.</string>
+    <string name="review_no_change_allowed">Your account can’t change this.</string>
+    <string name="review_edit_comment">Edit comment</string>
+    <string name="review_everything">Everything</string>
+    <string name="review_comments_only">Comments</string>
+    <string name="review_commits_only">Commits</string>
+    <!-- Title of a choice between comments, commits and everything. -->
+    <string name="review_show">Filter</string>
+    <string name="review_newest_first">Newest first</string>
+    <string name="review_oldest_first">Oldest first</string>
+    <string name="review_bots">Bots</string>
+    <string name="review_talk_filtered">Nothing here matches these filters.</string>
+    <plurals name="review_entries_hidden">
+        <item quantity="one">%1$s entry hidden</item>
+        <item quantity="other">%1$s entries hidden</item>
+    </plurals>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_more_on">There is more on %1$s</string>
+    <string name="review_open_discussion">Open discussion</string>
+    <!-- A discussion that is not about one file. -->
+    <string name="review_whole_change">Whole change</string>
+    <string name="review_open_changes">Open changes</string>
+    <string name="review_including_you">Including you</string>
+    <!-- Adds an emoji. -->
+    <string name="review_react">React</string>
+    <string name="review_discussion_gone">This discussion is no longer there.</string>
+    <string name="review_line_number">Line %1$d</string>
+    <string name="review_view_code">View code</string>
+    <string name="review_reopen">Reopen</string>
+    <string name="review_resolve">Resolve</string>
+    <string name="review_more_replies">Load more replies</string>
+    <string name="review_reply">Reply</string>
+    <string name="review_post_reply">Post reply</string>
+    <string name="review_reply_posted">Reply posted</string>
+    <!-- Name of an emoji, spoken. -->
+    <string name="review_reaction_thumbs_up">thumbs up</string>
+    <string name="review_reaction_thumbs_down">thumbs down</string>
+    <string name="review_reaction_laugh">laugh</string>
+    <string name="review_reaction_hooray">hooray</string>
+    <string name="review_reaction_confused">confused</string>
+    <string name="review_reaction_heart">heart</string>
+    <string name="review_reaction_rocket">rocket</string>
+    <string name="review_reaction_eyes">eyes</string>
+    <!-- Spoken. %2$s is the name of an emoji. -->
+    <plurals name="review_reacted">
+        <item quantity="one">%1$s reaction: %2$s</item>
+        <item quantity="other">%1$s reactions: %2$s</item>
+    </plurals>
+    <string name="review_workflow_runs">Workflow runs</string>
+    <!-- File name of a picture that has none. -->
+    <string name="review_picture">Picture</string>
+    <string name="review_no_base">No base branch</string>
+    <!-- Title of a list of what can be shown. -->
+    <string name="review_show_changes">Show changes</string>
+    <string name="review_since_base">Everything since the base branch</string>
+    <string name="review_uncommitted_detail">Staged, unstaged and new files</string>
+    <string name="review_go_to_file">Go to a file</string>
+    <string name="review_repository">Repository</string>
+    <string name="review_all_repositories">All repositories</string>
+    <string name="review_thread_folder">This thread’s folder</string>
+    <string name="review_show_list">Show the file list</string>
+    <!-- %2$s is one name of a folder, or a list of them. %1$s is how many, and is not needed. -->
+    <plurals name="review_unrecorded">
+        <item quantity="one">%2$s changed too, but nothing was recorded before this turn to compare with.</item>
+        <item quantity="other">%2$s changed too, but nothing was recorded before this turn to compare with.</item>
+    </plurals>
+    <string name="review_turns_only">This phone may not read files on that computer, so only an agent’s own turns could be shown. There are none yet.</string>
+    <string name="review_work_empty">Changes show up here once the agent has worked in this thread.</string>
+    <string name="review_no_base_detail">There is no base branch to compare with.</string>
+    <string name="review_all_committed">Everything is committed.</string>
+    <string name="review_touch_last">Touch the last line</string>
+    <plurals name="review_lines">
+        <item quantity="one">%1$s line</item>
+        <item quantity="other">%1$s lines</item>
+    </plurals>
+    <!-- Button: puts the picked lines into a message. -->
+    <string name="review_quote">Quote</string>
+    <string name="review_drop_lines">Let go of the lines</string>
+    <!-- %1$s is a line number. -->
+    <string name="review_line_label">Line %1$s</string>
+    <string name="review_lines_label">Lines %1$s to %2$s</string>
+    <string name="review_tell_agent">Tell the agent about these lines</string>
+    <string name="review_add_picture">Add picture</string>
+    <!-- %1$s is a file name. -->
+    <string name="review_remove_picture">Take out %1$s</string>
+    <string name="review_goes_with_message">Goes out with your next message</string>
+    <string name="review_source_branch">Changes on the branch</string>
+    <string name="review_source_uncommitted">Not committed</string>
+    <!-- A turn is one answer of an agent. -->
+    <string name="review_turn_latest">Latest turn</string>
+    <string name="review_turn">Turn %1$d</string>
+    <string name="review_patch_cut">Only the beginning of this file is shown. The counts are complete.</string>
+    <string name="review_play_named">Play %1$s</string>
+    <string name="review_play_video">Play the video</string>
+    <string name="review_review_dismissed">Review dismissed</string>
+    <!-- Someone sent a review without a verdict. -->
+    <string name="review_reviewed">Reviewed</string>
+    <!-- Filter: drafts are shown along with the rest. -->
+    <string name="review_all_drafts">With drafts</string>
+    <!-- Filter: no matter what reviewers said. -->
+    <string name="review_all_reviews">Any</string>
+    <!-- Filter: no matter how checks ended. -->
+    <string name="review_all_checks">Any</string>
+    <!-- Headline while the list is loading. -->
+    <string name="review_pulls_looking">Looking for pull requests</string>
+    <string name="review_issues_looking">Looking for issues</string>
+    <string name="review_list_unsure">Not every computer answered, so there may be more.</string>
+    <!-- %1$s is a product such as GitHub or Linear. -->
+    <string name="review_tracker_sign_in">%1$s: sign in to read its issues</string>
+    <!-- Where to take a picture from: the photos on the phone. -->
+    <string name="review_photos">Photos</string>
+    <string name="review_camera">Camera</string>
+    <string name="review_paste_picture">Paste the picture</string>
+    <string name="review_no_camera">No camera could be opened.</string>
+    <!-- Title of a sheet that picks what a new thread is about. -->
+    <string name="review_start_pull">Start from a pull request</string>
+    <string name="review_start_issue">Start from an issue</string>
+    <!-- Placeholder of a search field: what can be typed. -->
+    <string name="review_start_search">Title, number or link</string>
+    <!-- %1$s is the name of a project. -->
+    <string name="review_start_none_in">Nothing open in %1$s.</string>
+    <!-- Someone pasted a link to a repository that none of their projects is a copy of. -->
+    <string name="review_start_foreign">None of your projects belongs to this link.</string>
+    <!-- %1$s is a person, %2$s a time such as: 5 min. ago. -->
+    <string name="review_opened_by">Opened by %1$s %2$s</string>
+    <!-- Value of a row or a fact: there are no checks, reviews, labels or comments so far. -->
+    <string name="review_none_yet">None yet</string>
+    <!-- Heading over the changed files, and a button that shows them. -->
+    <string name="review_files_title">Files</string>
+    <!-- Button in the bar. As short as possible. -->
+    <string name="review_merge">Merge</string>
+    <!-- Button in the bar: decide on the review and send it. As short as possible. -->
+    <string name="review_finish">Finish review</string>
+    <!-- Button in the bar: a draft becomes ready for review. As short as possible. -->
+    <string name="review_ready">Mark ready</string>
+    <!-- Button in the bar: writes the task for an agent. As short as possible. -->
+    <string name="review_fix_conflicts">Fix conflicts</string>
+    <!-- Button in the bar: writes the task for an agent. As short as possible. -->
+    <string name="review_fix_checks_short">Fix checks</string>
+    <!-- One of up to four ways to merge, side by side. Git's own words. -->
+    <string name="review_method_squash">Squash</string>
+    <string name="review_method_merge">Merge commit</string>
+    <string name="review_method_rebase">Rebase</string>
+    <string name="review_method_fast_forward">Fast-forward</string>
+    <!-- One of up to four words side by side: everything in the list, whoever it belongs to. -->
+    <string name="review_seg_all">All</string>
+    <!-- Side by side with: All, Yours. Pull requests that wait for the reader's review. -->
+    <string name="review_seg_to_review">To review</string>
+    <!-- Side by side with: All. What the reader opened. -->
+    <string name="review_seg_yours">Yours</string>
+    <!-- Side by side with: All. Issues assigned to the reader. -->
+    <string name="review_seg_assigned">Assigned</string>
+    <!-- Side by side with: All. Issues that mention the reader. -->
+    <string name="review_seg_mentioned">Mentioned</string>
+    <!-- Switch for one file, On or Off: whether it was read. -->
+    <string name="review_read">Read</string>
+    <!-- One of three verdicts side by side with: Comment, Approve. The reviewer requests changes. As short as possible. -->
+    <string name="review_needs_work">Needs work</string>
+    <!-- What is on the list of pull requests or issues now, at the end of its row in the bar. As short as it can be said. -->
+    <plurals name="review_now_to_review">
+        <item quantity="one">%1$s to review</item>
+        <item quantity="other">%1$s to review</item>
+    </plurals>
+    <string name="review_now_no_pulls">None open</string>
+    <string name="review_now_no_issues">None open</string>
+    <!-- Button in the bar of a closed pull request. -->
+    <string name="review_reopen_short">Reopen</string>
+    <string name="review_ready_ask">Mark #%1$d ready?</string>
+    <string name="review_ready_detail">Others are told that it can be reviewed now.</string>
+    <string name="review_draft_ask">Turn #%1$d into a draft?</string>
+    <string name="review_draft_detail">It can’t be merged until it is marked ready again.</string>
+    <string name="review_reopen_ask">Reopen #%1$d?</string>
+    <string name="review_reopen_detail">Others can review and merge it again.</string>
+    <string name="review_close_detail">Nothing is merged. It can be reopened later.</string>
+    <string name="review_update_ask">Update %1$s?</string>
+    <!-- "It" is the branch named in the question above. -->
+    <string name="review_update_merge_detail">A commit that merges %1$s is pushed to it.</string>
+    <string name="review_update_rebase_detail">Its commits are put on top of %1$s and pushed. That rewrites the branch for everyone who works on it.</string>
+    <string name="review_maintainers_stop_ask">Stop maintainers from editing?</string>
+    <string name="review_maintainers_stop_detail">They can no longer push to %1$s.</string>
+    <string name="review_resolve_ask">Resolve this discussion?</string>
+    <string name="review_resolve_detail">It is marked as resolved for everyone.</string>
+    <string name="review_unresolve_ask">Reopen this discussion?</string>
+    <string name="review_unresolve_detail">It is open again for everyone.</string>
+    <!-- About one line of a list of tasks in a description. -->
+    <string name="review_tick_ask">Tick this?</string>
+    <string name="review_untick_ask">Clear this tick?</string>
+    <string name="review_tick_detail">The description changes for everyone.</string>
+    <!-- Above a button, says what it will do. The placeholder is one or more names. The same for the three below. -->
+    <string name="review_will_ask">Asks %1$s for a review.</string>
+    <string name="review_will_unask">Takes back the request to %1$s.</string>
+    <string name="review_will_add">Adds %1$s.</string>
+    <string name="review_will_remove">Removes %1$s.</string>
+    <string name="review_away_pulls">Can’t reach %1$s. Its pull requests may be out of date.</string>
+    <string name="review_away_issues">Can’t reach %1$s. Its issues are missing here.</string>
+    <string name="review_pulls_old_server">Your computer’s version can’t list pull requests yet. Update T3 Code on it.</string>
+    <!-- A page of a menu: title, description, labels -->
+    <string name="review_edit">Edit</string>
+    <!-- Stands with a file that was marked as read and that the agent has changed again. -->
+    <string name="review_changed_since">Changed since review</string>
+    <plurals name="review_lines_copied">
+        <item quantity="one">Line copied</item>
+        <item quantity="other">%1$s lines copied</item>
+    </plurals>
+    <string name="review_find_in_file">Find in this file</string>
+    <string name="review_find_in_changes">Find in these changes</string>
+    <!-- Below a search in changes or a file of which a part is missing. -->
+    <string name="review_find_loaded_only">Only what has loaded is searched.</string>
+    <!-- Below a search in changes some files of which are hidden. -->
+    <string name="review_find_not_hidden">Hidden files are left out.</string>
+    <string name="review_preview_large">This file is larger than %1$s. Download it to preview?</string>
+    <!-- How long ago a list was read. %1$s is an age such as: 5 min. ago -->
+    <string name="review_synced">Synced %1$s</string>
+    <!-- Below an action that cannot be chosen now. %1$s is a computer. -->
+    <string name="review_action_waits">Available once %1$s is reachable.</string>
+    <string name="review_action_waits_unnamed">Available once its computer is reachable.</string>
+    <string name="review_merge_offline">Merging needs a connection to its computer.</string>
+    <!-- %1$s lists ways to merge, such as: Squash and Rebase -->
+    <string name="review_methods_off">Turned off in this repository: %1$s.</string>
+    <!-- Stands before the branches that are compared, to tell changes on a computer from a pull request. -->
+    <string name="review_local">Local worktree</string>
+    <string name="review_to_file">Go to the file</string>
+    <string name="review_open_file">Open file</string>
+    <!-- An issue that is shown as it was, since reading it again failed. -->
+    <string name="review_not_refreshed">Not refreshed</string>
+    <string name="review_to_folder">Go to this folder</string>
+    <!-- %1$s is the name of a thread. -->
+    <string name="review_remove_from_chat">Remove from your message in “%1$s”</string>
+    <string name="review_remove_from_task">Remove from your new task</string>
+    <string name="review_remove_from_draft">Remove from your draft</string>
+    <!-- %1$s is a file. -->
+    <string name="review_remove_file_ask">%1$s will not be sent. The rest of the draft stays.</string>
+    <string name="review_remove">Remove</string>
+    <string name="review_find_in_document">Find in this document</string>
+    <!-- A change to a pull request. %1$s is an age such as: 5 min. ago -->
+    <string name="review_pending_waiting">Queued %1$s, not sent yet</string>
+    <string name="review_pending_sent">Sent %1$s, waiting for an answer</string>
+    <!-- %1$s is an age, %2$s a sentence that says why. -->
+    <string name="review_pending_failed">Failed %1$s. %2$s</string>
+    <!-- Keeps a change from being sent. It undoes nothing that has happened. -->
+    <string name="review_pending_drop">Don’t send</string>
+    <!-- Takes away the word that something failed. -->
+    <string name="review_dismiss">Dismiss</string>
+    <plurals name="review_next_unresolved">
+        <item quantity="one">Go to %1$s unresolved comment</item>
+        <item quantity="other">Next of %1$s unresolved comments</item>
+    </plurals>
+    <plurals name="review_outdated_notes">
+        <item quantity="one">%1$s comment is about lines that have changed since.</item>
+        <item quantity="other">%1$s comments are about lines that have changed since.</item>
+    </plurals>
+</resources>

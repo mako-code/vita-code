@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">在另一台电脑上登录</string>
+    <string name="transfer_target">在 %2$s 上设置 %1$s</string>
+    <string name="transfer_trust">请选择可信的电脑。它将处理 ChatGPT 登录，并会短暂访问你的账号。</string>
+    <string name="transfer_copy">复制登录链接</string>
+    <string name="transfer_paste">在 %1$s 的浏览器中打开此链接。请保持此页面打开，不要把链接分享给任何人。</string>
+    <string name="transfer_replace">%1$s 将获得账号访问权限，并结束该电脑上此智能体的活动会话。</string>
+    <string name="transfer_confirm">在 %1$s 上使用此账号</string>
+    <string name="transfer_incomplete">无法完成转移。请检查两台电脑及其 T3 Code 版本。</string>
+    <string name="transfer_browser">请返回 Vita Code 完成登录。你可以关闭此标签页。</string>
+    <string name="transfer_invalid">此链接与当前登录不匹配。请重新开始。</string>
+</resources>

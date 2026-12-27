@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Показать начало ответа</string>
+    <string name="thread_detail_hide_preview">Скрыть начало ответа</string>
+    <string name="thread_detail_filter">Фильтр по запросу или ответу</string>
+    <string name="thread_detail_no_match">Среди загруженных запросов и ответов совпадений нет</string>
+    <string name="thread_detail_older_unloaded">Более ранние запросы не загружены. Нумерация начинается с самого раннего из показанных.</string>
+    <string name="thread_detail_open_chat">Открыть чат</string>
+    <string name="thread_detail_read_only">Только чтение</string>
+    <string name="thread_detail_reader_offline">%1$s не подключён. Показанное здесь могло устареть.</string>
+    <string name="thread_detail_reconnect">Подключиться снова</string>
+    <string name="thread_detail_route">С %1$s на %2$s</string>
+    <string name="thread_detail_move_offline">Сначала нужно подключить %1$s.</string>
+    <string name="thread_detail_move_access">Этому телефону не разрешено переносить треды на %1$s.</string>
+    <string name="thread_detail_move_turn">Сначала должен завершиться текущий ход.</string>
+    <string name="thread_detail_source_app">Приложение %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Страница, созданная агентом · %1$s</string>
+    <string name="thread_detail_back_to_chat">Назад в чат</string>
+    <string name="thread_detail_current_step">Текущий шаг</string>
+    <string name="thread_detail_next_step">Следующий шаг</string>
+    <string name="thread_detail_preview">Предпросмотр</string>
+    <string name="thread_detail_loading_original">Загрузка оригинала…</string>
+    <string name="thread_detail_runs">Запуски</string>
+    <string name="thread_detail_never_run">Запусков в списке нет</string>
+    <string name="thread_detail_show_all">Показать все (%1$d)</string>
+    <string name="thread_detail_jump_failure">Перейти к ошибке</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d завершённый шаг</item>
+        <item quantity="few">%1$d завершённых шага</item>
+        <item quantity="many">%1$d завершённых шагов</item>
+        <item quantity="other">%1$d завершённого шага</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d завершён</item>
+        <item quantity="few">%1$d завершено</item>
+        <item quantity="many">%1$d завершено</item>
+        <item quantity="other">%1$d завершено</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d с ошибкой</item>
+        <item quantity="few">%1$d с ошибкой</item>
+        <item quantity="many">%1$d с ошибкой</item>
+        <item quantity="other">%1$d с ошибкой</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d в работе</item>
+        <item quantity="few">%1$d в работе</item>
+        <item quantity="many">%1$d в работе</item>
+        <item quantity="other">%1$d в работе</item>
+    </plurals>
+</resources>

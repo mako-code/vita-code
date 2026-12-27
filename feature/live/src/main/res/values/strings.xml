@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In every sentence about a computer, its name is the one the user gave it, such as "Studio Mac". -->
+<resources>
+    <!-- Used on several screens -->
+    <string name="live_back">Back</string>
+    <string name="live_close">Close</string>
+    <string name="live_cancel">Cancel</string>
+    <string name="live_copy">Copy</string>
+    <string name="live_paste">Paste</string>
+    <string name="live_try_again">Try again</string>
+    <string name="live_reconnect">Reconnect</string>
+    <string name="live_retry_now">Retry now</string>
+    <!-- Read aloud. Brings back controls that left the screen. -->
+    <string name="live_show_controls">Show controls</string>
+    <string name="live_show_keyboard">Show keyboard</string>
+    <string name="live_clipboard_empty">The clipboard is empty.</string>
+    <string name="live_no_app_for_link">No app on this phone opens that link.</string>
+    <string name="live_unpaired">This computer is no longer paired with this phone.</string>
+    <!-- Two whole sentences: what failed, and the reason a computer or this phone gave. Leave out the space if your language uses none. -->
+    <string name="live_failure_and_reason">%1$s %2$s</string>
+
+    <!-- No connection. %1$s is the name of a computer. -->
+    <string name="live_connecting_to">Connecting to %1$s</string>
+    <string name="live_switched_off">%1$s is switched off</string>
+    <string name="live_switched_off_detail">Turn it on in Settings to use it from this phone.</string>
+    <string name="live_offline">You’re offline</string>
+    <string name="live_offline_detail">%1$s comes back as soon as this phone has a connection.</string>
+    <string name="live_reconnecting_to">Reconnecting to %1$s</string>
+    <string name="live_not_connected">%1$s is not connected</string>
+    <string name="live_cannot_connect">Can’t connect to %1$s</string>
+    <string name="live_waiting_approval">Waiting for approval</string>
+    <!-- %1$s is a short code, %2$s the name of a computer. -->
+    <string name="live_waiting_approval_detail">Compare the code %1$s on %2$s, then let this phone in there.</string>
+    <string name="live_check_again">Check again</string>
+    <!-- One side, either the app or the computer, is too old for the other. The reason follows below. -->
+    <string name="live_update_needed">An update is needed to reach %1$s</string>
+    <!-- A technical id for support. %1$s is the id. -->
+    <string name="live_trace">Trace %1$s</string>
+
+    <!-- Files -->
+    <string name="live_save_to_phone">Save to this phone</string>
+    <string name="live_share">Share</string>
+    <!-- %1$s is a folder, such as Pictures/Vita Code. -->
+    <string name="live_saved_to">Saved to %1$s.</string>
+    <!-- %1$s is the name of a file. -->
+    <string name="live_cannot_save">Couldn’t save %1$s.</string>
+
+    <!-- Terminal -->
+    <!-- Read aloud. The text area of a terminal. -->
+    <string name="live_terminal">Terminal</string>
+    <string name="live_terminal_unavailable">Terminal unavailable</string>
+    <string name="live_thread_unavailable">Thread unavailable</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="live_thread_deleted">It may have been deleted on %1$s.</string>
+    <string name="live_checking_access">Checking terminal access</string>
+    <string name="live_no_terminal_access">No access to terminals</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="live_no_terminal_access_detail">This phone was paired without permission to see terminals on %1$s.</string>
+    <string name="live_opening_terminal">Opening terminal</string>
+    <string name="live_no_folder">This thread has no folder yet, so there is nowhere to open a terminal.</string>
+    <string name="live_cannot_load_terminals">Couldn’t load terminals</string>
+    <string name="live_loading_terminals">Loading terminals</string>
+    <string name="live_no_terminals">No terminals yet</string>
+    <string name="live_no_terminals_detail">One opened on another device shows up here.</string>
+    <!-- The user can read this terminal and not type in it. -->
+    <string name="live_read_only">Read-only</string>
+    <!-- %1$s is the name of a terminal. -->
+    <string name="live_close_terminal_question">Close %1$s?</string>
+    <string name="live_close_terminal_detail">This stops the running process and clears its history.</string>
+    <string name="live_close_terminal">Close terminal</string>
+    <string name="live_cannot_close_terminal">Couldn’t close the terminal. Check the connection and try again.</string>
+    <string name="live_cannot_clear_terminal">Couldn’t clear the terminal. Check the connection and try again.</string>
+    <string name="live_terminal_options">Terminal options</string>
+    <string name="live_text_size">Text size</string>
+    <!-- %1$s is a number, such as 10.5. -->
+    <string name="live_text_size_points">%1$s pt</string>
+    <!-- In the menu of a link in the terminal. The placeholder is where it leads, like example.com. -->
+    <string name="live_open_address">Open %1$s</string>
+
+    <!-- Terminal lines for a message -->
+    <!-- Puts what the terminal shows into the message the user is writing. -->
+    <string name="live_attach_output">Attach output</string>
+    <string name="live_no_output">There is no output to attach yet.</string>
+    <string name="live_message_full">This message is full. Remove some context from it and try again.</string>
+    <string name="live_terminal_output">Terminal output</string>
+    <string name="live_lines_too_many">Select fewer lines to fit into the message.</string>
+    <string name="live_lines_pick_last">Now tap the last line.</string>
+    <string name="live_lines_pick">Tap a first and a last line to take only a part.</string>
+    <!-- Both are line numbers. -->
+    <string name="live_lines_range">Lines %1$s to %2$s</string>
+    <!-- Read aloud. %1$s is a line number, %2$s the text of that line. -->
+    <string name="live_line">Line %1$s: %2$s</string>
+    <string name="live_attach_to_message">Attach to message</string>
+
+    <!-- The key bar above the keyboard. These are printed on small keys, as on keyboards in your language. -->
+    <string name="live_key_esc">esc</string>
+    <string name="live_key_ctrl">ctrl</string>
+    <string name="live_key_cmd">cmd</string>
+    <string name="live_key_alt">alt</string>
+    <string name="live_key_tab">tab</string>
+    <!-- Clears the terminal. -->
+    <string name="live_key_clear">clear</string>
+    <!-- The same keys as they are read aloud. -->
+    <string name="live_key_esc_name">Escape</string>
+    <string name="live_key_ctrl_name">Control</string>
+    <string name="live_key_cmd_name">Command</string>
+    <string name="live_key_alt_name">Alt</string>
+    <string name="live_key_tab_name">Tab</string>
+    <string name="live_key_clear_name">Clear the terminal</string>
+    <string name="live_key_up_name">Up arrow</string>
+    <string name="live_key_down_name">Down arrow</string>
+    <string name="live_key_left_name">Left arrow</string>
+    <string name="live_key_right_name">Right arrow</string>
+    <string name="live_key_tilde_name">Tilde</string>
+    <string name="live_key_pipe_name">Pipe</string>
+    <string name="live_key_slash_name">Slash</string>
+    <string name="live_key_dash_name">Dash</string>
+    <string name="live_hide_keyboard">Hide keyboard</string>
+    <!-- Read aloud. Puts the bar of terminal keys away to leave more room for reading. -->
+    <string name="live_hide_keys">Hide shortcut keys</string>
+    <!-- A thin bar that brings those keys back. -->
+    <string name="live_show_keys">Show shortcut keys</string>
+    <!-- Read aloud. A key such as Control stays down until the next key is pressed. -->
+    <string name="live_key_held">Held</string>
+    <string name="live_key_not_held">Not held</string>
+
+    <!-- Browser -->
+    <string name="live_browser_unavailable">Browser unavailable</string>
+    <string name="live_connecting_browser">Connecting to the browser</string>
+    <string name="live_close_browser">Close browser</string>
+    <string name="live_show_browser_controls">Show browser controls</string>
+    <!-- The connection is gone for a moment and the last picture of the page is still shown. -->
+    <string name="live_input_paused">Input is paused until the page is back.</string>
+    <string name="live_reload">Reload</string>
+    <string name="live_enter_address">Enter an address</string>
+    <!-- Read aloud. The field that holds a web address. -->
+    <string name="live_address">Address</string>
+    <!-- Read aloud. %1$s is a web address. -->
+    <string name="live_address_is">Address, %1$s</string>
+    <!-- Read aloud. %1$s is a web address, %2$s the name of the computer it runs on. -->
+    <string name="live_address_on">Address, %1$s on %2$s</string>
+    <string name="live_address_empty">Address, empty</string>
+    <string name="live_not_an_address">That is not a web address.</string>
+    <!-- Read aloud. The picture of a web page. -->
+    <string name="live_browser_page">Browser page</string>
+    <string name="live_tab_closed">This tab was closed</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="live_tab_closed_detail">It ended on %1$s.</string>
+    <string name="live_cannot_show_tab">Can’t show this tab</string>
+    <string name="live_tab_too_slow">The page took too long to appear.</string>
+    <string name="live_tab_no_browser">The computer’s browser isn’t available.</string>
+    <string name="live_tab_refused">This session can’t open the browser. Reconnect to try again.</string>
+    <!-- %1$s is the name of a computer. The steps follow below. -->
+    <string name="live_needs_setup">%1$s needs a one-time setup</string>
+    <string name="live_tabs">Tabs</string>
+    <!-- Read aloud on the button that lists open browser tabs. -->
+    <plurals name="live_tabs_count">
+        <item quantity="one">Tabs, %1$d open</item>
+        <item quantity="other">Tabs, %1$d open</item>
+    </plurals>
+    <string name="live_tab_options">Browser tab options</string>
+    <!-- Lets the user click and type in the page. -->
+    <string name="live_take_control">Take control</string>
+    <string name="live_release_control">Stop controlling</string>
+    <string name="live_take_control_first">Take control to respond.</string>
+    <string name="live_page_asks">The page is asking for something.</string>
+    <!-- The answer to a question a web page asks. -->
+    <string name="live_response">Response</string>
+    <string name="live_username">Username</string>
+    <string name="live_password">Password</string>
+    <!-- Two answers to a dialog of a web page, like Cancel and OK. -->
+    <string name="live_dismiss">Dismiss</string>
+    <string name="live_accept">Accept</string>
+    <string name="live_sign_in">Sign in</string>
+    <!-- %1$s is the address of a website. -->
+    <string name="live_sign_in_to">Sign in to %1$s</string>
+    <string name="live_leave_page">Leave this page? Changes may not be saved.</string>
+    <string name="live_page_asks_file">The page asks for a file.</string>
+    <string name="live_page_asks_files">The page asks for files.</string>
+    <string name="live_choose_file">Choose file</string>
+    <string name="live_choose_files">Choose files</string>
+    <string name="live_sending">Sending…</string>
+    <string name="live_cannot_send_files">Couldn’t send the files.</string>
+    <string name="live_cannot_read_file">This phone can’t read the file.</string>
+    <!-- Title over the entries of a choice list on a web page. -->
+    <string name="live_choose_option">Choose an option</string>
+
+    <!-- Browser tab options -->
+    <!-- Loads the page on this phone instead of showing the computer’s browser. -->
+    <string name="live_open_here">Open on this phone</string>
+    <!-- Reloads a page without anything the browser has kept from before. -->
+    <string name="live_hard_reload">Reload without cache</string>
+    <!-- Whether the page is shown light or dark. -->
+    <string name="live_appearance">Appearance</string>
+    <string name="live_appearance_system">System</string>
+    <string name="live_appearance_light">Light</string>
+    <string name="live_appearance_dark">Dark</string>
+    <!-- The size of the screen a page believes it is on. -->
+    <string name="live_viewport">Page size</string>
+    <string name="live_viewport_fit">Fit to screen</string>
+    <string name="live_viewport_phone">Phone</string>
+    <string name="live_viewport_tablet">Tablet</string>
+    <string name="live_viewport_desktop">Desktop</string>
+    <string name="live_zoom">Zoom</string>
+    <string name="live_clear_cookies">Clear cookies</string>
+    <string name="live_clear_cache">Clear cache</string>
+    <string name="live_close_tab">Close tab</string>
+    <string name="live_cannot_change_tab">Couldn’t change this tab.</string>
+    <string name="live_cannot_change_viewport">Couldn’t change the viewport.</string>
+    <string name="live_cannot_close_tab">Couldn’t close this tab.</string>
+
+    <!-- Documents -->
+    <string name="live_opening_document">Opening document</string>
+    <string name="live_cannot_open_document">Couldn’t open this document</string>
+    <string name="live_document_password">This document needs a password.</string>
+    <!-- Read aloud. Page number and number of pages. -->
+    <string name="live_document_page">Page %1$d of %2$d</string>
+
+    <!-- Pages of a computer opened on this phone. "localhost" is a technical word and stays. -->
+    <string name="live_preview_unavailable">Preview unavailable</string>
+    <string name="live_opening_page">Opening page</string>
+    <string name="live_no_localhost">This phone can’t open localhost pages</string>
+    <string name="live_webview_off">Android System WebView is switched off. The streamed browser still works.</string>
+    <string name="live_webview_old">Its Android System WebView is too old. The streamed browser still works.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="live_not_shared">%1$s doesn’t share its localhost</string>
+    <string name="live_not_shared_detail">The preview tunnel is off there, so its pages open only in the streamed browser.</string>
+    <string name="live_page_crashed">The page stopped working</string>
+    <string name="live_page_crashed_detail">It may have used too much memory.</string>
+    <!-- %1$s is an address, such as localhost:5173. -->
+    <string name="live_cannot_reach">Can’t reach %1$s</string>
+    <!-- %1$s is a port number, %2$s the name of a computer. -->
+    <string name="live_nothing_listening">Nothing is listening on port %1$s on %2$s. Start the server there, then try again.</string>
+    <string name="live_update_computer">Update T3 Code on %1$s</string>
+    <string name="live_update_computer_detail">Its version can’t open localhost pages on this phone yet.</string>
+    <string name="live_not_connected_to">Not connected to %1$s</string>
+    <string name="live_not_connected_to_detail">Its pages load through its connection. This one comes back when the computer does.</string>
+    <!-- Shown while the computer is away. %1$s is a port number. -->
+    <string name="live_port_kept">The page stays on port %1$s.</string>
+
+    <!-- Devices: simulators, emulators and phones that a computer shows -->
+    <string name="live_device_unavailable">Device unavailable</string>
+    <string name="live_connecting_device">Connecting to the device</string>
+    <string name="live_close_device">Close device</string>
+    <!-- Read aloud. The picture of the device’s screen. -->
+    <string name="live_device_screen">Device screen</string>
+    <string name="live_device_options">Device options</string>
+    <!-- %1$s is the name of a device, such as Pixel 9. -->
+    <string name="live_cannot_show_device">Can’t show %1$s</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="live_device_no_control">%1$s shows Android screens only to devices that may also control them. Pair this phone again with full access to watch.</string>
+    <string name="live_device_no_picture">No picture arrived from the device. Reconnect to try again.</string>
+    <string name="live_device_refused">This session can’t open the device. Reconnect to try again.</string>
+    <string name="live_device_cannot_play">This phone can’t play the device’s video.</string>
+    <string name="live_device_gone">This device is no longer available. Open it again to continue.</string>
+    <string name="live_device_webrtc">This device is set to stream over WebRTC only, which Vita Code doesn’t support. Change its stream setting on the computer to watch it here.</string>
+    <!-- A borrowed device was taken back. -->
+    <string name="live_device_lease_over">The time with this device is over.</string>
+    <!-- %1$s is a reason written by a server. -->
+    <string name="live_device_lease_over_because">The time with this device is over: %1$s</string>
+    <string name="live_view_only">View only</string>
+    <!-- Touches do not reach the device at the moment. -->
+    <string name="live_reconnecting_controls">Reconnecting device controls…</string>
+    <string name="live_reconnecting">Reconnecting…</string>
+    <!-- Lies over the last picture of a device, which no longer changes. -->
+    <string name="live_device_lost">Connection lost</string>
+    <!-- The picture of the device still moves, but touches do not reach it. The sentence follows below. -->
+    <string name="live_device_paused">Controls paused</string>
+    <string name="live_device_paused_detail">The picture is live, but touches don’t reach the device yet.</string>
+    <string name="live_shutting_down">Shutting down…</string>
+    <string name="live_untypable">A simulator only takes the keys of a US keyboard.</string>
+    <!-- The home button of a phone. -->
+    <string name="live_device_home">Home</string>
+    <string name="live_device_apps">App switcher</string>
+    <string name="live_device_rotate">Rotate device</string>
+    <string name="live_device_keyboard">Keyboard</string>
+    <string name="live_reload_stream">Reload</string>
+    <!-- %1$s is the name of a computer that devices run on. -->
+    <string name="live_retry_host">Retry %1$s</string>
+    <string name="live_shut_down">Shut down device</string>
+    <string name="live_cannot_shut_down">Couldn’t shut down %1$s.</string>
+    <string name="live_cannot_reach_host">Couldn’t reach %1$s.</string>
+    <string name="live_cannot_check_versions">Couldn’t check the versions.</string>
+
+    <!-- Versions of the tools that show devices -->
+    <string name="live_tool_versions">Device tool versions</string>
+    <string name="live_tool_versions_owner">The T3 Code server chooses these versions for itself and the computers it reaches over SSH. Updating it brings newer ones.</string>
+    <string name="live_tools_unchecked">The versions have not been checked yet.</string>
+    <string name="live_tools_outdated">An update is waiting. It installs by itself the next time a device is used, and needs a network connection.</string>
+    <string name="live_tools_current">Everything needed installs by itself. Checking never installs or starts anything.</string>
+    <string name="live_check_versions">Check device tool versions</string>
+    <!-- Two tools. "Device hub" streams the screens, "Agent tools" let agents use a device. -->
+    <string name="live_tool_hub">Device hub</string>
+    <string name="live_tool_agent">Agent tools</string>
+    <!-- %1$s is a list of version numbers, %2$s one version number. -->
+    <string name="live_tool_installed">Installed %1$s, required %2$s.</string>
+    <!-- %1$s is a list of version numbers, %2$s and %3$s are version numbers. -->
+    <string name="live_tool_installed_running">Installed %1$s, required %2$s, running %3$s.</string>
+    <!-- %1$s is a version number. -->
+    <string name="live_tool_missing">Not installed, required %1$s.</string>
+    <!-- Both are version numbers. -->
+    <string name="live_tool_missing_running">Not installed, required %1$s, running %2$s.</string>
+</resources>

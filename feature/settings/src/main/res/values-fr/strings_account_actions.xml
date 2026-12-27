@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Enregistrer sans chiffrement</string>
+    <string name="settings_plaintext_warning">%1$s ne peut pas utiliser le trousseau du système sur %2$s. Les identifiants seraient enregistrés dans un fichier non chiffré sur cet ordinateur. Quiconque peut lire le fichier pourrait utiliser le compte.</string>
+    <string name="settings_copilot_login">Copilot utilise la session de GitHub CLI. Déconnectez-vous dans GitHub CLI ou changez de compte ici pour ouvrir une session propre à Copilot.</string>
+    <string name="settings_auth_unavailable">Impossible de charger les options de connexion de %1$s.</string>
+</resources>

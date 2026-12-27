@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">プロセッサー</string>
+    <string name="health_memory">メモリ</string>
+    <string name="health_disk">ディスク</string>
+    <string name="health_system">システムディスク</string>
+    <string name="health_t3">%1$s (T3)</string>
+    <string name="health_of">%1$s / %2$s</string>
+    <string name="health_free">空き %1$s</string>
+    <string name="health_measured">%1$sに測定</string>
+    <string name="health_say_processor">プロセッサー、使用率 %1$s</string>
+    <string name="health_say_unmeasured">プロセッサー、まだ測定されていません</string>
+    <string name="health_say_memory">メモリ、%2$s中 %1$s を使用</string>
+    <string name="health_say_disk">%1$s、%3$s中 %2$s の空き</string>
+    <string name="health_busy">使用率 %1$s</string>
+    <string name="health_full">メモリ %1$s</string>
+    <string name="health_short_memory">メモリが不足しています</string>
+    <string name="health_short_disk">ディスクの空きがほとんどありません</string>
+    <string name="health_short_io">ディスクを待っています</string>
+    <string name="health_short_cpu">過負荷です</string>
+    <string name="health_short_over">余裕が戻りました</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1 vous attend</string>
+    <string name="app_widget_example_1">Corriger le paiement</string>
+    <string name="app_widget_example_2">Écrire les tests des remboursements</string>
+    <string name="app_widget_example_3">Mettre à jour la page d’accueil</string>
+</resources>

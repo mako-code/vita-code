@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Save without encryption</string>
+    <string name="settings_plaintext_warning">%1$s can’t use a system keychain on %2$s. Your login details would be saved in an unencrypted file on that computer. Anyone who can read the file could use the account.</string>
+    <string name="settings_copilot_login">Copilot is signed in through the GitHub CLI. You can sign out there or change accounts here to give Copilot its own login.</string>
+    <string name="settings_auth_unavailable">Couldn’t load sign-in options for %1$s.</string>
+</resources>

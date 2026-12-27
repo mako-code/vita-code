@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tile">Devant un fil</string>
+    <string name="settings_tile_sign_progress">Symbole propre</string>
+    <string name="settings_tile_sign">Symbole propre, toujours immobile</string>
+    <string name="settings_tile_state">État</string>
+    <string name="settings_tile_agent">Agent</string>
+    <string name="settings_tile_emoji">Emoji</string>
+    <string name="settings_tile_letter">Lettre</string>
+    <string name="settings_tile_nothing">Rien</string>
+    <string name="settings_tile_pictures">Images des projets</string>
+    <string name="settings_tile_pictures_about">L’image du projet passe avant son symbole</string>
+    <string name="settings_tile_works">Compare les deux thèmes</string>
+    <string name="settings_tile_asks">Demande à exécuter une commande</string>
+</resources>

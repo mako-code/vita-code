@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Code</string>
+    <string name="core_text_wrap_lines">Renvoyer à la ligne</string>
+    <string name="core_text_on">Activé</string>
+    <string name="core_text_off">Désactivé</string>
+    <string name="core_text_copy_code">Copier le code</string>
+    <string name="core_text_done">Fait</string>
+    <string name="core_text_not_done">Pas fait</string>
+    <string name="core_text_open_state">Ouvert</string>
+    <string name="core_text_closed_state">Fermé</string>
+    <string name="core_text_close">Fermer</string>
+    <string name="core_text_open">Ouvrir</string>
+    <string name="core_text_table">Tableau</string>
+    <string name="core_text_copy_table">Copier le tableau</string>
+    <string name="core_text_copy">Copier</string>
+    <string name="core_text_copy_as_markdown">Copier en Markdown</string>
+    <string name="core_text_copy_options">Options de copie</string>
+    <string name="core_text_no_app_on_this_phone_opens">Aucune app de ce téléphone n’ouvre ce lien.</string>
+    <string name="core_text_open_link">Ouvrir le lien</string>
+    <string name="core_text_copy_link">Copier le lien</string>
+    <string name="core_text_video">Vidéo</string>
+    <string name="core_text_sound">Son</string>
+    <string name="core_text_image">Image</string>
+    <string name="core_text_view">Voir</string>
+    <string name="core_text_image_unavailable">Image indisponible. %1$s</string>
+    <string name="core_text_image_unavailable_2">Image indisponible</string>
+    <string name="core_text_load_from">Charger depuis %1$s</string>
+    <string name="core_text_loading_image">Chargement de l’image…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Les formules ne peuvent pas être dessinées sur ce téléphone.</string>
+    <string name="core_text_formula">Formule</string>
+    <string name="core_text_formula_2">Formule : %1$s</string>
+    <string name="core_text_show_diagram">Afficher le diagramme</string>
+    <string name="core_text_show_code">Afficher le code</string>
+    <string name="core_text_unable_to_draw_this_diagram">Impossible de dessiner ce diagramme. %1$s</string>
+    <string name="core_text_diagram">Diagramme</string>
+    <string name="core_text_view_full_screen">Voir en plein écran</string>
+    <string name="core_text_save_image">Enregistrer l’image</string>
+    <string name="core_text_saved_to_pictures">Enregistrée dans Pictures.</string>
+    <string name="core_text_the_image_couldnt_be_saved">L’image n’a pas pu être enregistrée.</string>
+    <string name="core_text_the_renderer_didnt_answer">Le moteur de rendu n’a pas répondu.</string>
+    <string name="core_text_the_picture_couldnt_be_read">L’image n’a pas pu être lue.</string>
+    <string name="core_text_could_not_load_earlier_activity">Impossible de charger l’activité antérieure.</string>
+    <string name="core_text_the_computer_didnt_say_why">L’ordinateur n’a pas dit pourquoi</string>
+    <string name="core_text_show_all">Afficher les %1$s lignes</string>
+    <string name="core_text_show_less">Afficher moins</string>
+</resources>

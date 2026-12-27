@@ -1,0 +1,7 @@
+<resources>
+    <string name="composer_question_title">Fråga</string>
+    <string name="composer_question_number">Fråga %1$d av %2$d</string>
+    <string name="composer_approval_title">Godkännande</string>
+    <string name="composer_answer_field">Svar</string>
+    <string name="composer_skip_question">Hoppa över</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">Wenn du alle Arbeitskopien entfernst, werden ungesendete Aufgaben für dieses Projekt gelöscht.</string>
+    <string name="settings_project_drafts_moved">Ungesendete Aufgaben werden in eine verbleibende Arbeitskopie dieses Projekts verschoben.</string>
+</resources>

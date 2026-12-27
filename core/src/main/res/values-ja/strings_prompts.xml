@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">プロンプトとして保存</string>
+    <string name="core_prompt_saved">保存しました。/ を入力すると使えます。</string>
+    <string name="core_prompt_there">このプロンプトは保存済みです。</string>
+</resources>

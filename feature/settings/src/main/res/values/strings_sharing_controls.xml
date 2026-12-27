@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">Require device approval</string>
+    <string name="share_approval_note">Require approval before a new device can use T3 Connect.</string>
+    <string name="share_tunnel">T3 Connect tunnel</string>
+    <string name="share_tunnel_note">Connect to this computer from outside its network.</string>
+    <string name="share_preview">Preview tunnels</string>
+    <string name="share_preview_note">Allow links to local development servers through a tunnel.</string>
+    <string name="share_activity">Agent activity</string>
+    <string name="share_activity_note">Send agent activity to T3 Connect for notifications.</string>
+    <string name="share_webhooks">Hold webhooks while offline</string>
+    <string name="share_webhooks_note">T3 Connect keeps incoming webhooks until this computer is back online.</string>
+    <string name="share_absent">This computer is no longer paired.</string>
+    <string name="share_denied">This phone can’t change this setting.</string>
+    <string name="share_policy">Your organization manages this setting.</string>
+    <string name="share_sign_in">Sign in to T3 Connect to make changes.</string>
+    <string name="share_other">Linked to another T3 Connect account.</string>
+    <string name="share_host">Set this up on the computer.</string>
+    <string name="share_protected">Connect over HTTPS first.</string>
+    <string name="share_stop">Turn off Agent activity first.</string>
+    <string name="share_applies">Applies to %1$s</string>
+    <string name="share_read">Couldn’t load T3 Connect settings on %1$s.</string>
+    <string name="share_client">Set up the tunnel on %1$s first.</string>
+    <string name="share_failed">Couldn’t confirm the change on %1$s. Check the current setting before trying again.</string>
+    <string name="share_disconnect">Devices using this tunnel may lose access, including this phone.</string>
+    <string name="share_allow">New devices will be able to use T3 Connect without your approval.</string>
+    <string name="share_check_permissions">Couldn’t check this phone’s permissions on %1$s.</string>
+</resources>

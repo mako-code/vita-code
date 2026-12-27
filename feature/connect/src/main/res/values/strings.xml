@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T3 Connect, T3 Code and Vita Code are names and stay as they are. -->
+<resources>
+    <!-- Signing in -->
+    <!-- Spoken by TalkBack for the arrow at the top. -->
+    <string name="connect_back">Back</string>
+    <!-- Headline. -->
+    <string name="connect_sign_in">Sign in</string>
+    <string name="connect_sign_in_about">T3 Connect reaches your computers from anywhere. Use the account you have in T3 Code.</string>
+    <!-- Name of the field. -->
+    <string name="connect_email">Email</string>
+    <string name="connect_continue">Continue</string>
+    <string name="connect_sending_code">Sending a code</string>
+    <string name="connect_check_email">Check your email</string>
+    <!-- %1$s is an email address. -->
+    <string name="connect_code_sent">We sent a code to %1$s.</string>
+    <!-- Name of the field, spoken by TalkBack. -->
+    <string name="connect_six_digits">Six-digit code</string>
+    <string name="connect_try_again">Try again</string>
+    <!-- %1$d is a number of seconds that counts down. -->
+    <string name="connect_new_code_in">New code in %1$d s</string>
+    <string name="connect_new_code">Send a new code</string>
+    <!-- Headline. The account also has two-step verification. -->
+    <string name="connect_one_more_code">One more code</string>
+    <string name="connect_one_more_code_about">Open your authenticator app and enter the code for T3 Code.</string>
+    <string name="connect_use_backup">Use a backup code</string>
+    <string name="connect_backup_code">Backup code</string>
+    <string name="connect_backup_about">Enter one of the codes you saved when you turned on two-step verification.</string>
+    <!-- On a button while a code is checked. -->
+    <string name="connect_checking_code">Checking</string>
+    <string name="connect_use_authenticator">Use the authenticator app</string>
+    <string name="connect_no_account">No account uses this address. Create one at app.t3.codes, then come back.</string>
+    <string name="connect_bad_email">That doesn’t look like an email address.</string>
+    <string name="connect_wrong_code">That code isn’t right.</string>
+    <string name="connect_old_code">That code ran out. Get a new one.</string>
+    <string name="connect_spent_code">Too many wrong codes. Get a new one.</string>
+    <string name="connect_too_many_tries">Too many tries. Wait a minute, then try again.</string>
+    <string name="connect_no_email_code">This account can’t sign in with an email code.</string>
+    <string name="connect_no_service">Can’t reach the account service. Check your connection.</string>
+
+    <!-- The account and its computers -->
+    <!-- Spoken by TalkBack for the refresh button. -->
+    <string name="connect_check_again">Check again</string>
+    <!-- In place of a name, when the account has none. -->
+    <string name="connect_signed_in">Signed in</string>
+    <!-- Above computers that want to be added to the account. -->
+    <string name="connect_asking_to_join">Asking to join</string>
+    <string name="connect_your_computers">Your computers</string>
+    <string name="connect_none">No computers yet</string>
+    <!-- "Settings" and "Sharing & access" are menu names in T3 Code on the computer. -->
+    <string name="connect_none_about">In T3 Code on your computer, open Settings, then Sharing &amp; access, and turn on T3 Connect. It appears here by itself.</string>
+    <string name="connect_sign_out">Sign out</string>
+    <string name="connect_signing_out">Signing out</string>
+    <string name="connect_sign_out_title">Sign out of T3 Connect?</string>
+    <string name="connect_sign_out_about">Computers you reach through it leave this phone. Those you paired by hand stay.</string>
+    <!-- %1$s is a sentence that says why. -->
+    <string name="connect_not_added">Not added. %1$s</string>
+    <!-- %1$s is a sentence that says why. -->
+    <string name="connect_not_declined">Not turned down. %1$s</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_can_join">%1$s can join now.</string>
+    <!-- %1$s is a sentence that says why. -->
+    <string name="connect_not_taken_off">Not taken off. %1$s</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_taken_off">%1$s is off your account.</string>
+    <string name="connect_computer_settings">Computer settings</string>
+    <!-- A trace ID is a code that helps support find a problem. -->
+    <string name="connect_copy_trace">Copy trace ID</string>
+    <string name="connect_copied">Copied</string>
+    <string name="connect_trace">Trace ID</string>
+    <string name="connect_take_off">Take off your account</string>
+    <!-- Button that confirms taking a computer off the account. -->
+    <string name="connect_take_off_short">Take off</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_take_off_title">Take %1$s off your account?</string>
+    <string name="connect_take_off_about">No device can reach it through T3 Connect until it is linked again there. Addresses paired by hand keep working.</string>
+    <!-- %1$s is a date. -->
+    <string name="connect_linked_tunnel">Linked %1$s · Managed tunnel</string>
+    <!-- %1$s is a date. The computer only reports what its agents do. -->
+    <string name="connect_linked_activity">Linked %1$s · Activity only</string>
+    <!-- %1$s is a system such as "linux x64", %2$s a place, %3$s how long ago, such as "3m". -->
+    <string name="connect_request_seen">%1$s · seen from %2$s · %3$s</string>
+    <!-- %1$s is a system such as "linux x64", %2$s how long ago, such as "3m". -->
+    <string name="connect_request_unseen">%1$s · %2$s</string>
+    <!-- %1$s is a version number. -->
+    <string name="connect_request_version">T3 Code %1$s, as the computer reports it</string>
+    <string name="connect_request_compare">Add it only if the computer shows this code.</string>
+    <string name="connect_request_added">Added. Waiting for the computer to connect.</string>
+    <string name="connect_request_bad_key">This computer’s key doesn’t match its request. Turn it down.</string>
+    <string name="connect_decline">Turn down</string>
+    <string name="connect_add">Add</string>
+    <string name="connect_adding">Adding</string>
+
+    <!-- State of a computer -->
+    <string name="connect_state_connected">Connected</string>
+    <string name="connect_state_connecting">Connecting</string>
+    <string name="connect_state_off">Off on this phone</string>
+    <!-- "There" is on that computer. -->
+    <string name="connect_state_approval">Waiting for approval there</string>
+    <string name="connect_state_not_listed">Not on your account</string>
+    <string name="connect_state_activity">Shares its activity only</string>
+    <string name="connect_state_old_server">Needs a newer T3 Code</string>
+    <string name="connect_state_old_app">Needs a newer Vita Code</string>
+    <string name="connect_state_ready">Ready to connect</string>
+    <string name="connect_state_long_offline">Offline for a while. Start and update T3 Code there to reconnect.</string>
+    <string name="connect_state_offline">Offline</string>
+    <string name="connect_state_checking">Checking</string>
+
+    <!-- Devices that sign in through T3 Connect -->
+    <!-- When a device does not say what it is. -->
+    <string name="connect_new_device">A new device</string>
+    <!-- A browser and a system, such as "Safari on iOS". -->
+    <string name="connect_browser_on">%1$s on %2$s</string>
+    <string name="connect_let_in">Let this device in?</string>
+    <!-- %1$s is a device, %2$s the name of a computer. -->
+    <string name="connect_let_in_about">%1$s wants to connect to %2$s through T3 Connect.</string>
+    <string name="connect_let_in_code">Approve it only if the device shows this code.</string>
+    <string name="connect_deny">Deny</string>
+    <string name="connect_approve">Approve</string>
+    <string name="connect_answer_gone">That request ran out or was answered elsewhere.</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_answer_failed">%1$s didn’t answer. The request is still waiting.</string>
+    <!-- Title of the window, spoken by TalkBack. -->
+    <string name="connect_arrived">New device</string>
+    <plurals name="connect_arrived_title">
+        <item quantity="one">New device signed in</item>
+        <item quantity="other">%1$d new devices signed in</item>
+    </plurals>
+    <!-- The number is that of devices. %2$s lists the devices, %3$s the computers. -->
+    <plurals name="connect_arrived_about">
+        <item quantity="one">%2$s connected to %3$s through T3 Connect. If that wasn’t you, remove it there, under Settings, Sharing &amp; access.</item>
+        <item quantity="other">%2$s connected to %3$s through T3 Connect. If that wasn’t you, remove them there, under Settings, Sharing &amp; access.</item>
+    </plurals>
+    <string name="connect_that_was_me">That was me</string>
+
+    <!-- Notifications -->
+    <string name="connect_notifications">Notifications</string>
+    <string name="connect_alerts">Agent alerts</string>
+    <string name="connect_alerts_about">When an agent asks, finishes or fails</string>
+    <string name="connect_held_back">Android is holding back notifications from Vita Code.</string>
+    <string name="connect_open_android">Open Android settings</string>
+    <string name="connect_only_needed">Only when I’m needed</string>
+    <string name="connect_when_needed">When an agent needs me</string>
+    <string name="connect_when_needed_about">Questions and approvals.</string>
+    <string name="connect_when_done">When an agent is done</string>
+    <string name="connect_when_done_about">If something fails you hear of it either way.</string>
+    <string name="connect_main_session">Don’t wait for subagents</string>
+    <string name="connect_main_session_about">Notify when the main session finishes, even if subagents are still running.</string>
+    <string name="connect_picture">Show the last picture</string>
+    <string name="connect_picture_about">What the agent showed last, once you open the alert. On Wi-Fi only.</string>
+    <!-- A turn is one round of work by an agent. -->
+    <!-- The name Android 16 uses for a notification that stays and updates itself. -->
+    <string name="connect_live_update">Live update</string>
+    <string name="connect_ongoing">Ongoing activity</string>
+    <string name="connect_ongoing_about">One card for all working agents</string>
+    <string name="connect_live_off">Android shows it as a plain notification until live updates are allowed.</string>
+    <string name="connect_allow_live">Allow live updates</string>
+    <string name="connect_live_where">In Android settings, open Vita Code, then Notifications, and allow live updates.</string>
+    <string name="connect_stay_connected">Stay connected</string>
+    <string name="connect_while_working">While agents work</string>
+    <string name="connect_while_working_long">Rests a few minutes after the last one finishes. Work started elsewhere is noticed when you open the app.</string>
+    <string name="connect_always">Always</string>
+    <string name="connect_always_long">Hears about work started anywhere. Uses a little more battery.</string>
+
+    <!-- What all agents do together, in a notification and a widget -->
+    <!-- Agents that wait for the user. -->
+    <plurals name="connect_need_you">
+        <item quantity="one">1 needs you</item>
+        <item quantity="other">%1$d need you</item>
+    </plurals>
+    <!-- Agents whose work failed. -->
+    <plurals name="connect_failed">
+        <item quantity="one">1 failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <!-- Agents at work. -->
+    <plurals name="connect_working">
+        <item quantity="one">1 working</item>
+        <item quantity="other">%1$d working</item>
+    </plurals>
+    <!-- In the status bar. At most seven letters, or Android cuts it off. -->
+    <string name="connect_chip_approve">Approve</string>
+    <!-- In the status bar. At most seven letters. -->
+    <string name="connect_chip_answer">Answer</string>
+    <!-- In the status bar. At most seven letters. -->
+    <string name="connect_chip_working">Working</string>
+    <!-- In the status bar: how many agents work. At most seven letters with the number, which can be "9+". -->
+    <string name="connect_chip_live">%1$s live</string>
+
+    <!-- Computers on the same network -->
+    <string name="connect_near_title">On this network</string>
+    <string name="connect_near_looking">Looking for computers</string>
+    <!-- Before Android's own question. Android calls the permission "Nearby devices". -->
+    <string name="connect_near_ask">To show the computers around you, Vita Code needs Android’s permission to find nearby devices.</string>
+    <string name="connect_near_allow">Allow</string>
+    <string name="connect_near_refused">Android keeps Vita Code away from the local network.</string>
+    <string name="connect_near_no_wifi">This phone isn’t on Wi-Fi.</string>
+    <string name="connect_near_vpn">A VPN on this phone keeps apps away from the local network.</string>
+    <!-- The names are those of the menus in T3 Code. -->
+    <string name="connect_near_none">No computer answered. In T3 Code on your computer, open Settings, then Sharing &amp; access, and turn on Network access. Both must be on the same Wi-Fi.</string>
+    <string name="connect_near_known">Already added</string>
+    <!-- The names are those of the menus in T3 Code. "t3 pair" is a command. -->
+    <string name="connect_near_where">Make a code on that computer: in T3 Code under Settings, Sharing &amp; access, or with t3 pair.</string>
+    <string name="connect_near_code">Code or pairing link</string>
+    <string name="connect_near_scan">Scan</string>
+    <!-- Button. -->
+    <string name="connect_near_go">Connect</string>
+    <!-- The same button while it works. -->
+    <string name="connect_near_going">Connecting</string>
+    <string name="connect_near_no_code">That link has no code in it.</string>
+    <!-- Asked when a saved computer can only be reached in the local network. -->
+    <string name="connect_near_home_title">Reach your computers at home?</string>
+    <!-- %1$s is the name of a computer. -->
+    <string name="connect_near_home_about">%1$s is on your local network. Android asks before an app may look for devices there.</string>
+    <string name="connect_near_later">Not now</string>
+    <!-- A kind of computer, under its name. -->
+    <string name="connect_near_laptop">Laptop</string>
+    <string name="connect_near_desktop">Desktop</string>
+    <string name="connect_near_server">Server</string>
+    <!-- What kind of computer it is, and its address. -->
+    <string name="connect_near_line">%1$s · %2$s</string>
+    <string name="connect_near_plain">Not encrypted. Use it on a network you trust.</string>
+    <string name="connect_near_close">Close</string>
+    <string name="connect_near_failed">That didn’t work. Try again.</string>
+    <!-- On the page of a computer that is connected another way while Android guards the local network. -->
+    <string name="connect_near_direct_offer">Allow nearby devices for a direct connection.</string>
+    <string name="connect_use_here">Use on this phone</string>
+    <!-- A setting: hours in which alerts make no sound. -->
+    <string name="connect_quiet">Quiet hours</string>
+    <!-- Says what the quiet hours do. -->
+    <string name="connect_quiet_about">Alerts come without sound or vibration</string>
+    <!-- The time at which the quiet hours begin. The time stands beside it. -->
+    <string name="connect_quiet_from">From</string>
+    <!-- The time at which the quiet hours end. The time stands beside it. -->
+    <string name="connect_quiet_to">Until</string>
+</resources>

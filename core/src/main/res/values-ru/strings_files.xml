@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_chat_package">Vita Code не устанавливает приложения из чатов.</string>
+    <string name="core_file_save_share">Этот файл можно сохранить или им поделиться.</string>
+</resources>

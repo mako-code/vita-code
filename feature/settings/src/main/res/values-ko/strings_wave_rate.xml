@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_wave_rate">웨이브의 프레임 속도</string>
+    <string name="settings_wave_rate_auto">자동</string>
+    <string name="settings_wave_rate_auto_detail">가만히 있을 때는 초당 %1$d, 페이지가 움직일 때는 화면의 최대, 절전 모드에서는 %2$d입니다.</string>
+    <string name="settings_wave_rate_of">초당 %1$d</string>
+    <string name="settings_wave_rate_least">배터리를 가장 적게 씁니다.</string>
+    <string name="settings_wave_rate_most">가장 부드럽습니다. 배터리를 가장 많이 씁니다.</string>
+</resources>

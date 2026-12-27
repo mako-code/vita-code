@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What an account may use, by the time it is given for: the few hours of a session, a week, a month. Stands alone or as in "Weekly, resets Sat". -->
+    <string name="core_limit_session">Session</string>
+    <string name="core_limit_weekly">Weekly</string>
+    <string name="core_limit_monthly">Monthly</string>
+</resources>

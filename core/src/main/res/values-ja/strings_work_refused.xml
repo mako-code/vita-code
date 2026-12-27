@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">バックグラウンドで作業中です。完了を待つか、停止してからもう一度送信してください。</string>
+    <string name="core_background_stop">バックグラウンドの作業を停止しますか？</string>
+    <string name="core_background_effect">「%1$s」のバックグラウンド作業を停止します。下書きは送信できるように残ります。</string>
+    <string name="core_background_changed">作業状況またはアクセス権が変わりました。何も停止していません。</string>
+</resources>

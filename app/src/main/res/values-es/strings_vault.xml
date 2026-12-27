@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Ahora mismo no se pueden leer tus equipos. Siguen guardados. Si esto continúa, reinicia el teléfono.</string>
+    <string name="app_vault_waiting">Ahora mismo no se puede leer parte de lo guardado en este teléfono. Sigue ahí. Si esto continúa, reinicia el teléfono.</string>
+    <string name="app_vault_try">Intentar ahora</string>
+    <string name="app_vault_lost_signins">Ya no se pueden leer los inicios de sesión de este teléfono. Vuelve a emparejar tus equipos.</string>
+    <string name="app_vault_lost">Ya no se puede leer parte de lo que estaba guardado en este teléfono.</string>
+    <string name="app_vault_unsaved">Vita Code no pudo guardar en este teléfono. Libera algo de espacio. Lo intentará de nuevo por sí solo.</string>
+</resources>

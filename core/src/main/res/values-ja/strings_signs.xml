@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">マーク</string>
+    <string name="core_sign_wave">ウェーブ</string>
+    <string name="core_sign_emoji">絵文字</string>
+    <string name="core_sign_letter">文字</string>
+    <string name="core_sign_picture">画像</string>
+    <string name="core_sign_colors">色</string>
+    <string name="core_sign_shape">形</string>
+    <string name="core_sign_colors_of">色 %2$d 種類中 %1$d</string>
+    <string name="core_sign_shape_of">形 %2$d 種類中 %1$d</string>
+    <string name="core_sign_one_emoji">絵文字 1 つ</string>
+    <string name="core_sign_letters">1〜2 文字</string>
+    <string name="core_sign_picture_about">プロジェクトのフォルダにある画像</string>
+    <string name="core_sign_reset">ほかのプロジェクトと同じ</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">暂时无法读取你的电脑。它们仍然保存着。如果一直这样，请重启手机。</string>
+    <string name="app_vault_waiting">暂时无法读取此手机上保存的部分内容。内容仍然保留。如果一直这样，请重启手机。</string>
+    <string name="app_vault_try">立即重试</string>
+    <string name="app_vault_lost_signins">此手机上的登录信息已无法读取。请重新配对你的电脑。</string>
+    <string name="app_vault_lost">此手机上保存的部分内容已无法读取。</string>
+    <string name="app_vault_unsaved">Vita Code 无法保存到此手机。请释放一些存储空间。应用会自动重试。</string>
+</resources>

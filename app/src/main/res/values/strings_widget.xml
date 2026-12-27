@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In the example of a widget that the launcher shows: a headline, one of three agents needs the user. -->
+    <string name="app_widget_example_head">1 needs you</string>
+    <!-- Made-up titles of three threads, for the same example. Short. -->
+    <string name="app_widget_example_1">Fix the checkout</string>
+    <string name="app_widget_example_2">Write tests for refunds</string>
+    <string name="app_widget_example_3">Update the start page</string>
+</resources>

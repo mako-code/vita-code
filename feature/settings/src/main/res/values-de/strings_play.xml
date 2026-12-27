@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Haustiere und Feiern</string>
+    <string name="settings_terms_play">haustiere und feiern,haustier,haustiere,maskottchen,tier,begleiter,konfetti,feier,spaß,schnee,jahreszeit,winter,otter,katze,eule,fuchs,level,xp,erfahrung,wachsen,erfolge,abzeichen,fundstücke,wünsche,kleidung,kleider,kleiderschrank,anziehen,hut,mütze,schal,brille</string>
+    <string name="settings_play_pet">Haustier</string>
+    <string name="settings_play_pet_detail">Es sitzt auf der Nachrichtenbox und zeigt, wie es dem Agenten geht.</string>
+    <string name="settings_play_none">Keines</string>
+    <string name="settings_play_waits">Zeigen, wer noch wartet</string>
+    <string name="settings_play_waits_detail">Braucht dich ein anderer Thread, steht sein Projekt neben dem Tier. Tippe darauf, um hinzugehen.</string>
+    <string name="settings_play_celebrate">Feiern</string>
+    <string name="settings_play_celebrate_detail">Wenn ein Pull Request zusammengeführt ist, Tests nach einem Fehler bestehen, ein langer Lauf endet oder nichts mehr offen ist. Nie, solange etwas dich braucht.</string>
+    <string name="settings_play_off">Aus</string>
+    <string name="settings_play_subtle">Dezent</string>
+    <string name="settings_play_full">Voll</string>
+    <string name="settings_play_show">Zeig es mir</string>
+    <string name="settings_play_snow">Schnee im Dezember</string>
+    <string name="settings_play_snow_detail">Er legt sich auf die Nachrichtenbox, solange nichts geschieht. Schreiben schüttelt ihn ab.</string>
+</resources>

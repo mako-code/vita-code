@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Header ring</string>
+    <string name="composer_ring_model">Model usage</string>
+    <string name="composer_ring_used">Model usage: %1$s used</string>
+</resources>

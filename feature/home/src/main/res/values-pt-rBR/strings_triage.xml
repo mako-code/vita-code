@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Status</string>
+    <string name="home_filter_status_all">Todos os status</string>
+    <string name="home_filter_none">Nenhuma conversa correspondente</string>
+    <string name="home_filter_change">Tente mudar os filtros.</string>
+    <string name="home_could_read">Não foi possível marcar como lida</string>
+    <string name="home_search_coverage">Pesquisa feita em %1$d de %2$d computadores.</string>
+    <string name="home_search_retry">Tentar novamente</string>
+</resources>

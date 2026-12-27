@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Uma barra para tudo</string>
+    <string name="core_tour_bar_line">Toque no nome para ir a outro lugar e no mais para começar algo novo.</string>
+    <string name="core_tour_rail_line">Tudo fica aqui ao lado. O mais começa algo novo.</string>
+    <string name="core_tour_thread">Segure uma thread</string>
+    <string name="core_tour_thread_line">Um menu com tudo: fixar, adiar, concluir.</string>
+    <string name="core_tour_answer">Responda aqui mesmo</string>
+    <string name="core_tour_answer_line">Permita ou recuse, e o agente continua.</string>
+    <string name="core_tour_send">Segure Enviar para aprimorar</string>
+    <string name="core_tour_send_line">Escreva do jeito que vier. Segure Enviar e o texto fica em ordem.</string>
+    <string name="core_tour_push">Deslize o cabeçalho para o lado</string>
+    <string name="core_tour_push_line">Vem a próxima conversa que trabalha ou espera por você.</string>
+    <string name="core_tour_model">Escolha quem faz o trabalho</string>
+    <string name="core_tour_model_line">Toque no modelo para trocar ou mudar o quanto ele pensa.</string>
+    <string name="core_tour_count">%1$d de %2$d</string>
+    <string name="core_tour_leave">Sair do tour</string>
+    <string name="core_tour_next">Avançar</string>
+    <string name="core_tour_done">Concluir</string>
+</resources>

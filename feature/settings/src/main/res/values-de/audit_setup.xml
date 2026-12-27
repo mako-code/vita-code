@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">Dieses Gerät bleibt mit %1$s verbunden. Der Zugriff auf andere Computer ändert sich nicht.</string>
+    <string name="setup_access_target">Betroffen: %1$s\nNur auf: %2$s</string>
+    <string name="setup_agents_differ">Die gewählten Computer unterscheiden sich hier. Eine neue Auswahl gilt für alle.</string>
+    <string name="setup_agents_new">Neue Threads beginnen mit diesen Einstellungen.</string>
+    <string name="setup_agents_permissions">Berechtigungen</string>
+    <string name="setup_agents_runs">Wie Agenten arbeiten</string>
+    <string name="setup_applies_to">Gilt für: %1$s</string>
+    <string name="setup_check_fine">Verbunden.</string>
+    <string name="setup_check_off">Der Server ist ausgeschaltet. Schalte ihn ein und teste erneut.</string>
+    <string name="setup_check_sign_in">Der Server antwortet und braucht eine Anmeldung.</string>
+    <string name="setup_check_unknown">Der Computer konnte diesen Server nicht testen. Versuche es erneut.</string>
+    <string name="setup_health_connection">Wie dieses Handy verbunden ist</string>
+    <string name="setup_health_connection_about">Die Verbindung und die Auslastung von %1$s haben nichts miteinander zu tun. Eine gute Verbindung macht einen ausgelasteten Computer nicht schneller.</string>
+    <string name="setup_health_most">Braucht am meisten</string>
+    <string name="setup_health_others">Läuft außerdem</string>
+    <string name="setup_reason_address">Unter dieser Adresse wurde nichts gefunden.</string>
+    <string name="setup_reason_certificate">Dem Zertifikat des Servers wird nicht vertraut.</string>
+    <string name="setup_reason_key">Der Schlüssel wurde abgelehnt.</string>
+    <string name="setup_reason_slow">Es kam nicht rechtzeitig eine Antwort.</string>
+    <string name="setup_reason_unknown">Der Test ist fehlgeschlagen. Prüfe Adresse und Schlüssel.</string>
+    <string name="setup_reason_unreachable">Der Server ist nicht erreichbar. Prüfe die Adresse.</string>
+    <string name="setup_registry">Wähle einen aus der ACP-Registry.</string>
+    <string name="setup_step_account">Angemeldet</string>
+    <string name="setup_step_account_next">Melde dich auf %1$s bei seinem Konto an.</string>
+    <string name="setup_step_done">Erledigt</string>
+    <string name="setup_step_later">Später</string>
+    <string name="setup_step_models">Modelle</string>
+    <string name="setup_step_models_next">%1$s hat keine Modelle gefunden. Teste die Verbindung erneut.</string>
+    <string name="setup_step_now">Als Nächstes</string>
+    <string name="setup_step_on">Eingeschaltet</string>
+    <string name="setup_step_on_next">Schalte ihn für %1$s ein.</string>
+    <string name="setup_step_program">Programm</string>
+    <string name="setup_step_program_next">Installiere es auf %1$s.</string>
+    <string name="setup_step_ready">Einsatzbereit</string>
+    <string name="setup_task_about">Nächste Läufe, wenn du jetzt speicherst</string>
+    <string name="setup_task_both">%1$s (%2$s auf %3$s)</string>
+    <string name="setup_task_model">Dieses Modell ist auf %1$s nicht verfügbar.</string>
+    <string name="setup_task_next">Nächste Läufe</string>
+    <string name="setup_task_paused">Ausgeschaltet, läuft also nicht.</string>
+    <string name="setup_test">Verbindung testen</string>
+    <string name="setup_test_about">Prüft, ob %1$s den Server erreicht.</string>
+    <string name="setup_test_failed">%1$s hat den Test nicht abgeschlossen. Versuche es erneut.</string>
+    <string name="setup_test_missing">Fehlt noch: %1$s</string>
+    <string name="setup_test_ready">%1$s kann diesen Agenten verwenden.</string>
+    <string name="setup_test_save">Speichern und testen</string>
+    <string name="setup_test_save_about">Speichert auf %1$s und prüft die Verbindung von dort. Deine Eingaben bleiben hier stehen.</string>
+    <string name="setup_test_service">%1$s fragt diese Adresse nach ihren Modellen. Gespeichert wird nichts.</string>
+    <string name="setup_title">Einrichtung</string>
+    <string name="setup_tool_address">Adresse ändern</string>
+    <string name="setup_tool_gateway">Gateway einschalten</string>
+    <string name="setup_tools_all_added">T3 Code hat bereits alle.</string>
+    <string name="setup_tools_available">Von deinen Agenten verfügbar</string>
+    <string name="setup_tools_installed">Installiert</string>
+    <string name="setup_update_again">Fehlgeschlagene Updates wiederholen</string>
+    <string name="setup_update_dismiss">Ausblenden</string>
+    <string name="setup_update_failed">%1$s auf %2$s wurde nicht aktualisiert</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">Fehlt oder ist veraltet</string>
+    <string name="setup_usage_room_partial">Die geprüften Konten haben Luft</string>
+    <string name="setup_usage_unread">Konnte gerade nicht gelesen werden</string>
+    <plurals name="setup_access_stay">
+        <item quantity="one">Dieses Gerät und %1$d weiteres bleiben mit %2$s verbunden. Der Zugriff auf andere Computer ändert sich nicht.</item>
+        <item quantity="other">Dieses Gerät und %1$d weitere bleiben mit %2$s verbunden. Der Zugriff auf andere Computer ändert sich nicht.</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="one">%1$d Modell verfügbar</item>
+        <item quantity="other">%1$d Modelle verfügbar</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="one">%1$d von %2$d Computer hat geantwortet</item>
+        <item quantity="other">%1$d von %2$d Computern haben geantwortet</item>
+    </plurals>
+</resources>

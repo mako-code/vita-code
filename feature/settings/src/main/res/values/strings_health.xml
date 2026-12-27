@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How a computer is doing: its processor, memory and disks. -->
+<resources>
+    <!-- The names of what a computer has, each below its number -->
+    <string name="health_processor">Processor</string>
+    <string name="health_memory">Memory</string>
+    <!-- The only disk of a computer -->
+    <string name="health_disk">Disk</string>
+    <!-- The disk that everything lies on, which has no name of its own -->
+    <string name="health_system">System disk</string>
+    <!-- %1$s: a disk. Said of one among several -->
+    <string name="health_t3">%1$s, used by T3</string>
+    <!-- How much memory is in use, of all there is. %1$s: a number such as 41, which has to come first. %2$s: an amount such as 64 GB -->
+    <string name="health_of">%1$s of %2$s</string>
+    <!-- %1$s: an amount of storage -->
+    <string name="health_free">%1$s free</string>
+    <!-- The computer is out of reach, and its numbers are old. %1$s: 5 min. ago -->
+    <string name="health_measured">Measured %1$s</string>
+    <!-- Read aloud, as the next three. %1$s: a percentage. The number of cores follows after a comma -->
+    <string name="health_say_processor">Processor, %1$s in use</string>
+    <string name="health_say_unmeasured">Processor, not measured yet</string>
+    <!-- %1$s: a number such as 41, %2$s: an amount such as 64 gigabytes -->
+    <string name="health_say_memory">Memory, %1$s of %2$s used</string>
+    <!-- %1$s: a disk, %2$s and %3$s: amounts such as 412 gigabytes -->
+    <string name="health_say_disk">%1$s, %2$s free of %3$s</string>
+    <!-- The processor of a computer in a list, behind its name. %1$s: a percentage -->
+    <string name="health_busy">%1$s busy</string>
+    <!-- The same for one whose memory runs out. As short as it can be. %1$s: a percentage -->
+    <string name="health_full">Memory %1$s</string>
+    <!-- Below the numbers of a computer whose name is the headline, as the next four. As short as it can be -->
+    <string name="health_short_memory">Low on memory</string>
+    <string name="health_short_disk">Almost out of disk space</string>
+    <string name="health_short_io">Waits for its disk</string>
+    <string name="health_short_cpu">Overloaded</string>
+    <!-- What it was short of is over -->
+    <string name="health_short_over">Has room to work again</string>
+</resources>

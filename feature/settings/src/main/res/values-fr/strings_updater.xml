@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Mises à jour</string>
+    <string name="vita_available">Mise à jour disponible</string>
+    <string name="vita_updated">Mise à jour vers %1$s effectuée</string>
+    <string name="vita_ready">Prête à installer</string>
+    <string name="vita_check">Rechercher des mises à jour</string>
+    <string name="vita_install">Installer</string>
+    <string name="vita_wifi">Automatiquement en Wi-Fi</string>
+    <string name="vita_notify">Me prévenir seulement</string>
+    <string name="vita_installed">Version installée</string>
+    <string name="vita_new">Nouvelle version</string>
+    <string name="vita_download_size">Taille</string>
+    <string name="vita_notes">Nouveautés</string>
+    <string name="vita_permission">Autorisation requise</string>
+    <string name="vita_permission_detail">Autorisez Vita Code à installer des mises à jour dans les paramètres Android.</string>
+    <string name="vita_missing">Vérification indisponible. Connectez-vous à GitHub pour voir les versions privées.</string>
+    <string name="vita_releases">Voir les versions sur GitHub</string>
+    <string name="vita_limit">GitHub est occupé. Réessayez plus tard.</string>
+    <string name="vita_source">Le téléchargement ne vient pas de GitHub.</string>
+    <string name="vita_size">La taille du fichier ne correspond pas.</string>
+    <string name="vita_checksum">Le fichier diffère de celui sur GitHub.</string>
+    <string name="vita_package">Cette mise à jour concerne une autre application.</string>
+    <string name="vita_version">Cette version n’est pas plus récente.</string>
+    <string name="vita_signer">La signature de l’application ne correspond pas.</string>
+    <string name="vita_asset">Impossible de vérifier cette version.</string>
+    <string name="vita_failed">Android n’a pas pu installer la mise à jour.</string>
+    <string name="vita_storage">Impossible d’enregistrer vos modifications. Réessayez plus tard.</string>
+    <string name="vita_interrupted">Téléchargement interrompu. Vérifiez votre connexion.</string>
+    <string name="vita_recording">Terminez d’abord l’enregistrement.</string>
+    <string name="vita_refused">Installation impossible</string>
+    <string name="vita_last_checked">Dernière vérification</string>
+    <string name="vita_not_checked">Pas encore vérifié</string>
+    <string name="vita_stale">Vita Code n’a pas pu rechercher de mises à jour depuis au moins 14 jours.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">サブエージェントが承認を求めています</string>
+    <string name="core_chat_asks_command">コマンドの実行許可を求めています</string>
+    <string name="core_chat_asks_change">ファイルの変更許可を求めています</string>
+    <string name="core_chat_asks_read">ファイルの読み取り許可を求めています</string>
+    <string name="core_chat_asks_access">追加のアクセス権を求めています</string>
+    <string name="core_chat_asks_answer">接続済みのツールが回答を求めています</string>
+    <string name="core_chat_asks_tool">ツールの使用許可を求めています</string>
+    <string name="core_chat_asks_approval">承認を求めています</string>
+    <string name="core_chat_asks_question">質問があります</string>
+    <string name="core_chat_asks_question_subagent">サブエージェントから質問があります</string>
+    <string name="core_chat_asks_action">操作の完了を待っています</string>
+    <string name="core_chat_asks_guest">ゲストがメッセージを書きました</string>
+    <string name="core_chat_working">作業中</string>
+    <string name="core_chat_now">作業中のエージェント</string>
+</resources>

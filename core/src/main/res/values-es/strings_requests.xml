@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">Volver a %1$s en %2$s</string>
+    <string name="core_more_waiting">%1$d más</string>
+</resources>

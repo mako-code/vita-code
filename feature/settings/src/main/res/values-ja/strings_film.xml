@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_film">最初の映像</string>
+    <string name="settings_film_detail">アプリの最初に流れた10秒間</string>
+</resources>

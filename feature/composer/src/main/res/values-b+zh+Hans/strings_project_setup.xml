@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">无法加载文件夹。你仍可输入完整路径。</string>
+    <string name="composer_folder_no_match">没有与该名称匹配的文件夹。</string>
+    <string name="composer_folder_no_children">这里没有子文件夹。</string>
+    <string name="composer_publish_sign_in">所选账号已不可用。请选择发布位置或选择不创建仓库。</string>
+    <string name="composer_publish_incomplete">项目已创建，但电脑未确认私有仓库。请先检查项目，再重试。</string>
+    <string name="composer_remote_private">地址中包含登录信息。请移除这些信息，然后在电脑上登录。</string>
+</resources>

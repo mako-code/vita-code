@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Не удалось загрузить папки. Можно ввести полный путь.</string>
+    <string name="composer_folder_no_match">Нет папок с таким именем.</string>
+    <string name="composer_folder_no_children">Здесь нет вложенных папок.</string>
+    <string name="composer_publish_sign_in">Выбранная учётная запись больше недоступна. Выберите место публикации или вариант «Без репозитория».</string>
+    <string name="composer_publish_incomplete">Проект создан, но компьютер не подтвердил создание приватного репозитория. Проверьте проект перед повторной попыткой.</string>
+    <string name="composer_remote_private">Адрес содержит данные для входа. Удалите их и войдите в аккаунт на компьютере.</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Imágenes</string>
+    <string name="thread_gallery_none">Aún no hay imágenes</string>
+    <string name="thread_gallery_none_detail">Aquí aparecen las capturas y los vídeos que tus agentes hacen, muestran o miran.</string>
+    <string name="thread_gallery_in_chat">Mostrar en el chat</string>
+    <string name="thread_gallery_gone">Ya no está en el ordenador</string>
+    <string name="thread_gallery_copy">La imagen ya no está en %1$s. Esta es la copia pequeña de este teléfono.</string>
+    <string name="thread_gallery_away">%1$s no está conectado. Ves lo que este teléfono ya había visto.</string>
+    <string name="thread_gallery_older">Revisar chats anteriores</string>
+    <string name="thread_gallery_looking">Revisando los chats</string>
+    <string name="thread_gallery_earlier">Cargar imágenes anteriores</string>
+    <string name="thread_gallery_compare">Comparar</string>
+    <string name="thread_gallery_before">Antes</string>
+    <string name="thread_gallery_after">Después</string>
+    <string name="thread_gallery_today">Hoy</string>
+    <string name="thread_gallery_yesterday">Ayer</string>
+    <string name="thread_gallery_divider">Línea entre antes y después</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d imagen</item>
+        <item quantity="many">%1$d de imágenes parecidas</item>
+        <item quantity="other">%1$d imágenes parecidas</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d imagen ya no está en el ordenador</item>
+        <item quantity="many">%1$d de imágenes ya no están en el ordenador</item>
+        <item quantity="other">%1$d imágenes ya no están en el ordenador</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d imagen en este chat</item>
+        <item quantity="many">Todas las %1$d de imágenes</item>
+        <item quantity="other">Las %1$d imágenes</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">No se pudieron abrir algunos chats. Toca para reintentar.</string>
+    <string name="thread_gallery_read_access">Este teléfono no puede leer los chats de %1$s.</string>
+</resources>

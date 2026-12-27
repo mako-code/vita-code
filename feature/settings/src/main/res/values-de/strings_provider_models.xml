@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_models_count">%1$d von %2$d sichtbar</string>
+    <string name="settings_models_where">Auf %1$s für alle Geräte gespeichert.</string>
+    <string name="settings_models_favorite">Favorit</string>
+    <string name="settings_models_star">Zu Favoriten hinzufügen</string>
+    <string name="settings_models_unstar">Aus Favoriten entfernen</string>
+    <string name="settings_models_custom">Eigenes Modell</string>
+    <string name="settings_models_add">Modell hinzufügen</string>
+    <string name="settings_models_id">Modell-ID</string>
+    <string name="settings_models_name">Anzeigename (optional)</string>
+    <string name="settings_models_duplicate">Dieses Modell ist bereits aufgeführt</string>
+    <string name="settings_models_invalid">Die Modell-ID darf höchstens 256 Zeichen enthalten.</string>
+    <string name="settings_models_failed">Modelländerungen konnten nicht gespeichert werden</string>
+    <string name="settings_models_changed">Konto oder Einstellungen geändert. Öffne die Liste erneut und versuche es noch einmal.</string>
+    <string name="settings_models_reset">Modellreihenfolge zurücksetzen</string>
+    <string name="settings_models_missing">Nicht mehr aufgeführt</string>
+    <string name="settings_models_removed">%1$s von %2$s entfernen?</string>
+    <string name="settings_models_top">Ganz nach oben</string>
+    <string name="settings_models_edit">Modell bearbeiten</string>
+    <string name="settings_models_gone">Dieses Konto ist nicht verfügbar.</string>
+</resources>

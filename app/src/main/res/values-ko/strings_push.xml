@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_news_from">%s의 새 소식</string>
+    <string name="push_out_of_reach">지금은 이 휴대전화에서 연결할 수 없습니다.</string>
+</resources>

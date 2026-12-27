@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">消去</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">Cookie をすべて消去しますか？</string>
+    <string name="live_clear_cache_question">キャッシュを消去しますか？</string>
+    <string name="live_close_tab_question">このタブを閉じますか？</string>
+    <string name="live_device_apps_word">アプリ</string>
+    <string name="live_device_rotate_word">回転</string>
+    <string name="live_shut_down_question">%1$s をシャットダウンしますか？</string>
+    <string name="live_shut_down_yes">シャットダウン</string>
+</resources>

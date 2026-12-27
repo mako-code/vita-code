@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Añadir un agente</string>
+    <string name="agent_edit">Gestionar agentes</string>
+    <string name="agent_local">Comando ACP local</string>
+    <string name="agent_local_note">Usa un programa que ya esté en el equipo.</string>
+    <string name="agent_chatgpt">Usa tu suscripción de ChatGPT. T3 Code instala y administra Codex.</string>
+    <string name="agent_existing">Usa el comando de Codex ya instalado.</string>
+    <string name="agent_configure">Configurar %1$s</string>
+    <string name="agent_computer">Usar en estos equipos</string>
+    <string name="agent_identity">Nombre de cuenta</string>
+    <string name="agent_color">Color, por ejemplo #36A395</string>
+    <string name="agent_config">Carpeta de configuración</string>
+    <string name="agent_second">Carpeta de cuenta independiente</string>
+    <string name="agent_launch">Argumentos de inicio</string>
+    <string name="agent_argument">Argumento %1$d</string>
+    <string name="agent_arg_add">Añadir un argumento</string>
+    <string name="agent_arg_remove">Quitar argumento %1$d</string>
+    <string name="agent_args">Argumentos</string>
+    <string name="agent_invalid_color">Usa # seguido de seis dígitos o letras de la A a la F.</string>
+    <string name="agent_invalid_variable">Empieza por una letra o _. Usa hasta 128 letras, cifras y guiones bajos.</string>
+    <string name="agent_saved_name">Vuelve a escribir el valor antes de cambiar el nombre del secreto.</string>
+    <string name="agent_trusted">Este comando se ejecuta con tus permisos en %1$s. Usa solo programas de confianza.</string>
+    <string name="agent_failed">No se pudo guardar en %1$s. Comprueba la lista antes de volver a intentarlo.</string>
+    <string name="agent_saved">Guardado en %1$s</string>
+    <string name="agent_reset">Restablecer valores predeterminados</string>
+    <string name="agent_remove_detail">Esto cambia la lista de modelos para todos en %1$s. Se conservan los chats.</string>
+    <string name="agent_advanced">Opciones avanzadas</string>
+</resources>

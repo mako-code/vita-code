@@ -1,0 +1,31 @@
+.gradle/
+build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+.DS_Store
+*.keystore
+*.jks
+/captures/
+*.gesture-telemetry.json
+__pycache__/
+# Whose Firebase project it is belongs to a relay and never into the app.
+google-services.json
+push.properties
+
+# Local credentials and release artifacts
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.key
+*.pem
+keystore.properties
+signing.properties
+*.apk
+*.aab
+*.idsig
+*.hprof
+*.perfetto-trace

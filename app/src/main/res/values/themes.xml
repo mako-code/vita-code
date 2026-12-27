@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Vita" parent="Theme.Vita.Light" />
+
+    <!-- For somebody whose app is always light or always dark, whatever the phone is. -->
+    <style name="Theme.Vita.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_mark_ink</item>
+        <!-- Also for somebody who comes from a notification or a link. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
+    </style>
+    <style name="Theme.Vita.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#181818</item>
+        <item name="android:windowSplashScreenBackground">#181818</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_mark</item>
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
+    </style>
+</resources>

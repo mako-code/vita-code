@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">暗号化せずに保存</string>
+    <string name="settings_plaintext_warning">%1$s は %2$s のシステムのキーチェーンを使用できません。保存すると、このコンピュータ上のファイルにログイン情報が暗号化されずに記録されます。ファイルを読める人はこのアカウントを利用できる可能性があります。</string>
+    <string name="settings_copilot_login">Copilot は GitHub CLI 経由でログインしています。GitHub CLI でログアウトするか、ここでアカウントを切り替えて Copilot 専用のログインを設定できます。</string>
+    <string name="settings_auth_unavailable">%1$s のログイン方法を読み込めませんでした。</string>
+</resources>

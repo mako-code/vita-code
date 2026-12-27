@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_news_from">%s 有新消息</string>
+    <string name="push_out_of_reach">这部手机目前无法连接到它。</string>
+</resources>

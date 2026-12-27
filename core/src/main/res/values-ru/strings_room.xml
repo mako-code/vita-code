@@ -1,0 +1,12 @@
+<resources>
+    <string name="room_level">Уровень %1$d</string>
+    <string name="room_achievements">Достижения</string>
+    <string name="room_has_grown">%1$s подрастает</string>
+    <string name="room_achievement">Достижение: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="one">%d достижение</item>
+        <item quantity="few">%d достижения</item>
+        <item quantity="many">%d достижений</item>
+        <item quantity="other">%d достижения</item>
+    </plurals>
+</resources>

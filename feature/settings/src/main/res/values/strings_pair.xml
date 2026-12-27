@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What to do on the computer to connect it. Settings, Sharing and access, Network access and Create link are written as T3 Code writes them in this language. -->
+    <string name="settings_pair_step_open">Open T3 Code on your computer</string>
+    <string name="settings_pair_step_page">Go to Settings, then Sharing &amp; access</string>
+    <string name="settings_pair_step_code">Choose Create link and hold the phone over the code</string>
+    <!-- What can be tried when a computer does not answer. -->
+    <string name="settings_pair_try_network">At home: both have to be on the same Wi-Fi. Guest networks keep devices apart.</string>
+    <string name="settings_pair_try_access">In T3 Code under Settings, Sharing &amp; access, Network access has to be on.</string>
+    <string name="settings_pair_try_tailnet">Away from home: turn on Tailscale on both and use the computer’s tailnet address.</string>
+    <string name="settings_pair_try_address">Compare it with the address on the computer, with the number at its end, such as :3773.</string>
+    <string name="settings_pair_try_version">T3 Code there may be old. Update it and make a new code.</string>
+</resources>

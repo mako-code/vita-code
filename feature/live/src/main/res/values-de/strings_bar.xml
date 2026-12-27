@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">Leeren</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">Alle Cookies löschen?</string>
+    <string name="live_clear_cache_question">Cache leeren?</string>
+    <string name="live_close_tab_question">Diesen Tab schließen?</string>
+    <string name="live_device_apps_word">Apps</string>
+    <string name="live_device_rotate_word">Drehen</string>
+    <string name="live_shut_down_question">%1$s ausschalten?</string>
+    <string name="live_shut_down_yes">Ausschalten</string>
+</resources>

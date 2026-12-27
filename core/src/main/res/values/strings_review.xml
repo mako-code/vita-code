@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Said about pull requests and changes. Numbers that arrive as text are already formatted. -->
+<resources>
+    <string name="review_words_check_passed">Passed</string>
+    <string name="review_words_check_failed">Failed</string>
+    <string name="review_words_check_action_required">Action required</string>
+    <string name="review_words_check_pending">Pending</string>
+    <string name="review_words_check_cancelled">Cancelled</string>
+    <string name="review_words_check_skipped">Skipped</string>
+    <!-- A check that ended without a verdict. -->
+    <string name="review_words_check_neutral">Neutral</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="one">%1$s check failing</item>
+        <item quantity="other">%1$s checks failing</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="one">%1$s check needs attention</item>
+        <item quantity="other">%1$s checks need attention</item>
+    </plurals>
+    <string name="review_words_checks_running">Checks running</string>
+    <!-- Checks that have not finished. -->
+    <plurals name="review_words_checks_pending">
+        <item quantity="one">%1$s pending</item>
+        <item quantity="other">%1$s pending</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">All checks passed</string>
+    <string name="review_words_checks_completed">Checks completed</string>
+    <string name="review_words_checks_none">No checks reported</string>
+    <!-- How many checks passed, out of all. -->
+    <string name="review_words_checks_passed_of">%1$s of %2$s</string>
+    <string name="review_words_changes_requested">Changes requested</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="one">%1$s reviewer</item>
+        <item quantity="other">%1$s reviewers</item>
+    </plurals>
+    <string name="review_words_approved_by">Approved by %1$s</string>
+    <!-- More than one person approved. -->
+    <string name="review_words_reviews_approved">Approved</string>
+    <!-- People who approved. -->
+    <plurals name="review_words_approved_count">
+        <item quantity="one">%1$s approved</item>
+        <item quantity="other">%1$s approved</item>
+    </plurals>
+    <!-- People commented without a verdict. -->
+    <string name="review_words_reviewed">Reviewed</string>
+    <!-- People who commented. -->
+    <plurals name="review_words_commented_count">
+        <item quantity="one">%1$s commented</item>
+        <item quantity="other">%1$s commented</item>
+    </plurals>
+    <string name="review_words_awaiting_review">Waiting for review</string>
+    <!-- People who were asked for a review and have not given one. -->
+    <plurals name="review_words_requested_count">
+        <item quantity="one">%1$s asked</item>
+        <item quantity="other">%1$s asked</item>
+    </plurals>
+    <string name="review_words_request_review">Request a review</string>
+    <string name="review_words_no_reviewers">Nobody asked yet</string>
+    <!-- %1$s is the name of a branch. -->
+    <string name="review_words_conflicts_with">Conflicts with %1$s</string>
+    <!-- %1$s is the name of a branch. -->
+    <string name="review_words_behind">Behind %1$s</string>
+    <!-- %2$s is the name of a branch. -->
+    <plurals name="review_words_behind_by">
+        <item quantity="one">%1$s commit behind %2$s</item>
+        <item quantity="other">%1$s commits behind %2$s</item>
+    </plurals>
+    <string name="review_words_up_to_date">Up to date</string>
+    <string name="review_words_no_conflicts">No conflicts</string>
+    <!-- The host says nothing about the state of the branch. -->
+    <string name="review_words_not_reported">Not reported</string>
+    <string name="review_words_merged_into">Merged into %1$s</string>
+    <string name="review_words_closed_without_merging">Closed without merging</string>
+    <string name="review_words_still_draft">Still a draft</string>
+    <string name="review_words_in_merge_queue">Number %1$d in the merge queue</string>
+    <string name="review_words_asked_for_changes">%1$s asked for changes</string>
+    <string name="review_words_not_ready">Not ready</string>
+    <string name="review_words_merges_by_itself">Merges by itself when ready</string>
+    <!-- Only running checks are missing. -->
+    <string name="review_words_almost_there">Almost there</string>
+    <string name="review_words_ready_to_merge">Ready to merge</string>
+    <!-- A pull request that is neither merged nor closed. -->
+    <string name="review_words_open">Open</string>
+    <!-- A later part of a list such as: Ready to merge, 2 approvals, checks passed. -->
+    <plurals name="review_words_part_approvals">
+        <item quantity="one">%1$s approval</item>
+        <item quantity="other">%1$s approvals</item>
+    </plurals>
+    <!-- A later part of a list such as: Ready to merge, approved. -->
+    <string name="review_words_part_approved">approved</string>
+    <!-- A later part of a list such as: Not ready, 2 checks failing. -->
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="one">%1$s check failing</item>
+        <item quantity="other">%1$s checks failing</item>
+    </plurals>
+    <!-- A later part of a list such as: Almost there, checks need attention. -->
+    <string name="review_words_part_checks_attention">checks need attention</string>
+    <!-- A later part of a list such as: Almost there, checks still running. -->
+    <string name="review_words_part_checks_running">checks still running</string>
+    <!-- A later part of a list such as: Ready to merge, checks passed. -->
+    <string name="review_words_part_checks_passed">checks passed</string>
+    <!-- Joins a state and one fact about it: Ready to merge, checks passed. -->
+    <string name="review_words_two">%1$s, %2$s</string>
+    <!-- Joins a state and two facts about it: Ready to merge, 2 approvals, checks passed. -->
+    <string name="review_words_three">%1$s, %2$s, %3$s</string>
+    <string name="review_words_merge_pull">Merge pull request</string>
+    <!-- GitLab calls a pull request a merge request. -->
+    <string name="review_words_merge_merge">Merge merge request</string>
+    <!-- For a host whose own word is not known. -->
+    <string name="review_words_merge_change">Merge change request</string>
+    <string name="review_words_close_pull">Close pull request</string>
+    <string name="review_words_close_merge">Close merge request</string>
+    <string name="review_words_close_change">Close change request</string>
+    <string name="review_words_reopen_pull">Reopen pull request</string>
+    <string name="review_words_reopen_merge">Reopen merge request</string>
+    <string name="review_words_reopen_change">Reopen change request</string>
+    <string name="review_words_mark_ready">Mark ready for review</string>
+    <string name="review_words_convert_to_draft">Convert to draft</string>
+    <string name="review_words_update_branch">Update branch</string>
+    <string name="review_words_merge_when_ready">Merge when ready</string>
+    <string name="review_words_cancel_auto_merge">Cancel auto-merge</string>
+    <string name="review_words_create_revert">Create a revert</string>
+    <string name="review_words_delete_branch">Delete branch</string>
+    <string name="review_words_approve_workflows">Approve workflows</string>
+    <string name="review_words_squash">Squash and merge</string>
+    <string name="review_words_merge_commit">Create a merge commit</string>
+    <string name="review_words_rebase">Rebase and merge</string>
+    <string name="review_words_fast_forward">Fast-forward merge</string>
+    <string name="review_words_squash_detail">Combine the commits into one</string>
+    <string name="review_words_merge_commit_detail">Keep the commits and add a merge commit</string>
+    <string name="review_words_rebase_detail">Add the commits without a merge commit</string>
+    <string name="review_words_fast_forward_detail">Add the commits as they are. The branch must contain the base</string>
+    <string name="review_words_block_merged">This has already been merged.</string>
+    <string name="review_words_block_closed">Reopen it before merging.</string>
+    <string name="review_words_block_read_only">This phone may read here but not change anything.</string>
+    <!-- %1$s is a product such as GitHub. -->
+    <string name="review_words_block_host">%1$s doesn’t support merging from here.</string>
+    <string name="review_words_block_account">Your account can’t merge here.</string>
+    <string name="review_words_block_draft">Mark this draft ready for review before merging.</string>
+    <!-- %1$s is the name of a branch. -->
+    <string name="review_words_block_conflicts">Resolve the conflicts with %1$s before merging.</string>
+    <string name="review_words_block_threads">Resolve all review threads before merging.</string>
+    <string name="review_words_block_methods">This repository allows no merge method.</string>
+    <!-- A stack is a row of pull requests that build on each other. -->
+    <string name="review_words_stack_gone">#%1$d is no longer in the stack. Refresh it.</string>
+    <string name="review_words_stack_done">Nothing in this stack is left to merge up to here.</string>
+    <!-- A layer is one pull request of a stack. -->
+    <string name="review_words_stack_closed">Reopen the closed layers before merging this stack.</string>
+    <string name="review_words_stack_draft">Mark every layer being merged ready for review.</string>
+    <string name="review_words_stack_stale">Refresh the stack to load its latest versions before merging.</string>
+    <string name="review_words_patch_cut">This diff is cut off at the size limit.</string>
+    <string name="review_words_patch_unreadable">This diff has a format that can’t be laid out, so it is shown as sent.</string>
+    <!-- A view is a saved set of filters. -->
+    <string name="review_words_view_name_missing">Enter a name for this view.</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="one">Use %1$s character or fewer.</item>
+        <item quantity="other">Use %1$s characters or fewer.</item>
+    </plurals>
+    <string name="review_words_view_name_taken">A view with this name already exists.</string>
+    <!-- Stands where a product name such as GitHub would: Open on the host. -->
+    <string name="review_words_unknown_host">the host</string>
+    <string name="review_words_peer_silent">The computer did not answer. Try again.</string>
+    <!-- Kind of changed files, next to a number of lines. -->
+    <string name="review_words_code">Code</string>
+    <!-- Kind of changed files. -->
+    <string name="review_words_tests">Tests</string>
+    <!-- Kind of changed files: stand-ins for tests. -->
+    <string name="review_words_mocks">Mocks</string>
+    <!-- Kind of changed files: written by a program. -->
+    <string name="review_words_generated">Generated</string>
+    <!-- Kind of changed files: documentation. -->
+    <string name="review_words_docs">Docs</string>
+</resources>

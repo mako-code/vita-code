@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Este computador não está mais pareado.</string>
+    <string name="composer_choose_computer">Escolher outro computador</string>
+    <string name="composer_setup_hosts">Configurar hosts de código</string>
+    <string name="composer_hosts_unavailable">Não foi possível carregar os hosts de código.</string>
+    <string name="composer_public_of">Públicos · %1$s</string>
+    <string name="composer_forget_token">Esquecer token</string>
+    <string name="composer_private_access">Incluir privados</string>
+    <string name="composer_fork_label">Fork</string>
+    <string name="composer_archived_label">Arquivado</string>
+    <string name="composer_token_refused">O GitHub negou o acesso. Verifique o token e as permissões dos repositórios.</string>
+    <string name="composer_repo_limit">O limite de solicitações do GitHub foi atingido. Tente de novo mais tarde.</string>
+    <string name="composer_repos_unavailable">Não foi possível carregar os repositórios. Você ainda pode digitar proprietário/nome.</string>
+    <string name="composer_change_token">Trocar token</string>
+    <string name="composer_repos_empty">Não há repositórios para exibir. Digite proprietário/nome para buscar no computador.</string>
+    <string name="composer_repos_no_matches">Nenhum resultado nos repositórios já carregados.</string>
+    <string name="composer_load_more_repos">Carregar mais repositórios</string>
+    <string name="composer_filter_repos">Buscar ou digitar proprietário/nome</string>
+    <string name="composer_token_note">Use um token de acesso refinado que permita apenas a leitura de metadados dos repositórios escolhidos. O Vita o envia somente ao GitHub e o descarta quando você sai da lista. O computador ainda precisa de acesso para clonar.</string>
+    <string name="composer_github_token">Token de acesso do GitHub</string>
+    <string name="composer_load_repos">Carregar repositórios</string>
+</resources>

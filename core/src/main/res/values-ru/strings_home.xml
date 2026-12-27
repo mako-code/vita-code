@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Без проекта</string>
+    <string name="core_home_until_woken">Пока не разбудите</string>
+    <string name="core_home_this_morning">Сегодня утром</string>
+    <string name="core_home_this_afternoon">Сегодня днём</string>
+    <string name="core_home_this_evening">Сегодня вечером</string>
+    <string name="core_home_tomorrow">Завтра</string>
+    <string name="core_home_next_week">На следующей неделе</string>
+    <string name="core_home_next_weekday">Через неделю, %1$s</string>
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">Через %1$d минуту</item>
+        <item quantity="few">Через %1$d минуты</item>
+        <item quantity="many">Через %1$d минут</item>
+        <item quantity="other">Через %1$d минуты</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">Через %1$d час</item>
+        <item quantity="few">Через %1$d часа</item>
+        <item quantity="many">Через %1$d часов</item>
+        <item quantity="other">Через %1$d часа</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">Через %1$d день</item>
+        <item quantity="few">Через %1$d дня</item>
+        <item quantity="many">Через %1$d дней</item>
+        <item quantity="other">Через %1$d дня</item>
+    </plurals>
+    <string name="core_home_wakes_now">сейчас</string>
+    <string name="core_home_wakes_in_minutes">%1$dм</string>
+    <string name="core_home_wakes_in_hours">%1$dч</string>
+    <string name="core_home_wakes_in_days">%1$dд</string>
+    <string name="core_home_snooze_waits_on_user">Этот тред ждёт вас. Ответьте, прежде чем его откладывать.</string>
+    <string name="core_home_snooze_guest">Гость отправил сообщение в этот тред. Прочитайте его, прежде чем откладывать тред.</string>
+    <string name="core_home_snooze_starting">Этот тред ещё запускается. Повторите попытку, когда он начнёт работать.</string>
+</resources>

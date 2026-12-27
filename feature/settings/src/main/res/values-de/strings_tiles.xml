@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_tile">Vor einem Thread</string>
+    <string name="settings_tile_sign_progress">Eigenes Zeichen</string>
+    <string name="settings_tile_sign">Eigenes Zeichen, immer still</string>
+    <string name="settings_tile_state">Zustand</string>
+    <string name="settings_tile_agent">Agent</string>
+    <string name="settings_tile_emoji">Emoji</string>
+    <string name="settings_tile_letter">Buchstabe</string>
+    <string name="settings_tile_nothing">Nichts</string>
+    <string name="settings_tile_pictures">Bilder der Projekte</string>
+    <string name="settings_tile_pictures_about">Das eigene Bild eines Projekts steht vor seinem Zeichen</string>
+    <string name="settings_tile_works">Vergleicht beide Designs</string>
+    <string name="settings_tile_asks">Möchte einen Befehl ausführen</string>
+</resources>

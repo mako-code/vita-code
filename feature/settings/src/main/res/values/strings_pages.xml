@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_advanced">Advanced</string>
+    <!-- Unfolds what stands under Advanced -->
+    <string name="settings_show">Show</string>
+    <!-- Spoken for a row whose choices are out of sight -->
+    <string name="settings_folded">Closed</string>
+    <!-- Spoken for a row whose choices stand below it -->
+    <string name="settings_unfolded">Open</string>
+    <string name="settings_about_computers">Connect this phone to T3 Code on your computer</string>
+    <string name="settings_about_agents">Accounts, what they may do, limits</string>
+    <string name="settings_about_chat">Sending, dictation, read aloud, writing help</string>
+    <string name="settings_about_threads">Swipes, settling, what a row shows</string>
+    <string name="settings_about_code">Code hosts, branches, merging</string>
+    <string name="settings_about_notifications">When an agent needs you or is done</string>
+    <string name="settings_about_look">Colors, wave, text size</string>
+    <string name="settings_about_about">Tour, privacy, storage, experiments</string>
+    <string name="settings_about_connect">Reach your computers from anywhere</string>
+    <string name="settings_about_tools">Services your agents can use</string>
+    <string name="settings_about_help">Polish, draft a reply, catch me up, recaps</string>
+    <string name="settings_about_hosts">Where your repositories live, such as GitHub</string>
+    <string name="settings_about_trackers">Linear, Jira and others</string>
+    <string name="settings_page_code">Projects and Git</string>
+    <string name="settings_page_look">Appearance and language</string>
+    <string name="settings_page_experiments">Experiments</string>
+    <!-- Marks a feature that is still being built -->
+    <string name="settings_experiment">Experiment</string>
+    <string name="settings_scope_both">Both computers</string>
+    <!-- %1$s is a project, %2$s one or several computers -->
+    <string name="settings_scope_project_on">%1$s on %2$s</string>
+    <string name="settings_agents_may">What agents may do</string>
+    <string name="settings_where">Where agents work</string>
+    <string name="settings_where_project">As the project says</string>
+    <string name="settings_where_project_detail">Uses its t3.json. Without one, your own folder.</string>
+    <string name="settings_where_folder">In your folder</string>
+    <string name="settings_where_folder_detail">Changes show up in the files you have open.</string>
+    <!-- One of several answers to Where agents work -->
+    <string name="settings_where_copy">In a copy of its own</string>
+    <string name="settings_where_copy_detail">A Git worktree. Your files stay as they are until you merge.</string>
+    <string name="settings_browser_use">Use the preview browser</string>
+    <string name="settings_browser_use_detail">Agents can open and test pages in T3 Code’s browser.</string>
+    <string name="settings_copies_remote">Start copies from the newest pushed commit</string>
+    <string name="settings_copies_remote_detail">Without a remote branch, from your local one.</string>
+    <string name="settings_always_allowed">Always allowed</string>
+    <string name="settings_always_allowed_detail">Tools agents use without asking.</string>
+    <string name="settings_limit_reached">When a limit is reached</string>
+    <string name="settings_limit_go_on">Go on when the limit resets</string>
+    <string name="settings_suggest_cost">Uses a little more of your limit after each turn.</string>
+    <string name="settings_agent_checks">Look for agent updates</string>
+    <string name="settings_agent_versions">Versions of the agents</string>
+    <string name="settings_reports">Problem reports to T3</string>
+    <!-- When a message reaches an agent that works -->
+    <string name="settings_right_away">Right away</string>
+    <string name="settings_right_away_detail">The agent reads it while it works.</string>
+    <!-- When a message reaches an agent that works -->
+    <string name="settings_when_done">When it is done</string>
+    <string name="settings_when_done_detail">Your message waits for its turn.</string>
+    <string name="settings_tool_calls_all_detail">Every command and edit.</string>
+    <string name="settings_chat_helpers">Voice and writing</string>
+    <string name="settings_vibrate">Vibrate while an answer arrives</string>
+    <string name="settings_math_show">Show formulas as math</string>
+    <string name="settings_picture_hosts_detail">Their pictures load in threads without asking.</string>
+    <string name="settings_audio">Send audio instead of text</string>
+    <string name="settings_audio_detail">Only to models that understand audio.</string>
+    <string name="settings_mic_headset_wired">Wired headset</string>
+    <string name="settings_mic_headset_bluetooth">Bluetooth headset</string>
+    <!-- A heading. %1$s is a computer -->
+    <string name="settings_for_everyone">On %1$s, for everyone who uses it</string>
+    <string name="settings_order">Order</string>
+    <string name="settings_order_new">Newest first</string>
+    <string name="settings_order_new_detail">Under Today, Yesterday and Earlier.</string>
+    <string name="settings_order_hand">By hand</string>
+    <string name="settings_order_hand_detail">You put threads in the order you like.</string>
+    <string name="settings_rows_standard">Standard</string>
+    <string name="settings_rows_own">My own</string>
+    <string name="settings_same_project">Same project on several computers</string>
+    <string name="settings_settle_auto">Settle automatically</string>
+    <string name="settings_settle_auto_detail">Puts finished threads aside. Nothing is deleted.</string>
+    <string name="settings_settle_idle">After days without activity</string>
+    <!-- %1$s is a computer whose settings all others take over -->
+    <string name="settings_settle_like">Use those of %1$s everywhere</string>
+    <string name="settings_branches">Branches and merging</string>
+    <string name="settings_hosts_other">Other code hosts</string>
+    <string name="settings_host_offer">Offer this host</string>
+    <string name="settings_host_offer_detail">When you add or publish a project.</string>
+    <string name="settings_trackers_old">Update T3 Code on your computers to connect an issue tracker.</string>
+    <string name="settings_gateway_turn_on">The MCP gateway is off. Turn it on above to use sign-ins here.</string>
+    <!-- The app speaks the language of the phone -->
+    <string name="settings_language_phone">As the phone</string>
+    <!-- The bar at the bottom opens into the places of the app -->
+    <string name="settings_places">Places in the bar</string>
+    <string name="settings_places_detail">Home and Settings always stay.</string>
+    <string name="settings_places_all">Show all places</string>
+    <string name="settings_code_and_terminal">Code and terminal</string>
+    <string name="settings_fast_copies">Fast copies for agents</string>
+    <string name="settings_shorten">Shorten long threads ahead of time</string>
+    <string name="settings_task_checkout_detail">Changes show up in the project’s own files.</string>
+    <string name="settings_task_folder_detail">A folder you name, such as a worktree you already have.</string>
+    <!-- Words people may search for, separated by commas. Not shown. -->
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,sign in,git</string>
+    <string name="settings_terms_trackers">linear,jira,issues,tickets</string>
+    <!-- Words people may search for, separated by commas. Not shown. -->
+    <string name="settings_terms_limits">usage bars,used,remaining,percent</string>
+    <!-- How many computers are connected -->
+    <plurals name="settings_connected">
+        <item quantity="one">%1$d connected</item>
+        <item quantity="other">%1$d connected</item>
+    </plurals>
+    <plurals name="settings_not_reached">
+        <item quantity="one">%1$d computer can’t be reached</item>
+        <item quantity="other">%1$d computers can’t be reached</item>
+    </plurals>
+    <!-- What a change applies to -->
+    <plurals name="settings_scope_every">
+        <item quantity="one">%1$d computer</item>
+        <item quantity="other">All %1$d computers</item>
+    </plurals>
+    <string name="settings_tour">Tour</string>
+    <string name="settings_tour_detail">Shows what is where, with examples.</string>
+</resources>

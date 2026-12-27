@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Kontingentquellen</string>
+    <string name="service_add_limits">Kontingentquelle hinzufügen</string>
+    <string name="service_writing">Textgeneratoren</string>
+    <string name="service_add_writing">Textgenerator hinzufügen</string>
+    <string name="service_http">HTTP-Kontingentquelle</string>
+    <string name="service_hub">CLIProxyAPI-Hub</string>
+    <string name="service_compatible">OpenAI-kompatible API</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Gib eine HTTP- oder HTTPS-Adresse ohne Benutzername oder Passwort ein.</string>
+    <string name="service_base">Gib die Basis-URL ohne Abfrage oder Fragment ein.</string>
+    <string name="service_changed">Der Schlüssel gehört zur alten Adresse. Gib einen neuen Schlüssel ein oder stelle die alte Adresse wieder her.</string>
+    <string name="service_required">Gib den Verwaltungsschlüssel ein.</string>
+    <string name="service_management">Verwaltungsschlüssel</string>
+    <string name="service_key">API-Schlüssel (optional)</string>
+    <string name="service_saved">Schlüssel gespeichert. Zum Behalten leer lassen.</string>
+    <string name="service_forget">Gespeicherten Schlüssel entfernen</string>
+    <string name="service_taken">Diese Adresse wird auf %1$s schon verwendet.</string>
+    <string name="service_unsafe">Diese Adresse nutzt unverschlüsseltes HTTP. Andere im Netzwerk könnten die Daten mitlesen.</string>
+    <string name="service_trust">Mit %1$s verbinden?</string>
+    <string name="service_quota_detail">%1$s ruft hier die Nutzungslimits ab und sendet den Schlüssel, falls du einen angibst.</string>
+    <string name="service_write_detail">%1$s fragt die Modelle dieser API ab. Wenn du später eines wählst, erhält der Dienst den Text zur Überarbeitung.</string>
+    <string name="service_failed">Modelle konnten nicht geladen werden. Prüfe Adresse und Schlüssel.</string>
+    <string name="service_quota_failed">Kontingent konnte nicht abgerufen werden</string>
+    <string name="service_pick">Modell für die Textkorrektur wählen</string>
+    <string name="service_custom">Eigener Server</string>
+    <string name="service_review">Wird für die Textkorrektur genutzt. Wähle vor dem Abschalten ein anderes Modell.</string>
+</resources>

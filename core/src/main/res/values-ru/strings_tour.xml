@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Одна панель для всего</string>
+    <string name="core_tour_bar_line">Коснитесь названия, чтобы перейти, или плюса, чтобы начать новое.</string>
+    <string name="core_tour_rail_line">Все разделы здесь, сбоку. Плюс начинает новое.</string>
+    <string name="core_tour_thread">Удерживайте тред</string>
+    <string name="core_tour_thread_line">Всё в одном меню: закрепить, отложить, разобрать.</string>
+    <string name="core_tour_answer">Отвечайте прямо здесь</string>
+    <string name="core_tour_answer_line">Разрешите или отклоните, и агент продолжит.</string>
+    <string name="core_tour_send">Удерживайте «Отправить», чтобы улучшить текст</string>
+    <string name="core_tour_send_line">Пишите как получится. Удерживайте «Отправить», и текст станет ясным.</string>
+    <string name="core_tour_push">Сдвиньте шапку в сторону</string>
+    <string name="core_tour_push_line">Появится следующий чат, где агент работает или ждёт вас.</string>
+    <string name="core_tour_model">Выберите, кто сделает работу</string>
+    <string name="core_tour_model_line">Коснитесь модели, чтобы сменить её или глубину размышлений.</string>
+    <string name="core_tour_count">%1$d из %2$d</string>
+    <string name="core_tour_leave">Закончить обзор</string>
+    <string name="core_tour_next">Далее</string>
+    <string name="core_tour_done">Готово</string>
+</resources>

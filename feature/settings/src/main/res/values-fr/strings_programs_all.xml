@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">Mettre à jour tous les agents</string>
+    <string name="program_all_note">Ces programmes seront mis à jour pour tout le monde sur les ordinateurs ci-dessous. Gardez cette fenêtre ouverte jusqu’à la fin.</string>
+    <string name="program_all_start">Lancer les mises à jour</string>
+</resources>

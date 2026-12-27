@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">Enregistrer comme prompt</string>
+    <string name="core_prompt_saved">Enregistré. Tapez / pour l’utiliser.</string>
+    <string name="core_prompt_there">Vous avez déjà ce prompt.</string>
+</resources>

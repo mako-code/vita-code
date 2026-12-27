@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">Show in Usage</string>
+    <string name="settings_usage_access_allow">Allow usage access for %1$s?</string>
+    <string name="settings_usage_access_deny">Stop usage access for %1$s?</string>
+    <string name="settings_usage_access_detail">This changes what T3 Code can read on %1$s for everyone who uses that computer.</string>
+</resources>

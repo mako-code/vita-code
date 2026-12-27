@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Jeden pasek do wszystkiego</string>
+    <string name="core_tour_bar_line">Dotknij nazwy, by przejść gdzie indziej, a plusa, by zacząć coś nowego.</string>
+    <string name="core_tour_rail_line">Wszystkie miejsca są tu z boku. Plus zaczyna coś nowego.</string>
+    <string name="core_tour_thread">Przytrzymaj wątek</string>
+    <string name="core_tour_thread_line">Wszystko w jednym menu: przypnij, uśpij, dokończ.</string>
+    <string name="core_tour_answer">Odpowiedz od razu tutaj</string>
+    <string name="core_tour_answer_line">Zezwól lub odmów, a agent ruszy dalej.</string>
+    <string name="core_tour_send">Przytrzymaj Wyślij, żeby dopracować</string>
+    <string name="core_tour_send_line">Pisz, jak leci. Przytrzymaj Wyślij, a tekst się uporządkuje.</string>
+    <string name="core_tour_push">Przesuń nagłówek w bok</string>
+    <string name="core_tour_push_line">Pojawi się następny czat, który pracuje lub czeka.</string>
+    <string name="core_tour_model">Wybierz, kto wykona pracę</string>
+    <string name="core_tour_model_line">Dotknij modelu, by go zmienić albo ustawić, jak mocno myśli.</string>
+    <string name="core_tour_count">%1$d z %2$d</string>
+    <string name="core_tour_leave">Zakończ pokaz</string>
+    <string name="core_tour_next">Dalej</string>
+    <string name="core_tour_done">Gotowe</string>
+</resources>

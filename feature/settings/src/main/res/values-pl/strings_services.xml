@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Źródła limitów</string>
+    <string name="service_add_limits">Dodaj źródło limitów</string>
+    <string name="service_writing">Generatory tekstu</string>
+    <string name="service_add_writing">Dodaj generator tekstu</string>
+    <string name="service_http">Źródło limitów HTTP</string>
+    <string name="service_hub">Centrum CLIProxyAPI</string>
+    <string name="service_compatible">API zgodne z OpenAI</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Podaj adres HTTP lub HTTPS bez nazwy użytkownika i hasła.</string>
+    <string name="service_base">Podaj bazowy URL bez zapytania i fragmentu.</string>
+    <string name="service_changed">Zapisany klucz dotyczy starego adresu. Wpisz nowy klucz albo przywróć poprzedni adres.</string>
+    <string name="service_required">Podaj klucz zarządzania.</string>
+    <string name="service_management">Klucz zarządzania</string>
+    <string name="service_key">Klucz API (opcjonalnie)</string>
+    <string name="service_saved">Klucz zapisany. Aby go zachować, zostaw to pole puste.</string>
+    <string name="service_forget">Usuń zapisany klucz</string>
+    <string name="service_taken">Ten adres jest już używany na komputerze %1$s.</string>
+    <string name="service_unsafe">Adres korzysta z nieszyfrowanego HTTP. Inni użytkownicy sieci mogą zobaczyć przesyłane dane.</string>
+    <string name="service_trust">Połączyć z %1$s?</string>
+    <string name="service_quota_detail">Komputer %1$s sprawdzi tu limity użycia i prześle klucz, jeśli go podasz.</string>
+    <string name="service_write_detail">Komputer %1$s pobierze listę modeli z tego API. Jeśli wybierzesz któryś z nich, tekst do poprawy trafi do tej usługi.</string>
+    <string name="service_failed">Nie udało się pobrać modeli. Sprawdź adres i klucz.</string>
+    <string name="service_quota_failed">Nie udało się odczytać limitów</string>
+    <string name="service_pick">Wybierz model do korekty tekstu</string>
+    <string name="service_custom">Własny serwer</string>
+    <string name="service_review">Służy do korekty tekstu. Przed wyłączeniem usługi wybierz inny model.</string>
+</resources>

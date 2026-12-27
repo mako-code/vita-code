@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sentences of ComposerWords in :protocol: models, Git, approvals, sending and moving threads. -->
+<resources>
+    <!-- Models. name is an agent such as Claude. -->
+    <string name="core_composer_choose_model">Choose a model first.</string>
+    <string name="core_composer_agent_gone">This model’s agent is no longer set up.</string>
+    <!-- %1$s is the organization that manages the computer, %2$s is an agent such as Claude. -->
+    <string name="core_composer_not_allowed_by">%1$s does not allow %2$s.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_not_allowed">Your organization does not allow %1$s.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_off_for_project">%1$s is turned off for this project.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_turned_off">%1$s is turned off.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <!-- The placeholder is an agent whose first check is not done yet. -->
+    <string name="core_composer_checking">Checking %1$s</string>
+    <string name="core_composer_not_installed">%1$s is not installed.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_signed_out">%1$s is signed out.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_set_up_first">Set up %1$s on that computer first.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_update_for_model">Update %1$s on that computer to use this model.</string>
+    <!-- %1$s is an agent such as Claude. -->
+    <string name="core_composer_version_not_supported">%1$s’s version is not supported.</string>
+    <string name="core_composer_fast_option">Fast</string>
+    <!-- What an agent may do without asking. -->
+    <string name="core_composer_mode_asks">Ask before everything</string>
+    <string name="core_composer_mode_asks_detail">Asks before commands and file changes.</string>
+    <string name="core_composer_mode_edits">Edit files, ask for the rest</string>
+    <string name="core_composer_mode_edits_detail">Changes files by itself. Asks before commands.</string>
+    <string name="core_composer_mode_auto">Decide by itself</string>
+    <string name="core_composer_mode_auto_detail">Approves routine steps itself and asks about the others.</string>
+    <string name="core_composer_mode_full">Full access</string>
+    <string name="core_composer_mode_full_detail">Runs commands and changes files without asking.</string>
+    <!-- %1$s is the organization that manages the computer, %2$s is a permission level such as “Ask before everything”. -->
+    <string name="core_composer_mode_limit_by">The policy of %1$s allows up to “%2$s”.</string>
+    <!-- %1$s is a permission level such as “Ask before everything”. -->
+    <string name="core_composer_mode_limit">Your organization’s policy allows up to “%1$s”.</string>
+    <string name="core_composer_auto_off_by_organization">Your organization’s Claude settings do not allow this.</string>
+    <string name="core_composer_auto_off_by_user">Your Claude settings do not allow this.</string>
+    <string name="core_composer_auto_off_by_project">This project’s Claude settings do not allow this.</string>
+    <string name="core_composer_auto_off">Claude’s settings do not allow this.</string>
+    <!-- Git. PR, MR and change request are the names forges give the same thing. -->
+    <string name="core_composer_not_repository">Not a Git repository</string>
+    <string name="core_composer_no_branch">No branch checked out</string>
+    <!-- %1$d is how many. -->
+    <plurals name="core_composer_files_changed">
+        <item quantity="one">%1$d file changed</item>
+        <item quantity="other">%1$d files changed</item>
+    </plurals>
+    <!-- %1$d is how many. -->
+    <plurals name="core_composer_commits_ahead">
+        <item quantity="one">%1$d commit ahead</item>
+        <item quantity="other">%1$d commits ahead</item>
+    </plurals>
+    <!-- %1$d is how many. -->
+    <plurals name="core_composer_commits_behind">
+        <item quantity="one">%1$d commit behind</item>
+        <item quantity="other">%1$d commits behind</item>
+    </plurals>
+    <string name="core_composer_up_to_date">Up to date</string>
+    <!-- %1$d is its number. -->
+    <string name="core_composer_pull_request_number">PR #%1$d</string>
+    <!-- %1$d is its number. -->
+    <string name="core_composer_merge_request_number">MR #%1$d</string>
+    <!-- %1$d is its number. -->
+    <string name="core_composer_change_request_number">Change request #%1$d</string>
+    <string name="core_composer_view_pull_request">View PR</string>
+    <string name="core_composer_view_merge_request">View MR</string>
+    <string name="core_composer_view_change_request">View change request</string>
+    <string name="core_composer_create_pull_request">Create PR</string>
+    <string name="core_composer_create_merge_request">Create MR</string>
+    <string name="core_composer_create_change_request">Create change request</string>
+    <string name="core_composer_push_pull_request">Push &amp; create PR</string>
+    <string name="core_composer_push_merge_request">Push &amp; create MR</string>
+    <string name="core_composer_push_change_request">Push &amp; create change request</string>
+    <string name="core_composer_commit_pull_request">Commit, push &amp; PR</string>
+    <string name="core_composer_commit_merge_request">Commit, push &amp; MR</string>
+    <string name="core_composer_commit_change_request">Commit, push &amp; change request</string>
+    <string name="core_composer_commit_step">Commit</string>
+    <string name="core_composer_commit_push_step">Commit &amp; push</string>
+    <string name="core_composer_push_step">Push</string>
+    <string name="core_composer_pull_step">Pull</string>
+    <string name="core_composer_sync_step">Sync branch</string>
+    <string name="core_composer_git_busy">Git is already at work here.</string>
+    <string name="core_composer_git_unknown">The state of this folder is not known yet.</string>
+    <string name="core_composer_no_remote">Add a remote called “origin” first.</string>
+    <string name="core_composer_folder_not_repository">This folder is not a Git repository.</string>
+    <string name="core_composer_branch_first">Check out a branch first.</string>
+    <string name="core_composer_commit_first">Commit your changes first.</string>
+    <string name="core_composer_pull_first">Pull first. The branch is behind.</string>
+    <string name="core_composer_nothing_to_push">No local commits to push.</string>
+    <string name="core_composer_nothing_to_request">No local commits to include.</string>
+    <string name="core_composer_nothing_to_commit">There is nothing to commit.</string>
+    <string name="core_composer_diverged">This branch and its remote have both moved on. Rebase or merge first.</string>
+    <!-- Queue and usage limits. -->
+    <string name="core_composer_queued_message">Queued message</string>
+    <!-- %1$d is how many. -->
+    <plurals name="core_composer_saved_resets">
+        <item quantity="one">%1$d saved reset</item>
+        <item quantity="other">%1$d saved resets</item>
+    </plurals>
+    <!-- %1$s is what the server calls this kind of reset, %2$d is how many. -->
+    <plurals name="core_composer_saved_resets_of">
+        <item quantity="one">%1$s · %2$d left</item>
+        <item quantity="other">%1$s · %2$d left</item>
+    </plurals>
+    <string name="core_composer_saved_reset_detail">It clears the current usage limits of this account.</string>
+    <!-- Sending. machine is a computer's name, file a file's. -->
+    <!-- %1$s is a computer's name. -->
+    <string name="core_composer_not_connected">%1$s isn’t connected.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="core_composer_refused">%1$s refused this.</string>
+    <string name="core_composer_message_not_saved">This phone could not save the message.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="core_composer_project_gone">That project is no longer on %1$s.</string>
+    <string name="core_composer_worktree_changed">The pull request’s worktree has local changes and could not update. Resolve them, then try again.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="core_composer_pictures_not_stored">%1$s did not store the pictures.</string>
+    <!-- %1$s is a branch, %2$s the reason the computer gave. -->
+    <string name="core_composer_branch_not_switched">Could not switch to %1$s. %2$s</string>
+    <string name="core_composer_thread_archived">Archived threads can’t receive messages. Unarchive the thread to send this.</string>
+    <string name="core_composer_thread_deleted">That thread was deleted, so what you wrote is here as a new task.</string>
+    <!-- %1$s is a file's name. -->
+    <string name="core_composer_file_gone">%1$s is no longer on this phone. Attach it again.</string>
+    <string name="core_composer_upload_failed">The upload failed.</string>
+    <string name="core_composer_machine_gone">That computer is no longer paired.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="core_composer_upload_not_offered">%1$s gave no place to upload to.</string>
+    <!-- %1$s is a file's name, %2$d is an HTTP status such as 404. -->
+    <string name="core_composer_upload_not_accepted">%1$s was not accepted (error %2$d).</string>
+    <!-- %1$s is a file's name, %2$d is an HTTP status such as 404. -->
+    <string name="core_composer_upload_not_finished">%1$s did not upload (error %2$d).</string>
+    <!-- Notes above the message box, kept with a draft. -->
+    <string name="core_composer_model_unavailable">The requested model isn’t available, so your default is used.</string>
+    <!-- %1$s is its number. -->
+    <string name="core_composer_pull_request_not_loaded">Pull request #%1$s couldn’t be loaded, so this task starts from your default branch.</string>
+    <string name="core_composer_edit_returned">That message already started. Your edit is back in the message box.</string>
+    <string name="core_composer_edit_discarded">That message already started, so the edit was discarded.</string>
+    <string name="core_composer_model_not_saved">The model was not saved on the thread. It is used with your next message.</string>
+    <string name="core_composer_task_not_started">The task did not start.</string>
+    <string name="core_composer_side_chat_not_started">The side chat did not start.</string>
+    <!-- Moving a thread to another computer. -->
+    <string name="core_composer_move_not_saved">This phone could not save the move, so it was not started.</string>
+    <string name="core_composer_move_machine_gone">The thread’s computer is no longer paired.</string>
+    <string name="core_composer_move_thread_gone">This thread is no longer there.</string>
+    <string name="core_composer_move_under_way">This thread is already moving.</string>
+    <string name="core_composer_move_message_waiting">A message is still waiting to send from this phone. Send or discard it first.</string>
+</resources>

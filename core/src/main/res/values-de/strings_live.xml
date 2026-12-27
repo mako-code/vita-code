@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Prozess läuft</string>
+    <string name="core_live_terminal_ready">Bereit</string>
+    <string name="core_live_terminal_starting">Startet</string>
+    <string name="core_live_terminal_exited">Beendet</string>
+    <string name="core_live_terminal_error">Fehler</string>
+    <string name="core_live_terminal_none">Nicht gestartet</string>
+    <string name="core_live_new_terminal">Neues Terminal öffnen</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d Tab offen</item>
+        <item quantity="other">%1$d Tabs offen</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d Gerät offen</item>
+        <item quantity="other">%1$d Geräte offen</item>
+    </plurals>
+    <string name="core_live_open_browser">Browser öffnen, %1$s</string>
+    <string name="core_live_open_full_screen">im Vollbild zu öffnen</string>
+    <string name="core_live_close_float">Schwebende Vorschau schließen</string>
+    <string name="core_live_new_tab">Neuer Tab</string>
+    <string name="core_live_control_connecting">Verbindet…</string>
+    <string name="core_live_control_read_only">Nur ansehen</string>
+    <string name="core_live_control_you">Du steuerst</string>
+    <string name="core_live_control_agent">Agent steuert</string>
+    <string name="core_live_control_other">Jemand anderes steuert</string>
+    <string name="core_live_control_watching">Du siehst zu</string>
+    <string name="core_live_setup_libraries">Diesem Computer fehlen Bibliotheken, die sein Browser braucht. Führe dort einmal diesen Befehl aus und versuche es dann erneut.</string>
+    <string name="core_live_setup_sandbox">Dieser Computer blockiert die Sandbox, in der sein Browser läuft. Führe dort einmal diesen Befehl aus und versuche es dann erneut.</string>
+    <string name="core_live_answered_error">Der Computer hat mit einem Fehler geantwortet (%1$d).</string>
+    <string name="core_live_files_refused">Der Computer hat die Dateien abgelehnt.</string>
+    <string name="core_live_no_room">Auf diesem Handy ist kein Platz für die Datei.</string>
+    <string name="core_live_cannot_write">Dieses Handy kann die Datei nicht schreiben.</string>
+</resources>

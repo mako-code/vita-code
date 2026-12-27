@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Zadanie w toku</string>
+    <string name="core_live_terminal_ready">Gotowy</string>
+    <string name="core_live_terminal_starting">Uruchamianie</string>
+    <string name="core_live_terminal_exited">Zakończony</string>
+    <string name="core_live_terminal_error">Błąd</string>
+    <string name="core_live_terminal_none">Nieuruchomiony</string>
+    <string name="core_live_new_terminal">Otwórz nowy terminal</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d otwarta karta</item>
+        <item quantity="few">%1$d otwarte karty</item>
+        <item quantity="many">%1$d otwartych kart</item>
+        <item quantity="other">%1$d otwartych kart</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d otwarte urządzenie</item>
+        <item quantity="few">%1$d otwarte urządzenia</item>
+        <item quantity="many">%1$d otwartych urządzeń</item>
+        <item quantity="other">%1$d otwartych urządzeń</item>
+    </plurals>
+    <string name="core_live_open_browser">Otwórz przeglądarkę, %1$s</string>
+    <string name="core_live_open_full_screen">otworzyć na pełnym ekranie</string>
+    <string name="core_live_close_float">Zamknij pływający podgląd</string>
+    <string name="core_live_new_tab">Nowa karta</string>
+    <string name="core_live_control_connecting">Łączenie…</string>
+    <string name="core_live_control_read_only">Tylko odczyt</string>
+    <string name="core_live_control_you">Ty sterujesz</string>
+    <string name="core_live_control_agent">Steruje agent</string>
+    <string name="core_live_control_other">Steruje ktoś inny</string>
+    <string name="core_live_control_watching">Tylko podgląd</string>
+    <string name="core_live_setup_libraries">Na tym komputerze brakuje bibliotek potrzebnych przeglądarce. Uruchom na nim to polecenie jeden raz, a potem spróbuj ponownie.</string>
+    <string name="core_live_setup_sandbox">Ten komputer blokuje sandbox, w którym działa przeglądarka. Uruchom na nim to polecenie jeden raz, a potem spróbuj ponownie.</string>
+    <string name="core_live_answered_error">Komputer odpowiedział błędem (%1$d).</string>
+    <string name="core_live_files_refused">Komputer odrzucił pliki.</string>
+    <string name="core_live_no_room">Na tym telefonie nie ma miejsca na ten plik.</string>
+    <string name="core_live_cannot_write">Ten telefon nie może zapisać pliku.</string>
+</resources>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<style>body { margin: 0; font-family: sans-serif }</style>
+<script src="mermaid.min.js"></script>
+<script>
+let count = 0
+
+function configure(look) {
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    suppressErrorRendering: true,
+    htmlLabels: false,
+    flowchart: { htmlLabels: false, useMaxWidth: false },
+    theme: 'base',
+    themeCSS: '* { filter: none !important }',
+    fontFamily: 'sans-serif',
+    themeVariables: {
+      darkMode: look.dark,
+      fontFamily: 'sans-serif',
+      fontSize: '15px',
+      background: look.ground,
+      mainBkg: look.surface,
+      primaryColor: look.surface,
+      primaryTextColor: look.ink,
+      primaryBorderColor: look.border,
+      secondaryColor: look.surfaceAlt,
+      secondaryTextColor: look.ink,
+      secondaryBorderColor: look.border,
+      tertiaryColor: look.ground,
+      tertiaryTextColor: look.ink,
+      tertiaryBorderColor: look.border,
+      lineColor: look.line,
+      textColor: look.ink,
+      titleColor: look.ink,
+      nodeBorder: look.border,
+      clusterBkg: look.ground,
+      clusterBorder: look.border,
+      edgeLabelBackground: look.ground,
+      noteBkgColor: look.surfaceAlt,
+      noteTextColor: look.ink,
+      noteBorderColor: look.border,
+      actorBkg: look.surface,
+      actorBorder: look.border,
+      actorTextColor: look.ink,
+      signalColor: look.line,
+      signalTextColor: look.ink,
+      labelBoxBkgColor: look.surface,
+      labelTextColor: look.ink,
+      loopTextColor: look.ink,
+      activationBkgColor: look.surfaceAlt,
+      sequenceNumberColor: look.ground,
+      gridColor: look.border,
+      ...Object.fromEntries(look.series.flatMap((color, at) => [
+        ['pie' + (at + 1), color], ['cScale' + at, color], ['cScaleLabel' + at, look.ground], ['git' + at, color], ['gitBranchLabel' + at, look.ground],
+      ])),
+      pieTitleTextColor: look.ink,
+      pieSectionTextColor: look.ground,
+      pieLegendTextColor: look.ink,
+      pieStrokeColor: look.ground,
+      pieOuterStrokeColor: look.ground,
+      errorBkgColor: look.ground,
+      errorTextColor: look.ink,
+    },
+  })
+}
+
+// Answers with the size in CSS pixels and a PNG with `scale` pixels for each, at most `longest` on a side.
+async function draw(source, look, scale, longest) {
+  configure(look)
+  const { svg } = await mermaid.render('diagram' + ++count, source)
+  const root = new DOMParser().parseFromString(svg, 'text/html').querySelector('svg')
+  const box = root.viewBox.baseVal
+  const width = box && box.width ? box.width : parseFloat(root.getAttribute('width'))
+  const height = box && box.height ? box.height : parseFloat(root.getAttribute('height'))
+  if (!(width > 0 && height > 0)) throw new Error('The diagram is empty')
+  const by = Math.min(scale, longest / Math.max(width, height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(width * by))
+  canvas.height = Math.max(1, Math.round(height * by))
+  root.setAttribute('width', canvas.width)
+  root.setAttribute('height', canvas.height)
+  root.style.maxWidth = 'none'
+  root.style.background = 'none'
+  const image = new Image()
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(root))
+  await image.decode()
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+  const png = canvas.toDataURL('image/png')
+  canvas.width = canvas.height = 0
+  return { width, height, png: png.slice(png.indexOf(',') + 1) }
+}
+
+function request(id, source, look, scale, longest) {
+  draw(source, look, scale, longest).then(
+    (drawn) => Host.done(id, drawn.width, drawn.height, drawn.png),
+    (error) => Host.failed(id, String((error && (error.message || error.str)) || error)),
+  )
+}
+</script>
+</head>
+<body></body>
+</html>

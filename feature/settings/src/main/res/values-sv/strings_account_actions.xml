@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Spara utan kryptering</string>
+    <string name="settings_plaintext_warning">%1$s kan inte använda systemets nyckelring på %2$s. Inloggningsuppgifterna sparas i en okrypterad fil på den datorn. Alla som kan läsa filen skulle kunna använda kontot.</string>
+    <string name="settings_copilot_login">Copilot är inloggat via GitHub CLI. Logga ut där eller byt konto här för att ge Copilot en egen inloggning.</string>
+    <string name="settings_auth_unavailable">Det gick inte att läsa in inloggningsalternativen för %1$s.</string>
+</resources>

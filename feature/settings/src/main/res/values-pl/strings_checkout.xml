@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">Usunięcie wszystkich kopii roboczych usunie niewysłane zadania tego projektu.</string>
+    <string name="settings_project_drafts_moved">Niewysłane zadania zostaną przeniesione do innej kopii roboczej tego projektu.</string>
+</resources>

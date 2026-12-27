@@ -1,0 +1,54 @@
+package dev.mako.vita.code.thread
+
+import android.app.Application
+import dev.mako.vita.code.ui.MdMarkKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Looking for words in what the user had written. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class FindInMessageTest {
+    private val stage = ThreadStage()
+    private val scope = CoroutineScope(Dispatchers.Default)
+    @After fun close() { scope.cancel(); stage.end() }
+
+    @Test fun `a word far down in a message is found, marked and in sight`() = with(stage) {
+        val long = (1..12).joinToString("\n\n") { if (it == 1 || it == 11) "Paragraph $it is about the marmot." else "Paragraph $it is about nothing." }
+        show(Script.shell(), Script().apply { turn(long); say("Yes."); done() }.state())
+        val model = FeedModel(host)
+        scope.launch { model.run(graph.context, colors) }
+        val find = FindState(host, model).apply { start(); query = "marmot" }
+        fun go(at: Int): String? {
+            val line = scope.async { model.view.first { it.loaded }; find.go(at) }
+            val end = System.currentTimeMillis() + 15_000
+            while (!line.isCompleted && System.currentTimeMillis() < end) turn(30)
+            @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+            return line.getCompleted()
+        }
+        val key = go(0)!!
+        assertEquals("both are counted", 2, find.total)
+        assertEquals(listOf(MdMarkKind.FoundActive, MdMarkKind.Found), find.marks.getValue(key).map { it.kind })
+        assertTrue("the first can be seen as it is", key !in model.opened.value.steps)
+        assertEquals(key, go(1))
+        assertEquals(listOf(MdMarkKind.Found, MdMarkKind.FoundActive), find.marks.getValue(key).map { it.kind })
+        val words = (model.view.value.lines.first { it.key == key } as Line.Sent).words
+        assertEquals("each in its own paragraph", listOf(0, 10), words.indices.filter { find.marks.getValue(key).inBlock(words, it).isNotEmpty() })
+        val mark = find.marks.getValue(key).inBlock(words, 10).single()
+        assertEquals("marmot", words[10].plainText.substring(mark.start, mark.end))
+        assertTrue("the message is open for the second", key in model.opened.value.steps)
+    }
+}

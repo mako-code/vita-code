@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Status</string>
+    <string name="home_filter_status_all">All statuses</string>
+    <string name="home_filter_none">No matching threads</string>
+    <string name="home_filter_change">Try changing the filters.</string>
+    <string name="home_could_read">Could not mark as read</string>
+    <string name="home_search_coverage">Searched %1$d of %2$d computers.</string>
+    <string name="home_search_retry">Retry</string>
+</resources>

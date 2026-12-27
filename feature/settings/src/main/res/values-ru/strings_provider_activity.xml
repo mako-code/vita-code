@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Активность провайдеров</string>
+    <string name="settings_activity_updates">Обновлять провайдеров автоматически</string>
+    <string name="settings_activity_checks">Проверять статус провайдеров</string>
+    <string name="settings_activity_pause">Приостанавливать фоновые проверки при работе от батареи</string>
+    <string name="settings_activity_power">Когда %1$s работает от батареи.</string>
+    <string name="settings_activity_compact">Сжимать неактивные чаты</string>
+    <string name="settings_activity_return">При возвращении</string>
+    <string name="settings_activity_cache">До истечения срока хранения кеша (бета)</string>
+    <string name="settings_activity_changed">Настройки или права доступа изменились. Повторите попытку.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Atividade dos provedores</string>
+    <string name="settings_activity_updates">Atualizar provedores automaticamente</string>
+    <string name="settings_activity_checks">Verificar o status dos provedores</string>
+    <string name="settings_activity_pause">Pausar verificações em segundo plano na bateria</string>
+    <string name="settings_activity_power">Quando %1$s estiver usando a bateria.</string>
+    <string name="settings_activity_compact">Compactar conversas inativas</string>
+    <string name="settings_activity_return">Ao retornar</string>
+    <string name="settings_activity_cache">Antes de o cache expirar (beta)</string>
+    <string name="settings_activity_changed">As configurações ou permissões mudaram. Tente de novo.</string>
+</resources>

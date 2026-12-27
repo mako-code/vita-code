@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Excluir conversa do agente</string>
+    <string name="thread_child_confirm">Excluir “%1$s”, suas mensagens, conversas paralelas e subagentes? Não é possível desfazer esta ação.</string>
+    <string name="thread_child_changed">O estado do agente ou seu acesso mudou. Nada foi excluído.</string>
+</resources>

@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Updates</string>
+    <string name="vita_available">Update available</string>
+    <string name="vita_updated">Updated to %1$s</string>
+    <string name="vita_ready">Ready to install</string>
+    <string name="vita_check">Check for updates</string>
+    <string name="vita_install">Install</string>
+    <string name="vita_wifi">Automatically on Wi-Fi</string>
+    <string name="vita_notify">Only notify</string>
+    <string name="vita_installed">Installed</string>
+    <string name="vita_new">New version</string>
+    <string name="vita_download_size">Size</string>
+    <string name="vita_notes">What’s new</string>
+    <string name="vita_permission">Permission needed</string>
+    <string name="vita_permission_detail">Allow Vita Code to install updates in Android settings.</string>
+    <string name="vita_missing">Update checks are unavailable. For private releases, sign in on GitHub.</string>
+    <string name="vita_releases">View releases on GitHub</string>
+    <string name="vita_limit">GitHub is busy. Try again later.</string>
+    <string name="vita_source">The download didn’t come from GitHub.</string>
+    <string name="vita_size">The file size doesn’t match.</string>
+    <string name="vita_checksum">The file doesn’t match the one on GitHub.</string>
+    <string name="vita_package">This update is for another app.</string>
+    <string name="vita_version">This version isn’t newer.</string>
+    <string name="vita_signer">The app signature doesn’t match.</string>
+    <string name="vita_asset">Couldn’t verify this release.</string>
+    <string name="vita_failed">Android couldn’t install the update.</string>
+    <string name="vita_storage">Couldn’t save your changes. Try again later.</string>
+    <string name="vita_interrupted">Download interrupted. Check your connection.</string>
+    <string name="vita_recording">Finish the recording first.</string>
+    <string name="vita_refused">Can’t install update</string>
+    <string name="vita_last_checked">Last checked</string>
+    <string name="vita_not_checked">Not checked yet</string>
+    <string name="vita_stale">Vita Code hasn’t been able to check for updates for 14 days or more.</string>
+</resources>

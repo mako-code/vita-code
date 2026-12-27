@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">宠物名字</string>
+    <string name="room_share">分享图片</string>
+    <string name="room_failed">无法分享图片</string>
+    <string name="room_next">接下来</string>
+    <string name="room_today">今天</string>
+    <string name="room_secret">尚未揭晓</string>
+    <string name="room_start">选择一只宠物。发送消息、阅读回复和照顾宠物都能让它成长。</string>
+    <string name="room_empty">宠物会把散步时发现的东西带回来。</string>
+    <string name="room_wishes">今日愿望</string>
+    <string name="room_outfits">装扮</string>
+    <string name="room_xp">%1$d 经验</string>
+    <string name="room_to_level">距等级 %1$d</string>
+    <string name="room_spurt">下次长大</string>
+    <string name="room_grown">完全长大</string>
+    <string name="room_last">最高等级</string>
+    <string name="room_done">已完成</string>
+    <string name="room_at_level">当有宠物达到等级 %1$d 时</string>
+    <string name="room_latest">最近达成</string>
+    <string name="room_all">全部</string>
+</resources>

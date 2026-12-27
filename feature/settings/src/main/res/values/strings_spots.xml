@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Names of single settings, as the search shows them -->
+    <string name="settings_spot_text_size">Text size</string>
+    <string name="settings_spot_code_size">Code size</string>
+    <string name="settings_spot_code_font">Code font</string>
+    <string name="settings_spot_terminal_size">Terminal text size</string>
+    <!-- Whether the app is light or dark -->
+    <string name="settings_look">Look</string>
+    <!-- Stands after a large number: the unit of text sizes -->
+    <string name="settings_point_unit">pt</string>
+    <!-- The tasks are the kinds of writing help, such as Polish -->
+    <string name="settings_help_each_model">Model for each task</string>
+    <string name="settings_help_each_same">The same for all</string>
+    <!-- %1$s: whole sentences that say what text goes to the agent -->
+    <string name="settings_help_sends">What is sent: %1$s</string>
+    <string name="settings_help_remove_title">Remove all helper threads?</string>
+    <!-- %1$s: a tool that was always allowed until now -->
+    <string name="settings_revoke_one">Ask again before %1$s?</string>
+    <string name="settings_revoke_all_title">Ask again before each of them?</string>
+    <string name="settings_storage_pictures_title">Clear saved pictures?</string>
+    <string name="settings_licenses_kind">License</string>
+    <string name="settings_worktrees_new">New worktrees</string>
+    <string name="settings_check_version">Look for an update</string>
+    <string name="settings_copy">Copy</string>
+    <string name="settings_folder_remove_action">Remove from the project</string>
+    <!-- How many tasks have a model or an effort of their own -->
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d different</item>
+        <item quantity="other">%1$d different</item>
+    </plurals>
+    <!-- Words people may search for, separated by commas. Not shown. -->
+    <string name="settings_terms_aloud">read aloud,text to speech,speech,voice,speed,background playback,skip code blocks,preview,word timing,speech provider,local model,api key</string>
+    <string name="settings_terms_notifications">notifications,push,alerts,agent alerts</string>
+    <string name="settings_terms_language">language,english,translation</string>
+</resources>

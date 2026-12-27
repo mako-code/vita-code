@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Une barre pour tout atteindre</string>
+    <string name="core_tour_bar_line">Touchez le nom pour aller ailleurs, le plus pour commencer autre chose.</string>
+    <string name="core_tour_rail_line">Tout est ici, sur le côté. Le plus commence autre chose.</string>
+    <string name="core_tour_thread">Appuyez longuement sur un fil</string>
+    <string name="core_tour_thread_line">Un seul menu pour tout : épingler, reporter, clore.</string>
+    <string name="core_tour_answer">Répondez ici même</string>
+    <string name="core_tour_answer_line">Autorisez ou refusez, et l’agent continue.</string>
+    <string name="core_tour_send">Maintenez Envoyer pour peaufiner</string>
+    <string name="core_tour_send_line">Écrivez comme ça vient. Maintenez Envoyer, et le texte est remis en ordre.</string>
+    <string name="core_tour_push">Poussez l’en-tête sur le côté</string>
+    <string name="core_tour_push_line">Le chat suivant, au travail ou en attente, prend sa place.</string>
+    <string name="core_tour_model">Choisissez qui fait le travail</string>
+    <string name="core_tour_model_line">Touchez le modèle pour en changer ou régler sa réflexion.</string>
+    <string name="core_tour_count">%1$d sur %2$d</string>
+    <string name="core_tour_leave">Quitter la visite</string>
+    <string name="core_tour_next">Suivant</string>
+    <string name="core_tour_done">Terminé</string>
+</resources>

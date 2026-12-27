@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_alerts">通知</string>
+    <string name="core_thread_alerts_all">全部</string>
+    <string name="core_thread_alerts_needed">仅在需要你处理时</string>
+    <string name="core_thread_muted">通知已关闭</string>
+</resources>

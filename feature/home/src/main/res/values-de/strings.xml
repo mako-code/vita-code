@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_headline_connecting">Verbindet</string>
+    <string name="home_headline_no_computer">Noch kein Computer</string>
+    <string name="home_headline_not_connected">Nicht verbunden</string>
+    <string name="home_headline_offline">Dieses Handy ist offline</string>
+    <string name="home_headline_unreachable">%1$s nicht erreichbar</string>
+    <string name="home_headline_unreachable_all">Deine Computer sind nicht erreichbar</string>
+    <string name="home_headline_waiting">Wartet auf %1$s</string>
+    <string name="home_headline_waits">%1$s wartet auf dich</string>
+    <plurals name="home_headline_needs_you">
+        <item quantity="one">Ein Thread braucht dich</item>
+        <item quantity="other">%1$d Threads brauchen dich</item>
+    </plurals>
+    <plurals name="home_headline_working">
+        <item quantity="one">Ein Agent arbeitet</item>
+        <item quantity="other">%1$d Agenten arbeiten</item>
+    </plurals>
+    <string name="home_headline_quiet">Alles ruhig</string>
+    <string name="home_notice_offline">Dieses Handy ist offline</string>
+    <string name="home_notice_approve">%1$s fragt, ob dieses Handy rein darf. Der Code ist %2$s</string>
+    <string name="home_notice_trying">Neuer Versuch</string>
+    <string name="home_notice_reconnecting">Verbindet erneut mit %1$s</string>
+    <plurals name="home_notice_reconnecting_many">
+        <item quantity="one">Verbindet erneut mit %1$d Computer</item>
+        <item quantity="other">Verbindet erneut mit %1$d Computern</item>
+    </plurals>
+    <string name="home_notice_not_connected">Nicht verbunden</string>
+    <string name="home_open_computers">Computer öffnen</string>
+    <string name="home_empty_no_computer">Deine Agenten laufen auf deinem Computer. Füge ihn hinzu, um hier zu sehen, was sie tun, und ihnen zu antworten.</string>
+    <string name="home_empty_off_title">Ausgeschaltet</string>
+    <string name="home_empty_off">Schalte in den Einstellungen einen Computer wieder ein, um seine Threads zu sehen.</string>
+    <string name="home_empty_unreachable_title">Noch nichts zu sehen</string>
+    <string name="home_empty_unreachable">Threads erscheinen hier, sobald %1$s verbunden ist.</string>
+    <string name="home_empty_unreachable_all">Threads erscheinen hier, sobald ein Computer verbunden ist.</string>
+    <string name="home_empty_project_title">Nichts in %1$s</string>
+    <string name="home_empty_project">Threads, die du in diesem Projekt startest, erscheinen hier.</string>
+    <string name="home_empty_computer_title">Nichts auf %1$s</string>
+    <string name="home_empty_computer">Threads, die du auf diesem Computer startest, erscheinen hier.</string>
+    <string name="home_empty_no_project_title">Noch keine Projekte</string>
+    <string name="home_empty_no_project">Füge ein Projekt hinzu und starte dann einen Thread darin.</string>
+    <string name="home_empty_title">Noch keine Threads</string>
+    <string name="home_empty">Threads, die du hier oder auf deinem Computer startest, erscheinen hier.</string>
+    <string name="home_add_computer">Computer hinzufügen</string>
+    <string name="home_loading_threads">Threads werden geladen</string>
+    <string name="home_section_unsent">Nicht gesendet</string>
+    <string name="home_section_pinned">Angeheftet</string>
+    <string name="home_section_recent">Aktuell</string>
+    <string name="home_section_snoozed">Zurückgestellt</string>
+    <string name="home_section_settled">Erledigt</string>
+    <string name="home_threads">Threads</string>
+    <string name="home_search_threads">Threads durchsuchen</string>
+    <string name="home_filter">Filter und mehr</string>
+    <string name="home_filter_on">Filter und mehr, aktiv</string>
+    <string name="home_state_open">Aufgeklappt</string>
+    <string name="home_state_closed">Zugeklappt</string>
+    <string name="home_open">Öffnen</string>
+    <string name="home_close">Schließen</string>
+    <string name="home_choose">Auswählen</string>
+    <string name="home_count_partly">%1$d+</string>
+    <string name="home_group_actions">Aktionen für Gruppe %1$s</string>
+    <string name="home_new_thread_in">Neuer Thread in %1$s</string>
+    <plurals name="home_show_more">
+        <item quantity="one">Noch %1$d anzeigen</item>
+        <item quantity="other">Noch %1$d anzeigen</item>
+    </plurals>
+    <string name="home_show_more_plain">Mehr anzeigen</string>
+    <string name="home_show_less">Weniger anzeigen</string>
+    <string name="home_loading">Wird geladen</string>
+    <string name="home_older_failed">Ältere Threads konnten nicht geladen werden. Erneut versuchen</string>
+    <string name="home_unsent_draft">Entwurf</string>
+    <string name="home_unsent_failed">Nicht gesendet</string>
+    <string name="home_unsent_waiting">Wird gesendet, sobald verbunden</string>
+    <string name="home_new_thread">Neuer Thread</string>
+    <string name="home_no_project">Kein Projekt</string>
+    <string name="home_status_woke">Geweckt</string>
+    <string name="home_status_pending">Ausstehend</string>
+    <string name="home_status_reconnecting">Verbindet neu</string>
+    <string name="home_status_connecting">Verbindet</string>
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_setting_up">Richtet ein</string>
+    <string name="home_status_goal">Ziel</string>
+    <string name="home_status_working">Arbeitet</string>
+    <string name="home_status_waiting">Wartet</string>
+    <string name="home_status_failed">Fehlgeschlagen</string>
+    <string name="home_status_limited">Limitiert</string>
+    <string name="home_status_done">Fertig</string>
+    <string name="home_status_setting_up_for">Richtet ein %1$s</string>
+    <string name="home_status_goal_for">Ziel %1$s</string>
+    <string name="home_status_working_for">Arbeitet %1$s</string>
+    <string name="home_time_seconds">%1$d s</string>
+    <string name="home_time_minutes">%1$d min</string>
+    <string name="home_time_hours">%1$d h %2$d min</string>
+    <plurals name="home_subagents">
+        <item quantity="one">%1$d Subagent</item>
+        <item quantity="other">%1$d Subagenten</item>
+    </plurals>
+    <plurals name="home_pull_stack">
+        <item quantity="one">Stack mit %1$d</item>
+        <item quantity="other">Stack mit %1$d</item>
+    </plurals>
+    <string name="home_pull_open">Offen</string>
+    <string name="home_pull_draft">Entwurf</string>
+    <string name="home_pull_merged">Gemergt</string>
+    <string name="home_pull_closed">Geschlossen</string>
+    <string name="home_pull_failing">Checks fehlgeschlagen</string>
+    <string name="home_pull_running">Checks laufen</string>
+    <string name="home_pull_passed">Checks bestanden</string>
+    <string name="home_pull_conflicts">Konflikte</string>
+    <string name="home_pull_changes">Änderungen angefordert</string>
+    <string name="home_pull_approved">Genehmigt</string>
+    <string name="home_spoken_pull_open">Pull Request %1$d ist offen</string>
+    <string name="home_spoken_pull_draft">Pull Request %1$d ist ein Entwurf</string>
+    <string name="home_spoken_pull_merged">Pull Request %1$d ist gemergt</string>
+    <string name="home_spoken_pull_closed">Pull Request %1$d ist geschlossen</string>
+    <string name="home_spoken_syncing">Wartet auf Synchronisierung</string>
+    <string name="home_spoken_wakes">Wacht auf in %1$s</string>
+    <string name="home_spoken_queued">Hat eine Nachricht, die noch gesendet wird</string>
+    <string name="home_spoken_pinned">Angeheftet</string>
+    <string name="home_pressure_memory_row">Belegt %1$s, während %2$s wenig Arbeitsspeicher hat. Ihn zu stoppen hilft den anderen.</string>
+    <string name="home_pressure_cpu_row">Nutzt %1$s, während %2$s überlastet ist. Ihn zu stoppen hilft den anderen.</string>
+    <string name="home_busy_computer">Computer ausgelastet</string>
+    <string name="home_settle">Erledigen</string>
+    <string name="home_reopen">Wieder öffnen</string>
+    <string name="home_snooze">Zurückstellen</string>
+    <string name="home_wake">Wecken</string>
+    <string name="home_pin">Anheften</string>
+    <string name="home_unpin">Lösen</string>
+    <string name="home_archive">Archivieren</string>
+    <string name="home_unarchive">Wiederherstellen</string>
+    <string name="home_copy_link">Link kopieren</string>
+    <string name="home_mark_unread">Als ungelesen markieren</string>
+    <string name="home_delete">Löschen</string>
+    <string name="home_select">Auswählen</string>
+    <string name="home_edit">Bearbeiten</string>
+    <string name="home_discard">Verwerfen</string>
+    <string name="home_undo">Rückgängig</string>
+    <string name="home_show">Anzeigen</string>
+    <string name="home_copy">Kopieren</string>
+    <string name="home_cancel">Abbrechen</string>
+    <string name="home_save">Speichern</string>
+    <string name="home_hide">Ausblenden</string>
+    <string name="home_try_again">Erneut versuchen</string>
+    <string name="home_more_actions">Weitere Aktionen</string>
+    <string name="home_open_pull">Pull Request öffnen</string>
+    <string name="home_open_issue">Issue öffnen</string>
+    <string name="home_clear_woke">„Geweckt“ entfernen</string>
+    <string name="home_why_warning">Warum diese Warnung?</string>
+    <plurals name="home_new_titles">
+        <item quantity="one">Neuen Titel erzeugen</item>
+        <item quantity="other">Neue Titel erzeugen</item>
+    </plurals>
+    <string name="home_action_partly">%1$s (%2$d)</string>
+    <string name="home_move_up">Nach oben</string>
+    <string name="home_move_down">Nach unten</string>
+    <string name="home_move">Verschieben</string>
+    <string name="home_move_thread">%1$s verschieben</string>
+    <string name="home_arrange">Threads anordnen</string>
+    <string name="home_group_edit">Gruppe bearbeiten</string>
+    <string name="home_group_ungroup">Gruppierung aufheben</string>
+    <string name="home_two_sentences">%1$s. %2$s</string>
+    <plurals name="home_done_settled">
+        <item quantity="one">Erledigt</item>
+        <item quantity="other">%1$d Threads erledigt</item>
+    </plurals>
+    <plurals name="home_done_snoozed">
+        <item quantity="one">Zurückgestellt</item>
+        <item quantity="other">%1$d Threads zurückgestellt</item>
+    </plurals>
+    <plurals name="home_done_unpinned">
+        <item quantity="one">Gelöst</item>
+        <item quantity="other">%1$d Threads gelöst</item>
+    </plurals>
+    <plurals name="home_done_archived">
+        <item quantity="one">Archiviert</item>
+        <item quantity="other">%1$d Threads archiviert</item>
+    </plurals>
+    <string name="home_syncs_later">Wird synchronisiert, sobald %1$s wieder da ist</string>
+    <plurals name="home_still_working">
+        <item quantity="one">%1$d arbeitet noch</item>
+        <item quantity="other">%1$d arbeiten noch</item>
+    </plurals>
+    <string name="home_auto_on">Erledigt sich wieder von selbst</string>
+    <string name="home_auto_off">Erledigt sich nie von selbst</string>
+    <string name="home_unarchived">Wiederhergestellt</string>
+    <string name="home_command_copied">Befehl kopiert</string>
+    <string name="home_moved">Verschoben</string>
+    <string name="home_project_made">Projekt erstellt</string>
+    <string name="home_already_sending">Schon unterwegs</string>
+    <string name="home_stopped">Gestoppt</string>
+    <string name="home_preparing_on">Wird auf %1$s vorbereitet</string>
+    <plurals name="home_could_settle">
+        <item quantity="one">Der Thread konnte nicht erledigt werden</item>
+        <item quantity="other">%1$d Threads konnten nicht erledigt werden</item>
+    </plurals>
+    <plurals name="home_could_reopen">
+        <item quantity="one">Der Thread konnte nicht wieder geöffnet werden</item>
+        <item quantity="other">%1$d Threads konnten nicht wieder geöffnet werden</item>
+    </plurals>
+    <plurals name="home_could_wake">
+        <item quantity="one">Der Thread konnte nicht geweckt werden</item>
+        <item quantity="other">%1$d Threads konnten nicht geweckt werden</item>
+    </plurals>
+    <plurals name="home_could_snooze">
+        <item quantity="one">Der Thread konnte nicht zurückgestellt werden</item>
+        <item quantity="other">%1$d Threads konnten nicht zurückgestellt werden</item>
+    </plurals>
+    <plurals name="home_could_pin">
+        <item quantity="one">Der Thread konnte nicht angeheftet werden</item>
+        <item quantity="other">%1$d Threads konnten nicht angeheftet werden</item>
+    </plurals>
+    <plurals name="home_could_unpin">
+        <item quantity="one">Der Thread konnte nicht gelöst werden</item>
+        <item quantity="other">%1$d Threads konnten nicht gelöst werden</item>
+    </plurals>
+    <plurals name="home_could_archive">
+        <item quantity="one">Der Thread konnte nicht archiviert werden</item>
+        <item quantity="other">%1$d Threads konnten nicht archiviert werden</item>
+    </plurals>
+    <plurals name="home_could_delete">
+        <item quantity="one">Der Thread konnte nicht gelöscht werden</item>
+        <item quantity="other">%1$d Threads konnten nicht gelöscht werden</item>
+    </plurals>
+    <plurals name="home_could_rename">
+        <item quantity="one">Der Thread konnte nicht umbenannt werden</item>
+        <item quantity="other">%1$d Threads konnten nicht umbenannt werden</item>
+    </plurals>
+    <plurals name="home_could_move">
+        <item quantity="one">Der Thread konnte nicht verschoben werden</item>
+        <item quantity="other">%1$d Threads konnten nicht verschoben werden</item>
+    </plurals>
+    <plurals name="home_could_unread">
+        <item quantity="one">Der Thread konnte nicht als ungelesen markiert werden</item>
+        <item quantity="other">%1$d Threads konnten nicht als ungelesen markiert werden</item>
+    </plurals>
+    <plurals name="home_could_title">
+        <item quantity="one">Es konnte kein neuer Titel geschrieben werden</item>
+        <item quantity="other">%1$d Titel konnten nicht geschrieben werden</item>
+    </plurals>
+    <string name="home_could_auto">Es konnte nicht geändert werden, wann sich der Thread erledigt</string>
+    <string name="home_could_clear">„Geweckt“ konnte nicht entfernt werden</string>
+    <string name="home_could_group">Die Gruppe konnte nicht geändert werden</string>
+    <string name="home_could_snooze_group">Die Gruppe konnte nicht zurückgestellt werden</string>
+    <string name="home_could_undo">Konnte nicht rückgängig gemacht werden</string>
+    <string name="home_could_unarchive">Der Thread konnte nicht wiederhergestellt werden</string>
+    <string name="home_could_project">Es konnte kein Projekt erstellt werden</string>
+    <string name="home_could_stop">Der Agent konnte nicht gestoppt werden</string>
+    <string name="home_could_prepare">Konnte nicht vorbereitet werden</string>
+    <string name="home_snooze_passed">Dieser Zeitpunkt ist schon vorbei</string>
+    <string name="home_choose_other_time">Anderen Zeitpunkt wählen</string>
+    <string name="home_archive_busy">Der Thread arbeitet. Stoppe ihn zuerst</string>
+    <string name="home_thread_gone">Diesen Thread gibt es nicht mehr</string>
+    <string name="home_triage_none">Kein verbundener Computer kann es vorbereiten</string>
+    <string name="home_triage_instead">Führe stattdessen %1$s auf %2$s aus</string>
+    <string name="home_refused_gone">Dieser Computer ist nicht mehr verbunden.</string>
+    <string name="home_refused_not_connected">%1$s ist nicht verbunden.</string>
+    <string name="home_refused_settling">Das Erledigen dieses Threads wartet noch auf %1$s.</string>
+    <string name="home_refused_working">Der Thread arbeitet, und %1$s ist nicht verbunden.</string>
+    <string name="home_refused_by">%1$s hat das abgelehnt.</string>
+    <string name="home_refused_dropped">Die Verbindung zu %1$s ist vorher abgebrochen.</string>
+    <string name="home_refused_not_saved">Dieses Handy konnte die Änderung nicht speichern.</string>
+    <string name="home_refused_title">Der Agent konnte keinen Titel schreiben.</string>
+    <plurals name="home_delete_ask">
+        <item quantity="one">Diesen Thread löschen?</item>
+        <item quantity="other">%1$d Threads löschen?</item>
+    </plurals>
+    <string name="home_delete_one">„%1$s“ und der zugehörige Terminalverlauf werden endgültig gelöscht.</string>
+    <string name="home_delete_many">Sie und ihr Terminalverlauf werden endgültig gelöscht.</string>
+    <string name="home_group_name">Gruppenname</string>
+    <string name="home_ungroup_ask">Gruppierung von %1$s aufheben?</string>
+    <string name="home_ungroup">Aufheben</string>
+    <string name="home_discard_ask">Diesen Entwurf verwerfen?</string>
+    <string name="home_discard_about">„%1$s“ wird von diesem Handy entfernt.</string>
+    <string name="home_unsent_delete_ask">Diese Aufgabe löschen?</string>
+    <string name="home_unsent_delete_about">„%1$s“ wurde noch nicht gesendet und wird von diesem Handy entfernt.</string>
+    <string name="home_stop_ask">Stopp dieses Agenten erzwingen?</string>
+    <string name="home_stop_about">Das beendet die Prozesse von „%1$s“ und die laufende Runde.</string>
+    <string name="home_stop">Stopp erzwingen</string>
+    <string name="home_group_plain">Schlicht</string>
+    <string name="home_group_emoji">Emoji</string>
+    <string name="home_group_letters">Buchstaben</string>
+    <string name="home_one_emoji">Ein Emoji</string>
+    <string name="home_two_letters">Ein oder zwei Buchstaben</string>
+    <string name="home_color_gray">Grau</string>
+    <string name="home_color_red">Rot</string>
+    <string name="home_color_orange">Orange</string>
+    <string name="home_color_amber">Bernstein</string>
+    <string name="home_color_yellow">Gelb</string>
+    <string name="home_color_lime">Limette</string>
+    <string name="home_color_green">Grün</string>
+    <string name="home_color_emerald">Smaragd</string>
+    <string name="home_color_teal">Blaugrün</string>
+    <string name="home_color_cyan">Cyan</string>
+    <string name="home_color_sky">Himmelblau</string>
+    <string name="home_color_blue">Blau</string>
+    <string name="home_color_indigo">Indigo</string>
+    <string name="home_color_violet">Violett</string>
+    <string name="home_color_purple">Lila</string>
+    <string name="home_color_fuchsia">Fuchsia</string>
+    <string name="home_color_pink">Rosa</string>
+    <string name="home_color_rose">Rosé</string>
+    <string name="home_archived_threads">Archivierte Threads</string>
+    <string name="home_computer">Computer</string>
+    <string name="home_all_computers">Alle Computer</string>
+    <string name="home_project">Projekt</string>
+    <string name="home_all_projects">Alle Projekte</string>
+    <string name="home_stop_selecting">Auswahl beenden</string>
+    <string name="home_choose_threads">Threads auswählen</string>
+    <plurals name="home_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="home_select_all">Alle auswählen</string>
+    <string name="home_deselect_all">Alle abwählen</string>
+    <string name="home_arrange_own">Ziehe einen Thread an seinen Platz oder in einen anderen Bereich.</string>
+    <string name="home_arrange_time">Ziehe einen Thread an seinen Platz oder in einen anderen Bereich. Hat er wieder gearbeitet, steht er wieder oben, außer er ist angeheftet.</string>
+    <string name="home_arrange_projects">Ziehe einen Thread in einen anderen Bereich. In einem Projekt behalten Threads ihre eigene Reihenfolge.</string>
+    <string name="home_tomorrow">Morgen</string>
+    <string name="home_search">Alle Threads durchsuchen</string>
+    <string name="home_search_in">In %1$s suchen</string>
+    <string name="home_search_messages">Nachrichten</string>
+    <string name="home_search_actions">Aktionen</string>
+    <string name="home_search_clear">Suche leeren</string>
+    <string name="home_search_close">Suche schließen</string>
+    <string name="home_search_recent">Letzte Suchanfragen</string>
+    <string name="home_search_forget">Suchverlauf löschen</string>
+    <string name="home_search_failed">Die Suche hat deine Nachrichten nicht erreicht. Ändere sie, um es erneut zu versuchen.</string>
+    <string name="home_search_running">Nachrichten werden durchsucht</string>
+    <string name="home_nothing_found">Nichts gefunden</string>
+    <string name="home_search_none">Kein Thread passt zu „%1$s“.</string>
+    <string name="home_command_project">Projekt hinzufügen</string>
+    <string name="home_command_settings">Einstellungen</string>
+    <string name="home_command_issue">Ein Problem mit der App untersuchen</string>
+    <string name="home_archive_title">Archiv</string>
+    <string name="home_archive_search">Archiv durchsuchen</string>
+    <string name="home_archive_none">Kein archivierter Thread passt zu „%1$s“.</string>
+    <string name="home_archive_empty_title">Keine archivierten Threads</string>
+    <string name="home_archive_empty">Archivierte Threads warten hier, bis du sie zurückholst oder löschst.</string>
+    <plurals name="home_archive_missing">
+        <item quantity="one">%2$s hat nicht geantwortet.</item>
+        <item quantity="other">%2$s haben nicht geantwortet.</item>
+    </plurals>
+    <string name="home_refresh">Neu laden</string>
+    <string name="home_newest">Neueste zuerst</string>
+    <string name="home_oldest">Älteste zuerst</string>
+    <plurals name="home_pressure_memory_many">
+        <item quantity="one">%1$d Computer hat wenig Arbeitsspeicher</item>
+        <item quantity="other">%1$d Computer haben wenig Arbeitsspeicher</item>
+    </plurals>
+    <plurals name="home_pressure_disk_many">
+        <item quantity="one">%1$d Computer hat fast keinen Speicherplatz mehr</item>
+        <item quantity="other">%1$d Computer haben fast keinen Speicherplatz mehr</item>
+    </plurals>
+    <plurals name="home_pressure_io_many">
+        <item quantity="one">%1$d Computer wartet auf seinen Datenträger</item>
+        <item quantity="other">%1$d Computer warten auf ihre Datenträger</item>
+    </plurals>
+    <plurals name="home_pressure_cpu_many">
+        <item quantity="one">%1$d Computer ist überlastet</item>
+        <item quantity="other">%1$d Computer sind überlastet</item>
+    </plurals>
+    <plurals name="home_pressure_many">
+        <item quantity="one">%1$d Computer braucht Aufmerksamkeit</item>
+        <item quantity="other">%1$d Computer brauchen Aufmerksamkeit</item>
+    </plurals>
+    <string name="home_pressure_clear_title">Alles in Ordnung</string>
+    <string name="home_pressure_clear">Alle Computer haben wieder Luft zum Arbeiten.</string>
+    <string name="home_pressure_hide_until">Ausblenden, bis es behoben ist</string>
+    <string name="home_pressure_until">Bis es behoben ist</string>
+    <plurals name="home_pressure_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <string name="home_move_agent">%1$s auf einen anderen Computer umziehen</string>
+    <string name="home_stop_agent">Stopp für %1$s erzwingen</string>
+
+    <string name="home_inbox">Posteingang</string>
+    <string name="home_board_waiting">Braucht dich</string>
+    <string name="home_board_working">In Arbeit</string>
+    <string name="home_board_finished">Kürzlich fertig</string>
+    <string name="home_board_next">Als Nächstes</string>
+    <string name="home_show_all">Alle anzeigen</string>
+    <string name="home_board_unread">Ungelesen</string>
+    <string name="home_for_you">Für dich</string>
+    <string name="home_board_reply">Antworten</string>
+    <string name="home_board_draft">Antwort entwerfen</string>
+    <string name="home_board_continue">Mach dort weiter, wo du aufgehört hast</string>
+    <string name="home_board_start">Neuen Thread starten</string>
+    <string name="home_limit_near">%1$s hat %2$s des Limits verbraucht</string>
+    <plurals name="home_board_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <string name="home_board_unfold">Zeigen, worum es geht</string>
+    <string name="home_board_silent">Nicht erreichbar</string>
+    <string name="home_board_silent_since">Nicht erreichbar seit %1$s</string>
+    <string name="home_menu_pull">Pull Request %1$d</string>
+    <string name="home_menu_pulls">Pull Requests</string>
+    <plurals name="home_menu_threads">
+        <item quantity="one">%1$d Thread</item>
+        <item quantity="other">%1$d Threads</item>
+    </plurals>
+    <string name="home_day_today">Heute</string>
+    <string name="home_day_yesterday">Gestern</string>
+    <string name="home_day_earlier">Früher</string>
+    <string name="home_only">Nur %1$s</string>
+    <string name="home_filter_reset">Filter zurücksetzen</string>
+    <string name="home_select_threads">Threads auswählen</string>
+    <string name="home_arrange_about">Reihenfolge von Hand ändern</string>
+    <string name="home_arrange_about_time">Durch Ziehen anheften, lösen oder erledigen</string>
+    <plurals name="home_hidden_needs_you">
+        <item quantity="one">Ein ausgeblendeter Thread braucht dich</item>
+        <item quantity="other">%1$d ausgeblendete Threads brauchen dich</item>
+    </plurals>
+    <plurals name="home_new_titles_about">
+        <item quantity="one">Entsteht aus der Unterhaltung</item>
+        <item quantity="other">Entstehen aus den Unterhaltungen</item>
+    </plurals>
+    <plurals name="home_archive_stay">
+        <item quantity="one">%1$d arbeitet noch und bleibt</item>
+        <item quantity="other">%1$d arbeiten noch und bleiben</item>
+    </plurals>
+    <plurals name="home_delete_good">
+        <item quantity="one">%1$d Thread endgültig löschen?</item>
+        <item quantity="other">%1$d Threads endgültig löschen?</item>
+    </plurals>
+    <string name="home_reconnect">Neu verbinden</string>
+    <plurals name="home_delete_stay">
+        <item quantity="one">%1$d lässt sich von hier nicht löschen und bleibt.</item>
+        <item quantity="other">%1$d lassen sich von hier nicht löschen und bleiben.</item>
+    </plurals>
+</resources>

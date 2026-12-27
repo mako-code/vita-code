@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Husdjur och firanden</string>
+    <string name="settings_terms_play">husdjur och firanden,husdjur,maskot,djur,sällskap,konfetti,firande,skoj,snö,årstid,vinter,utter,katt,uggla,räv,nivå,xp,erfarenhet,växa,prestationer,märken,fynd,önskningar,kläder,garderob,klä,hatt,mössa,halsduk,glasögon</string>
+    <string name="settings_play_pet">Husdjur</string>
+    <string name="settings_play_pet_detail">Det sitter på meddelanderutan och visar hur det går för agenten.</string>
+    <string name="settings_play_none">Inget</string>
+    <string name="settings_play_waits">Visa vem mer som väntar</string>
+    <string name="settings_play_waits_detail">När en annan tråd behöver dig står dess projekt bredvid djuret. Tryck för att gå dit.</string>
+    <string name="settings_play_celebrate">Firanden</string>
+    <string name="settings_play_celebrate_detail">När en pull request slås ihop, tester går igenom efter ett fel, en lång körning blir klar eller inget längre är öppet. Aldrig medan något behöver dig.</string>
+    <string name="settings_play_off">Av</string>
+    <string name="settings_play_subtle">Diskret</string>
+    <string name="settings_play_full">Fullt</string>
+    <string name="settings_play_show">Visa mig</string>
+    <string name="settings_play_snow">Snö i december</string>
+    <string name="settings_play_snow_detail">Den lägger sig på meddelanderutan när inget händer. Den faller av när du skriver.</string>
+</resources>

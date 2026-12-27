@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">Program</string>
+    <string name="program_recommended">Zainstaluj %1$s</string>
+    <string name="program_reinstall">Zainstaluj ponownie</string>
+    <string name="program_failed">Nie udało się potwierdzić zmiany. Przed kolejną próbą sprawdź program na komputerze.</string>
+    <string name="program_unavailable">Nie udało się odczytać stanu instalacji.</string>
+    <string name="program_restart">Wciąż działa wersja %1$s. Uruchom program ponownie na komputerze, by użyć nowej wersji.</string>
+    <string name="program_kept">Zachowasz logowanie i historię wątków.</string>
+    <string name="program_installer">Instalator dostawcy może zmienić profil powłoki na tym komputerze.</string>
+    <string name="program_install_ask">Zainstalować %1$s na %2$s?</string>
+    <string name="program_update_ask">Zaktualizować %1$s na %2$s?</string>
+    <string name="program_remove_ask">Usunąć pobraną kopię %1$s z %2$s?</string>
+    <string name="program_unpack">Rozpakowywanie</string>
+    <string name="program_progress">Pobieranie · %1$d%%</string>
+    <string name="program_downloading">Pobieranie</string>
+    <string name="program_stop">Anuluj instalację</string>
+    <string name="program_remove">Usuń pobraną kopię</string>
+    <string name="program_managed">Zainstaluj zarządzaną kopię</string>
+</resources>

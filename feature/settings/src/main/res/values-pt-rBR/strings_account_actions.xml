@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Salvar sem criptografia</string>
+    <string name="settings_plaintext_warning">%1$s não pode usar o chaveiro do sistema em %2$s. As credenciais serão salvas em um arquivo sem criptografia nesse computador. Qualquer pessoa com acesso de leitura ao arquivo poderá usar a conta.</string>
+    <string name="settings_copilot_login">O Copilot usa a sessão do GitHub CLI. Saia por lá ou troque de conta aqui para o Copilot ter uma sessão própria.</string>
+    <string name="settings_auth_unavailable">Não foi possível carregar as opções de login de %1$s.</string>
+</resources>

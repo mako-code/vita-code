@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">文章作成の補助は設定でオフになっています。</string>
+    <string name="core_smart_no_computer">今は、代わりに文章を書ける接続中のコンピューターがありません。このスマートフォンから作業を開始できるコンピューターを接続してください。</string>
+    <string name="core_smart_not_here">%1$s は今、代わりに書くことができません。設定で、代わりを務めるコンピューターを選べます。</string>
+    <string name="core_smart_no_model">%1$s には、これを書けるモデルがありません。エージェントがサインインしているか確認してください。</string>
+    <string name="core_smart_slow">エージェントの応答に時間がかかりすぎました。もう一度お試しください。</string>
+    <string name="core_smart_acted">エージェントが文章を書かずにツールを使おうとしたため、停止しました。もう一度お試しください。</string>
+    <string name="core_smart_failed">%1$s は %2$s で応答できませんでした。サインインしているか確認してください。</string>
+    <string name="core_smart_empty">エージェントからの返答がありませんでした。もう一度お試しください。</string>
+    <string name="core_smart_unread">このスレッドを読み込めませんでした。コンピューターとの接続を確認して、もう一度お試しください。</string>
+    <string name="core_smart_no_agent">%1$s には、操作の前に確認を求めるエージェントがないため、代わりに文章を書けません。Codex など、別のエージェントを設定してください。</string>
+    <string name="core_smart_text_model">%1$sで書けませんでした: %2$s</string>
+</resources>

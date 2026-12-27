@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.secret
+# Google names a service account key after the project, so every JSON file is one until it is known not to be.
+*.json
+!/package.json
+!/test/address.json

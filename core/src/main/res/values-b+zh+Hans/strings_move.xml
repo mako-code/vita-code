@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">从 %1$s 到 %2$s</string>
+    <string name="core_move_not_chosen">尚未选择</string>
+    <string name="core_move_no_access">此手机无权在 %1$s 上移动会话。</string>
+    <string name="core_move_none_ready">这些电脑目前都无法接收此会话。</string>
+    <string name="core_move_choose_computer">请先选择一台电脑。</string>
+    <string name="core_move_choose_project">请先选择 %1$s 上的项目。</string>
+    <string name="core_move_after_turn">当前这一轮结束后开始移动。</string>
+</resources>

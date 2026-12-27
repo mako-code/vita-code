@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">에이전트 추가</string>
+    <string name="agent_edit">에이전트 관리</string>
+    <string name="agent_local">로컬 ACP 명령</string>
+    <string name="agent_local_note">컴퓨터에 이미 있는 프로그램을 실행합니다.</string>
+    <string name="agent_chatgpt">ChatGPT 구독을 이용합니다. T3 Code가 Codex를 설치하고 관리합니다.</string>
+    <string name="agent_existing">이미 설치된 Codex 명령을 사용합니다.</string>
+    <string name="agent_configure">%1$s 설정</string>
+    <string name="agent_computer">사용할 컴퓨터</string>
+    <string name="agent_identity">계정 이름</string>
+    <string name="agent_color">색상, 예시 #36A395</string>
+    <string name="agent_config">설정 폴더</string>
+    <string name="agent_second">별도 계정 폴더</string>
+    <string name="agent_launch">실행 인수</string>
+    <string name="agent_argument">인수 %1$d</string>
+    <string name="agent_arg_add">인수 추가</string>
+    <string name="agent_arg_remove">인수 %1$d 삭제</string>
+    <string name="agent_args">인수</string>
+    <string name="agent_invalid_color"># 뒤에 숫자 또는 A~F를 여섯 자 입력하세요.</string>
+    <string name="agent_invalid_variable">영문자나 _로 시작하고 영문자, 숫자, 밑줄을 128자까지 사용하세요.</string>
+    <string name="agent_saved_name">저장된 비밀 값의 이름을 바꾸려면 값을 다시 입력하세요.</string>
+    <string name="agent_trusted">이 명령은 %1$s에서 내 권한으로 실행됩니다. 신뢰하는 프로그램만 사용하세요.</string>
+    <string name="agent_failed">%1$s에 저장하지 못했습니다. 다시 시도하기 전에 목록을 확인하세요.</string>
+    <string name="agent_saved">%1$s에 저장됨</string>
+    <string name="agent_reset">기본값으로 재설정</string>
+    <string name="agent_remove_detail">%1$s의 모든 사용자에게 모델 목록 변경이 적용됩니다. 기존 채팅은 유지됩니다.</string>
+    <string name="agent_advanced">고급 옵션</string>
+</resources>

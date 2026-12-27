@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_group_in">No grupo %1$s</string>
+    <string name="composer_group_off">Os grupos de conversas estão desativados neste computador. A conversa começará fora de %1$s.</string>
+</resources>

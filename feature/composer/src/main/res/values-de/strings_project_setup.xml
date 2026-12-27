@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Ordner konnten nicht geladen werden. Du kannst den vollständigen Pfad eingeben.</string>
+    <string name="composer_folder_no_match">Kein Ordner passt zu diesem Namen.</string>
+    <string name="composer_folder_no_children">Keine Unterordner vorhanden.</string>
+    <string name="composer_publish_sign_in">Das ausgewählte Konto ist nicht mehr verfügbar. Wähle ein Ziel oder „Kein Repository“.</string>
+    <string name="composer_publish_incomplete">Das Projekt wurde erstellt. Der Computer hat das private Repository nicht bestätigt. Prüfe das Projekt vor einem weiteren Versuch.</string>
+    <string name="composer_remote_private">Die Adresse enthält Anmeldedaten. Entferne sie und melde dich auf deinem Computer an.</string>
+</resources>

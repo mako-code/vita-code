@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_wake">推送</string>
+    <string name="push_wake_about">有新消息时，Google 会唤醒这部手机，而具体内容只由你的电脑告诉它。</string>
+    <string name="push_without">%s 无法推送。这部手机会按下方的设置保持连接。</string>
+    <string name="push_without_open">%s 无法推送：此处的连接未加密。使用 T3 Connect 或 Tailscale 即可推送。</string>
+    <string name="push_relay">中继</string>
+    <string name="push_relay_none">未设置</string>
+    <string name="push_relay_about">仅在这部手机未连接到你的电脑时，用来唤醒它。</string>
+    <string name="push_relay_intro">只要应用与你的电脑保持连接，没有中继也能收到通知。只有要唤醒未连接的手机时才需要中继。每个人都运行自己的中继，并使用自己的 Firebase 项目。具体步骤见 Vita Code 源代码的“relay”文件夹。</string>
+    <string name="push_relay_privacy">中继能看到你的电脑何时有新消息、消息的类型、运行的结果，以及项目、对话和运行的 ID。它看不到消息内容、名称或代码。别人的中继运行的可能不是 Vita Code 的软件，因此请只使用你信任的中继。</string>
+    <string name="push_relay_field">中继地址</string>
+    <string name="push_relay_use">用于推送</string>
+    <string name="push_relay_checking">正在检查…</string>
+    <string name="push_relay_scan">扫描二维码</string>
+    <string name="push_relay_in_use">这部手机正在使用此中继。</string>
+    <string name="push_relay_alerts_off">开启提醒后才会收到推送。</string>
+    <string name="push_relay_share">分享中继</string>
+    <string name="push_relay_share_about">用另一部手机扫描此二维码，或在那里打开链接。拿到它的人都可以使用此中继。</string>
+    <string name="push_relay_code">包含中继地址的二维码</string>
+    <string name="push_relay_send">发送链接</string>
+    <string name="push_relay_remove">移除</string>
+    <string name="push_relay_remove_ask">移除此中继？</string>
+    <string name="push_relay_remove_about">推送将停止。你的电脑和 Google 会清除这部手机的信息。</string>
+    <string name="push_relay_no_address">请输入地址，例如 https://relay.example.com。</string>
+    <string name="push_relay_not_https">地址必须以 https:// 开头。</string>
+    <string name="push_relay_unreachable">无法连接到此中继。请检查地址和网络连接。</string>
+    <string name="push_relay_not_a_relay">此地址没有中继。</string>
+    <string name="push_relay_too_old">此中继对这个版本的应用来说太旧。需要由其运营者重新发布。</string>
+    <string name="push_relay_not_ready">此中继还不认识这个应用。需要由其运营者添加该应用的 google-services.json。</string>
+    <string name="push_relay_no_google">推送需要 Google Play 服务，而这部手机没有。</string>
+    <string name="push_relay_replaces">将取代 %s。</string>
+    <string name="push_relay_password">密码</string>
+    <string name="push_relay_no_password">此中继需要密码。请向其运营者索取。</string>
+    <string name="push_relay_wrong_password">密码错误。</string>
+    <string name="push_relay_name_goes">Google 尚未删除这部手机的旧名称。应用会继续尝试。新的中继最迟于 %s 开始生效。</string>
+</resources>

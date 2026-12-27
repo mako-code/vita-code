@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Sources de quotas</string>
+    <string name="service_add_limits">Ajouter une source de quotas</string>
+    <string name="service_writing">Générateurs de texte</string>
+    <string name="service_add_writing">Ajouter un générateur de texte</string>
+    <string name="service_http">Source de quotas HTTP</string>
+    <string name="service_hub">Hub CLIProxyAPI</string>
+    <string name="service_compatible">API compatible avec OpenAI</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Saisissez une adresse HTTP ou HTTPS sans identifiant ni mot de passe.</string>
+    <string name="service_base">Saisissez l’URL de base sans paramètres ni fragment.</string>
+    <string name="service_changed">La clé enregistrée est liée à l’ancienne adresse. Entrez une autre clé ou rétablissez l’adresse d’origine.</string>
+    <string name="service_required">Saisissez la clé de gestion.</string>
+    <string name="service_management">Clé de gestion</string>
+    <string name="service_key">Clé API (facultative)</string>
+    <string name="service_saved">Clé enregistrée. Laissez vide pour la conserver.</string>
+    <string name="service_forget">Supprimer la clé enregistrée</string>
+    <string name="service_taken">Cette adresse est déjà utilisée sur %1$s.</string>
+    <string name="service_unsafe">Cette adresse utilise HTTP sans chiffrement. D’autres personnes sur le réseau pourraient voir les données envoyées.</string>
+    <string name="service_trust">Se connecter à %1$s ?</string>
+    <string name="service_quota_detail">%1$s vérifiera les quotas à cette adresse et enverra la clé si vous en ajoutez une.</string>
+    <string name="service_write_detail">%1$s demandera la liste des modèles à cette API. Si vous en choisissez un, le texte à reformuler sera envoyé à ce service.</string>
+    <string name="service_failed">Impossible de charger les modèles. Vérifiez l’adresse et la clé.</string>
+    <string name="service_quota_failed">Impossible de lire cette source de quotas</string>
+    <string name="service_pick">Choisir un modèle de correction</string>
+    <string name="service_custom">Serveur personnalisé</string>
+    <string name="service_review">Utilisé pour la correction du texte. Choisissez un autre modèle avant de désactiver ce service.</string>
+</resources>

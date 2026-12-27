@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_pair_step_open">Öppna T3 Code på datorn</string>
+    <string name="settings_pair_step_page">Gå till Inställningar och sedan Delning och åtkomst</string>
+    <string name="settings_pair_step_code">Välj Skapa länk och håll telefonen över koden</string>
+    <string name="settings_pair_try_network">Hemma: båda måste vara på samma wifi. Gästnätverk håller enheter isär.</string>
+    <string name="settings_pair_try_access">I T3 Code under Inställningar, Delning och åtkomst måste Nätverksåtkomst vara på.</string>
+    <string name="settings_pair_try_tailnet">På resande fot: slå på Tailscale på båda och använd datorns tailnet-adress.</string>
+    <string name="settings_pair_try_address">Jämför den med adressen på datorn, även numret i slutet, till exempel :3773.</string>
+    <string name="settings_pair_try_version">T3 Code kan vara gammalt där. Uppdatera det och skapa en ny kod.</string>
+</resources>

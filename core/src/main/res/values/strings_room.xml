@@ -1,0 +1,10 @@
+<resources>
+    <string name="room_level">Level %1$d</string>
+    <string name="room_achievements">Achievements</string>
+    <string name="room_has_grown">%1$s has grown</string>
+    <string name="room_achievement">Achievement: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="one">%d achievement</item>
+        <item quantity="other">%d achievements</item>
+    </plurals>
+</resources>

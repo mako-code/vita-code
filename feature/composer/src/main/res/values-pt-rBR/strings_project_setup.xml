@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Não foi possível carregar as pastas. Você pode digitar o caminho completo.</string>
+    <string name="composer_folder_no_match">Nenhuma pasta corresponde a esse nome.</string>
+    <string name="composer_folder_no_children">Não há subpastas aqui.</string>
+    <string name="composer_publish_sign_in">A conta selecionada não está mais disponível. Escolha onde publicar ou selecione Sem repositório.</string>
+    <string name="composer_publish_incomplete">O projeto foi criado, mas o computador não confirmou o repositório privado. Confira o projeto antes de tentar novamente.</string>
+    <string name="composer_remote_private">O endereço contém dados de login. Remova-os e faça login no computador.</string>
+</resources>

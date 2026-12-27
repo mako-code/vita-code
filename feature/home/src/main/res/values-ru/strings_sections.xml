@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Свернуть</string>
+    <string name="home_expand">Развернуть</string>
+    <string name="home_collapsed">Свернуто</string>
+    <string name="home_expanded">Развернуто</string>
+    <string name="home_collapse_all">Свернуть все</string>
+    <string name="home_expand_all">Развернуть все</string>
+    <string name="home_select_visible">Выбрать видимые</string>
+    <string name="home_arrange_includes">Включая чаты в свернутых разделах.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d ждет</item>
+        <item quantity="few">%1$d ждут</item>
+        <item quantity="many">%1$d ждут</item>
+        <item quantity="other">%1$d ждут</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d непрочитанный</item>
+        <item quantity="few">%1$d непрочитанных</item>
+        <item quantity="many">%1$d непрочитанных</item>
+        <item quantity="other">%1$d непрочитанного</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">Visa i Användning</string>
+    <string name="settings_usage_access_allow">Tillåta åtkomst till användningsdata för %1$s?</string>
+    <string name="settings_usage_access_deny">Stoppa åtkomst till användningsdata för %1$s?</string>
+    <string name="settings_usage_access_detail">Detta ändrar vad T3 Code får läsa på %1$s för alla som använder den datorn.</string>
+</resources>

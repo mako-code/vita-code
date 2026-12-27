@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Pets and celebrations</string>
+    <string name="settings_terms_play">pets and celebrations,pet,pets,mascot,animal,companion,confetti,celebration,fun,snow,season,winter,otter,cat,owl,fox,level,xp,experience,grow,achievements,badges,finds,treasure,wishes,clothes,clothing,wardrobe,outfit,wear,hat,scarf,glasses</string>
+    <string name="settings_play_pet">Pet</string>
+    <string name="settings_play_pet_detail">It sits on the message box and shows how the agent is doing.</string>
+    <string name="settings_play_none">None</string>
+    <string name="settings_play_waits">Show who else waits</string>
+    <string name="settings_play_waits_detail">When another thread needs you, its project stands beside the pet. Touch it to go there.</string>
+    <string name="settings_play_celebrate">Celebrations</string>
+    <string name="settings_play_celebrate_detail">When a pull request is merged, tests pass after they failed, a long run ends, or nothing is open any more. Never while something needs you.</string>
+    <string name="settings_play_off">Off</string>
+    <string name="settings_play_subtle">Subtle</string>
+    <string name="settings_play_full">Full</string>
+    <string name="settings_play_show">Show me</string>
+    <string name="settings_play_snow">Snow in December</string>
+    <string name="settings_play_snow_detail">It settles on the message box while nothing happens. Writing shakes it off.</string>
+</resources>

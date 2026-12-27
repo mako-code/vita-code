@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Background work is still running. Wait for it to finish or stop it before sending again.</string>
+    <string name="core_background_stop">Stop background work?</string>
+    <string name="core_background_effect">This stops background work in “%1$s”. Your draft stays here for you to send.</string>
+    <string name="core_background_changed">The work or your access changed. Nothing was stopped.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Модель для правки текста</string>
+    <string name="settings_cleanup_default">Использовать текстовую модель T3</string>
+    <string name="settings_cleanup_detail">При автоматическом выборе или выборе этой модели текст создаётся без нового чата. Модель также исправляет диктовку на %1$s.</string>
+    <string name="settings_cleanup_read_only">Здесь нельзя изменить эту настройку.</string>
+    <string name="settings_cleanup_confirm">Изменить правку текста на %1$s?</string>
+    <string name="settings_cleanup_effect">Модель %1$s будет исправлять текст для всех пользователей компьютера. Изменение касается диктовки и автоматической помощи в написании.</string>
+    <string name="settings_cleanup_changed">Настройки компьютера изменились. Проверьте их и повторите попытку.</string>
+</resources>

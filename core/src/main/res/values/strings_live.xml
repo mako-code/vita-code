@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Terminals, browser tabs and devices, where they show up outside their own screens. -->
+<resources>
+    <!-- A terminal without a name of its own. %1$s is its number. -->
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <!-- What a terminal is doing. Stands alone below its name. -->
+    <string name="core_live_terminal_busy">Task running</string>
+    <!-- A terminal that waits for the next command. -->
+    <string name="core_live_terminal_ready">Ready</string>
+    <string name="core_live_terminal_starting">Starting</string>
+    <string name="core_live_terminal_exited">Exited</string>
+    <string name="core_live_terminal_error">Error</string>
+    <string name="core_live_terminal_none">Not started</string>
+
+    <string name="core_live_new_terminal">Open new terminal</string>
+
+    <!-- Browser tabs an agent has open. -->
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d tab open</item>
+        <item quantity="other">%1$d tabs open</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d device open</item>
+        <item quantity="other">%1$d devices open</item>
+    </plurals>
+    <!-- Read aloud. %1$s is the title of a page, or how many tabs are open. -->
+    <string name="core_live_open_browser">Open browser, %1$s</string>
+    <!-- Read aloud after "double tap to". -->
+    <string name="core_live_open_full_screen">open full screen</string>
+    <!-- Read aloud. Closes the small picture of a browser tab that floats over a conversation. -->
+    <string name="core_live_close_float">Close floating preview</string>
+
+    <!-- A browser tab that shows no page yet. -->
+    <string name="core_live_new_tab">New tab</string>
+    <!-- Who may click and type in a streamed browser tab. -->
+    <string name="core_live_control_connecting">Connecting…</string>
+    <string name="core_live_control_read_only">Read-only</string>
+    <string name="core_live_control_you">You have control</string>
+    <string name="core_live_control_agent">Agent has control</string>
+    <string name="core_live_control_other">Another viewer has control</string>
+    <!-- The user sees the page and nobody controls it. -->
+    <string name="core_live_control_watching">Watching</string>
+    <!-- Below this stands the command to run. -->
+    <string name="core_live_setup_libraries">This computer is missing libraries its browser needs. Run this on it once, then try again.</string>
+    <string name="core_live_setup_sandbox">This computer blocks the sandbox its browser runs in. Run this on it once, then try again.</string>
+
+    <!-- %1$d is an HTTP status code. -->
+    <string name="core_live_answered_error">The computer answered with an error (%1$d).</string>
+    <string name="core_live_files_refused">The computer turned the files down.</string>
+    <string name="core_live_no_room">This phone has no room for the file.</string>
+    <string name="core_live_cannot_write">This phone can’t write the file.</string>
+</resources>

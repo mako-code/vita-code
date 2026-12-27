@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">输入框自己长了眼睛。</string>
+    <string name="play_kelp_about">海獭。边缘就是它的海，它会敲开贝壳。</string>
+    <string name="play_lume_about">波浪的一小段，用身体画出当前的状态。</string>
+    <string name="play_tod_about">边缘后面的狐狸，尾巴从别处冒出来。</string>
+    <string name="play_hush_about">猫头鹰。转动脑袋，什么都不错过。</string>
+    <string name="play_soot_about">一只爱把东西推下边缘的猫。</string>
+    <string name="play_husk_about">寄居蟹，它的壳是一台小小的终端。</string>
+    <string name="play_glim_about">一只留下光迹的蜗牛。</string>
+    <string name="play_burr_about">工作时沿着边缘滚动的刺猬。</string>
+    <string name="play_dunlin_about">一只总在忙碌的滨鸟。</string>
+    <string name="play_bluff_about">一头鲸，输入框根本装不下。</string>
+    <string name="play_plume_about">水母，呼吸的快慢就是模型思考的快慢。</string>
+    <string name="play_cirrus_about">一朵有天气的云，工作时就下雨。</string>
+    <string name="play_skiff_about">纸船。工作越猛，浪越大。</string>
+    <string name="play_skerry_about">灯塔。智能体工作时，灯光就会转动。</string>
+    <string name="play_wick_about">一盏提灯，里面住着火苗。</string>
+    <string name="play_simmer_about">一把慢慢烧开的水壶。</string>
+    <string name="play_cog_about">发条甲虫，由工作来上弦。</string>
+    <string name="play_fold_about">一只纸兔子，耳朵说明一切。</string>
+    <string name="play_crease_about">一只工作时会扇动翅膀的纸鹤。</string>
+    <string name="play_sprig_about">一株植物，今天每完成一个任务就长一片叶子。</string>
+    <string name="play_other_waits">%1$s 需要你</string>
+    <string name="play_opens">打开它的小窝</string>
+    <string name="play_stroke">抚摸</string>
+    <string name="play_treat">扔零食</string>
+    <string name="play_treat_none">每实现一个愿望就有一份</string>
+    <string name="play_tap">轻点</string>
+</resources>

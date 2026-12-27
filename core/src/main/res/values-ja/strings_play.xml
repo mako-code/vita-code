@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">入力欄そのものに目があります。</string>
+    <string name="play_kelp_about">ラッコ。ふちが海で、貝を割ります。</string>
+    <string name="play_lume_about">波のひとかけら。体で今の様子を描きます。</string>
+    <string name="play_tod_about">ふちの向こうのキツネ。しっぽは別の場所から出ます。</string>
+    <string name="play_hush_about">フクロウ。首を回して何も見逃しません。</string>
+    <string name="play_soot_about">ふちから物を落とすネコ。</string>
+    <string name="play_husk_about">ヤドカリ。殻は小さなターミナルです。</string>
+    <string name="play_glim_about">光の跡を残すカタツムリ。</string>
+    <string name="play_burr_about">作業中はふちを転がるハリネズミ。</string>
+    <string name="play_dunlin_about">いつも忙しい浜辺の鳥。</string>
+    <string name="play_bluff_about">入力欄には大きすぎるクジラ。</string>
+    <string name="play_plume_about">クラゲ。モデルが考える速さで息をします。</string>
+    <string name="play_cirrus_about">天気のある雲。作業中は雨です。</string>
+    <string name="play_skiff_about">紙の舟。作業が激しいほど波も高くなります。</string>
+    <string name="play_skerry_about">灯台。エージェントの作業中に光が回ります。</string>
+    <string name="play_wick_about">ランタン。中に住んでいるのは炎です。</string>
+    <string name="play_simmer_about">だんだん沸いてくるやかん。</string>
+    <string name="play_cog_about">ぜんまい仕掛けの甲虫。作業で巻かれます。</string>
+    <string name="play_fold_about">紙のノウサギ。耳がすべてを語ります。</string>
+    <string name="play_crease_about">作業中に羽ばたく折り鶴。</string>
+    <string name="play_sprig_about">植物。今日終えたタスクが一枚の葉になります。</string>
+    <string name="play_other_waits">%1$s が返事を待っています</string>
+    <string name="play_opens">居場所を開く</string>
+    <string name="play_stroke">なでる</string>
+    <string name="play_treat">おやつを投げる</string>
+    <string name="play_treat_none">願いがかなうたびに1つもらえます</string>
+    <string name="play_tap">タップ</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Adicionar um agente</string>
+    <string name="agent_edit">Gerenciar agentes</string>
+    <string name="agent_local">Comando ACP local</string>
+    <string name="agent_local_note">Use um programa já instalado no computador.</string>
+    <string name="agent_chatgpt">Use sua assinatura do ChatGPT. O T3 Code instala e gerencia o Codex.</string>
+    <string name="agent_existing">Use o comando Codex já instalado.</string>
+    <string name="agent_configure">Configurar %1$s</string>
+    <string name="agent_computer">Usar nestes computadores</string>
+    <string name="agent_identity">Nome da conta</string>
+    <string name="agent_color">Cor, como #36A395</string>
+    <string name="agent_config">Pasta de configuração</string>
+    <string name="agent_second">Pasta de conta separada</string>
+    <string name="agent_launch">Argumentos de inicialização</string>
+    <string name="agent_argument">Argumento %1$d</string>
+    <string name="agent_arg_add">Adicionar argumento</string>
+    <string name="agent_arg_remove">Remover o argumento %1$d</string>
+    <string name="agent_args">Argumentos</string>
+    <string name="agent_invalid_color">Use # seguido de seis dígitos ou letras de A a F.</string>
+    <string name="agent_invalid_variable">Comece com uma letra ou _. Use até 128 letras, dígitos e sublinhados.</string>
+    <string name="agent_saved_name">Digite o valor de novo antes de renomear o segredo salvo.</string>
+    <string name="agent_trusted">O comando será executado com suas permissões em %1$s. Use apenas programas confiáveis.</string>
+    <string name="agent_failed">Não foi possível salvar em %1$s. Confira a lista antes de tentar de novo.</string>
+    <string name="agent_saved">Salvo em %1$s</string>
+    <string name="agent_reset">Restaurar padrões</string>
+    <string name="agent_remove_detail">Isso altera a lista de modelos para todos em %1$s. As conversas permanecem.</string>
+    <string name="agent_advanced">Opções avançadas</string>
+</resources>

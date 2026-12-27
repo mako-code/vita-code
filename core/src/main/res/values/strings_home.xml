@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sentences of HomeWords in :protocol: snoozing a thread and threads without a project. -->
+<resources>
+    <!-- Heads the threads that belong to no project. -->
+    <string name="core_home_no_project">No project</string>
+    <!-- A snooze without an end. "It" is the thread. -->
+    <string name="core_home_until_woken">Until you wake it</string>
+    <string name="core_home_this_morning">This morning</string>
+    <string name="core_home_this_afternoon">This afternoon</string>
+    <string name="core_home_this_evening">This evening</string>
+    <string name="core_home_tomorrow">Tomorrow</string>
+    <string name="core_home_next_week">Next week</string>
+    <!-- A week from today. %1$s is the full name of a weekday. Word it so that every weekday fits. -->
+    <string name="core_home_next_weekday">Next %1$s</string>
+    <!-- When a snooze ends. %1$s is a short weekday or a date, %2$s a time of day. -->
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <!-- How long a thread sleeps, as a menu entry. -->
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">In %1$d minute</item>
+        <item quantity="other">In %1$d minutes</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">In %1$d hour</item>
+        <item quantity="other">In %1$d hours</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">In %1$d day</item>
+        <item quantity="other">In %1$d days</item>
+    </plurals>
+    <!-- Stands in a narrow column in place of a time, as do the next three. Keep them as short as the language allows. -->
+    <string name="core_home_wakes_now">now</string>
+    <!-- Minutes -->
+    <string name="core_home_wakes_in_minutes">%1$dm</string>
+    <!-- Hours -->
+    <string name="core_home_wakes_in_hours">%1$dh</string>
+    <!-- Days -->
+    <string name="core_home_wakes_in_days">%1$dd</string>
+    <!-- Why a thread cannot be snoozed. -->
+    <string name="core_home_snooze_waits_on_user">This thread is waiting for you. Answer it before snoozing it.</string>
+    <string name="core_home_snooze_guest">A guest sent this thread a message. Read it before snoozing the thread.</string>
+    <string name="core_home_snooze_starting">This thread is still starting. Try again once it is running.</string>
+</resources>

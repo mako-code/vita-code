@@ -1,0 +1,11 @@
+name: Question
+description: Ask about installation, pairing or using Vita Code.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need help with?
+      description: Include the versions and steps you tried. Leave out personal data, credentials and pairing links.
+    validations:
+      required: true

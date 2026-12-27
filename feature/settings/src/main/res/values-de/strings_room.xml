@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Name des Tiers</string>
+    <string name="room_share">Bild teilen</string>
+    <string name="room_failed">Bild konnte nicht geteilt werden</string>
+    <string name="room_next">Als Nächstes</string>
+    <string name="room_today">Heute</string>
+    <string name="room_secret">Noch verborgen</string>
+    <string name="room_start">Wähle ein Tier. Es wächst, wenn du Nachrichten schickst, Antworten liest und dich um es kümmerst.</string>
+    <string name="room_empty">Dein Tier bringt von Spaziergängen kleine Dinge mit.</string>
+    <string name="room_wishes">Wünsche für heute</string>
+    <string name="room_outfits">Zubehör</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Bis Level %1$d</string>
+    <string name="room_spurt">Wächst weiter</string>
+    <string name="room_grown">Ausgewachsen</string>
+    <string name="room_last">Letztes Level</string>
+    <string name="room_done">Geschafft</string>
+    <string name="room_at_level">Sobald ein Tier Level %1$d erreicht</string>
+    <string name="room_latest">Zuletzt</string>
+    <string name="room_all">Alle</string>
+</resources>

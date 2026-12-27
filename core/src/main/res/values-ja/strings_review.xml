@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_words_check_passed">成功</string>
+    <string name="review_words_check_failed">失敗</string>
+    <string name="review_words_check_action_required">対応が必要</string>
+    <string name="review_words_check_pending">待機中</string>
+    <string name="review_words_check_cancelled">キャンセル済み</string>
+    <string name="review_words_check_skipped">スキップ</string>
+    <string name="review_words_check_neutral">中立</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="other">%1$s 件のチェックが失敗</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="other">%1$s 件のチェックで対応が必要</item>
+    </plurals>
+    <string name="review_words_checks_running">チェック実行中</string>
+    <plurals name="review_words_checks_pending">
+        <item quantity="other">%1$s 件が待機中</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">すべてのチェックに成功しました</string>
+    <string name="review_words_checks_completed">チェック完了</string>
+    <string name="review_words_checks_none">報告されたチェックはありません</string>
+    <string name="review_words_checks_passed_of">%1$s / %2$s</string>
+    <string name="review_words_changes_requested">変更をリクエスト</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="other">レビュアー %1$s 人</item>
+    </plurals>
+    <string name="review_words_approved_by">%1$s が承認</string>
+    <string name="review_words_reviews_approved">承認済み</string>
+    <plurals name="review_words_approved_count">
+        <item quantity="other">%1$s 人が承認</item>
+    </plurals>
+    <string name="review_words_reviewed">レビュー済み</string>
+    <plurals name="review_words_commented_count">
+        <item quantity="other">%1$s 人がコメント</item>
+    </plurals>
+    <string name="review_words_awaiting_review">レビュー待ち</string>
+    <plurals name="review_words_requested_count">
+        <item quantity="other">%1$s 人に依頼済み</item>
+    </plurals>
+    <string name="review_words_request_review">レビューを依頼</string>
+    <string name="review_words_no_reviewers">レビュー未依頼</string>
+    <string name="review_words_conflicts_with">%1$s と競合</string>
+    <string name="review_words_behind">%1$s より遅れています</string>
+    <plurals name="review_words_behind_by">
+        <item quantity="other">%2$s より %1$s コミット遅れ</item>
+    </plurals>
+    <string name="review_words_up_to_date">最新の状態です</string>
+    <string name="review_words_no_conflicts">競合なし</string>
+    <string name="review_words_not_reported">報告なし</string>
+    <string name="review_words_merged_into">%1$s にマージ済み</string>
+    <string name="review_words_closed_without_merging">マージせずにクローズ</string>
+    <string name="review_words_still_draft">まだ下書き</string>
+    <string name="review_words_in_merge_queue">マージキューの %1$d 番目</string>
+    <string name="review_words_asked_for_changes">%1$s が変更をリクエスト</string>
+    <string name="review_words_not_ready">準備未完了</string>
+    <string name="review_words_merges_by_itself">準備ができ次第、自動でマージ</string>
+    <string name="review_words_almost_there">あと少し</string>
+    <string name="review_words_ready_to_merge">マージ可能</string>
+    <string name="review_words_open">オープン</string>
+    <plurals name="review_words_part_approvals">
+        <item quantity="other">承認 %1$s 件</item>
+    </plurals>
+    <string name="review_words_part_approved">承認済み</string>
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="other">%1$s 件のチェックが失敗</item>
+    </plurals>
+    <string name="review_words_part_checks_attention">チェックで対応が必要</string>
+    <string name="review_words_part_checks_running">チェック実行中</string>
+    <string name="review_words_part_checks_passed">チェック成功</string>
+    <string name="review_words_two">%1$s、%2$s</string>
+    <string name="review_words_three">%1$s、%2$s、%3$s</string>
+    <string name="review_words_merge_pull">プルリクエストをマージ</string>
+    <string name="review_words_merge_merge">マージリクエストをマージ</string>
+    <string name="review_words_merge_change">変更リクエストをマージ</string>
+    <string name="review_words_close_pull">プルリクエストをクローズ</string>
+    <string name="review_words_close_merge">マージリクエストをクローズ</string>
+    <string name="review_words_close_change">変更リクエストをクローズ</string>
+    <string name="review_words_reopen_pull">プルリクエストを再オープン</string>
+    <string name="review_words_reopen_merge">マージリクエストを再オープン</string>
+    <string name="review_words_reopen_change">変更リクエストを再オープン</string>
+    <string name="review_words_mark_ready">レビューの準備完了にする</string>
+    <string name="review_words_convert_to_draft">下書きに変換</string>
+    <string name="review_words_update_branch">ブランチを更新</string>
+    <string name="review_words_merge_when_ready">準備ができたらマージ</string>
+    <string name="review_words_cancel_auto_merge">自動マージをキャンセル</string>
+    <string name="review_words_create_revert">リバートを作成</string>
+    <string name="review_words_delete_branch">ブランチを削除</string>
+    <string name="review_words_approve_workflows">ワークフローを承認</string>
+    <string name="review_words_squash">スカッシュしてマージ</string>
+    <string name="review_words_merge_commit">マージコミットを作成</string>
+    <string name="review_words_rebase">リベースしてマージ</string>
+    <string name="review_words_fast_forward">早送りマージ</string>
+    <string name="review_words_squash_detail">コミットを 1 つにまとめます</string>
+    <string name="review_words_merge_commit_detail">コミットを残し、マージコミットを追加します</string>
+    <string name="review_words_rebase_detail">マージコミットなしでコミットを追加します</string>
+    <string name="review_words_fast_forward_detail">コミットをそのまま追加します。ブランチにベースが含まれている必要があります</string>
+    <string name="review_words_block_merged">すでにマージされています。</string>
+    <string name="review_words_block_closed">マージする前に再オープンしてください。</string>
+    <string name="review_words_block_read_only">このスマートフォンでは閲覧のみ可能で、変更はできません。</string>
+    <string name="review_words_block_host">%1$s はここからのマージに対応していません。</string>
+    <string name="review_words_block_account">お使いのアカウントではここでマージできません。</string>
+    <string name="review_words_block_draft">マージする前に、この下書きをレビューの準備完了にしてください。</string>
+    <string name="review_words_block_conflicts">マージする前に %1$s との競合を解決してください。</string>
+    <string name="review_words_block_threads">マージする前に、すべてのレビュースレッドを解決してください。</string>
+    <string name="review_words_block_methods">このリポジトリではどのマージ方法も許可されていません。</string>
+    <string name="review_words_stack_gone">#%1$d はもうスタックにありません。スタックを更新してください。</string>
+    <string name="review_words_stack_done">このスタックには、ここまででマージするものは残っていません。</string>
+    <string name="review_words_stack_closed">このスタックをマージする前に、クローズされたレイヤーを再オープンしてください。</string>
+    <string name="review_words_stack_draft">マージするすべてのレイヤーをレビューの準備完了にしてください。</string>
+    <string name="review_words_stack_stale">マージする前にスタックを更新して、最新のバージョンを読み込んでください。</string>
+    <string name="review_words_patch_cut">この差分はサイズの上限で切り詰められています。</string>
+    <string name="review_words_patch_unreadable">この差分の形式は整形できないため、受信したまま表示しています。</string>
+    <string name="review_words_view_name_missing">このビューの名前を入力してください。</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="other">%1$s 文字以内で入力してください。</item>
+    </plurals>
+    <string name="review_words_view_name_taken">この名前のビューはすでに存在します。</string>
+    <string name="review_words_unknown_host">ホスト</string>
+    <string name="review_words_peer_silent">コンピューターが応答しませんでした。もう一度お試しください。</string>
+    <string name="review_words_code">コード</string>
+    <string name="review_words_tests">テスト</string>
+    <string name="review_words_mocks">モック</string>
+    <string name="review_words_generated">生成ファイル</string>
+    <string name="review_words_docs">ドキュメント</string>
+</resources>

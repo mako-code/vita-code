@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Couldn’t load folders. You can still enter the full path.</string>
+    <string name="composer_folder_no_match">No folders match this name.</string>
+    <string name="composer_folder_no_children">No subfolders here.</string>
+    <string name="composer_publish_sign_in">The selected account is no longer available. Choose where to publish or select No repository.</string>
+    <string name="composer_publish_incomplete">The project was created, but the computer didn’t confirm the private repository. Check the project before trying again.</string>
+    <string name="composer_remote_private">The address includes sign-in details. Use a clean address and sign in on your computer.</string>
+</resources>

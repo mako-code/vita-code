@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">フォルダを読み込めません。フルパスを入力できます。</string>
+    <string name="composer_folder_no_match">この名前に一致するフォルダはありません。</string>
+    <string name="composer_folder_no_children">サブフォルダはありません。</string>
+    <string name="composer_publish_sign_in">選択したアカウントを利用できません。公開先を選ぶか「リポジトリなし」を選んでください。</string>
+    <string name="composer_publish_incomplete">プロジェクトを作成しましたが、非公開リポジトリを確認できませんでした。再試行する前にプロジェクトを確認してください。</string>
+    <string name="composer_remote_private">アドレスにログイン情報が含まれています。削除して、コンピュータでログインしてください。</string>
+</resources>

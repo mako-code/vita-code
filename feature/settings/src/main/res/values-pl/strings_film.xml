@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_film">Film z początku</string>
+    <string name="settings_film_detail">Dziesięć sekund, od których wszystko się zaczęło</string>
+</resources>

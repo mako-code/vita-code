@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Código</string>
+    <string name="core_text_wrap_lines">Ajustar líneas</string>
+    <string name="core_text_on">Activado</string>
+    <string name="core_text_off">Desactivado</string>
+    <string name="core_text_copy_code">Copiar código</string>
+    <string name="core_text_done">Hecho</string>
+    <string name="core_text_not_done">Sin hacer</string>
+    <string name="core_text_open_state">Abierto</string>
+    <string name="core_text_closed_state">Cerrado</string>
+    <string name="core_text_close">Cerrar</string>
+    <string name="core_text_open">Abrir</string>
+    <string name="core_text_table">Tabla</string>
+    <string name="core_text_copy_table">Copiar tabla</string>
+    <string name="core_text_copy">Copiar</string>
+    <string name="core_text_copy_as_markdown">Copiar como Markdown</string>
+    <string name="core_text_copy_options">Opciones de copia</string>
+    <string name="core_text_no_app_on_this_phone_opens">Ninguna app de este teléfono abre ese enlace.</string>
+    <string name="core_text_open_link">Abrir enlace</string>
+    <string name="core_text_copy_link">Copiar enlace</string>
+    <string name="core_text_video">Vídeo</string>
+    <string name="core_text_sound">Sonido</string>
+    <string name="core_text_image">Imagen</string>
+    <string name="core_text_view">Ver</string>
+    <string name="core_text_image_unavailable">Imagen no disponible. %1$s</string>
+    <string name="core_text_image_unavailable_2">Imagen no disponible</string>
+    <string name="core_text_load_from">Cargar desde %1$s</string>
+    <string name="core_text_loading_image">Cargando la imagen…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Este teléfono no puede mostrar fórmulas.</string>
+    <string name="core_text_formula">Fórmula</string>
+    <string name="core_text_formula_2">Fórmula: %1$s</string>
+    <string name="core_text_show_diagram">Mostrar diagrama</string>
+    <string name="core_text_show_code">Mostrar código</string>
+    <string name="core_text_unable_to_draw_this_diagram">No se pudo dibujar este diagrama. %1$s</string>
+    <string name="core_text_diagram">Diagrama</string>
+    <string name="core_text_view_full_screen">Ver a pantalla completa</string>
+    <string name="core_text_save_image">Guardar imagen</string>
+    <string name="core_text_saved_to_pictures">Guardada en Imágenes.</string>
+    <string name="core_text_the_image_couldnt_be_saved">No se pudo guardar la imagen.</string>
+    <string name="core_text_the_renderer_didnt_answer">El renderizador no respondió.</string>
+    <string name="core_text_the_picture_couldnt_be_read">No se pudo leer la imagen.</string>
+    <string name="core_text_could_not_load_earlier_activity">No se pudo cargar la actividad anterior.</string>
+    <string name="core_text_the_computer_didnt_say_why">El equipo no indicó el motivo</string>
+    <string name="core_text_show_all">Mostrar las %1$s líneas</string>
+    <string name="core_text_show_less">Mostrar menos</string>
+</resources>

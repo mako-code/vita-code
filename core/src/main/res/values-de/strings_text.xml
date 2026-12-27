@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Code</string>
+    <string name="core_text_wrap_lines">Zeilen umbrechen</string>
+    <string name="core_text_on">An</string>
+    <string name="core_text_off">Aus</string>
+    <string name="core_text_copy_code">Code kopieren</string>
+    <string name="core_text_done">Erledigt</string>
+    <string name="core_text_not_done">Nicht erledigt</string>
+    <string name="core_text_open_state">Aufgeklappt</string>
+    <string name="core_text_closed_state">Zugeklappt</string>
+    <string name="core_text_close">Schließen</string>
+    <string name="core_text_open">Öffnen</string>
+    <string name="core_text_table">Tabelle</string>
+    <string name="core_text_copy_table">Tabelle kopieren</string>
+    <string name="core_text_copy">Kopieren</string>
+    <string name="core_text_copy_as_markdown">Als Markdown kopieren</string>
+    <string name="core_text_copy_options">Kopieroptionen</string>
+    <string name="core_text_no_app_on_this_phone_opens">Keine App auf diesem Handy öffnet diesen Link.</string>
+    <string name="core_text_open_link">Link öffnen</string>
+    <string name="core_text_copy_link">Link kopieren</string>
+    <string name="core_text_video">Video</string>
+    <string name="core_text_sound">Audio</string>
+    <string name="core_text_image">Bild</string>
+    <string name="core_text_view">Ansehen</string>
+    <string name="core_text_image_unavailable">Bild nicht verfügbar. %1$s</string>
+    <string name="core_text_image_unavailable_2">Bild nicht verfügbar</string>
+    <string name="core_text_load_from">Von %1$s laden</string>
+    <string name="core_text_loading_image">Bild wird geladen…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Formeln können auf diesem Handy nicht dargestellt werden.</string>
+    <string name="core_text_formula">Formel</string>
+    <string name="core_text_formula_2">Formel: %1$s</string>
+    <string name="core_text_show_diagram">Diagramm anzeigen</string>
+    <string name="core_text_show_code">Code anzeigen</string>
+    <string name="core_text_unable_to_draw_this_diagram">Dieses Diagramm kann nicht dargestellt werden. %1$s</string>
+    <string name="core_text_diagram">Diagramm</string>
+    <string name="core_text_view_full_screen">Im Vollbild ansehen</string>
+    <string name="core_text_save_image">Bild speichern</string>
+    <string name="core_text_saved_to_pictures">In „Bilder“ gespeichert.</string>
+    <string name="core_text_the_image_couldnt_be_saved">Das Bild konnte nicht gespeichert werden.</string>
+    <string name="core_text_the_renderer_didnt_answer">Der Renderer hat nicht geantwortet.</string>
+    <string name="core_text_the_picture_couldnt_be_read">Das Bild konnte nicht gelesen werden.</string>
+    <string name="core_text_could_not_load_earlier_activity">Frühere Aktivitäten konnten nicht geladen werden.</string>
+    <string name="core_text_the_computer_didnt_say_why">Der Computer hat keinen Grund genannt</string>
+    <string name="core_text_show_all">Alle %1$s Zeilen anzeigen</string>
+    <string name="core_text_show_less">Weniger anzeigen</string>
+</resources>

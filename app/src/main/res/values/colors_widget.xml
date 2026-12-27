@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colors of the app, for the examples of its widgets that the launcher shows. -->
+<resources>
+    <color name="widget_ground">#FFFFFF</color>
+    <color name="widget_ink">#0D0D0D</color>
+    <color name="widget_muted">#676767</color>
+    <color name="widget_track">#EAEAEA</color>
+    <color name="widget_asks">#1E6A93</color>
+</resources>

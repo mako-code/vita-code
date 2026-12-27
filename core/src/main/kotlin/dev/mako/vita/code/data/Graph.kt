@@ -1,0 +1,119 @@
+package dev.mako.vita.code.data
+
+import android.content.Context
+import dev.mako.vita.code.ui.chats.liveChats
+import dev.mako.vita.code.ui.play.grow.GrowthStore
+import dev.mako.vita.code.ui.sign.Tiles
+import dev.mako.vita.code.ui.theme.AppearancePrefs
+import dev.mako.vita.code.ui.theme.WavePrefs
+import dev.mako.vita.protocol.ComposerWords
+import dev.mako.vita.protocol.ConnectWords
+import dev.mako.vita.protocol.HomeWords
+import dev.mako.vita.protocol.LiveWords
+import dev.mako.vita.protocol.RequestWords
+import dev.mako.vita.protocol.ThreadWords
+import dev.mako.vita.protocol.Twice
+import dev.mako.vita.protocol.review.ReviewWords
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+
+/** The app's long-lived parts, made once per process. */
+class Graph private constructor(context: Context, val scope: CoroutineScope, connectConfig: ConnectConfig, example: ExampleWorld?, look: JsonObject) {
+    /** Only for looking around: the one computer is an [ExampleWorld]. */
+    val examples: Boolean = example != null
+
+    constructor(context: Context, scope: CoroutineScope, connectConfig: ConnectConfig = ConnectConfig()) : this(context.applicationContext, scope, connectConfig, null, JsonObject(emptyMap()))
+
+    val context: Context = context.applicationContext.also {
+        // Before everything that is built below, or a crash in it would not be known at the next start.
+        if (example == null) {
+            CrashLog.install(it)
+            Twice.heard = { what -> CrashLog.note(it, "One of the $what", CrashLog.DoubledKey(what)) }
+        }
+    }
+    private val kept = ConcurrentHashMap<Class<*>, Any>()
+    val vault = Vault(File(context.filesDir, "vault"), scope)
+    val prefs = Prefs(File(context.filesDir, "prefs.json"), scope, look)
+
+    init {
+        // Before anything that may have something to say.
+        if (example == null) speak()
+    }
+
+    private fun speak() {
+        Language.start(context, prefs)
+        ConnectWords.current = ConnectWordsResources { Language.resources }
+        ReviewWords.current = ReviewWordsResources { Language.resources }
+        ThreadWords.current = ThreadWordsResources { Language.resources }
+        LiveWords.current = LiveWordsResources { Language.resources }
+        RequestWords.current = RequestWordsResources { Language.resources }
+        HomeWords.current = HomeWordsResources { Language.resources }
+        ComposerWords.current = ComposerWordsResources { Language.resources }
+    }
+
+    val environments = Environments(context, vault, scope, connectConfig, example)
+
+    /** How the pets have grown with what the user does. */
+    val growth = GrowthStore(this.context, prefs, environments, scope)
+
+    /** Who works and who waits for the user, for the chats and the wave. Nothing runs before somebody looks. */
+    val liveChats by lazy { environments.liveChats().stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList()) }
+    val connect get() = environments.connect
+    val drafts = Drafts(vault, AttachmentFiles(File(context.filesDir, "attachments")), scope, environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null))
+    val uploads = Uploads(environments, drafts.files, scope)
+    val outbox = Outbox(vault, environments, scope, drafts, uploads, growth)
+    val moves = PendingMoves(vault, environments, outbox, scope)
+    val assets = Assets(environments)
+    val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
+    val asked = AskedCards(prefs)
+    val marks = MarkExcerpts(prefs) { pairing -> environments.connections.value.orEmpty().any { it.saved.pairing == pairing } }
+    val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
+    val limits = LimitReadings(File(context.filesDir, "limits.json"))
+    val voice = VoiceChoice(vault, prefs)
+    val smart: Smart = example?.smart?.invoke(scope) ?: SmartEngine(context, environments, prefs, vault, scope)
+
+    init {
+        if (example == null) {
+            ThreadPages(ThreadCache.of(this.context)).start(environments.connections, scope)
+        }
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { voice.load() }
+        scope.launch { followAgentRowLayouts(environments, prefs) }
+        scope.launch {
+            var there = emptySet<String>()
+            environments.connections.filterNotNull().collect { all ->
+                val now = all.mapTo(HashSet()) { it.id }
+                (there - now).forEach { asked.forget(it); places.forget(it); marks.forget(it) }
+                there = now
+            }
+        }
+        scope.launch {
+            // Also what the app had no time to clear away before it ended, and what an earlier pairing with the same computer left.
+            combine(environments.connections, environments.whole) { all, whole -> all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing } }
+                .filterNotNull().distinctUntilChanged().collect { marks.retain(it) }
+        }
+        limits.follow(environments, scope)
+    }
+
+    /** Check for existing state without starting the feature or its observers. */
+    fun <T : Any> keptIfPresent(kind: Class<T>): T? = kind.cast(kept[kind])
+
+    /** What a feature keeps for as long as this lives, made when it is first asked for. */
+    fun <T : Any> kept(kind: Class<T>, make: () -> T): T = kind.cast(kept[kind] ?: synchronized(kept) { kept.getOrPut(kind, make) })!!
+
+    companion object {
+        /** The app's parts with [example] as the only computer, looking as the user has set it. Nothing of it reaches the real ones, and [ExampleWorld.clear] takes away what it wrote. */
+        fun examples(real: Graph, scope: CoroutineScope, example: ExampleWorld): Graph {
+            val look = real.prefs.only(DevicePrefs.language, AppearancePrefs.mode, AppearancePrefs.lightTint, AppearancePrefs.darkTint, AppearancePrefs.saturation, AppearancePrefs.textSize, AppearancePrefs.textFont, AppearancePrefs.codeFont, AppearancePrefs.codeSize, WavePrefs.waves)
+            return Graph(ExampleWorld.shut(real.context), scope, ConnectConfig(), example, look)
+        }
+    }
+}

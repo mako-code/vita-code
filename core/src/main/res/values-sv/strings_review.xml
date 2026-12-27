@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_words_check_passed">Godkänd</string>
+    <string name="review_words_check_failed">Misslyckad</string>
+    <string name="review_words_check_action_required">Åtgärd krävs</string>
+    <string name="review_words_check_pending">Väntar</string>
+    <string name="review_words_check_cancelled">Avbruten</string>
+    <string name="review_words_check_skipped">Överhoppad</string>
+    <string name="review_words_check_neutral">Neutral</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="one">%1$s kontroll misslyckas</item>
+        <item quantity="other">%1$s kontroller misslyckas</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="one">%1$s kontroll behöver åtgärdas</item>
+        <item quantity="other">%1$s kontroller behöver åtgärdas</item>
+    </plurals>
+    <string name="review_words_checks_running">Kontrollerna körs</string>
+    <plurals name="review_words_checks_pending">
+        <item quantity="one">%1$s väntar</item>
+        <item quantity="other">%1$s väntar</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">Alla kontroller godkända</string>
+    <string name="review_words_checks_completed">Kontrollerna är klara</string>
+    <string name="review_words_checks_none">Inga kontroller rapporterade</string>
+    <string name="review_words_checks_passed_of">%1$s av %2$s</string>
+    <string name="review_words_changes_requested">Ändringar begärda</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="one">%1$s granskare</item>
+        <item quantity="other">%1$s granskare</item>
+    </plurals>
+    <string name="review_words_approved_by">Godkänd av %1$s</string>
+    <string name="review_words_reviews_approved">Godkänd</string>
+    <plurals name="review_words_approved_count">
+        <item quantity="one">%1$s har godkänt</item>
+        <item quantity="other">%1$s har godkänt</item>
+    </plurals>
+    <string name="review_words_reviewed">Granskad</string>
+    <plurals name="review_words_commented_count">
+        <item quantity="one">%1$s har kommenterat</item>
+        <item quantity="other">%1$s har kommenterat</item>
+    </plurals>
+    <string name="review_words_awaiting_review">Väntar på granskning</string>
+    <plurals name="review_words_requested_count">
+        <item quantity="one">%1$s tillfrågad</item>
+        <item quantity="other">%1$s tillfrågade</item>
+    </plurals>
+    <string name="review_words_request_review">Begär en granskning</string>
+    <string name="review_words_no_reviewers">Ingen tillfrågad än</string>
+    <string name="review_words_conflicts_with">Konflikter med %1$s</string>
+    <string name="review_words_behind">Ligger efter %1$s</string>
+    <plurals name="review_words_behind_by">
+        <item quantity="one">%1$s commit efter %2$s</item>
+        <item quantity="other">%1$s commits efter %2$s</item>
+    </plurals>
+    <string name="review_words_up_to_date">Uppdaterad</string>
+    <string name="review_words_no_conflicts">Inga konflikter</string>
+    <string name="review_words_not_reported">Inte rapporterat</string>
+    <string name="review_words_merged_into">Mergad till %1$s</string>
+    <string name="review_words_closed_without_merging">Stängd utan merge</string>
+    <string name="review_words_still_draft">Fortfarande ett utkast</string>
+    <string name="review_words_in_merge_queue">Nummer %1$d i merge-kön</string>
+    <string name="review_words_asked_for_changes">%1$s begärde ändringar</string>
+    <string name="review_words_not_ready">Inte redo</string>
+    <string name="review_words_merges_by_itself">Mergas automatiskt när den är redo</string>
+    <string name="review_words_almost_there">Nästan klar</string>
+    <string name="review_words_ready_to_merge">Redo att mergas</string>
+    <string name="review_words_open">Öppen</string>
+    <plurals name="review_words_part_approvals">
+        <item quantity="one">%1$s godkännande</item>
+        <item quantity="other">%1$s godkännanden</item>
+    </plurals>
+    <string name="review_words_part_approved">godkänd</string>
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="one">%1$s kontroll misslyckas</item>
+        <item quantity="other">%1$s kontroller misslyckas</item>
+    </plurals>
+    <string name="review_words_part_checks_attention">kontroller behöver åtgärdas</string>
+    <string name="review_words_part_checks_running">kontroller körs fortfarande</string>
+    <string name="review_words_part_checks_passed">kontroller godkända</string>
+    <string name="review_words_two">%1$s, %2$s</string>
+    <string name="review_words_three">%1$s, %2$s, %3$s</string>
+    <string name="review_words_merge_pull">Merga pull request</string>
+    <string name="review_words_merge_merge">Merga merge request</string>
+    <string name="review_words_merge_change">Merga ändringsförslag</string>
+    <string name="review_words_close_pull">Stäng pull request</string>
+    <string name="review_words_close_merge">Stäng merge request</string>
+    <string name="review_words_close_change">Stäng ändringsförslag</string>
+    <string name="review_words_reopen_pull">Öppna pull request igen</string>
+    <string name="review_words_reopen_merge">Öppna merge request igen</string>
+    <string name="review_words_reopen_change">Öppna ändringsförslag igen</string>
+    <string name="review_words_mark_ready">Markera som redo för granskning</string>
+    <string name="review_words_convert_to_draft">Konvertera till utkast</string>
+    <string name="review_words_update_branch">Uppdatera gren</string>
+    <string name="review_words_merge_when_ready">Merga när den är redo</string>
+    <string name="review_words_cancel_auto_merge">Avbryt automatisk merge</string>
+    <string name="review_words_create_revert">Skapa en revert</string>
+    <string name="review_words_delete_branch">Ta bort gren</string>
+    <string name="review_words_approve_workflows">Godkänn arbetsflöden</string>
+    <string name="review_words_squash">Squasha och merga</string>
+    <string name="review_words_merge_commit">Skapa en merge-commit</string>
+    <string name="review_words_rebase">Rebasa och merga</string>
+    <string name="review_words_fast_forward">Fast-forward-merge</string>
+    <string name="review_words_squash_detail">Slå ihop alla commits till en</string>
+    <string name="review_words_merge_commit_detail">Behåll alla commits och lägg till en merge-commit</string>
+    <string name="review_words_rebase_detail">Lägg till alla commits utan merge-commit</string>
+    <string name="review_words_fast_forward_detail">Lägg till alla commits som de är. Grenen måste innehålla basen</string>
+    <string name="review_words_block_merged">Den här har redan mergats.</string>
+    <string name="review_words_block_closed">Öppna den igen innan du mergar.</string>
+    <string name="review_words_block_read_only">Telefonen får läsa här men inte ändra något.</string>
+    <string name="review_words_block_host">%1$s stöder inte merge härifrån.</string>
+    <string name="review_words_block_account">Ditt konto kan inte merga här.</string>
+    <string name="review_words_block_draft">Markera utkastet som redo för granskning innan du mergar.</string>
+    <string name="review_words_block_conflicts">Lös konflikterna med %1$s innan du mergar.</string>
+    <string name="review_words_block_threads">Lös alla granskningstrådar före sammanslagning.</string>
+    <string name="review_words_block_methods">Repot tillåter ingen mergemetod.</string>
+    <string name="review_words_stack_gone">#%1$d finns inte längre i stacken. Uppdatera den.</string>
+    <string name="review_words_stack_done">Inget i stacken återstår att merga fram till hit.</string>
+    <string name="review_words_stack_closed">Öppna de stängda lagren igen innan du mergar stacken.</string>
+    <string name="review_words_stack_draft">Markera varje lager som mergas som redo för granskning.</string>
+    <string name="review_words_stack_stale">Uppdatera stacken så att de senaste versionerna läses in innan du mergar.</string>
+    <string name="review_words_patch_cut">Diffen är avkortad vid storleksgränsen.</string>
+    <string name="review_words_patch_unreadable">Diffen har ett format som inte går att ställa upp, så den visas som den skickades.</string>
+    <string name="review_words_view_name_missing">Ange ett namn för den här vyn.</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="one">Använd högst %1$s tecken.</item>
+        <item quantity="other">Använd högst %1$s tecken.</item>
+    </plurals>
+    <string name="review_words_view_name_taken">Det finns redan en vy med det här namnet.</string>
+    <string name="review_words_unknown_host">värdtjänsten</string>
+    <string name="review_words_peer_silent">Datorn svarade inte. Försök igen.</string>
+    <string name="review_words_code">Kod</string>
+    <string name="review_words_tests">Tester</string>
+    <string name="review_words_mocks">Mockar</string>
+    <string name="review_words_generated">Genererat</string>
+    <string name="review_words_docs">Dokumentation</string>
+</resources>

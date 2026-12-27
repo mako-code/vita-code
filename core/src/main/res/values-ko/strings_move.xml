@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">%1$s에서 %2$s(으)로</string>
+    <string name="core_move_not_chosen">아직 선택 안 함</string>
+    <string name="core_move_no_access">이 휴대폰은 %1$s에서 스레드를 옮길 권한이 없습니다.</string>
+    <string name="core_move_none_ready">아직 이 스레드를 받을 수 있는 컴퓨터가 없습니다.</string>
+    <string name="core_move_choose_computer">먼저 컴퓨터를 선택하세요.</string>
+    <string name="core_move_choose_project">먼저 %1$s의 프로젝트를 선택하세요.</string>
+    <string name="core_move_after_turn">현재 턴이 끝나면 이동이 시작됩니다.</string>
+</resources>

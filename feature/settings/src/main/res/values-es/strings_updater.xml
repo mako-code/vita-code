@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Actualizaciones</string>
+    <string name="vita_available">Actualización disponible</string>
+    <string name="vita_updated">Se actualizó a %1$s</string>
+    <string name="vita_ready">Lista para instalar</string>
+    <string name="vita_check">Buscar actualizaciones</string>
+    <string name="vita_install">Instalar</string>
+    <string name="vita_wifi">Automáticamente por Wi-Fi</string>
+    <string name="vita_notify">Solo avisar</string>
+    <string name="vita_installed">Versión instalada</string>
+    <string name="vita_new">Nueva versión</string>
+    <string name="vita_download_size">Tamaño</string>
+    <string name="vita_notes">Novedades</string>
+    <string name="vita_permission">Se necesita permiso</string>
+    <string name="vita_permission_detail">Permite que Vita Code instale actualizaciones en los ajustes de Android.</string>
+    <string name="vita_missing">No se pueden buscar actualizaciones. Para ver versiones privadas, inicia sesión en GitHub.</string>
+    <string name="vita_releases">Ver versiones en GitHub</string>
+    <string name="vita_limit">GitHub está ocupado. Inténtalo más tarde.</string>
+    <string name="vita_source">La descarga no procede de GitHub.</string>
+    <string name="vita_size">El tamaño del archivo no coincide.</string>
+    <string name="vita_checksum">El archivo no coincide con el de GitHub.</string>
+    <string name="vita_package">Esta actualización es para otra aplicación.</string>
+    <string name="vita_version">Esta versión no es más reciente.</string>
+    <string name="vita_signer">La firma de la aplicación no coincide.</string>
+    <string name="vita_asset">No se pudo verificar esta versión.</string>
+    <string name="vita_failed">Android no pudo instalar la actualización.</string>
+    <string name="vita_storage">No se pudieron guardar los cambios. Inténtalo más tarde.</string>
+    <string name="vita_interrupted">Descarga interrumpida. Comprueba tu conexión.</string>
+    <string name="vita_recording">Termina la grabación primero.</string>
+    <string name="vita_refused">No se puede instalar la actualización</string>
+    <string name="vita_last_checked">Última comprobación</string>
+    <string name="vita_not_checked">Todavía no se ha comprobado</string>
+    <string name="vita_stale">Vita Code lleva al menos 14 días sin poder buscar actualizaciones.</string>
+</resources>

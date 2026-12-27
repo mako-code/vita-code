@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Imię zwierzaka</string>
+    <string name="room_share">Udostępnij obraz</string>
+    <string name="room_failed">Nie udało się udostępnić obrazu</string>
+    <string name="room_next">Najbliższe</string>
+    <string name="room_today">Dzisiaj</string>
+    <string name="room_secret">Nadal ukryte</string>
+    <string name="room_start">Wybierz zwierzaka. Rośnie, gdy wysyłasz wiadomości, czytasz odpowiedzi i się nim opiekujesz.</string>
+    <string name="room_empty">Twój zwierzak przynosi drobiazgi ze spacerów.</string>
+    <string name="room_wishes">Dzisiejsze życzenia</string>
+    <string name="room_outfits">Dodatki</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Do poziomu %1$d</string>
+    <string name="room_spurt">Znów urośnie</string>
+    <string name="room_grown">Już dorosły</string>
+    <string name="room_last">Ostatni poziom</string>
+    <string name="room_done">Gotowe</string>
+    <string name="room_at_level">Gdy zwierzak osiągnie poziom %1$d</string>
+    <string name="room_latest">Ostatnie</string>
+    <string name="room_all">Wszystkie</string>
+</resources>

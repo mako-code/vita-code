@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">Unter „Nutzung“ anzeigen</string>
+    <string name="settings_usage_access_allow">Zugriff auf Nutzungsdaten für %1$s erlauben?</string>
+    <string name="settings_usage_access_deny">Zugriff auf Nutzungsdaten für %1$s beenden?</string>
+    <string name="settings_usage_access_detail">Das ändert für alle, die %1$s verwenden, welche Daten T3 Code dort lesen darf.</string>
+</resources>

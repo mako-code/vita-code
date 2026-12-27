@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_words_check_passed">Correcta</string>
+    <string name="review_words_check_failed">Con errores</string>
+    <string name="review_words_check_action_required">Acción requerida</string>
+    <string name="review_words_check_pending">Pendiente</string>
+    <string name="review_words_check_cancelled">Cancelada</string>
+    <string name="review_words_check_skipped">Omitida</string>
+    <string name="review_words_check_neutral">Neutral</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="one">%1$s comprobación con fallos</item>
+        <item quantity="many">%1$s de comprobaciones con fallos</item>
+        <item quantity="other">%1$s comprobaciones con fallos</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="one">%1$s comprobación requiere atención</item>
+        <item quantity="many">%1$s de comprobaciones requieren atención</item>
+        <item quantity="other">%1$s comprobaciones requieren atención</item>
+    </plurals>
+    <string name="review_words_checks_running">Comprobaciones en curso</string>
+    <plurals name="review_words_checks_pending">
+        <item quantity="one">%1$s pendiente</item>
+        <item quantity="many">%1$s pendientes</item>
+        <item quantity="other">%1$s pendientes</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">Todas las comprobaciones superadas</string>
+    <string name="review_words_checks_completed">Comprobaciones completadas</string>
+    <string name="review_words_checks_none">Sin comprobaciones</string>
+    <string name="review_words_checks_passed_of">%1$s de %2$s</string>
+    <string name="review_words_changes_requested">Cambios solicitados</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="one">%1$s revisor</item>
+        <item quantity="many">%1$s de revisores</item>
+        <item quantity="other">%1$s revisores</item>
+    </plurals>
+    <string name="review_words_approved_by">Aprobada por %1$s</string>
+    <string name="review_words_reviews_approved">Aprobada</string>
+    <plurals name="review_words_approved_count">
+        <item quantity="one">%1$s aprobó</item>
+        <item quantity="many">%1$s aprobaron</item>
+        <item quantity="other">%1$s aprobaron</item>
+    </plurals>
+    <string name="review_words_reviewed">Revisada</string>
+    <plurals name="review_words_commented_count">
+        <item quantity="one">%1$s comentó</item>
+        <item quantity="many">%1$s comentaron</item>
+        <item quantity="other">%1$s comentaron</item>
+    </plurals>
+    <string name="review_words_awaiting_review">A la espera de revisión</string>
+    <plurals name="review_words_requested_count">
+        <item quantity="one">%1$s solicitada</item>
+        <item quantity="many">%1$s solicitadas</item>
+        <item quantity="other">%1$s solicitadas</item>
+    </plurals>
+    <string name="review_words_request_review">Solicitar una revisión</string>
+    <string name="review_words_no_reviewers">Aún no se pidió a nadie</string>
+    <string name="review_words_conflicts_with">Conflictos con %1$s</string>
+    <string name="review_words_behind">Por detrás de %1$s</string>
+    <plurals name="review_words_behind_by">
+        <item quantity="one">%1$s commit por detrás de %2$s</item>
+        <item quantity="many">%1$s de commits por detrás de %2$s</item>
+        <item quantity="other">%1$s commits por detrás de %2$s</item>
+    </plurals>
+    <string name="review_words_up_to_date">Al día</string>
+    <string name="review_words_no_conflicts">Sin conflictos</string>
+    <string name="review_words_not_reported">Sin información</string>
+    <string name="review_words_merged_into">Fusionada en %1$s</string>
+    <string name="review_words_closed_without_merging">Cerrada sin fusionar</string>
+    <string name="review_words_still_draft">Todavía es un borrador</string>
+    <string name="review_words_in_merge_queue">Número %1$d en la cola de merge</string>
+    <string name="review_words_asked_for_changes">%1$s pidió cambios</string>
+    <string name="review_words_not_ready">No está lista</string>
+    <string name="review_words_merges_by_itself">Se fusionará sola cuando esté lista</string>
+    <string name="review_words_almost_there">Casi lista</string>
+    <string name="review_words_ready_to_merge">Lista para fusionar</string>
+    <string name="review_words_open">Abierta</string>
+    <plurals name="review_words_part_approvals">
+        <item quantity="one">%1$s aprobación</item>
+        <item quantity="many">%1$s de aprobaciones</item>
+        <item quantity="other">%1$s aprobaciones</item>
+    </plurals>
+    <string name="review_words_part_approved">aprobada</string>
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="one">%1$s comprobación con fallos</item>
+        <item quantity="many">%1$s de comprobaciones con fallos</item>
+        <item quantity="other">%1$s comprobaciones con fallos</item>
+    </plurals>
+    <string name="review_words_part_checks_attention">hay comprobaciones que requieren atención</string>
+    <string name="review_words_part_checks_running">comprobaciones aún en curso</string>
+    <string name="review_words_part_checks_passed">comprobaciones superadas</string>
+    <string name="review_words_two">%1$s, %2$s</string>
+    <string name="review_words_three">%1$s, %2$s, %3$s</string>
+    <string name="review_words_merge_pull">Fusionar pull request</string>
+    <string name="review_words_merge_merge">Fusionar merge request</string>
+    <string name="review_words_merge_change">Fusionar solicitud de cambios</string>
+    <string name="review_words_close_pull">Cerrar pull request</string>
+    <string name="review_words_close_merge">Cerrar merge request</string>
+    <string name="review_words_close_change">Cerrar solicitud de cambios</string>
+    <string name="review_words_reopen_pull">Reabrir pull request</string>
+    <string name="review_words_reopen_merge">Reabrir merge request</string>
+    <string name="review_words_reopen_change">Reabrir solicitud de cambios</string>
+    <string name="review_words_mark_ready">Marcar como lista para revisión</string>
+    <string name="review_words_convert_to_draft">Convertir en borrador</string>
+    <string name="review_words_update_branch">Actualizar rama</string>
+    <string name="review_words_merge_when_ready">Fusionar cuando esté lista</string>
+    <string name="review_words_cancel_auto_merge">Cancelar fusión automática</string>
+    <string name="review_words_create_revert">Crear un revert</string>
+    <string name="review_words_delete_branch">Eliminar rama</string>
+    <string name="review_words_approve_workflows">Aprobar flujos de trabajo</string>
+    <string name="review_words_squash">Squash y fusionar</string>
+    <string name="review_words_merge_commit">Crear un commit de merge</string>
+    <string name="review_words_rebase">Rebase y fusionar</string>
+    <string name="review_words_fast_forward">Fusión fast-forward</string>
+    <string name="review_words_squash_detail">Combina los commits en uno solo</string>
+    <string name="review_words_merge_commit_detail">Conserva los commits y añade un commit de merge</string>
+    <string name="review_words_rebase_detail">Añade los commits sin commit de merge</string>
+    <string name="review_words_fast_forward_detail">Añade los commits tal como están. La rama debe contener la base</string>
+    <string name="review_words_block_merged">Ya se fusionó.</string>
+    <string name="review_words_block_closed">Reábrela antes de fusionar.</string>
+    <string name="review_words_block_read_only">Este teléfono puede leer aquí, pero no cambiar nada.</string>
+    <string name="review_words_block_host">%1$s no permite fusionar desde aquí.</string>
+    <string name="review_words_block_account">Tu cuenta no puede fusionar aquí.</string>
+    <string name="review_words_block_draft">Marca este borrador como listo para revisión antes de fusionar.</string>
+    <string name="review_words_block_conflicts">Resuelve los conflictos con %1$s antes de fusionar.</string>
+    <string name="review_words_block_threads">Resuelve todas las conversaciones de la revisión antes de fusionar.</string>
+    <string name="review_words_block_methods">Este repositorio no permite ningún método de merge.</string>
+    <string name="review_words_stack_gone">La #%1$d ya no está en la pila. Actualízala.</string>
+    <string name="review_words_stack_done">No queda nada por fusionar en esta pila hasta aquí.</string>
+    <string name="review_words_stack_closed">Reabre las capas cerradas antes de fusionar esta pila.</string>
+    <string name="review_words_stack_draft">Marca todas las capas que se van a fusionar como listas para revisión.</string>
+    <string name="review_words_stack_stale">Actualiza la pila para cargar sus últimas versiones antes de fusionar.</string>
+    <string name="review_words_patch_cut">Este diff está cortado en el límite de tamaño.</string>
+    <string name="review_words_patch_unreadable">El formato de este diff no se puede maquetar, así que se muestra tal como llegó.</string>
+    <string name="review_words_view_name_missing">Escribe un nombre para esta vista.</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="one">Usa %1$s carácter o menos.</item>
+        <item quantity="many">Usa %1$s de caracteres o menos.</item>
+        <item quantity="other">Usa %1$s caracteres o menos.</item>
+    </plurals>
+    <string name="review_words_view_name_taken">Ya existe una vista con este nombre.</string>
+    <string name="review_words_unknown_host">el host</string>
+    <string name="review_words_peer_silent">El equipo no respondió. Inténtalo de nuevo.</string>
+    <string name="review_words_code">Código</string>
+    <string name="review_words_tests">Pruebas</string>
+    <string name="review_words_mocks">Mocks</string>
+    <string name="review_words_generated">Generados</string>
+    <string name="review_words_docs">Documentación</string>
+</resources>

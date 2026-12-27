@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_limits_failed">Não foi possível ler os limites das contas em %1$s.</string>
+</resources>

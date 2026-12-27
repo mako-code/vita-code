@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Tarefa em execução</string>
+    <string name="core_live_terminal_ready">Pronto</string>
+    <string name="core_live_terminal_starting">Iniciando</string>
+    <string name="core_live_terminal_exited">Encerrado</string>
+    <string name="core_live_terminal_error">Erro</string>
+    <string name="core_live_terminal_none">Não iniciado</string>
+    <string name="core_live_new_terminal">Abrir novo terminal</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d aba aberta</item>
+        <item quantity="many">%1$d abas abertas</item>
+        <item quantity="other">%1$d abas abertas</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d dispositivo aberto</item>
+        <item quantity="many">%1$d dispositivos abertos</item>
+        <item quantity="other">%1$d dispositivos abertos</item>
+    </plurals>
+    <string name="core_live_open_browser">Abrir navegador, %1$s</string>
+    <string name="core_live_open_full_screen">abrir em tela cheia</string>
+    <string name="core_live_close_float">Fechar a pré-visualização flutuante</string>
+    <string name="core_live_new_tab">Nova aba</string>
+    <string name="core_live_control_connecting">Conectando…</string>
+    <string name="core_live_control_read_only">Somente leitura</string>
+    <string name="core_live_control_you">Você tem o controle</string>
+    <string name="core_live_control_agent">O agente tem o controle</string>
+    <string name="core_live_control_other">Outro espectador tem o controle</string>
+    <string name="core_live_control_watching">Assistindo</string>
+    <string name="core_live_setup_libraries">Faltam neste computador bibliotecas de que o navegador precisa. Execute isto nele uma vez e tente novamente.</string>
+    <string name="core_live_setup_sandbox">Este computador bloqueia o sandbox em que o navegador é executado. Execute isto nele uma vez e tente novamente.</string>
+    <string name="core_live_answered_error">O computador respondeu com um erro (%1$d).</string>
+    <string name="core_live_files_refused">O computador recusou os arquivos.</string>
+    <string name="core_live_no_room">Não há espaço para o arquivo neste celular.</string>
+    <string name="core_live_cannot_write">Este celular não consegue gravar o arquivo.</string>
+</resources>

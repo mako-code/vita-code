@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Im Hintergrund läuft noch Arbeit. Warte, bis sie fertig ist, oder stoppe sie, bevor du erneut sendest.</string>
+    <string name="core_background_stop">Hintergrundarbeit stoppen?</string>
+    <string name="core_background_effect">Die Hintergrundarbeit in „%1$s“ wird gestoppt. Dein Entwurf bleibt zum Senden hier.</string>
+    <string name="core_background_changed">Die Arbeit oder dein Zugriff hat sich geändert. Es wurde nichts gestoppt.</string>
+</resources>

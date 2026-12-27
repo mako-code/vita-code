@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">目标位置：%1$s</string>
+    <string name="composer_browse">浏览仓库</string>
+    <string name="composer_browse_on">浏览 %1$s 仓库</string>
+    <string name="composer_clones_to">克隆到 %1$s</string>
+    <string name="composer_clone_link_to">从链接克隆到 %1$s</string>
+    <string name="composer_path_on">%1$s：%2$s</string>
+    <string name="composer_group_prompt">提示词</string>
+    <string name="composer_group_conversation">对话</string>
+    <string name="composer_recent_models">最近使用</string>
+    <string name="composer_other_models">其他模型</string>
+    <string name="composer_applies_task">更改适用于此任务。</string>
+    <string name="composer_applies_next">更改从你的下一条消息起生效，不影响当前运行。</string>
+    <string name="composer_applies_queued">模型选项适用于这条排队的消息。权限和计划从你的下一条消息起生效。</string>
+    <string name="composer_reset_overrides">重置更改</string>
+    <string name="composer_changed_from">原为 %1$s</string>
+    <string name="composer_show_changes">显示更改</string>
+    <string name="composer_original">原文</string>
+    <string name="composer_suggested">建议</string>
+    <string name="composer_apply">应用</string>
+    <string name="composer_use_original">使用原文</string>
+    <string name="composer_mode_words">语音转文字</string>
+    <string name="composer_mode_sound">音频附件</string>
+    <string name="composer_allow_once_covers">“允许一次”仅适用于此请求。</string>
+    <string name="composer_request_on">在 %1$s 上</string>
+    <string name="composer_request_on_in">在 %1$s 的 %2$s 中</string>
+    <string name="composer_side_chat_of">%1$s 的侧聊</string>
+    <string name="composer_return">返回</string>
+    <string name="composer_working_for">正在为 %1$s 工作</string>
+    <string name="composer_worked_for">已为 %1$s 工作</string>
+</resources>

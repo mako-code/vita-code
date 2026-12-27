@@ -1,0 +1,109 @@
+package dev.mako.vita.code.data
+
+import android.app.Application
+import java.io.IOException
+import java.security.ProviderException
+import java.security.Security
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** What waits to be sent is there after every start, and what cannot be saved never looks as if it were. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class OutboxKeptTest {
+    private val scopes = ArrayList<CoroutineScope>()
+
+    @Before
+    fun keys() { Security.addProvider(PhoneKeys) }
+
+    @After
+    fun mend() {
+        PhoneKeys.trouble = null
+        scopes.forEach { it.cancel() }
+    }
+
+    /** Android ends the app, and it starts again on the same phone. */
+    private fun start(): Outbox {
+        scopes.forEach { it.cancel() }
+        return Graph(RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it }).outbox
+    }
+
+    private val Outbox.words get() = entries.value.map { it.message?.text }
+    private suspend fun Outbox.write(text: String) = send("mac", "t", OutgoingMessage(text = text))
+    private suspend fun until(what: String, check: () -> Boolean) = assertNotNull("not in time: $what", withTimeoutOrNull(10_000) { while (!check()) delay(10) })
+
+    @Test
+    fun `messages that a silent key store hides at the start come back, and new ones stay beside them`() = runBlocking {
+        start().write("Before")
+        PhoneKeys.trouble = { throw ProviderException("Keystore operation failed") }
+        val outbox = start()
+        delay(500)
+        assertEquals(emptyList<String>(), outbox.words)
+        PhoneKeys.trouble = null
+        until("the first is back") { outbox.words == listOf("Before") }
+        outbox.write("After")
+        val next = start()
+        until("both are on the disk") { next.words == listOf("Before", "After") }
+    }
+
+    @Test
+    fun `a message is not said to be saved while the key store is silent`() = runBlocking {
+        start().write("Before")
+        PhoneKeys.trouble = { throw ProviderException("Keystore operation failed") }
+        val outbox = start()
+        val refused = runCatching { outbox.write("After") }.exceptionOrNull()
+        assertTrue("$refused", refused is IOException)
+        assertEquals("it goes back to where it was written", emptyList<String>(), outbox.words)
+    }
+
+    @Test
+    fun `a message that comes before the others are read is on the disk when it is said to be`() = runBlocking {
+        start().write("Before")
+        // The first use of the key takes its time, as on a phone that has just started the app for a notification.
+        PhoneKeys.trouble = { Thread.sleep(700) }
+        start().write("At once")
+        PhoneKeys.trouble = null
+        val next = start()
+        until("both are there") { next.words == listOf("Before", "At once") }
+    }
+
+    @Test
+    fun `a message whose chat is left while it is being saved is sent all the same`() = runBlocking {
+        start().write("Before")
+        PhoneKeys.trouble = { Thread.sleep(700) }
+        val outbox = start()
+        val chat = launch { outbox.write("On the way out") }
+        until("it is on its way") { outbox.words == listOf("On the way out") }
+        chat.cancelAndJoin()
+        PhoneKeys.trouble = null
+        assertEquals(listOf("Before", "On the way out"), outbox.words)
+        val next = start()
+        until("both are there") { next.words == listOf("Before", "On the way out") }
+    }
+
+    @Test
+    fun `a task whose question was open when the app ended waits for no answer`() = runBlocking {
+        val before = start()
+        before.hold(before.write("Delete me?").id, true)
+        val next = start()
+        until("it is there") { next.words == listOf("Delete me?") }
+        assertEquals(listOf(false), next.entries.value.map { it.held })
+    }
+}

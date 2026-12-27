@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Fontes de cotas</string>
+    <string name="service_add_limits">Adicionar fonte de cotas</string>
+    <string name="service_writing">Geradores de texto</string>
+    <string name="service_add_writing">Adicionar gerador de texto</string>
+    <string name="service_http">Fonte de cotas HTTP</string>
+    <string name="service_hub">Hub CLIProxyAPI</string>
+    <string name="service_compatible">API compatível com OpenAI</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Informe um endereço HTTP ou HTTPS sem usuário nem senha.</string>
+    <string name="service_base">Informe a URL base sem consulta nem fragmento.</string>
+    <string name="service_changed">A chave salva só vale para o endereço anterior. Informe outra chave ou restaure o endereço original.</string>
+    <string name="service_required">Informe a chave de gerenciamento.</string>
+    <string name="service_management">Chave de gerenciamento</string>
+    <string name="service_key">Chave de API (opcional)</string>
+    <string name="service_saved">Chave salva. Deixe em branco para mantê-la.</string>
+    <string name="service_forget">Remover chave salva</string>
+    <string name="service_taken">Este endereço já está em uso em %1$s.</string>
+    <string name="service_unsafe">Este endereço usa HTTP sem criptografia. Outras pessoas na rede podem ver o que for enviado.</string>
+    <string name="service_trust">Conectar a %1$s?</string>
+    <string name="service_quota_detail">%1$s consultará os limites nesse endereço e enviará a chave se você adicionar uma.</string>
+    <string name="service_write_detail">%1$s pedirá a lista de modelos desta API. Se você escolher um deles, o texto a revisar será enviado a esse serviço.</string>
+    <string name="service_failed">Não foi possível carregar os modelos. Confira o endereço e a chave.</string>
+    <string name="service_quota_failed">Não foi possível ler a fonte de cotas</string>
+    <string name="service_pick">Escolher modelo de revisão de texto</string>
+    <string name="service_custom">Servidor personalizado</string>
+    <string name="service_review">Em uso na revisão de texto. Escolha outro modelo antes de desativar este serviço.</string>
+</resources>

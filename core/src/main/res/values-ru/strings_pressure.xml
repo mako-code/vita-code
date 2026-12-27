@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">На %1$s мало памяти</string>
+    <string name="core_pressure_disk">На %1$s почти нет места на диске</string>
+    <string name="core_pressure_io">%1$s ждёт диск</string>
+    <string name="core_pressure_cpu">%1$s перегружен</string>
+    <string name="core_pressure_memory_about">Агенты подолгу ждут, пока система освобождает память, и могут перестать отвечать. Остановите самого крупного, чтобы помочь остальным.</string>
+    <string name="core_pressure_mac_usage">Агенты и их инструменты занимают около %1$s на этом Mac.</string>
+    <string name="core_pressure_mac">Агенты и их инструменты расходуют память этого Mac.</string>
+    <string name="core_pressure_disk_left">Осталось %1$s. Когда диск заполнится, агенты начнут завершаться с ошибкой. Удалите рабочие деревья, которые больше не нужны.</string>
+    <string name="core_pressure_disk_about">Когда диск заполнится, агенты начнут завершаться с ошибкой. Удалите рабочие деревья, которые больше не нужны.</string>
+    <string name="core_pressure_cpu_about">Некоторые задачи ждут свободного процессора.</string>
+    <string name="core_pressure_io_about">Некоторые задачи ждут чтения или записи на диск.</string>
+    <string name="core_agent_shared">%1$s (общий)</string>
+    <plurals name="core_cores">
+        <item quantity="one">%1$s ядро</item>
+        <item quantity="few">%1$s ядра</item>
+        <item quantity="many">%1$s ядер</item>
+        <item quantity="other">%1$s ядра</item>
+    </plurals>
+</resources>

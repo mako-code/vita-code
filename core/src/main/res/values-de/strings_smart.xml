@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">Die Schreibhilfe ist in den Einstellungen ausgeschaltet.</string>
+    <string name="core_smart_no_computer">Gerade kann kein verbundener Computer für dich schreiben. Verbinde einen, auf dem dieses Telefon Arbeit starten darf.</string>
+    <string name="core_smart_not_here">%1$s kann gerade nicht für dich schreiben. In den Einstellungen kannst du einen Computer wählen, der einspringt.</string>
+    <string name="core_smart_no_model">%1$s hat kein Modell, das das schreiben könnte. Prüfe, ob dort ein Agent angemeldet ist.</string>
+    <string name="core_smart_slow">Der Agent hat zu lange gebraucht. Versuche es noch einmal.</string>
+    <string name="core_smart_acted">Der Agent wollte ein Werkzeug benutzen, statt zu schreiben, und wurde angehalten. Versuche es noch einmal.</string>
+    <string name="core_smart_failed">%1$s konnte auf %2$s nicht antworten. Prüfe, ob er dort angemeldet ist.</string>
+    <string name="core_smart_empty">Der Agent hatte nichts zu sagen. Versuche es noch einmal.</string>
+    <string name="core_smart_unread">Dieser Thread konnte nicht gelesen werden. Prüfe die Verbindung zu seinem Computer und versuche es noch einmal.</string>
+    <string name="core_smart_no_agent">Auf %1$s gibt es keinen Agenten, der fragt, bevor er handelt. Deshalb darf dort keiner für dich schreiben. Richte einen anderen ein, zum Beispiel Codex.</string>
+    <string name="core_smart_text_model">%1$s konnte das nicht schreiben: %2$s</string>
+</resources>

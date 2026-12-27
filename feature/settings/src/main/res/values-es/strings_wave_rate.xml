@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_wave_rate">Fotogramas de la ola</string>
+    <string name="settings_wave_rate_auto">Automático</string>
+    <string name="settings_wave_rate_auto_detail">%1$d por segundo en reposo, todos los que muestra tu pantalla mientras se mueve la página y %2$d cuando el teléfono ahorra energía.</string>
+    <string name="settings_wave_rate_of">%1$d por segundo</string>
+    <string name="settings_wave_rate_least">Es la que menos batería gasta.</string>
+    <string name="settings_wave_rate_most">La más fluida. Es la que más batería gasta.</string>
+</resources>

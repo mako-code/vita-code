@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">Программа</string>
+    <string name="program_recommended">Установить %1$s</string>
+    <string name="program_reinstall">Переустановить</string>
+    <string name="program_failed">Не удалось подтвердить изменение. Перед повторной попыткой проверьте программу на компьютере.</string>
+    <string name="program_unavailable">Не удалось узнать состояние установки.</string>
+    <string name="program_restart">Сейчас работает версия %1$s. Перезапустите программу на компьютере, чтобы использовать новую версию.</string>
+    <string name="program_kept">Вход в аккаунт и история чатов сохранятся.</string>
+    <string name="program_installer">Установщик поставщика может изменить профиль оболочки на этом компьютере.</string>
+    <string name="program_install_ask">Установить %1$s на %2$s?</string>
+    <string name="program_update_ask">Обновить %1$s на %2$s?</string>
+    <string name="program_remove_ask">Удалить скачанную копию %1$s с %2$s?</string>
+    <string name="program_unpack">Распаковка</string>
+    <string name="program_progress">Загрузка · %1$d %%</string>
+    <string name="program_downloading">Загрузка</string>
+    <string name="program_stop">Отменить установку</string>
+    <string name="program_remove">Удалить скачанную копию</string>
+    <string name="program_managed">Установить управляемую копию</string>
+</resources>

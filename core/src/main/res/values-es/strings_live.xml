@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Terminal %1$s</string>
+    <string name="core_live_terminal_busy">Tarea en ejecución</string>
+    <string name="core_live_terminal_ready">Lista</string>
+    <string name="core_live_terminal_starting">Iniciando</string>
+    <string name="core_live_terminal_exited">Finalizada</string>
+    <string name="core_live_terminal_error">Error</string>
+    <string name="core_live_terminal_none">Sin iniciar</string>
+    <string name="core_live_new_terminal">Abrir terminal nueva</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">%1$d pestaña abierta</item>
+        <item quantity="many">%1$d de pestañas abiertas</item>
+        <item quantity="other">%1$d pestañas abiertas</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">%1$d dispositivo abierto</item>
+        <item quantity="many">%1$d de dispositivos abiertos</item>
+        <item quantity="other">%1$d dispositivos abiertos</item>
+    </plurals>
+    <string name="core_live_open_browser">Abrir navegador, %1$s</string>
+    <string name="core_live_open_full_screen">abrir a pantalla completa</string>
+    <string name="core_live_close_float">Cerrar la vista previa flotante</string>
+    <string name="core_live_new_tab">Nueva pestaña</string>
+    <string name="core_live_control_connecting">Conectando…</string>
+    <string name="core_live_control_read_only">Solo lectura</string>
+    <string name="core_live_control_you">Tienes el control</string>
+    <string name="core_live_control_agent">El agente tiene el control</string>
+    <string name="core_live_control_other">Otro espectador tiene el control</string>
+    <string name="core_live_control_watching">Viendo</string>
+    <string name="core_live_setup_libraries">A este equipo le faltan bibliotecas que su navegador necesita. Ejecuta esto en él una vez y vuelve a intentarlo.</string>
+    <string name="core_live_setup_sandbox">Este equipo bloquea el sandbox en el que se ejecuta su navegador. Ejecuta esto en él una vez y vuelve a intentarlo.</string>
+    <string name="core_live_answered_error">El equipo respondió con un error (%1$d).</string>
+    <string name="core_live_files_refused">El equipo rechazó los archivos.</string>
+    <string name="core_live_no_room">Este teléfono no tiene espacio para el archivo.</string>
+    <string name="core_live_cannot_write">Este teléfono no puede escribir el archivo.</string>
+</resources>

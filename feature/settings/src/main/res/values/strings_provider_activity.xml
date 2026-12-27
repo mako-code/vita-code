@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Provider activity</string>
+    <string name="settings_activity_updates">Automatically update providers</string>
+    <string name="settings_activity_checks">Provider status checks</string>
+    <string name="settings_activity_pause">Pause background checks on battery</string>
+    <string name="settings_activity_power">Applies when %1$s is running on battery power.</string>
+    <string name="settings_activity_compact">Compact idle chats</string>
+    <string name="settings_activity_return">When you return</string>
+    <string name="settings_activity_cache">Before the cache expires (beta)</string>
+    <string name="settings_activity_changed">These settings or your permissions have changed. Please try again.</string>
+</resources>

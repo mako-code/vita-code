@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Удалить ветку агента</string>
+    <string name="thread_child_confirm">Удалить «%1$s», сообщения, боковые чаты и вложенных агентов? Это действие нельзя отменить.</string>
+    <string name="thread_child_changed">Статус агента или ваши права доступа изменились. Ничего не удалено.</string>
+</resources>

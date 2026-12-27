@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Kod</string>
+    <string name="core_text_wrap_lines">Zawijaj wiersze</string>
+    <string name="core_text_on">Włączone</string>
+    <string name="core_text_off">Wyłączone</string>
+    <string name="core_text_copy_code">Skopiuj kod</string>
+    <string name="core_text_done">Zaznaczone</string>
+    <string name="core_text_not_done">Niezaznaczone</string>
+    <string name="core_text_open_state">Rozwinięte</string>
+    <string name="core_text_closed_state">Zwinięte</string>
+    <string name="core_text_close">Zamknij</string>
+    <string name="core_text_open">Otwórz</string>
+    <string name="core_text_table">Tabela</string>
+    <string name="core_text_copy_table">Skopiuj tabelę</string>
+    <string name="core_text_copy">Skopiuj</string>
+    <string name="core_text_copy_as_markdown">Skopiuj jako Markdown</string>
+    <string name="core_text_copy_options">Opcje kopiowania</string>
+    <string name="core_text_no_app_on_this_phone_opens">Żadna aplikacja na tym telefonie nie otwiera tego linku.</string>
+    <string name="core_text_open_link">Otwórz link</string>
+    <string name="core_text_copy_link">Skopiuj link</string>
+    <string name="core_text_video">Wideo</string>
+    <string name="core_text_sound">Dźwięk</string>
+    <string name="core_text_image">Obraz</string>
+    <string name="core_text_view">Wyświetl</string>
+    <string name="core_text_image_unavailable">Obraz niedostępny. %1$s</string>
+    <string name="core_text_image_unavailable_2">Obraz niedostępny</string>
+    <string name="core_text_load_from">Wczytaj z %1$s</string>
+    <string name="core_text_loading_image">Wczytywanie obrazu…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Na tym telefonie nie da się wyświetlać wzorów.</string>
+    <string name="core_text_formula">Wzór</string>
+    <string name="core_text_formula_2">Wzór: %1$s</string>
+    <string name="core_text_show_diagram">Pokaż diagram</string>
+    <string name="core_text_show_code">Pokaż kod</string>
+    <string name="core_text_unable_to_draw_this_diagram">Nie udało się narysować tego diagramu. %1$s</string>
+    <string name="core_text_diagram">Diagram</string>
+    <string name="core_text_view_full_screen">Pokaż na pełnym ekranie</string>
+    <string name="core_text_save_image">Zapisz obraz</string>
+    <string name="core_text_saved_to_pictures">Zapisano w folderze Pictures.</string>
+    <string name="core_text_the_image_couldnt_be_saved">Nie udało się zapisać obrazu.</string>
+    <string name="core_text_the_renderer_didnt_answer">Moduł rysujący nie odpowiedział.</string>
+    <string name="core_text_the_picture_couldnt_be_read">Nie udało się odczytać obrazu.</string>
+    <string name="core_text_could_not_load_earlier_activity">Nie udało się wczytać wcześniejszej aktywności.</string>
+    <string name="core_text_the_computer_didnt_say_why">Komputer nie podał przyczyny</string>
+    <string name="core_text_show_all">Pokaż wszystkie wiersze (%1$s)</string>
+    <string name="core_text_show_less">Pokaż mniej</string>
+</resources>

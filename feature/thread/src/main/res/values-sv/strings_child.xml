@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Ta bort agentens tråd</string>
+    <string name="thread_child_confirm">Ta bort ”%1$s”, dess meddelanden, sidokonversationer och underagenter? Det går inte att ångra.</string>
+    <string name="thread_child_changed">Agentens status eller din behörighet har ändrats. Inget har tagits bort.</string>
+</resources>

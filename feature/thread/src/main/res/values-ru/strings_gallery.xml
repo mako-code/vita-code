@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Изображения</string>
+    <string name="thread_gallery_none">Изображений пока нет</string>
+    <string name="thread_gallery_none_detail">Здесь появляются снимки экрана и видео, которые ваши агенты делают, показывают или смотрят.</string>
+    <string name="thread_gallery_in_chat">Показать в чате</string>
+    <string name="thread_gallery_gone">Больше нет на компьютере</string>
+    <string name="thread_gallery_copy">Изображения больше нет на %1$s. Это уменьшенная копия с этого телефона.</string>
+    <string name="thread_gallery_away">%1$s не подключён. Показано то, что этот телефон уже видел.</string>
+    <string name="thread_gallery_older">Просмотреть более старые чаты</string>
+    <string name="thread_gallery_looking">Просмотр чатов</string>
+    <string name="thread_gallery_earlier">Загрузить более ранние</string>
+    <string name="thread_gallery_compare">Сравнить</string>
+    <string name="thread_gallery_before">До</string>
+    <string name="thread_gallery_after">После</string>
+    <string name="thread_gallery_today">Сегодня</string>
+    <string name="thread_gallery_yesterday">Вчера</string>
+    <string name="thread_gallery_divider">Граница между «до» и «после»</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d похожее изображение</item>
+        <item quantity="few">%1$d похожих изображения</item>
+        <item quantity="many">%1$d похожих изображений</item>
+        <item quantity="other">%1$d похожего изображения</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d изображения больше нет на компьютере</item>
+        <item quantity="few">%1$d изображений больше нет на компьютере</item>
+        <item quantity="many">%1$d изображений больше нет на компьютере</item>
+        <item quantity="other">%1$d изображения больше нет на компьютере</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d изображение в этом чате</item>
+        <item quantity="few">Все %1$d изображения</item>
+        <item quantity="many">Все %1$d изображений</item>
+        <item quantity="other">Все %1$d изображения</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">Не удалось открыть некоторые чаты. Нажмите, чтобы повторить попытку.</string>
+    <string name="thread_gallery_read_access">На этом телефоне нельзя читать чаты с компьютера %1$s.</string>
+</resources>

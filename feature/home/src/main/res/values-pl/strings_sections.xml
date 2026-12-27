@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Zwiń</string>
+    <string name="home_expand">Rozwiń</string>
+    <string name="home_collapsed">Zwinięto</string>
+    <string name="home_expanded">Rozwinięto</string>
+    <string name="home_collapse_all">Zwiń wszystko</string>
+    <string name="home_expand_all">Rozwiń wszystko</string>
+    <string name="home_select_visible">Zaznacz widoczne</string>
+    <string name="home_arrange_includes">Uwzględnia też wątki ze zwiniętych sekcji.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d czeka</item>
+        <item quantity="few">%1$d czekają</item>
+        <item quantity="many">%1$d czeka</item>
+        <item quantity="other">%1$d czeka</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d nieprzeczytany</item>
+        <item quantity="few">%1$d nieprzeczytane</item>
+        <item quantity="many">%1$d nieprzeczytanych</item>
+        <item quantity="other">%1$d nieprzeczytanego</item>
+    </plurals>
+</resources>

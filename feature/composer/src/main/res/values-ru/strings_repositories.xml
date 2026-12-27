@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Этот компьютер больше не сопряжён.</string>
+    <string name="composer_choose_computer">Выбрать другой компьютер</string>
+    <string name="composer_setup_hosts">Настроить хостинги кода</string>
+    <string name="composer_hosts_unavailable">Не удалось загрузить хостинги кода.</string>
+    <string name="composer_public_of">Открытые · %1$s</string>
+    <string name="composer_forget_token">Забыть токен</string>
+    <string name="composer_private_access">Включить приватные</string>
+    <string name="composer_fork_label">Форк</string>
+    <string name="composer_archived_label">В архиве</string>
+    <string name="composer_token_refused">GitHub отказал в доступе. Проверьте токен и его права на доступ к репозиториям.</string>
+    <string name="composer_repo_limit">Достигнут лимит запросов GitHub. Повторите попытку позже.</string>
+    <string name="composer_repos_unavailable">Не удалось загрузить репозитории. Можно ввести владелец/имя вручную.</string>
+    <string name="composer_change_token">Сменить токен</string>
+    <string name="composer_repos_empty">Нет репозиториев для показа. Введите владелец/имя для поиска на компьютере.</string>
+    <string name="composer_repos_no_matches">Среди загруженных репозиториев совпадений нет.</string>
+    <string name="composer_load_more_repos">Загрузить ещё репозитории</string>
+    <string name="composer_filter_repos">Поиск или владелец/имя</string>
+    <string name="composer_token_note">Используйте токен с точной настройкой прав только на чтение метаданных выбранных репозиториев. Vita передаёт его только GitHub и удаляет при выходе из списка. Для клонирования компьютеру нужен собственный доступ.</string>
+    <string name="composer_github_token">Токен доступа GitHub</string>
+    <string name="composer_load_repos">Загрузить репозитории</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">État</string>
+    <string name="home_filter_status_all">Tous les états</string>
+    <string name="home_filter_none">Aucun fil correspondant</string>
+    <string name="home_filter_change">Essayez de modifier les filtres.</string>
+    <string name="home_could_read">Impossible de marquer comme lu</string>
+    <string name="home_search_coverage">Recherche sur %1$d ordinateurs sur %2$d.</string>
+    <string name="home_search_retry">Réessayer</string>
+</resources>

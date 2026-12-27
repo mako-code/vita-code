@@ -1,0 +1,64 @@
+package dev.mako.vita.code.thread
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val Memory = "Context: 38% full"
+
+/** The memory in the header, and the agents in the message box, in a whole chat. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ChatControlsTest {
+    private val stage = ThreadStage()
+    @After fun close() = stage.end()
+
+    private fun talk() = Script().apply { turn("Go on"); say("Done."); done() }
+
+    @Test fun `the memory stands beside the gallery and opens`() = with(stage) {
+        show(Script.shell(), talk().state())
+        assertTrue("${words()}", sees(Memory)); shot("chat-controls")
+        val ring = places(Memory).single()
+        val gallery = places("Chat gallery").last()
+        assertTrue("$ring before $gallery", ring.right <= gallery.left + 1)
+        assertEquals("on one line", gallery.center.y, ring.center.y, 1f)
+        tap(Memory)
+        assertTrue("the usage card says it too: ${words()}", words().count { it == Memory } > 1)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-420dpi")
+    @Test fun `at 320 dp the name and both header controls fit without the decorative tile`() = with(stage) {
+        show(Script.shell(), talk().state())
+        assertTrue(sees("Chat gallery") && sees("Smooth chats list"))
+        val ring = places(Memory).single()
+        val title = places("Smooth chats list").last()
+        val gallery = places("Chat gallery").last()
+        assertTrue("$title before $ring", title.width > 0 && title.right <= ring.left + 1)
+        assertTrue("$ring before $gallery", ring.right <= gallery.left + 1)
+        shot("chat-controls-small")
+    }
+
+    @Test fun `the message box leads to the agents, also when they are done`() = with(stage) {
+        val script = Script().apply { turn("Go on"); agent("Look for slow rows", null) }
+        // Agents without threads of their own, so that no list has to know them.
+        fun wire() = script.state().let { state -> state.copy(subagents = state.subagents.map { it.copy(childThreadId = null) }) }
+        show(Script.shell(), wire())
+        assertTrue("${words()}", sees("Agents, 1 of 1 agent working"))
+        assertTrue("Agents" !in words())
+        tap("Agents, 1 of 1 agent working")
+        assertTrue("${words()}", sees("Agents"))
+        goBack()
+        script.agents[0] = script.agents[0].copy(status = "completed", completedAt = System.currentTimeMillis())
+        script.done()
+        state(wire())
+        assertTrue("${words()}", sees("Agents, 1"))
+        tap("Agents, 1")
+        assertTrue("${words()}", sees("Agents"))
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Dieser Computer ist nicht mehr gekoppelt.</string>
+    <string name="composer_choose_computer">Anderen Computer wählen</string>
+    <string name="composer_setup_hosts">Code-Hosts einrichten</string>
+    <string name="composer_hosts_unavailable">Code-Hosts konnten nicht geladen werden.</string>
+    <string name="composer_public_of">Öffentlich · %1$s</string>
+    <string name="composer_forget_token">Token verwerfen</string>
+    <string name="composer_private_access">Private einbeziehen</string>
+    <string name="composer_fork_label">Fork</string>
+    <string name="composer_archived_label">Archiviert</string>
+    <string name="composer_token_refused">GitHub hat den Zugriff verweigert. Prüfe das Token und seine Repository-Berechtigungen.</string>
+    <string name="composer_repo_limit">Das Anfragelimit von GitHub ist erreicht. Versuche es später erneut.</string>
+    <string name="composer_repos_unavailable">Repositorys konnten nicht geladen werden. Du kannst weiterhin Inhaber/Name eingeben.</string>
+    <string name="composer_change_token">Token ändern</string>
+    <string name="composer_repos_empty">Keine Repositorys vorhanden. Gib Inhaber/Name ein, um auf deinem Computer zu suchen.</string>
+    <string name="composer_repos_no_matches">Keine Treffer in den bisher geladenen Repositorys.</string>
+    <string name="composer_load_more_repos">Weitere Repositorys laden</string>
+    <string name="composer_filter_repos">Suchen oder Inhaber/Name eingeben</string>
+    <string name="composer_token_note">Verwende ein Fine-grained Token mit Lesezugriff nur auf die Metadaten der ausgewählten Repositorys. Vita sendet es nur an GitHub und verwirft es beim Verlassen der Liste. Zum Klonen braucht dein Computer eigenen Zugriff.</string>
+    <string name="composer_github_token">GitHub-Zugriffstoken</string>
+    <string name="composer_load_repos">Repositorys laden</string>
+</resources>

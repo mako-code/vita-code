@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">지우기</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">쿠키를 모두 지울까요?</string>
+    <string name="live_clear_cache_question">캐시를 지울까요?</string>
+    <string name="live_close_tab_question">이 탭을 닫을까요?</string>
+    <string name="live_device_apps_word">앱</string>
+    <string name="live_device_rotate_word">회전</string>
+    <string name="live_shut_down_question">%1$s을(를) 종료할까요?</string>
+    <string name="live_shut_down_yes">종료</string>
+</resources>

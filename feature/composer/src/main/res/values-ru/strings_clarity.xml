@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">Место: %1$s</string>
+    <string name="composer_browse">Обзор репозиториев</string>
+    <string name="composer_browse_on">Обзор репозиториев %1$s</string>
+    <string name="composer_clones_to">Клонируется на %1$s</string>
+    <string name="composer_clone_link_to">Клонировать по ссылке на %1$s</string>
+    <string name="composer_path_on">На %1$s: %2$s</string>
+    <string name="composer_group_prompt">Промпт</string>
+    <string name="composer_group_conversation">Беседа</string>
+    <string name="composer_recent_models">Недавние</string>
+    <string name="composer_other_models">Другие модели</string>
+    <string name="composer_applies_task">Изменения действуют для этой задачи.</string>
+    <string name="composer_applies_next">Изменения действуют со следующего сообщения, а не для текущего запуска.</string>
+    <string name="composer_applies_queued">Параметры модели действуют для этого сообщения в очереди. Разрешения и планирование действуют со следующего сообщения.</string>
+    <string name="composer_reset_overrides">Сбросить</string>
+    <string name="composer_changed_from">Было: %1$s</string>
+    <string name="composer_show_changes">Показать изменения</string>
+    <string name="composer_original">Исходный</string>
+    <string name="composer_suggested">Предложенный</string>
+    <string name="composer_apply">Применить</string>
+    <string name="composer_use_original">Вернуть исходный</string>
+    <string name="composer_mode_words">Речь в текст</string>
+    <string name="composer_mode_sound">Аудиовложение</string>
+    <string name="composer_allow_once_covers">«Разрешить один раз» действует только для этого запроса.</string>
+    <string name="composer_request_on">На %1$s</string>
+    <string name="composer_request_on_in">На %1$s в %2$s</string>
+    <string name="composer_side_chat_of">Боковой чат: %1$s</string>
+    <string name="composer_return">Вернуться</string>
+    <string name="composer_working_for">Работает для: %1$s</string>
+    <string name="composer_worked_for">Работал для: %1$s</string>
+</resources>

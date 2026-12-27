@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spoken: how far the agent is with its own list -->
+    <string name="home_spoken_steps">%1$d of %2$d steps done</string>
+</resources>

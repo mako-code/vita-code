@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_limits_failed">%1$s でアカウントの上限を読み取れませんでした。</string>
+</resources>

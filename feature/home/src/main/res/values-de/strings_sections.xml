@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Einklappen</string>
+    <string name="home_expand">Ausklappen</string>
+    <string name="home_collapsed">Eingeklappt</string>
+    <string name="home_expanded">Ausgeklappt</string>
+    <string name="home_collapse_all">Alle einklappen</string>
+    <string name="home_expand_all">Alle ausklappen</string>
+    <string name="home_select_visible">Sichtbare auswählen</string>
+    <string name="home_arrange_includes">Auch Threads in eingeklappten Abschnitten sind dabei.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d wartet</item>
+        <item quantity="other">%1$d warten</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
+</resources>

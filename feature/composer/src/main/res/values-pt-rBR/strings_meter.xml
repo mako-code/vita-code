@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Anel do cabeçalho</string>
+    <string name="composer_ring_model">Uso do modelo</string>
+    <string name="composer_ring_used">Uso do modelo: %1$s usado</string>
+</resources>

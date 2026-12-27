@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">Den här enheten förblir ansluten till %1$s. Åtkomsten till andra datorer ändras inte.</string>
+    <string name="setup_access_target">Berörs: %1$s\nBara på: %2$s</string>
+    <string name="setup_agents_differ">De valda datorerna skiljer sig åt här. Ett nytt val gäller för alla.</string>
+    <string name="setup_agents_new">Nya trådar börjar med de här inställningarna.</string>
+    <string name="setup_agents_permissions">Behörigheter</string>
+    <string name="setup_agents_runs">Hur agenter arbetar</string>
+    <string name="setup_applies_to">Gäller för: %1$s</string>
+    <string name="setup_check_fine">Ansluten.</string>
+    <string name="setup_check_off">Servern är avstängd. Slå på den och testa igen.</string>
+    <string name="setup_check_sign_in">Servern svarar och kräver inloggning.</string>
+    <string name="setup_check_unknown">Datorn kunde inte testa servern. Försök igen.</string>
+    <string name="setup_health_connection">Så är telefonen ansluten</string>
+    <string name="setup_health_connection_about">Anslutningen och belastningen på %1$s är två olika saker. En bra anslutning gör inte en upptagen dator snabbare.</string>
+    <string name="setup_health_most">Använder mest</string>
+    <string name="setup_health_others">Körs också</string>
+    <string name="setup_reason_address">Inget hittades på den här adressen.</string>
+    <string name="setup_reason_certificate">Serverns certifikat är inte betrott.</string>
+    <string name="setup_reason_key">Nyckeln nekades.</string>
+    <string name="setup_reason_slow">Inget svar kom i tid.</string>
+    <string name="setup_reason_unknown">Testet misslyckades. Kontrollera adressen och nyckeln.</string>
+    <string name="setup_reason_unreachable">Servern kunde inte nås. Kontrollera adressen.</string>
+    <string name="setup_registry">Välj en från ACP-registret.</string>
+    <string name="setup_step_account">Inloggad</string>
+    <string name="setup_step_account_next">Logga in på dess konto på %1$s.</string>
+    <string name="setup_step_done">Klart</string>
+    <string name="setup_step_later">Senare</string>
+    <string name="setup_step_models">Modeller</string>
+    <string name="setup_step_models_next">%1$s hittade inga modeller. Testa anslutningen igen.</string>
+    <string name="setup_step_now">Nästa</string>
+    <string name="setup_step_on">Påslagen</string>
+    <string name="setup_step_on_next">Slå på den för %1$s.</string>
+    <string name="setup_step_program">Program</string>
+    <string name="setup_step_program_next">Installera det på %1$s.</string>
+    <string name="setup_step_ready">Redo att användas</string>
+    <string name="setup_task_about">Nästa körningar om du sparar nu</string>
+    <string name="setup_task_both">%1$s (%2$s på %3$s)</string>
+    <string name="setup_task_model">Den här modellen finns inte på %1$s.</string>
+    <string name="setup_task_next">Nästa körningar</string>
+    <string name="setup_task_paused">Avstängd, så den körs inte.</string>
+    <string name="setup_test">Testa anslutningen</string>
+    <string name="setup_test_about">Kontrollerar om %1$s når servern.</string>
+    <string name="setup_test_failed">%1$s slutförde inte testet. Försök igen.</string>
+    <string name="setup_test_missing">Saknas ännu: %1$s</string>
+    <string name="setup_test_ready">%1$s kan använda den här agenten.</string>
+    <string name="setup_test_save">Spara och testa</string>
+    <string name="setup_test_save_about">Sparar på %1$s och kontrollerar anslutningen därifrån. Det du har skrivit finns kvar här.</string>
+    <string name="setup_test_service">%1$s frågar adressen efter dess modeller. Inget sparas.</string>
+    <string name="setup_title">Konfigurering</string>
+    <string name="setup_tool_address">Ändra adress</string>
+    <string name="setup_tool_gateway">Slå på gatewayen</string>
+    <string name="setup_tools_all_added">T3 Code har redan alla.</string>
+    <string name="setup_tools_available">Tillgängliga från dina agenter</string>
+    <string name="setup_tools_installed">Installerade</string>
+    <string name="setup_update_again">Försök med misslyckade uppdateringar igen</string>
+    <string name="setup_update_dismiss">Dölj</string>
+    <string name="setup_update_failed">%1$s på %2$s uppdaterades inte</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">Saknas eller är inaktuella</string>
+    <string name="setup_usage_room_partial">De kontrollerade kontona har marginal</string>
+    <string name="setup_usage_unread">Kunde inte läsas just nu</string>
+    <plurals name="setup_access_stay">
+        <item quantity="one">Den här enheten och %1$d till förblir anslutna till %2$s. Åtkomsten till andra datorer ändras inte.</item>
+        <item quantity="other">Den här enheten och %1$d till förblir anslutna till %2$s. Åtkomsten till andra datorer ändras inte.</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="one">%1$d modell tillgänglig</item>
+        <item quantity="other">%1$d modeller tillgängliga</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="one">%1$d av %2$d dator svarade</item>
+        <item quantity="other">%1$d av %2$d datorer svarade</item>
+    </plurals>
+</resources>

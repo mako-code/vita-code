@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">Показывать в разделе «Использование»</string>
+    <string name="settings_usage_access_allow">Разрешить доступ к данным об использовании %1$s?</string>
+    <string name="settings_usage_access_deny">Закрыть доступ к данным об использовании %1$s?</string>
+    <string name="settings_usage_access_detail">Выбор определяет, какие данные T3 Code может читать на компьютере %1$s, и действует для всех его пользователей.</string>
+</resources>

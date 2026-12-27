@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Model korekty tekstu</string>
+    <string name="settings_cleanup_default">Używaj modelu tekstowego T3</string>
+    <string name="settings_cleanup_detail">Przy wyborze automatycznym lub tego samego modelu tekst powstaje bez nowego czatu. Ten model poprawia też dyktowany tekst na %1$s.</string>
+    <string name="settings_cleanup_read_only">Nie możesz tutaj zmienić tego ustawienia.</string>
+    <string name="settings_cleanup_confirm">Zmienić korektę tekstu na %1$s?</string>
+    <string name="settings_cleanup_effect">Model korekty dla wszystkich użytkowników tego komputera to teraz %1$s. Zmiana dotyczy dyktowania i automatycznej pomocy w pisaniu.</string>
+    <string name="settings_cleanup_changed">Ustawienia komputera uległy zmianie. Sprawdź je i spróbuj ponownie.</string>
+</resources>

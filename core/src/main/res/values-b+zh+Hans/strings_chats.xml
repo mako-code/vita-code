@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">子智能体请求批准</string>
+    <string name="core_chat_asks_command">请求运行命令</string>
+    <string name="core_chat_asks_change">请求更改文件</string>
+    <string name="core_chat_asks_read">请求读取文件</string>
+    <string name="core_chat_asks_access">请求更多访问权限</string>
+    <string name="core_chat_asks_answer">已连接的工具请求回答</string>
+    <string name="core_chat_asks_tool">请求使用工具</string>
+    <string name="core_chat_asks_approval">请求你批准</string>
+    <string name="core_chat_asks_question">有问题要问</string>
+    <string name="core_chat_asks_question_subagent">子智能体有问题要问</string>
+    <string name="core_chat_asks_action">等你完成一项操作</string>
+    <string name="core_chat_asks_guest">访客发来一条消息</string>
+    <string name="core_chat_working">工作中</string>
+    <string name="core_chat_now">正在工作的智能体</string>
+</resources>

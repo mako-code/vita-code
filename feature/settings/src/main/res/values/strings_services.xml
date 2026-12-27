@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Quota sources</string>
+    <string name="service_add_limits">Add a quota source</string>
+    <string name="service_writing">Text generators</string>
+    <string name="service_add_writing">Add a text generator</string>
+    <string name="service_http">HTTP quota source</string>
+    <string name="service_hub">CLIProxyAPI hub</string>
+    <string name="service_compatible">OpenAI-compatible API</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Enter an HTTP or HTTPS address without a username or password.</string>
+    <string name="service_base">Enter the base URL without a query or fragment.</string>
+    <string name="service_changed">The saved key is tied to the old address. Enter a new key or restore the original address.</string>
+    <string name="service_required">Enter the management key.</string>
+    <string name="service_management">Management key</string>
+    <string name="service_key">API key (optional)</string>
+    <string name="service_saved">Saved key. Leave blank to keep it.</string>
+    <string name="service_forget">Remove saved key</string>
+    <string name="service_taken">This address is already in use on %1$s.</string>
+    <string name="service_unsafe">This address uses unencrypted HTTP. Others on the network may see what is sent.</string>
+    <string name="service_trust">Connect to %1$s?</string>
+    <string name="service_quota_detail">%1$s will check this address for usage limits and send the key if you add one.</string>
+    <string name="service_write_detail">%1$s will ask this API for its models. If you select one later, the text you want to rewrite goes to this service.</string>
+    <string name="service_failed">Couldn’t load the models. Check the address and key.</string>
+    <string name="service_quota_failed">Couldn’t read this quota source</string>
+    <string name="service_pick">Choose a text cleanup model</string>
+    <string name="service_custom">Custom server</string>
+    <string name="service_review">Used for text cleanup. Choose a different model before turning this service off.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cancel">Anuluj</string>
+    <string name="core_back">Wstecz</string>
+    <string name="core_on">Włączone</string>
+    <string name="core_off">Wyłączone</string>
+    <string name="core_new_thread">Nowy wątek</string>
+    <string name="core_settings">Ustawienia</string>
+    <string name="core_places">Miejsca</string>
+    <string name="core_show_places">Pokaż wszystkie miejsca</string>
+    <string name="core_pane_grow">Wypełnij okno</string>
+    <string name="core_pane_shrink">Przywróć obok reszty</string>
+    <string name="core_close">Zamknij</string>
+    <string name="core_dial_tonight">Dziś wieczorem</string>
+    <string name="core_dial_when">%1$s, za %2$s</string>
+    <string name="core_dial_day">Wybierz dzień</string>
+    <string name="core_dial_time">Wybierz godzinę</string>
+    <string name="core_dial_type">Wpisz godzinę</string>
+    <string name="core_clear_search">Wyczyść wyszukiwanie</string>
+</resources>

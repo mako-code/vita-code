@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Источники лимитов</string>
+    <string name="service_add_limits">Добавить источник лимитов</string>
+    <string name="service_writing">Генераторы текста</string>
+    <string name="service_add_writing">Добавить генератор текста</string>
+    <string name="service_http">Источник лимитов HTTP</string>
+    <string name="service_hub">Центр CLIProxyAPI</string>
+    <string name="service_compatible">API, совместимый с OpenAI</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Введите адрес HTTP или HTTPS без логина и пароля.</string>
+    <string name="service_base">Укажите базовый URL без параметров и фрагмента.</string>
+    <string name="service_changed">Сохранённый ключ привязан к прежнему адресу. Введите новый ключ или верните исходный адрес.</string>
+    <string name="service_required">Введите ключ управления.</string>
+    <string name="service_management">Ключ управления</string>
+    <string name="service_key">Ключ API (необязательно)</string>
+    <string name="service_saved">Ключ сохранён. Чтобы оставить его, не заполняйте поле.</string>
+    <string name="service_forget">Удалить сохранённый ключ</string>
+    <string name="service_taken">Этот адрес уже используется на %1$s.</string>
+    <string name="service_unsafe">Адрес использует HTTP без шифрования. Другие пользователи сети могут видеть переданные данные.</string>
+    <string name="service_trust">Подключиться к %1$s?</string>
+    <string name="service_quota_detail">Компьютер %1$s запросит лимиты по этому адресу и отправит ключ, если вы его добавите.</string>
+    <string name="service_write_detail">Компьютер %1$s запросит у API список моделей. Если вы выберете модель, текст для правки будет отправлен этому сервису.</string>
+    <string name="service_failed">Не удалось загрузить модели. Проверьте адрес и ключ.</string>
+    <string name="service_quota_failed">Не удалось получить лимиты</string>
+    <string name="service_pick">Выбрать модель для правки текста</string>
+    <string name="service_custom">Свой сервер</string>
+    <string name="service_review">Используется для правки текста. Перед отключением сервиса выберите другую модель.</string>
+</resources>

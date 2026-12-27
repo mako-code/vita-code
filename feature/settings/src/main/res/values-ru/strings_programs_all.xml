@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">Обновить всех агентов</string>
+    <string name="program_all_note">Программы обновятся для всех пользователей указанных компьютеров. Оставьте это окно открытым до завершения обновлений.</string>
+    <string name="program_all_start">Начать обновление</string>
+</resources>

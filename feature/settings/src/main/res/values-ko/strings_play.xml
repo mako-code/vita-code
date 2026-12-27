@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">펫과 축하</string>
+    <string name="settings_terms_play">펫과 축하,펫,반려동물,마스코트,동물,친구,색종이,축하,재미,눈,계절,겨울,해달,고양이,부엉이,여우,레벨,xp,경험치,성장,업적,배지,주운 것,소원,옷,의상,옷장,꾸미기,모자,목도리,안경</string>
+    <string name="settings_play_pet">펫</string>
+    <string name="settings_play_pet_detail">메시지 입력창 위에 앉아 에이전트의 상태를 보여 줘요.</string>
+    <string name="settings_play_none">없음</string>
+    <string name="settings_play_waits">다른 대기 중인 스레드 보여 주기</string>
+    <string name="settings_play_waits_detail">다른 스레드가 답을 기다리면 그 프로젝트가 펫 옆에 서요. 누르면 이동해요.</string>
+    <string name="settings_play_celebrate">축하</string>
+    <string name="settings_play_celebrate_detail">풀 리퀘스트가 병합되거나, 실패했던 테스트가 통과하거나, 긴 실행이 끝나거나, 열린 것이 없을 때. 답을 기다리는 일이 있으면 나오지 않아요.</string>
+    <string name="settings_play_off">끔</string>
+    <string name="settings_play_subtle">은은하게</string>
+    <string name="settings_play_full">화려하게</string>
+    <string name="settings_play_show">보여 주기</string>
+    <string name="settings_play_snow">12월의 눈</string>
+    <string name="settings_play_snow_detail">아무 일도 없을 때 메시지 입력창에 쌓여요. 글을 쓰면 떨어져요.</string>
+</resources>

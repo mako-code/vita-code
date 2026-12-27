@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">아직 백그라운드 작업이 진행 중입니다. 작업이 끝날 때까지 기다리거나 중지한 후 다시 보내세요.</string>
+    <string name="core_background_stop">백그라운드 작업을 중지할까요?</string>
+    <string name="core_background_effect">‘%1$s’의 백그라운드 작업을 중지합니다. 초안은 나중에 보낼 수 있도록 유지됩니다.</string>
+    <string name="core_background_changed">작업 또는 권한이 변경되어 아무것도 중지하지 않았습니다.</string>
+</resources>

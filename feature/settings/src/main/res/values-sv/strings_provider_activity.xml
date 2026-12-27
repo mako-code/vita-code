@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Leverantörsaktivitet</string>
+    <string name="settings_activity_updates">Uppdatera leverantörer automatiskt</string>
+    <string name="settings_activity_checks">Statuskontroller av leverantörer</string>
+    <string name="settings_activity_pause">Pausa bakgrundskontroller vid batteridrift</string>
+    <string name="settings_activity_power">Gäller när %1$s drivs med batteri.</string>
+    <string name="settings_activity_compact">Komprimera inaktiva chattar</string>
+    <string name="settings_activity_return">När du återvänder</string>
+    <string name="settings_activity_cache">Innan cachen löper ut (beta)</string>
+    <string name="settings_activity_changed">Dessa inställningar eller dina behörigheter har ändrats. Försök igen.</string>
+</resources>

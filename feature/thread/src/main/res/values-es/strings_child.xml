@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Eliminar hilo del agente</string>
+    <string name="thread_child_confirm">¿Eliminar «%1$s», sus mensajes, chats secundarios y agentes anidados? No se puede deshacer.</string>
+    <string name="thread_child_changed">Cambió el estado del agente o tu acceso. No se eliminó nada.</string>
+</resources>

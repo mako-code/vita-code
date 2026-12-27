@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">С %1$s на %2$s</string>
+    <string name="core_move_not_chosen">Ещё не выбран</string>
+    <string name="core_move_no_access">Этому телефону не разрешено переносить треды с %1$s.</string>
+    <string name="core_move_none_ready">Ни один из этих компьютеров пока не может принять тред.</string>
+    <string name="core_move_choose_computer">Сначала выберите компьютер.</string>
+    <string name="core_move_choose_project">Сначала выберите проект на %1$s.</string>
+    <string name="core_move_after_turn">Перенос начнётся, когда завершится текущий ход.</string>
+</resources>

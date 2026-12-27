@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">Субагент просит подтверждения</string>
+    <string name="core_chat_asks_command">Просит выполнить команду</string>
+    <string name="core_chat_asks_change">Просит изменить файлы</string>
+    <string name="core_chat_asks_read">Просит прочитать файлы</string>
+    <string name="core_chat_asks_access">Просит расширить доступ</string>
+    <string name="core_chat_asks_answer">Подключённый инструмент ждёт ответа</string>
+    <string name="core_chat_asks_tool">Просит использовать инструмент</string>
+    <string name="core_chat_asks_approval">Просит вашего подтверждения</string>
+    <string name="core_chat_asks_question">Есть вопрос</string>
+    <string name="core_chat_asks_question_subagent">У субагента есть вопрос</string>
+    <string name="core_chat_asks_action">Ждёт, пока вы кое-что завершите</string>
+    <string name="core_chat_asks_guest">Гость написал сообщение</string>
+    <string name="core_chat_working">Работает</string>
+    <string name="core_chat_now">Кто работает</string>
+</resources>

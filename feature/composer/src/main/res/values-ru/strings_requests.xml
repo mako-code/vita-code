@@ -1,0 +1,7 @@
+<resources>
+    <string name="composer_question_title">Вопрос</string>
+    <string name="composer_question_number">Вопрос %1$d из %2$d</string>
+    <string name="composer_approval_title">Разрешение</string>
+    <string name="composer_answer_field">Ответ</string>
+    <string name="composer_skip_question">Пропустить</string>
+</resources>

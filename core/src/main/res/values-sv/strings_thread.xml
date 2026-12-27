@@ -1,0 +1,2072 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_thread_thought">Tanke</string>
+    <string name="core_thread_thought_times">Tanke (×%1$d)</string>
+    <string name="core_thread_thinking">Tänker</string>
+    <string name="core_thread_command">Kommando</string>
+    <string name="core_thread_file_change">Filändring</string>
+    <string name="core_thread_file_search">Filsökning</string>
+    <string name="core_thread_web_search">Webbsökning</string>
+    <string name="core_thread_tool">Verktyg</string>
+    <string name="core_thread_tool_call">Verktygsanrop</string>
+    <string name="core_thread_agent">Subagent</string>
+    <string name="core_thread_approval_requested">Godkännande begärt</string>
+    <string name="core_thread_input_requested">Svar begärt</string>
+    <string name="core_thread_run_interrupted">Körningen avbröts</string>
+    <string name="core_thread_context_handed_off">Kontexten överlämnades</string>
+    <string name="core_thread_thread_forked">Tråden forkades</string>
+    <string name="core_thread_thread_created">Tråden skapades</string>
+    <string name="core_thread_feedback_for_t3">Feedback till T3-teamet</string>
+    <string name="core_thread_move_this_thread">Flytta den här tråden</string>
+    <string name="core_thread_link_machine">Länka %1$s</string>
+    <string name="core_thread_another_machine">en annan dator</string>
+    <string name="core_thread_proposed_plan">Föreslagen plan</string>
+    <string name="core_thread_changed_file">Ändrade %1$s</string>
+    <string name="core_thread_changed_files">Ändrade filer</string>
+    <string name="core_thread_searched_files">Sökte i filer</string>
+    <string name="core_thread_searched_the_web">Sökte på webben</string>
+    <string name="core_thread_searched_in">Sökte i %1$s</string>
+    <string name="core_thread_searched_for">Sökte efter %1$s</string>
+    <string name="core_thread_searched_for_in">Sökte efter %1$s i %2$s</string>
+    <string name="core_thread_searched_files_for">Sökte efter filer %1$s</string>
+    <string name="core_thread_searched_files_for_in">Sökte efter filer %1$s i %2$s</string>
+    <string name="core_thread_read_file">Läste fil</string>
+    <string name="core_thread_read_path">Läste %1$s</string>
+    <string name="core_thread_read_file_and_more">Läste fil +%1$d till</string>
+    <string name="core_thread_read_path_and_more">Läste %1$s +%2$d till</string>
+    <string name="core_thread_path_and_more">%1$s +%2$d till</string>
+    <string name="core_thread_computer_use">Datoranvändning</string>
+    <string name="core_thread_run_java_script">Kör JavaScript</string>
+    <string name="core_thread_looking_for_tools">Letar efter verktyg</string>
+    <string name="core_thread_looked_for_tools">Letade efter verktyg</string>
+    <string name="core_thread_skill">Färdighet: %1$s</string>
+    <string name="core_thread_ran_command">Körde kommando</string>
+    <string name="core_thread_running_command">Kör kommando</string>
+    <string name="core_thread_failed_command">Misslyckat kommando</string>
+    <string name="core_thread_declined_command">Avböjt kommando</string>
+    <string name="core_thread_stopped_command">Stoppat kommando</string>
+    <string name="core_thread_ran_program">Körde %1$s</string>
+    <string name="core_thread_running_program">Kör %1$s</string>
+    <string name="core_thread_failed_program">Misslyckades: %1$s</string>
+    <string name="core_thread_declined_program">Avböjt: %1$s</string>
+    <string name="core_thread_stopped_program">Stoppat: %1$s</string>
+    <string name="core_thread_running_step">Kör · %1$s</string>
+    <string name="core_thread_failed_step">Misslyckades · %1$s</string>
+    <string name="core_thread_declined_step">Avböjt · %1$s</string>
+    <string name="core_thread_stopped_step">Stoppat · %1$s</string>
+    <string name="core_thread_creating_file">Skapar %1$s</string>
+    <string name="core_thread_created_file">Skapade %1$s</string>
+    <string name="core_thread_create_file_failed">Kunde inte skapa %1$s</string>
+    <string name="core_thread_editing_file">Redigerar %1$s</string>
+    <string name="core_thread_reading_file">Läser %1$s</string>
+    <string name="core_thread_edited_file">Redigerade %1$s</string>
+    <string name="core_thread_edit_file_failed">Kunde inte redigera %1$s</string>
+    <plurals name="core_thread_linked_pulls">
+        <item quantity="one">Länkade %1$d pull request</item>
+        <item quantity="other">Länkade %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_unlinked_pulls">
+        <item quantity="one">Tog bort länken till %1$d pull request</item>
+        <item quantity="other">Tog bort länkarna till %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_watching_pulls">
+        <item quantity="one">Bevakar %1$d pull request</item>
+        <item quantity="other">Bevakar %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_stopped_watching_pulls">
+        <item quantity="one">Slutade bevaka %1$d pull request</item>
+        <item quantity="other">Slutade bevaka %1$d pull requests</item>
+    </plurals>
+    <string name="core_thread_checked_linked_pulls_once">Kontrollerade länkade pull requests</string>
+    <plurals name="core_thread_checked_linked_pulls">
+        <item quantity="one">Kontrollerade länkade pull requests %1$d gång</item>
+        <item quantity="other">Kontrollerade länkade pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_read_files">
+        <item quantity="one">Läste %1$d fil</item>
+        <item quantity="other">Läste %1$d filer</item>
+    </plurals>
+    <plurals name="core_thread_changed_file_count">
+        <item quantity="one">Ändrade %1$d fil</item>
+        <item quantity="other">Ändrade %1$d filer</item>
+    </plurals>
+    <plurals name="core_thread_ran_commands">
+        <item quantity="one">Körde %1$d kommando</item>
+        <item quantity="other">Körde %1$d kommandon</item>
+    </plurals>
+    <plurals name="core_thread_created_threads">
+        <item quantity="one">Skapade %1$d tråd</item>
+        <item quantity="other">Skapade %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_used_device">
+        <item quantity="one">Använde enhetskontroller %1$d gång</item>
+        <item quantity="other">Använde enhetskontroller %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_used_browser">
+        <item quantity="one">Använde webbläsaren %1$d gång</item>
+        <item quantity="other">Använde webbläsaren %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_searched_the_web_times">
+        <item quantity="one">Sökte på webben %1$d gång</item>
+        <item quantity="other">Sökte på webben %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_searched_code">
+        <item quantity="one">Sökte i koden %1$d gång</item>
+        <item quantity="other">Sökte i koden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_used_tools">
+        <item quantity="one">Använde %1$d verktyg</item>
+        <item quantity="other">Använde %1$d verktyg</item>
+    </plurals>
+    <plurals name="core_thread_received_updates">
+        <item quantity="one">Tog emot %1$d uppdatering</item>
+        <item quantity="other">Tog emot %1$d uppdateringar</item>
+    </plurals>
+    <string name="core_thread_used_named">Använde %1$s</string>
+    <string name="core_thread_used_integration">Använde integrationen %1$s</string>
+    <string name="core_thread_used_integrations">Använde integrationerna %1$s</string>
+    <plurals name="core_thread_other_actions">
+        <item quantity="one">Utförde %1$d annan åtgärd</item>
+        <item quantity="other">Utförde %1$d andra åtgärder</item>
+    </plurals>
+    <string name="core_thread_compaction_failed">Det gick inte att sammanfatta</string>
+    <string name="core_thread_compaction_stopped">Sammanfattningen stoppades</string>
+    <string name="core_thread_compacting">Sammanfattar</string>
+    <string name="core_thread_compacted">Sammanfattat</string>
+    <string name="core_thread_compacted_tokens">Sammanfattat, %1$s → %2$s tokens</string>
+    <string name="core_thread_compacting_soon">Sammanfattar…</string>
+    <string name="core_thread_compacting_before_expiry">Sammanfattar…</string>
+    <string name="core_thread_compacted_before_expiry">Sammanfattat i pausen</string>
+    <string name="core_thread_compacted_before_sending">Sammanfattat före ditt meddelande</string>
+    <string name="core_thread_compacted_after_idle">Sammanfattat efter %1$s</string>
+    <string name="core_thread_usage_limit_reached">Användningsgränsen har nåtts</string>
+    <string name="core_thread_provider_error">Leverantörsfel</string>
+    <string name="core_thread_retrying_provider">Försöker nå leverantören igen (%1$s)</string>
+    <plurals name="core_thread_provider_recovered">
+        <item quantity="one">Leverantören svarar igen (försök %2$s)</item>
+        <item quantity="other">Leverantören svarar igen (försök %2$s)</item>
+    </plurals>
+    <plurals name="core_thread_usage_limit_after_retries">
+        <item quantity="one">Användningsgränsen nåddes efter försök %2$s</item>
+        <item quantity="other">Användningsgränsen nåddes efter försök %2$s</item>
+    </plurals>
+    <plurals name="core_thread_provider_error_after_retries">
+        <item quantity="one">Leverantörsfel efter försök %2$s</item>
+        <item quantity="other">Leverantörsfel efter försök %2$s</item>
+    </plurals>
+    <string name="core_thread_provider_retry_stopped">Slutade försöka nå leverantören (%1$s)</string>
+    <string name="core_thread_retrying_in">%1$s Försöker igen om %2$s.</string>
+    <string name="core_thread_retrying_soon">Försöker igen om %1$s.</string>
+    <string name="core_thread_stopped_after">Du stoppade efter %1$s</string>
+    <string name="core_thread_worked_for">Arbetade i %1$s</string>
+    <string name="core_thread_continued_for">Fortsatte i %1$s</string>
+    <string name="core_thread_earlier_work">Tidigare arbete</string>
+    <string name="core_thread_working">Arbetar</string>
+    <string name="core_thread_agents">Agenter</string>
+    <string name="core_thread_waiting_for_you">Väntar på dig</string>
+    <string name="core_thread_none_selected">Inget valt</string>
+    <string name="core_thread_starting">Startar</string>
+    <string name="core_thread_starting_agent">Startar %1$s</string>
+    <string name="core_thread_loading_plugins">Läser in plugins för %1$s</string>
+    <string name="core_thread_starting_mcp_servers">Startar MCP-servrar för %1$s</string>
+    <string name="core_thread_loading_hooks">Läser in hooks för %1$s</string>
+    <string name="core_thread_loading_skills">Läser in regler och färdigheter för %1$s</string>
+    <string name="core_thread_resuming_session">Återupptar sessionen med %1$s</string>
+    <string name="core_thread_connecting_to">Ansluter till %1$s</string>
+    <plurals name="core_thread_waiting_on_agents">
+        <item quantity="one">Väntar på %1$d subagent</item>
+        <item quantity="other">Väntar på %1$d subagenter</item>
+    </plurals>
+    <plurals name="core_thread_agents_working">
+        <item quantity="one">%2$d av %1$d agent arbetar</item>
+        <item quantity="other">%2$d av %1$d agenter arbetar</item>
+    </plurals>
+    <plurals name="core_thread_agents_done">
+        <item quantity="one">%1$d agent klar</item>
+        <item quantity="other">%1$d agenter klara</item>
+    </plurals>
+    <plurals name="core_thread_agent_count">
+        <item quantity="one">%1$d agent</item>
+        <item quantity="other">%1$d agenter</item>
+    </plurals>
+    <plurals name="core_thread_kicked_off_agents">
+        <item quantity="one">Startade %1$d subagent</item>
+        <item quantity="other">Startade %1$d subagenter</item>
+    </plurals>
+    <plurals name="core_thread_ran_agents">
+        <item quantity="one">Körde %1$d subagent</item>
+        <item quantity="other">Körde %1$d subagenter</item>
+    </plurals>
+    <string name="core_thread_status_working">Arbetar</string>
+    <string name="core_thread_status_waiting">Väntar</string>
+    <string name="core_thread_status_completed">Slutförd</string>
+    <string name="core_thread_status_failed">Misslyckad</string>
+    <string name="core_thread_status_cancelled">Avbruten</string>
+    <string name="core_thread_status_interrupted">Avbruten</string>
+    <string name="core_thread_status_idle">Inaktiv</string>
+    <plurals name="core_thread_count_working">
+        <item quantity="one">%1$d arbetar</item>
+        <item quantity="other">%1$d arbetar</item>
+    </plurals>
+    <plurals name="core_thread_count_done">
+        <item quantity="one">%1$d klar</item>
+        <item quantity="other">%1$d klara</item>
+    </plurals>
+    <plurals name="core_thread_count_failed">
+        <item quantity="one">%1$d misslyckad</item>
+        <item quantity="other">%1$d misslyckade</item>
+    </plurals>
+    <plurals name="core_thread_count_stopped">
+        <item quantity="one">%1$d stoppad</item>
+        <item quantity="other">%1$d stoppade</item>
+    </plurals>
+    <plurals name="core_thread_count_idle">
+        <item quantity="one">%1$d inaktiv</item>
+        <item quantity="other">%1$d inaktiva</item>
+    </plurals>
+    <string name="core_thread_model_not_reported">Inte rapporterad</string>
+    <string name="core_thread_field_project">Projekt</string>
+    <string name="core_thread_field_branch">Gren</string>
+    <string name="core_thread_field_worktree">Worktree</string>
+    <string name="core_thread_field_workspace">Arbetsyta</string>
+    <string name="core_thread_cached">Cachad</string>
+    <string name="core_thread_phase">Fas %1$d</string>
+    <string name="core_thread_workflow">Arbetsflöde</string>
+    <string name="core_thread_other_agents">Övriga</string>
+    <string name="core_thread_agent_needs_approval">Subagent behöver godkännande</string>
+    <string name="core_thread_agent_needs_input">Subagent behöver svar</string>
+    <plurals name="core_thread_agents_need_approval">
+        <item quantity="one">%1$d subagent behöver godkännande</item>
+        <item quantity="other">%1$d subagenter behöver godkännande</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_input">
+        <item quantity="one">%1$d subagent behöver svar</item>
+        <item quantity="other">%1$d subagenter behöver svar</item>
+    </plurals>
+    <plurals name="core_thread_agents_need_you">
+        <item quantity="one">%1$d subagent behöver dig</item>
+        <item quantity="other">%1$d subagenter behöver dig</item>
+    </plurals>
+    <string name="core_thread_side_chat_needs_approval">Sidochatt behöver godkännande</string>
+    <string name="core_thread_side_chat_needs_input">Sidochatt behöver svar</string>
+    <plurals name="core_thread_side_chats_need_approval">
+        <item quantity="one">%1$d sidochatt behöver godkännande</item>
+        <item quantity="other">%1$d sidochattar behöver godkännande</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_input">
+        <item quantity="one">%1$d sidochatt behöver svar</item>
+        <item quantity="other">%1$d sidochattar behöver svar</item>
+    </plurals>
+    <plurals name="core_thread_side_chats_need_you">
+        <item quantity="one">%1$d sidochatt behöver dig</item>
+        <item quantity="other">%1$d sidochattar behöver dig</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_approval">
+        <item quantity="one">%1$d tråd behöver godkännande</item>
+        <item quantity="other">%1$d trådar behöver godkännande</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_input">
+        <item quantity="one">%1$d tråd behöver svar</item>
+        <item quantity="other">%1$d trådar behöver svar</item>
+    </plurals>
+    <plurals name="core_thread_threads_need_you">
+        <item quantity="one">%1$d tråd behöver dig</item>
+        <item quantity="other">%1$d trådar behöver dig</item>
+    </plurals>
+    <string name="core_thread_needs_approval">behöver godkännande</string>
+    <string name="core_thread_needs_input">behöver svar</string>
+    <string name="core_thread_work_agent">subagent</string>
+    <string name="core_thread_work_command">kommando</string>
+    <string name="core_thread_work_monitor">övervakare</string>
+    <string name="core_thread_work_task">bakgrundsuppgift</string>
+    <plurals name="core_thread_work_agents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagenter</item>
+    </plurals>
+    <plurals name="core_thread_work_commands">
+        <item quantity="one">%1$d kommando</item>
+        <item quantity="other">%1$d kommandon</item>
+    </plurals>
+    <plurals name="core_thread_work_monitors">
+        <item quantity="one">%1$d övervakare</item>
+        <item quantity="other">%1$d övervakare</item>
+    </plurals>
+    <plurals name="core_thread_work_tasks">
+        <item quantity="one">%1$d bakgrundsuppgift</item>
+        <item quantity="other">%1$d bakgrundsuppgifter</item>
+    </plurals>
+    <string name="core_thread_waiting_on_you">Väntar på dig · %1$s</string>
+    <string name="core_thread_waiting_named">Väntar · %1$s</string>
+    <string name="core_thread_running_named">Körs · %1$s</string>
+    <string name="core_thread_waiting_on_agent">Väntar på en subagent</string>
+    <string name="core_thread_waiting_on_command">Väntar på ett kommando</string>
+    <string name="core_thread_waiting_on_monitor">Väntar på en övervakare</string>
+    <string name="core_thread_waiting_on_task">Väntar på en bakgrundsuppgift</string>
+    <string name="core_thread_running_agent">Kör en subagent</string>
+    <string name="core_thread_running_one_command">Kör ett kommando</string>
+    <string name="core_thread_running_monitor">Kör en övervakare</string>
+    <string name="core_thread_running_task">Kör en bakgrundsuppgift</string>
+    <string name="core_thread_waiting_on_list">Väntar på %1$s</string>
+    <string name="core_thread_running_list">Kör %1$s</string>
+    <string name="core_thread_pull_draft">Utkast</string>
+    <string name="core_thread_pull_open">Öppen</string>
+    <string name="core_thread_pull_closed">Stängd</string>
+    <string name="core_thread_pull_merged">Mergad</string>
+    <string name="core_thread_pull_has_conflicts">Har konflikter</string>
+    <string name="core_thread_pull_conflicts_with">Konflikter med %1$s</string>
+    <string name="core_thread_checks_passing">Kontroller godkända</string>
+    <string name="core_thread_checks_failing">Kontroller misslyckas</string>
+    <string name="core_thread_checks_running">Kontrollerna körs</string>
+    <string name="core_thread_changes_requested">Ändringar begärda</string>
+    <string name="core_thread_approved">Godkänd</string>
+    <string name="core_thread_review_required">Granskning krävs</string>
+    <string name="core_thread_setup_check_project">Kontrollera projekt och basgren</string>
+    <string name="core_thread_setup_fetch">Hämta basgren</string>
+    <string name="core_thread_setup_checkout">Checka ut filer</string>
+    <string name="core_thread_setup_submodules">Initiera submoduler</string>
+    <string name="core_thread_setup_script">Kör konfigurationsskript</string>
+    <string name="core_thread_setup_running">Konfigurerar worktree</string>
+    <string name="core_thread_setup_cancelled">Konfigurationen av worktree avbröts</string>
+    <string name="core_thread_setup_failed">Konfigurationen av worktree misslyckades</string>
+    <string name="core_thread_setup_script_failed">Worktree är redo, konfigurationsskriptet misslyckades</string>
+    <string name="core_thread_setup_ready">Worktree är redo</string>
+    <string name="core_thread_say_needs_approval">Behöver godkännande</string>
+    <string name="core_thread_say_needs_input">Behöver ditt svar</string>
+    <string name="core_thread_say_working">Arbetar</string>
+    <string name="core_thread_say_done">Klar</string>
+    <string name="core_thread_say_failed">Misslyckades</string>
+    <string name="core_thread_say_stopped">Stoppad</string>
+    <string name="core_thread_linked_read_failed">Det gick inte att läsa tråden via %1$s</string>
+    <string name="core_thread_linked_needs_update">%1$s kan behöva uppdateras för att kunna läsa länkade trådar.</string>
+    <string name="core_thread_links_off">Länkar till andra datorer är avstängda på %1$s</string>
+    <string name="core_thread_links_off_detail">Slå på dem i datorns inställningar för att läsa trådar där.</string>
+    <string name="core_thread_not_linked">%1$s är inte längre länkad till %2$s</string>
+    <string name="core_thread_not_linked_detail">Länka den igen i inställningarna för %1$s, under Anslutningar.</string>
+    <string name="core_thread_link_expired">Länken från %1$s till %2$s har gått ut</string>
+    <string name="core_thread_link_expired_detail">Länka den igen i inställningarna för %1$s, under Anslutningar, med en ny parkopplingskod.</string>
+    <string name="core_thread_linked_read_refused">%1$s nekade läsningen</string>
+    <string name="core_thread_linked_thread_gone">Tråden finns inte längre på %1$s</string>
+    <string name="core_thread_linked_thread_gone_detail">Den kan ha raderats där.</string>
+    <string name="core_thread_machine_needs_update">%1$s behöver uppdateras</string>
+    <string name="core_thread_machine_not_answering">%1$s svarar inte %2$s</string>
+    <string name="core_thread_run_needs_you">Behöver dig</string>
+    <string name="core_thread_run_paused">Pausad</string>
+    <string name="core_thread_run_working">Arbetar</string>
+    <string name="core_thread_run_sleeping">Sover</string>
+    <string name="core_thread_run_queued">Köad</string>
+    <string name="core_thread_run_waiting">Väntar</string>
+    <string name="core_thread_run_done">Klar</string>
+    <string name="core_thread_run_stopped">Stoppad</string>
+    <string name="core_thread_run_skipped">Överhoppad</string>
+    <string name="core_thread_run_cancelled">Avbruten</string>
+    <string name="core_thread_run_asks">Frågar: %1$s</string>
+    <string name="core_thread_run_asks_more">Frågar: %1$s och %2$d till</string>
+    <string name="core_thread_run_step_failed">Ett steg misslyckades</string>
+    <string name="core_thread_run_own_steps">Kör sina egna steg</string>
+    <string name="core_thread_run_step_working">%1$s arbetar</string>
+    <string name="core_thread_run_sleeping_at">Sover vid %1$s</string>
+    <string name="core_thread_run_queued_for">I kö för %1$s</string>
+    <string name="core_thread_run_runs">Kör %1$s</string>
+    <plurals name="core_thread_runs_under_way">
+        <item quantity="one">%1$d körning pågår</item>
+        <item quantity="other">%1$d körningar pågår</item>
+    </plurals>
+    <string name="core_thread_run_waiting_for">Väntar på %1$s</string>
+    <string name="core_thread_run_finished">Färdig</string>
+    <string name="core_thread_run_ended_early">Avslutad i förtid</string>
+    <string name="core_thread_answer_yes">ja</string>
+    <string name="core_thread_answer_no">nej</string>
+    <string name="core_thread_key_command">Command</string>
+    <string name="core_thread_key_option">Option</string>
+    <string name="core_thread_key_shift">Shift</string>
+    <string name="core_thread_key_control">Control</string>
+    <string name="core_thread_key_escape">Escape</string>
+    <string name="core_thread_key_return">Return</string>
+    <string name="core_thread_key_delete">Delete</string>
+    <string name="core_thread_key_forward_delete">Forward Delete</string>
+    <string name="core_thread_key_tab">Tab</string>
+    <string name="core_thread_key_enter">Enter</string>
+    <string name="core_thread_key_caps_lock">Caps Lock</string>
+    <string name="core_thread_key_page_up">Page Up</string>
+    <string name="core_thread_key_page_down">Page Down</string>
+    <string name="core_thread_key_up">Upp</string>
+    <string name="core_thread_key_down">Ned</string>
+    <string name="core_thread_key_left">Vänster</string>
+    <string name="core_thread_key_right">Höger</string>
+    <string name="core_thread_spoken_line">%1$s rad %2$s</string>
+    <string name="core_thread_spoken_lines">%1$s rad %2$s till %3$s</string>
+    <string name="core_thread_spoken_pull">%1$s pull request %2$s</string>
+    <string name="core_thread_spoken_merge_request">%1$s merge request %2$s</string>
+    <string name="core_thread_spoken_issue">%1$s ärende %2$s</string>
+    <string name="core_thread_spoken_commit">%1$s commit %2$s</string>
+    <string name="core_thread_spoken_file_in">%1$s i %2$s</string>
+    <string name="core_thread_spoken_repository">%1$s på %2$s</string>
+    <string name="core_thread_speech_missing_key">Lägg till din API-nyckel för %1$s i Inställningar, Röst.</string>
+    <string name="core_thread_speech_locked_key_local">Datorns nyckelvalv är låst. Ingen text skickades.</string>
+    <string name="core_thread_speech_locked_key">Datorns nyckelvalv är låst. Ingen text skickades till %1$s.</string>
+    <string name="core_thread_speech_key_changed">API-nyckeln för %1$s har ändrats. Starta uppläsningen igen.</string>
+    <string name="core_thread_speech_rejected_key">%1$s avvisade API-nyckeln. Kontrollera dess behörigheter och fakturering.</string>
+    <string name="core_thread_speech_rate_limit">%1$s nådde en användningsgräns. Försök igen senare.</string>
+    <string name="core_thread_speech_model_gone">Välj en annan talmodell för %1$s i Inställningar, Röst.</string>
+    <string name="core_thread_speech_missing_model">Ladda ner en talmodell i Inställningar, Röst.</string>
+    <string name="core_thread_speech_failed">%1$s kunde inte skapa tal. Försök igen senare.</string>
+    <string name="core_thread_speech_service_failed">Rösttjänsten kunde inte skapa tal. Försök igen senare.</string>
+    <string name="core_thread_speech_local_failed">Den lokala modellen kunde inte skapa tal. Försök igen senare.</string>
+    <string name="core_thread_alert_note">Obs</string>
+    <string name="core_thread_alert_tip">Tips</string>
+    <string name="core_thread_alert_important">Viktigt</string>
+    <string name="core_thread_alert_warning">Varning</string>
+    <string name="core_thread_alert_caution">Var försiktig</string>
+    <string name="core_thread_details">Detaljer</string>
+    <string name="core_thread_file">Fil</string>
+    <string name="core_thread_page">Sida</string>
+    <string name="core_thread_template_document">Dokumentmall</string>
+    <string name="core_thread_template_presentation">Presentationsmall</string>
+    <string name="core_thread_template_spreadsheet">Kalkylbladsmall</string>
+    <string name="core_thread_template_site">Webbplatsmall</string>
+    <string name="core_thread_template_google_doc">Mall för Google Docs</string>
+    <string name="core_thread_template_google_slides">Mall för Google Slides</string>
+    <string name="core_thread_template_google_sheet">Mall för Google Sheets</string>
+    <string name="core_thread_template_image">Bildmall</string>
+    <string name="core_thread_template_email">E-postmall</string>
+    <string name="core_thread_template_slack">Slack-mall</string>
+    <string name="core_thread_template_named">%1$s (%2$s)</string>
+    <string name="core_thread_ask_document">Skapa ett dokument med %1$s om…</string>
+    <string name="core_thread_ask_presentation">Skapa en presentation med mallen %1$s om…</string>
+    <string name="core_thread_ask_spreadsheet">Skapa ett kalkylblad med %1$s om…</string>
+    <string name="core_thread_ask_site">Skapa en webbplats med %1$s om…</string>
+    <string name="core_thread_ask_google_doc">Skapa ett Google-dokument med %1$s om…</string>
+    <string name="core_thread_ask_google_slides">Skapa en Google Slides-presentation med %1$s om…</string>
+    <string name="core_thread_ask_google_sheet">Skapa ett Google-kalkylark med %1$s om…</string>
+    <string name="core_thread_ask_image">Skapa en bild med %1$s av…</string>
+    <string name="core_thread_ask_email">Skriv ett utkast till ett mejl med %1$s om…</string>
+    <string name="core_thread_ask_slack">Skriv ett utkast till ett Slack-meddelande med %1$s om…</string>
+    <string name="core_thread_sent_messages_to">%1$s till %2$s</string>
+    <plurals name="core_thread_thread_count">
+        <item quantity="one">%1$d tråd</item>
+        <item quantity="other">%1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_sent_message_to_each">
+        <item quantity="one">Skickade meddelanden till %1$d tråd</item>
+        <item quantity="other">Skickade meddelanden till %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_tried_message_to_each">
+        <item quantity="one">Försökte skicka meddelanden till %1$d tråd</item>
+        <item quantity="other">Försökte skicka meddelanden till %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_sent_messages">
+        <item quantity="one">Skickade %1$d meddelande</item>
+        <item quantity="other">Skickade %1$d meddelanden</item>
+    </plurals>
+    <plurals name="core_thread_tried_messages">
+        <item quantity="one">Försökte skicka %1$d meddelande</item>
+        <item quantity="other">Försökte skicka %1$d meddelanden</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments">
+        <item quantity="one">Skickade %1$d bilaga</item>
+        <item quantity="other">Skickade %1$d bilagor</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments">
+        <item quantity="one">Försökte skicka %1$d bilaga</item>
+        <item quantity="other">Försökte skicka %1$d bilagor</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_times">
+        <item quantity="one">Skickade bilagor %1$d gång</item>
+        <item quantity="other">Skickade bilagor %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_times">
+        <item quantity="one">Försökte skicka bilagor %1$d gång</item>
+        <item quantity="other">Försökte skicka bilagor %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_sent_attachments_to_times">
+        <item quantity="one">Skickade bilagor till %2$s %1$d gång</item>
+        <item quantity="other">Skickade bilagor till %2$s %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_tried_attachments_to_times">
+        <item quantity="one">Försökte skicka bilagor till %2$s %1$d gång</item>
+        <item quantity="other">Försökte skicka bilagor till %2$s %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_read_threads">
+        <item quantity="one">Läste %1$d tråd</item>
+        <item quantity="other">Läste %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads">
+        <item quantity="one">Försökte läsa %1$d tråd</item>
+        <item quantity="other">Försökte läsa %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_read_threads_times">
+        <item quantity="one">Läste trådar %1$d gång</item>
+        <item quantity="other">Läste trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_tried_read_threads_times">
+        <item quantity="one">Försökte läsa trådar %1$d gång</item>
+        <item quantity="other">Försökte läsa trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads">
+        <item quantity="one">Väntade på %1$d tråd</item>
+        <item quantity="other">Väntade på %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads">
+        <item quantity="one">Försökte vänta på %1$d tråd</item>
+        <item quantity="other">Försökte vänta på %1$d trådar</item>
+    </plurals>
+    <plurals name="core_thread_waited_on_threads_times">
+        <item quantity="one">Väntade på trådar %1$d gång</item>
+        <item quantity="other">Väntade på trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_tried_wait_on_threads_times">
+        <item quantity="one">Försökte vänta på trådar %1$d gång</item>
+        <item quantity="other">Försökte vänta på trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_requested_threads">
+        <item quantity="one">Begärde nya trådar %1$d gång</item>
+        <item quantity="other">Begärde nya trådar %1$d gånger</item>
+    </plurals>
+    <string name="core_thread_linked_some_pulls">Länkade pull requests</string>
+    <string name="core_thread_tried_link_some_pulls">Försökte länka pull requests</string>
+    <plurals name="core_thread_tried_link_pulls">
+        <item quantity="one">Försökte länka %1$d pull request</item>
+        <item quantity="other">Försökte länka %1$d pull requests</item>
+    </plurals>
+    <string name="core_thread_unlinked_some_pulls">Tog bort länkar till pull requests</string>
+    <string name="core_thread_tried_unlink_some_pulls">Försökte ta bort länkar till pull requests</string>
+    <plurals name="core_thread_tried_unlink_pulls">
+        <item quantity="one">Försökte ta bort länken till %1$d pull request</item>
+        <item quantity="other">Försökte ta bort länkarna till %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls">
+        <item quantity="one">Öppnade %1$d pull request</item>
+        <item quantity="other">Öppnade %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_opened_pulls_found">
+        <item quantity="one">Öppnade %1$d pull request, hittade %2$d öppna</item>
+        <item quantity="other">Öppnade %1$d pull requests, hittade %2$d öppna</item>
+    </plurals>
+    <plurals name="core_thread_found_open_pulls">
+        <item quantity="one">Hittade %1$d öppen pull request</item>
+        <item quantity="other">Hittade %1$d öppna pull requests</item>
+    </plurals>
+    <plurals name="core_thread_tried_open_pulls">
+        <item quantity="one">Försökte öppna %1$d pull request</item>
+        <item quantity="other">Försökte öppna %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls">
+        <item quantity="one">Mergade %1$d pull request</item>
+        <item quantity="other">Mergade %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_merged_pulls_queued">
+        <item quantity="one">Mergade %1$d pull request, köade %2$d</item>
+        <item quantity="other">Mergade %1$d pull requests, köade %2$d</item>
+    </plurals>
+    <plurals name="core_thread_queued_pulls">
+        <item quantity="one">Köade %1$d pull request för merge</item>
+        <item quantity="other">Köade %1$d pull requests för merge</item>
+    </plurals>
+    <plurals name="core_thread_tried_merge_pulls">
+        <item quantity="one">Försökte merga %1$d pull request</item>
+        <item quantity="other">Försökte merga %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_thread_started_guides">
+        <item quantity="one">Startade %1$d granskningsguide</item>
+        <item quantity="other">Startade %1$d granskningsguider</item>
+    </plurals>
+    <plurals name="core_thread_started_guides_failed">
+        <item quantity="one">Startade %1$d granskningsguide, %2$d misslyckades</item>
+        <item quantity="other">Startade %1$d granskningsguider, %2$d misslyckades</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides">
+        <item quantity="one">Försökte starta %1$d granskningsguide</item>
+        <item quantity="other">Försökte starta %1$d granskningsguider</item>
+    </plurals>
+    <plurals name="core_thread_tried_guides_failed">
+        <item quantity="one">Försökte starta %1$d granskningsguide, %2$d misslyckades</item>
+        <item quantity="other">Försökte starta %1$d granskningsguider, %2$d misslyckades</item>
+    </plurals>
+    <string name="core_thread_started_writing_guides_once">Började skriva granskningsguider</string>
+    <plurals name="core_thread_started_writing_guides">
+        <item quantity="one">Började skriva granskningsguider %1$d gång</item>
+        <item quantity="other">Började skriva granskningsguider %1$d gånger</item>
+    </plurals>
+    <string name="core_thread_tried_writing_guides_once">Försökte börja skriva granskningsguider</string>
+    <plurals name="core_thread_tried_writing_guides">
+        <item quantity="one">Försökte börja skriva granskningsguider %1$d gång</item>
+        <item quantity="other">Försökte börja skriva granskningsguider %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_guides_not_started">
+        <item quantity="one">Kunde inte starta %1$d granskningsguide</item>
+        <item quantity="other">Kunde inte starta %1$d granskningsguider</item>
+    </plurals>
+    <string name="core_thread_no_failed_checks">Hittade inga misslyckade kontroller att köra om</string>
+    <plurals name="core_thread_reran_ci">
+        <item quantity="one">Körde om CI %1$d gång</item>
+        <item quantity="other">Körde om CI %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_tried_rerun_ci">
+        <item quantity="one">Försökte köra om CI %1$d gång</item>
+        <item quantity="other">Försökte köra om CI %1$d gånger</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks">
+        <item quantity="one">Körde om %1$d kontroll</item>
+        <item quantity="other">Körde om %1$d kontroller</item>
+    </plurals>
+    <plurals name="core_thread_reran_checks_refused">
+        <item quantity="one">Körde om %1$d kontroll, %2$d nekades</item>
+        <item quantity="other">Körde om %1$d kontroller, %2$d nekades</item>
+    </plurals>
+    <plurals name="core_thread_checks_not_rerun">
+        <item quantity="one">Kunde inte köra om %1$d kontroll</item>
+        <item quantity="other">Kunde inte köra om %1$d kontroller</item>
+    </plurals>
+    <string name="core_thread_risk_deletes_files">Raderar filer</string>
+    <string name="core_thread_risk_rewrites_history">Skriver om Git-historiken</string>
+    <string name="core_thread_risk_administrator">Använder administratörsrättigheter eller ändrar behörigheter</string>
+    <string name="core_thread_risk_internet_code">Kör kod direkt från internet</string>
+    <string name="core_thread_risk_deletes_data">Raderar data</string>
+    <string name="core_thread_risk_writes_disk">Skriver direkt till en disk</string>
+    <string name="core_thread_risk_public">Ändrar något som andra ser</string>
+    <string name="core_thread_risk_network">Använder nätverket</string>
+    <plurals name="core_thread_characters_left_out">
+        <item quantity="one">%1$d tecken till</item>
+        <item quantity="other">%1$d tecken till</item>
+    </plurals>
+    <string name="core_tool_link_pull_request">Länka en pull request</string>
+    <string name="core_tool_link_pull_request_running">Länkar en pull request</string>
+    <string name="core_tool_link_pull_request_completed">Länkade en pull request</string>
+    <string name="core_tool_link_pull_request_failed">Kunde inte länka en pull request</string>
+    <string name="core_tool_link_pull_request_declined">Fick inte länka en pull request</string>
+    <string name="core_tool_link_pull_request_stopped">Slutade länka en pull request</string>
+    <string name="core_tool_link_pull_request_running_number">Länkar %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_completed_number">Länkade %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_failed_number">Kunde inte länka %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_declined_number">Fick inte länka %1$s #%2$s</string>
+    <string name="core_tool_link_pull_request_stopped_number">Slutade länka %1$s #%2$s</string>
+    <string name="core_tool_link_pull_requests">Länka pull requests</string>
+    <string name="core_tool_link_pull_requests_running">Länkar pull requests</string>
+    <string name="core_tool_link_pull_requests_completed">Länkade pull requests</string>
+    <string name="core_tool_link_pull_requests_failed">Kunde inte länka pull requests</string>
+    <string name="core_tool_link_pull_requests_declined">Fick inte länka pull requests</string>
+    <string name="core_tool_link_pull_requests_stopped">Slutade länka pull requests</string>
+    <string name="core_tool_unlink_pull_request">Ta bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_running">Tar bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_completed">Tog bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_failed">Kunde inte ta bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_declined">Fick inte ta bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_stopped">Slutade ta bort länken till en pull request</string>
+    <string name="core_tool_unlink_pull_request_running_number">Tar bort länken till %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_completed_number">Tog bort länken till %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_failed_number">Kunde inte ta bort länken till %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_declined_number">Fick inte ta bort länken till %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_request_stopped_number">Slutade ta bort länken till %1$s #%2$s</string>
+    <string name="core_tool_unlink_pull_requests">Ta bort länkar till pull requests efter status</string>
+    <string name="core_tool_unlink_pull_requests_running">Tar bort länkar till pull requests efter status</string>
+    <string name="core_tool_unlink_pull_requests_completed">Tog bort länkar till pull requests efter status</string>
+    <string name="core_tool_unlink_pull_requests_failed">Kunde inte ta bort länkar till pull requests efter status</string>
+    <string name="core_tool_unlink_pull_requests_declined">Fick inte ta bort länkar till pull requests efter status</string>
+    <string name="core_tool_unlink_pull_requests_stopped">Slutade ta bort länkar till pull requests efter status</string>
+    <string name="core_tool_list_thread_pull_requests">Kontrollera länkade pull requests</string>
+    <string name="core_tool_list_thread_pull_requests_running">Kontrollerar länkade pull requests</string>
+    <string name="core_tool_list_thread_pull_requests_completed">Kontrollerade länkade pull requests</string>
+    <string name="core_tool_list_thread_pull_requests_failed">Kunde inte kontrollera länkade pull requests</string>
+    <string name="core_tool_list_thread_pull_requests_declined">Fick inte kontrollera länkade pull requests</string>
+    <string name="core_tool_list_thread_pull_requests_stopped">Slutade kontrollera länkade pull requests</string>
+    <string name="core_tool_watch_pull_request">Bevaka en pull request</string>
+    <string name="core_tool_watch_pull_request_running">Bevakar en pull request</string>
+    <string name="core_tool_watch_pull_request_failed">Kunde inte bevaka en pull request</string>
+    <string name="core_tool_watch_pull_request_declined">Fick inte bevaka en pull request</string>
+    <string name="core_tool_watch_pull_request_stopped">Slutade bevaka en pull request</string>
+    <string name="core_tool_unwatch_pull_request_completed">Slutade bevaka en pull request</string>
+    <string name="core_tool_watch_pull_request_running_number">Bevakar %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_failed_number">Kunde inte bevaka %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_declined_number">Fick inte bevaka %1$s #%2$s</string>
+    <string name="core_tool_watch_pull_request_stopped_number">Slutade bevaka %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request">Avsluta bevakningen av en pull request</string>
+    <string name="core_tool_unwatch_pull_request_running">Avslutar bevakningen av en pull request</string>
+    <string name="core_tool_unwatch_pull_request_failed">Kunde inte avsluta bevakningen av en pull request</string>
+    <string name="core_tool_unwatch_pull_request_declined">Fick inte avsluta bevakningen av en pull request</string>
+    <string name="core_tool_unwatch_pull_request_stopped">Slutade avsluta bevakningen av en pull request</string>
+    <string name="core_tool_unwatch_pull_request_running_number">Avslutar bevakningen av %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_failed_number">Kunde inte avsluta bevakningen av %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_declined_number">Fick inte avsluta bevakningen av %1$s #%2$s</string>
+    <string name="core_tool_unwatch_pull_request_stopped_number">Slutade avsluta bevakningen av %1$s #%2$s</string>
+    <string name="core_tool_write_pull_request_guides">Skriv granskningsguider</string>
+    <string name="core_tool_write_pull_request_guides_running">Skriver granskningsguider</string>
+    <string name="core_tool_write_pull_request_guides_completed">Började skriva granskningsguider</string>
+    <string name="core_tool_write_pull_request_guides_failed">Kunde inte skriva granskningsguider</string>
+    <string name="core_tool_write_pull_request_guides_declined">Fick inte skriva granskningsguider</string>
+    <string name="core_tool_write_pull_request_guides_stopped">Slutade skriva granskningsguider</string>
+    <string name="core_tool_read_pull_request_guide">Läsa en granskningsguide</string>
+    <string name="core_tool_read_pull_request_guide_running">Läser en granskningsguide</string>
+    <string name="core_tool_read_pull_request_guide_completed">Läste en granskningsguide</string>
+    <string name="core_tool_read_pull_request_guide_failed">Kunde inte läsa en granskningsguide</string>
+    <string name="core_tool_read_pull_request_guide_declined">Fick inte läsa en granskningsguide</string>
+    <string name="core_tool_read_pull_request_guide_stopped">Slutade läsa en granskningsguide</string>
+    <string name="core_tool_pull_request_read">Läsa en pull request</string>
+    <string name="core_tool_pull_request_read_running">Läser en pull request</string>
+    <string name="core_tool_pull_request_read_completed">Läste en pull request</string>
+    <string name="core_tool_pull_request_read_failed">Kunde inte läsa en pull request</string>
+    <string name="core_tool_pull_request_read_declined">Fick inte läsa en pull request</string>
+    <string name="core_tool_pull_request_read_stopped">Slutade läsa en pull request</string>
+    <string name="core_tool_pull_request_list">Lista pull requests</string>
+    <string name="core_tool_pull_request_list_running">Listar pull requests</string>
+    <string name="core_tool_pull_request_list_completed">Listade pull requests</string>
+    <string name="core_tool_pull_request_list_failed">Kunde inte lista pull requests</string>
+    <string name="core_tool_pull_request_list_declined">Fick inte lista pull requests</string>
+    <string name="core_tool_pull_request_list_stopped">Slutade lista pull requests</string>
+    <string name="core_tool_pull_request_create">Öppna en pull request</string>
+    <string name="core_tool_pull_request_create_running">Öppnar en pull request</string>
+    <string name="core_tool_pull_request_create_completed">Öppnade en pull request</string>
+    <string name="core_tool_pull_request_create_failed">Kunde inte öppna en pull request</string>
+    <string name="core_tool_pull_request_create_declined">Fick inte öppna en pull request</string>
+    <string name="core_tool_pull_request_create_stopped">Slutade öppna en pull request</string>
+    <string name="core_tool_pull_request_update">Uppdatera en pull request</string>
+    <string name="core_tool_pull_request_update_running">Uppdaterar en pull request</string>
+    <string name="core_tool_pull_request_update_completed">Uppdaterade en pull request</string>
+    <string name="core_tool_pull_request_update_failed">Kunde inte uppdatera en pull request</string>
+    <string name="core_tool_pull_request_update_declined">Fick inte uppdatera en pull request</string>
+    <string name="core_tool_pull_request_update_stopped">Slutade uppdatera en pull request</string>
+    <string name="core_tool_pull_request_respond">Svara på en pull request</string>
+    <string name="core_tool_pull_request_respond_running">Svarar på en pull request</string>
+    <string name="core_tool_pull_request_respond_completed">Svarade på en pull request</string>
+    <string name="core_tool_pull_request_respond_failed">Kunde inte svara på en pull request</string>
+    <string name="core_tool_pull_request_respond_declined">Fick inte svara på en pull request</string>
+    <string name="core_tool_pull_request_respond_stopped">Slutade svara på en pull request</string>
+    <string name="core_tool_pull_request_review">Granska en pull request</string>
+    <string name="core_tool_pull_request_review_running">Granskar en pull request</string>
+    <string name="core_tool_pull_request_review_completed">Granskade en pull request</string>
+    <string name="core_tool_pull_request_review_failed">Kunde inte granska en pull request</string>
+    <string name="core_tool_pull_request_review_declined">Fick inte granska en pull request</string>
+    <string name="core_tool_pull_request_review_stopped">Slutade granska en pull request</string>
+    <string name="core_tool_ci_logs">Läsa CI-loggar</string>
+    <string name="core_tool_ci_logs_running">Läser CI-loggar</string>
+    <string name="core_tool_ci_logs_completed">Läste CI-loggar</string>
+    <string name="core_tool_ci_logs_failed">Kunde inte läsa CI-loggar</string>
+    <string name="core_tool_ci_logs_declined">Fick inte läsa CI-loggar</string>
+    <string name="core_tool_ci_logs_stopped">Slutade läsa CI-loggar</string>
+    <string name="core_tool_ci_rerun">Kör om CI</string>
+    <string name="core_tool_ci_rerun_running">Kör om CI</string>
+    <string name="core_tool_ci_rerun_completed">Körde om CI</string>
+    <string name="core_tool_ci_rerun_failed">Kunde inte köra om CI</string>
+    <string name="core_tool_ci_rerun_declined">Fick inte köra om CI</string>
+    <string name="core_tool_ci_rerun_stopped">Slutade köra om CI</string>
+    <string name="core_tool_pull_request_merge">Merga en pull request</string>
+    <string name="core_tool_pull_request_merge_running">Mergar en pull request</string>
+    <string name="core_tool_pull_request_merge_completed">Mergade en pull request</string>
+    <string name="core_tool_pull_request_merge_failed">Kunde inte merga en pull request</string>
+    <string name="core_tool_pull_request_merge_declined">Fick inte merga en pull request</string>
+    <string name="core_tool_pull_request_merge_stopped">Slutade merga en pull request</string>
+    <string name="core_tool_list_issues">Lista ärenden</string>
+    <string name="core_tool_list_issues_running">Listar ärenden</string>
+    <string name="core_tool_list_issues_completed">Listade ärenden</string>
+    <string name="core_tool_list_issues_failed">Kunde inte lista ärenden</string>
+    <string name="core_tool_list_issues_declined">Fick inte lista ärenden</string>
+    <string name="core_tool_list_issues_stopped">Slutade lista ärenden</string>
+    <string name="core_tool_read_issue">Läsa ett ärende</string>
+    <string name="core_tool_read_issue_running">Läser ett ärende</string>
+    <string name="core_tool_read_issue_completed">Läste ett ärende</string>
+    <string name="core_tool_read_issue_failed">Kunde inte läsa ett ärende</string>
+    <string name="core_tool_read_issue_declined">Fick inte läsa ett ärende</string>
+    <string name="core_tool_read_issue_stopped">Slutade läsa ett ärende</string>
+    <string name="core_tool_create_issue">Skapa ett ärende</string>
+    <string name="core_tool_create_issue_running">Skapar ett ärende</string>
+    <string name="core_tool_create_issue_completed">Skapade ett ärende</string>
+    <string name="core_tool_create_issue_failed">Kunde inte skapa ett ärende</string>
+    <string name="core_tool_create_issue_declined">Fick inte skapa ett ärende</string>
+    <string name="core_tool_create_issue_stopped">Slutade skapa ett ärende</string>
+    <string name="core_tool_comment_on_issue">Kommentera ett ärende</string>
+    <string name="core_tool_comment_on_issue_running">Kommenterar ett ärende</string>
+    <string name="core_tool_comment_on_issue_completed">Kommenterade ett ärende</string>
+    <string name="core_tool_comment_on_issue_failed">Kunde inte kommentera ett ärende</string>
+    <string name="core_tool_comment_on_issue_declined">Fick inte kommentera ett ärende</string>
+    <string name="core_tool_comment_on_issue_stopped">Slutade kommentera ett ärende</string>
+    <string name="core_tool_set_issue_state">Ändra status för ett ärende</string>
+    <string name="core_tool_set_issue_state_running">Ändrar status för ett ärende</string>
+    <string name="core_tool_set_issue_state_completed">Ändrade status för ett ärende</string>
+    <string name="core_tool_set_issue_state_failed">Kunde inte ändra status för ett ärende</string>
+    <string name="core_tool_set_issue_state_declined">Fick inte ändra status för ett ärende</string>
+    <string name="core_tool_set_issue_state_stopped">Slutade ändra status för ett ärende</string>
+    <string name="core_tool_link_issue">Länka ett ärende</string>
+    <string name="core_tool_link_issue_running">Länkar ett ärende</string>
+    <string name="core_tool_link_issue_completed">Länkade ett ärende</string>
+    <string name="core_tool_link_issue_failed">Kunde inte länka ett ärende</string>
+    <string name="core_tool_link_issue_declined">Fick inte länka ett ärende</string>
+    <string name="core_tool_link_issue_stopped">Slutade länka ett ärende</string>
+    <string name="core_tool_unlink_issue">Ta bort länken till ett ärende</string>
+    <string name="core_tool_unlink_issue_running">Tar bort länken till ett ärende</string>
+    <string name="core_tool_unlink_issue_completed">Tog bort länken till ett ärende</string>
+    <string name="core_tool_unlink_issue_failed">Kunde inte ta bort länken till ett ärende</string>
+    <string name="core_tool_unlink_issue_declined">Fick inte ta bort länken till ett ärende</string>
+    <string name="core_tool_unlink_issue_stopped">Slutade ta bort länken till ett ärende</string>
+    <string name="core_tool_list_thread_issues">Kontrollera länkade ärenden</string>
+    <string name="core_tool_list_thread_issues_running">Kontrollerar länkade ärenden</string>
+    <string name="core_tool_list_thread_issues_completed">Kontrollerade länkade ärenden</string>
+    <string name="core_tool_list_thread_issues_failed">Kunde inte kontrollera länkade ärenden</string>
+    <string name="core_tool_list_thread_issues_declined">Fick inte kontrollera länkade ärenden</string>
+    <string name="core_tool_list_thread_issues_stopped">Slutade kontrollera länkade ärenden</string>
+    <string name="core_tool_orchestrator_capabilities">Hämta orkestreringsfunktioner</string>
+    <string name="core_tool_orchestrator_capabilities_running">Hämtar orkestreringsfunktioner</string>
+    <string name="core_tool_orchestrator_capabilities_completed">Hämtade orkestreringsfunktioner</string>
+    <string name="core_tool_orchestrator_capabilities_failed">Kunde inte hämta orkestreringsfunktioner</string>
+    <string name="core_tool_orchestrator_capabilities_declined">Fick inte hämta orkestreringsfunktioner</string>
+    <string name="core_tool_orchestrator_capabilities_stopped">Slutade hämta orkestreringsfunktioner</string>
+    <string name="core_tool_delegate_task">Delegera en underuppgift</string>
+    <string name="core_tool_delegate_task_running">Delegerar en underuppgift</string>
+    <string name="core_tool_delegate_task_completed">Delegerade en underuppgift</string>
+    <string name="core_tool_delegate_task_failed">Kunde inte delegera en underuppgift</string>
+    <string name="core_tool_delegate_task_declined">Fick inte delegera en underuppgift</string>
+    <string name="core_tool_delegate_task_stopped">Slutade delegera en underuppgift</string>
+    <string name="core_tool_task_status">Hämta status för en delegerad uppgift</string>
+    <string name="core_tool_task_status_running">Hämtar status för en delegerad uppgift</string>
+    <string name="core_tool_task_status_completed">Hämtade status för en delegerad uppgift</string>
+    <string name="core_tool_task_status_failed">Kunde inte hämta status för en delegerad uppgift</string>
+    <string name="core_tool_task_status_declined">Fick inte hämta status för en delegerad uppgift</string>
+    <string name="core_tool_task_status_stopped">Slutade hämta status för en delegerad uppgift</string>
+    <string name="core_tool_task_cancel">Avbryt en delegerad uppgift</string>
+    <string name="core_tool_task_cancel_running">Avbryter en delegerad uppgift</string>
+    <string name="core_tool_task_cancel_completed">Begärde att en delegerad uppgift avbryts</string>
+    <string name="core_tool_task_cancel_failed">Kunde inte avbryta en delegerad uppgift</string>
+    <string name="core_tool_task_cancel_declined">Fick inte avbryta en delegerad uppgift</string>
+    <string name="core_tool_task_cancel_stopped">Slutade avbryta en delegerad uppgift</string>
+    <string name="core_tool_schedule_task">Schemalägg en uppgift</string>
+    <string name="core_tool_schedule_task_running">Schemalägger en uppgift</string>
+    <string name="core_tool_schedule_task_completed">Schemalade en uppgift</string>
+    <string name="core_tool_schedule_task_failed">Kunde inte schemalägga en uppgift</string>
+    <string name="core_tool_schedule_task_declined">Fick inte schemalägga en uppgift</string>
+    <string name="core_tool_schedule_task_stopped">Slutade schemalägga en uppgift</string>
+    <string name="core_tool_list_scheduled_tasks">Lista schemalagda uppgifter</string>
+    <string name="core_tool_list_scheduled_tasks_running">Listar schemalagda uppgifter</string>
+    <string name="core_tool_list_scheduled_tasks_completed">Listade schemalagda uppgifter</string>
+    <string name="core_tool_list_scheduled_tasks_failed">Kunde inte lista schemalagda uppgifter</string>
+    <string name="core_tool_list_scheduled_tasks_declined">Fick inte lista schemalagda uppgifter</string>
+    <string name="core_tool_list_scheduled_tasks_stopped">Slutade lista schemalagda uppgifter</string>
+    <string name="core_tool_update_scheduled_task">Uppdatera en schemalagd uppgift</string>
+    <string name="core_tool_update_scheduled_task_running">Uppdaterar en schemalagd uppgift</string>
+    <string name="core_tool_update_scheduled_task_completed">Uppdaterade en schemalagd uppgift</string>
+    <string name="core_tool_update_scheduled_task_failed">Kunde inte uppdatera en schemalagd uppgift</string>
+    <string name="core_tool_update_scheduled_task_declined">Fick inte uppdatera en schemalagd uppgift</string>
+    <string name="core_tool_update_scheduled_task_stopped">Slutade uppdatera en schemalagd uppgift</string>
+    <string name="core_tool_delete_scheduled_task">Ta bort en schemalagd uppgift</string>
+    <string name="core_tool_delete_scheduled_task_running">Tar bort en schemalagd uppgift</string>
+    <string name="core_tool_delete_scheduled_task_completed">Begärde att en schemalagd uppgift tas bort</string>
+    <string name="core_tool_delete_scheduled_task_failed">Kunde inte ta bort en schemalagd uppgift</string>
+    <string name="core_tool_delete_scheduled_task_declined">Fick inte ta bort en schemalagd uppgift</string>
+    <string name="core_tool_delete_scheduled_task_stopped">Slutade ta bort en schemalagd uppgift</string>
+    <string name="core_tool_request_secret">Be om en hemlighet</string>
+    <string name="core_tool_request_secret_running">Ber om en hemlighet</string>
+    <string name="core_tool_request_secret_completed">Bad om en hemlighet</string>
+    <string name="core_tool_request_secret_failed">Kunde inte be om en hemlighet</string>
+    <string name="core_tool_request_secret_declined">Fick inte be om en hemlighet</string>
+    <string name="core_tool_request_secret_stopped">Slutade be om en hemlighet</string>
+    <string name="core_tool_create_threads">Skapa T3-trådar</string>
+    <string name="core_tool_create_threads_running">Skapar T3-trådar</string>
+    <string name="core_tool_create_threads_completed">Skapade T3-trådar</string>
+    <string name="core_tool_create_threads_failed">Kunde inte skapa T3-trådar</string>
+    <string name="core_tool_create_threads_declined">Fick inte skapa T3-trådar</string>
+    <string name="core_tool_create_threads_stopped">Slutade skapa T3-trådar</string>
+    <string name="core_tool_t3_thread_start">Starta en T3-tråd</string>
+    <string name="core_tool_t3_thread_start_running">Startar en T3-tråd</string>
+    <string name="core_tool_t3_thread_start_completed">Startade en T3-tråd</string>
+    <string name="core_tool_t3_thread_start_failed">Kunde inte starta en T3-tråd</string>
+    <string name="core_tool_t3_thread_start_declined">Fick inte starta en T3-tråd</string>
+    <string name="core_tool_t3_thread_start_stopped">Slutade starta en T3-tråd</string>
+    <string name="core_tool_t3_thread_list">Lista T3-trådar</string>
+    <string name="core_tool_t3_thread_list_running">Listar T3-trådar</string>
+    <string name="core_tool_t3_thread_list_completed">Listade T3-trådar</string>
+    <string name="core_tool_t3_thread_list_failed">Kunde inte lista T3-trådar</string>
+    <string name="core_tool_t3_thread_list_declined">Fick inte lista T3-trådar</string>
+    <string name="core_tool_t3_thread_list_stopped">Slutade lista T3-trådar</string>
+    <string name="core_tool_t3_thread_read">Läsa en T3-tråd</string>
+    <string name="core_tool_t3_thread_read_running">Läser en T3-tråd</string>
+    <string name="core_tool_t3_thread_read_completed">Läste en T3-tråd</string>
+    <string name="core_tool_t3_thread_read_failed">Kunde inte läsa en T3-tråd</string>
+    <string name="core_tool_t3_thread_read_declined">Fick inte läsa en T3-tråd</string>
+    <string name="core_tool_t3_thread_read_stopped">Slutade läsa en T3-tråd</string>
+    <string name="core_tool_t3_thread_send">Skicka till en T3-tråd</string>
+    <string name="core_tool_t3_thread_send_running">Skickar till en T3-tråd</string>
+    <string name="core_tool_t3_thread_send_completed">Skickade till en T3-tråd</string>
+    <string name="core_tool_t3_thread_send_failed">Kunde inte skicka till en T3-tråd</string>
+    <string name="core_tool_t3_thread_send_declined">Fick inte skicka till en T3-tråd</string>
+    <string name="core_tool_t3_thread_send_stopped">Slutade skicka till en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait">Vänta på en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait_running">Väntar på en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait_completed">Väntade på en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait_failed">Kunde inte vänta på en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait_declined">Fick inte vänta på en T3-tråd</string>
+    <string name="core_tool_t3_thread_wait_stopped">Slutade vänta på en T3-tråd</string>
+    <string name="core_tool_t3_workflow_stop">Stoppa ett arbetsflöde</string>
+    <string name="core_tool_t3_workflow_stop_running">Stoppar ett arbetsflöde</string>
+    <string name="core_tool_t3_workflow_stop_completed">Begärde att ett arbetsflöde stoppas</string>
+    <string name="core_tool_t3_workflow_stop_failed">Kunde inte stoppa ett arbetsflöde</string>
+    <string name="core_tool_t3_workflow_stop_declined">Fick inte stoppa ett arbetsflöde</string>
+    <string name="core_tool_t3_workflow_stop_stopped">Slutade stoppa ett arbetsflöde</string>
+    <string name="core_tool_t3_background_wait">Uppdatera bakgrundsväntan</string>
+    <string name="core_tool_t3_background_wait_running">Uppdaterar bakgrundsväntan</string>
+    <string name="core_tool_t3_background_wait_completed">Uppdaterade bakgrundsväntan</string>
+    <string name="core_tool_t3_background_wait_failed">Kunde inte uppdatera bakgrundsväntan</string>
+    <string name="core_tool_t3_background_wait_declined">Fick inte uppdatera bakgrundsväntan</string>
+    <string name="core_tool_t3_background_wait_stopped">Slutade uppdatera bakgrundsväntan</string>
+    <string name="core_tool_t3_thread_interrupt">Avbryt en T3-tråd</string>
+    <string name="core_tool_t3_thread_interrupt_running">Avbryter en T3-tråd</string>
+    <string name="core_tool_t3_thread_interrupt_completed">Begärde att en T3-tråd avbryts</string>
+    <string name="core_tool_t3_thread_interrupt_failed">Kunde inte avbryta en T3-tråd</string>
+    <string name="core_tool_t3_thread_interrupt_declined">Fick inte avbryta en T3-tråd</string>
+    <string name="core_tool_t3_thread_interrupt_stopped">Slutade avbryta en T3-tråd</string>
+    <string name="core_tool_t3_worktree_handoff">Lämna över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_handoff_running">Lämnar över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_handoff_completed">Lämnade över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_handoff_failed">Kunde inte lämna över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_handoff_declined">Fick inte lämna över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_handoff_stopped">Slutade lämna över tråden till en Git-worktree</string>
+    <string name="core_tool_t3_worktree_status">Hämta trådens worktree-status</string>
+    <string name="core_tool_t3_worktree_status_running">Hämtar trådens worktree-status</string>
+    <string name="core_tool_t3_worktree_status_completed">Hämtade trådens worktree-status</string>
+    <string name="core_tool_t3_worktree_status_failed">Kunde inte hämta trådens worktree-status</string>
+    <string name="core_tool_t3_worktree_status_declined">Fick inte hämta trådens worktree-status</string>
+    <string name="core_tool_t3_worktree_status_stopped">Slutade hämta trådens worktree-status</string>
+    <string name="core_tool_run_scheduled_task_now">Kör en schemalagd uppgift</string>
+    <string name="core_tool_run_scheduled_task_now_running">Kör en schemalagd uppgift</string>
+    <string name="core_tool_run_scheduled_task_now_completed">Begärde att en schemalagd uppgift körs</string>
+    <string name="core_tool_run_scheduled_task_now_failed">Kunde inte köra en schemalagd uppgift</string>
+    <string name="core_tool_run_scheduled_task_now_declined">Fick inte köra en schemalagd uppgift</string>
+    <string name="core_tool_run_scheduled_task_now_stopped">Slutade köra en schemalagd uppgift</string>
+    <string name="core_tool_t3_queue">Hantera köade meddelanden</string>
+    <string name="core_tool_t3_queue_running">Hanterar köade meddelanden</string>
+    <string name="core_tool_t3_queue_completed">Hanterade köade meddelanden</string>
+    <string name="core_tool_t3_queue_failed">Kunde inte hantera köade meddelanden</string>
+    <string name="core_tool_t3_queue_declined">Fick inte hantera köade meddelanden</string>
+    <string name="core_tool_t3_queue_stopped">Slutade hantera köade meddelanden</string>
+    <string name="core_tool_t3_pending_request">Hantera väntande frågor</string>
+    <string name="core_tool_t3_pending_request_running">Hanterar väntande frågor</string>
+    <string name="core_tool_t3_pending_request_completed">Hanterade väntande frågor</string>
+    <string name="core_tool_t3_pending_request_failed">Kunde inte hantera väntande frågor</string>
+    <string name="core_tool_t3_pending_request_declined">Fick inte hantera väntande frågor</string>
+    <string name="core_tool_t3_pending_request_stopped">Slutade hantera väntande frågor</string>
+    <string name="core_tool_t3_workflow">Använd arbetsflödeskörningar</string>
+    <string name="core_tool_t3_workflow_running">Använder arbetsflödeskörningar</string>
+    <string name="core_tool_t3_workflow_completed">Använde arbetsflödeskörningar</string>
+    <string name="core_tool_t3_workflow_failed">Kunde inte använda arbetsflödeskörningar</string>
+    <string name="core_tool_t3_workflow_declined">Fick inte använda arbetsflödeskörningar</string>
+    <string name="core_tool_t3_workflow_stopped">Slutade använda arbetsflödeskörningar</string>
+    <string name="core_tool_t3_submit_output">Lämna in resultatet</string>
+    <string name="core_tool_t3_submit_output_running">Lämnar in resultatet</string>
+    <string name="core_tool_t3_submit_output_completed">Lämnade in resultatet</string>
+    <string name="core_tool_t3_submit_output_failed">Kunde inte lämna in resultatet</string>
+    <string name="core_tool_t3_submit_output_declined">Fick inte lämna in resultatet</string>
+    <string name="core_tool_t3_submit_output_stopped">Slutade lämna in resultatet</string>
+    <string name="core_tool_t3_queue_list">Lista köade meddelanden</string>
+    <string name="core_tool_t3_queue_list_running">Listar köade meddelanden</string>
+    <string name="core_tool_t3_queue_list_completed">Listade köade meddelanden</string>
+    <string name="core_tool_t3_queue_list_failed">Kunde inte lista köade meddelanden</string>
+    <string name="core_tool_t3_queue_list_declined">Fick inte lista köade meddelanden</string>
+    <string name="core_tool_t3_queue_list_stopped">Slutade lista köade meddelanden</string>
+    <string name="core_tool_t3_queue_read">Läsa ett köat meddelande</string>
+    <string name="core_tool_t3_queue_read_running">Läser ett köat meddelande</string>
+    <string name="core_tool_t3_queue_read_completed">Läste ett köat meddelande</string>
+    <string name="core_tool_t3_queue_read_failed">Kunde inte läsa ett köat meddelande</string>
+    <string name="core_tool_t3_queue_read_declined">Fick inte läsa ett köat meddelande</string>
+    <string name="core_tool_t3_queue_read_stopped">Slutade läsa ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit">Redigera ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit_running">Redigerar ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit_completed">Redigerade ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit_failed">Kunde inte redigera ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit_declined">Fick inte redigera ett köat meddelande</string>
+    <string name="core_tool_t3_queue_edit_stopped">Slutade redigera ett köat meddelande</string>
+    <string name="core_tool_t3_queue_cancel">Avbryt en köad körning</string>
+    <string name="core_tool_t3_queue_cancel_running">Avbryter en köad körning</string>
+    <string name="core_tool_t3_queue_cancel_completed">Begärde att en köad körning avbryts</string>
+    <string name="core_tool_t3_queue_cancel_failed">Kunde inte avbryta en köad körning</string>
+    <string name="core_tool_t3_queue_cancel_declined">Fick inte avbryta en köad körning</string>
+    <string name="core_tool_t3_queue_cancel_stopped">Slutade avbryta en köad körning</string>
+    <string name="core_tool_t3_queue_reorder">Flytta en köad körning i kön</string>
+    <string name="core_tool_t3_queue_reorder_running">Flyttar en köad körning i kön</string>
+    <string name="core_tool_t3_queue_reorder_completed">Flyttade en köad körning i kön</string>
+    <string name="core_tool_t3_queue_reorder_failed">Kunde inte flytta en köad körning i kön</string>
+    <string name="core_tool_t3_queue_reorder_declined">Fick inte flytta en köad körning i kön</string>
+    <string name="core_tool_t3_queue_reorder_stopped">Slutade flytta en köad körning i kön</string>
+    <string name="core_tool_t3_queue_promote_to_steer">Styr om med ett köat meddelande</string>
+    <string name="core_tool_t3_queue_promote_to_steer_running">Styr om med ett köat meddelande</string>
+    <string name="core_tool_t3_queue_promote_to_steer_completed">Begärde omstyrning med ett köat meddelande</string>
+    <string name="core_tool_t3_queue_promote_to_steer_failed">Kunde inte styra om med ett köat meddelande</string>
+    <string name="core_tool_t3_queue_promote_to_steer_declined">Fick inte styra om med ett köat meddelande</string>
+    <string name="core_tool_t3_queue_promote_to_steer_stopped">Slutade styra om med ett köat meddelande</string>
+    <string name="core_tool_t3_pending_request_list">Lista väntande frågor</string>
+    <string name="core_tool_t3_pending_request_list_running">Listar väntande frågor</string>
+    <string name="core_tool_t3_pending_request_list_completed">Listade väntande frågor</string>
+    <string name="core_tool_t3_pending_request_list_failed">Kunde inte lista väntande frågor</string>
+    <string name="core_tool_t3_pending_request_list_declined">Fick inte lista väntande frågor</string>
+    <string name="core_tool_t3_pending_request_list_stopped">Slutade lista väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read">Läsa väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read_running">Läser väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read_completed">Läste väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read_failed">Kunde inte läsa väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read_declined">Fick inte läsa väntande frågor</string>
+    <string name="core_tool_t3_pending_request_read_stopped">Slutade läsa väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond">Besvara väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond_running">Besvarar väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond_completed">Besvarade väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond_failed">Kunde inte besvara väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond_declined">Fick inte besvara väntande frågor</string>
+    <string name="core_tool_t3_pending_request_respond_stopped">Slutade besvara väntande frågor</string>
+    <string name="core_tool_t3_thread_configuration">Läsa trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configuration_running">Läser trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configuration_completed">Läste trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configuration_failed">Kunde inte läsa trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configuration_declined">Fick inte läsa trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configuration_stopped">Slutade läsa trådkonfigurationen</string>
+    <string name="core_tool_t3_thread_configure">Använd trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_configure_running">Använder trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_configure_completed">Använde trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_configure_failed">Kunde inte använda trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_configure_declined">Fick inte använda trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_configure_stopped">Slutade använda trådens modellinställningar</string>
+    <string name="core_tool_t3_thread_transfer">Använd trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfer_running">Använder trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfer_completed">Använde trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfer_failed">Kunde inte använda trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfer_declined">Fick inte använda trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfer_stopped">Slutade använda trådöverföringar</string>
+    <string name="core_tool_t3_thread_fork">Forka den här tråden</string>
+    <string name="core_tool_t3_thread_fork_running">Forkar den här tråden</string>
+    <string name="core_tool_t3_thread_fork_completed">Begärde en fork av den här tråden</string>
+    <string name="core_tool_t3_thread_fork_failed">Kunde inte forka den här tråden</string>
+    <string name="core_tool_t3_thread_fork_declined">Fick inte forka den här tråden</string>
+    <string name="core_tool_t3_thread_fork_stopped">Slutade forka den här tråden</string>
+    <string name="core_tool_t3_thread_merge_back">Slå ihop trådkontext</string>
+    <string name="core_tool_t3_thread_merge_back_running">Slår ihop trådkontext</string>
+    <string name="core_tool_t3_thread_merge_back_completed">Begärde att trådkontext slås ihop</string>
+    <string name="core_tool_t3_thread_merge_back_failed">Kunde inte slå ihop trådkontext</string>
+    <string name="core_tool_t3_thread_merge_back_declined">Fick inte slå ihop trådkontext</string>
+    <string name="core_tool_t3_thread_merge_back_stopped">Slutade slå ihop trådkontext</string>
+    <string name="core_tool_t3_thread_search">Sök i trådinnehåll</string>
+    <string name="core_tool_t3_thread_search_running">Söker i trådinnehåll</string>
+    <string name="core_tool_t3_thread_search_completed">Sökte i trådinnehåll</string>
+    <string name="core_tool_t3_thread_search_failed">Kunde inte söka i trådinnehåll</string>
+    <string name="core_tool_t3_thread_search_declined">Fick inte söka i trådinnehåll</string>
+    <string name="core_tool_t3_thread_search_stopped">Slutade söka i trådinnehåll</string>
+    <string name="core_tool_t3_thread_transfers">Läsa trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfers_running">Läser trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfers_completed">Läste trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfers_failed">Kunde inte läsa trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfers_declined">Fick inte läsa trådöverföringar</string>
+    <string name="core_tool_t3_thread_transfers_stopped">Slutade läsa trådöverföringar</string>
+    <string name="core_tool_t3_thread_organize">Organisera en tråd</string>
+    <string name="core_tool_t3_thread_organize_running">Organiserar en tråd</string>
+    <string name="core_tool_t3_thread_organize_completed">Organiserade en tråd</string>
+    <string name="core_tool_t3_thread_organize_failed">Kunde inte organisera en tråd</string>
+    <string name="core_tool_t3_thread_organize_declined">Fick inte organisera en tråd</string>
+    <string name="core_tool_t3_thread_organize_stopped">Slutade organisera en tråd</string>
+    <string name="core_tool_t3_thread_update">Uppdatera T3-trådens metadata</string>
+    <string name="core_tool_t3_thread_update_running">Uppdaterar T3-trådens metadata</string>
+    <string name="core_tool_t3_thread_update_completed">Uppdaterade T3-trådens metadata</string>
+    <string name="core_tool_t3_thread_update_failed">Kunde inte uppdatera T3-trådens metadata</string>
+    <string name="core_tool_t3_thread_update_declined">Fick inte uppdatera T3-trådens metadata</string>
+    <string name="core_tool_t3_thread_update_stopped">Slutade uppdatera T3-trådens metadata</string>
+    <string name="core_tool_t3_worktree_list">Lista arbetsytans grenar</string>
+    <string name="core_tool_t3_worktree_list_running">Listar arbetsytans grenar</string>
+    <string name="core_tool_t3_worktree_list_completed">Listade arbetsytans grenar</string>
+    <string name="core_tool_t3_worktree_list_failed">Kunde inte lista arbetsytans grenar</string>
+    <string name="core_tool_t3_worktree_list_declined">Fick inte lista arbetsytans grenar</string>
+    <string name="core_tool_t3_worktree_list_stopped">Slutade lista arbetsytans grenar</string>
+    <string name="core_tool_t3_environment_read">Läsa miljöinställningar</string>
+    <string name="core_tool_t3_environment_read_running">Läser miljöinställningar</string>
+    <string name="core_tool_t3_environment_read_completed">Läste miljöinställningar</string>
+    <string name="core_tool_t3_environment_read_failed">Kunde inte läsa miljöinställningar</string>
+    <string name="core_tool_t3_environment_read_declined">Fick inte läsa miljöinställningar</string>
+    <string name="core_tool_t3_environment_read_stopped">Slutade läsa miljöinställningar</string>
+    <string name="core_tool_t3_thread_handoff">Be om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_thread_handoff_running">Ber om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_thread_handoff_completed">Bad om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_thread_handoff_failed">Kunde inte be om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_thread_handoff_declined">Fick inte be om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_thread_handoff_stopped">Slutade be om att flytta tråden till en annan miljö</string>
+    <string name="core_tool_t3_environment_links">Lista länkade miljöer</string>
+    <string name="core_tool_t3_environment_links_running">Listar länkade miljöer</string>
+    <string name="core_tool_t3_environment_links_completed">Listade länkade miljöer</string>
+    <string name="core_tool_t3_environment_links_failed">Kunde inte lista länkade miljöer</string>
+    <string name="core_tool_t3_environment_links_declined">Fick inte lista länkade miljöer</string>
+    <string name="core_tool_t3_environment_links_stopped">Slutade lista länkade miljöer</string>
+    <string name="core_tool_t3_environment_link">Be om att länka en miljö</string>
+    <string name="core_tool_t3_environment_link_running">Ber om att länka en miljö</string>
+    <string name="core_tool_t3_environment_link_completed">Bad om att länka en miljö</string>
+    <string name="core_tool_t3_environment_link_failed">Kunde inte be om att länka en miljö</string>
+    <string name="core_tool_t3_environment_link_declined">Fick inte be om att länka en miljö</string>
+    <string name="core_tool_t3_environment_link_stopped">Slutade be om att länka en miljö</string>
+    <string name="core_tool_t3_environment_unlink">Glöm en länkad miljö</string>
+    <string name="core_tool_t3_environment_unlink_running">Glömmer en länkad miljö</string>
+    <string name="core_tool_t3_environment_unlink_completed">Glömde en länkad miljö</string>
+    <string name="core_tool_t3_environment_unlink_failed">Kunde inte glömma en länkad miljö</string>
+    <string name="core_tool_t3_environment_unlink_declined">Fick inte glömma en länkad miljö</string>
+    <string name="core_tool_t3_environment_unlink_stopped">Slutade glömma en länkad miljö</string>
+    <string name="core_tool_t3_environment_preferences_update">Uppdatera miljöinställningar</string>
+    <string name="core_tool_t3_environment_preferences_update_running">Uppdaterar miljöinställningar</string>
+    <string name="core_tool_t3_environment_preferences_update_completed">Uppdaterade miljöinställningar</string>
+    <string name="core_tool_t3_environment_preferences_update_failed">Kunde inte uppdatera miljöinställningar</string>
+    <string name="core_tool_t3_environment_preferences_update_declined">Fick inte uppdatera miljöinställningar</string>
+    <string name="core_tool_t3_environment_preferences_update_stopped">Slutade uppdatera miljöinställningar</string>
+    <string name="core_tool_t3_theme_read">Läsa teman</string>
+    <string name="core_tool_t3_theme_read_running">Läser teman</string>
+    <string name="core_tool_t3_theme_read_completed">Läste teman</string>
+    <string name="core_tool_t3_theme_read_failed">Kunde inte läsa teman</string>
+    <string name="core_tool_t3_theme_read_declined">Fick inte läsa teman</string>
+    <string name="core_tool_t3_theme_read_stopped">Slutade läsa teman</string>
+    <string name="core_tool_t3_theme_set">Byta tema</string>
+    <string name="core_tool_t3_theme_set_running">Byter tema</string>
+    <string name="core_tool_t3_theme_set_completed">Bytte tema</string>
+    <string name="core_tool_t3_theme_set_failed">Kunde inte byta tema</string>
+    <string name="core_tool_t3_theme_set_declined">Fick inte byta tema</string>
+    <string name="core_tool_t3_theme_set_stopped">Slutade byta tema</string>
+    <string name="core_tool_t3_widget_set">Ställa in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_set_running">Ställer in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_set_completed">Ställde in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_set_failed">Kunde inte ställa in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_set_declined">Fick inte ställa in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_set_stopped">Slutade ställa in en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_list">Lista widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_list_running">Listar widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_list_completed">Listade widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_list_failed">Kunde inte lista widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_list_declined">Fick inte lista widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_list_stopped">Slutade lista widgetar på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete">Ta bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete_running">Tar bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete_completed">Tog bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete_failed">Kunde inte ta bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete_declined">Fick inte ta bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_widget_delete_stopped">Slutade ta bort en widget på hemskärmen</string>
+    <string name="core_tool_t3_mcp_servers_read">Lista MCP-servrar</string>
+    <string name="core_tool_t3_mcp_servers_read_running">Listar MCP-servrar</string>
+    <string name="core_tool_t3_mcp_servers_read_completed">Listade MCP-servrar</string>
+    <string name="core_tool_t3_mcp_servers_read_failed">Kunde inte lista MCP-servrar</string>
+    <string name="core_tool_t3_mcp_servers_read_declined">Fick inte lista MCP-servrar</string>
+    <string name="core_tool_t3_mcp_servers_read_stopped">Slutade lista MCP-servrar</string>
+    <string name="core_tool_t3_mcp_server_update">Konfigurera en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_update_running">Konfigurerar en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_update_completed">Konfigurerade en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_update_failed">Kunde inte konfigurera en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_update_declined">Fick inte konfigurera en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_update_stopped">Slutade konfigurera en MCP-server</string>
+    <string name="core_tool_t3_thread_launch">Starta en projekttråd</string>
+    <string name="core_tool_t3_thread_launch_running">Startar en projekttråd</string>
+    <string name="core_tool_t3_thread_launch_completed">Startade en projekttråd</string>
+    <string name="core_tool_t3_thread_launch_failed">Kunde inte starta en projekttråd</string>
+    <string name="core_tool_t3_thread_launch_declined">Fick inte starta en projekttråd</string>
+    <string name="core_tool_t3_thread_launch_stopped">Slutade starta en projekttråd</string>
+    <string name="core_tool_t3_thread_import">Importera en tråd från en annan miljö</string>
+    <string name="core_tool_t3_thread_import_running">Importerar en tråd från en annan miljö</string>
+    <string name="core_tool_t3_thread_import_completed">Importerade en tråd från en annan miljö</string>
+    <string name="core_tool_t3_thread_import_failed">Kunde inte importera en tråd från en annan miljö</string>
+    <string name="core_tool_t3_thread_import_declined">Fick inte importera en tråd från en annan miljö</string>
+    <string name="core_tool_t3_thread_import_stopped">Slutade importera en tråd från en annan miljö</string>
+    <string name="core_tool_t3_project_list">Lista projekt</string>
+    <string name="core_tool_t3_project_list_running">Listar projekt</string>
+    <string name="core_tool_t3_project_list_completed">Listade projekt</string>
+    <string name="core_tool_t3_project_list_failed">Kunde inte lista projekt</string>
+    <string name="core_tool_t3_project_list_declined">Fick inte lista projekt</string>
+    <string name="core_tool_t3_project_list_stopped">Slutade lista projekt</string>
+    <string name="core_tool_t3_project_read">Läsa ett projekt</string>
+    <string name="core_tool_t3_project_read_running">Läser ett projekt</string>
+    <string name="core_tool_t3_project_read_completed">Läste ett projekt</string>
+    <string name="core_tool_t3_project_read_failed">Kunde inte läsa ett projekt</string>
+    <string name="core_tool_t3_project_read_declined">Fick inte läsa ett projekt</string>
+    <string name="core_tool_t3_project_read_stopped">Slutade läsa ett projekt</string>
+    <string name="core_tool_t3_project_create">Registrera ett projekt</string>
+    <string name="core_tool_t3_project_create_running">Registrerar ett projekt</string>
+    <string name="core_tool_t3_project_create_completed">Registrerade ett projekt</string>
+    <string name="core_tool_t3_project_create_failed">Kunde inte registrera ett projekt</string>
+    <string name="core_tool_t3_project_create_declined">Fick inte registrera ett projekt</string>
+    <string name="core_tool_t3_project_create_stopped">Slutade registrera ett projekt</string>
+    <string name="core_tool_t3_project_update">Uppdatera ett projekt</string>
+    <string name="core_tool_t3_project_update_running">Uppdaterar ett projekt</string>
+    <string name="core_tool_t3_project_update_completed">Uppdaterade ett projekt</string>
+    <string name="core_tool_t3_project_update_failed">Kunde inte uppdatera ett projekt</string>
+    <string name="core_tool_t3_project_update_declined">Fick inte uppdatera ett projekt</string>
+    <string name="core_tool_t3_project_update_stopped">Slutade uppdatera ett projekt</string>
+    <string name="core_tool_t3_project_delete">Ta bort ett projekt</string>
+    <string name="core_tool_t3_project_delete_running">Tar bort ett projekt</string>
+    <string name="core_tool_t3_project_delete_completed">Tog bort ett projekt</string>
+    <string name="core_tool_t3_project_delete_failed">Kunde inte ta bort ett projekt</string>
+    <string name="core_tool_t3_project_delete_declined">Fick inte ta bort ett projekt</string>
+    <string name="core_tool_t3_project_delete_stopped">Slutade ta bort ett projekt</string>
+    <string name="core_tool_t3_project_clone">Klona ett repo</string>
+    <string name="core_tool_t3_project_clone_running">Klonar ett repo</string>
+    <string name="core_tool_t3_project_clone_completed">Klonade ett repo</string>
+    <string name="core_tool_t3_project_clone_failed">Kunde inte klona ett repo</string>
+    <string name="core_tool_t3_project_clone_declined">Fick inte klona ett repo</string>
+    <string name="core_tool_t3_project_clone_stopped">Slutade klona ett repo</string>
+    <string name="core_tool_t3_attachment_prepare_upload">Förbered uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_prepare_upload_running">Förbereder uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_prepare_upload_completed">Förberedde uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_prepare_upload_failed">Kunde inte förbereda uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_prepare_upload_declined">Fick inte förbereda uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_prepare_upload_stopped">Slutade förbereda uppladdning av en bilaga</string>
+    <string name="core_tool_t3_attachment_discard">Kasta en väntande bilaga</string>
+    <string name="core_tool_t3_attachment_discard_running">Kastar en väntande bilaga</string>
+    <string name="core_tool_t3_attachment_discard_completed">Kastade en väntande bilaga</string>
+    <string name="core_tool_t3_attachment_discard_failed">Kunde inte kasta en väntande bilaga</string>
+    <string name="core_tool_t3_attachment_discard_declined">Fick inte kasta en väntande bilaga</string>
+    <string name="core_tool_t3_attachment_discard_stopped">Slutade kasta en väntande bilaga</string>
+    <string name="core_tool_t3_thread_send_attachments">Skicka bilagor</string>
+    <string name="core_tool_t3_thread_send_attachments_running">Skickar bilagor</string>
+    <string name="core_tool_t3_thread_send_attachments_completed">Skickade bilagor</string>
+    <string name="core_tool_t3_thread_send_attachments_failed">Kunde inte skicka bilagor</string>
+    <string name="core_tool_t3_thread_send_attachments_declined">Fick inte skicka bilagor</string>
+    <string name="core_tool_t3_thread_send_attachments_stopped">Slutade skicka bilagor</string>
+    <string name="core_tool_html_preview">Förhandsvisa en HTML-sida</string>
+    <string name="core_tool_html_preview_running">Förhandsvisar en HTML-sida</string>
+    <string name="core_tool_html_preview_completed">Förhandsvisade en HTML-sida</string>
+    <string name="core_tool_html_preview_failed">Kunde inte förhandsvisa en HTML-sida</string>
+    <string name="core_tool_html_preview_declined">Fick inte förhandsvisa en HTML-sida</string>
+    <string name="core_tool_html_preview_stopped">Slutade förhandsvisa en HTML-sida</string>
+    <string name="core_tool_html_render">Rendera en HTML-sida</string>
+    <string name="core_tool_html_render_running">Renderar en HTML-sida</string>
+    <string name="core_tool_html_render_completed">Renderade en HTML-sida</string>
+    <string name="core_tool_html_render_failed">Kunde inte rendera en HTML-sida</string>
+    <string name="core_tool_html_render_declined">Fick inte rendera en HTML-sida</string>
+    <string name="core_tool_html_render_stopped">Slutade rendera en HTML-sida</string>
+    <string name="core_tool_send_to_user">Skicka ett meddelande</string>
+    <string name="core_tool_send_to_user_running">Skickar ett meddelande</string>
+    <string name="core_tool_send_to_user_completed">Skickade ett meddelande</string>
+    <string name="core_tool_send_to_user_failed">Kunde inte skicka ett meddelande</string>
+    <string name="core_tool_send_to_user_declined">Fick inte skicka ett meddelande</string>
+    <string name="core_tool_send_to_user_stopped">Slutade skicka ett meddelande</string>
+    <string name="core_tool_t3_feedback">Skriv feedback till T3</string>
+    <string name="core_tool_t3_feedback_running">Skriver feedback till T3</string>
+    <string name="core_tool_t3_feedback_completed">Skrev feedback till T3</string>
+    <string name="core_tool_t3_feedback_failed">Kunde inte skriva feedback till T3</string>
+    <string name="core_tool_t3_feedback_declined">Fick inte skriva feedback till T3</string>
+    <string name="core_tool_t3_feedback_stopped">Slutade skriva feedback till T3</string>
+    <string name="core_tool_tool_search">Sök bland T3-verktyg</string>
+    <string name="core_tool_tool_search_running">Söker bland T3-verktyg</string>
+    <string name="core_tool_tool_search_completed">Sökte bland T3-verktyg</string>
+    <string name="core_tool_tool_search_failed">Kunde inte söka bland T3-verktyg</string>
+    <string name="core_tool_tool_search_declined">Fick inte söka bland T3-verktyg</string>
+    <string name="core_tool_tool_search_stopped">Slutade söka bland T3-verktyg</string>
+    <string name="core_tool_preview_status">Hämta förhandsvisningens status</string>
+    <string name="core_tool_preview_status_running">Hämtar förhandsvisningens status</string>
+    <string name="core_tool_preview_status_completed">Hämtade förhandsvisningens status</string>
+    <string name="core_tool_preview_status_failed">Kunde inte hämta förhandsvisningens status</string>
+    <string name="core_tool_preview_status_declined">Fick inte hämta förhandsvisningens status</string>
+    <string name="core_tool_preview_status_stopped">Slutade hämta förhandsvisningens status</string>
+    <string name="core_tool_preview_open">Öppna en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_open_running">Öppnar en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_open_completed">Öppnade en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_open_failed">Kunde inte öppna en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_open_declined">Fick inte öppna en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_open_stopped">Slutade öppna en sida i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate">Navigera i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate_running">Navigerar i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate_completed">Navigerade i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate_failed">Kunde inte navigera i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate_declined">Fick inte navigera i förhandsvisningen</string>
+    <string name="core_tool_preview_navigate_stopped">Slutade navigera i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog">Svara på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog_running">Svarar på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog_completed">Svarade på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog_failed">Kunde inte svara på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog_declined">Fick inte svara på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_dialog_stopped">Slutade svara på en dialog i förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot">Ta en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot_running">Tar en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot_completed">Tog en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot_failed">Kunde inte ta en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot_declined">Fick inte ta en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_snapshot_stopped">Slutade ta en ögonblicksbild av förhandsvisningen</string>
+    <string name="core_tool_preview_act">Använd förhandsvisningen</string>
+    <string name="core_tool_preview_act_running">Använder förhandsvisningen</string>
+    <string name="core_tool_preview_act_completed">Använde förhandsvisningen</string>
+    <string name="core_tool_preview_act_failed">Kunde inte använda förhandsvisningen</string>
+    <string name="core_tool_preview_act_declined">Fick inte använda förhandsvisningen</string>
+    <string name="core_tool_preview_act_stopped">Slutade använda förhandsvisningen</string>
+    <string name="core_tool_preview_click">Klicka i förhandsvisningen</string>
+    <string name="core_tool_preview_click_running">Klickar i förhandsvisningen</string>
+    <string name="core_tool_preview_click_completed">Klickade i förhandsvisningen</string>
+    <string name="core_tool_preview_click_failed">Kunde inte klicka i förhandsvisningen</string>
+    <string name="core_tool_preview_click_declined">Fick inte klicka i förhandsvisningen</string>
+    <string name="core_tool_preview_click_stopped">Slutade klicka i förhandsvisningen</string>
+    <string name="core_tool_preview_press">Tryck på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_press_running">Trycker på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_press_completed">Tryckte på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_press_failed">Kunde inte trycka på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_press_declined">Fick inte trycka på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_press_stopped">Slutade trycka på en tangent i förhandsvisningen</string>
+    <string name="core_tool_preview_type">Skriv i förhandsvisningen</string>
+    <string name="core_tool_preview_type_running">Skriver i förhandsvisningen</string>
+    <string name="core_tool_preview_type_completed">Skrev i förhandsvisningen</string>
+    <string name="core_tool_preview_type_failed">Kunde inte skriva i förhandsvisningen</string>
+    <string name="core_tool_preview_type_declined">Fick inte skriva i förhandsvisningen</string>
+    <string name="core_tool_preview_type_stopped">Slutade skriva i förhandsvisningen</string>
+    <string name="core_tool_preview_hover">Hovra i förhandsvisningen</string>
+    <string name="core_tool_preview_hover_running">Hovrar i förhandsvisningen</string>
+    <string name="core_tool_preview_hover_completed">Hovrade i förhandsvisningen</string>
+    <string name="core_tool_preview_hover_failed">Kunde inte hovra i förhandsvisningen</string>
+    <string name="core_tool_preview_hover_declined">Fick inte hovra i förhandsvisningen</string>
+    <string name="core_tool_preview_hover_stopped">Slutade hovra i förhandsvisningen</string>
+    <string name="core_tool_preview_select">Välj ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_select_running">Väljer ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_select_completed">Valde ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_select_failed">Kunde inte välja ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_select_declined">Fick inte välja ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_select_stopped">Slutade välja ett alternativ i förhandsvisningen</string>
+    <string name="core_tool_preview_drag">Dra i förhandsvisningen</string>
+    <string name="core_tool_preview_drag_running">Drar i förhandsvisningen</string>
+    <string name="core_tool_preview_drag_completed">Drog i förhandsvisningen</string>
+    <string name="core_tool_preview_drag_failed">Kunde inte dra i förhandsvisningen</string>
+    <string name="core_tool_preview_drag_declined">Fick inte dra i förhandsvisningen</string>
+    <string name="core_tool_preview_drag_stopped">Slutade dra i förhandsvisningen</string>
+    <string name="core_tool_preview_upload">Ladda upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_upload_running">Laddar upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_upload_completed">Laddade upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_upload_failed">Kunde inte ladda upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_upload_declined">Fick inte ladda upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_upload_stopped">Slutade ladda upp filer till förhandsvisningen</string>
+    <string name="core_tool_preview_scroll">Scrolla i förhandsvisningen</string>
+    <string name="core_tool_preview_scroll_running">Scrollar i förhandsvisningen</string>
+    <string name="core_tool_preview_scroll_completed">Scrollade i förhandsvisningen</string>
+    <string name="core_tool_preview_scroll_failed">Kunde inte scrolla i förhandsvisningen</string>
+    <string name="core_tool_preview_scroll_declined">Fick inte scrolla i förhandsvisningen</string>
+    <string name="core_tool_preview_scroll_stopped">Slutade scrolla i förhandsvisningen</string>
+    <string name="core_tool_preview_resize">Ändra storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_resize_running">Ändrar storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_resize_completed">Ändrade storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_resize_failed">Kunde inte ändra storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_resize_declined">Fick inte ändra storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_resize_stopped">Slutade ändra storlek på förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate">Kör skript i förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate_running">Kör skript i förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate_completed">Körde skript i förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate_failed">Kunde inte köra skript i förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate_declined">Fick inte köra skript i förhandsvisningen</string>
+    <string name="core_tool_preview_evaluate_stopped">Slutade köra skript i förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for">Vänta på förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for_running">Väntar på förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for_completed">Väntade på förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for_failed">Kunde inte vänta på förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for_declined">Fick inte vänta på förhandsvisningen</string>
+    <string name="core_tool_preview_wait_for_stopped">Slutade vänta på förhandsvisningen</string>
+    <string name="core_tool_preview_set_appearance">Ställde in förhandsvisningens utseende</string>
+    <string name="core_tool_preview_set_appearance_running">Ställer in förhandsvisningens utseende</string>
+    <string name="core_tool_preview_set_appearance_failed">Kunde inte ställa in förhandsvisningens utseende</string>
+    <string name="core_tool_preview_set_appearance_declined">Fick inte ställa in förhandsvisningens utseende</string>
+    <string name="core_tool_preview_set_appearance_stopped">Slutade ställa in förhandsvisningens utseende</string>
+    <string name="core_tool_preview_recording_start">Starta inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_start_running">Startar inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_start_completed">Startade inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_start_failed">Kunde inte starta inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_start_declined">Fick inte starta inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_start_stopped">Slutade starta inspelning av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop">Stoppa inspelningen av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop_running">Stoppar inspelningen av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop_completed">Stoppade inspelningen av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop_failed">Kunde inte stoppa inspelningen av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop_declined">Fick inte stoppa inspelningen av förhandsvisningen</string>
+    <string name="core_tool_preview_recording_stop_stopped">Slutade stoppa inspelningen av förhandsvisningen</string>
+    <string name="core_tool_t3_preview_list">Lista förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_list_running">Listar förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_list_completed">Listade förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_list_failed">Kunde inte lista förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_list_declined">Fick inte lista förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_list_stopped">Slutade lista förhandsvisningsflikar</string>
+    <string name="core_tool_t3_preview_close">Stäng en förhandsvisningsflik</string>
+    <string name="core_tool_t3_preview_close_running">Stänger en förhandsvisningsflik</string>
+    <string name="core_tool_t3_preview_close_completed">Stängde en förhandsvisningsflik</string>
+    <string name="core_tool_t3_preview_close_failed">Kunde inte stänga en förhandsvisningsflik</string>
+    <string name="core_tool_t3_preview_close_declined">Fick inte stänga en förhandsvisningsflik</string>
+    <string name="core_tool_t3_preview_close_stopped">Slutade stänga en förhandsvisningsflik</string>
+    <string name="core_tool_device_list">Lista simulatorer och emulatorer</string>
+    <string name="core_tool_device_list_running">Listar simulatorer och emulatorer</string>
+    <string name="core_tool_device_list_completed">Listade simulatorer och emulatorer</string>
+    <string name="core_tool_device_list_failed">Kunde inte lista simulatorer och emulatorer</string>
+    <string name="core_tool_device_list_declined">Fick inte lista simulatorer och emulatorer</string>
+    <string name="core_tool_device_list_stopped">Slutade lista simulatorer och emulatorer</string>
+    <string name="core_tool_device_open">Öppna en enhet i enhetspanelen</string>
+    <string name="core_tool_device_open_running">Öppnar en enhet i enhetspanelen</string>
+    <string name="core_tool_device_open_completed">Öppnade en enhet i enhetspanelen</string>
+    <string name="core_tool_device_open_failed">Kunde inte öppna en enhet i enhetspanelen</string>
+    <string name="core_tool_device_open_declined">Fick inte öppna en enhet i enhetspanelen</string>
+    <string name="core_tool_device_open_stopped">Slutade öppna en enhet i enhetspanelen</string>
+    <string name="core_tool_device_screenshot">Ta en skärmbild av enheten</string>
+    <string name="core_tool_device_screenshot_running">Tar en skärmbild av enheten</string>
+    <string name="core_tool_device_screenshot_completed">Tog en skärmbild av enheten</string>
+    <string name="core_tool_device_screenshot_failed">Kunde inte ta en skärmbild av enheten</string>
+    <string name="core_tool_device_screenshot_declined">Fick inte ta en skärmbild av enheten</string>
+    <string name="core_tool_device_screenshot_stopped">Slutade ta en skärmbild av enheten</string>
+    <string name="core_tool_device_close">Stäng en enhet</string>
+    <string name="core_tool_device_close_running">Stänger en enhet</string>
+    <string name="core_tool_device_close_completed">Stängde en enhet</string>
+    <string name="core_tool_device_close_failed">Kunde inte stänga en enhet</string>
+    <string name="core_tool_device_close_declined">Fick inte stänga en enhet</string>
+    <string name="core_tool_device_close_stopped">Slutade stänga en enhet</string>
+    <string name="core_tool_pull_request_search">Sök pull requests</string>
+    <string name="core_tool_pull_request_search_running">Söker pull requests</string>
+    <string name="core_tool_pull_request_search_completed">Sökte pull requests</string>
+    <string name="core_tool_pull_request_search_failed">Kunde inte söka pull requests</string>
+    <string name="core_tool_pull_request_search_declined">Fick inte söka pull requests</string>
+    <string name="core_tool_pull_request_search_stopped">Slutade söka pull requests</string>
+    <string name="core_tool_t3_mcp_server_remove">Ta bort en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_remove_running">Tar bort en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_remove_completed">Tog bort en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_remove_failed">Kunde inte ta bort en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_remove_declined">Fick inte ta bort en MCP-server</string>
+    <string name="core_tool_t3_mcp_server_remove_stopped">Slutade ta bort en MCP-server</string>
+    <plurals name="core_tool_calls_delegate">
+        <item quantity="one">Delegerade %1$d uppgift</item>
+        <item quantity="other">Delegerade %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_delegate_tried">
+        <item quantity="one">Försökte delegera %1$d uppgift</item>
+        <item quantity="other">Försökte delegera %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt">
+        <item quantity="one">Begärde avbrott för %1$d tråd</item>
+        <item quantity="other">Begärde avbrott för %1$d trådar</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_interrupt_tried">
+        <item quantity="one">Försökte avbryta %1$d tråd</item>
+        <item quantity="other">Försökte avbryta %1$d trådar</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop">
+        <item quantity="one">Begärde stopp för %1$d arbetsflöde</item>
+        <item quantity="other">Begärde stopp för %1$d arbetsflöden</item>
+    </plurals>
+    <plurals name="core_tool_calls_workflow_stop_tried">
+        <item quantity="one">Försökte stoppa %1$d arbetsflöde</item>
+        <item quantity="other">Försökte stoppa %1$d arbetsflöden</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel">
+        <item quantity="one">Begärde avbrott för %1$d uppgift</item>
+        <item quantity="other">Begärde avbrott för %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_cancel_tried">
+        <item quantity="one">Försökte avbryta %1$d uppgift</item>
+        <item quantity="other">Försökte avbryta %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create">
+        <item quantity="one">Schemalade %1$d uppgift</item>
+        <item quantity="other">Schemalade %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_create_tried">
+        <item quantity="one">Försökte schemalägga %1$d uppgift</item>
+        <item quantity="other">Försökte schemalägga %1$d uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update">
+        <item quantity="one">Uppdaterade %1$d schemalagd uppgift</item>
+        <item quantity="other">Uppdaterade %1$d schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_update_tried">
+        <item quantity="one">Försökte uppdatera %1$d schemalagd uppgift</item>
+        <item quantity="other">Försökte uppdatera %1$d schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete">
+        <item quantity="one">Begärde borttagning av %1$d schemalagd uppgift</item>
+        <item quantity="other">Begärde borttagning av %1$d schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_delete_tried">
+        <item quantity="one">Försökte ta bort %1$d schemalagd uppgift</item>
+        <item quantity="other">Försökte ta bort %1$d schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run">
+        <item quantity="one">Begärde %1$d körning av schemalagda uppgifter</item>
+        <item quantity="other">Begärde %1$d körningar av schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_run_tried">
+        <item quantity="one">Försökte begära %1$d körning av schemalagda uppgifter</item>
+        <item quantity="other">Försökte begära %1$d körningar av schemalagda uppgifter</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork">
+        <item quantity="one">Begärde %1$d fork av tråden</item>
+        <item quantity="other">Begärde %1$d forkar av tråden</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_fork_tried">
+        <item quantity="one">Försökte begära %1$d fork av tråden</item>
+        <item quantity="other">Försökte begära %1$d forkar av tråden</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge">
+        <item quantity="one">Begärde %1$d sammanslagning av kontext</item>
+        <item quantity="other">Begärde %1$d sammanslagningar av kontext</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_merge_tried">
+        <item quantity="one">Försökte begära %1$d sammanslagning av kontext</item>
+        <item quantity="other">Försökte begära %1$d sammanslagningar av kontext</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update">
+        <item quantity="one">Uppdaterade %1$d tråd</item>
+        <item quantity="other">Uppdaterade %1$d trådar</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_update_tried">
+        <item quantity="one">Försökte uppdatera %1$d tråd</item>
+        <item quantity="other">Försökte uppdatera %1$d trådar</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read">
+        <item quantity="one">Läste %1$d köat meddelande</item>
+        <item quantity="other">Läste %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_read_tried">
+        <item quantity="one">Försökte läsa %1$d köat meddelande</item>
+        <item quantity="other">Försökte läsa %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit">
+        <item quantity="one">Redigerade %1$d köat meddelande</item>
+        <item quantity="other">Redigerade %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_edit_tried">
+        <item quantity="one">Försökte redigera %1$d köat meddelande</item>
+        <item quantity="other">Försökte redigera %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel">
+        <item quantity="one">Begärde avbrott för %1$d köad körning</item>
+        <item quantity="other">Begärde avbrott för %1$d köade körningar</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_cancel_tried">
+        <item quantity="one">Försökte avbryta %1$d köad körning</item>
+        <item quantity="other">Försökte avbryta %1$d köade körningar</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder">
+        <item quantity="one">Flyttade %1$d köad körning i kön</item>
+        <item quantity="other">Flyttade %1$d köade körningar i kön</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_reorder_tried">
+        <item quantity="one">Försökte flytta %1$d köad körning i kön</item>
+        <item quantity="other">Försökte flytta %1$d köade körningar i kön</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer">
+        <item quantity="one">Begärde omstyrning med %1$d köat meddelande</item>
+        <item quantity="other">Begärde omstyrning med %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_steer_tried">
+        <item quantity="one">Försökte styra om med %1$d köat meddelande</item>
+        <item quantity="other">Försökte styra om med %1$d köade meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read">
+        <item quantity="one">Läste %1$d väntande fråga</item>
+        <item quantity="other">Läste %1$d väntande frågor</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_read_tried">
+        <item quantity="one">Försökte läsa %1$d väntande fråga</item>
+        <item quantity="other">Försökte läsa %1$d väntande frågor</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond">
+        <item quantity="one">Besvarade %1$d väntande fråga</item>
+        <item quantity="other">Besvarade %1$d väntande frågor</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_respond_tried">
+        <item quantity="one">Försökte besvara %1$d väntande fråga</item>
+        <item quantity="other">Försökte besvara %1$d väntande frågor</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request">
+        <item quantity="one">Bad om %1$d hemlighet</item>
+        <item quantity="other">Bad om %1$d hemligheter</item>
+    </plurals>
+    <plurals name="core_tool_calls_secret_request_tried">
+        <item quantity="one">Försökte be om %1$d hemlighet</item>
+        <item quantity="other">Försökte be om %1$d hemligheter</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff">
+        <item quantity="one">Lämnade över till %1$d worktree</item>
+        <item quantity="other">Lämnade över till %1$d worktrees</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_handoff_tried">
+        <item quantity="one">Försökte lämna över till %1$d worktree</item>
+        <item quantity="other">Försökte lämna över till %1$d worktrees</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read">
+        <item quantity="one">Läste %1$d projekt</item>
+        <item quantity="other">Läste %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_read_tried">
+        <item quantity="one">Försökte läsa %1$d projekt</item>
+        <item quantity="other">Försökte läsa %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create">
+        <item quantity="one">Registrerade %1$d projekt</item>
+        <item quantity="other">Registrerade %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_create_tried">
+        <item quantity="one">Försökte registrera %1$d projekt</item>
+        <item quantity="other">Försökte registrera %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update">
+        <item quantity="one">Uppdaterade %1$d projekt</item>
+        <item quantity="other">Uppdaterade %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_update_tried">
+        <item quantity="one">Försökte uppdatera %1$d projekt</item>
+        <item quantity="other">Försökte uppdatera %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete">
+        <item quantity="one">Tog bort %1$d projekt</item>
+        <item quantity="other">Tog bort %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_delete_tried">
+        <item quantity="one">Försökte ta bort %1$d projekt</item>
+        <item quantity="other">Försökte ta bort %1$d projekt</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone">
+        <item quantity="one">Klonade %1$d repo</item>
+        <item quantity="other">Klonade %1$d repon</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_clone_tried">
+        <item quantity="one">Försökte klona %1$d repo</item>
+        <item quantity="other">Försökte klona %1$d repon</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link">
+        <item quantity="one">Bad om att länka %1$d miljö</item>
+        <item quantity="other">Bad om att länka %1$d miljöer</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_link_tried">
+        <item quantity="one">Försökte be om att länka %1$d miljö</item>
+        <item quantity="other">Försökte be om att länka %1$d miljöer</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink">
+        <item quantity="one">Glömde %1$d länkad miljö</item>
+        <item quantity="other">Glömde %1$d länkade miljöer</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_unlink_tried">
+        <item quantity="one">Försökte glömma %1$d länkad miljö</item>
+        <item quantity="other">Försökte glömma %1$d länkade miljöer</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare">
+        <item quantity="one">Förberedde uppladdning av %1$d bilaga</item>
+        <item quantity="other">Förberedde uppladdning av %1$d bilagor</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_prepare_tried">
+        <item quantity="one">Försökte förbereda uppladdning av %1$d bilaga</item>
+        <item quantity="other">Försökte förbereda uppladdning av %1$d bilagor</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard">
+        <item quantity="one">Kastade %1$d väntande bilaga</item>
+        <item quantity="other">Kastade %1$d väntande bilagor</item>
+    </plurals>
+    <plurals name="core_tool_calls_attachment_discard_tried">
+        <item quantity="one">Försökte kasta %1$d väntande bilaga</item>
+        <item quantity="other">Försökte kasta %1$d väntande bilagor</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr">
+        <item quantity="one">Bevakar %1$d pull request</item>
+        <item quantity="other">Bevakar %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_watch_pr_tried">
+        <item quantity="one">Försökte bevaka %1$d pull request</item>
+        <item quantity="other">Försökte bevaka %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr">
+        <item quantity="one">Slutade bevaka %1$d pull request</item>
+        <item quantity="other">Slutade bevaka %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_unwatch_pr_tried">
+        <item quantity="one">Försökte sluta bevaka %1$d pull request</item>
+        <item quantity="other">Försökte sluta bevaka %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide">
+        <item quantity="one">Läste %1$d granskningsguide</item>
+        <item quantity="other">Läste %1$d granskningsguider</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_guide_tried">
+        <item quantity="one">Försökte läsa %1$d granskningsguide</item>
+        <item quantity="other">Försökte läsa %1$d granskningsguider</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues">
+        <item quantity="one">Listade ärenden %1$d gång</item>
+        <item quantity="other">Listade ärenden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_issues_tried">
+        <item quantity="one">Försökte lista ärenden %1$d gång</item>
+        <item quantity="other">Försökte lista ärenden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue">
+        <item quantity="one">Läste %1$d ärende</item>
+        <item quantity="other">Läste %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_issue_tried">
+        <item quantity="one">Försökte läsa %1$d ärende</item>
+        <item quantity="other">Försökte läsa %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue">
+        <item quantity="one">Skapade %1$d ärende</item>
+        <item quantity="other">Skapade %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_create_issue_tried">
+        <item quantity="one">Försökte skapa %1$d ärende</item>
+        <item quantity="other">Försökte skapa %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue">
+        <item quantity="one">Kommenterade %1$d ärende</item>
+        <item quantity="other">Kommenterade %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_comment_issue_tried">
+        <item quantity="one">Försökte kommentera %1$d ärende</item>
+        <item quantity="other">Försökte kommentera %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state">
+        <item quantity="one">Ändrade status för %1$d ärende</item>
+        <item quantity="other">Ändrade status för %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_set_issue_state_tried">
+        <item quantity="one">Försökte ändra status för %1$d ärende</item>
+        <item quantity="other">Försökte ändra status för %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue">
+        <item quantity="one">Länkade %1$d ärende</item>
+        <item quantity="other">Länkade %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_link_issue_tried">
+        <item quantity="one">Försökte länka %1$d ärende</item>
+        <item quantity="other">Försökte länka %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue">
+        <item quantity="one">Tog bort länken till %1$d ärende</item>
+        <item quantity="other">Tog bort länken till %1$d ärenden</item>
+    </plurals>
+    <plurals name="core_tool_calls_unlink_issue_tried">
+        <item quantity="one">Försökte ta bort länken till %1$d ärende</item>
+        <item quantity="other">Försökte ta bort länken till %1$d ärenden</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_once">Kontrollerade länkade ärenden</string>
+    <plurals name="core_tool_calls_list_thread_issues">
+        <item quantity="one">Kontrollerade länkade ärenden %1$d gång</item>
+        <item quantity="other">Kontrollerade länkade ärenden %1$d gånger</item>
+    </plurals>
+    <string name="core_tool_calls_list_thread_issues_tried_once">Försökte kontrollera länkade ärenden</string>
+    <plurals name="core_tool_calls_list_thread_issues_tried">
+        <item quantity="one">Försökte kontrollera länkade ärenden %1$d gång</item>
+        <item quantity="other">Försökte kontrollera länkade ärenden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview">
+        <item quantity="one">Förhandsvisade %1$d HTML-sida</item>
+        <item quantity="other">Förhandsvisade %1$d HTML-sidor</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_preview_tried">
+        <item quantity="one">Försökte förhandsvisa %1$d HTML-sida</item>
+        <item quantity="other">Försökte förhandsvisa %1$d HTML-sidor</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render">
+        <item quantity="one">Renderade %1$d HTML-sida</item>
+        <item quantity="other">Renderade %1$d HTML-sidor</item>
+    </plurals>
+    <plurals name="core_tool_calls_html_render_tried">
+        <item quantity="one">Försökte rendera %1$d HTML-sida</item>
+        <item quantity="other">Försökte rendera %1$d HTML-sidor</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user">
+        <item quantity="one">Skickade %1$d meddelande</item>
+        <item quantity="other">Skickade %1$d meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_send_to_user_tried">
+        <item quantity="one">Försökte skicka %1$d meddelande</item>
+        <item quantity="other">Försökte skicka %1$d meddelanden</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback">
+        <item quantity="one">Skrev %1$d feedbackrapport till T3</item>
+        <item quantity="other">Skrev %1$d feedbackrapporter till T3</item>
+    </plurals>
+    <plurals name="core_tool_calls_feedback_tried">
+        <item quantity="one">Försökte skriva %1$d feedbackrapport till T3</item>
+        <item quantity="other">Försökte skriva %1$d feedbackrapporter till T3</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search">
+        <item quantity="one">Sökte bland T3-verktyg %1$d gång</item>
+        <item quantity="other">Sökte bland T3-verktyg %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_search_tried">
+        <item quantity="one">Försökte söka bland T3-verktyg %1$d gång</item>
+        <item quantity="other">Försökte söka bland T3-verktyg %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list">
+        <item quantity="one">Listade trådar %1$d gång</item>
+        <item quantity="other">Listade trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_list_tried">
+        <item quantity="one">Försökte lista trådar %1$d gång</item>
+        <item quantity="other">Försökte lista trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status">
+        <item quantity="one">Kontrollerade uppgiftsstatus %1$d gång</item>
+        <item quantity="other">Kontrollerade uppgiftsstatus %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_task_status_tried">
+        <item quantity="one">Försökte kontrollera uppgiftsstatus %1$d gång</item>
+        <item quantity="other">Försökte kontrollera uppgiftsstatus %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait">
+        <item quantity="one">Uppdaterade bakgrundsväntan %1$d gång</item>
+        <item quantity="other">Uppdaterade bakgrundsväntan %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_background_wait_tried">
+        <item quantity="one">Försökte uppdatera bakgrundsväntan %1$d gång</item>
+        <item quantity="other">Försökte uppdatera bakgrundsväntan %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list">
+        <item quantity="one">Listade schemalagda uppgifter %1$d gång</item>
+        <item quantity="other">Listade schemalagda uppgifter %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_schedule_list_tried">
+        <item quantity="one">Försökte lista schemalagda uppgifter %1$d gång</item>
+        <item quantity="other">Försökte lista schemalagda uppgifter %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration">
+        <item quantity="one">Kontrollerade trådkonfigurationen %1$d gång</item>
+        <item quantity="other">Kontrollerade trådkonfigurationen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configuration_tried">
+        <item quantity="one">Försökte kontrollera trådkonfigurationen %1$d gång</item>
+        <item quantity="other">Försökte kontrollera trådkonfigurationen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure">
+        <item quantity="one">Ställde in trådens modell %1$d gång</item>
+        <item quantity="other">Ställde in trådens modell %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_configure_tried">
+        <item quantity="one">Försökte ställa in trådens modell %1$d gång</item>
+        <item quantity="other">Försökte ställa in trådens modell %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search">
+        <item quantity="one">Sökte i trådar %1$d gång</item>
+        <item quantity="other">Sökte i trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_search_tried">
+        <item quantity="one">Försökte söka i trådar %1$d gång</item>
+        <item quantity="other">Försökte söka i trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers">
+        <item quantity="one">Kontrollerade trådöverföringar %1$d gång</item>
+        <item quantity="other">Kontrollerade trådöverföringar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_transfers_tried">
+        <item quantity="one">Försökte kontrollera trådöverföringar %1$d gång</item>
+        <item quantity="other">Försökte kontrollera trådöverföringar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize">
+        <item quantity="one">Organiserade trådar %1$d gång</item>
+        <item quantity="other">Organiserade trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_thread_organize_tried">
+        <item quantity="one">Försökte organisera trådar %1$d gång</item>
+        <item quantity="other">Försökte organisera trådar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list">
+        <item quantity="one">Listade köade meddelanden %1$d gång</item>
+        <item quantity="other">Listade köade meddelanden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_queue_list_tried">
+        <item quantity="one">Försökte lista köade meddelanden %1$d gång</item>
+        <item quantity="other">Försökte lista köade meddelanden %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list">
+        <item quantity="one">Listade väntande frågor %1$d gång</item>
+        <item quantity="other">Listade väntande frågor %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_question_list_tried">
+        <item quantity="one">Försökte lista väntande frågor %1$d gång</item>
+        <item quantity="other">Försökte lista väntande frågor %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list">
+        <item quantity="one">Listade arbetsytans grenar %1$d gång</item>
+        <item quantity="other">Listade arbetsytans grenar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_list_tried">
+        <item quantity="one">Försökte lista arbetsytans grenar %1$d gång</item>
+        <item quantity="other">Försökte lista arbetsytans grenar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status">
+        <item quantity="one">Kontrollerade worktree-status %1$d gång</item>
+        <item quantity="other">Kontrollerade worktree-status %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_worktree_status_tried">
+        <item quantity="one">Försökte kontrollera worktree-status %1$d gång</item>
+        <item quantity="other">Försökte kontrollera worktree-status %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list">
+        <item quantity="one">Listade projekt %1$d gång</item>
+        <item quantity="other">Listade projekt %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_project_list_tried">
+        <item quantity="one">Försökte lista projekt %1$d gång</item>
+        <item quantity="other">Försökte lista projekt %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read">
+        <item quantity="one">Kontrollerade miljöinställningar %1$d gång</item>
+        <item quantity="other">Kontrollerade miljöinställningar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_read_tried">
+        <item quantity="one">Försökte kontrollera miljöinställningar %1$d gång</item>
+        <item quantity="other">Försökte kontrollera miljöinställningar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update">
+        <item quantity="one">Uppdaterade miljöinställningar %1$d gång</item>
+        <item quantity="other">Uppdaterade miljöinställningar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_update_tried">
+        <item quantity="one">Försökte uppdatera miljöinställningar %1$d gång</item>
+        <item quantity="other">Försökte uppdatera miljöinställningar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read">
+        <item quantity="one">Kontrollerade teman %1$d gång</item>
+        <item quantity="other">Kontrollerade teman %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_read_tried">
+        <item quantity="one">Försökte kontrollera teman %1$d gång</item>
+        <item quantity="other">Försökte kontrollera teman %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set">
+        <item quantity="one">Ställde in widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Ställde in widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_set_tried">
+        <item quantity="one">Försökte ställa in widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Försökte ställa in widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list">
+        <item quantity="one">Listade widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Listade widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_list_tried">
+        <item quantity="one">Försökte lista widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Försökte lista widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete">
+        <item quantity="one">Tog bort widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Tog bort widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_widget_delete_tried">
+        <item quantity="one">Försökte ta bort widgetar på hemskärmen %1$d gång</item>
+        <item quantity="other">Försökte ta bort widgetar på hemskärmen %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set">
+        <item quantity="one">Bytte tema %1$d gång</item>
+        <item quantity="other">Bytte tema %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_theme_set_tried">
+        <item quantity="one">Försökte byta tema %1$d gång</item>
+        <item quantity="other">Försökte byta tema %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list">
+        <item quantity="one">Kontrollerade MCP-servrar %1$d gång</item>
+        <item quantity="other">Kontrollerade MCP-servrar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_list_tried">
+        <item quantity="one">Försökte kontrollera MCP-servrar %1$d gång</item>
+        <item quantity="other">Försökte kontrollera MCP-servrar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update">
+        <item quantity="one">Konfigurerade %1$d MCP-server</item>
+        <item quantity="other">Konfigurerade %1$d MCP-servrar</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_update_tried">
+        <item quantity="one">Försökte konfigurera %1$d MCP-server</item>
+        <item quantity="other">Försökte konfigurera %1$d MCP-servrar</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove">
+        <item quantity="one">Tog bort %1$d MCP-server</item>
+        <item quantity="other">Tog bort %1$d MCP-servrar</item>
+    </plurals>
+    <plurals name="core_tool_calls_mcp_server_remove_tried">
+        <item quantity="one">Försökte ta bort %1$d MCP-server</item>
+        <item quantity="other">Försökte ta bort %1$d MCP-servrar</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links">
+        <item quantity="one">Listade länkade miljöer %1$d gång</item>
+        <item quantity="other">Listade länkade miljöer %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_environment_links_tried">
+        <item quantity="one">Försökte lista länkade miljöer %1$d gång</item>
+        <item quantity="other">Försökte lista länkade miljöer %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser">
+        <item quantity="one">Använde webbläsaren %1$d gång</item>
+        <item quantity="other">Använde webbläsaren %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_browser_tried">
+        <item quantity="one">Försökte använda webbläsaren %1$d gång</item>
+        <item quantity="other">Försökte använda webbläsaren %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_device">
+        <item quantity="one">Använde enhetskontroller %1$d gång</item>
+        <item quantity="other">Använde enhetskontroller %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_device_tried">
+        <item quantity="one">Försökte använda enhetskontroller %1$d gång</item>
+        <item quantity="other">Försökte använda enhetskontroller %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities">
+        <item quantity="one">Kontrollerade orkestreringsfunktioner %1$d gång</item>
+        <item quantity="other">Kontrollerade orkestreringsfunktioner %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_capabilities_tried">
+        <item quantity="one">Försökte kontrollera orkestreringsfunktioner %1$d gång</item>
+        <item quantity="other">Försökte kontrollera orkestreringsfunktioner %1$d gånger</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_once">Kontrollerade länkade pull requests</string>
+    <plurals name="core_tool_calls_list_prs">
+        <item quantity="one">Kontrollerade länkade pull requests %1$d gång</item>
+        <item quantity="other">Kontrollerade länkade pull requests %1$d gånger</item>
+    </plurals>
+    <string name="core_tool_calls_list_prs_tried_once">Försökte kontrollera länkade pull requests</string>
+    <plurals name="core_tool_calls_list_prs_tried">
+        <item quantity="one">Försökte kontrollera länkade pull requests %1$d gång</item>
+        <item quantity="other">Försökte kontrollera länkade pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr">
+        <item quantity="one">Läste %1$d pull request</item>
+        <item quantity="other">Läste %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_read_pr_tried">
+        <item quantity="one">Försökte läsa %1$d pull request</item>
+        <item quantity="other">Försökte läsa %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs">
+        <item quantity="one">Listade pull requests %1$d gång</item>
+        <item quantity="other">Listade pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_list_repo_prs_tried">
+        <item quantity="one">Försökte lista pull requests %1$d gång</item>
+        <item quantity="other">Försökte lista pull requests %1$d gånger</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_once">Sökte pull requests</string>
+    <plurals name="core_tool_calls_search_repo_prs">
+        <item quantity="one">Sökte pull requests %1$d gång</item>
+        <item quantity="other">Sökte pull requests %1$d gånger</item>
+    </plurals>
+    <string name="core_tool_calls_search_repo_prs_tried_once">Försökte söka pull requests</string>
+    <plurals name="core_tool_calls_search_repo_prs_tried">
+        <item quantity="one">Försökte söka pull requests %1$d gång</item>
+        <item quantity="other">Försökte söka pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr">
+        <item quantity="one">Uppdaterade %1$d pull request</item>
+        <item quantity="other">Uppdaterade %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_update_pr_tried">
+        <item quantity="one">Försökte uppdatera %1$d pull request</item>
+        <item quantity="other">Försökte uppdatera %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr">
+        <item quantity="one">Svarade på pull requests %1$d gång</item>
+        <item quantity="other">Svarade på pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_respond_pr_tried">
+        <item quantity="one">Försökte svara på pull requests %1$d gång</item>
+        <item quantity="other">Försökte svara på pull requests %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs">
+        <item quantity="one">Läste CI-loggar %1$d gång</item>
+        <item quantity="other">Läste CI-loggar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_ci_logs_tried">
+        <item quantity="one">Försökte läsa CI-loggar %1$d gång</item>
+        <item quantity="other">Försökte läsa CI-loggar %1$d gånger</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr">
+        <item quantity="one">Granskade %1$d pull request</item>
+        <item quantity="other">Granskade %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_review_pr_tried">
+        <item quantity="one">Försökte granska %1$d pull request</item>
+        <item quantity="other">Försökte granska %1$d pull requests</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other">
+        <item quantity="one">Använde %1$d verktyg</item>
+        <item quantity="other">Använde %1$d verktyg</item>
+    </plurals>
+    <plurals name="core_tool_calls_tool_other_tried">
+        <item quantity="one">Försökte använda %1$d verktyg</item>
+        <item quantity="other">Försökte använda %1$d verktyg</item>
+    </plurals>
+</resources>

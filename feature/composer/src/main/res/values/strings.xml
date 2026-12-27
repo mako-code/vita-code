@@ -1,0 +1,1086 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vita Code's message box, new tasks, projects, voice input and Git sheets. Names of products, agents and models stay as they are. -->
+<resources>
+    <!-- Adding a project: a new folder, an existing one or a clone. -->
+    <string name="composer_where_to_put_it">Where to put it</string>
+    <string name="composer_add_project">Add project</string>
+    <string name="composer_no_computer_yet">No computer yet</string>
+    <string name="composer_projects_live_on_your_computers_pair_one">Projects live on your computers. Pair one first.</string>
+    <string name="composer_pair_a_computer">Pair a computer</string>
+    <string name="composer_not_connected">Not connected</string>
+    <string name="composer_add_from">Add from</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_is_away">%1$s is away</string>
+    <string name="composer_projects_can_be_added_once_it_is">Projects can be added once it is connected.</string>
+    <string name="composer_reconnect">Reconnect</string>
+    <string name="composer_not_allowed">Not allowed</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_add_projects_on">This phone may not add projects on %1$s.</string>
+    <string name="composer_new_project">New project</string>
+    <string name="composer_an_empty_folder_with_git">An empty folder with Git</string>
+    <string name="composer_folder">Folder</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_already_on">Already on %1$s</string>
+    <string name="composer_git_address">Git address</string>
+    <string name="composer_this_phone_may_not_clone_there">This phone may not clone there</string>
+    <string name="composer_creating">Creating…</string>
+    <string name="composer_create_project">Create project</string>
+    <string name="composer_create_and_move">Create and move</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_the_project_is_ready_but_its_first">The project is ready, but its first commit failed: %1$s</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_name">Name</string>
+    <string name="composer_private_repository">Private repository</string>
+    <string name="composer_no_repository">No repository</string>
+    <!-- %1$s is a service on the web such as GitHub. -->
+    <string name="composer_on_service">On %1$s</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_on_computer">On %1$s</string>
+    <string name="composer_adding">Adding…</string>
+    <string name="composer_add_this_folder">Add this folder</string>
+    <string name="composer_add_and_move">Add and move</string>
+    <string name="composer_continue">Continue</string>
+    <!-- %1$s is an address. -->
+    <string name="composer_clones">Clones %1$s</string>
+    <string name="composer_looking">Looking…</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected">%1$s isn’t connected.</string>
+    <string name="composer_that_repository_was_not_found">That repository was not found.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_clone_on">This phone may not clone on %1$s.</string>
+    <!-- %1$s is a repository. -->
+    <string name="composer_clone">Clone %1$s</string>
+    <string name="composer_starting">Starting…</string>
+    <string name="composer_clone_project">Clone project</string>
+    <string name="composer_clone_and_move">Clone and move</string>
+    <!-- %1$s is an address. -->
+    <string name="composer_from">From %1$s</string>
+    <string name="composer_tap_to_choose_another_computer">Tap to choose another computer</string>
+    <string name="composer_the_text_that_came_with_it_waits">The text that came with it waits in the new task. You send it yourself.</string>
+    <!-- %1$s is a title, %2$s is a computer's name. -->
+    <string name="composer_moves_to_once_this_is_cloned_if">“%1$s” moves to %2$s once this is cloned. If you leave before that, you can start the move from the thread.</string>
+    <!-- %1$s is a title, %2$s is a computer's name. -->
+    <string name="composer_is_moving_to">“%1$s” is moving to %2$s.</string>
+    <string name="composer_the_connection_was_lost_the_thread_shows">The connection was lost. The thread shows whether it moved.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_move_to">Move to %1$s</string>
+    <string name="composer_moving">Moving…</string>
+    <string name="composer_move">Move</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_looking_at">Looking at %1$s…</string>
+    <string name="composer_the_thread_moves_with_its_conversation_and">The thread moves with its conversation and its code.</string>
+    <!-- %1$s is a project's name, %2$s is a title. -->
+    <string name="composer_is_ready_for">“%1$s” is ready for “%2$s”.</string>
+    <string name="composer_try_cloning_again">Try cloning again</string>
+    <string name="composer_dont_move">Don’t move</string>
+    <string name="composer_the_thread_stays_where_it_is_the">The thread stays where it is. The project is kept.</string>
+    <!-- %1$s is a project's name. -->
+    <string name="composer_is_already_a_project">%1$s is already a project.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_the_project_was_added_but_has_not">The project was added, but %1$s has not listed it yet. Your text waits in a draft.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_the_project_was_added_but_has_not_2">The project was added, but %1$s has not listed it yet.</string>
+    <string name="composer_untitled_thread">Untitled thread</string>
+    <!-- %1$s is a repository or its owner. -->
+    <string name="composer_give_the_github_app_access_to">Give the GitHub app access to %1$s?</string>
+    <!-- %1$s is a repository or its owner. -->
+    <string name="composer_it_isnt_installed_there_so_requests_for">It isn’t installed there, so requests for %1$s use your own login and its lower rate limit.</string>
+    <string name="composer_install_the_app">Install the app</string>
+
+    <!-- Why a file could not be attached to a message. -->
+    <!-- %1$s is a file's name. -->
+    <string name="composer_could_not_be_read">%1$s could not be read.</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_is_empty">%1$s is empty.</string>
+    <string name="composer_this_computer_takes_pictures_only_update_t3">This computer takes pictures only. Update T3 Code there to send files.</string>
+    <!-- %1$s is a file's name, %2$s is a size or number, already formatted, %3$s is a size or number, already formatted. -->
+    <string name="composer_is_the_limit_is">%1$s is %2$s. The limit is %3$s.</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_is_not_a_picture_this_phone_can">%1$s is not a picture this phone can read.</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_is_too_large">%1$s is too large.</string>
+    <!-- %1$d is a number, %2$d is a number. -->
+    <plurals name="composer_attachments_did_not_fit_a_message_holds">
+        <item quantity="one">%1$d attachment did not fit. A message holds up to %2$d.</item>
+        <item quantity="other">%1$d attachments did not fit. A message holds up to %2$d.</item>
+    </plurals>
+    <string name="composer_one_file_could_not_be_added">One file could not be added.</string>
+    <!-- %1$d is a number, %2$s is a reason, already a whole sentence. -->
+    <plurals name="composer_files_could_not_be_added">
+        <item quantity="one">%1$d file could not be added. %2$s</item>
+        <item quantity="other">%1$d files could not be added. %2$s</item>
+    </plurals>
+    <string name="composer_that_text_is_too_long_for_this">That text is too long for this message.</string>
+    <string name="composer_that_file_could_not_be_added">That file could not be added.</string>
+
+    <!-- The row of attached files. Mostly spoken by TalkBack. -->
+    <!-- %1$d is a number. -->
+    <plurals name="composer_preparing_files">
+        <item quantity="one">Preparing %1$d file</item>
+        <item quantity="other">Preparing %1$d files</item>
+    </plurals>
+    <string name="composer_try_again">Try again</string>
+    <string name="composer_open">Open</string>
+    <!-- %1$s is a file's name, %2$s is a size or number, already formatted, %3$s is a reason, already a whole sentence. -->
+    <string name="composer_was_not_uploaded">%1$s, %2$s, was not uploaded. %3$s</string>
+    <!-- %1$s is a file's name, %2$s its size. -->
+    <string name="composer_attached_file">%1$s, %2$s</string>
+    <!-- %1$s is a file's name, %2$s is a size or number, already formatted. -->
+    <string name="composer_is_uploading">%1$s, %2$s, is uploading</string>
+    <string name="composer_timeout">Timed out · %1$s</string>
+    <string name="composer_format_unsupported">Unsupported format · %1$s</string>
+    <string name="composer_too_many_requests">Too many requests · %1$s</string>
+    <string name="composer_server_unavailable">Server unavailable · %1$s</string>
+    <string name="composer_replace">Replace</string>
+    <string name="composer_retry_all">Retry all</string>
+    <string name="composer_collapse_draft">Collapse draft</string>
+    <string name="composer_expand_draft">Expand draft</string>
+    <string name="composer_retry">Retry</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_remove">Remove %1$s</string>
+
+    <!-- The camera inside the message box. -->
+    <string name="composer_vita_code_cant_use_the_camera">Vita Code can’t use the camera</string>
+    <string name="composer_allow_it_in_androids_settings_to_take">Allow it in Android’s settings to take pictures here.</string>
+    <string name="composer_open_settings">Open settings</string>
+    <string name="composer_close">Close</string>
+    <string name="composer_the_camera_did_not_open">The camera did not open.</string>
+    <string name="composer_that_picture_was_not_saved_try_again">That picture was not saved. Try again.</string>
+    <string name="composer_that_video_was_not_saved_try_again">That video was not saved. Try again.</string>
+    <string name="composer_close_camera">Close camera</string>
+    <string name="composer_switch_camera">Switch camera</string>
+    <string name="composer_hold_to_film">Hold to film</string>
+    <string name="composer_stop_filming">Stop filming</string>
+    <string name="composer_take_a_picture">Take a picture</string>
+    <string name="composer_stop_recording_video">Stop recording video</string>
+    <string name="composer_record_video">Record video</string>
+
+    <!-- The list that opens while typing /, $, @ or #. -->
+    <string name="composer_switch_model">Switch model</string>
+    <string name="composer_add_a_key_or_password_kept_out">Add a key or password, kept out of the chat</string>
+    <string name="composer_plan_first_change_nothing_yet">Plan first, change nothing yet</string>
+    <string name="composer_ask_a_side_question_in_a_new">Ask a side question in a new side chat</string>
+    <string name="composer_same_as_side">Same as /side</string>
+    <string name="composer_fork_from_the_last_response">Fork from the last response</string>
+    <string name="composer_start_a_fresh_session">Start a fresh session</string>
+    <string name="composer_commands">Commands</string>
+    <string name="composer_skills">Skills</string>
+    <string name="composer_files">Files</string>
+    <string name="composer_mentions">Mentions</string>
+    <!-- %1$s is a project's name, %2$s is a computer's name. -->
+    <string name="composer_on_2">%1$s on %2$s</string>
+    <string name="composer_linked_computer">Linked computer</string>
+    <string name="composer_computer">Computer</string>
+    <string name="composer_pull_requests">Pull requests</string>
+    <string name="composer_pull_requests_are_unavailable_for_this">Pull requests are unavailable for this project.</string>
+    <string name="composer_loading">Loading…</string>
+    <string name="composer_no_matching_pull_requests">No matching pull requests.</string>
+    <string name="composer_pull_requests_could_not_be_read">Pull requests could not be read.</string>
+    <string name="composer_draft">Draft</string>
+    <string name="composer_open_2">Open</string>
+    <string name="composer_merged">Merged</string>
+    <string name="composer_closed">Closed</string>
+
+    <!-- Sheets about a part of the message: secrets, context, quotes, attachments. -->
+    <!-- %1$s is the name of something attached whose content did not come along. -->
+    <string name="composer_unavailable">%1$s · unavailable</string>
+    <!-- Spoken by TalkBack: puts an earlier message back into the box. -->
+    <string name="composer_use_again">Use again</string>
+    <!-- Title over a passage quoted from an answer. -->
+    <string name="composer_quote">Quote</string>
+    <string name="composer_add_a_secret">Add a secret</string>
+    <string name="composer_kept_out_of_the_chat_the_agents">Kept out of the chat. The agent’s commands can read it from a private file for 24 hours.</string>
+    <string name="composer_value">Value</string>
+    <string name="composer_reference">Reference</string>
+    <string name="composer_paste_the_key_or_password">Paste the key or password</string>
+    <string name="composer_use_letters_digits_and_underscores_for_the">Use letters, digits and underscores for the name.</string>
+    <!-- %1$s is the name of a secret, such as API_KEY. -->
+    <string name="composer_this_message_already_has_a_secret_called">This message already has a secret called %1$s.</string>
+    <string name="composer_saving">Saving…</string>
+    <string name="composer_add_to_message">Add to message</string>
+    <string name="composer_the_keys_were_left_out_of_the">The keys were left out of the message.</string>
+    <string name="composer_the_key_was_left_out_of_the">The key was left out of the message.</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_keep_keys_private">
+        <item quantity="one">Keep %1$d key private?</item>
+        <item quantity="other">Keep %1$d keys private?</item>
+    </plurals>
+    <string name="composer_the_agent_can_still_use_them_from">The agent can still use them from a private file for 24 hours, and they never appear in the chat.</string>
+    <string name="composer_the_agent_can_still_use_it_from">The agent can still use it from a private file for 24 hours, and it never appears in the chat.</string>
+    <string name="composer_keep_private">Keep private</string>
+    <!-- %1$s is the name of a secret, %2$s is a computer's name. -->
+    <string name="composer_was_not_saved_because_isnt_connected_paste">%1$s was not saved, because %2$s isn’t connected. Paste it again.</string>
+    <!-- %1$s is the name of a secret, %2$s is a reason, already a whole sentence. -->
+    <string name="composer_was_not_saved_paste_it_again">%1$s was not saved. Paste it again. %2$s</string>
+    <string name="composer_paste_as_text">Paste as text</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_context_full">Context: %1$s full</string>
+    <!-- %1$s is a size or number, already formatted, %2$s is a size or number, already formatted. -->
+    <string name="composer_of_tokens_are_used_when_they_run">%1$s of %2$s tokens are used. When they run out, the agent summarizes older parts by itself.</string>
+    <string name="composer_summarize_now">Summarize now</string>
+    <string name="composer_earlier_messages">Earlier messages</string>
+    <string name="composer_open_3">Open</string>
+    <string name="composer_remove_from_message">Remove from message</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_no_app_on_this_phone_opens">No app on this phone opens %1$s.</string>
+    <string name="composer_not_available_here">Not available here</string>
+    <string name="composer_the_agent_is_told_about_this_model">The agent is told about this model. This thread keeps its own.</string>
+    <string name="composer_saved_in_a_private_file_the_agents">Saved in a private file. The agent’s commands can read it for 24 hours, and it never appears in the chat.</string>
+    <string name="composer_what_this_pointed_at_did_not_come">What this pointed at did not come along. It is sent as a name only.</string>
+    <!-- %1$s is a branch's name, %2$s is a branch's name. -->
+    <string name="composer_from_into">From %1$s into %2$s</string>
+    <!-- %1$s is the name of a terminal, %2$d is a number, %3$d is a number. -->
+    <string name="composer_lines_to">%1$s, lines %2$d to %3$d</string>
+    <string name="composer_the_agent_can_link_this_computer_or">The agent can link this computer or work there.</string>
+    <string name="composer_the_agent_can_read_this_thread_it">The agent can read this thread. It does not change it.</string>
+    <string name="composer_this_version_cant_show_it_it_is">This version can’t show it. It is sent along unchanged.</string>
+    <string name="composer_open_thread">Open thread</string>
+    <string name="composer_view_instructions">View instructions</string>
+    <string name="composer_open_pull_request">Open pull request</string>
+    <string name="composer_what_about_it">What about it?</string>
+    <string name="composer_go_to_message">Go to message</string>
+    <string name="composer_copy_quote">Copy quote</string>
+    <string name="composer_this_message_already_holds_as_many">This message already holds as many attachments as it can.</string>
+
+    <!-- Dictating a message. -->
+    <string name="composer_recording_stopped_because_the_app_went_to">Recording stopped because the app went to the background.</string>
+    <string name="composer_the_recording_could_not_be_finished_try">The recording could not be finished. Try again.</string>
+    <string name="composer_the_computer_you_chose_for_voice_is">The computer you chose for voice is no longer paired. Choose another in Voice settings.</string>
+    <string name="composer_the_microphone_stopped_check_that_no_other">The microphone stopped. Check that no other app is using it.</string>
+    <string name="composer_vita_code_cant_use_the_microphone">Vita Code can’t use the microphone.</string>
+    <string name="composer_settings">Settings</string>
+    <string name="composer_this_model_can_listen">This model can listen</string>
+    <string name="composer_it_can_take_your_recording_as_it">It can take your recording as it is. Turn on raw audio in Voice settings for that.</string>
+    <string name="composer_dictate_as_text">Dictate as text</string>
+    <string name="composer_voice_settings">Voice settings</string>
+    <string name="composer_this_phone_has_no_speech_recognition_of">This phone has no speech recognition of its own. One of your computers can do it.</string>
+    <string name="composer_finish_recording">Finish recording</string>
+    <string name="composer_dictate">Dictate</string>
+    <string name="composer_use_a_computer">Use a computer</string>
+    <string name="composer_dismiss">Dismiss</string>
+    <string name="composer_discard_recording">Discard recording</string>
+    <string name="composer_recording">Recording</string>
+    <string name="composer_working">Working</string>
+    <string name="composer_record_again">Record again</string>
+    <string name="composer_go_back_to_the_message_being_dictated">Go back to the message being dictated</string>
+
+    <!-- Choosing a folder on a computer. -->
+    <string name="composer_folder_2">Folder</string>
+    <string name="composer_that_folder_doesnt_exist_yet_cloning_creates">That folder doesn’t exist yet. Cloning creates it.</string>
+    <string name="composer_there_is_no_folder_with_that_name">There is no folder with that name.</string>
+    <string name="composer_up_one_folder">Up one folder</string>
+    <string name="composer_this_threads_folder_is_gone">This thread’s folder is gone</string>
+    <string name="composer_choose_another_folder">Choose another folder</string>
+    <string name="composer_where_should_it_work">Where should it work?</string>
+    <string name="composer_use_this_folder">Use this folder</string>
+    <string name="composer_work_without_one">Work without one</string>
+    <string name="composer_check_again">Check again</string>
+
+    <!-- Git: commits, branches and pull requests. -->
+    <string name="composer_committing">Committing…</string>
+    <string name="composer_pushing">Pushing…</string>
+    <string name="composer_creating_pr">Creating PR…</string>
+    <string name="composer_creating_mr">Creating MR…</string>
+    <string name="composer_creating_change_request">Creating change request…</string>
+    <!-- %1$s is the name of a Git hook. -->
+    <string name="composer_running">Running %1$s…</string>
+    <string name="composer_that_did_not_work">That did not work.</string>
+    <string name="composer_done">Done</string>
+    <string name="composer_view">View</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_check_there_whether_it">%1$s isn’t connected. Check there whether it finished.</string>
+    <string name="composer_pulling">Pulling…</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_pulled">Pulled %1$s</string>
+    <string name="composer_already_up_to_date">Already up to date</string>
+    <string name="composer_could_not_pull">Could not pull.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_change_git_on">This phone may not change Git on %1$s.</string>
+    <string name="composer_could_not_merge_back">Could not merge back.</string>
+    <string name="composer_could_not_refresh">Could not refresh.</string>
+    <string name="composer_no_branch_checked_out">No branch checked out</string>
+    <string name="composer_reading">Reading…</string>
+    <string name="composer_refresh">Reload</string>
+    <!-- %1$d is a number, %2$d is a number, %3$d is a number. -->
+    <plurals name="composer_files_2">
+        <item quantity="one">%1$d file, +%2$d −%3$d</item>
+        <item quantity="other">%1$d files, +%2$d −%3$d</item>
+    </plurals>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_commits">
+        <item quantity="one">%1$d commit</item>
+        <item quantity="other">%1$d commits</item>
+    </plurals>
+    <string name="composer_pull_latest">Pull latest</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_commits_behind">
+        <item quantity="one">%1$d commit behind</item>
+        <item quantity="other">%1$d commits behind</item>
+    </plurals>
+    <string name="composer_changes_and_a_terminal_open_after_the">Changes and a terminal open after the first message.</string>
+    <string name="composer_merge_back_to_source">Report back to the first thread</string>
+    <string name="composer_review_changes">Show changes</string>
+    <string name="composer_branches_and_worktrees">Branches and worktrees</string>
+    <string name="composer_link_a_pull_request">Link a pull request</string>
+    <string name="composer_linked">Linked</string>
+    <string name="composer_commit">Commit</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_you_are_on_the_default_branch">You are on %1$s, the default branch.</string>
+    <string name="composer_leave_empty_to_have_it_written_for">Leave empty to have it written for you</string>
+    <string name="composer_nothing_to_commit">Nothing to commit.</string>
+    <!-- %1$d is a number, %2$d is a number. -->
+    <plurals name="composer_of_files">
+        <item quantity="one">%1$d of %2$d file</item>
+        <item quantity="other">%1$d of %2$d files</item>
+    </plurals>
+    <string name="composer_select_none">Select none</string>
+    <string name="composer_select_all">Select all</string>
+    <string name="composer_commit_changes">Commit changes</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_commit_files">
+        <item quantity="one">Commit %1$d file</item>
+        <item quantity="other">Commit %1$d files</item>
+    </plurals>
+    <string name="composer_commit_on_a_new_branch">Commit on a new branch</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_push_straight_to">Push straight to %1$s?</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_is_the_default_branch_so_others_get">%1$s is the default branch, so others get this right away. A new branch keeps it apart until it is reviewed.</string>
+    <string name="composer_use_a_new_branch">Use a new branch</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_go_on_with">Go on with %1$s</string>
+    <string name="composer_the_branches_could_not_be_read">The branches could not be read.</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_is_checked_out_now">%1$s is checked out now.</string>
+    <string name="composer_branches">Branches</string>
+    <string name="composer_new_branch">New branch</string>
+    <string name="composer_create_here">Create here</string>
+    <string name="composer_in_a_worktree">In a worktree</string>
+    <string name="composer_this_thread_works_in_its_own_worktree">This thread works in its own worktree now.</string>
+    <string name="composer_checked_out_in_another_worktree">Checked out in another worktree</string>
+    <string name="composer_default">Default</string>
+    <string name="composer_its_link_or_number">Its link or number</string>
+    <string name="composer_linking">Linking…</string>
+    <string name="composer_link">Link</string>
+    <string name="composer_other_repositories">Other repositories</string>
+    <string name="composer_not_part_of_this_thread_tap_to">Not part of this thread. Tap to add it.</string>
+    <string name="composer_show_fewer">Show fewer</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_show_more">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
+
+    <!-- Attached pictures, full size. -->
+    <!-- %1$s is a size or number, already formatted, %2$d is a number, %3$d is a number. -->
+    <string name="composer_of">%1$s · %2$d of %3$d</string>
+
+    <!-- Playing an attached video or recording. -->
+    <!-- %1$s is a file's name. -->
+    <string name="composer_this_phone_cant_play">This phone can’t play %1$s.</string>
+    <string name="composer_position">Position</string>
+    <string name="composer_pause">Pause</string>
+    <string name="composer_play">Play</string>
+    <string name="composer_save">Save</string>
+    <!-- %1$s is a folder on the phone. -->
+    <string name="composer_saved_to">Saved to %1$s</string>
+    <!-- %1$s is a file's name. -->
+    <string name="composer_could_not_be_saved">%1$s could not be saved.</string>
+    <string name="composer_share">Share</string>
+
+    <!-- The message box. -->
+    <string name="composer_remove_some_context_from_this_message_before">Remove some context from this message before pasting more.</string>
+    <!-- %1$s is a list of names. -->
+    <string name="composer_these_were_not_copied">These were not copied: %1$s.</string>
+    <!-- %1$s is a list of names. -->
+    <plurals name="composer_are_on_another_computer_so_they_were">
+        <item quantity="one">%1$s is on another computer, so it was pasted as text.</item>
+        <item quantity="other">%1$s are on another computer, so they were pasted as text.</item>
+    </plurals>
+    <string name="composer_thread">Thread</string>
+    <string name="composer_too_many_context_items_remove_some_and">Too many context items. Remove some and try again.</string>
+    <string name="composer_that_skills_instructions_cant_be_read">That skill’s instructions can’t be read.</string>
+    <string name="composer_that_skill_is_too_long_for_this">That skill is too long for this message.</string>
+    <string name="composer_retry_or_remove_the_failed_attachment">Retry or remove the failed attachment.</string>
+    <string name="composer_finish_recording_2">Finish recording</string>
+    <string name="composer_camera">Camera</string>
+    <string name="composer_photos">Photos</string>
+    <string name="composer_files_3">Files</string>
+    <string name="composer_secret">Secret</string>
+    <string name="composer_earlier_messages_2">Earlier messages</string>
+    <string name="composer_dictate_2">Dictate</string>
+    <string name="composer_copying">Copying…</string>
+    <string name="composer_choose_a_model">Choose a model</string>
+    <!-- %1$s is a model's name, such as Opus. -->
+    <string name="composer_model">Model: %1$s</string>
+    <!-- %1$s is a model's name, such as Opus, %2$s its settings, such as "High". -->
+    <string name="composer_model_2">Model: %1$s, %2$s</string>
+    <string name="composer_plans_first">plans first</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_context_full_opens_a_way_to_make">Context: %1$s full. Opens a way to make room.</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_context_full_2">Context: %1$s full</string>
+
+    <!-- Choosing a model and what the agent may do. -->
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_so_this_list_may_be">%1$s isn’t connected, so this list may be old.</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_the_models_could_not_be_refreshed">The models could not be refreshed. %1$s</string>
+    <string name="composer_find_a_model">Find a model</string>
+    <string name="composer_refresh_models">Refresh models</string>
+    <!-- %1$s is what the user typed. -->
+    <string name="composer_no_model_matches">No model matches “%1$s”.</string>
+    <string name="composer_no_models_here_yet">No models here yet.</string>
+    <string name="composer_show_fewer_2">Show fewer</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_show_older_models">
+        <item quantity="one">Show %1$d older model</item>
+        <item quantity="other">Show %1$d older models</item>
+    </plurals>
+    <!-- %1$s is an agent's name, %2$s is a computer's name, %3$s one or more models. -->
+    <string name="composer_update_on_to_use">Update %1$s on %2$s to use %3$s.</string>
+    <string name="composer_uses_your_chatgpt_plan">Uses your ChatGPT plan</string>
+    <string name="composer_manage_usage">Manage usage</string>
+    <string name="composer_credits_and_limits_are_managed_in_chatgpt">Credits and limits are managed in ChatGPT. Fast and Ultrafast need a Codex sign-in of their own.</string>
+    <string name="composer_default_2">Default</string>
+    <string name="composer_older">Older</string>
+    <string name="composer_hidden">Hidden</string>
+    <!-- %1$s is a model's name. -->
+    <string name="composer_remove_from_favorites">Remove %1$s from favorites</string>
+    <!-- %1$s is a model's name. -->
+    <string name="composer_add_to_favorites">Add %1$s to favorites</string>
+    <string name="composer_your_message_says_ultrathink_take_the_word">Your message says “ultrathink”. Take the word out to change this.</string>
+    <string name="composer_ultrathink">Ultrathink</string>
+    <string name="composer_plan_first">Plan first</string>
+    <string name="composer_the_agent_proposes_a_plan_and_waits">Proposes a plan and waits for you.</string>
+
+    <!-- Moving a thread to another computer after its project was cloned there. -->
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_cloning">Cloning: %1$s</string>
+    <string name="composer_cloning_2">Cloning…</string>
+    <string name="composer_almost_there">Almost there…</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_cloning_failed">Cloning failed. %1$s</string>
+    <string name="composer_cloning_was_cancelled">Cloning was cancelled.</string>
+    <string name="composer_the_project_is_not_there">The project is not there.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_did_not_say_how_far_it_is">%1$s did not say how far it is.</string>
+    <!-- %1$s is a project's name, %2$s is a computer's name. -->
+    <string name="composer_is_being_cloned_on_this_thread_can">%1$s is being cloned on %2$s. This thread can move there afterwards.</string>
+    <!-- %1$s is a computer's name, %2$s is a reason, already a whole sentence. -->
+    <string name="composer_this_thread_cant_move_to_yet">This thread can’t move to %1$s yet. %2$s</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_moving_to">Moving to %1$s…</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_is_ready_for_this_thread">%1$s is ready for this thread.</string>
+    <string name="composer_move_2">Move</string>
+    <string name="composer_the_thread_could_not_move">The thread could not move.</string>
+
+    <!-- Starting a new task. -->
+    <!-- Title of a card. The reason follows below it. -->
+    <string name="composer_not_started">Could not start the task</string>
+    <string name="composer_not_started_kept">Your text and files are still here.</string>
+    <string name="composer_what_should_happen">What should happen?</string>
+    <string name="composer_agents_work_on_your_computers_pair_one">Agents work on your computers. Pair one to start.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_did_not_answer_in_time">%1$s did not answer in time.</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_could_not_start_without_a_project">Could not start without a project. %1$s</string>
+    <string name="composer_choose_a_project_first">Choose a project first.</string>
+    <string name="composer_this_starts_once_the_project_is_cloned">This starts once the project is cloned.</string>
+    <string name="composer_the_project_was_not_cloned">The project was not cloned.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_start_tasks_on">This phone may not start tasks on %1$s.</string>
+    <string name="composer_choose_which_repositories_the_worktree_takes">Choose which repositories the worktree takes.</string>
+    <string name="composer_choose_at_least_one_repository">Choose at least one repository.</string>
+    <string name="composer_choose_a_branch_to_start_from">Choose a branch to start from.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_no_agent_is_ready_on">No agent is ready on %1$s.</string>
+    <!-- %1$s is a title, %2$s is a computer's name. -->
+    <string name="composer_is_on_another_computer_so_cant_read">%1$s is on another computer, so %2$s can’t read it.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_browse_files">Browse files</string>
+    <string name="composer_choose_a_project">Choose a project</string>
+    <string name="composer_project">Project</string>
+    <string name="composer_computer_2">Computer</string>
+    <string name="composer_model_3">Model</string>
+    <string name="composer_what_the_agent_may_do">What the agent may do</string>
+    <!-- Spoken after the choice in use, for a row that opens in its place. -->
+    <string name="composer_unfolded">unfolded</string>
+    <string name="composer_folded">folded</string>
+    <!-- %1$s is a project's name. -->
+    <string name="composer_remove_2">Remove %1$s?</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_it_leaves_the_project_list_files_that">It leaves the project list. Files that were already cloned stay on %1$s.</string>
+    <string name="composer_remove_3">Remove</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s isn’t connected. The task is sent once it is back.</string>
+    <string name="composer_unpacking">Unpacking…</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_unpacking_2">Unpacking: %1$s</string>
+    <string name="composer_writing_files">Writing files…</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_writing_files_2">Writing files: %1$s</string>
+    <string name="composer_connecting">Connecting…</string>
+    <string name="composer_cloning_3">Cloning…</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_cloning_4">Cloning: %1$s</string>
+    <string name="composer_git_has_been_quiet_for_a_while">Git has been quiet for a while.</string>
+    <string name="composer_cancel">Cancel</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_cloning_failed_2">Cloning failed. %1$s</string>
+    <string name="composer_try_again_2">Try again</string>
+
+    <!-- Speech recognition on this phone. -->
+    <string name="composer_this_phone_has_no_speech_recognition_of_2">This phone has no speech recognition of its own.</string>
+    <!-- %1$s is a language. -->
+    <string name="composer_this_phone_cant_transcribe">This phone can’t transcribe %1$s.</string>
+    <!-- %1$s is a language. -->
+    <string name="composer_android_is_downloading_for_speech_try_again">Android is downloading %1$s for speech. Try again when it is done.</string>
+    <!-- %1$s is a language. -->
+    <string name="composer_android_is_downloading_for_speech">Android is downloading %1$s for speech…</string>
+    <!-- %1$s is a language, %2$s is a share such as 40%. -->
+    <string name="composer_android_is_downloading_for_speech_2">Android is downloading %1$s for speech: %2$s</string>
+    <!-- %1$s is a language. -->
+    <string name="composer_android_will_download_for_speech_when_it">Android will download %1$s for speech when it can. Try again later.</string>
+    <!-- %1$s is a language. -->
+    <string name="composer_android_could_not_download_for_speech_check">Android could not download %1$s for speech. Check the connection and try again.</string>
+    <string name="composer_androids_speech_recognition_may_not_use_the">Android’s speech recognition may not use the microphone. Allow it in Android’s settings.</string>
+    <string name="composer_the_phones_speech_recognition_is_busy_try">The phone’s speech recognition is busy. Try again in a moment.</string>
+    <string name="composer_the_phone_could_not_transcribe_that_try">The phone could not transcribe that. Try again.</string>
+
+    <!-- Messages that wait until the agent is done. -->
+    <string name="composer_queue_paused">Queue paused</string>
+    <string name="composer_waiting_to_be_sent">Waiting to be sent</string>
+    <string name="composer_nothing_is_waiting">Nothing is waiting.</string>
+    <string name="composer_guest">Guest</string>
+    <string name="composer_automation">Automation</string>
+    <string name="composer_another_thread">Another thread</string>
+    <string name="composer_added_automatically">Added automatically</string>
+    <string name="composer_a_guest_wrote_this_it_can_be">A guest wrote this. It can be removed but not edited.</string>
+    <string name="composer_steer_the_agent_with_this">Steer the agent with this</string>
+    <string name="composer_send_now">Send now</string>
+    <string name="composer_move_up">Move up</string>
+    <string name="composer_move_down">Move down</string>
+    <!-- Moves a waiting message to the front of the queue, so that it is the next one. -->
+    <string name="composer_move_to_front">Move to front</string>
+    <!-- Moves a waiting message to the end of the queue. -->
+    <string name="composer_move_to_end">Move to end</string>
+    <string name="composer_edit">Edit</string>
+    <string name="composer_remove_4">Remove</string>
+    <!-- Stands for a moment in the place of a waiting message that was removed. Undo stands at the end of the line. -->
+    <string name="composer_removed">Removed</string>
+    <!-- The user has undone the removal of a waiting message, but its computer could not put it back into its place in the queue. -->
+    <string name="composer_back_in_the_box">It couldn’t go back into its place in the queue, so it is in the message box.</string>
+    <string name="composer_resume_queue">Resume queue</string>
+    <string name="composer_attachments">Attachments</string>
+
+    <!-- Cards on which an agent asks for something. -->
+    <!-- %1$s is the name of a field that may stay empty. -->
+    <string name="composer_optional_field">%1$s (optional)</string>
+    <string name="composer_this_phone_may_not_do_that_there">This phone may not do that there.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_your_answer_is_still_here">%1$s isn’t connected. Your answer is still here.</string>
+    <string name="composer_run_this_repositorys_push_hooks">Run this repository’s push hooks?</string>
+    <string name="composer_run_this_command">Run this command?</string>
+    <string name="composer_change_files">Change files?</string>
+    <string name="composer_read_this">Read this?</string>
+    <!-- %1$s is an app's name. -->
+    <string name="composer_allow">Allow %1$s?</string>
+    <string name="composer_allow_this_tool">Allow this tool?</string>
+    <string name="composer_allow_this">Allow this?</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_1_of">
+        <item quantity="one">1 of %1$d</item>
+        <item quantity="other">1 of %1$d</item>
+    </plurals>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_branch">Branch: %1$s</string>
+    <!-- How long a command is, under one that goes on below what the card shows. -->
+    <plurals name="composer_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <string name="composer_this_thread_has_full_access_but_an">This thread has full access, but an ask rule in the agent’s own settings covers this action.</string>
+    <string name="composer_this_thread_has_full_access_but_the">This thread has full access, but the agent always checks a few things that no setting can skip.</string>
+    <string name="composer_the_agent_stopped_waiting_for_this_answer">The agent stopped waiting for this answer. Send a message to go on.</string>
+    <string name="composer_decline">Decline</string>
+    <string name="composer_allowing">Allowing…</string>
+    <string name="composer_allow_once">Allow once</string>
+    <string name="composer_this_phone_may_read_this_thread_but">This phone may read this thread but not answer in it.</string>
+    <!-- %1$d is a number, %2$d is a number. -->
+    <string name="composer_of_2">%1$d of %2$d</string>
+    <string name="composer_your_answer">Your answer</string>
+    <string name="composer_something_else">Something else</string>
+    <string name="composer_back">Back</string>
+    <string name="composer_dismiss_2">Dismiss</string>
+    <string name="composer_next">Next</string>
+    <string name="composer_sending">Sending…</string>
+    <string name="composer_send_answer">Send answer</string>
+    <string name="composer_add_photos_or_files">Add photos or files</string>
+    <string name="composer_secret_2">Secret</string>
+    <string name="composer_paste_the_secret">Paste the secret</string>
+    <string name="composer_the_agent_needs_a_secret">The agent needs a secret</string>
+    <string name="composer_kept_out_of_the_chat_in_a">Kept out of the chat, in a private file this agent’s commands can read for 24 hours.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_stored_on_and_never_shown_to_the">Stored on %1$s and never shown to the agent.</string>
+    <string name="composer_saving_2">Saving…</string>
+    <string name="composer_save_2">Save</string>
+    <string name="composer_hide">Hide</string>
+    <string name="composer_show">Show</string>
+    <string name="composer_read_only">Read only</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_update_t3_code_on_to_link_it">Update T3 Code on %1$s to link it from here.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_gave_no_pairing_code">%1$s gave no pairing code.</string>
+    <!-- %1$s is an address. -->
+    <string name="composer_link_2">Link %1$s?</string>
+    <string name="composer_link_another_computer">Link another computer?</string>
+    <string name="composer_has_no_address_other_computers_can_reach">Has no address other computers can reach</string>
+    <string name="composer_not_connected_2">Not connected</string>
+    <string name="composer_pair_another_computer_with_this_phone_first">Pair another computer with this phone first.</string>
+    <string name="composer_what_agents_may_do_there">What agents may do there</string>
+    <string name="composer_the_agent_asked_for">The agent asked for: %1$s</string>
+    <string name="composer_pairing_code">Pairing code</string>
+    <string name="composer_from_the_other_computer">From the other computer</string>
+    <string name="composer_linking_2">Linking…</string>
+    <string name="composer_link_3">Link</string>
+    <string name="composer_move_this_thread_to_another_computer">Move this thread to another computer?</string>
+    <string name="composer_no_linked_computer_can_take_this_thread">No linked computer can take this thread.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_project_on">Project on %1$s</string>
+    <string name="composer_messages_on_this_phone_still_have_to">Messages on this phone still have to be sent first.</string>
+    <string name="composer_stay_here">Stay here</string>
+    <string name="composer_add_a_project">Add a project</string>
+    <string name="composer_moving_2">Moving…</string>
+    <string name="composer_move_3">Move</string>
+    <string name="composer_send_this_report_to_t3">Send this report to T3?</string>
+    <string name="composer_expected">Expected</string>
+    <string name="composer_happened">Happened</string>
+    <string name="composer_workaround">Workaround</string>
+    <string name="composer_dont_send">Don’t send</string>
+    <string name="composer_send_report">Send report</string>
+
+    <!-- The one round button of the message box, spoken by TalkBack. All are verbs. -->
+    <string name="composer_send">Send</string>
+    <string name="composer_steer_the_agent">Steer the agent</string>
+    <string name="composer_queue">Queue</string>
+    <string name="composer_update_queued_message">Update queued message</string>
+    <string name="composer_stop">Stop</string>
+    <string name="composer_resume">Resume</string>
+    <string name="composer_dictate_3">Dictate</string>
+    <string name="composer_close_3">Close</string>
+
+    <!-- Short lines above the message box, usage limits and goals. -->
+    <string name="composer_dismiss_3">Dismiss</string>
+    <!-- %1$s is a company's or agent's name. -->
+    <string name="composer_reached_its_limit">%1$s reached its limit</string>
+    <!-- %1$s is a date and time. -->
+    <string name="composer_next_reset">Next reset: %1$s</string>
+    <string name="composer_the_agent_goes_on_once_the_limit">The agent goes on once the limit resets.</string>
+    <string name="composer_dont_resume_by_itself">Don’t resume by itself</string>
+    <string name="composer_resume_when_it_resets">Resume when it resets</string>
+    <string name="composer_wake_now">Wake now</string>
+    <string name="composer_snooze_until_then">Snooze until then</string>
+    <string name="composer_see_usage">See usage</string>
+    <!-- %1$s is an agent's name. -->
+    <string name="composer_usage_of">Usage of %1$s</string>
+    <string name="composer_usage">Usage</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_allow_usage_access_for_this_account_on">Allow usage access for this account on %1$s to see its limits.</string>
+    <string name="composer_this_account_reports_no_limits">This account reports no limits.</string>
+    <!-- %1$s is a share such as 40%. -->
+    <string name="composer_left">%1$s left</string>
+    <string name="composer_use_a_saved_reset">Use a saved reset?</string>
+    <!-- %1$s is what the reset does, a whole sentence. -->
+    <string name="composer_this_cant_be_undone">%1$s This can’t be undone.</string>
+    <!-- %1$s is what the server calls this kind of reset, %2$s what it does, a whole sentence. -->
+    <string name="composer_use_reset_of">%1$s: %2$s This can’t be undone.</string>
+    <string name="composer_use_it">Use it</string>
+    <string name="composer_done_the_limits_are_cleared">Done. The limits are cleared.</string>
+    <string name="composer_there_is_nothing_to_reset_right_now">There is nothing to reset right now.</string>
+    <string name="composer_that_reset_was_already_used">That reset was already used.</string>
+    <string name="composer_there_is_no_saved_reset_left">There is no saved reset left.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_check_the_limits_before_you">%1$s isn’t connected. Check the limits before you try again.</string>
+    <string name="composer_the_reset_could_not_be_used">The reset could not be used.</string>
+    <!-- %1$s is a date and time. -->
+    <string name="composer_expires">Expires: %1$s</string>
+    <string name="composer_using">Using…</string>
+    <string name="composer_use">Use</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_manage_accounts_on">This phone may not manage accounts on %1$s.</string>
+    <string name="composer_pursuing_goal">Pursuing goal</string>
+    <string name="composer_goal_set">Goal set</string>
+    <string name="composer_goal_paused">Goal paused</string>
+    <string name="composer_goal_blocked">Goal blocked</string>
+    <string name="composer_goal_hit_a_usage_limit">Goal hit a usage limit</string>
+    <string name="composer_goal_reached_its_token_budget">Goal reached its token budget</string>
+    <string name="composer_goal_complete">Goal complete</string>
+    <string name="composer_goal">Goal</string>
+    <!-- %1$s is a size or number, already formatted, %2$s is a size or number, already formatted. -->
+    <string name="composer_of_tokens">%1$s of %2$s tokens</string>
+    <!-- %1$s is a size or number, already formatted. -->
+    <string name="composer_tokens">%1$s tokens</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_checks">
+        <item quantity="one">%1$d check</item>
+        <item quantity="other">%1$d checks</item>
+    </plurals>
+    <string name="composer_resume_goal">Resume goal</string>
+    <string name="composer_clear_goal">Clear goal</string>
+    <string name="composer_the_agent_is_not_responding_to_stop">The agent is not responding to Stop.</string>
+    <string name="composer_force_stop">Force stop</string>
+    <string name="composer_stopping">Stopping…</string>
+    <!-- %1$s is a permission level, such as "Full access", %2$s is a reason, already a whole sentence. -->
+    <string name="composer_is_no_longer_allowed_here">“%1$s” is no longer allowed here. %2$s</string>
+    <!-- %1$s is a permission level, such as "Ask before everything". -->
+    <string name="composer_use_2">Use “%1$s”</string>
+    <!-- %1$s is a number to quote to support. -->
+    <string name="composer_feedback_sent_to_openai_its_number_is">Feedback sent to OpenAI. Its number is %1$s.</string>
+    <!-- %1$s is a reason, already a whole sentence. -->
+    <string name="composer_feedback_was_not_sent">Feedback was not sent. %1$s</string>
+    <string name="composer_sending_feedback_to_openai">Sending feedback to OpenAI…</string>
+    <string name="composer_editing_a_queued_message">Editing a queued message</string>
+    <string name="composer_cancel_2">Cancel</string>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_queue_paused_messages_wait">
+        <item quantity="one">Queue paused. %1$d message waits.</item>
+        <item quantity="other">Queue paused. %1$d messages wait.</item>
+    </plurals>
+    <!-- %1$d is a number. -->
+    <plurals name="composer_messages_wait_their_turn">
+        <item quantity="one">%1$d message waits its turn</item>
+        <item quantity="other">%1$d messages wait their turn</item>
+    </plurals>
+    <string name="composer_show_2">Show</string>
+    <!-- %1$d is a number, %2$s is a computer's name. -->
+    <plurals name="composer_messages_are_sent_once_is_back">
+        <item quantity="one">%1$d message is sent once %2$s is back.</item>
+        <item quantity="other">%1$d messages are sent once %2$s is back.</item>
+    </plurals>
+    <string name="composer_your_next_message_starts_a_fresh_session">Your next message starts a fresh session. The agent won’t remember this conversation.</string>
+    <string name="composer_keep_it">Keep it</string>
+    <!-- %1$s is a size or number, already formatted. -->
+    <string name="composer_your_next_message_loads_all_tokens_again">Your next message loads all %1$s tokens again.</string>
+    <!-- %1$s is a size or number, already formatted. -->
+    <string name="composer_long_idle_conversation_tokens_are_summarized">Long idle conversation. %1$s tokens are summarized before your next message.</string>
+    <!-- “Continue with”, followed by a choice of two: a summary of the conversation, or all of its %1$s tokens. -->
+    <string name="composer_continue_with">Continue with</string>
+    <string name="composer_summary">Summary</string>
+    <string name="composer_all_of_it">All %1$s</string>
+
+    <!-- Where a new task works, in as few words as possible. They stand alone, between other choices. -->
+    <!-- %1$s is a branch, or a pull request such as #12. -->
+    <string name="composer_the_worktree_of">worktree of %1$s</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_a_new_worktree_from_remote">new worktree from %1$s (remote)</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_a_new_worktree_from">new worktree from %1$s</string>
+    <string name="composer_its_current_branch">current branch</string>
+
+    <!-- Choosing the project, computer and branch of a new task. -->
+    <string name="composer_where_should_it_happen">Where should it happen?</string>
+    <string name="composer_find_a_project">Find a project</string>
+    <!-- %1$s is one or more computers. -->
+    <string name="composer_on_3">On %1$s</string>
+    <!-- %1$s is what the user typed. -->
+    <string name="composer_no_project_matches">No project matches “%1$s”.</string>
+    <string name="composer_your_computers_arent_connected_yet">Your computers aren’t connected yet.</string>
+    <string name="composer_no_projects_yet_add_a_folder_or">No projects yet. Add a folder or clone a repository.</string>
+    <string name="composer_no_project">No project</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_an_empty_folder_on_for_questions_and">An empty folder on %1$s, for questions and experiments</string>
+    <string name="composer_which_computer">Which computer?</string>
+    <!-- %1$s is a project's name. -->
+    <string name="composer_doesnt_have">Doesn’t have %1$s</string>
+    <string name="composer_connecting_2">Connecting…</string>
+    <string name="composer_not_connected_3">Not connected</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_unpin">Unpin %1$s</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_pin">Pin %1$s</string>
+    <string name="composer_less">Less</string>
+    <string name="composer_why">Why?</string>
+    <string name="composer_reconnect_now">Reconnect now</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_is_checked_out_in_another_worktree_and">%1$s is checked out in another worktree, and this project is only a part of its repository.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_phone_may_not_switch_branches_on">This phone may not switch branches on %1$s.</string>
+    <string name="composer_current_worktree">Current worktree</string>
+    <string name="composer_current_checkout">Current checkout</string>
+    <string name="composer_new_worktree">New worktree</string>
+    <string name="composer_the_agent_gets_a_copy_of_its">The agent gets a copy of its own. Your files stay as they are.</string>
+    <string name="composer_the_agent_works_on_the_files_you">The agent works on the files you have open now.</string>
+    <!-- %1$s is a branch. Another branch than the one that is checked out was chosen for a new task. -->
+    <string name="composer_folder_switches">The folder switches to %1$s when the task starts, not before.</string>
+    <string name="composer_repositories">Repositories</string>
+    <string name="composer_select_none_2">Select none</string>
+    <string name="composer_select_all_2">Select all</string>
+    <string name="composer_has_no_commits_yet">Has no commits yet</string>
+    <string name="composer_each_repository_starts_from_its_own_default">Each repository starts from its own default branch.</string>
+    <string name="composer_start_from_the_remote">Start from the remote</string>
+    <string name="composer_fetches_first_so_the_work_begins_with">Fetches first, so the work begins with what others pushed</string>
+    <string name="composer_start_from_branch">Start from branch</string>
+    <string name="composer_switch_to_branch">Switch to branch</string>
+    <string name="composer_try_again_3">Try again</string>
+    <string name="composer_checked_out">Checked out</string>
+    <string name="composer_default_3">Default</string>
+    <string name="composer_remote">Remote</string>
+    <string name="composer_this_repository_has_no_branches_yet">This repository has no branches yet.</string>
+    <!-- %1$s is what the user typed. -->
+    <string name="composer_no_branch_matches">No branch matches “%1$s”.</string>
+    <string name="composer_done_2">Done</string>
+
+    <!-- Sending, stopping, side chats and forks. -->
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_refused_this">%1$s refused this.</string>
+    <string name="composer_a_queued_message_cant_be_empty_remove">A queued message can’t be empty. Remove it instead.</string>
+    <!-- %1$d is a number. -->
+    <string name="composer_remove_attachments_until_there_are_at_most">Remove attachments until there are at most %1$d.</string>
+    <string name="composer_a_queued_message_cant_move_to_a">A queued message can’t move to a side chat. Take out /side to save it.</string>
+    <string name="composer_side_chats_are_not_ready_yet_try">Side chats are not ready yet. Try again in a moment.</string>
+    <string name="composer_a_side_chat_cant_start_another_one">A side chat can’t start another one.</string>
+    <string name="composer_an_agents_own_thread_cant_start_side">An agent’s own thread can’t start side chats.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_update_t3_code_on_to_use_side">Update T3 Code on %1$s to use side chats.</string>
+    <string name="composer_side_chats_start_after_the_first_message">Side chats start after the first message.</string>
+    <string name="composer_side_chats_are_available_once_the_worktree">Side chats are available once the worktree is ready.</string>
+    <string name="composer_type_your_question_after_side">Type your question after /side.</string>
+    <string name="composer_there_is_no_finished_response_to_fork">There is no finished response to fork from.</string>
+    <string name="composer_take_out_the_attachments_first_a_fork">Take out the attachments first. A fork starts without them.</string>
+    <string name="composer_feedback_on_a_request_is_text_only">Feedback on a request is text only. Take out the attachments first.</string>
+    <string name="composer_unknown_error">Unknown error</string>
+    <string name="composer_too_much_context_remove_some_items_and">Too much context. Remove some items and try again.</string>
+    <string name="composer_stop_agent">Stop agent?</string>
+    <!-- %1$s is a title. -->
+    <string name="composer_it_stops_working_on">It stops working on “%1$s”.</string>
+    <string name="composer_it_stops_working_on_this_thread">It stops working on this thread.</string>
+    <string name="composer_stop_2">Stop</string>
+    <string name="composer_this_phone_may_read_this_thread_but_2">This phone may read this thread but not write in it. You can still edit your draft.</string>
+    <string name="composer_force_stop_the_agent">Force stop the agent?</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_this_ends_its_processes_on_a_command">This ends its processes on %1$s. A command that is running may be left half done.</string>
+    <string name="composer_force_stop_2">Force stop</string>
+    <string name="composer_answer_the_question_to_edit_queued_messages">Answer the question to edit queued messages.</string>
+    <string name="composer_this_account">This account</string>
+    <string name="composer_say_why_not">Say why not</string>
+    <string name="composer_decline_and_say_what_to_do_instead">Decline and say what to do instead</string>
+    <string name="composer_queued_message">Queued message</string>
+    <string name="composer_ask_anything">Ask anything</string>
+    <string name="composer_working_for_another_thread">Working for another thread</string>
+    <string name="composer_worked_for_another_thread">Worked for another thread</string>
+
+    <!-- The microphone. -->
+    <string name="composer_the_microphone_is_in_use_by_another">The microphone is in use by another app.</string>
+
+    <!-- Turning speech into text on another computer. -->
+    <string name="composer_no_speech_was_detected">No speech was detected.</string>
+    <!-- %1$s is a computer's name, %2$s is a company's or agent's name. -->
+    <string name="composer_has_no_key_add_one_in_voice">%1$s has no %2$s key. Add one in Voice settings.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_cant_transcribe_speech">%1$s can’t transcribe speech.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_has_no_speech_model_yet_download_one">%1$s has no speech model yet. Download one in Voice settings.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_could_not_transcribe_that">%1$s could not transcribe that.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_isnt_connected_nothing_was_sent_anywhere_else">%1$s isn’t connected. Nothing was sent anywhere else.</string>
+
+    <!-- Changing the computer of a new task. Triage means finding out what is wrong with T3 Code itself. %1$s is a computer's name. -->
+    <string name="composer_triage_failed">%1$s could not prepare the triage. The task stays where it was.</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_no_scratch">%1$s has no folder for tasks without a project.</string>
+
+    <!-- The page of a new task. -->
+    <!-- A way to begin a new task. -->
+    <string name="composer_start_pull">Pull request</string>
+    <!-- A way to begin a new task: an issue of a tracker such as GitHub. -->
+    <string name="composer_start_issue">Issue</string>
+    <!-- Uses the words of a task that was sent before. -->
+    <string name="composer_start_prompt">Earlier prompt</string>
+    <!-- A skill of the agent. -->
+    <string name="composer_start_skill">Skill</string>
+    <!-- Title of a list of tasks sent before. -->
+    <string name="composer_earlier_prompts">Earlier prompts</string>
+    <string name="composer_no_prompts_yet">Tasks and messages you write will show here.</string>
+    <!-- %1$s is a branch's name. -->
+    <string name="composer_new_worktree_from">New worktree from %1$s</string>
+    <!-- The branch as it is on the Git server. %1$s is a branch's name. -->
+    <string name="composer_new_worktree_from_the_remote">New worktree from %1$s on the remote</string>
+    <!-- Said after the project of a new task was changed. %1$s is the new project, %2$s the branch that was chosen before. -->
+    <string name="composer_no_such_branch_there">%1$s has no branch %2$s, so the worktree starts from its default branch.</string>
+    <!-- The same for the choice to start from the remote. %1$s is the new project. -->
+    <string name="composer_no_remote_there">%1$s has no remote, so the worktree starts from the branch on the computer.</string>
+    <!-- What a new worktree means for the files. -->
+    <string name="composer_its_own_copy">The agent gets its own copy of the files.</string>
+    <!-- A worktree that exists already. %1$s is its branch. -->
+    <string name="composer_worktree_called">Worktree %1$s</string>
+    <!-- %1$s is a number such as #218. -->
+    <string name="composer_worktree_of_pull">Worktree of pull request %1$s</string>
+    <!-- Where the agent works. -->
+    <string name="composer_the_project_folder">The project folder</string>
+    <!-- Where the agent works. %1$s is the branch that is checked out there. -->
+    <string name="composer_the_project_folder_on">The project folder, on %1$s</string>
+    <!-- Where a new task works. %1$s is a branch the folder is switched to when the task starts. -->
+    <string name="composer_the_project_folder_to">The project folder, switched to %1$s</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_another_folder_on">Another folder on %1$s</string>
+    <!-- What remains of a usage limit. %1$s is a share such as 38%, %2$s the time at which the limit starts anew. -->
+    <string name="composer_left_until">%1$s left until %2$s</string>
+    <string name="composer_send_later">Send later</string>
+    <!-- Title. "It" is a new task. -->
+    <string name="composer_when_should_it_start">When should it start?</string>
+    <!-- A new task starts at once. -->
+    <string name="composer_now">Now</string>
+    <!-- A new task waits until a computer is connected again. %1$s is the computer's name. -->
+    <string name="composer_when_back">When %1$s is back</string>
+    <string name="composer_choose_a_time">Choose a time</string>
+    <!-- Spoken name of the button that plans a task for later. %1$s is a time, or a date and time. -->
+    <string name="composer_plan_for">Plan for %1$s</string>
+    <!-- Shown after a task was planned for later. %1$s is a computer's name, %2$s a time, or a date and time. -->
+    <string name="composer_starts_by_itself">Planned on %1$s: %2$s</string>
+    <!-- Opens the list of planned tasks. -->
+    <string name="composer_show_scheduled">Show</string>
+    <!-- %1$s is a computer's name. -->
+    <string name="composer_later_needs">%1$s has to be connected to plan a time.</string>
+    <!-- %1$s is a computer's name. T3 Code is the program on it. -->
+    <string name="composer_later_needs_update">Update T3 Code on %1$s to plan a time.</string>
+    <!-- Why a task with files can not be planned for later. -->
+    <string name="composer_later_is_text_only">A planned task holds only text. Take out the attachments to choose a time.</string>
+    <!-- Why this task can not be planned for later. -->
+    <string name="composer_later_is_simple">A planned task can’t work on a pull request or on chosen repositories. Change the folder to choose a time.</string>
+    <!-- Why this task can not be planned for later: another branch than the one that is checked out was chosen. -->
+    <string name="composer_later_cant_switch">A planned task can’t switch the folder to another branch. Choose the branch that is checked out, or a new worktree.</string>
+    <!-- Title. %1$s is a branch. Asked before a task is sent that switches a folder in which others may work. -->
+    <string name="composer_switch_ask">Switch to %1$s?</string>
+    <!-- %1$s is a folder, %2$s a computer's name, %3$s a branch. -->
+    <string name="composer_switch_about">This switches %1$s on %2$s to the branch %3$s.</string>
+    <!-- Stands behind the sentence before. -->
+    <string name="composer_switch_busy">Another agent is working in this folder.</string>
+    <!-- Button. Switches the branch and starts the task. -->
+    <string name="composer_switch_and_start">Switch and start</string>
+    <!-- A task was to start at a time, and that has gone by before it was sent. -->
+    <string name="composer_later_passed">That time has passed. Choose another one.</string>
+
+    <!-- Writing help. An agent on the user's computer rewrites or drafts a message in the field. -->
+    <!-- A verb: rewrites the message so that it is clear. The same word as settings_help_polish. -->
+    <string name="composer_polish">Polish</string>
+    <!-- Brings back what the user had written. -->
+    <string name="composer_undo">Undo</string>
+    <!-- A verb: an agent writes the user's next message for them. -->
+    <string name="composer_draft_a_reply">Draft a reply</string>
+    <string name="composer_neither">Not sent yet. Tap to send, hold longer to polish.</string>
+    <string name="composer_hold_send_hint">Press and hold Send to polish your words.</string>
+    <string name="composer_send_when_done">Send when it is done</string>
+    <string name="composer_send_right_away">Send right away</string>
+    <string name="composer_catch_me_up_detail">What happened and what comes next</string>
+    <string name="composer_draft_waits_agent">When the agent is done</string>
+    <string name="composer_draft_waits_you">Answer its question first</string>
+    <string name="composer_catch_me_up_waits">Nothing has happened yet</string>
+    <string name="composer_draft_a_reply_detail">Your next message, for you to check</string>
+    <!-- Shown while the message is rewritten. -->
+    <string name="composer_polishing">Polishing…</string>
+    <!-- Shown while a reply is drafted. -->
+    <string name="composer_writing_a_reply">Writing a reply…</string>
+    <!-- Offered after dictation. "Polish" stands beside it as a button. -->
+    <string name="composer_polish_what_you_said">Turn it into a clear message?</string>
+    <!-- The message was changed while an agent rewrote it. -->
+    <string name="composer_changed_meanwhile">Your message changed meanwhile, so it was left as it is.</string>
+
+    <!-- What a request says after it was answered, until it goes. -->
+    <!-- A request that was just allowed. -->
+    <string name="composer_allowed">Allowed</string>
+    <!-- A request that was just declined. -->
+    <string name="composer_declined">Declined</string>
+    <!-- An answer that was just sent. -->
+    <string name="composer_answer_sent">Sent</string>
+    <!-- A password or key that was just saved. -->
+    <string name="composer_answer_saved">Saved</string>
+    <!-- Opens a long command to its full height. -->
+    <string name="composer_show_all">Show all</string>
+    <string name="composer_open_all_to_allow">Open all of it to allow it.</string>
+    <string name="composer_too_long_to_allow_here">Too long to show on a phone. Decline it, or answer on the computer.</string>
+    <!-- The project of a new task was removed on its computer. -->
+    <string name="composer_project_is_gone">That project is gone. Choose another one.</string>
+    <string name="composer_reply">Reply</string>
+    <string name="composer_settled">Settled</string>
+    <string name="composer_reopen">Reopen</string>
+    <string name="composer_asleep">Snoozed until you wake it</string>
+    <string name="composer_asleep_for">Snoozed, %1$s left</string>
+    <string name="composer_wake">Wake</string>
+    <string name="composer_awake">Woke from snooze</string>
+    <string name="composer_add_something_while_it_works">Add something while it works</string>
+    <string name="composer_show_now">Show what happens now</string>
+    <string name="composer_memory">Memory</string>
+    <plurals name="composer_queued">
+        <item quantity="one">%d queued</item>
+        <item quantity="other">%d queued</item>
+    </plurals>
+    <string name="composer_all_models">All models</string>
+    <!-- Names of rows in the box for a new thread. Their values stand at the right: the branch it works on, and when it starts, such as Now. -->
+    <string name="composer_branch_row">Branch</string>
+    <string name="composer_start_row">Start</string>
+    <!-- The value of the row Computer. %1$s is its name. -->
+    <string name="composer_computer_away">%1$s, not connected</string>
+    <!-- Has an agent say in a few lines where the thread stands. Stands in the message box, so it should be short. -->
+    <string name="composer_catch_me_up">Catch me up</string>
+    <!-- Spoken by TalkBack. Opens “Catch me up” and “Draft a reply”. -->
+    <string name="composer_help_with_writing">Help with writing</string>
+    <string name="composer_catch_up_reading">Reading the thread…</string>
+    <!-- Three parts of “Catch me up”. The first is seen, the others are spoken as headings. -->
+    <string name="composer_where_it_stands">Where it stands</string>
+    <string name="composer_what_changed">What changed</string>
+    <string name="composer_what_to_do_next">What to do next</string>
+    <!-- Has “Catch me up” written once more. -->
+    <string name="composer_write_again">Write again</string>
+    <string name="composer_copy">Copy</string>
+    <!-- Spoken by TalkBack after “Double tap to”. -->
+    <string name="composer_show_question">show the question</string>
+    <string name="composer_into_the_message">put it into the message box</string>
+    <string name="composer_open_changes">open its changes</string>
+    <!-- %1$s is a time, a day or a date: "until Friday". Stands across from what is left of a limit. -->
+    <string name="composer_until">until %1$s</string>
+    <!-- How much of the agent's memory is in use. %1$s is a percentage. -->
+    <string name="composer_used">%1$s used</string>
+    <!-- Begins a mention of a file, a thread or a model in the message. -->
+    <string name="composer_mention">Mention</string>
+    <!-- The title of the card with everything that can be added to a message. -->
+    <string name="composer_add">Add</string>
+    <!-- Above the message box, when the agent's last answer asks several things. A touch opens them. -->
+    <plurals name="composer_questions_to_answer">
+        <item quantity="one">%d question to answer</item>
+        <item quantity="other">%d questions to answer</item>
+    </plurals>
+    <!-- Whether Polish writes in English in this project, whatever language the user writes in. Its value is On or Off. -->
+    <string name="composer_polish_in_english">Polish in English</string>
+    <!-- After a message was polished in the user's own language. Said once. -->
+    <string name="composer_in_english_offer">Would you like it in English?</string>
+    <!-- The button beside it. -->
+    <string name="composer_in_english">In English</string>
+    <!-- After Polish left one gap that only the user can fill. -->
+    <!-- Heading over the saved prompts in the list that / opens. -->
+    <string name="composer_your_prompts">Your prompts</string>
+    <string name="composer_edit_prompt">Edit prompt</string>
+    <!-- Name of the field with the words of a saved prompt. -->
+    <string name="composer_insert_prompt">Insert prompt</string>
+    <string name="composer_variable_hint">Use {{?topic}} to ask for a value when inserting this prompt.</string>
+    <string name="composer_prompt_words">Prompt</string>
+    <!-- For screen readers: the three dots of a saved prompt. -->
+    <string name="composer_prompt_more">More for %1$s</string>
+    <string name="composer_prompt_remove">Remove this prompt?</string>
+    <!-- A message written for the user leaves a place in it to them. This stands over the answers when it does not say itself what it asks. -->
+    <string name="composer_gap_what">What goes here?</string>
+    <!-- Said by a screen reader after the question of such a place, while nobody has answered it. -->
+    <string name="composer_gap_unsaid">Not answered yet</string>
+    <!-- Said by a screen reader: a touch on such a place lets the user change what stands there. -->
+    <string name="composer_gap_change">Change</string>
+    <string name="composer_key_path">Use a 1Password reference like op://vault/item/field.</string>
+    <string name="composer_key_lookup_failed">Couldn’t read this reference. Check the path and vault access on the computer.</string>
+    <string name="composer_discard_edit">Discard your changes?</string>
+    <string name="composer_discard_edit_about">The queued message stays as it was.</string>
+    <string name="composer_discard">Discard</string>
+    <string name="composer_record_over">Your last recording isn’t in a message yet. Recording again deletes it.</string>
+    <string name="composer_insert_at_cursor">Insert at cursor</string>
+    <string name="composer_undo_access_changed">Undo couldn’t finish because access to this chat changed.</string>
+</resources>

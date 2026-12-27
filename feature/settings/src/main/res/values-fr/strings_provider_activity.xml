@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Activité des fournisseurs</string>
+    <string name="settings_activity_updates">Mettre à jour automatiquement les fournisseurs</string>
+    <string name="settings_activity_checks">Vérifier l’état des fournisseurs</string>
+    <string name="settings_activity_pause">Suspendre les vérifications en arrière-plan sur batterie</string>
+    <string name="settings_activity_power">S’applique quand %1$s fonctionne sur batterie.</string>
+    <string name="settings_activity_compact">Compacter les discussions inactives</string>
+    <string name="settings_activity_return">À votre retour</string>
+    <string name="settings_activity_cache">Avant l’expiration du cache (bêta)</string>
+    <string name="settings_activity_changed">Ces réglages ou vos autorisations ont changé. Réessayez.</string>
+</resources>

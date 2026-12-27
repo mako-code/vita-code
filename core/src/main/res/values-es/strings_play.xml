@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">La propia caja tiene ojos.</string>
+    <string name="play_kelp_about">Una nutria. El borde es su agua y abre conchas.</string>
+    <string name="play_lume_about">Un trozo de la ola que dibuja cómo va todo.</string>
+    <string name="play_tod_about">Un zorro tras el borde. Su cola asoma en otro sitio.</string>
+    <string name="play_hush_about">Un búho. Gira la cabeza y no se le escapa nada.</string>
+    <string name="play_soot_about">Un gato que tira cosas por el borde.</string>
+    <string name="play_husk_about">Un cangrejo ermitaño. Su concha es una terminal diminuta.</string>
+    <string name="play_glim_about">Un caracol que deja un rastro de luz.</string>
+    <string name="play_burr_about">Un erizo que rueda por el borde al trabajar.</string>
+    <string name="play_dunlin_about">Un ave de playa, siempre ocupada.</string>
+    <string name="play_bluff_about">Una ballena, demasiado grande para la caja.</string>
+    <string name="play_plume_about">Una medusa. Respira al ritmo en que piensa el modelo.</string>
+    <string name="play_cirrus_about">Una nube con su tiempo. Trabajar es llover.</string>
+    <string name="play_skiff_about">Un barco de papel. El mar se agita con el trabajo.</string>
+    <string name="play_skerry_about">Un faro. Gira mientras el agente trabaja.</string>
+    <string name="play_wick_about">Un farol. La llama vive dentro.</string>
+    <string name="play_simmer_about">Una tetera que rompe a hervir.</string>
+    <string name="play_cog_about">Un escarabajo de cuerda que el trabajo pone en marcha.</string>
+    <string name="play_fold_about">Una liebre de papel. Sus orejas lo dicen todo.</string>
+    <string name="play_crease_about">Una grulla de papel que aletea al trabajar.</string>
+    <string name="play_sprig_about">Una planta. Cada tarea hecha hoy es una hoja.</string>
+    <string name="play_other_waits">%1$s te necesita</string>
+    <string name="play_opens">Abrir su lugar</string>
+    <string name="play_stroke">Acariciar</string>
+    <string name="play_treat">Lanzar una golosina</string>
+    <string name="play_treat_none">Cada deseo cumplido trae una</string>
+    <string name="play_tap">Tocar</string>
+</resources>

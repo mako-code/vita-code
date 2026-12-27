@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">已标为已读</string>
+    <string name="app_alert_settled">已搞定</string>
+    <string name="app_alert_changed">对话已更新。打开即可查看新内容。</string>
+</resources>

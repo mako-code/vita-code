@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Добавить агента</string>
+    <string name="agent_edit">Управление агентами</string>
+    <string name="agent_local">Локальная команда ACP</string>
+    <string name="agent_local_note">Запуск программы, уже установленной на компьютере.</string>
+    <string name="agent_chatgpt">Используйте подписку ChatGPT. T3 Code установит Codex и будет управлять им.</string>
+    <string name="agent_existing">Использовать установленную команду Codex.</string>
+    <string name="agent_configure">Настроить %1$s</string>
+    <string name="agent_computer">Использовать на этих компьютерах</string>
+    <string name="agent_identity">Имя аккаунта</string>
+    <string name="agent_color">Цвет, например #36A395</string>
+    <string name="agent_config">Папка настроек</string>
+    <string name="agent_second">Отдельная папка аккаунта</string>
+    <string name="agent_launch">Параметры запуска</string>
+    <string name="agent_argument">Аргумент %1$d</string>
+    <string name="agent_arg_add">Добавить аргумент</string>
+    <string name="agent_arg_remove">Удалить аргумент %1$d</string>
+    <string name="agent_args">Аргументы</string>
+    <string name="agent_invalid_color">После # введите шесть цифр или букв от A до F.</string>
+    <string name="agent_invalid_variable">Начните с буквы или _. Используйте до 128 латинских букв, цифр и знаков подчёркивания.</string>
+    <string name="agent_saved_name">Чтобы переименовать сохранённый секрет, введите значение ещё раз.</string>
+    <string name="agent_trusted">Команда будет запущена на %1$s с вашими правами. Используйте только проверенные программы.</string>
+    <string name="agent_failed">Не удалось сохранить на %1$s. Проверьте список перед повтором.</string>
+    <string name="agent_saved">Сохранено на %1$s</string>
+    <string name="agent_reset">Сбросить настройки</string>
+    <string name="agent_remove_detail">Список моделей изменится для всех пользователей %1$s. Чаты сохранятся.</string>
+    <string name="agent_advanced">Дополнительные параметры</string>
+</resources>

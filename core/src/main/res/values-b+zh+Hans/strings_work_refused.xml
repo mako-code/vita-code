@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">后台任务仍在运行。请等任务结束或停止任务后再发送。</string>
+    <string name="core_background_stop">停止后台任务？</string>
+    <string name="core_background_effect">这会停止“%1$s”中的后台任务。你的草稿将保留，方便你稍后发送。</string>
+    <string name="core_background_changed">任务或你的访问权限已更改。未停止任何任务。</string>
+</resources>

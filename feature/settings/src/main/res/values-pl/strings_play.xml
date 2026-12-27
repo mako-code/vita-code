@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Zwierzaki i świętowanie</string>
+    <string name="settings_terms_play">zwierzaki i świętowanie,zwierzak,zwierzaki,maskotka,zwierzę,towarzysz,konfetti,świętowanie,zabawa,śnieg,pora roku,zima,wydra,kot,sowa,lis,poziom,xp,doświadczenie,rośnie,osiągnięcia,odznaki,znaleziska,życzenia,ubrania,ubranie,szafa,strój,czapka,szalik,okulary</string>
+    <string name="settings_play_pet">Zwierzak</string>
+    <string name="settings_play_pet_detail">Siedzi na polu wiadomości i pokazuje, jak idzie agentowi.</string>
+    <string name="settings_play_none">Brak</string>
+    <string name="settings_play_waits">Pokazuj, kto jeszcze czeka</string>
+    <string name="settings_play_waits_detail">Gdy czeka inny wątek, obok zwierzaka staje jego projekt. Dotknij go, aby tam przejść.</string>
+    <string name="settings_play_celebrate">Świętowanie</string>
+    <string name="settings_play_celebrate_detail">Gdy pull request zostanie scalony, testy przejdą po błędzie, skończy się długie zadanie albo nic nie jest już otwarte. Nigdy, gdy coś na ciebie czeka.</string>
+    <string name="settings_play_off">Wył.</string>
+    <string name="settings_play_subtle">Dyskretnie</string>
+    <string name="settings_play_full">W pełni</string>
+    <string name="settings_play_show">Pokaż</string>
+    <string name="settings_play_snow">Śnieg w grudniu</string>
+    <string name="settings_play_snow_detail">Osiada na polu wiadomości, gdy nic się nie dzieje. Pisanie go strząsa.</string>
+</resources>

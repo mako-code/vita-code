@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_limits_failed">无法读取 %1$s 上的账户限额。</string>
+</resources>

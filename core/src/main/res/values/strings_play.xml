@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">The box itself has eyes.</string>
+    <string name="play_kelp_about">An otter. The edge is its water, and it cracks shells.</string>
+    <string name="play_lume_about">A strip of the wave that writes how things stand.</string>
+    <string name="play_tod_about">A fox behind the edge. Its tail shows up elsewhere.</string>
+    <string name="play_hush_about">An owl. It turns its head and misses nothing.</string>
+    <string name="play_soot_about">A cat that pushes things off the edge.</string>
+    <string name="play_husk_about">A hermit crab. Its shell is a tiny terminal.</string>
+    <string name="play_glim_about">A snail that leaves a trail of light.</string>
+    <string name="play_burr_about">A hedgehog that rolls along the edge at work.</string>
+    <string name="play_dunlin_about">A shore bird, always busy.</string>
+    <string name="play_bluff_about">A whale, far too big for the box.</string>
+    <string name="play_plume_about">A jellyfish. It breathes as fast as the model thinks.</string>
+    <string name="play_cirrus_about">A cloud with weather. Work is rain.</string>
+    <string name="play_skiff_about">A paper boat. The sea is as rough as the work.</string>
+    <string name="play_skerry_about">A lighthouse. It turns while the agent works.</string>
+    <string name="play_wick_about">A lantern. The flame is who lives in it.</string>
+    <string name="play_simmer_about">A kettle that comes to the boil.</string>
+    <string name="play_cog_about">A clockwork beetle, wound up by the work.</string>
+    <string name="play_fold_about">A paper hare. Its ears say everything.</string>
+    <string name="play_crease_about">A paper crane that beats its wings at work.</string>
+    <string name="play_sprig_about">A plant. Each task done today is a leaf.</string>
+    <string name="play_other_waits">%1$s needs you</string>
+    <string name="play_opens">Open its place</string>
+    <string name="play_stroke">Pet</string>
+    <string name="play_treat">Throw a treat</string>
+    <string name="play_treat_none">Each wish that comes true brings one</string>
+    <string name="play_tap">Tap</string>
+</resources>

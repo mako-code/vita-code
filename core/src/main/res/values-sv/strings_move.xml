@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">Från %1$s till %2$s</string>
+    <string name="core_move_not_chosen">Inte vald än</string>
+    <string name="core_move_no_access">Den här telefonen får inte flytta trådar på %1$s.</string>
+    <string name="core_move_none_ready">Ingen av de här datorerna kan ta emot tråden än.</string>
+    <string name="core_move_choose_computer">Välj en dator först.</string>
+    <string name="core_move_choose_project">Välj ett projekt på %1$s först.</string>
+    <string name="core_move_after_turn">Flytten börjar när den pågående omgången är klar.</string>
+</resources>

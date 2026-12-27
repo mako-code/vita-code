@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">ペットの名前</string>
+    <string name="room_share">画像を共有</string>
+    <string name="room_failed">画像を共有できませんでした</string>
+    <string name="room_next">次の目標</string>
+    <string name="room_today">今日</string>
+    <string name="room_secret">まだ秘密</string>
+    <string name="room_start">ペットを選びましょう。メッセージを送ったり、返信を読んだり、お世話をしたりすると育ちます。</string>
+    <string name="room_empty">ペットが散歩で見つけたものを持ち帰ります。</string>
+    <string name="room_wishes">今日のお願い</string>
+    <string name="room_outfits">着せ替え</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">レベル%1$dまで</string>
+    <string name="room_spurt">次の成長</string>
+    <string name="room_grown">立派に成長</string>
+    <string name="room_last">最後のレベル</string>
+    <string name="room_done">達成</string>
+    <string name="room_at_level">ペットがレベル%1$dになったら</string>
+    <string name="room_latest">最近達成</string>
+    <string name="room_all">すべて</string>
+</resources>

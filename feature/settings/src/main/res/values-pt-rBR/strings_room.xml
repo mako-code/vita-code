@@ -1,0 +1,21 @@
+<resources>
+    <string name="room_name">Nome do bichinho</string>
+    <string name="room_share">Compartilhar imagem</string>
+    <string name="room_failed">Não foi possível compartilhar a imagem</string>
+    <string name="room_next">Próximas</string>
+    <string name="room_today">Hoje</string>
+    <string name="room_secret">Ainda ocultos</string>
+    <string name="room_start">Escolha um bichinho. Ele cresce quando você envia mensagens, lê respostas e cuida dele.</string>
+    <string name="room_empty">Seu bichinho traz coisas dos passeios.</string>
+    <string name="room_wishes">Desejos de hoje</string>
+    <string name="room_outfits">Acessórios</string>
+    <string name="room_xp">%1$d XP</string>
+    <string name="room_to_level">Para o nível %1$d</string>
+    <string name="room_spurt">Vai crescer mais</string>
+    <string name="room_grown">Já cresceu</string>
+    <string name="room_last">Último nível</string>
+    <string name="room_done">Feito</string>
+    <string name="room_at_level">Quando um bichinho chegar ao nível %1$d</string>
+    <string name="room_latest">Mais recentes</string>
+    <string name="room_all">Todas</string>
+</resources>

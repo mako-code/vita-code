@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Agenten-Thread löschen</string>
+    <string name="thread_child_confirm">„%1$s“ mit Nachrichten, Nebenchats und untergeordneten Agenten löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="thread_child_changed">Der Agentenstatus oder dein Zugriff hat sich geändert. Es wurde nichts gelöscht.</string>
+</resources>

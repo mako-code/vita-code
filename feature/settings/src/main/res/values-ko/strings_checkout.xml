@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">모든 체크아웃을 삭제하면 이 프로젝트에서 전송하지 않은 작업도 삭제됩니다.</string>
+    <string name="settings_project_drafts_moved">전송하지 않은 작업은 이 프로젝트의 남은 체크아웃으로 이동합니다.</string>
+</resources>

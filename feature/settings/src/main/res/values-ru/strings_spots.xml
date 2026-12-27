@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">Размер текста</string>
+    <string name="settings_spot_code_size">Размер кода</string>
+    <string name="settings_spot_code_font">Шрифт кода</string>
+    <string name="settings_spot_terminal_size">Размер текста в терминале</string>
+    <string name="settings_look">Вид</string>
+    <string name="settings_point_unit">пт</string>
+    <string name="settings_help_each_model">Модель для каждой задачи</string>
+    <string name="settings_help_each_same">Одна для всех</string>
+    <string name="settings_help_sends">Что отправляется: %1$s</string>
+    <string name="settings_help_remove_title">Удалить все вспомогательные треды?</string>
+    <string name="settings_revoke_one">Снова спрашивать перед %1$s?</string>
+    <string name="settings_revoke_all_title">Снова спрашивать перед каждым?</string>
+    <string name="settings_storage_pictures_title">Очистить сохранённые изображения?</string>
+    <string name="settings_licenses_kind">Лицензия</string>
+    <string name="settings_worktrees_new">Новые рабочие деревья</string>
+    <string name="settings_check_version">Проверить обновления</string>
+    <string name="settings_copy">Копировать</string>
+    <string name="settings_folder_remove_action">Убрать из проекта</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d отличается</item>
+        <item quantity="few">%1$d отличаются</item>
+        <item quantity="many">%1$d отличаются</item>
+        <item quantity="other">%1$d отличается</item>
+    </plurals>
+    <string name="settings_terms_aloud">чтение вслух,синтез речи,речь,голос,скорость,воспроизведение в фоне,пропускать блоки кода,предпрослушивание,тайминг слов,поставщик речи,локальная модель,ключ api</string>
+    <string name="settings_terms_notifications">уведомления,push,оповещения,оповещения агентов</string>
+    <string name="settings_terms_language">язык,русский,перевод</string>
+</resources>

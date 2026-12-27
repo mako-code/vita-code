@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Text cleanup model</string>
+    <string name="settings_cleanup_default">Follow T3’s text model</string>
+    <string name="settings_cleanup_detail">Automatic and matching choices use this model without starting a chat. It also cleans up dictation on %1$s.</string>
+    <string name="settings_cleanup_read_only">You can’t change this setting here.</string>
+    <string name="settings_cleanup_confirm">Change text cleanup on %1$s?</string>
+    <string name="settings_cleanup_effect">This sets the cleanup model to %1$s for everyone using this computer. It affects dictation and automatic writing help.</string>
+    <string name="settings_cleanup_changed">The computer’s settings changed. Review them and try again.</string>
+</resources>

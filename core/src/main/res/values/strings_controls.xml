@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared controls. Most of these are only spoken by TalkBack. -->
+<resources>
+    <string name="core_cancel">Cancel</string>
+    <string name="core_back">Back</string>
+    <!-- State of a switch. -->
+    <string name="core_on">On</string>
+    <string name="core_off">Off</string>
+    <string name="core_new_thread">New thread</string>
+    <string name="core_settings">Settings</string>
+    <!-- Spoken: the list of the places of the app that the bar opens, and what a tap on the bar does. -->
+    <string name="core_places">Places</string>
+    <string name="core_show_places">Show all places</string>
+    <!-- Buttons on wide windows, for what is open beside a conversation. Spoken by TalkBack. -->
+    <string name="core_pane_grow">Fill the window</string>
+    <string name="core_pane_shrink">Put back beside the rest</string>
+    <string name="core_close">Close</string>
+    <!-- A day in words. The time is chosen below it. -->
+    <string name="core_dial_tonight">Tonight</string>
+    <!-- A day in words and how far away it is: "Tonight, in 6h 26m". -->
+    <string name="core_dial_when">%1$s, in %2$s</string>
+    <!-- The next three are spoken by TalkBack. -->
+    <string name="core_dial_day">Choose a day</string>
+    <string name="core_dial_time">Choose a time</string>
+    <string name="core_dial_type">Type a time</string>
+    <string name="core_clear_search">Clear search</string>
+</resources>

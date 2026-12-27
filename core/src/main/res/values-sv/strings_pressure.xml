@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">%1$s har ont om minne</string>
+    <string name="core_pressure_disk">%1$s har nästan slut på diskutrymme</string>
+    <string name="core_pressure_io">%1$s väntar på sin disk</string>
+    <string name="core_pressure_cpu">%1$s är överbelastad</string>
+    <string name="core_pressure_memory_about">Agenter får vänta medan systemet frigör minne, så de kan sluta svara. Att stoppa den största underlättar för resten.</string>
+    <string name="core_pressure_mac_usage">Agenter och deras verktyg använder ungefär %1$s på den här Mac-datorn.</string>
+    <string name="core_pressure_mac">Agenter och deras verktyg räknas in i den här Mac-datorns minne.</string>
+    <string name="core_pressure_disk_left">%1$s kvar. Agenter misslyckas när disken är full. Ta bort worktrees som du inte längre behöver.</string>
+    <string name="core_pressure_disk_about">Agenter misslyckas när disken är full. Ta bort worktrees som du inte längre behöver.</string>
+    <string name="core_pressure_cpu_about">Vissa uppgifter väntar på en ledig processor.</string>
+    <string name="core_pressure_io_about">Vissa uppgifter väntar på att disken ska läsa eller skriva.</string>
+    <string name="core_agent_shared">%1$s (delad)</string>
+    <plurals name="core_cores">
+        <item quantity="one">%1$s kärna</item>
+        <item quantity="other">%1$s kärnor</item>
+    </plurals>
+</resources>

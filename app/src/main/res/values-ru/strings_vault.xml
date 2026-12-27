@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Сейчас не удаётся прочитать ваши компьютеры. Они сохранены. Если это не пройдёт, перезагрузите телефон.</string>
+    <string name="app_vault_waiting">Сейчас не удаётся прочитать часть сохранённого на телефоне. Данные на месте. Если это не пройдёт, перезагрузите телефон.</string>
+    <string name="app_vault_try">Повторить сейчас</string>
+    <string name="app_vault_lost_signins">Сохранённые на телефоне входы больше не читаются. Выполните сопряжение компьютеров заново.</string>
+    <string name="app_vault_lost">Часть сохранённого на телефоне больше не читается.</string>
+    <string name="app_vault_unsaved">Vita Code не удалось сохранить данные на телефоне. Освободите немного места. Приложение повторит попытку само.</string>
+</resources>

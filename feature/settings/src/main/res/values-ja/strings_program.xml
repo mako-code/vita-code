@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">プログラム</string>
+    <string name="program_recommended">%1$s をインストール</string>
+    <string name="program_reinstall">再インストール</string>
+    <string name="program_failed">変更を確認できませんでした。再試行する前にコンピュータ上のプログラムを確認してください。</string>
+    <string name="program_unavailable">インストール状況を取得できませんでした。</string>
+    <string name="program_restart">バージョン %1$s がまだ動作中です。新しいバージョンを使うにはコンピュータでプログラムを再起動してください。</string>
+    <string name="program_kept">ログイン情報とスレッドの履歴は保持されます。</string>
+    <string name="program_installer">提供元のインストーラがこのコンピュータのシェル設定を変更する場合があります。</string>
+    <string name="program_install_ask">%2$s に %1$s をインストールしますか？</string>
+    <string name="program_update_ask">%2$s の %1$s を更新しますか？</string>
+    <string name="program_remove_ask">%2$s からダウンロードした %1$s を削除しますか？</string>
+    <string name="program_unpack">展開中</string>
+    <string name="program_progress">ダウンロード中 · %1$d%%</string>
+    <string name="program_downloading">ダウンロード中</string>
+    <string name="program_stop">インストールをキャンセル</string>
+    <string name="program_remove">ダウンロードしたコピーを削除</string>
+    <string name="program_managed">管理対象のコピーをインストール</string>
+</resources>

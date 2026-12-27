@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">Wymagaj zatwierdzania urządzeń</string>
+    <string name="share_approval_note">Nowe urządzenia wymagają zatwierdzenia przed użyciem T3 Connect.</string>
+    <string name="share_tunnel">Tunel T3 Connect</string>
+    <string name="share_tunnel_note">Połącz się z tym komputerem spoza jego sieci.</string>
+    <string name="share_preview">Tunele podglądu</string>
+    <string name="share_preview_note">Zezwól na łącza do lokalnych serwerów deweloperskich przez tunel.</string>
+    <string name="share_activity">Aktywność agentów</string>
+    <string name="share_activity_note">Wysyłaj aktywność agentów do T3 Connect na potrzeby powiadomień.</string>
+    <string name="share_webhooks">Zachowuj webhooki offline</string>
+    <string name="share_webhooks_note">T3 Connect przechowuje przychodzące webhooki do ponownego połączenia z komputerem.</string>
+    <string name="share_absent">Ten komputer nie jest już sparowany.</string>
+    <string name="share_denied">Ten telefon nie może zmienić tego ustawienia.</string>
+    <string name="share_policy">Tym ustawieniem zarządza Twoja organizacja.</string>
+    <string name="share_sign_in">Zaloguj się do T3 Connect, aby wprowadzić zmiany.</string>
+    <string name="share_other">Połączono z innym kontem T3 Connect.</string>
+    <string name="share_host">Skonfiguruj to na komputerze.</string>
+    <string name="share_protected">Najpierw połącz się przez HTTPS.</string>
+    <string name="share_stop">Najpierw wyłącz aktywność agentów.</string>
+    <string name="share_applies">Dotyczy %1$s</string>
+    <string name="share_read">Nie udało się wczytać ustawień T3 Connect na %1$s.</string>
+    <string name="share_client">Najpierw skonfiguruj tunel na %1$s.</string>
+    <string name="share_failed">Nie udało się potwierdzić zmiany na %1$s. Sprawdź bieżące ustawienie przed kolejną próbą.</string>
+    <string name="share_disconnect">Urządzenia korzystające z tego tunelu mogą utracić dostęp, w tym ten telefon.</string>
+    <string name="share_allow">Nowe urządzenia będą mogły korzystać z T3 Connect bez Twojego zatwierdzenia.</string>
+    <string name="share_check_permissions">Nie udało się sprawdzić uprawnień tego telefonu na komputerze %1$s.</string>
+</resources>

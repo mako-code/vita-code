@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">Очистить</string>
+    <string name="live_point_unit">пт</string>
+    <string name="live_clear_cookies_question">Удалить все файлы cookie?</string>
+    <string name="live_clear_cache_question">Очистить кэш?</string>
+    <string name="live_close_tab_question">Закрыть эту вкладку?</string>
+    <string name="live_device_apps_word">Приложения</string>
+    <string name="live_device_rotate_word">Повернуть</string>
+    <string name="live_shut_down_question">Выключить %1$s?</string>
+    <string name="live_shut_down_yes">Выключить</string>
+</resources>

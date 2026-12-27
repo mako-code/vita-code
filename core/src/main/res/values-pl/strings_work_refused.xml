@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Praca w tle nadal trwa. Poczekaj na jej zakończenie lub zatrzymaj ją przed ponownym wysłaniem.</string>
+    <string name="core_background_stop">Zatrzymać pracę w tle?</string>
+    <string name="core_background_effect">Spowoduje to zatrzymanie pracy w tle w wątku „%1$s”. Szkic pozostanie tu do wysłania.</string>
+    <string name="core_background_changed">Praca lub Twoje uprawnienia uległy zmianie. Niczego nie zatrzymano.</string>
+</resources>

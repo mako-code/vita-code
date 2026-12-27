@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_widget_example_head">1개 확인 필요</string>
+    <string name="app_widget_example_1">결제 오류 수정</string>
+    <string name="app_widget_example_2">환불 테스트 작성</string>
+    <string name="app_widget_example_3">시작 페이지 업데이트</string>
+</resources>

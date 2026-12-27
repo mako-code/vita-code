@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">处理器</string>
+    <string name="health_memory">内存</string>
+    <string name="health_disk">磁盘</string>
+    <string name="health_system">系统磁盘</string>
+    <string name="health_t3">%1$s（T3）</string>
+    <string name="health_of">%1$s / %2$s</string>
+    <string name="health_free">剩余 %1$s</string>
+    <string name="health_measured">%1$s测量</string>
+    <string name="health_say_processor">处理器，已使用 %1$s</string>
+    <string name="health_say_unmeasured">处理器，尚未测量</string>
+    <string name="health_say_memory">内存，已使用 %1$s，共 %2$s</string>
+    <string name="health_say_disk">%1$s，剩余 %2$s，共 %3$s</string>
+    <string name="health_busy">占用 %1$s</string>
+    <string name="health_full">内存 %1$s</string>
+    <string name="health_short_memory">内存不足</string>
+    <string name="health_short_disk">磁盘空间即将用尽</string>
+    <string name="health_short_io">正在等待磁盘</string>
+    <string name="health_short_cpu">负载过高</string>
+    <string name="health_short_over">又有余量了</string>
+</resources>

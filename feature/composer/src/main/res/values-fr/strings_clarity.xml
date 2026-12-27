@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">Destination : %1$s</string>
+    <string name="composer_browse">Parcourir les dépôts</string>
+    <string name="composer_browse_on">Parcourir les dépôts %1$s</string>
+    <string name="composer_clones_to">Clonage sur %1$s</string>
+    <string name="composer_clone_link_to">Cloner depuis un lien sur %1$s</string>
+    <string name="composer_path_on">Sur %1$s : %2$s</string>
+    <string name="composer_group_prompt">Prompt</string>
+    <string name="composer_group_conversation">Conversation</string>
+    <string name="composer_recent_models">Récents</string>
+    <string name="composer_other_models">Autres modèles</string>
+    <string name="composer_applies_task">Les modifications s’appliquent à cette tâche.</string>
+    <string name="composer_applies_next">Les modifications s’appliquent à partir de votre prochain message, pas à l’exécution en cours.</string>
+    <string name="composer_applies_queued">Les options du modèle s’appliquent à ce message en file d’attente. Les autorisations et la planification s’appliquent à partir de votre prochain message.</string>
+    <string name="composer_reset_overrides">Réinitialiser</string>
+    <string name="composer_changed_from">Avant : %1$s</string>
+    <string name="composer_show_changes">Afficher les modifications</string>
+    <string name="composer_original">Original</string>
+    <string name="composer_suggested">Suggestion</string>
+    <string name="composer_apply">Appliquer</string>
+    <string name="composer_use_original">Garder l’original</string>
+    <string name="composer_mode_words">Voix en texte</string>
+    <string name="composer_mode_sound">Audio joint</string>
+    <string name="composer_allow_once_covers">« Autoriser une fois » ne vaut que pour cette demande.</string>
+    <string name="composer_request_on">Sur %1$s</string>
+    <string name="composer_request_on_in">Sur %1$s dans %2$s</string>
+    <string name="composer_side_chat_of">Discussion annexe de %1$s</string>
+    <string name="composer_return">Revenir</string>
+    <string name="composer_working_for">Travaille pour %1$s</string>
+    <string name="composer_worked_for">A travaillé pour %1$s</string>
+</resources>

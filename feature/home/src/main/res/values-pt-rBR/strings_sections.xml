@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Recolher</string>
+    <string name="home_expand">Expandir</string>
+    <string name="home_collapsed">Recolhido</string>
+    <string name="home_expanded">Expandido</string>
+    <string name="home_collapse_all">Recolher tudo</string>
+    <string name="home_expand_all">Expandir tudo</string>
+    <string name="home_select_visible">Selecionar visíveis</string>
+    <string name="home_arrange_includes">Inclui conversas de seções recolhidas.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d aguardando</item>
+        <item quantity="many">%1$d aguardando</item>
+        <item quantity="other">%1$d aguardando</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d não lida</item>
+        <item quantity="many">%1$d não lidas</item>
+        <item quantity="other">%1$d não lidas</item>
+    </plurals>
+</resources>

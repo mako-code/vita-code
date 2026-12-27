@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_news_from">Nowości z: %s</string>
+    <string name="push_out_of_reach">Ten telefon nie może się teraz z nim połączyć.</string>
+</resources>

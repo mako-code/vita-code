@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">エージェントのスレッドを削除</string>
+    <string name="thread_child_confirm">「%1$s」とそのメッセージ、サイドチャット、配下のエージェントを削除しますか？この操作は取り消せません。</string>
+    <string name="thread_child_changed">エージェントの状態またはアクセス権が変わりました。何も削除されていません。</string>
+</resources>

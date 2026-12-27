@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Modell für Textkorrektur</string>
+    <string name="settings_cleanup_default">Textmodell von T3 übernehmen</string>
+    <string name="settings_cleanup_detail">Automatisch oder mit derselben Auswahl schreibt dieses Modell ohne neuen Chat. Es korrigiert auch Diktate auf %1$s.</string>
+    <string name="settings_cleanup_read_only">Diese Einstellung kannst du hier nicht ändern.</string>
+    <string name="settings_cleanup_confirm">Textkorrektur auf %1$s ändern?</string>
+    <string name="settings_cleanup_effect">Für alle, die diesen Computer nutzen, wird %1$s zur Textkorrektur verwendet. Das betrifft Diktate und die automatische Schreibhilfe.</string>
+    <string name="settings_cleanup_changed">Die Einstellungen des Computers haben sich geändert. Prüfe sie und versuche es erneut.</string>
+</resources>

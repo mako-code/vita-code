@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">Update all agents</string>
+    <string name="program_all_note">These programs will be updated for everyone on the computers below. Keep this sheet open until the updates finish.</string>
+    <string name="program_all_start">Start updates</string>
+</resources>

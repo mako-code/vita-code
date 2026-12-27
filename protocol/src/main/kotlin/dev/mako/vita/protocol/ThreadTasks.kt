@@ -1,0 +1,99 @@
+package dev.mako.vita.protocol
+
+
+/** The agent's own list of what it is doing, from its latest update. */
+data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanation: String?, val updatedAt: Long) {
+    val done: Int get() = steps.count { it.status == "completed" }
+    val current: PlanStep? get() = steps.firstOrNull { it.status == "running" } ?: steps.firstOrNull { it.status != "completed" }
+    val finished: Boolean get() = done == steps.size
+}
+
+/** Only what tells how far an agent is with its list. A conversation can be megabytes, and Home asks for ten of them. */
+fun ThreadState.onlyPlans() = ThreadState(sequence = sequence, eventLogId = eventLogId, resumes = resumes, live = live, runs = runs, items = items.filter { it.type == TodoList })
+
+private const val TodoList = "todo_list"
+
+/** The newest list with steps in it. A later turn can go on with a list an earlier one wrote. */
+fun ThreadState.taskList(): TaskList? {
+    val undone = runs.filter { it.status == "rolled_back" }.mapTo(HashSet()) { it.id }
+    val item = items.filter { it.type == TodoList && it.runId !in undone }.maxByOrNull { it.updatedAt } ?: return null
+    if (item.steps.isEmpty()) return null
+    return TaskList(item.runId, item.steps.map { it.copy(text = plainLine(it.text)) }, item.explanation, item.updatedAt)
+}
+
+/** A place the conversation can go back to: the moment before one of the user's messages. */
+data class RewindPoint(
+    val checkpointId: String,
+    val scopeId: String,
+    /** Whether the files can go back as well. */
+    val files: Boolean,
+    /** Files changed since, by path. */
+    val changed: List<CheckpointFile>,
+    /** How many of the user's messages go away with it. */
+    val messages: Int,
+    /** The first turn that goes. */
+    val run: String,
+)
+
+/**
+ * Finds the saved state right before [messageId] was answered. Null for a message that joined a
+ * running turn, for one that never ran, and where nothing was saved.
+ */
+fun ThreadState.rewindBefore(messageId: String): RewindPoint? {
+    val item = rows.lastOrNull { it.visibility == "local" && it.item.type == "user_message" && it.item.messageId == messageId }?.item ?: return null
+    if (item.inputIntent == "steer" || item.inputIntent == "promoted_queued_to_steer") return null
+    val run = runs.lastOrNull { it.id == item.runId } ?: return null
+    if (run.held || runs.any { it.active }) return null
+    val target = run.ordinal - 1
+    val repositories = checkpointScopes.filter { !it["repositoryPath"].str().isNullOrEmpty() }.mapNotNullTo(HashSet()) { it["id"].str() }
+    val checkpoint = checkpoints.lastOrNull { point ->
+        point.scopeId !in repositories && point.status != "stale" && (
+            point.appRunOrdinal?.toLong() == target ||
+                (point.appRunOrdinal == null && point.ordinalWithinScope.toLong() == target && (target == 0L || point.conversationOnly))
+            )
+    } ?: return null
+    val later = runs.filter { it.ordinal >= run.ordinal && it.status != "rolled_back" }.mapTo(HashSet()) { it.id }
+    val files = checkpoints.filter { it.runId in later && it.status == "ready" && it.scopeId !in repositories }.flatMap { it.files }
+        .groupBy { it.path }.map { (path, same) -> CheckpointFile(path, same.last().kind, same.sumOf { it.additions }, same.sumOf { it.deletions }) }
+    return RewindPoint(
+        checkpoint.id, checkpoint.scopeId, files = checkpoint.status == "ready" && !checkpoint.conversationOnly, changed = files,
+        messages = rows.count { it.item.type == "user_message" && it.item.runId in later },
+        run = run.id,
+    )
+}
+
+/** Whether the conversation is back at [point], and everything from there on is gone. */
+fun ThreadState.isBackAt(point: RewindPoint): Boolean = runs.none { it.id == point.run && it.status != "rolled_back" }
+
+/** Whether a fork was merged into this thread and waits for the next message, which takes it along. One with an error never goes. */
+val ThreadState.mergeWaits: Boolean
+    get() = transfers.any { it.type == "merge_back" && it.status == "pending" && it.targetThreadId == thread["id"].str() && it.error == null }
+
+/** Run order on the wire is not guaranteed. Avoid a filtered list for every streamed update. */
+inline fun ThreadState.newestRun(accept: (Run) -> Boolean): Run? {
+    var newest: Run? = null
+    for (run in runs) if (accept(run) && (newest == null || run.ordinal > newest.ordinal)) newest = run
+    return newest
+}
+
+/**
+ * The newest run a fork can start from. None while the agent works, since what it does now would be missing. A run
+ * that only waits for its files to be saved has ended for the agent.
+ */
+fun ThreadState.forkableRun(): Run? {
+    if (activeRun?.let { it.status != "waiting" } == true) return null
+    return newestRun { it.status == "completed" || it.status == "waiting" || (it.status in endedEarly && it.startedAt != null) }
+}
+
+private val endedEarly = setOf("interrupted", "failed", "cancelled")
+
+/** Whether a new thread can start from this answer. Only a provider known to be unable says no. */
+fun ThreadState.canForkFrom(item: TurnItem): Boolean {
+    if (item.type != "assistant_message" || item.runId == null || item.status != "completed") return false
+    val sessionId = providerThreads.lastOrNull { it["id"].str() == item.providerThreadId }?.get("providerSessionId").str() ?: return true
+    val can = providerSessions.lastOrNull { it["id"].str() == sessionId }?.get("capabilities").obj() ?: return true
+    val threads = can["threads"].obj()
+    val native = threads?.get("canForkThread").bool() == true && threads?.get("canForkFromTurn").bool() == true &&
+        can["identity"].obj()?.get("nativeThreadIds").str() == "strong"
+    return native || can["context"].obj()?.get("supportsFullThreadHandoff").bool() == true
+}

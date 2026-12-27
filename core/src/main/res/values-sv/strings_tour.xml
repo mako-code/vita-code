@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Ett fält för alla platser</string>
+    <string name="core_tour_bar_line">Tryck på namnet för att gå någon annanstans, på plus för något nytt.</string>
+    <string name="core_tour_rail_line">Allt finns här vid sidan. Plus börjar något nytt.</string>
+    <string name="core_tour_thread">Håll på en tråd</string>
+    <string name="core_tour_thread_line">Allt i en meny: fäst, snooza, klarmarkera.</string>
+    <string name="core_tour_answer">Svara direkt här</string>
+    <string name="core_tour_answer_line">Tillåt eller avböj, så fortsätter agenten.</string>
+    <string name="core_tour_send">Håll på Skicka för att putsa</string>
+    <string name="core_tour_send_line">Skriv som det kommer. Håll på Skicka så får texten ordning.</string>
+    <string name="core_tour_push">Skjut rubriken åt sidan</string>
+    <string name="core_tour_push_line">Nästa chatt som arbetar eller väntar kommer fram.</string>
+    <string name="core_tour_model">Välj vem som gör jobbet</string>
+    <string name="core_tour_model_line">Tryck på modellen för att byta den eller hur mycket den tänker.</string>
+    <string name="core_tour_count">%1$d av %2$d</string>
+    <string name="core_tour_leave">Avsluta turen</string>
+    <string name="core_tour_next">Nästa</string>
+    <string name="core_tour_done">Klar</string>
+</resources>

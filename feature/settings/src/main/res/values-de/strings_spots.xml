@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">Textgröße</string>
+    <string name="settings_spot_code_size">Codegröße</string>
+    <string name="settings_spot_code_font">Codeschrift</string>
+    <string name="settings_spot_terminal_size">Textgröße im Terminal</string>
+    <string name="settings_look">Aussehen</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">Modell für jede Aufgabe</string>
+    <string name="settings_help_each_same">Für alle gleich</string>
+    <string name="settings_help_sends">Gesendet wird: %1$s</string>
+    <string name="settings_help_remove_title">Alle Hilfs-Threads entfernen?</string>
+    <string name="settings_revoke_one">Vor %1$s wieder fragen?</string>
+    <string name="settings_revoke_all_title">Vor jedem wieder fragen?</string>
+    <string name="settings_storage_pictures_title">Gespeicherte Bilder löschen?</string>
+    <string name="settings_licenses_kind">Lizenz</string>
+    <string name="settings_worktrees_new">Neue Worktrees</string>
+    <string name="settings_check_version">Nach einem Update suchen</string>
+    <string name="settings_copy">Kopieren</string>
+    <string name="settings_folder_remove_action">Aus dem Projekt entfernen</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d anders</item>
+        <item quantity="other">%1$d anders</item>
+    </plurals>
+    <string name="settings_terms_aloud">vorlesen,text to speech,sprachausgabe,stimme,sprache,geschwindigkeit,tempo,wiedergabe im hintergrund,codeblöcke überspringen,vorschau,wort-timing,anbieter,lokales modell,api-schlüssel</string>
+    <string name="settings_terms_notifications">benachrichtigungen,push,meldungen,meldungen von agenten</string>
+    <string name="settings_terms_language">sprache,deutsch,übersetzung</string>
+</resources>

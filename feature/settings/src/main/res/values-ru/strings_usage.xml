@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">Аккаунты</string>
+    <string name="usage_together">%1$s, все аккаунты</string>
+    <string name="usage_today">Сегодня</string>
+    <string name="usage_ever">Всё время</string>
+    <string name="usage_tokens">токенов</string>
+    <string name="usage_worth">примерная стоимость по ценам API</string>
+    <string name="usage_more_today">На %1$s больше, чем вчера к этому часу</string>
+    <string name="usage_less_today">На %1$s меньше, чем вчера к этому часу</string>
+    <string name="usage_same_today">Примерно как вчера к этому часу</string>
+    <string name="usage_more_week">На %1$s больше, чем за предыдущие 7 дней</string>
+    <string name="usage_less_week">На %1$s меньше, чем за предыдущие 7 дней</string>
+    <string name="usage_same_week">Примерно как за предыдущие 7 дней</string>
+    <string name="usage_more_month">На %1$s больше, чем за предыдущие 30 дней</string>
+    <string name="usage_less_month">На %1$s меньше, чем за предыдущие 30 дней</string>
+    <string name="usage_same_month">Примерно как за предыдущие 30 дней</string>
+    <string name="usage_since">С %1$s</string>
+    <string name="usage_week_of">Неделя с %1$s</string>
+    <string name="usage_chart_tokens">Токены по времени</string>
+    <string name="usage_chart_worth">Стоимость по времени</string>
+    <string name="usage_shared">%1$s пишут один общий журнал, поэтому их расход можно посчитать только вместе.</string>
+    <string name="usage_models">Модели</string>
+    <string name="usage_projects">Проекты</string>
+    <string name="usage_threads">Треды</string>
+    <string name="usage_no_project">Без проекта</string>
+    <string name="usage_elsewhere">Вне этих тредов</string>
+    <string name="usage_elsewhere_note">В терминале, в удалённых тредах и помощниками, которых не считают по тредам.</string>
+    <string name="usage_threads_reading">Чтение тредов, %1$d из %2$d</string>
+    <string name="usage_threads_failed">Не удалось прочитать треды.</string>
+    <plurals name="usage_threads_left">
+        <item quantity="one">%1$d более старый тред здесь не учтён.</item>
+        <item quantity="few">%1$d более старых треда здесь не учтены.</item>
+        <item quantity="many">%1$d более старых тредов здесь не учтены.</item>
+        <item quantity="other">%1$d более старого треда здесь не учтено.</item>
+    </plurals>
+    <string name="usage_busiest_day">Самый активный день</string>
+    <string name="usage_busiest_hour">Самый активный час</string>
+    <string name="usage_busiest_week">Самая активная неделя</string>
+    <string name="usage_average_day">За активный день</string>
+    <string name="usage_average_hour">За активный час</string>
+    <string name="usage_average_turn">Средний ход</string>
+    <string name="usage_longest_turn">Самый долгий ход</string>
+    <string name="usage_turns_name">Ходы</string>
+    <string name="usage_threads_name">Треды</string>
+    <string name="usage_kinds">По видам токенов</string>
+    <string name="usage_prices">Стоимость оценена по прайс-листу %1$s от %2$s. По подписке это не списывается.</string>
+    <string name="usage_prices_plain">Стоимость оценена по ценам API. По подписке это не списывается.</string>
+    <string name="usage_prices_said">%1$s из этой суммы назвали сами агенты.</string>
+    <string name="usage_unpriced">У %1$s токенов цена неизвестна, в стоимость они не входят.</string>
+    <string name="usage_away_since">%1$s не в сети. Данные оттуда: %2$s.</string>
+    <string name="usage_computers">Компьютеры</string>
+    <string name="usage_more_quarter">На %1$s больше, чем за предыдущие 90 дней</string>
+    <string name="usage_less_quarter">На %1$s меньше, чем за предыдущие 90 дней</string>
+    <string name="usage_same_quarter">Примерно как за предыдущие 90 дней</string>
+    <string name="usage_sessions_name">Сеансы</string>
+    <string name="usage_average_session">Средний сеанс</string>
+    <string name="usage_empty_now">%1$s: пусто</string>
+    <string name="usage_empty_soon">%1$s закончится %2$s</string>
+    <string name="usage_low">%1$s: осталось мало</string>
+    <string name="usage_room_all">У всех аккаунтов есть запас</string>
+    <string name="usage_room_one">У %1$s есть запас</string>
+    <string name="usage_lowest">Меньше всего: %1$s, %2$s</string>
+    <string name="usage_before_reset">При таком темпе за %1$s до сброса</string>
+    <string name="usage_lasts_until">Хватит до сброса %1$s</string>
+    <string name="usage_empties">Закончится %1$s</string>
+    <string name="usage_resets">Сброс: %1$s</string>
+    <string name="usage_row_resets">%1$s, сброс: %2$s</string>
+    <string name="usage_row_empty">Закончится: %1$s, сброс: %2$s</string>
+    <string name="usage_tomorrow">завтра</string>
+    <string name="usage_in">через %1$s</string>
+    <string name="usage_on_date">%1$s</string>
+    <string name="usage_at">%1$s в %2$s</string>
+    <string name="usage_at_time">в %1$s</string>
+    <string name="usage_since_reset">%1$s: после сброса данные ещё не считывались.</string>
+    <string-array name="usage_on_days">
+        <item>в понедельник</item>
+        <item>во вторник</item>
+        <item>в среду</item>
+        <item>в четверг</item>
+        <item>в пятницу</item>
+        <item>в субботу</item>
+        <item>в воскресенье</item>
+    </string-array>
+    <string name="usage_tokens_count">%1$s токенов</string>
+    <string name="usage_worth_line">По ценам API это %1$s</string>
+    <string name="usage_worth_of">Стоимость по ценам API: %1$s</string>
+    <string name="usage_join">%1$s, %2$s</string>
+    <string name="usage_period">Период</string>
+    <string name="usage_more_numbers">Больше цифр</string>
+    <string name="usage_more_about">Кеш, сеансы, самый долгий ход</string>
+    <string name="usage_count_by">Считать</string>
+    <string name="usage_by_tokens">Токены</string>
+    <string name="usage_by_worth">Стоимость</string>
+</resources>

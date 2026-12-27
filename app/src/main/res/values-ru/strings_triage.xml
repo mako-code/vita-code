@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Отмечено как прочитанное</string>
+    <string name="app_alert_settled">Разобрано</string>
+    <string name="app_alert_changed">В треде есть изменения. Откройте его, чтобы посмотреть, что нового.</string>
+</resources>

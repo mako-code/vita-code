@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">ステータス</string>
+    <string name="home_filter_status_all">すべてのステータス</string>
+    <string name="home_filter_none">該当するスレッドはありません</string>
+    <string name="home_filter_change">フィルターを変更してみてください。</string>
+    <string name="home_could_read">既読にできませんでした</string>
+    <string name="home_search_coverage">%2$d 台中 %1$d 台のコンピュータを検索しました。</string>
+    <string name="home_search_retry">再試行</string>
+</resources>

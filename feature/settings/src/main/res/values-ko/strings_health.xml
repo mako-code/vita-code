@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">프로세서</string>
+    <string name="health_memory">메모리</string>
+    <string name="health_disk">디스크</string>
+    <string name="health_system">시스템 디스크</string>
+    <string name="health_t3">%1$s(T3)</string>
+    <string name="health_of">%1$s / %2$s</string>
+    <string name="health_free">%1$s 남음</string>
+    <string name="health_measured">%1$s 측정</string>
+    <string name="health_say_processor">프로세서, %1$s 사용 중</string>
+    <string name="health_say_unmeasured">프로세서, 아직 측정되지 않음</string>
+    <string name="health_say_memory">메모리, %2$s 중 %1$s 사용</string>
+    <string name="health_say_disk">%1$s, %3$s 중 %2$s 남음</string>
+    <string name="health_busy">%1$s 사용 중</string>
+    <string name="health_full">메모리 %1$s</string>
+    <string name="health_short_memory">메모리 부족</string>
+    <string name="health_short_disk">디스크 공간이 거의 없음</string>
+    <string name="health_short_io">디스크 대기 중</string>
+    <string name="health_short_cpu">과부하</string>
+    <string name="health_short_over">다시 여유 있음</string>
+</resources>

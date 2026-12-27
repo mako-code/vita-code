@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">Требовать одобрения устройств</string>
+    <string name="share_approval_note">Новым устройствам нужно одобрение для доступа к T3 Connect.</string>
+    <string name="share_tunnel">Туннель T3 Connect</string>
+    <string name="share_tunnel_note">Подключайтесь к компьютеру из других сетей.</string>
+    <string name="share_preview">Туннели предпросмотра</string>
+    <string name="share_preview_note">Разрешить ссылки на локальные серверы разработки через туннель.</string>
+    <string name="share_activity">Активность агентов</string>
+    <string name="share_activity_note">Отправлять сведения об активности агентов в T3 Connect для уведомлений.</string>
+    <string name="share_webhooks">Хранить вебхуки без подключения</string>
+    <string name="share_webhooks_note">T3 Connect хранит входящие вебхуки, пока компьютер не вернётся в сеть.</string>
+    <string name="share_absent">Компьютер больше не сопряжён.</string>
+    <string name="share_denied">У телефона нет прав на изменение настройки.</string>
+    <string name="share_policy">Настройкой управляет ваша организация.</string>
+    <string name="share_sign_in">Чтобы внести изменения, войдите в T3 Connect.</string>
+    <string name="share_other">Связано с другим аккаунтом T3 Connect.</string>
+    <string name="share_host">Настройте на компьютере.</string>
+    <string name="share_protected">Сначала подключитесь по HTTPS.</string>
+    <string name="share_stop">Сначала отключите активность агентов.</string>
+    <string name="share_applies">Применяется к %1$s</string>
+    <string name="share_read">Не удалось загрузить настройки T3 Connect на %1$s.</string>
+    <string name="share_client">Сначала настройте туннель на %1$s.</string>
+    <string name="share_failed">Не удалось подтвердить изменение на %1$s. Перед повтором проверьте текущее значение.</string>
+    <string name="share_disconnect">Устройства, использующие этот туннель, могут потерять доступ, включая этот телефон.</string>
+    <string name="share_allow">Новые устройства смогут использовать T3 Connect без вашего одобрения.</string>
+    <string name="share_check_permissions">Не удалось проверить разрешения этого телефона на %1$s.</string>
+</resources>

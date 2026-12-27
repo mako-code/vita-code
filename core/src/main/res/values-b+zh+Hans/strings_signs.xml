@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_sign">标志</string>
+    <string name="core_sign_wave">波浪</string>
+    <string name="core_sign_emoji">表情</string>
+    <string name="core_sign_letter">字母</string>
+    <string name="core_sign_picture">图片</string>
+    <string name="core_sign_colors">颜色</string>
+    <string name="core_sign_shape">形状</string>
+    <string name="core_sign_colors_of">颜色 %1$d，共 %2$d 种</string>
+    <string name="core_sign_shape_of">形状 %1$d，共 %2$d 种</string>
+    <string name="core_sign_one_emoji">一个表情</string>
+    <string name="core_sign_letters">一个或两个字母</string>
+    <string name="core_sign_picture_about">项目文件夹中的图片</string>
+    <string name="core_sign_reset">与其他项目相同</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_cancel">キャンセル</string>
+    <string name="core_back">戻る</string>
+    <string name="core_on">オン</string>
+    <string name="core_off">オフ</string>
+    <string name="core_new_thread">新しいスレッド</string>
+    <string name="core_settings">設定</string>
+    <string name="core_places">画面一覧</string>
+    <string name="core_show_places">すべての画面を表示</string>
+    <string name="core_pane_grow">ウィンドウ全体に広げる</string>
+    <string name="core_pane_shrink">横並びに戻す</string>
+    <string name="core_close">閉じる</string>
+    <string name="core_dial_tonight">今夜</string>
+    <string name="core_dial_when">%1$s、%2$s後</string>
+    <string name="core_dial_day">日を選ぶ</string>
+    <string name="core_dial_time">時刻を選ぶ</string>
+    <string name="core_dial_type">時刻を入力</string>
+    <string name="core_clear_search">検索をクリア</string>
+</resources>

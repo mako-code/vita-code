@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Modèle de correction</string>
+    <string name="settings_cleanup_default">Suivre le modèle de texte de T3</string>
+    <string name="settings_cleanup_detail">Avec le choix automatique ou le même modèle, aucun chat n’est créé. Ce modèle corrige aussi la dictée sur %1$s.</string>
+    <string name="settings_cleanup_read_only">Vous ne pouvez pas modifier ce réglage ici.</string>
+    <string name="settings_cleanup_confirm">Modifier la correction sur %1$s ?</string>
+    <string name="settings_cleanup_effect">Le modèle de correction sera %1$s pour tout le monde sur cet ordinateur. Ce choix affecte la dictée et l’aide à la rédaction automatique.</string>
+    <string name="settings_cleanup_changed">Les réglages de l’ordinateur ont changé. Vérifiez-les et réessayez.</string>
+</resources>

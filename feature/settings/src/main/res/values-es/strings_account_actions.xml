@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Guardar sin cifrar</string>
+    <string name="settings_plaintext_warning">%1$s no puede usar el llavero del sistema en %2$s. Si guardas los datos de acceso, quedarán en un archivo sin cifrar en ese equipo. Cualquiera que lo lea podría usar la cuenta.</string>
+    <string name="settings_copilot_login">Copilot usa la sesión de GitHub CLI. Puedes cerrarla allí o cambiar de cuenta aquí para que Copilot tenga su propia sesión.</string>
+    <string name="settings_auth_unavailable">No se pudieron cargar las opciones de inicio de sesión de %1$s.</string>
+</resources>

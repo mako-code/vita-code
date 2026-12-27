@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">Modell för textkorrigering</string>
+    <string name="settings_cleanup_default">Följ textmodellen i T3</string>
+    <string name="settings_cleanup_detail">Med automatiskt val eller samma modell skrivs texten utan att starta en chatt. Modellen rättar även diktering på %1$s.</string>
+    <string name="settings_cleanup_read_only">Du kan inte ändra inställningen här.</string>
+    <string name="settings_cleanup_confirm">Ändra textkorrigering på %1$s?</string>
+    <string name="settings_cleanup_effect">Detta väljer %1$s för alla som använder datorn. Det påverkar diktering och automatisk skrivhjälp.</string>
+    <string name="settings_cleanup_changed">Datorns inställningar har ändrats. Kontrollera dem och försök igen.</string>
+</resources>

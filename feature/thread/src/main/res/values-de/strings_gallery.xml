@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Bilder</string>
+    <string name="thread_gallery_none">Noch keine Bilder</string>
+    <string name="thread_gallery_none_detail">Hier erscheinen Bildschirmfotos und Filme, die deine Agenten machen, zeigen oder ansehen.</string>
+    <string name="thread_gallery_in_chat">Im Chat zeigen</string>
+    <string name="thread_gallery_gone">Nicht mehr auf dem Computer</string>
+    <string name="thread_gallery_copy">Das Bild ist nicht mehr auf %1$s. Das ist die kleine Kopie auf diesem Telefon.</string>
+    <string name="thread_gallery_away">%1$s ist nicht verbunden. Du siehst, was dieses Telefon schon kennt.</string>
+    <string name="thread_gallery_older">Ältere Chats durchsehen</string>
+    <string name="thread_gallery_looking">Chats werden durchgesehen</string>
+    <string name="thread_gallery_earlier">Frühere Bilder laden</string>
+    <string name="thread_gallery_compare">Vergleichen</string>
+    <string name="thread_gallery_before">Vorher</string>
+    <string name="thread_gallery_after">Nachher</string>
+    <string name="thread_gallery_today">Heute</string>
+    <string name="thread_gallery_yesterday">Gestern</string>
+    <string name="thread_gallery_divider">Linie zwischen Vorher und Nachher</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d Bild</item>
+        <item quantity="other">%1$d Bilder, die sich gleichen</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d Bild ist nicht mehr auf dem Computer</item>
+        <item quantity="other">%1$d Bilder sind nicht mehr auf dem Computer</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d Bild in diesem Chat</item>
+        <item quantity="other">Alle %1$d Bilder</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">Einige Chats konnten nicht geöffnet werden. Tippe hier, um es erneut zu versuchen.</string>
+    <string name="thread_gallery_read_access">Dieses Smartphone kann keine Chats auf %1$s lesen.</string>
+</resources>

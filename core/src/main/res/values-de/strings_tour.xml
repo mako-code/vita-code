@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tour_bar">Eine Leiste für alle Orte</string>
+    <string name="core_tour_bar_line">Tippe auf den Namen für andere Orte, auf das Plus für etwas Neues.</string>
+    <string name="core_tour_rail_line">Alle Orte stehen hier an der Seite. Das Plus beginnt etwas Neues.</string>
+    <string name="core_tour_thread">Halte einen Thread gedrückt</string>
+    <string name="core_tour_thread_line">Ein Menü hat alles dafür: anheften, zurückstellen, erledigen.</string>
+    <string name="core_tour_answer">Antworte gleich hier</string>
+    <string name="core_tour_answer_line">Erlaube es oder lehne es ab, und der Agent macht weiter.</string>
+    <string name="core_tour_send">Senden halten zum Überarbeiten</string>
+    <string name="core_tour_send_line">Schreib einfach drauflos. Hältst du Senden, wird dein Text geordnet.</string>
+    <string name="core_tour_push">Schieb die Kopfzeile zur Seite</string>
+    <string name="core_tour_push_line">Dann kommt der nächste Chat, der arbeitet oder wartet.</string>
+    <string name="core_tour_model">Wähle, wer die Arbeit macht</string>
+    <string name="core_tour_model_line">Tippe auf das Modell, um es zu wechseln oder gründlicher denken zu lassen.</string>
+    <string name="core_tour_count">%1$d von %2$d</string>
+    <string name="core_tour_leave">Tour beenden</string>
+    <string name="core_tour_next">Weiter</string>
+    <string name="core_tour_done">Fertig</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">Агенты ACP</string>
+    <string name="acp_add">Добавить агента ACP</string>
+    <string name="acp_registry">Реестр ACP</string>
+    <string name="acp_where">Выберите агента для запуска на %1$s.</string>
+    <string name="acp_fetch_failed">Не удалось загрузить реестр. Проверьте подключение и версию T3 Code на компьютере.</string>
+    <string name="acp_added">Уже добавлен</string>
+    <string name="acp_trust">На %1$s будет установлена сторонняя программа. Она сможет читать и изменять файлы с вашими правами. Добавляйте только проверенных агентов.</string>
+    <string name="acp_no_checksum">В реестре нет контрольной суммы SHA-256 для этого файла.</string>
+    <string name="acp_confirm">Установить на %1$s</string>
+    <string name="acp_add_failed">Не удалось подтвердить установку. Перед повтором проверьте список агентов на компьютере.</string>
+    <string name="acp_changed">Загрузка не соответствует описанию. Снова откройте реестр и проверьте запись.</string>
+    <string name="acp_remove">Удалить агента</string>
+    <string name="acp_remove_detail">Агент будет удалён с %1$s вместе с загруженными файлами, если они больше не используются. Чаты сохранятся.</string>
+    <string name="acp_leftover">Агент удалён. Проверьте, остались ли файлы на компьютере.</string>
+    <string name="acp_action_failed">Не удалось подтвердить изменение. Обновите список и повторите попытку.</string>
+    <string name="acp_sessions">Сеансы агента</string>
+    <string name="acp_choose_project">Выберите проект на %1$s</string>
+    <string name="acp_need_project">Сначала добавьте проект на этом компьютере.</string>
+    <string name="acp_session_failed">Не удалось загрузить сеансы этого агента.</string>
+    <string name="acp_no_sessions">У этого агента нет сеансов в проекте.</string>
+    <string name="acp_more">Загрузить ещё</string>
+    <string name="acp_open">Открыть чат</string>
+    <string name="acp_import">Импортировать как чат</string>
+    <string name="acp_finish">Завершить импорт истории</string>
+    <string name="acp_delete_ask">Безвозвратно удалить «%1$s» с %2$s?</string>
+    <string name="acp_working">Применяем изменения…</string>
+</resources>

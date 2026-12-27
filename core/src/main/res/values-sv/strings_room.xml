@@ -1,0 +1,10 @@
+<resources>
+    <string name="room_level">Nivå %1$d</string>
+    <string name="room_achievements">Prestationer</string>
+    <string name="room_has_grown">%1$s har växt</string>
+    <string name="room_achievement">Prestation: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="one">%d prestation</item>
+        <item quantity="other">%d prestationer</item>
+    </plurals>
+</resources>

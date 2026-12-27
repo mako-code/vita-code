@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Details of the chat and what opens from it. Names of computers, apps and agents come in through placeholders. -->
+<resources>
+    <string name="thread_detail_show_preview">Show reply preview</string>
+    <string name="thread_detail_hide_preview">Hide reply preview</string>
+    <string name="thread_detail_filter">Filter by request or answer</string>
+    <string name="thread_detail_no_match">No loaded request or answer matches</string>
+    <string name="thread_detail_older_unloaded">Older requests aren’t loaded. Numbers start at the oldest one shown.</string>
+    <string name="thread_detail_open_chat">Open chat</string>
+    <string name="thread_detail_read_only">Read-only</string>
+    <string name="thread_detail_reader_offline">%1$s isn’t connected. What you see here may be out of date.</string>
+    <string name="thread_detail_reconnect">Reconnect</string>
+    <string name="thread_detail_route">From %1$s to %2$s</string>
+    <string name="thread_detail_move_offline">%1$s has to be connected first.</string>
+    <string name="thread_detail_move_access">This phone isn’t allowed to move threads on %1$s.</string>
+    <string name="thread_detail_move_turn">The current turn has to end first.</string>
+    <string name="thread_detail_source_app">App from %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Page made by the agent · %1$s</string>
+    <string name="thread_detail_back_to_chat">Back to chat</string>
+    <string name="thread_detail_current_step">Current step</string>
+    <string name="thread_detail_next_step">Next step</string>
+    <string name="thread_detail_preview">Preview</string>
+    <string name="thread_detail_loading_original">Loading the original…</string>
+    <string name="thread_detail_runs">Runs</string>
+    <string name="thread_detail_never_run">No run listed</string>
+    <string name="thread_detail_show_all">Show all %1$d</string>
+    <string name="thread_detail_jump_failure">Jump to failure</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d completed step</item>
+        <item quantity="other">%1$d completed steps</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d done</item>
+        <item quantity="other">%1$d done</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d in progress</item>
+        <item quantity="other">%1$d in progress</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">Als Prompt speichern</string>
+    <string name="core_prompt_saved">Gespeichert. Mit / setzt du ihn ein.</string>
+    <string name="core_prompt_there">Diesen Prompt hast du schon.</string>
+</resources>

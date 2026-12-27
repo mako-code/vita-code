@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">プロバイダーの動作</string>
+    <string name="settings_activity_updates">プロバイダーを自動更新</string>
+    <string name="settings_activity_checks">プロバイダーの状態を確認</string>
+    <string name="settings_activity_pause">バッテリー駆動時にバックグラウンド確認を一時停止</string>
+    <string name="settings_activity_power">%1$s がバッテリーで動作しているときに適用されます。</string>
+    <string name="settings_activity_compact">休止中のチャットを圧縮</string>
+    <string name="settings_activity_return">再開時</string>
+    <string name="settings_activity_cache">キャッシュの期限が切れる前（ベータ）</string>
+    <string name="settings_activity_changed">設定または権限が変更されました。もう一度お試しください。</string>
+</resources>

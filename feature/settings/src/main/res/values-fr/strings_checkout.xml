@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">La suppression de toutes les copies de travail efface les tâches non envoyées de ce projet.</string>
+    <string name="settings_project_drafts_moved">Les tâches non envoyées seront déplacées vers une autre copie de travail de ce projet.</string>
+</resources>

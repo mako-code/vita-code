@@ -1,0 +1,299 @@
+package dev.mako.vita.code.thread
+
+import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.Icons
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mako.vita.code.composer.DockAgents
+import dev.mako.vita.code.composer.NowLine
+import dev.mako.vita.code.composer.NowState
+import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.ThreadKey
+import dev.mako.vita.code.ui.Haptics
+import dev.mako.vita.code.ui.Route
+import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.WithRowLines
+import dev.mako.vita.code.ui.cardRow
+import dev.mako.vita.code.ui.dock.OverCardHost
+import dev.mako.vita.code.ui.kit.ValueRow
+import dev.mako.vita.code.ui.motion.LocalOnTop
+import dev.mako.vita.code.ui.rememberThreadLive
+import dev.mako.vita.code.ui.softEnds
+import dev.mako.vita.code.ui.strand.asks
+import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.code.ui.touchRow
+import dev.mako.vita.protocol.ProgressLine
+import dev.mako.vita.protocol.SetupMode
+import dev.mako.vita.protocol.ThreadStatus
+import dev.mako.vita.protocol.ThreadWords
+import dev.mako.vita.protocol.backgroundWorkTitle
+import dev.mako.vita.protocol.label
+import dev.mako.vita.protocol.spokenProgress
+import dev.mako.vita.protocol.taskList
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+
+/**
+ * Keeps what happens now current. The conversation shows it at its end, so the dock has a line for it only while
+ * somebody reads further up, and always for what stands nowhere else.
+ */
+@Composable
+internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scroll: FeedScroll, trouble: String?, onShow: () -> Unit) {
+    val smart = host.graph.smart
+    val onTop = LocalOnTop.current
+    DisposableEffect(host, onTop) {
+        val leave = if (onTop) smart.follow(host.key, state = host.states) else ({ })
+        onDispose { leave() }
+    }
+    val doing by remember(host) { derivedStateOf { view.value.doing } }
+    val since by remember(host) { derivedStateOf { view.value.since } }
+    val waits by remember(host) { derivedStateOf { view.value.waitsForUser } }
+    val late by remember(host) { derivedStateOf { view.value.late } }
+    // What was going on when this was saved or left may have ended long ago. Only the computer's word that it goes on counts.
+    val current by remember(host) { derivedStateOf { view.value.live } }
+    val shell by host.parts.shell.collectAsStateWithLifecycle()
+    val agents by host.parts.list.collectAsStateWithLifecycle()
+    val tasks = shell?.pendingBackgroundTasks.orEmpty()
+    val asked = remember(tasks, LocalConfiguration.current.locales) { backgroundWorkTitle(tasks.filter { it.needsUserAction }) }
+    val background = remember(tasks, LocalConfiguration.current.locales) { tasks.singleOrNull()?.label ?: backgroundWorkTitle(tasks) }
+    val running = agents?.running ?: 0
+    val asks by host.parts.asks.collectAsStateWithLifecycle()
+    // Those below the steps of a workflow work too, and have no card of their own.
+    val showPast by host.graph.prefs.state(DevicePrefs.pastAgents)
+    val waiting = asks.count { !it.thread.lineage.sideChat }
+    val crew = agents?.cards?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0) }
+        ?.let { known -> DockAgents(maxOf(known, running), running, waiting) }
+    SideEffect {
+        now.agents = crew
+        now.openAgents = { host.openAgents() }
+    }
+    val started = since
+    val line = when {
+        trouble != null -> NowLine(NowLine.Kind.Trouble, trouble)
+        started != null && waits -> NowLine(NowLine.Kind.Waiting, ThreadWords.current.waitingForYou(), started, running)
+        asked != null -> NowLine(NowLine.Kind.Waiting, asked, started, running)
+        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key), doing) ?: ThreadWords.current.thinking(), started, running)
+        background != null -> NowLine(NowLine.Kind.Working, background, null, running)
+        running > 0 -> NowLine(NowLine.Kind.Working, many(R.plurals.thread_active_agents, running), null, running)
+        else -> null
+    }
+    val told = line.takeIf { trouble != null || asked != null || now.reading }
+    SideEffect {
+        if (host.doing != line) host.doing = line
+        if (now.line != told) now.line = told
+    }
+    DisposableEffect(now, scroll) {
+        now.led = { scroll.led }
+        onDispose { now.led = { false } }
+    }
+    // Well over what the box gives up when it gets low.
+    val much = with(LocalDensity.current) { 170.dp.roundToPx() }
+    LaunchedEffect(now, scroll, much) { snapshotFlow { scroll.readsAbove(now.reading, much) }.collect { now.reading = it } }
+
+    // An answer that is complete can be felt once, by someone who sees its end. One that was stopped or broke off is not.
+    val phone = LocalView.current
+    val here = inFront()
+    // What the lines say for the first time since the page is seen again has not just happened.
+    val missed = late
+    val feels by host.graph.prefs.state(DevicePrefs.streamingHaptics)
+    val worked = remember(host) { booleanArrayOf(false) }
+    LaunchedEffect(started != null, here, feels, missed, current) {
+        val justFinished = started == null && worked[0]
+        worked[0] = started != null && here && current
+        if (justFinished && feels && here && !missed && !scroll.offersEnd &&
+            host.states.value.runs.lastOrNull()?.status == "completed") {
+            // A simultaneous completion pulse wins over every word in the final batch.
+            // Let the last word land first. A new turn or leaving the page cancels this.
+            kotlinx.coroutines.delay(560)
+            if (!scroll.offersEnd) Haptics.arrive(phone)
+        }
+    }
+    // An agent that needs the user says so, once for each time.
+    val needs = started != null && waits || asked != null
+    val needed = remember(host) { booleanArrayOf(needs) }
+    LaunchedEffect(needs) {
+        if (needs && !needed[0] && here && (asked != null || !missed)) Haptics.needed(phone)
+        needed[0] = needs
+    }
+
+    // Whoever knew the old place of a connected device is told once where it is now.
+    val live = rememberThreadLive(host.connection, host.threadId)
+    val connected = live.device ?: live.browser
+    SideEffect { (connected != null || now.queued > 0).let { if (host.holds != it) host.holds = it } }
+    LaunchedEffect(connected != null, onTop) {
+        if (connected == null || !onTop || host.graph.prefs[DevicePrefs.nowIntroduced]) return@LaunchedEffect
+        host.graph.prefs[DevicePrefs.nowIntroduced] = true
+        host.navigator.toast(say(R.string.thread_find_it_in_now, connected), say(R.string.thread_show), onShow)
+    }
+}
+
+/** Words that fit the dock's one line: the short form, or whichever of the others is short enough. */
+internal fun brief(progress: ProgressLine?, doing: String?): String? {
+    val said = progress?.short ?: progress?.current?.takeIf { it.length <= LineFits }
+    return said ?: listOfNotNull(doing, progress?.current).minByOrNull { it.length }
+}
+
+/** How many characters fit the dock's one line on a narrow phone. */
+internal const val LineFits = 32
+
+/** Everything that goes on in the thread at this moment, right above the message box, which stays in use below it. */
+@Composable
+internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
+    DisposableEffect(host) { onDispose { host.nowCard.close() } }
+    val title = say(R.string.thread_now)
+    OverCardHost(host.nowCard, title) {
+        val since by remember(view) { derivedStateOf { view.value.since } }
+        val scroll = rememberScrollState()
+        Column(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() })
+                Elapsed(host, since, null, running = true)
+            }
+            Box(Modifier.weight(1f, fill = false).softEnds(Vita.colors.sheet, scroll).verticalScroll(scroll).padding(horizontal = 4.dp)) { NowRows(host, view, now, host.nowCard::close) }
+        }
+    }
+}
+
+@Composable
+internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, close: () -> Unit) {
+    val colors = Vita.colors
+    val doing by remember { derivedStateOf { view.value.doing } }
+    val since by remember { derivedStateOf { view.value.since } }
+    val progress = host.graph.smart.progress(host.key)
+    val shell by host.parts.shell.collectAsStateWithLifecycle()
+    val agents by host.parts.list.collectAsStateWithLifecycle()
+    val chats by host.parts.chats.collectAsStateWithLifecycle()
+    val asks by host.parts.asks.collectAsStateWithLifecycle()
+    val setup = rememberSetup(host)
+    val live = rememberThreadLive(host.connection, host.threadId, withTerminals = true)
+    val plan by remember(host) { host.states.map { it.taskList() }.distinctUntilChanged().flowOn(Dispatchers.Default) }.collectAsStateWithLifecycle(null)
+    val tasks = shell?.pendingBackgroundTasks.orEmpty().filter { it.kind != "subagent" }
+    val cards = agents?.cards.orEmpty()
+    val asking = remember(asks, LocalConfiguration.current.locales) {
+        asks.associate { it.key to if (it.approval) say(R.string.thread_needs_your_approval) else say(R.string.thread_has_a_question_for_you) }
+    }
+    val people = remember(cards) { cards.flatMap { card -> card.phases?.flatMap { it.members } ?: listOf(card) } }
+    val active = remember(people, asking) { activeAgents(people, asking.keys) }
+    val history = people.size - active.size
+    val blockers = tasks.count { it.needsUserAction }
+    fun go(act: () -> Unit) {
+        close()
+        act()
+    }
+    Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        // What the box below says is not said again.
+        val told = now.line?.text
+        val current = if (now.tells) null else (progress?.current ?: doing)?.takeIf { it != told }
+        // The box has one line for it. A saved conversation can be read while its live stream is down.
+        val trouble = now.line?.takeIf { it.kind == NowLine.Kind.Trouble }
+        trouble?.let {
+            Sentence(it.text, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.rose, maxLines = 12, style = Vita.type.body)
+            val error by host.session.error.collectAsStateWithLifecycle()
+            val link by host.connection.link.collectAsStateWithLifecycle()
+            if (link == Link.Online && error != null) ValueRow(say(R.string.thread_try_again), onClick = { go(host.session::retry) })
+        }
+        if (since != null && current != null) Column(Modifier.fillMaxWidth().padding(horizontal = Edge, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Sentence(current, color = colors.ink, maxLines = 4, style = Vita.type.body)
+        }
+        val list = plan
+        val nothing = since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
+        if (nothing && trouble == null) Text(say(R.string.thread_nothing_goes_on), Vita.type.body, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.muted)
+        if (list != null && !list.finished) Kind(say(R.string.thread_steps), say(R.string.thread_of_done, list.done, list.steps.size)) { list.steps.forEach { TaskRow(it, Edge) } }
+        // A finished plan is one row, and its steps are behind it.
+        if (list != null && list.finished) ValueRow(say(R.string.thread_steps), say(R.string.thread_of_done, list.done, list.steps.size), onClick = { go { host.openTasks() } })
+        if (people.isNotEmpty()) Kind(say(R.string.thread_agents_2), active.size.takeIf { it > 0 }?.toString()) {
+            active.take(3).forEach { card ->
+                NowAgent(host, card, asking[card.place?.key]) {
+                    go { card.place?.let { host.openPlace(it, card.title) } ?: host.showAgents(AgentFilter.Active) }
+                }
+            }
+            if (active.size > 3) ValueRow(say(R.string.thread_agents_active), active.size.toString(), onClick = { go { host.showAgents(AgentFilter.Active) } })
+            if (history > 0) ValueRow(say(R.string.thread_agents_history), history.toString(), onClick = { go { host.showAgents(AgentFilter.History) } })
+        }
+        NowPictures(host, Edge, { act -> go(act) }) { Kind(say(R.string.thread_gallery_title), rows = it) }
+        val others = @Composable {
+            if (now.queued > 0) ValueRow(say(R.string.thread_queued), many(R.plurals.thread_waiting_messages, now.queued), onClick = { go(now.openQueue) })
+            if (blockers > 0) ValueRow(say(R.string.thread_background_work), "${say(R.string.thread_needs_you)} · $blockers", onClick = { go { host.openBackgroundWork() } })
+            tasks.filterNot { it.needsUserAction }.forEach { task ->
+                val label = task.label
+                ValueRow(if (label == task.command) spokenProgress(label) else label, say(R.string.thread_in_background), onClick = { go { host.openBackgroundWork() } })
+            }
+            live.device?.let { ValueRow(say(R.string.thread_device), it, onClick = { go { host.navigator.open(Route.Device(host.environmentId, host.threadId)) } }) }
+            live.browser?.let { ValueRow(say(R.string.thread_browser), it, onClick = { go { host.navigator.open(Route.Browser(host.environmentId, host.threadId)) } }) }
+            live.terminals.forEach { ValueRow(say(R.string.thread_terminal), it.title, onClick = { go { host.navigator.open(Route.Terminal(host.environmentId, host.threadId, it.terminalId)) } }) }
+            if (setup?.mode == SetupMode.Chip) ValueRow(say(R.string.thread_background_setup), onClick = { go { host.openSetup() } })
+        }
+        if (now.queued > 0 || tasks.isNotEmpty() || !live.empty || setup?.mode == SetupMode.Chip) Kind(say(R.string.thread_also_running), rows = others)
+        if (chats.isNotEmpty()) Kind(say(R.string.thread_side_chats_2)) {
+            chats.take(4).forEach { chat -> ValueRow(chat.title, chat.need?.replaceFirstChar { it.uppercase() }, onClick = { go { host.openChat(chat) } }) }
+            ValueRow(say(R.string.thread_manage_side_chats), onClick = { go { host.openSideChats() } })
+        }
+    }
+}
+
+/** Where text starts in a row of the card. */
+private val Edge = 20.dp
+
+/** Things of one kind under their name, parted by hairlines. */
+@Composable
+private fun Kind(title: String, detail: String? = null, rows: @Composable () -> Unit) {
+    val colors = Vita.colors
+    Row(Modifier.fillMaxWidth().padding(start = Edge, end = Edge, top = 16.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, Vita.type.label, Modifier.weight(1f).semantics { heading() }, color = colors.muted)
+        if (detail != null) Text(detail, Vita.type.small.copy(fontFeatureSettings = "tnum"), color = colors.faint)
+    }
+    WithRowLines(Edge) { place -> Column(place.fillMaxWidth()) { rows() } }
+}
+
+/** What an agent does at this moment, or how it ended. That it works needs no words, because the clock beside it runs. */
+internal fun agentDoes(card: AgentCard, progress: ProgressLine?): String? =
+    card.detail ?: progress?.let { it.short ?: it.current } ?: card.word.takeIf { card.status != ThreadStatus.Working }
+
+@Composable
+private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: () -> Unit) {
+    val colors = Vita.colors
+    val doing = ask ?: agentDoes(card, card.place?.let { host.graph.smart.progress(ThreadKey(it.environmentId, it.threadId)) })
+    Row(
+        Modifier.cardRow(Edge).fillMaxWidth().touchRow(label = say(R.string.thread_open_this_agents_thread), inset = 8.dp, onClick = onOpen)
+            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, doing ?: card.word, card.facts.ifEmpty { null }).joinToString(", ") }.heightIn(min = 56.dp).padding(horizontal = Edge, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(if (ask != null) Icons.Warning else Icons.Agent, size = 18.dp, color = if (ask != null) Vita.asks else colors.teal)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(agentHeading(card.title), Vita.type.row, maxLines = 2)
+            doing?.let { Sentence(it, color = if (ask != null) Vita.asks else colors.muted, maxLines = 2) }
+        }
+        Elapsed(host, card.startedAt, card.completedAt, card.running)
+        Icon(Icons.Next, size = 14.dp, color = colors.faint)
+    }
+}

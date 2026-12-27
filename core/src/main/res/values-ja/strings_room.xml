@@ -1,0 +1,9 @@
+<resources>
+    <string name="room_level">レベル%1$d</string>
+    <string name="room_achievements">実績</string>
+    <string name="room_has_grown">%1$sが大きくなりました</string>
+    <string name="room_achievement">実績：%1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="other">実績%d件</item>
+    </plurals>
+</resources>

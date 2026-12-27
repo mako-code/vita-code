@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">텍스트 크기</string>
+    <string name="settings_spot_code_size">코드 크기</string>
+    <string name="settings_spot_code_font">코드 글꼴</string>
+    <string name="settings_spot_terminal_size">터미널 텍스트 크기</string>
+    <string name="settings_look">화면 모드</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">작업별 모델</string>
+    <string name="settings_help_each_same">모두 동일</string>
+    <string name="settings_help_sends">보내는 내용: %1$s</string>
+    <string name="settings_help_remove_title">도우미 스레드를 모두 삭제할까요?</string>
+    <string name="settings_revoke_one">%1$s 전에 다시 물어볼까요?</string>
+    <string name="settings_revoke_all_title">모두 다시 물어볼까요?</string>
+    <string name="settings_storage_pictures_title">저장된 사진을 지울까요?</string>
+    <string name="settings_licenses_kind">라이선스</string>
+    <string name="settings_worktrees_new">새 워크트리</string>
+    <string name="settings_check_version">업데이트 확인</string>
+    <string name="settings_copy">복사</string>
+    <string name="settings_folder_remove_action">프로젝트에서 제거</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="other">%1$d개 다름</item>
+    </plurals>
+    <string name="settings_terms_aloud">소리 내어 읽기,텍스트 음성 변환,음성,tts,목소리,속도,백그라운드 재생,코드 블록 건너뛰기,미리 듣기,미리보기,단어 타이밍,음성 제공업체,로컬 모델,API 키</string>
+    <string name="settings_terms_notifications">알림,푸시,에이전트 알림</string>
+    <string name="settings_terms_language">언어,한국어,번역</string>
+</resources>

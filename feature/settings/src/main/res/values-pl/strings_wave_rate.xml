@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_wave_rate">Liczba klatek fali</string>
+    <string name="settings_wave_rate_auto">Automatycznie</string>
+    <string name="settings_wave_rate_auto_detail">W spoczynku %1$d na sekundę, przy ruchu strony tyle, ile pokazuje ekran, a przy oszczędzaniu energii %2$d.</string>
+    <string name="settings_wave_rate_of">%1$d na sekundę</string>
+    <string name="settings_wave_rate_least">Zużywa najmniej baterii.</string>
+    <string name="settings_wave_rate_most">Najpłynniej. Zużywa najwięcej baterii.</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">Plats: %1$s</string>
+    <string name="composer_browse">Bläddra bland repon</string>
+    <string name="composer_browse_on">Bläddra bland repon på %1$s</string>
+    <string name="composer_clones_to">Klonas till %1$s</string>
+    <string name="composer_clone_link_to">Klona från en länk till %1$s</string>
+    <string name="composer_path_on">På %1$s: %2$s</string>
+    <string name="composer_group_prompt">Prompt</string>
+    <string name="composer_group_conversation">Konversation</string>
+    <string name="composer_recent_models">Senaste</string>
+    <string name="composer_other_models">Andra modeller</string>
+    <string name="composer_applies_task">Ändringar gäller den här uppgiften.</string>
+    <string name="composer_applies_next">Ändringar gäller från ditt nästa meddelande, inte för den pågående körningen.</string>
+    <string name="composer_applies_queued">Modellalternativen gäller det här köade meddelandet. Behörigheter och planering gäller från ditt nästa meddelande.</string>
+    <string name="composer_reset_overrides">Återställ</string>
+    <string name="composer_changed_from">Ändrat från %1$s</string>
+    <string name="composer_show_changes">Visa ändringar</string>
+    <string name="composer_original">Original</string>
+    <string name="composer_suggested">Förslag</string>
+    <string name="composer_apply">Använd</string>
+    <string name="composer_use_original">Använd originalet</string>
+    <string name="composer_mode_words">Tal till text</string>
+    <string name="composer_mode_sound">Ljudbilaga</string>
+    <string name="composer_allow_once_covers">”Tillåt en gång” gäller bara den här begäran.</string>
+    <string name="composer_request_on">På %1$s</string>
+    <string name="composer_request_on_in">På %1$s i %2$s</string>
+    <string name="composer_side_chat_of">Sidochatt till %1$s</string>
+    <string name="composer_return">Tillbaka</string>
+    <string name="composer_working_for">Arbetar åt %1$s</string>
+    <string name="composer_worked_for">Arbetade åt %1$s</string>
+</resources>

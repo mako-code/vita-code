@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Add an agent</string>
+    <string name="agent_edit">Manage agents</string>
+    <string name="agent_local">Local ACP command</string>
+    <string name="agent_local_note">Run a program already on the computer.</string>
+    <string name="agent_chatgpt">Use your ChatGPT subscription. T3 Code installs and manages Codex.</string>
+    <string name="agent_existing">Use the Codex command already installed.</string>
+    <string name="agent_configure">Configure %1$s</string>
+    <string name="agent_computer">Use on these computers</string>
+    <string name="agent_identity">Account name</string>
+    <string name="agent_color">Color, such as #36A395</string>
+    <string name="agent_config">Config folder</string>
+    <string name="agent_second">Separate account folder</string>
+    <string name="agent_launch">Launch arguments</string>
+    <string name="agent_argument">Argument %1$d</string>
+    <string name="agent_arg_add">Add an argument</string>
+    <string name="agent_arg_remove">Remove argument %1$d</string>
+    <string name="agent_args">Arguments</string>
+    <string name="agent_invalid_color">Use # followed by six letters A–F or digits.</string>
+    <string name="agent_invalid_variable">Start with a letter or _. Use up to 128 letters, digits and underscores.</string>
+    <string name="agent_saved_name">Enter the value again before renaming a saved secret.</string>
+    <string name="agent_trusted">This command runs with your permissions on %1$s. Only use programs you trust.</string>
+    <string name="agent_failed">Couldn’t save on %1$s. Check the list before trying again.</string>
+    <string name="agent_saved">Saved on %1$s</string>
+    <string name="agent_reset">Reset to defaults</string>
+    <string name="agent_remove_detail">This changes the model list for everyone on %1$s. Existing chats are kept.</string>
+    <string name="agent_advanced">Advanced options</string>
+</resources>

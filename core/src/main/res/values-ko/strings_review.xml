@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_words_check_passed">통과</string>
+    <string name="review_words_check_failed">실패</string>
+    <string name="review_words_check_action_required">조치 필요</string>
+    <string name="review_words_check_pending">대기 중</string>
+    <string name="review_words_check_cancelled">취소됨</string>
+    <string name="review_words_check_skipped">건너뜀</string>
+    <string name="review_words_check_neutral">중립</string>
+    <plurals name="review_words_checks_failing">
+        <item quantity="other">검사 %1$s개 실패</item>
+    </plurals>
+    <plurals name="review_words_checks_need_attention">
+        <item quantity="other">검사 %1$s개에 확인 필요</item>
+    </plurals>
+    <string name="review_words_checks_running">검사 실행 중</string>
+    <plurals name="review_words_checks_pending">
+        <item quantity="other">%1$s개 대기 중</item>
+    </plurals>
+    <string name="review_words_checks_all_passed">모든 검사 통과</string>
+    <string name="review_words_checks_completed">검사 완료</string>
+    <string name="review_words_checks_none">보고된 검사 없음</string>
+    <string name="review_words_checks_passed_of">%2$s개 중 %1$s개</string>
+    <string name="review_words_changes_requested">수정 요청됨</string>
+    <plurals name="review_words_reviewers">
+        <item quantity="other">검토자 %1$s명</item>
+    </plurals>
+    <string name="review_words_approved_by">%1$s이(가) 승인함</string>
+    <string name="review_words_reviews_approved">승인됨</string>
+    <plurals name="review_words_approved_count">
+        <item quantity="other">%1$s명 승인</item>
+    </plurals>
+    <string name="review_words_reviewed">검토됨</string>
+    <plurals name="review_words_commented_count">
+        <item quantity="other">%1$s명 댓글 작성</item>
+    </plurals>
+    <string name="review_words_awaiting_review">검토 대기 중</string>
+    <plurals name="review_words_requested_count">
+        <item quantity="other">%1$s명에게 요청됨</item>
+    </plurals>
+    <string name="review_words_request_review">검토 요청</string>
+    <string name="review_words_no_reviewers">아직 요청한 검토자 없음</string>
+    <string name="review_words_conflicts_with">%1$s과(와) 충돌</string>
+    <string name="review_words_behind">%1$s보다 뒤처짐</string>
+    <plurals name="review_words_behind_by">
+        <item quantity="other">%2$s보다 커밋 %1$s개 뒤처짐</item>
+    </plurals>
+    <string name="review_words_up_to_date">최신 상태</string>
+    <string name="review_words_no_conflicts">충돌 없음</string>
+    <string name="review_words_not_reported">보고되지 않음</string>
+    <string name="review_words_merged_into">%1$s에 병합됨</string>
+    <string name="review_words_closed_without_merging">병합하지 않고 닫힘</string>
+    <string name="review_words_still_draft">아직 초안</string>
+    <string name="review_words_in_merge_queue">병합 대기열 %1$d번째</string>
+    <string name="review_words_asked_for_changes">%1$s이(가) 수정을 요청함</string>
+    <string name="review_words_not_ready">준비되지 않음</string>
+    <string name="review_words_merges_by_itself">준비되면 자동으로 병합</string>
+    <string name="review_words_almost_there">거의 완료</string>
+    <string name="review_words_ready_to_merge">병합 준비 완료</string>
+    <string name="review_words_open">열림</string>
+    <plurals name="review_words_part_approvals">
+        <item quantity="other">승인 %1$s개</item>
+    </plurals>
+    <string name="review_words_part_approved">승인됨</string>
+    <plurals name="review_words_part_checks_failing">
+        <item quantity="other">검사 %1$s개 실패</item>
+    </plurals>
+    <string name="review_words_part_checks_attention">검사 확인 필요</string>
+    <string name="review_words_part_checks_running">검사 실행 중</string>
+    <string name="review_words_part_checks_passed">검사 통과</string>
+    <string name="review_words_two">%1$s, %2$s</string>
+    <string name="review_words_three">%1$s, %2$s, %3$s</string>
+    <string name="review_words_merge_pull">풀 리퀘스트 병합</string>
+    <string name="review_words_merge_merge">머지 리퀘스트 병합</string>
+    <string name="review_words_merge_change">변경 요청 병합</string>
+    <string name="review_words_close_pull">풀 리퀘스트 닫기</string>
+    <string name="review_words_close_merge">머지 리퀘스트 닫기</string>
+    <string name="review_words_close_change">변경 요청 닫기</string>
+    <string name="review_words_reopen_pull">풀 리퀘스트 다시 열기</string>
+    <string name="review_words_reopen_merge">머지 리퀘스트 다시 열기</string>
+    <string name="review_words_reopen_change">변경 요청 다시 열기</string>
+    <string name="review_words_mark_ready">검토 준비 완료로 표시</string>
+    <string name="review_words_convert_to_draft">초안으로 변환</string>
+    <string name="review_words_update_branch">브랜치 업데이트</string>
+    <string name="review_words_merge_when_ready">준비되면 병합</string>
+    <string name="review_words_cancel_auto_merge">자동 병합 취소</string>
+    <string name="review_words_create_revert">되돌리기 만들기</string>
+    <string name="review_words_delete_branch">브랜치 삭제</string>
+    <string name="review_words_approve_workflows">워크플로 승인</string>
+    <string name="review_words_squash">스쿼시 후 병합</string>
+    <string name="review_words_merge_commit">병합 커밋 만들기</string>
+    <string name="review_words_rebase">리베이스 후 병합</string>
+    <string name="review_words_fast_forward">Fast-forward 병합</string>
+    <string name="review_words_squash_detail">커밋을 하나로 합칩니다</string>
+    <string name="review_words_merge_commit_detail">커밋을 유지하고 병합 커밋을 추가합니다</string>
+    <string name="review_words_rebase_detail">병합 커밋 없이 커밋을 추가합니다</string>
+    <string name="review_words_fast_forward_detail">커밋을 그대로 추가합니다. 브랜치에 기준 브랜치가 포함되어 있어야 합니다</string>
+    <string name="review_words_block_merged">이미 병합되었습니다.</string>
+    <string name="review_words_block_closed">병합하려면 먼저 다시 여세요.</string>
+    <string name="review_words_block_read_only">이 휴대폰에서는 읽기만 할 수 있고 변경할 수 없습니다.</string>
+    <string name="review_words_block_host">%1$s은(는) 여기에서 병합을 지원하지 않습니다.</string>
+    <string name="review_words_block_account">내 계정으로는 여기에서 병합할 수 없습니다.</string>
+    <string name="review_words_block_draft">병합하기 전에 이 초안을 검토 준비 완료로 표시하세요.</string>
+    <string name="review_words_block_conflicts">병합하기 전에 %1$s과(와)의 충돌을 해결하세요.</string>
+    <string name="review_words_block_threads">병합하기 전에 모든 리뷰 스레드를 해결하세요.</string>
+    <string name="review_words_block_methods">이 저장소에서 허용하는 병합 방식이 없습니다.</string>
+    <string name="review_words_stack_gone">#%1$d은(는) 더 이상 스택에 없습니다. 스택을 새로 고치세요.</string>
+    <string name="review_words_stack_done">이 스택에는 여기까지 병합할 항목이 남아 있지 않습니다.</string>
+    <string name="review_words_stack_closed">이 스택을 병합하기 전에 닫힌 레이어를 다시 여세요.</string>
+    <string name="review_words_stack_draft">병합할 모든 레이어를 검토 준비 완료로 표시하세요.</string>
+    <string name="review_words_stack_stale">병합하기 전에 스택을 새로 고쳐 최신 버전을 불러오세요.</string>
+    <string name="review_words_patch_cut">크기 제한 때문에 이 diff는 일부만 표시됩니다.</string>
+    <string name="review_words_patch_unreadable">이 diff는 정리해서 표시할 수 없는 형식이라 받은 그대로 표시합니다.</string>
+    <string name="review_words_view_name_missing">이 보기의 이름을 입력하세요.</string>
+    <plurals name="review_words_view_name_long">
+        <item quantity="other">%1$s자 이하로 입력하세요.</item>
+    </plurals>
+    <string name="review_words_view_name_taken">같은 이름의 보기가 이미 있습니다.</string>
+    <string name="review_words_unknown_host">호스트</string>
+    <string name="review_words_peer_silent">컴퓨터가 응답하지 않았습니다. 다시 시도하세요.</string>
+    <string name="review_words_code">코드</string>
+    <string name="review_words_tests">테스트</string>
+    <string name="review_words_mocks">모의 객체</string>
+    <string name="review_words_generated">생성됨</string>
+    <string name="review_words_docs">문서</string>
+</resources>

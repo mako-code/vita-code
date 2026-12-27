@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">Anbieteraktivität</string>
+    <string name="settings_activity_updates">Anbieter automatisch aktualisieren</string>
+    <string name="settings_activity_checks">Status der Anbieter prüfen</string>
+    <string name="settings_activity_pause">Hintergrundprüfungen im Akkubetrieb pausieren</string>
+    <string name="settings_activity_power">Gilt, wenn %1$s im Akkubetrieb läuft.</string>
+    <string name="settings_activity_compact">Inaktive Chats komprimieren</string>
+    <string name="settings_activity_return">Bei der Rückkehr</string>
+    <string name="settings_activity_cache">Vor Ablauf des Caches (Beta)</string>
+    <string name="settings_activity_changed">Einstellungen oder Berechtigungen haben sich geändert. Versuche es erneut.</string>
+</resources>

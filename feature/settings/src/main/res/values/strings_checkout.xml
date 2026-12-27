@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">Removing every checkout deletes unsent tasks for this project.</string>
+    <string name="settings_project_drafts_moved">Unsent tasks move to a remaining checkout of this project.</string>
+</resources>

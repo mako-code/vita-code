@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Status</string>
+    <string name="home_filter_status_all">Alla statusar</string>
+    <string name="home_filter_none">Inga matchande trådar</string>
+    <string name="home_filter_change">Prova att ändra filtren.</string>
+    <string name="home_could_read">Kunde inte markera som läst</string>
+    <string name="home_search_coverage">Sökte på %1$d av %2$d datorer.</string>
+    <string name="home_search_retry">Försök igen</string>
+</resources>

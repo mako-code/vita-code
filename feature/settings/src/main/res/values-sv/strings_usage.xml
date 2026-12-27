@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usage_accounts">Konton</string>
+    <string name="usage_together">%1$s, alla konton</string>
+    <string name="usage_today">I dag</string>
+    <string name="usage_ever">All tid</string>
+    <string name="usage_tokens">token</string>
+    <string name="usage_worth">uppskattat värde till API-priser</string>
+    <string name="usage_more_today">%1$s mer än i går vid den här tiden</string>
+    <string name="usage_less_today">%1$s mindre än i går vid den här tiden</string>
+    <string name="usage_same_today">Ungefär som i går vid den här tiden</string>
+    <string name="usage_more_week">%1$s mer än de 7 dagarna innan</string>
+    <string name="usage_less_week">%1$s mindre än de 7 dagarna innan</string>
+    <string name="usage_same_week">Ungefär som de 7 dagarna innan</string>
+    <string name="usage_more_month">%1$s mer än de 30 dagarna innan</string>
+    <string name="usage_less_month">%1$s mindre än de 30 dagarna innan</string>
+    <string name="usage_same_month">Ungefär som de 30 dagarna innan</string>
+    <string name="usage_since">Sedan %1$s</string>
+    <string name="usage_week_of">Veckan från %1$s</string>
+    <string name="usage_chart_tokens">Token över tid</string>
+    <string name="usage_chart_worth">Värde över tid</string>
+    <string name="usage_shared">%1$s skriver i en gemensam logg, så deras användning kan bara räknas tillsammans.</string>
+    <string name="usage_models">Modeller</string>
+    <string name="usage_projects">Projekt</string>
+    <string name="usage_threads">Trådar</string>
+    <string name="usage_no_project">Inget projekt</string>
+    <string name="usage_elsewhere">Utanför de här trådarna</string>
+    <string name="usage_elsewhere_note">I en terminal, i borttagna trådar och av hjälpare som inte räknas per tråd.</string>
+    <string name="usage_threads_reading">Läser trådar, %1$d av %2$d</string>
+    <string name="usage_threads_failed">Det gick inte att läsa trådarna.</string>
+    <plurals name="usage_threads_left">
+        <item quantity="one">%1$d äldre tråd räknas inte här.</item>
+        <item quantity="other">%1$d äldre trådar räknas inte här.</item>
+    </plurals>
+    <string name="usage_busiest_day">Mest använda dag</string>
+    <string name="usage_busiest_hour">Mest använda timme</string>
+    <string name="usage_busiest_week">Mest använda vecka</string>
+    <string name="usage_average_day">Per aktiv dag</string>
+    <string name="usage_average_hour">Per aktiv timme</string>
+    <string name="usage_average_turn">Genomsnittlig tur</string>
+    <string name="usage_longest_turn">Längsta tur</string>
+    <string name="usage_turns_name">Turer</string>
+    <string name="usage_threads_name">Trådar</string>
+    <string name="usage_kinds">Efter typ av token</string>
+    <string name="usage_prices">Värdet är uppskattat med prislistan %1$s från %2$s. Ett abonnemang debiterar dig inte detta.</string>
+    <string name="usage_prices_plain">Värdet är uppskattat till API-priser. Ett abonnemang debiterar dig inte detta.</string>
+    <string name="usage_prices_said">%1$s av det angav agenterna själva.</string>
+    <string name="usage_unpriced">%1$s av token saknar känt pris och räknas inte in i värdet.</string>
+    <string name="usage_away_since">%1$s är offline. Siffrorna därifrån är från %2$s.</string>
+    <string name="usage_computers">Datorer</string>
+    <string name="usage_more_quarter">%1$s mer än de 90 dagarna innan</string>
+    <string name="usage_less_quarter">%1$s mindre än de 90 dagarna innan</string>
+    <string name="usage_same_quarter">Ungefär som de 90 dagarna innan</string>
+    <string name="usage_sessions_name">Sessioner</string>
+    <string name="usage_average_session">Genomsnittlig session</string>
+    <string name="usage_empty_now">%1$s är slut</string>
+    <string name="usage_empty_soon">%1$s är slut %2$s</string>
+    <string name="usage_low">%1$s börjar ta slut</string>
+    <string name="usage_room_all">Alla konton har marginal</string>
+    <string name="usage_room_one">%1$s har marginal</string>
+    <string name="usage_lowest">Lägst: %1$s, %2$s</string>
+    <string name="usage_before_reset">I den här takten %1$s innan det återställs</string>
+    <string name="usage_lasts_until">Räcker tills det återställs %1$s</string>
+    <string name="usage_empties">Slut %1$s</string>
+    <string name="usage_resets">Återställs %1$s</string>
+    <string name="usage_row_resets">%1$s, återställs %2$s</string>
+    <string name="usage_row_empty">Slut %1$s, återställs %2$s</string>
+    <string name="usage_tomorrow">i morgon</string>
+    <string name="usage_in">om %1$s</string>
+    <string name="usage_on_date">den %1$s</string>
+    <string name="usage_at">%1$s kl. %2$s</string>
+    <string name="usage_at_time">kl. %1$s</string>
+    <string name="usage_since_reset">%1$s har inte lästs sedan återställningen.</string>
+    <string-array name="usage_on_days">
+        <item>på måndag</item>
+        <item>på tisdag</item>
+        <item>på onsdag</item>
+        <item>på torsdag</item>
+        <item>på fredag</item>
+        <item>på lördag</item>
+        <item>på söndag</item>
+    </string-array>
+    <string name="usage_tokens_count">%1$s token</string>
+    <string name="usage_worth_line">Värda %1$s till API-priser</string>
+    <string name="usage_worth_of">Värdet av %1$s till API-priser</string>
+    <string name="usage_join">%1$s, %2$s</string>
+    <string name="usage_period">Period</string>
+    <string name="usage_more_numbers">Fler siffror</string>
+    <string name="usage_more_about">Cache, sessioner, längsta tur</string>
+    <string name="usage_count_by">Räkna</string>
+    <string name="usage_by_tokens">Token</string>
+    <string name="usage_by_worth">Värde</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">Agents ACP</string>
+    <string name="acp_add">Ajouter un agent ACP</string>
+    <string name="acp_registry">Registre ACP</string>
+    <string name="acp_where">Choisissez un agent à exécuter sur %1$s.</string>
+    <string name="acp_fetch_failed">Chargement du registre impossible. Vérifiez la connexion et la version de T3 Code sur cet ordinateur.</string>
+    <string name="acp_added">Déjà ajouté</string>
+    <string name="acp_trust">Ce logiciel tiers sera installé sur %1$s et pourra lire et modifier des fichiers avec vos droits. N’ajoutez que des agents de confiance.</string>
+    <string name="acp_no_checksum">Le registre ne fournit pas de somme SHA-256 pour ce téléchargement.</string>
+    <string name="acp_confirm">Installer sur %1$s</string>
+    <string name="acp_add_failed">Installation non confirmée. Vérifiez les agents sur l’ordinateur avant de réessayer.</string>
+    <string name="acp_changed">Le téléchargement diffère de cette fiche. Rouvrez le registre pour la vérifier.</string>
+    <string name="acp_remove">Retirer l’agent</string>
+    <string name="acp_remove_detail">L’agent sera retiré de %1$s et son téléchargement géré sera supprimé s’il ne sert plus. Les discussions sont conservées.</string>
+    <string name="acp_leftover">Agent retiré. Vérifiez s’il reste des fichiers sur l’ordinateur.</string>
+    <string name="acp_action_failed">Impossible de confirmer la modification. Actualisez et réessayez.</string>
+    <string name="acp_sessions">Sessions de l’agent</string>
+    <string name="acp_choose_project">Choisir un projet sur %1$s</string>
+    <string name="acp_need_project">Ajoutez d’abord un projet sur cet ordinateur.</string>
+    <string name="acp_session_failed">Impossible de charger les sessions de cet agent.</string>
+    <string name="acp_no_sessions">Cet agent n’a aucune session dans ce projet.</string>
+    <string name="acp_more">Charger plus</string>
+    <string name="acp_open">Ouvrir la discussion</string>
+    <string name="acp_import">Importer comme discussion</string>
+    <string name="acp_finish">Terminer l’importation de l’historique</string>
+    <string name="acp_delete_ask">Supprimer définitivement « %1$s » de %2$s ?</string>
+    <string name="acp_working">Application des modifications…</string>
+</resources>

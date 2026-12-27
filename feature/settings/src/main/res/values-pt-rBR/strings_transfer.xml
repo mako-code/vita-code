@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Entrar em outro computador</string>
+    <string name="transfer_target">Configurar %1$s em %2$s</string>
+    <string name="transfer_trust">Escolha um computador de confiança. Ele fará o login no ChatGPT e terá acesso temporário à conta.</string>
+    <string name="transfer_copy">Copiar link de acesso</string>
+    <string name="transfer_paste">Abra este link no navegador de %1$s. Mantenha esta tela aberta e não compartilhe o link com ninguém.</string>
+    <string name="transfer_replace">%1$s terá acesso à conta e as sessões ativas deste agente nesse computador serão encerradas.</string>
+    <string name="transfer_confirm">Usar esta conta em %1$s</string>
+    <string name="transfer_incomplete">Não foi possível concluir a transferência. Confira os computadores e suas versões do T3 Code.</string>
+    <string name="transfer_browser">Volte ao Vita Code para concluir o login. Você pode fechar esta guia.</string>
+    <string name="transfer_invalid">Este link não corresponde ao login atual. Recomece.</string>
+</resources>

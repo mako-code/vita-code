@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">エージェントを追加</string>
+    <string name="agent_edit">エージェントを管理</string>
+    <string name="agent_local">ローカル ACP コマンド</string>
+    <string name="agent_local_note">コンピュータにあるプログラムを使います。</string>
+    <string name="agent_chatgpt">ChatGPT サブスクリプションを使用します。T3 Code が Codex をインストールし、管理します。</string>
+    <string name="agent_existing">インストール済みの Codex コマンドを使います。</string>
+    <string name="agent_configure">%1$s を設定</string>
+    <string name="agent_computer">使用するコンピュータ</string>
+    <string name="agent_identity">アカウント名</string>
+    <string name="agent_color">色、例 #36A395</string>
+    <string name="agent_config">設定フォルダ</string>
+    <string name="agent_second">個別のアカウントフォルダ</string>
+    <string name="agent_launch">起動引数</string>
+    <string name="agent_argument">引数 %1$d</string>
+    <string name="agent_arg_add">引数を追加</string>
+    <string name="agent_arg_remove">引数 %1$d を削除</string>
+    <string name="agent_args">引数</string>
+    <string name="agent_invalid_color"># の後に 0～9 または A～F を 6 文字入力してください。</string>
+    <string name="agent_invalid_variable">英字または _ で始め、英数字と _ を 128 文字以内で使ってください。</string>
+    <string name="agent_saved_name">名前を変更する前に保存した秘密の値を再入力してください。</string>
+    <string name="agent_trusted">このコマンドは %1$s で自分の権限で実行されます。信頼するプログラムだけを使ってください。</string>
+    <string name="agent_failed">%1$s に保存できませんでした。再試行の前に一覧を確認してください。</string>
+    <string name="agent_saved">%1$s に保存済み</string>
+    <string name="agent_reset">デフォルトに戻す</string>
+    <string name="agent_remove_detail">%1$s の全員のモデル一覧が変わります。既存のチャットは残ります。</string>
+    <string name="agent_advanced">詳細オプション</string>
+</resources>

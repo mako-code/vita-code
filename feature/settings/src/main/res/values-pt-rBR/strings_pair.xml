@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_pair_step_open">Abra o T3 Code no computador</string>
+    <string name="settings_pair_step_page">Vá em Configurações e depois em Compartilhamento e acesso</string>
+    <string name="settings_pair_step_code">Escolha Criar link e aponte o celular para o código</string>
+    <string name="settings_pair_try_network">Em casa: os dois precisam estar no mesmo Wi-Fi. Redes de convidados isolam os aparelhos.</string>
+    <string name="settings_pair_try_access">No T3 Code, em Configurações, Compartilhamento e acesso, Acesso à rede precisa estar ativado.</string>
+    <string name="settings_pair_try_tailnet">Fora de casa: ative o Tailscale nos dois e use o endereço do computador na tailnet.</string>
+    <string name="settings_pair_try_address">Compare com o endereço no computador, incluindo o número no fim, como :3773.</string>
+    <string name="settings_pair_try_version">O T3 Code de lá pode estar antigo. Atualize e crie um novo código.</string>
+</resources>

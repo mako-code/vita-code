@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">別のコンピュータでサインイン</string>
+    <string name="transfer_target">%2$s で %1$s を設定</string>
+    <string name="transfer_trust">信頼できるコンピュータを選んでください。ChatGPT へのサインインを処理し、一時的にアカウントにアクセスします。</string>
+    <string name="transfer_copy">サインインリンクをコピー</string>
+    <string name="transfer_paste">%1$s のブラウザでリンクを開いてください。この画面は開いたままにし、リンクは誰にも共有しないでください。</string>
+    <string name="transfer_replace">%1$s にアカウントへのアクセスを許可し、そのコンピュータでこのエージェントの実行中のセッションを停止します。</string>
+    <string name="transfer_confirm">%1$s でこのアカウントを使用</string>
+    <string name="transfer_incomplete">転送できませんでした。両方のコンピュータと T3 Code のバージョンを確認してください。</string>
+    <string name="transfer_browser">Vita Code に戻ってサインインを完了してください。このタブは閉じてかまいません。</string>
+    <string name="transfer_invalid">このリンクは現在のサインインと一致しません。最初からやり直してください。</string>
+</resources>

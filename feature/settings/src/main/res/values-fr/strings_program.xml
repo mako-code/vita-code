@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">Programme</string>
+    <string name="program_recommended">Installer %1$s</string>
+    <string name="program_reinstall">Réinstaller</string>
+    <string name="program_failed">Impossible de confirmer la modification. Vérifiez le programme sur l’ordinateur avant de réessayer.</string>
+    <string name="program_unavailable">Impossible de lire l’état de l’installation.</string>
+    <string name="program_restart">La version %1$s est encore en cours d’exécution. Relancez le programme sur l’ordinateur pour utiliser la nouvelle version.</string>
+    <string name="program_kept">Votre connexion et l’historique des discussions seront conservés.</string>
+    <string name="program_installer">L’installateur du fournisseur peut modifier le profil du shell sur cet ordinateur.</string>
+    <string name="program_install_ask">Installer %1$s sur %2$s ?</string>
+    <string name="program_update_ask">Mettre à jour %1$s sur %2$s ?</string>
+    <string name="program_remove_ask">Supprimer la copie téléchargée de %1$s sur %2$s ?</string>
+    <string name="program_unpack">Extraction</string>
+    <string name="program_progress">Téléchargement · %1$d %%</string>
+    <string name="program_downloading">Téléchargement</string>
+    <string name="program_stop">Annuler l’installation</string>
+    <string name="program_remove">Supprimer la copie téléchargée</string>
+    <string name="program_managed">Installer une copie gérée</string>
+</resources>

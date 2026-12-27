@@ -1,0 +1,46 @@
+package dev.mako.vita.code.review
+
+import android.app.Application
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class MorePagesTest {
+    private val host = mutableMapOf("1" to (listOf("a", "b") to "2"), "2" to (listOf("c") to "3"), "3" to (listOf("d") to null))
+    private val read: suspend (String) -> Pair<List<String>, String?> = { host.getValue(it) }
+
+    @Test
+    fun `replies from a later page say what they say now after the conversation was read again`() = runBlocking {
+        val more = MorePages<String>()
+        more.renew("1", read)
+        assertEquals("nothing is read before somebody asks", emptyList<List<String>>() to "1", more.pages to more.cursor)
+        more.more(read)
+        more.more(read)
+        host["2"] = listOf("c, edited") to "3"
+        more.renew("1", read)
+        assertEquals(listOf(listOf("a", "b"), listOf("c, edited")) to "3", more.pages to more.cursor)
+        more.more(read)
+        assertEquals(null, more.cursor)
+        more.more(read)
+        assertEquals("the end is the end", 3, more.pages.size)
+    }
+
+    @Test
+    fun `replies stay when they cannot be read again, and go when the host has fewer`() = runBlocking {
+        val more = MorePages<String>()
+        more.renew("1", read)
+        more.more(read)
+        more.more(read)
+        runCatching { more.renew("1") { if (it == "2") throw IOException("lost") else read(it) } }
+        assertEquals(listOf(listOf("a", "b"), listOf("c")) to "3", more.pages to more.cursor)
+        host["1"] = listOf("a") to null
+        more.renew("1", read)
+        assertEquals(listOf(listOf("a")) to null, more.pages to more.cursor)
+    }
+}

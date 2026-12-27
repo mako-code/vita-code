@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From where to where a thread moves, and the first thing the move still needs. Names of computers come in through placeholders. -->
+<resources>
+    <string name="core_move_route">From %1$s to %2$s</string>
+    <string name="core_move_not_chosen">Not chosen yet</string>
+    <string name="core_move_no_access">This phone isn’t allowed to move threads on %1$s.</string>
+    <string name="core_move_none_ready">None of these computers can take the thread yet.</string>
+    <string name="core_move_choose_computer">Choose a computer first.</string>
+    <string name="core_move_choose_project">Choose a project on %1$s first.</string>
+    <string name="core_move_after_turn">The move begins when the current turn ends.</string>
+</resources>

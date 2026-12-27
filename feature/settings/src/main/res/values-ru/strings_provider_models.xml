@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_models_count">Показано %1$d из %2$d</string>
+    <string name="settings_models_where">Сохраняется на %1$s для всех устройств.</string>
+    <string name="settings_models_favorite">В избранном</string>
+    <string name="settings_models_star">Добавить в избранное</string>
+    <string name="settings_models_unstar">Убрать из избранного</string>
+    <string name="settings_models_custom">Своя модель</string>
+    <string name="settings_models_add">Добавить модель</string>
+    <string name="settings_models_id">ID модели</string>
+    <string name="settings_models_name">Отображаемое имя (необязательно)</string>
+    <string name="settings_models_duplicate">Эта модель уже есть в списке</string>
+    <string name="settings_models_invalid">ID модели может содержать до 256 символов.</string>
+    <string name="settings_models_failed">Не удалось сохранить изменения моделей</string>
+    <string name="settings_models_changed">Аккаунт или настройки изменились. Снова откройте список и повторите попытку.</string>
+    <string name="settings_models_reset">Восстановить порядок моделей</string>
+    <string name="settings_models_missing">Больше нет в списке</string>
+    <string name="settings_models_removed">Удалить %1$s из %2$s?</string>
+    <string name="settings_models_top">Переместить в начало</string>
+    <string name="settings_models_edit">Изменить модель</string>
+    <string name="settings_models_gone">Этот аккаунт недоступен.</string>
+</resources>

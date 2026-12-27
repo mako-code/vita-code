@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short: clears the terminal, or what the browser has saved -->
+    <string name="live_clear">Clear</string>
+    <!-- Stands after a large number: the unit of text sizes -->
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">Clear all cookies?</string>
+    <string name="live_clear_cache_question">Clear the cache?</string>
+    <string name="live_close_tab_question">Close this tab?</string>
+    <!-- Below the sign of the app switcher. As short as you can -->
+    <string name="live_device_apps_word">Apps</string>
+    <string name="live_device_rotate_word">Rotate</string>
+    <!-- %1$s: a device, such as Pixel 9 -->
+    <string name="live_shut_down_question">Shut down %1$s?</string>
+    <string name="live_shut_down_yes">Shut down</string>
+</resources>

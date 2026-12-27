@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_usage_access_heading">使用状況に表示</string>
+    <string name="settings_usage_access_allow">%1$s の使用状況へのアクセスを許可しますか？</string>
+    <string name="settings_usage_access_deny">%1$s の使用状況へのアクセスを停止しますか？</string>
+    <string name="settings_usage_access_detail">T3 Code が %1$s で読み取れる情報が、このコンピューターのすべてのユーザーに対して変わります。</string>
+</resources>

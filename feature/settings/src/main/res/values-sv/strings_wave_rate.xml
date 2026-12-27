@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_wave_rate">Vågens bildfrekvens</string>
+    <string name="settings_wave_rate_auto">Automatiskt</string>
+    <string name="settings_wave_rate_auto_detail">%1$d per sekund i vila, alla bilder skärmen kan visa när sidan rör sig och %2$d när telefonen sparar ström.</string>
+    <string name="settings_wave_rate_of">%1$d per sekund</string>
+    <string name="settings_wave_rate_least">Drar minst batteri.</string>
+    <string name="settings_wave_rate_most">Mjukast. Drar mest batteri.</string>
+</resources>

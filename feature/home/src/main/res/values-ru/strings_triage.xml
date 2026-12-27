@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_filter_status">Статус</string>
+    <string name="home_filter_status_all">Все статусы</string>
+    <string name="home_filter_none">Нет подходящих тредов</string>
+    <string name="home_filter_change">Попробуйте изменить фильтры.</string>
+    <string name="home_could_read">Не удалось отметить как прочитанное</string>
+    <string name="home_search_coverage">Поиск выполнен на %1$d из %2$d компьютеров.</string>
+    <string name="home_search_retry">Повторить</string>
+</resources>

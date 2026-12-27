@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="acp_agents">Agentes ACP</string>
+    <string name="acp_add">Añadir un agente ACP</string>
+    <string name="acp_registry">Registro ACP</string>
+    <string name="acp_where">Elige un agente para ejecutar en %1$s.</string>
+    <string name="acp_fetch_failed">No se pudo cargar el registro. Comprueba la conexión y la versión de T3 Code en este equipo.</string>
+    <string name="acp_added">Ya añadido</string>
+    <string name="acp_trust">Se instalará software de terceros en %1$s. Podrá leer y modificar archivos con tus permisos. Añade solo agentes de confianza.</string>
+    <string name="acp_no_checksum">El registro no incluye una suma SHA-256 para esta descarga.</string>
+    <string name="acp_confirm">Instalar en %1$s</string>
+    <string name="acp_add_failed">No se pudo confirmar la instalación. Comprueba los agentes en el equipo antes de volver a intentarlo.</string>
+    <string name="acp_changed">La descarga no coincide con esta ficha. Abre el registro de nuevo para revisarla.</string>
+    <string name="acp_remove">Quitar agente</string>
+    <string name="acp_remove_detail">Se quitará el agente de %1$s y se eliminará su descarga administrada si ya no se usa. Los chats se conservan.</string>
+    <string name="acp_leftover">Agente eliminado. Comprueba si quedan archivos en el equipo.</string>
+    <string name="acp_action_failed">No se pudo confirmar el cambio. Actualiza e inténtalo de nuevo.</string>
+    <string name="acp_sessions">Sesiones del agente</string>
+    <string name="acp_choose_project">Elegir un proyecto en %1$s</string>
+    <string name="acp_need_project">Primero añade un proyecto en este equipo.</string>
+    <string name="acp_session_failed">No se pudieron cargar las sesiones de este agente.</string>
+    <string name="acp_no_sessions">Este agente no tiene sesiones en este proyecto.</string>
+    <string name="acp_more">Cargar más</string>
+    <string name="acp_open">Abrir chat</string>
+    <string name="acp_import">Importar como chat</string>
+    <string name="acp_finish">Completar la importación del historial</string>
+    <string name="acp_delete_ask">¿Eliminar «%1$s» de %2$s para siempre?</string>
+    <string name="acp_working">Aplicando cambios…</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Não foi possível ler seus computadores agora. Eles continuam salvos. Se isso continuar, reinicie o celular.</string>
+    <string name="app_vault_waiting">Não foi possível ler agora parte do que está salvo neste celular. Ela continua salva. Se isso continuar, reinicie o celular.</string>
+    <string name="app_vault_try">Tentar agora</string>
+    <string name="app_vault_lost_signins">Os logins deste celular não podem mais ser lidos. Pareie seus computadores de novo.</string>
+    <string name="app_vault_lost">Parte do que estava salvo neste celular não pode mais ser lida.</string>
+    <string name="app_vault_unsaved">O Vita Code não conseguiu salvar neste celular. Libere um pouco de espaço. Ele tenta de novo sozinho.</string>
+</resources>

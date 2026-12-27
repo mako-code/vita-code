@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Bichinhos e comemorações</string>
+    <string name="settings_terms_play">bichinhos e comemorações,bichinho,mascote,animal,companheiro,confete,comemoração,diversão,neve,estação,inverno,lontra,gato,coruja,raposa,nível,xp,experiência,crescer,conquistas,medalhas,achados,desejos,roupas,roupa,guarda-roupa,vestir,chapéu,gorro,cachecol,óculos</string>
+    <string name="settings_play_pet">Bichinho</string>
+    <string name="settings_play_pet_detail">Fica sobre a caixa de mensagem e mostra como vai o agente.</string>
+    <string name="settings_play_none">Nenhum</string>
+    <string name="settings_play_waits">Mostrar quem mais espera</string>
+    <string name="settings_play_waits_detail">Quando outra conversa precisa de você, o projeto dela fica ao lado do bichinho. Toque para ir até lá.</string>
+    <string name="settings_play_celebrate">Comemorações</string>
+    <string name="settings_play_celebrate_detail">Quando um pull request é mesclado, os testes passam depois de falhar, uma execução longa termina ou nada mais está aberto. Nunca enquanto algo precisa de você.</string>
+    <string name="settings_play_off">Não</string>
+    <string name="settings_play_subtle">Discreto</string>
+    <string name="settings_play_full">Completo</string>
+    <string name="settings_play_show">Mostrar</string>
+    <string name="settings_play_snow">Neve em dezembro</string>
+    <string name="settings_play_snow_detail">Ela se acumula na caixa de mensagem quando nada acontece. Escrever a derruba.</string>
+</resources>

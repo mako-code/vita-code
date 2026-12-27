@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Impossible de charger les dossiers. Tu peux saisir le chemin complet.</string>
+    <string name="composer_folder_no_match">Aucun dossier ne correspond à ce nom.</string>
+    <string name="composer_folder_no_children">Aucun sous-dossier ici.</string>
+    <string name="composer_publish_sign_in">Le compte choisi n’est plus disponible. Choisis où publier ou sélectionne Aucun dépôt.</string>
+    <string name="composer_publish_incomplete">Le projet a été créé, mais l’ordinateur n’a pas confirmé le dépôt privé. Vérifie le projet avant de réessayer.</string>
+    <string name="composer_remote_private">L’adresse contient des identifiants. Retire-les et connecte-toi sur ton ordinateur.</string>
+</resources>

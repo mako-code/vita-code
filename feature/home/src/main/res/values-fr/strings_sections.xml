@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Réduire</string>
+    <string name="home_expand">Développer</string>
+    <string name="home_collapsed">Réduit</string>
+    <string name="home_expanded">Développé</string>
+    <string name="home_collapse_all">Tout réduire</string>
+    <string name="home_expand_all">Tout développer</string>
+    <string name="home_select_visible">Sélectionner les fils visibles</string>
+    <string name="home_arrange_includes">Les fils des sections réduites sont inclus.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d en attente</item>
+        <item quantity="many">%1$d en attente</item>
+        <item quantity="other">%1$d en attente</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d non lu</item>
+        <item quantity="many">%1$d non lus</item>
+        <item quantity="other">%1$d non lus</item>
+    </plurals>
+</resources>

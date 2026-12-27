@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Mostrar vista previa de la respuesta</string>
+    <string name="thread_detail_hide_preview">Ocultar vista previa de la respuesta</string>
+    <string name="thread_detail_filter">Filtrar por solicitud o respuesta</string>
+    <string name="thread_detail_no_match">Ninguna solicitud o respuesta cargada coincide</string>
+    <string name="thread_detail_older_unloaded">Las solicitudes anteriores no están cargadas. La numeración empieza en la más antigua que se muestra.</string>
+    <string name="thread_detail_open_chat">Abrir chat</string>
+    <string name="thread_detail_read_only">Solo lectura</string>
+    <string name="thread_detail_reader_offline">%1$s no está conectado. Es posible que lo que ves aquí no esté actualizado.</string>
+    <string name="thread_detail_reconnect">Volver a conectar</string>
+    <string name="thread_detail_route">De %1$s a %2$s</string>
+    <string name="thread_detail_move_offline">Primero hay que conectar %1$s.</string>
+    <string name="thread_detail_move_access">Este teléfono no tiene permiso para mover hilos en %1$s.</string>
+    <string name="thread_detail_move_turn">Primero tiene que terminar el turno actual.</string>
+    <string name="thread_detail_source_app">App de %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Página creada por el agente · %1$s</string>
+    <string name="thread_detail_back_to_chat">Volver al chat</string>
+    <string name="thread_detail_current_step">Paso actual</string>
+    <string name="thread_detail_next_step">Siguiente paso</string>
+    <string name="thread_detail_preview">Vista previa</string>
+    <string name="thread_detail_loading_original">Cargando el original…</string>
+    <string name="thread_detail_runs">Ejecuciones</string>
+    <string name="thread_detail_never_run">Ninguna ejecución en la lista</string>
+    <string name="thread_detail_show_all">Mostrar todos (%1$d)</string>
+    <string name="thread_detail_jump_failure">Ir al fallo</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d paso completado</item>
+        <item quantity="many">%1$d de pasos completados</item>
+        <item quantity="other">%1$d pasos completados</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d completado</item>
+        <item quantity="many">%1$d completados</item>
+        <item quantity="other">%1$d completados</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d fallido</item>
+        <item quantity="many">%1$d fallidos</item>
+        <item quantity="other">%1$d fallidos</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d en curso</item>
+        <item quantity="many">%1$d en curso</item>
+        <item quantity="other">%1$d en curso</item>
+    </plurals>
+</resources>

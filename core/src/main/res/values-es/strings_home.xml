@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Sin proyecto</string>
+    <string name="core_home_until_woken">Hasta que lo reactives</string>
+    <string name="core_home_this_morning">Esta mañana</string>
+    <string name="core_home_this_afternoon">Esta tarde</string>
+    <string name="core_home_this_evening">Esta noche</string>
+    <string name="core_home_tomorrow">Mañana</string>
+    <string name="core_home_next_week">La próxima semana</string>
+    <string name="core_home_next_weekday">El próximo %1$s</string>
+    <string name="core_home_day_and_time">%1$s, %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">En %1$d minuto</item>
+        <item quantity="many">En %1$d de minutos</item>
+        <item quantity="other">En %1$d minutos</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">En %1$d hora</item>
+        <item quantity="many">En %1$d de horas</item>
+        <item quantity="other">En %1$d horas</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">En %1$d día</item>
+        <item quantity="many">En %1$d de días</item>
+        <item quantity="other">En %1$d días</item>
+    </plurals>
+    <string name="core_home_wakes_now">ahora</string>
+    <string name="core_home_wakes_in_minutes">%1$d min</string>
+    <string name="core_home_wakes_in_hours">%1$d h</string>
+    <string name="core_home_wakes_in_days">%1$d d</string>
+    <string name="core_home_snooze_waits_on_user">Este hilo te está esperando. Respóndele antes de posponerlo.</string>
+    <string name="core_home_snooze_guest">Un invitado envió un mensaje a este hilo. Léelo antes de posponer el hilo.</string>
+    <string name="core_home_snooze_starting">Este hilo todavía se está iniciando. Inténtalo de nuevo cuando esté en marcha.</string>
+</resources>

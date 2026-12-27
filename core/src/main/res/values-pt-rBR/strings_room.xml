@@ -1,0 +1,11 @@
+<resources>
+    <string name="room_level">Nível %1$d</string>
+    <string name="room_achievements">Conquistas</string>
+    <string name="room_has_grown">%1$s cresceu</string>
+    <string name="room_achievement">Conquista: %1$s</string>
+    <plurals name="room_achieved">
+        <item quantity="one">%d conquista</item>
+        <item quantity="many">%d de conquistas</item>
+        <item quantity="other">%d conquistas</item>
+    </plurals>
+</resources>

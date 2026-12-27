@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_version">Programm</string>
+    <string name="program_recommended">%1$s installieren</string>
+    <string name="program_reinstall">Neu installieren</string>
+    <string name="program_failed">Die Änderung konnte nicht bestätigt werden. Prüfe vor dem nächsten Versuch das Programm auf dem Computer.</string>
+    <string name="program_unavailable">Installationsstatus nicht verfügbar.</string>
+    <string name="program_restart">Version %1$s läuft noch. Starte das Programm auf dem Computer neu, um die neue Version zu nutzen.</string>
+    <string name="program_kept">Deine Anmeldung und dein Chatverlauf bleiben erhalten.</string>
+    <string name="program_installer">Das Installationsprogramm des Anbieters kann das Shell-Profil auf diesem Computer ändern.</string>
+    <string name="program_install_ask">%1$s auf %2$s installieren?</string>
+    <string name="program_update_ask">%1$s auf %2$s aktualisieren?</string>
+    <string name="program_remove_ask">Die heruntergeladene Kopie von %1$s auf %2$s entfernen?</string>
+    <string name="program_unpack">Wird entpackt</string>
+    <string name="program_progress">Download · %1$d %%</string>
+    <string name="program_downloading">Wird geladen</string>
+    <string name="program_stop">Installation abbrechen</string>
+    <string name="program_remove">Heruntergeladene Kopie entfernen</string>
+    <string name="program_managed">Verwaltete Kopie installieren</string>
+</resources>

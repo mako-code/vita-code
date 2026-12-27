@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">ターミナル %1$s</string>
+    <string name="core_live_terminal_busy">タスク実行中</string>
+    <string name="core_live_terminal_ready">準備完了</string>
+    <string name="core_live_terminal_starting">起動中</string>
+    <string name="core_live_terminal_exited">終了</string>
+    <string name="core_live_terminal_error">エラー</string>
+    <string name="core_live_terminal_none">未開始</string>
+    <string name="core_live_new_terminal">新しいターミナルを開く</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="other">%1$d 個のタブを表示中</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="other">%1$d 台のデバイスを表示中</item>
+    </plurals>
+    <string name="core_live_open_browser">ブラウザーを開く、%1$s</string>
+    <string name="core_live_open_full_screen">全画面で開く</string>
+    <string name="core_live_close_float">フローティングプレビューを閉じる</string>
+    <string name="core_live_new_tab">新しいタブ</string>
+    <string name="core_live_control_connecting">接続中…</string>
+    <string name="core_live_control_read_only">読み取り専用</string>
+    <string name="core_live_control_you">あなたが操作中</string>
+    <string name="core_live_control_agent">エージェントが操作中</string>
+    <string name="core_live_control_other">別の閲覧者が操作中</string>
+    <string name="core_live_control_watching">視聴中</string>
+    <string name="core_live_setup_libraries">このコンピューターには、ブラウザーに必要なライブラリがありません。コンピューターで次のコマンドを一度実行してから、もう一度お試しください。</string>
+    <string name="core_live_setup_sandbox">このコンピューターでは、ブラウザーを動かすサンドボックスがブロックされています。コンピューターで次のコマンドを一度実行してから、もう一度お試しください。</string>
+    <string name="core_live_answered_error">コンピューターがエラーを返しました (%1$d)。</string>
+    <string name="core_live_files_refused">コンピューターがファイルを受け付けませんでした。</string>
+    <string name="core_live_no_room">このスマートフォンにはファイルを保存する空きがありません。</string>
+    <string name="core_live_cannot_write">このスマートフォンにファイルを書き込めません。</string>
+</resources>

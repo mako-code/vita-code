@@ -1,0 +1,13 @@
+{
+  "action": "opened",
+  "number": 1,
+  "pull_request": {
+    "state": "open",
+    "base": { "ref": "main" },
+    "head": { "ref": "feat/search" },
+    "user": { "login": "mako-code", "type": "User" },
+    "title": "fix: search results",
+    "body": "## Kind of change\r\n\r\n- [x] Design\r\n- [ ] Performance\r\n- [X] Tests\r\n",
+    "labels": []
+  }
+}

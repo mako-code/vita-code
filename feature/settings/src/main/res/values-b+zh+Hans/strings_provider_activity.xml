@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_activity_title">提供商活动</string>
+    <string name="settings_activity_updates">自动更新提供商</string>
+    <string name="settings_activity_checks">检查提供商状态</string>
+    <string name="settings_activity_pause">使用电池时暂停后台检查</string>
+    <string name="settings_activity_power">%1$s 使用电池供电时生效。</string>
+    <string name="settings_activity_compact">压缩空闲对话</string>
+    <string name="settings_activity_return">返回时</string>
+    <string name="settings_activity_cache">缓存过期前（测试版）</string>
+    <string name="settings_activity_changed">设置或权限已更改。请重试。</string>
+</resources>

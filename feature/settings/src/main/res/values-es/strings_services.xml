@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">Fuentes de cuotas</string>
+    <string name="service_add_limits">Añadir una fuente de cuotas</string>
+    <string name="service_writing">Generadores de texto</string>
+    <string name="service_add_writing">Añadir un generador de texto</string>
+    <string name="service_http">Fuente de cuotas HTTP</string>
+    <string name="service_hub">Centro de CLIProxyAPI</string>
+    <string name="service_compatible">API compatible con OpenAI</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">Escribe una dirección HTTP o HTTPS sin usuario ni contraseña.</string>
+    <string name="service_base">Introduce la URL base sin consulta ni fragmento.</string>
+    <string name="service_changed">La clave corresponde a la dirección anterior. Introduce otra o restaura la dirección original.</string>
+    <string name="service_required">Introduce la clave de administración.</string>
+    <string name="service_management">Clave de administración</string>
+    <string name="service_key">Clave de API (opcional)</string>
+    <string name="service_saved">Ya hay una clave. Deja el campo en blanco para conservarla.</string>
+    <string name="service_forget">Eliminar la clave guardada</string>
+    <string name="service_taken">%1$s ya usa esta dirección.</string>
+    <string name="service_unsafe">La dirección usa HTTP sin cifrar. Otros usuarios de la red podrían ver los datos.</string>
+    <string name="service_trust">¿Conectar con %1$s?</string>
+    <string name="service_quota_detail">%1$s consultará los límites en esta dirección y enviará la clave si añades una.</string>
+    <string name="service_write_detail">%1$s consultará los modelos de esta API. Si eliges uno, el texto que quieras revisar se enviará a este servicio.</string>
+    <string name="service_failed">No se pudieron cargar los modelos. Comprueba la dirección y la clave.</string>
+    <string name="service_quota_failed">No se pudo consultar la fuente de cuotas</string>
+    <string name="service_pick">Elegir un modelo para corregir texto</string>
+    <string name="service_custom">Servidor personalizado</string>
+    <string name="service_review">Se usa para corregir texto. Elige otro modelo antes de desactivar este servicio.</string>
+</resources>

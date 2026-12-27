@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">既読にしました</string>
+    <string name="app_alert_settled">対応済み</string>
+    <string name="app_alert_changed">スレッドが更新されました。開いて確認してください。</string>
+</resources>

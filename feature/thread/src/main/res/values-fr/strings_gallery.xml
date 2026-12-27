@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_gallery_title">Images</string>
+    <string name="thread_gallery_none">Pas encore d’images</string>
+    <string name="thread_gallery_none_detail">Les captures et les vidéos que vos agents font, montrent ou regardent apparaissent ici.</string>
+    <string name="thread_gallery_in_chat">Afficher dans la discussion</string>
+    <string name="thread_gallery_gone">N’est plus sur l’ordinateur</string>
+    <string name="thread_gallery_copy">L’image n’est plus sur %1$s. Voici la petite copie de ce téléphone.</string>
+    <string name="thread_gallery_away">%1$s n’est pas connecté. Vous voyez ce que ce téléphone a déjà vu.</string>
+    <string name="thread_gallery_older">Parcourir les discussions plus anciennes</string>
+    <string name="thread_gallery_looking">Parcours des discussions</string>
+    <string name="thread_gallery_earlier">Charger les images précédentes</string>
+    <string name="thread_gallery_compare">Comparer</string>
+    <string name="thread_gallery_before">Avant</string>
+    <string name="thread_gallery_after">Après</string>
+    <string name="thread_gallery_today">Aujourd’hui</string>
+    <string name="thread_gallery_yesterday">Hier</string>
+    <string name="thread_gallery_divider">Ligne entre avant et après</string>
+    <plurals name="thread_gallery_alike">
+        <item quantity="one">%1$d image</item>
+        <item quantity="many">%1$d d’images semblables</item>
+        <item quantity="other">%1$d images semblables</item>
+    </plurals>
+    <plurals name="thread_gallery_lost">
+        <item quantity="one">%1$d image n’est plus sur l’ordinateur</item>
+        <item quantity="many">%1$d d’images ne sont plus sur l’ordinateur</item>
+        <item quantity="other">%1$d images ne sont plus sur l’ordinateur</item>
+    </plurals>
+    <plurals name="thread_gallery_all">
+        <item quantity="one">%1$d image dans cette discussion</item>
+        <item quantity="many">Les %1$d d’images</item>
+        <item quantity="other">Les %1$d images</item>
+    </plurals>
+    <string name="thread_gallery_incomplete">Impossible d’ouvrir certaines discussions. Touchez pour réessayer.</string>
+    <string name="thread_gallery_read_access">Ce téléphone ne peut pas lire les discussions sur %1$s.</string>
+</resources>

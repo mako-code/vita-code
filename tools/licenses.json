@@ -1,0 +1,22 @@
+[
+  {"name": "Android NDK C++ runtime", "license": "Apache License 2.0", "file": "Apache-2.0.txt", "source": "https://github.com/llvm/llvm-project", "notice": "libc++ and libc++abi, with the LLVM exceptions. Copyright the LLVM Project contributors"},
+  {"name": "Eclipse Layout Kernel", "license": "Eclipse Public License 2.0", "file": "ELK-EPL.txt", "source": "https://github.com/kieler/elkjs", "notice": "Part of Mermaid, unchanged. The source code is available under the same license from the address above and from github.com/eclipse-elk/elk."},
+  {"name": "Emojibase", "license": "MIT License", "file": "Emojibase-MIT.txt", "source": "https://github.com/milesj/emojibase", "notice": "The names of emoji."},
+  {"name": "Geist and Geist Mono", "license": "SIL Open Font License 1.1", "file": "Geist-OFL.txt", "source": "https://github.com/vercel/geist-font"},
+  {"name": "Ghostty terminal", "version": "libghostty-vt 1.0.2", "license": "MIT License", "file": "Ghostty-MIT.txt", "source": "https://github.com/ghostty-org/ghostty"},
+  {"name": "KaTeX fonts", "license": "SIL Open Font License 1.1", "file": "KaTeX-fonts-OFL.txt", "source": "https://github.com/KaTeX/KaTeX", "notice": "Part of RaTeX."},
+  {"name": "libyuv", "license": "BSD 3-Clause License", "file": "libyuv-BSD.txt", "source": "https://chromium.googlesource.com/libyuv/libyuv", "notice": "Part of AndroidX Camera."},
+  {"name": "Mermaid", "version": "12.4.1", "license": "MIT License", "file": "Mermaid-MIT.txt", "source": "https://github.com/mermaid-js/mermaid"},
+  {"name": "Mermaid, parts by others", "license": "MIT, ISC, BSD, Apache 2.0", "file": "Mermaid-parts.txt", "source": "https://github.com/mermaid-js/mermaid"},
+  {"name": "MesloLGS NF", "license": "Apache License 2.0", "file": "Apache-2.0.txt", "source": "https://github.com/romkatv/powerlevel10k-media", "notice": "Meslo LG by André Berg, a customization of Apple’s Menlo. See Nerd Fonts glyphs for the added symbols."},
+  {"name": "Nerd Fonts glyphs", "version": "2.3.3", "license": "MIT, SIL OFL 1.1, Apache 2.0, Unlicense, CC BY 4.0", "file": "Nerd-Fonts-glyphs.txt", "source": "https://github.com/ryanoasis/nerd-fonts/tree/v2.3.3/src/glyphs", "notice": "Symbols added to the MesloLGS NF terminal font."},
+  {"name": "Pierre Diffs", "license": "Apache License 2.0", "file": "Apache-2.0.txt", "source": "https://www.npmjs.com/package/@pierre/diffs", "notice": "The table of file types follows @pierre/diffs."},
+  {"name": "Public Suffix List", "license": "Mozilla Public License 2.0", "file": "MPL-2.0.txt", "source": "https://publicsuffix.org", "notice": "Part of OkHttp, unchanged. The list itself is its source code and is available at publicsuffix.org/list/public_suffix_list.dat."},
+  {"name": "RaTeX, parts by others", "license": "MIT, Apache 2.0, Unicode", "file": "RaTeX-parts.txt", "source": "https://github.com/erweixin/RaTeX"},
+  {"name": "Simple Icons", "license": "CC0 1.0", "file": "Simple-Icons-CC0.txt", "source": "https://github.com/simple-icons/simple-icons", "notice": "The GitHub, GitLab and Bitbucket marks in Markdown links belong to their respective owners."},
+  {"name": "T3 Code", "license": "MIT License", "file": "T3Code-MIT.txt", "source": "https://github.com/pingdotgg/t3code", "notice": "The protocol and the rules for how things behave follow T3 Code. This app is not made or endorsed by T3 Tools Inc."},
+  {"name": "unbash", "license": "ISC License", "file": "unbash-ISC.txt", "source": "https://github.com/webpro-nl/unbash", "notice": "How shell commands are read follows unbash."},
+  {"name": "Unicode data", "license": "Unicode License 3.0", "file": "Unicode.txt", "source": "https://www.unicode.org/license.txt", "notice": "Character tables in Ghostty and RaTeX."},
+  {"name": "uucode", "license": "MIT License", "file": "uucode-MIT.txt", "source": "https://github.com/jacobsandlund/uucode", "notice": "Part of Ghostty."},
+  {"name": "Wuffs", "license": "Apache License 2.0", "file": "Apache-2.0.txt", "source": "https://github.com/google/wuffs", "notice": "Part of Ghostty. Copyright The Wuffs Authors"}
+]

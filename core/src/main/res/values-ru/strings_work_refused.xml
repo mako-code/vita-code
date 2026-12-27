@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_background_held">Фоновая работа ещё идёт. Дождитесь окончания или остановите её перед повторной отправкой.</string>
+    <string name="core_background_stop">Остановить фоновую работу?</string>
+    <string name="core_background_effect">Фоновая работа в «%1$s» будет остановлена. Черновик останется здесь, чтобы вы могли отправить его.</string>
+    <string name="core_background_changed">Работа или ваши права доступа изменились. Ничего не остановлено.</string>
+</resources>

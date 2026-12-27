@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="program_all">更新所有智能体</string>
+    <string name="program_all_note">这些程序会为下列电脑上的所有用户更新。更新结束前请保持此页面打开。</string>
+    <string name="program_all_start">开始更新</string>
+</resources>

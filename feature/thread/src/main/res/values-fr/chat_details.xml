@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">Afficher l’aperçu de la réponse</string>
+    <string name="thread_detail_hide_preview">Masquer l’aperçu de la réponse</string>
+    <string name="thread_detail_filter">Filtrer par demande ou réponse</string>
+    <string name="thread_detail_no_match">Aucune demande ou réponse chargée ne correspond</string>
+    <string name="thread_detail_older_unloaded">Les demandes plus anciennes ne sont pas chargées. La numérotation commence à la plus ancienne affichée.</string>
+    <string name="thread_detail_open_chat">Ouvrir le chat</string>
+    <string name="thread_detail_read_only">Lecture seule</string>
+    <string name="thread_detail_reader_offline">%1$s n’est pas connecté. Ce qui s’affiche ici n’est peut-être plus à jour.</string>
+    <string name="thread_detail_reconnect">Se reconnecter</string>
+    <string name="thread_detail_route">De %1$s vers %2$s</string>
+    <string name="thread_detail_move_offline">%1$s doit d’abord être connecté.</string>
+    <string name="thread_detail_move_access">Ce téléphone n’est pas autorisé à déplacer des fils sur %1$s.</string>
+    <string name="thread_detail_move_turn">Le tour en cours doit d’abord se terminer.</string>
+    <string name="thread_detail_source_app">Appli de %1$s · %2$s</string>
+    <string name="thread_detail_source_page">Page créée par l’agent · %1$s</string>
+    <string name="thread_detail_back_to_chat">Retour au chat</string>
+    <string name="thread_detail_current_step">Étape en cours</string>
+    <string name="thread_detail_next_step">Étape suivante</string>
+    <string name="thread_detail_preview">Aperçu</string>
+    <string name="thread_detail_loading_original">Chargement de l’original…</string>
+    <string name="thread_detail_runs">Exécutions</string>
+    <string name="thread_detail_never_run">Aucune exécution répertoriée</string>
+    <string name="thread_detail_show_all">Tout afficher (%1$d)</string>
+    <string name="thread_detail_jump_failure">Aller à l’échec</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="one">%1$d étape terminée</item>
+        <item quantity="many">%1$d d’étapes terminées</item>
+        <item quantity="other">%1$d étapes terminées</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="one">%1$d terminée</item>
+        <item quantity="many">%1$d terminées</item>
+        <item quantity="other">%1$d terminées</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="one">%1$d en échec</item>
+        <item quantity="many">%1$d en échec</item>
+        <item quantity="other">%1$d en échec</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="one">%1$d en cours</item>
+        <item quantity="many">%1$d en cours</item>
+        <item quantity="other">%1$d en cours</item>
+    </plurals>
+</resources>

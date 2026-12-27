@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Unverschlüsselt speichern</string>
+    <string name="settings_plaintext_warning">%1$s kann auf %2$s keinen Systemschlüsselbund verwenden. Die Anmeldedaten würden auf diesem Computer in einer unverschlüsselten Datei gespeichert. Wer die Datei lesen kann, könnte das Konto nutzen.</string>
+    <string name="settings_copilot_login">Copilot ist über die GitHub CLI angemeldet. Melde dich dort ab oder wechsle hier das Konto, damit Copilot eine eigene Anmeldung erhält.</string>
+    <string name="settings_auth_unavailable">Anmeldeoptionen für %1$s konnten nicht geladen werden.</string>
+</resources>

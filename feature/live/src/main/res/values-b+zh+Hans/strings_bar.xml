@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_clear">清除</string>
+    <string name="live_point_unit">pt</string>
+    <string name="live_clear_cookies_question">清除所有 Cookie？</string>
+    <string name="live_clear_cache_question">清除缓存？</string>
+    <string name="live_close_tab_question">关闭此标签页？</string>
+    <string name="live_device_apps_word">应用</string>
+    <string name="live_device_rotate_word">旋转</string>
+    <string name="live_shut_down_question">关闭 %1$s？</string>
+    <string name="live_shut_down_yes">关闭</string>
+</resources>

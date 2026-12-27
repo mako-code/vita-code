@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">This device stays connected to %1$s. Access to other computers doesn’t change.</string>
+    <string name="setup_access_target">Affected: %1$s\nOnly on: %2$s</string>
+    <string name="setup_agents_differ">The chosen computers differ here. A new choice applies to all of them.</string>
+    <string name="setup_agents_new">New threads start with these settings.</string>
+    <string name="setup_agents_permissions">Permissions</string>
+    <string name="setup_agents_runs">How agents work</string>
+    <string name="setup_applies_to">Applies to: %1$s</string>
+    <string name="setup_check_fine">Connected.</string>
+    <string name="setup_check_off">The server is turned off. Turn it on, then test again.</string>
+    <string name="setup_check_sign_in">The server answers and needs a sign-in.</string>
+    <string name="setup_check_unknown">The computer couldn’t test this server. Try again.</string>
+    <string name="setup_health_connection">How this phone is connected</string>
+    <string name="setup_health_connection_about">The connection and the load on %1$s are separate. A good connection doesn’t make a busy computer faster.</string>
+    <string name="setup_health_most">Uses the most</string>
+    <string name="setup_health_others">Also running</string>
+    <string name="setup_reason_address">Nothing was found at this address.</string>
+    <string name="setup_reason_certificate">The server’s certificate isn’t trusted.</string>
+    <string name="setup_reason_key">The key was refused.</string>
+    <string name="setup_reason_slow">There was no answer in time.</string>
+    <string name="setup_reason_unknown">The test failed. Check the address and the key.</string>
+    <string name="setup_reason_unreachable">The server couldn’t be reached. Check the address.</string>
+    <string name="setup_registry">Choose one from the ACP Registry.</string>
+    <string name="setup_step_account">Signed in</string>
+    <string name="setup_step_account_next">Sign in to its account on %1$s.</string>
+    <string name="setup_step_done">Done</string>
+    <string name="setup_step_later">Later</string>
+    <string name="setup_step_models">Models</string>
+    <string name="setup_step_models_next">%1$s found no models. Test the connection again.</string>
+    <string name="setup_step_now">Next</string>
+    <string name="setup_step_on">Turned on</string>
+    <string name="setup_step_on_next">Turn it on for %1$s.</string>
+    <string name="setup_step_program">Program</string>
+    <string name="setup_step_program_next">Install it on %1$s.</string>
+    <string name="setup_step_ready">Ready to use</string>
+    <string name="setup_task_about">Next runs if you save now</string>
+    <string name="setup_task_both">%1$s (%2$s on %3$s)</string>
+    <string name="setup_task_model">This model isn’t available on %1$s.</string>
+    <string name="setup_task_next">Next runs</string>
+    <string name="setup_task_paused">Turned off, so it won’t run.</string>
+    <string name="setup_test">Test connection</string>
+    <string name="setup_test_about">Checks whether %1$s can reach the server.</string>
+    <string name="setup_test_failed">%1$s didn’t finish the test. Try again.</string>
+    <string name="setup_test_missing">Still missing: %1$s</string>
+    <string name="setup_test_ready">%1$s can use this agent.</string>
+    <string name="setup_test_save">Save and test</string>
+    <string name="setup_test_save_about">Saves this on %1$s and checks the connection from there. What you typed stays here.</string>
+    <string name="setup_test_service">%1$s asks this address for its models. Nothing is saved.</string>
+    <string name="setup_title">Setup</string>
+    <string name="setup_tool_address">Change address</string>
+    <string name="setup_tool_gateway">Turn on the gateway</string>
+    <string name="setup_tools_all_added">T3 Code already has all of them.</string>
+    <string name="setup_tools_available">Available from your agents</string>
+    <string name="setup_tools_installed">Installed</string>
+    <string name="setup_update_again">Try failed updates again</string>
+    <string name="setup_update_dismiss">Dismiss</string>
+    <string name="setup_update_failed">%1$s on %2$s wasn’t updated</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">Missing or out of date</string>
+    <string name="setup_usage_room_partial">The accounts checked have room</string>
+    <string name="setup_usage_unread">Couldn’t be read just now</string>
+    <plurals name="setup_access_stay">
+        <item quantity="one">This device and %1$d other stay connected to %2$s. Access to other computers doesn’t change.</item>
+        <item quantity="other">This device and %1$d others stay connected to %2$s. Access to other computers doesn’t change.</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="one">%1$d model available</item>
+        <item quantity="other">%1$d models available</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="one">%1$d of %2$d computer answered</item>
+        <item quantity="other">%1$d of %2$d computers answered</item>
+    </plurals>
+</resources>

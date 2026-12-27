@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">Ring in der Kopfzeile</string>
+    <string name="composer_ring_model">Modellnutzung</string>
+    <string name="composer_ring_used">Modellnutzung: %1$s verbraucht</string>
+</resources>

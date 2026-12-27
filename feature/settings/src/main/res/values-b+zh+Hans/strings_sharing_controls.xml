@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_approval">要求设备审批</string>
+    <string name="share_approval_note">新设备必须获得批准才能使用 T3 Connect。</string>
+    <string name="share_tunnel">T3 Connect 隧道</string>
+    <string name="share_tunnel_note">从外部网络连接到这台电脑。</string>
+    <string name="share_preview">预览隧道</string>
+    <string name="share_preview_note">允许通过隧道链接到本地开发服务器。</string>
+    <string name="share_activity">智能体活动</string>
+    <string name="share_activity_note">将智能体活动发送到 T3 Connect 以接收通知。</string>
+    <string name="share_webhooks">离线时保留 Webhook</string>
+    <string name="share_webhooks_note">T3 Connect 会保留收到的 Webhook，直到这台电脑重新上线。</string>
+    <string name="share_absent">这台电脑已取消配对。</string>
+    <string name="share_denied">此手机无权更改此设置。</string>
+    <string name="share_policy">此设置由你的组织管理。</string>
+    <string name="share_sign_in">登录 T3 Connect 后即可更改。</string>
+    <string name="share_other">已关联其他 T3 Connect 账号。</string>
+    <string name="share_host">请在电脑上设置。</string>
+    <string name="share_protected">请先通过 HTTPS 连接。</string>
+    <string name="share_stop">请先关闭智能体活动。</string>
+    <string name="share_applies">适用于 %1$s</string>
+    <string name="share_read">无法加载 %1$s 上的 T3 Connect 设置。</string>
+    <string name="share_client">请先在 %1$s 上设置隧道。</string>
+    <string name="share_failed">无法确认 %1$s 上的更改。请检查当前设置后再重试。</string>
+    <string name="share_disconnect">使用该隧道的设备可能会失去访问权限，包括这部手机。</string>
+    <string name="share_allow">新设备无需你的批准即可使用 T3 Connect。</string>
+    <string name="share_check_permissions">无法检查此手机在 %1$s 上的权限。</string>
+</resources>

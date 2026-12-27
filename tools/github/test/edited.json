@@ -1,0 +1,15 @@
+{
+  "action": "edited",
+  "number": 1,
+  "pull_request": {
+    "state": "open",
+    "base": { "ref": "main" },
+    "head": { "ref": "feat/search" },
+    "user": { "login": "mako-code", "type": "User" },
+    "title": "fix: search results",
+    "body": "- [x] Bug",
+    "labels": [
+      { "name": "tests" }, { "name": "design" }, { "name": "area: core" }, { "name": "help wanted" }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">利用上限の取得元</string>
+    <string name="service_add_limits">利用上限の取得元を追加</string>
+    <string name="service_writing">テキスト生成サービス</string>
+    <string name="service_add_writing">テキスト生成サービスを追加</string>
+    <string name="service_http">HTTP で利用上限を取得</string>
+    <string name="service_hub">CLIProxyAPI ハブ</string>
+    <string name="service_compatible">OpenAI 互換 API</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">ユーザー名やパスワードを含まない HTTP または HTTPS のアドレスを入力してください。</string>
+    <string name="service_base">クエリやフラグメントを含まないベース URL を入力してください。</string>
+    <string name="service_changed">保存済みのキーは元のアドレス用です。新しいキーを入力するか、アドレスを元に戻してください。</string>
+    <string name="service_required">管理キーを入力してください。</string>
+    <string name="service_management">管理キー</string>
+    <string name="service_key">API キー（任意）</string>
+    <string name="service_saved">キーは保存済みです。変更しない場合は空欄にしてください。</string>
+    <string name="service_forget">保存済みのキーを削除</string>
+    <string name="service_taken">このアドレスはすでに %1$s で使用されています。</string>
+    <string name="service_unsafe">このアドレスは暗号化されていない HTTP を使用します。ネットワーク上の他の人から送信内容が見える可能性があります。</string>
+    <string name="service_trust">%1$s に接続しますか？</string>
+    <string name="service_quota_detail">%1$s がこのアドレスから利用上限を取得します。キーを追加した場合はキーも送信します。</string>
+    <string name="service_write_detail">%1$s が API からモデル一覧を取得します。後でモデルを選択すると、書き直すテキストがこのサービスに送られます。</string>
+    <string name="service_failed">モデルを読み込めません。アドレスとキーを確認してください。</string>
+    <string name="service_quota_failed">利用上限を取得できません</string>
+    <string name="service_pick">文章校正モデルを選ぶ</string>
+    <string name="service_custom">カスタムサーバー</string>
+    <string name="service_review">文章校正に使っています。サービスを無効にする前に別のモデルを選んでください。</string>
+</resources>

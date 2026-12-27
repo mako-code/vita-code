@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_chat_package">Vita Code는 채팅에서 앱을 설치하지 않습니다.</string>
+    <string name="core_file_save_share">이 파일을 저장하거나 공유할 수 있어요.</string>
+</resources>

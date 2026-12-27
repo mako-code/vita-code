@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_models_count">%1$d of %2$d shown</string>
+    <string name="settings_models_where">Saved on %1$s for all devices.</string>
+    <string name="settings_models_favorite">Favorite</string>
+    <string name="settings_models_star">Add to favorites</string>
+    <string name="settings_models_unstar">Remove from favorites</string>
+    <string name="settings_models_custom">Custom</string>
+    <string name="settings_models_add">Add a model</string>
+    <string name="settings_models_id">Model ID</string>
+    <string name="settings_models_name">Display name (optional)</string>
+    <string name="settings_models_duplicate">This model is already listed</string>
+    <string name="settings_models_invalid">Use a model ID of up to 256 characters.</string>
+    <string name="settings_models_failed">Couldn’t save the model changes</string>
+    <string name="settings_models_changed">The account or its settings changed. Reopen the list and try again.</string>
+    <string name="settings_models_reset">Restore model order</string>
+    <string name="settings_models_missing">No longer listed</string>
+    <string name="settings_models_removed">Remove %1$s from %2$s?</string>
+    <string name="settings_models_top">Move to top</string>
+    <string name="settings_models_edit">Edit model</string>
+    <string name="settings_models_gone">This account is unavailable.</string>
+</resources>

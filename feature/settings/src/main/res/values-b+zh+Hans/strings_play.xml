@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">宠物与庆祝</string>
+    <string name="settings_terms_play">宠物与庆祝,宠物,吉祥物,动物,伙伴,彩纸,庆祝,好玩,雪,季节,冬天,海獭,猫,猫头鹰,狐狸,等级,xp,经验,成长,成就,徽章,小物件,愿望,衣服,服装,衣橱,装扮,帽子,围巾,眼镜</string>
+    <string name="settings_play_pet">宠物</string>
+    <string name="settings_play_pet_detail">它坐在消息框上，告诉你智能体的情况。</string>
+    <string name="settings_play_none">无</string>
+    <string name="settings_play_waits">显示还有谁在等</string>
+    <string name="settings_play_waits_detail">另一个会话需要你时，它的项目会立在宠物旁边。轻触即可前往。</string>
+    <string name="settings_play_celebrate">庆祝</string>
+    <string name="settings_play_celebrate_detail">拉取请求合并、测试由失败转为通过、长时间运行结束，或没有未完成的事项时。有事需要你时绝不出现。</string>
+    <string name="settings_play_off">关</string>
+    <string name="settings_play_subtle">低调</string>
+    <string name="settings_play_full">完整</string>
+    <string name="settings_play_show">看看效果</string>
+    <string name="settings_play_snow">十二月的雪</string>
+    <string name="settings_play_snow_detail">没有动静时，雪会积在消息框上。一打字就抖落。</string>
+</resources>

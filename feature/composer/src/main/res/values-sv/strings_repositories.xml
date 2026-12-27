@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_host_gone">Den här datorn är inte längre parkopplad.</string>
+    <string name="composer_choose_computer">Välj en annan dator</string>
+    <string name="composer_setup_hosts">Konfigurera kodvärdar</string>
+    <string name="composer_hosts_unavailable">Det gick inte att läsa in kodvärdar.</string>
+    <string name="composer_public_of">Offentliga · %1$s</string>
+    <string name="composer_forget_token">Glöm token</string>
+    <string name="composer_private_access">Ta med privata</string>
+    <string name="composer_fork_label">Förgrening</string>
+    <string name="composer_archived_label">Arkiverat</string>
+    <string name="composer_token_refused">GitHub nekade åtkomst. Kontrollera din token och dess behörigheter för repona.</string>
+    <string name="composer_repo_limit">Du har nått GitHubs gräns för förfrågningar. Försök igen senare.</string>
+    <string name="composer_repos_unavailable">Det gick inte att läsa in repon. Du kan ändå ange ägare/namn.</string>
+    <string name="composer_change_token">Byt token</string>
+    <string name="composer_repos_empty">Inga repon att visa. Ange ägare/namn för att söka på datorn.</string>
+    <string name="composer_repos_no_matches">Inga träffar bland de repon som har lästs in.</string>
+    <string name="composer_load_more_repos">Läs in fler repon</string>
+    <string name="composer_filter_repos">Sök eller ange ägare/namn</string>
+    <string name="composer_token_note">Använd en token med detaljerade behörigheter som bara får läsa metadata för de repon du väljer. Vita skickar den bara till GitHub och glömmer den när du lämnar listan. Datorn behöver också åtkomst för att klona.</string>
+    <string name="composer_github_token">Åtkomsttoken för GitHub</string>
+    <string name="composer_load_repos">Läs in repon</string>
+</resources>

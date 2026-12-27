@@ -1,0 +1,440 @@
+package dev.mako.vita.code.data
+
+import android.app.Application
+import androidx.compose.runtime.snapshots.Snapshot
+import dev.mako.vita.protocol.Attachment
+import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.ProjectMember
+import dev.mako.vita.protocol.ProjectShell
+import dev.mako.vita.protocol.TaskPlace
+import java.io.File
+import java.nio.file.Files
+import java.security.Security
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import androidx.compose.ui.text.TextRange
+import dev.mako.vita.protocol.WireJson
+import dev.mako.vita.protocol.contextReferences
+import dev.mako.vita.protocol.readGaps
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** What is written outlives the app. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class DraftsTest {
+    @Test fun `returning files to a full draft preserves all of them until the user chooses`() {
+        fun picture(index: Int) = DraftFile(id = "photo-$index", name = "$index.png",
+            mimeType = "image/png", sizeBytes = 4, file = "photo-$index", image = true)
+        val current = Draft("current", SavedDraft("New"))
+        val returned = Draft("returned", SavedDraft("Earlier"))
+        current.adopt((1..MaxAttachments).map(::picture))
+        returned.adopt(listOf(picture(1), picture(0)))
+        current.takeIn(returned)
+        assertEquals("New\n\nEarlier", current.string)
+        assertEquals((1..MaxAttachments).map(::picture) + picture(0), current.liveFiles())
+    }
+
+    private fun document(id: String, origin: String = "content://$id") = DraftFile(id = id, name = "$id.txt", mimeType = "text/plain", sizeBytes = 4, file = id, origin = origin)
+
+    @Test fun `a document whose chip was deleted can be attached again`() {
+        val draft = Draft("again", SavedDraft())
+        assertEquals(0, draft.attach(listOf(document("first", "content://plan"))))
+        assertEquals("the same one twice is one", 0, draft.attach(listOf(document("twice", "content://plan"))))
+        assertEquals(listOf("first"), draft.liveFiles().map { it.id })
+        draft.setText("Read ")
+        assertTrue(draft.liveFiles().isEmpty())
+        assertEquals(0, draft.attach(listOf(document("second", "content://plan"))))
+        assertEquals(listOf("second"), draft.liveFiles().map { it.id })
+        assertEquals(1, contextReferences(draft.string).size)
+        assertEquals(1, draft.liveRecords().size)
+    }
+
+    @Test fun `the same file put back after its chip was deleted is there once`() {
+        val draft = Draft("back", SavedDraft())
+        val file = document("plan")
+        draft.attach(listOf(file)); draft.setText("Read "); draft.attach(listOf(file))
+        assertEquals(listOf(file), draft.files)
+        assertEquals(listOf(file), draft.liveFiles())
+    }
+
+    @Test fun `deleted documents leave room for others and never block a replacement`() {
+        val draft = Draft("room", SavedDraft())
+        draft.adopt((1..MaxAttachments).map { document("old-$it") })
+        assertTrue(draft.liveFiles().isEmpty())
+        assertEquals(0, draft.attach(listOf(document("new"))))
+        assertEquals(listOf("new"), draft.liveFiles().map { it.id })
+        assertTrue(draft.replaceFile("new", document("next", "content://old-1")))
+        assertEquals(listOf("next"), draft.liveFiles().map { it.id })
+        // One that is in the message still counts.
+        draft.attach(listOf(document("other")))
+        assertTrue(!draft.replaceFile("other", document("copy", "content://old-1")))
+    }
+
+    private fun checkout(machine: String, id: String) = ProjectMember(machine, ProjectShell(id, "Garden", workspaceRoot = "/work/$id", createdAt = 1L))
+
+    @Test
+    fun `removal follows the current computer and project even between saves`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("remove-drafts").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val next = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val drafts = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+            drafts.awaitLoaded()
+            val elsewhere = drafts.open(Drafts.thread("other-mac", "t"))
+            elsewhere.setText("Keep this")
+            val moved = drafts.open(Drafts.task("moved"))
+            moved.place = TaskPlace("mac", "project")
+            moved.setText("A moved task")
+            assertTrue(drafts.saveBeforeUpdate())
+            Snapshot.withMutableSnapshot {
+                moved.place = TaskPlace("other-mac", "project")
+                val task = drafts.open(Drafts.task("remove"))
+                task.place = TaskPlace("mac", "project")
+                task.setText("A new task")
+                val question = drafts.open(Drafts.question("mac", "t", "q", "r"))
+                question.setText("A new answer")
+                val removed = listOf(checkout("mac", "project"))
+                drafts.removeCheckouts(removed, removed)
+                assertTrue("the new task was discarded", task.blank)
+                assertEquals("unrelated answer", "A new answer", question.string)
+                assertEquals("the moved task is kept", "A moved task", moved.string)
+                drafts.forget("mac")
+                assertTrue("the unanswered request was discarded", question.blank)
+                assertEquals("Keep this", elsewhere.string)
+            }
+            assertTrue(drafts.saveBeforeUpdate())
+            scope.cancel()
+            val reopened = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), next)
+            reopened.awaitLoaded()
+            assertTrue(reopened.open(Drafts.task("remove")).blank)
+            assertTrue(reopened.open(Drafts.question("mac", "t", "q", "r")).blank)
+            assertEquals("A moved task", reopened.open(moved.key).string)
+            assertEquals("Keep this", reopened.open(elsewhere.key).string)
+        } finally {
+            scope.cancel()
+            next.cancel()
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a side question is available before its first save and disappears as soon as it is discarded`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("asides").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val drafts = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+            drafts.awaitLoaded()
+            val key = Drafts.aside("a", "t", "1")
+            val question = drafts.open(key)
+            // The background observer cannot see a change in this snapshot until it is applied.
+            Snapshot.withMutableSnapshot {
+                question.setText("/side Where?")
+                drafts.open(Drafts.aside("a", "two", "1")).setText("/side Other thread")
+                drafts.open(Drafts.aside("b", "t", "1")).setText("/side Other computer")
+                drafts.open(Drafts.aside("a", "t", "empty"))
+                assertEquals(listOf(question), drafts.asides("a", "t"))
+            }
+            assertTrue(drafts.saveBeforeUpdate())
+            assertEquals("only once after a save", listOf(question), drafts.asides("a", "t"))
+            drafts.discard(key)
+            assertTrue(drafts.asides("a", "t").isEmpty())
+        } finally {
+            scope.cancel()
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `package replacement saves every draft even before the next frame`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("drafts").toFile()
+        val scopes = List(2) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+        suspend fun open(at: Int) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[at]).also { it.awaitLoaded() }
+        val keys = listOf(Drafts.task(), Drafts.thread("a", "t"), Drafts.question("a", "t", "q", "1"))
+        try {
+            val drafts = open(0)
+            for (key in keys) drafts.open(key).setText("last word $key")
+            drafts.open(keys.first()).importing++
+            assertTrue(!drafts.saveBeforeUpdate())
+            drafts.open(keys.first()).importing--
+            assertTrue(drafts.saveBeforeUpdate())
+            scopes.first().cancel()
+            val next = open(1)
+            for (key in keys) assertEquals("last word $key", next.open(key).string)
+        } finally {
+            scopes.forEach { it.cancel() }
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `words are kept while they still come, without waiting for a pause`() {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("drafts").toFile()
+        fun drafts(scope: CoroutineScope) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val later = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            runBlocking {
+                val first = drafts(scope).also { it.awaitLoaded() }.open("thread:mac/t")
+                repeat(15) { first.insert("word"); Snapshot.sendApplyNotifications(); delay(100) }
+                // The app is killed in the middle of it.
+                val kept = drafts(later).also { it.awaitLoaded() }.open("thread:mac/t").string
+                assertTrue("kept: “$kept”", kept.split(' ').count { it == "word" } >= 10)
+            }
+        } finally {
+            scope.cancel(); later.cancel(); folder.deleteRecursively()
+        }
+    }
+
+    /** What an app before the gaps knew of a draft. */
+    @kotlinx.serialization.Serializable
+    private data class Before(val text: String = "", val notes: List<DraftNote> = emptyList(), val updatedAt: Long = 0)
+
+    @Test
+    fun `what is left to the user outlives the app, and so does an answer`() {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("drafts").toFile()
+        val scopes = List(3) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
+        fun open(run: Int) = runBlocking { Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[run]).also { it.awaitLoaded() }.open("thread:mac/t") }
+        fun saved() { Snapshot.sendApplyNotifications(); Thread.sleep(900) }
+        fun Draft.stand() = gaps.map { string.substring(it.start, it.end) }
+        try {
+            val first = open(0)
+            first.setText(readGaps("Go with [CSV | Which format? | JSON] for [which customer? | Miller | Novak]."))
+            assertEquals("Go with CSV for which customer?.", first.string)
+            first.fill(1, "Novak & Sons"); first.insert("Thanks"); saved()
+
+            val second = open(1)
+            assertEquals("Go with CSV for Novak & Sons. Thanks ", second.string)
+            assertEquals(listOf("CSV", "Novak & Sons"), second.stand())
+            assertEquals(listOf("Which format?" to listOf("CSV", "JSON"), "which customer?" to listOf("Miller", "Novak")), second.gaps.map { it.question to it.answers })
+            second.settle(); assertEquals("one is still to be answered", 2, second.gaps.size)
+            second.fill(0, "JSON"); second.settle(); assertEquals(emptyList<Any>(), second.gaps); saved()
+            assertEquals("Go with JSON for Novak & Sons. Thanks " to 0, open(2).let { it.string to it.gaps.size })
+        } finally {
+            scopes.forEach { it.cancel() }; folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `an app that knows no gaps reads the words, and nothing else`() {
+        val draft = Draft("thread:mac/t", SavedDraft())
+        draft.setText(readGaps("Send it to [which customer? | Miller | Novak]."))
+        val file = WireJson.encodeToString(SavedDraft.serializer(), draft.snapshot())
+        assertEquals("Send it to which customer?.", WireJson.decodeFromString(Before.serializer(), file).text)
+        // What it wrote itself has none, and one that points beside the text is none either.
+        assertEquals(emptyList<Any>(), Draft("a", WireJson.decodeFromString(SavedDraft.serializer(), """{"text":"Send it"}""")).gaps)
+        assertEquals(emptyList<Any>(), Draft("a", SavedDraft("Send", gaps = draft.gaps)).gaps)
+    }
+
+    @Test
+    fun `gaps go along with everything that is put into the message`() {
+        val draft = Draft("thread:mac/t", SavedDraft())
+        fun Draft.stand() = gaps.map { string.substring(it.start, it.end) }
+        draft.setText(readGaps("Go with [CSV | Which format? | JSON] now."))
+        draft.text.edit { selection = TextRange(0) }; draft.insert("Hello."); draft.setText(draft.string + " And push it.")
+        assertEquals("Hello. Go with CSV now. And push it." to listOf("CSV"), draft.string to draft.stand())
+        // Taken into another message, and given back in front of one.
+        val other = Draft("b", SavedDraft("First words")); other.takeIn(draft); assertEquals("First words\n\n${draft.string}" to listOf("CSV"), other.string to other.stand())
+        val given = Draft("c", SavedDraft("Since then")); given.giveBack(draft.string, emptyList(), emptyList(), null, draft.gaps); assertEquals("${draft.string}\n\nSince then" to listOf("CSV"), given.string to given.stand())
+        // Taking an answer back brings what stood there before.
+        draft.fill(0, "a table"); assertEquals("Hello. Go with a table now. And push it.", draft.string); assertTrue(draft.gaps.single().answered)
+        draft.fill(0, null); assertEquals(listOf("CSV"), draft.stand()); assertTrue(!draft.gaps.single().answered)
+        // An answer that was taken over from before counts, and stays open to change until it is given here.
+        draft.fill(0, "JSON", taken = true); draft.settle(); assertEquals(listOf("JSON"), draft.stand()); assertTrue(draft.gaps.single().run { answered && marked && !open })
+        assertTrue("tomorrow too", Draft("d", WireJson.decodeFromString(SavedDraft.serializer(), WireJson.encodeToString(SavedDraft.serializer(), draft.snapshot()))).gaps.single().taken)
+        draft.fill(0, "JSON"); assertTrue(!draft.gaps.single().marked); draft.settle(); assertEquals(emptyList<Any>(), draft.gaps)
+        draft.clear(); assertEquals(emptyList<Any>(), draft.gaps)
+    }
+
+    @Test
+    fun `changes to a queued message and ticks in a question are still there after the app was ended`() {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("drafts").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        fun drafts() = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+        try {
+            runBlocking {
+                val picture = Attachment("image", "a1", "one.png", "image/png")
+                drafts().also { it.awaitLoaded() }.run {
+                    // One without words has only the picture that stays.
+                    open(Drafts.edit("mac", "t", "r1")).change = QueuedChange("Old words", listOf(picture))
+                    open(Drafts.edit("mac", "other", "r2")).change = QueuedChange("Elsewhere", emptyList())
+                    open(Drafts.question("mac", "t", "q", "q1")).run { chosen = listOf("Loud"); page = 1 }
+                }
+                Snapshot.sendApplyNotifications(); delay(1_000)
+                val again = drafts().also { it.awaitLoaded() }
+                val left = again.edits("mac", "t").single()
+                assertEquals(QueuedChange("Old words", listOf(picture)), left.change)
+                assertTrue("the words are gone from it", left.rewritten)
+                again.open(Drafts.question("mac", "t", "q", "q1")).run { assertEquals(listOf("Loud"), chosen); assertEquals(1, page) }
+            }
+        } finally {
+            scope.cancel(); folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a draft that cannot be read costs only itself`() {
+        val all = mapOf("one" to buildJsonObject { put("text", "Kept") }, "two" to buildJsonObject { put("text", buildJsonObject { }) }, "three" to JsonPrimitive(7))
+        assertEquals(mapOf("one" to "Kept"), Drafts.readable(all).mapValues { it.value.text })
+    }
+
+    @Test
+    fun `the first edit of every new reply reaches Home and the next app launch`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("replies").toFile()
+        val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        fun drafts(scope: CoroutineScope) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+        try {
+            val current = drafts(writing)
+            current.awaitLoaded()
+            val expected = (1..48).associate { Drafts.thread("mac", "chat-$it") to "First reply $it" }
+            val opened = expected.map { (key, text) -> current.open(key).also { it.setText(text) } }
+            Snapshot.sendApplyNotifications()
+            withTimeoutOrNull(4_000) { current.replies.first { it == expected } }
+            val shown = current.replies.first()
+            assertEquals("missing replies", emptySet<String>(), expected.keys - shown.keys)
+            assertEquals(expected, shown)
+            assertTrue(opened.all { it.string == expected[it.key] })
+            withTimeout(5_000) {
+                val vault = Vault(folder)
+                val format = MapSerializer(String.serializer(), SavedDraft.serializer())
+                while (vault.read("drafts", format)?.size != expected.size) delay(20)
+            }
+            val restored = drafts(reading)
+            restored.awaitLoaded()
+            assertEquals(expected, restored.replies.first())
+        } finally {
+            writing.cancel()
+            reading.cancel()
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a file follows its current draft but its upload id belongs only to the original computer`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("draft-uploads").toFile()
+        val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val files = AttachmentFiles(File(folder, "files"))
+            val original = DraftFile(
+                id = "phone", name = "frame.png", mimeType = "image/png", sizeBytes = 4,
+                file = "frame", image = true, uploadedTo = "first", uploadedId = "shared",
+            )
+            files.of(original).writeText("data")
+            val drafts = Drafts(Vault(folder), files, writing)
+            drafts.awaitLoaded()
+            val task = drafts.open(Drafts.task("moved"))
+            task.place = TaskPlace("first", "project")
+            task.attach(listOf(original))
+            assertTrue(drafts.saveBeforeUpdate())
+            assertEquals(original, drafts.findFile("first", "shared"))
+            assertEquals(null, drafts.findFile("second", "shared"))
+            writing.cancel()
+            val restored = Drafts(Vault(folder), files, reading)
+            restored.awaitLoaded()
+            assertEquals(original, restored.findFile("first", "shared"))
+            assertEquals(null, restored.findFile("second", "phone"))
+            val live = restored.open(task.key)
+            Snapshot.withMutableSnapshot {
+                live.place = TaskPlace("second", "elsewhere")
+                assertEquals(original, restored.findFile("second", "phone"))
+                assertEquals(null, restored.findFile("first", "phone"))
+                assertEquals(null, restored.findFile("first", "shared"))
+                assertEquals(null, restored.findFile("second", "shared"))
+            }
+            restored.release(task.key)
+            assertEquals(null, restored.findFile("second", "phone"))
+        } finally {
+            writing.cancel()
+            reading.cancel()
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `the last remaining checkout receives the files and PR without old paths or upload ids`() = runBlocking {
+        Security.addProvider(PhoneKeys)
+        val folder = Files.createTempDirectory("checkout-transfer").toFile()
+        val writing = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val again = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val files = AttachmentFiles(File(folder, "files"))
+            suspend fun load(scope: CoroutineScope) = Drafts(Vault(folder), files, scope).also { it.awaitLoaded() }
+            val drafts = load(writing)
+            val photo = DraftFile(
+                id = "phone", name = "frame.png", mimeType = "image/png", sizeBytes = 4,
+                file = "frame", image = true, uploadedTo = "first", uploadedId = "upload",
+            )
+            files.of(photo).writeText("data")
+            val local = checkout("first", "local")
+            val other = checkout("second", "other")
+            val spare = checkout("first", "spare")
+            val all = listOf(other, local, spare)
+            val source = TaskPlace("first", "local", newWorktree = true, branch = "orchard", branchChosen = true,
+                switchTo = "before", worktreePath = "/work/local", fromRemote = true, repositories = listOf("/work/local/site"))
+            val draft = drafts.open(Drafts.task("design"))
+            draft.place = source
+            draft.setText("Keep this")
+            draft.model = ModelSelection("codex", "local-model")
+            draft.attach(listOf(photo))
+            val originalText = draft.string
+            val originalRecords = draft.records
+            drafts.removeCheckouts(all, listOf(local))
+            assertEquals(source.copy(projectId = "spare", switchTo = null, worktreePath = null, repositories = null), draft.place)
+            assertEquals(photo, draft.files.single())
+            assertEquals("local-model", draft.model?.model)
+            val pr = drafts.open(Drafts.task("pull"))
+            pr.place = source.copy(projectId = "spare", pullRequest = "42")
+            pr.setText("Review the changes")
+            assertTrue(drafts.saveBeforeUpdate())
+            writing.cancel()
+            val restored = load(reading)
+            // One draft is only in the vault. The other is being typed in another window.
+            val live = restored.open(pr.key)
+            restored.removeCheckouts(all, listOf(local, spare))
+            assertEquals(TaskPlace("second", "other", newWorktree = true, branch = "orchard", fromRemote = true,
+                pullRequest = "42", branchChosen = true), live.place)
+            assertEquals("Review the changes", live.string)
+            assertTrue(restored.saveBeforeUpdate())
+            reading.cancel()
+            val moved = load(again).open(draft.key)
+            assertEquals(originalText, moved.string)
+            assertEquals(originalRecords, moved.records)
+            assertEquals(TaskPlace("second", "other"), moved.place)
+            assertEquals(null, moved.model)
+            assertEquals(photo.copy(uploadedTo = null, uploadedId = null), moved.files.single())
+            assertEquals("data", files.of(moved.files.single()).readText())
+        } finally {
+            writing.cancel()
+            reading.cancel()
+            again.cancel()
+            folder.deleteRecursively()
+        }
+    }
+}

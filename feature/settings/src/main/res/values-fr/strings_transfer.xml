@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_another">Se connecter sur un autre ordinateur</string>
+    <string name="transfer_target">Configurer %1$s sur %2$s</string>
+    <string name="transfer_trust">Choisissez un ordinateur de confiance. Il gérera la connexion à ChatGPT et aura brièvement accès au compte.</string>
+    <string name="transfer_copy">Copier le lien de connexion</string>
+    <string name="transfer_paste">Ouvrez ce lien dans un navigateur sur %1$s. Gardez cet écran ouvert et ne partagez le lien avec personne.</string>
+    <string name="transfer_replace">%1$s aura accès au compte. Les sessions actives de cet agent y seront fermées.</string>
+    <string name="transfer_confirm">Utiliser ce compte sur %1$s</string>
+    <string name="transfer_incomplete">Transfert impossible. Vérifiez les deux ordinateurs et leurs versions de T3 Code.</string>
+    <string name="transfer_browser">Revenez dans Vita Code pour terminer la connexion. Vous pouvez fermer cet onglet.</string>
+    <string name="transfer_invalid">Ce lien ne correspond pas à la connexion en cours. Recommencez.</string>
+</resources>

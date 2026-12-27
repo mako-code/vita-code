@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_folders_unavailable">Nie udało się wczytać folderów. Możesz wpisać pełną ścieżkę.</string>
+    <string name="composer_folder_no_match">Brak folderów pasujących do tej nazwy.</string>
+    <string name="composer_folder_no_children">Brak podfolderów.</string>
+    <string name="composer_publish_sign_in">Wybrane konto nie jest już dostępne. Wybierz miejsce publikacji lub opcję Bez repozytorium.</string>
+    <string name="composer_publish_incomplete">Projekt utworzono, ale komputer nie potwierdził prywatnego repozytorium. Przed kolejną próbą sprawdź projekt.</string>
+    <string name="composer_remote_private">Adres zawiera dane logowania. Usuń je i zaloguj się na komputerze.</string>
+</resources>

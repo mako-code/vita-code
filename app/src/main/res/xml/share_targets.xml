@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The threads opened last stand in Android's share sheet. Which those are is in Shortcuts.kt. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="dev.mako.vita.code.MainActivity">
+        <data android:mimeType="*/*" />
+        <category android:name="dev.mako.vita.code.SHARE_TO_THREAD" />
+    </share-target>
+</shortcuts>

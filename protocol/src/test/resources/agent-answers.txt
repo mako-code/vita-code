@@ -1,0 +1,188 @@
+0 rhetorical report
+## What went wrong?
+
+The cache key left out the locale. Why didn't the tests catch it? They only ran in English. What did I change? The key now has it.
+=====
+0 plan with self questions
+Let me think about what matters here. Is the bug in the parser or in the lexer? Could it be the encoding? I'll start with the parser.
+=====
+2 closing choices
+Both approaches work.
+
+**Option A** keeps the API. **Option B** is faster.
+
+Which one do you want? And should I add a benchmark either way?
+=====
+3 numbered with bold leads
+A few things I need from you before I can deploy:
+
+1. **Domain** – which domain should it run on?
+2. **Database** – can I use the existing Postgres, or do you want a new one?
+3. **Secrets** – where do you keep the API key?
+=====
+0 single with options
+Should I:
+
+1. Merge it now
+2. Wait for CI
+3. Open a new PR
+
+Let me know?
+=====
+0 code comments
+```ts
+// TODO: should we cache this?
+// is this OK?
+const a = b ? c : d
+```
+`foo?.bar ?? baz` is handled now.
+=====
+0 user stories
+Users will ask: "Where is my order?" and "Can I return it?". The bot answers both.
+=====
+0 test names list
+Added tests:
+- `does it load?`
+- `can you retry?`
+- should it fail without a network?
+- should it wrap on small screens?
+=====
+2 german informal mixed
+Fertig, alles grün.
+
+Zwei Sachen noch:
+- Soll der Button auch auf dem Tablet rechts stehen?
+- Willst du die alte API behalten oder kann die weg?
+=====
+0 german rhetorical
+Woran lag es? Am Timeout. Was heißt das für dich? Nichts, es läuft wieder. Und die Tests? Sind alle grün.
+=====
+2 japanese list
+以下の2点を教えてください。
+
+1. 対象はiOSのみでよいですか？
+2. リリースはいつにしますか？
+=====
+0 japanese explanation
+なぜ失敗したのか？キャッシュが古かったためです。では、どう直したのか？キーを変更しました。
+=====
+2 want me to
+Fixed both. Want me to push? Want me to also bump the version?
+=====
+0 commit done one question
+I committed as `fix: login?` and pushed. Anything else you'd like me to look at?
+=====
+0 polite closers
+All done. Does that help? Anything else?
+=====
+3 lettered
+Quick decisions needed:
+
+a) Should tabs remember their scroll position?
+b) Should pull to refresh reload all tabs?
+c) Do you want haptics on refresh?
+
+My defaults would be yes, no, yes.
+=====
+2 emoji heading
+### ❓ Questions for you
+
+- **Scope**: only Android, or iOS as well?
+- **Deadline**: is Friday fine?
+=====
+0 review checklist
+Review checklist:
+
+- [x] Is the API documented?
+- [x] Are the errors handled?
+- [ ] Is there a migration?
+=====
+0 quoting user
+You asked: should it be blue or green? And should it blink? It is blue now, and it doesn't blink.
+=====
+0 faq generated
+I wrote the help page. It covers these questions:
+
+1. How do I reset my password?
+2. Can I use it offline?
+3. Where can you change the language?
+=====
+2 nested bullets under numbers
+Before I implement this, I need to know:
+
+1. How should conflicts be handled?
+   - last write wins
+   - ask the user
+2. Should deleted items sync too?
+   - Yes, as tombstones
+   - No
+=====
+0 url
+See https://x.dev/a?should=1 and https://x.dev/b?can=you for details.
+=====
+0 interview questions
+Here are interview questions you could use:
+
+1. What would you do when a deploy fails?
+2. How do you test a migration?
+3. Can you explain CRDTs?
+=====
+0 sql
+SELECT * FROM t WHERE a = ? AND b = ?; both placeholders are bound now.
+=====
+2 paragraphs with follow-up reasons
+Should I keep the old endpoint? Two clients still call it, so removing it breaks them.
+
+Do you want the new one versioned? I'd recommend `/v2`.
+=====
+0 thoughts
+Hmm, is it the font? Let me check. No. Is it the padding? Yes, that's it. Fixed.
+=====
+2 separated by hr
+Done with part one.
+
+---
+
+**Open points**
+
+1. Rename `Foo` to `Bar`?
+2. Drop Java 11?
+=====
+0 issue summary
+The issue has three open questions from the maintainers: Should this be opt-in? Should it work offline? Who maintains it? Nobody has answered them yet.
+=====
+0 chat transcript
+Summary of the call:
+
+- Anna: can we ship on Friday?
+- Tom: should we wait for QA?
+- Decision: Friday.
+=====
+3 spanish
+Antes de seguir necesito saber:
+
+1. ¿Qué base de datos quieres usar?
+2. ¿Debo migrar los datos antiguos?
+3. ¿Lo despliego hoy?
+=====
+2 french nbsp
+C'est prêt. Souhaitez-vous que je fusionne la branche ? Dois-je aussi supprimer l'ancienne ?
+=====
+3 a list at the end, one of them to the user
+![Dark chart](/work/chart.png)
+
+1. Does the picture show up in full?
+2. Are the colors easy to tell apart?
+3. Do you want labels on the bars?
+=====
+0 a list at the end, none of them to the user
+What I looked at:
+
+- Does the cache expire?
+- Is the key the same for both?
+=====
+2 a list of questions in the middle
+- Does the cache expire?
+- Do you want a shorter one?
+
+It does, after an hour. Should I change it?

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first page anyone sees. -->
+    <string name="first_welcome">Your agents, in your pocket</string>
+    <string name="first_welcome_about">They work on your computer. Here you see what they do, answer their questions and give them new work.</string>
+    <string name="first_connect">Connect a computer</string>
+    <string name="first_look">Look around first</string>
+    <!-- A computer was connected for the first time. Its name. -->
+    <string name="first_met">%1$s is connected</string>
+    <!-- The app asks which notifications it may send. -->
+    <string name="first_notices">When should it speak up?</string>
+    <!-- The heading over the three choices: Tell me when one needs me, when one is done, at night. -->
+    <string name="first_notices_tell">Tell me</string>
+    <string name="first_notices_needed">When one needs me</string>
+    <string name="first_notices_done">When one is done</string>
+    <string name="first_notices_night">At night</string>
+    <!-- Two times of day, such as 22:00 and 07:00. -->
+    <string name="first_notices_quiet">Night is from %1$s to %2$s</string>
+    <string name="first_notices_on">Turn on</string>
+    <string name="first_not_now">Not now</string>
+    <!-- Offers the tour once, in one line under the headline of Home. -->
+    <string name="first_tour_offer">See how it works in six steps</string>
+    <string name="first_tour_take">Take the tour</string>
+    <!-- Says below every page that these threads are made up and nothing on them is real. Also stands where the name of a computer would. -->
+    <string name="first_examples">Sample workspace</string>
+    <!-- Leads from the examples back to the user's own threads. -->
+    <string name="first_leave">Back to my threads</string>
+    <string name="first_needs">This needs your computer</string>
+    <string name="first_needs_computer">The examples show threads only. Everything else comes from the computer you connect.</string>
+    <!-- From here on: made-up threads for looking around without a computer. -->
+    <string name="first_ex_shop">Shop</string>
+    <string name="first_ex_site">Website</string>
+    <string name="first_ex_clean">Clean up the build folder</string>
+    <string name="first_ex_clean_ask">The build folder has grown to 2 GB. Please clean it up.</string>
+    <string name="first_ex_clean_say">Old builds take up most of it. I would like to delete them and build once more.</string>
+    <string name="first_ex_clean_why">Deletes the old builds, 1.8 GB</string>
+    <string name="first_ex_clean_yes">Done. The build folder went from 2 GB to 210 MB, and the new build works.</string>
+    <string name="first_ex_clean_no">All right, I leave the folder as it is. Nothing was deleted.</string>
+    <string name="first_ex_totals">Rounding of totals</string>
+    <string name="first_ex_totals_ask">Some totals in the cart are off by one cent. Please find out why.</string>
+    <string name="first_ex_totals_say">The discount was rounded for every item, and the sum once more. Now only the sum is rounded. I am running the tests of the checkout.</string>
+    <string name="first_ex_totals_step_1">Find where it is rounded</string>
+    <string name="first_ex_totals_step_2">Round only the sum</string>
+    <string name="first_ex_totals_step_3">Write a test for discounts</string>
+    <string name="first_ex_totals_doing">Runs the tests of the checkout</string>
+    <string name="first_ex_start">New start page</string>
+    <string name="first_ex_start_ask">Please build the new start page from the design.</string>
+    <string name="first_ex_start_say">The page stands. I am comparing it with the design, on a phone and on a wide screen.</string>
+    <string name="first_ex_start_doing">Compares two pictures</string>
+    <string name="first_ex_search">Faster search</string>
+    <string name="first_ex_search_ask">The search takes two seconds. Can it be faster?</string>
+    <string name="first_ex_search_done">The search answers in 80 ms now, after 2 seconds before. The product names had no index. All 48 tests pass.</string>
+    <string name="first_ex_update">Update the packages</string>
+    <string name="first_ex_update_ask">Please bring all packages up to date.</string>
+    <string name="first_ex_update_done">11 packages are up to date. One stays as it is, because its new version no longer runs on older phones.</string>
+    <string name="first_ex_dark">Dark mode for invoices</string>
+    <string name="first_ex_dark_ask">The invoices should have a dark mode, too.</string>
+    <string name="first_ex_dark_done">Invoices follow the dark mode now. On paper they stay white.</string>
+    <!-- What the agent answers to whatever somebody writes to an example. -->
+    <string name="first_ex_reply">This is an example, so nothing runs here. Once your computer is connected, an agent reads your project, does the work and tells you here what it did.</string>
+    <!-- Hasty words, on purpose without capitals and full stops, which the app then puts in order. -->
+    <string name="first_ex_rough">cart total is wrong when theres a discount pls fix and add a test for it</string>
+    <string name="first_ex_polished">The total in the cart is wrong when there is a discount. Please fix it and add a test for it.</string>
+    <string name="first_ex_drafted">Looks good. Please add a test for two discounts at once.</string>
+    <string name="first_ex_caught_up">The cause is found and the fix is in. The tests of the checkout are running.</string>
+</resources>

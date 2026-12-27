@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">De %1$s para %2$s</string>
+    <string name="core_move_not_chosen">Ainda não escolhido</string>
+    <string name="core_move_no_access">Este celular não tem permissão para mover threads em %1$s.</string>
+    <string name="core_move_none_ready">Nenhum destes computadores pode receber a thread ainda.</string>
+    <string name="core_move_choose_computer">Escolha primeiro um computador.</string>
+    <string name="core_move_choose_project">Escolha primeiro um projeto em %1$s.</string>
+    <string name="core_move_after_turn">A mudança começa quando o turno atual terminar.</string>
+</resources>

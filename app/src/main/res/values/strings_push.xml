@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %s is the name of a computer. The title of a notification. -->
+    <string name="push_news_from">News from %s</string>
+    <string name="push_out_of_reach">This phone can’t reach it right now.</string>
+</resources>

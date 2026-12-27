@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">%1$s의 메모리 부족</string>
+    <string name="core_pressure_disk">%1$s의 디스크 공간이 거의 없음</string>
+    <string name="core_pressure_io">%1$s에서 디스크 대기 중</string>
+    <string name="core_pressure_cpu">%1$s 과부하</string>
+    <string name="core_pressure_memory_about">시스템이 메모리를 확보하는 동안 에이전트가 계속 기다리므로 응답을 멈출 수 있습니다. 가장 큰 에이전트를 중지하면 나머지 작업에 도움이 됩니다.</string>
+    <string name="core_pressure_mac_usage">이 Mac에서 에이전트와 도구가 약 %1$s을(를) 사용합니다.</string>
+    <string name="core_pressure_mac">에이전트와 도구도 이 Mac의 메모리를 사용합니다.</string>
+    <string name="core_pressure_disk_left">%1$s 남았습니다. 디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 제거하세요.</string>
+    <string name="core_pressure_disk_about">디스크가 가득 차면 에이전트가 실패합니다. 더 이상 필요 없는 워크트리를 제거하세요.</string>
+    <string name="core_pressure_cpu_about">일부 작업이 사용 가능한 프로세서를 기다리고 있습니다.</string>
+    <string name="core_pressure_io_about">일부 작업이 디스크 읽기 또는 쓰기를 기다리고 있습니다.</string>
+    <string name="core_agent_shared">%1$s(공유됨)</string>
+    <plurals name="core_cores">
+        <item quantity="other">코어 %1$s개</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_chat_asks_subagent">Um subagente pede aprovação</string>
+    <string name="core_chat_asks_command">Pede para executar um comando</string>
+    <string name="core_chat_asks_change">Pede para alterar arquivos</string>
+    <string name="core_chat_asks_read">Pede para ler arquivos</string>
+    <string name="core_chat_asks_access">Pede mais acesso</string>
+    <string name="core_chat_asks_answer">Uma ferramenta conectada pede uma resposta</string>
+    <string name="core_chat_asks_tool">Pede para usar uma ferramenta</string>
+    <string name="core_chat_asks_approval">Pede sua aprovação</string>
+    <string name="core_chat_asks_question">Tem uma pergunta</string>
+    <string name="core_chat_asks_question_subagent">Um subagente tem uma pergunta</string>
+    <string name="core_chat_asks_action">Espera que você conclua algo</string>
+    <string name="core_chat_asks_guest">Um convidado escreveu uma mensagem</string>
+    <string name="core_chat_working">Trabalhando</string>
+    <string name="core_chat_now">Quem está trabalhando</string>
+</resources>

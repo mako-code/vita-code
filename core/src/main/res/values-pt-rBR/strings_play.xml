@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">A própria caixa tem olhos.</string>
+    <string name="play_kelp_about">Uma lontra. A borda é a água dela, e ela abre conchas.</string>
+    <string name="play_lume_about">Um pedaço da onda que desenha como as coisas estão.</string>
+    <string name="play_tod_about">Uma raposa atrás da borda. A cauda aparece em outro lugar.</string>
+    <string name="play_hush_about">Uma coruja. Vira a cabeça e não perde nada.</string>
+    <string name="play_soot_about">Um gato que empurra coisas da borda.</string>
+    <string name="play_husk_about">Um caranguejo-eremita. A concha é um terminal minúsculo.</string>
+    <string name="play_glim_about">Um caracol que deixa um rastro de luz.</string>
+    <string name="play_burr_about">Um ouriço que rola pela borda enquanto trabalha.</string>
+    <string name="play_dunlin_about">Uma ave de praia, sempre ocupada.</string>
+    <string name="play_bluff_about">Uma baleia, grande demais para a caixa.</string>
+    <string name="play_plume_about">Uma água-viva. Respira no ritmo em que o modelo pensa.</string>
+    <string name="play_cirrus_about">Uma nuvem com clima. Trabalho é chuva.</string>
+    <string name="play_skiff_about">Um barco de papel. O mar fica tão agitado quanto o trabalho.</string>
+    <string name="play_skerry_about">Um farol. Gira enquanto o agente trabalha.</string>
+    <string name="play_wick_about">Uma lanterna. Quem mora nela é a chama.</string>
+    <string name="play_simmer_about">Uma chaleira que começa a ferver.</string>
+    <string name="play_cog_about">Um besouro de corda, movido pelo trabalho.</string>
+    <string name="play_fold_about">Uma lebre de papel. As orelhas dizem tudo.</string>
+    <string name="play_crease_about">Um tsuru de papel que bate as asas ao trabalhar.</string>
+    <string name="play_sprig_about">Uma planta. Cada tarefa concluída hoje é uma folha.</string>
+    <string name="play_other_waits">%1$s precisa de você</string>
+    <string name="play_opens">Abrir o cantinho dele</string>
+    <string name="play_stroke">Fazer carinho</string>
+    <string name="play_treat">Jogar um petisco</string>
+    <string name="play_treat_none">Cada desejo realizado traz um</string>
+    <string name="play_tap">Tocar</string>
+</resources>

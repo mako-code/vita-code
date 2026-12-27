@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">답변 미리보기 표시</string>
+    <string name="thread_detail_hide_preview">답변 미리보기 숨기기</string>
+    <string name="thread_detail_filter">요청 또는 답변으로 필터링</string>
+    <string name="thread_detail_no_match">불러온 요청이나 답변 중 일치하는 항목이 없습니다</string>
+    <string name="thread_detail_older_unloaded">이전 요청은 불러오지 않았습니다. 번호는 표시된 가장 오래된 요청부터 시작합니다.</string>
+    <string name="thread_detail_open_chat">채팅 열기</string>
+    <string name="thread_detail_read_only">읽기 전용</string>
+    <string name="thread_detail_reader_offline">%1$s이(가) 연결되어 있지 않습니다. 여기 표시된 내용이 최신이 아닐 수 있습니다.</string>
+    <string name="thread_detail_reconnect">다시 연결</string>
+    <string name="thread_detail_route">%1$s에서 %2$s(으)로</string>
+    <string name="thread_detail_move_offline">먼저 %1$s을(를) 연결해야 합니다.</string>
+    <string name="thread_detail_move_access">이 휴대전화는 %1$s에서 스레드를 옮길 권한이 없습니다.</string>
+    <string name="thread_detail_move_turn">먼저 현재 턴이 끝나야 합니다.</string>
+    <string name="thread_detail_source_app">%1$s 앱 · %2$s</string>
+    <string name="thread_detail_source_page">에이전트가 만든 페이지 · %1$s</string>
+    <string name="thread_detail_back_to_chat">채팅으로 돌아가기</string>
+    <string name="thread_detail_current_step">현재 단계</string>
+    <string name="thread_detail_next_step">다음 단계</string>
+    <string name="thread_detail_preview">미리보기</string>
+    <string name="thread_detail_loading_original">원본 불러오는 중…</string>
+    <string name="thread_detail_runs">실행</string>
+    <string name="thread_detail_never_run">목록에 실행 없음</string>
+    <string name="thread_detail_show_all">%1$d개 모두 표시</string>
+    <string name="thread_detail_jump_failure">실패 지점으로 이동</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="other">완료된 단계 %1$d개</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="other">완료 %1$d개</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="other">실패 %1$d개</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="other">진행 중 %1$d개</item>
+    </plurals>
+</resources>

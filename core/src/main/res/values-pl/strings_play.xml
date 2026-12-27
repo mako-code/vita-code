@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">Samo pole ma oczy.</string>
+    <string name="play_kelp_about">Wydra morska. Krawędź to jej woda, a ona otwiera muszle.</string>
+    <string name="play_lume_about">Kawałek fali, który rysuje, jak stoją sprawy.</string>
+    <string name="play_tod_about">Lis za krawędzią. Jego ogon wystaje gdzie indziej.</string>
+    <string name="play_hush_about">Sowa. Obraca głowę i niczego nie przeoczy.</string>
+    <string name="play_soot_about">Kot, który zrzuca rzeczy z krawędzi.</string>
+    <string name="play_husk_about">Krab pustelnik. Jego muszla to malutki terminal.</string>
+    <string name="play_glim_about">Ślimak, który zostawia smugę światła.</string>
+    <string name="play_burr_about">Jeż, który przy pracy toczy się po krawędzi.</string>
+    <string name="play_dunlin_about">Ptak z plaży, zawsze zajęty.</string>
+    <string name="play_bluff_about">Wieloryb, o wiele za duży na to pole.</string>
+    <string name="play_plume_about">Meduza. Oddycha tak szybko, jak myśli model.</string>
+    <string name="play_cirrus_about">Chmura z pogodą. Praca to deszcz.</string>
+    <string name="play_skiff_about">Papierowa łódka. Morze jest tak wzburzone jak praca.</string>
+    <string name="play_skerry_about">Latarnia morska. Obraca się, gdy agent pracuje.</string>
+    <string name="play_wick_about">Latarnia. Mieszka w niej płomień.</string>
+    <string name="play_simmer_about">Czajnik, który zaczyna wrzeć.</string>
+    <string name="play_cog_about">Mechaniczny żuk, którego nakręca praca.</string>
+    <string name="play_fold_about">Papierowy zając. Jego uszy mówią wszystko.</string>
+    <string name="play_crease_about">Papierowy żuraw, który przy pracy macha skrzydłami.</string>
+    <string name="play_sprig_about">Roślina. Każde zadanie skończone dziś to liść.</string>
+    <string name="play_other_waits">%1$s czeka na ciebie</string>
+    <string name="play_opens">Otwórz jego miejsce</string>
+    <string name="play_stroke">Pogłaszcz</string>
+    <string name="play_treat">Rzuć przysmak</string>
+    <string name="play_treat_none">Każde spełnione życzenie daje jeden</string>
+    <string name="play_tap">Stuknij</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">Pomoc w pisaniu jest wyłączona w ustawieniach.</string>
+    <string name="core_smart_no_computer">Żaden połączony komputer nie może teraz pisać za Ciebie. Połącz taki, na którym ten telefon może rozpoczynać pracę.</string>
+    <string name="core_smart_not_here">%1$s nie może teraz pisać za Ciebie. W ustawieniach możesz wybrać komputer, który go zastąpi.</string>
+    <string name="core_smart_no_model">%1$s nie ma modelu, który mógłby to napisać. Sprawdź, czy jest tam zalogowany agent.</string>
+    <string name="core_smart_slow">Agent potrzebował zbyt dużo czasu. Spróbuj ponownie.</string>
+    <string name="core_smart_acted">Agent próbował użyć narzędzia zamiast pisać, więc został zatrzymany. Spróbuj ponownie.</string>
+    <string name="core_smart_failed">%1$s nie może odpowiedzieć na komputerze %2$s. Sprawdź, czy jest tam zalogowany.</string>
+    <string name="core_smart_empty">Agent nie miał nic do powiedzenia. Spróbuj ponownie.</string>
+    <string name="core_smart_unread">Nie udało się odczytać tego wątku. Sprawdź połączenie z jego komputerem i spróbuj ponownie.</string>
+    <string name="core_smart_no_agent">%1$s nie ma agenta, który pyta przed działaniem, więc żaden nie może tam pisać za Ciebie. Skonfiguruj innego, na przykład Codex.</string>
+    <string name="core_smart_text_model">%1$s nie może tego napisać: %2$s</string>
+</resources>

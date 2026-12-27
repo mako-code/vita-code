@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">입력창 자체에 눈이 있어요.</string>
+    <string name="play_kelp_about">해달. 가장자리가 바다이고 조개를 깨요.</string>
+    <string name="play_lume_about">물결 한 조각. 몸으로 지금 상태를 그려요.</string>
+    <string name="play_tod_about">가장자리 뒤의 여우. 꼬리는 다른 곳에서 나와요.</string>
+    <string name="play_hush_about">부엉이. 고개를 돌리며 아무것도 놓치지 않아요.</string>
+    <string name="play_soot_about">가장자리에서 물건을 밀어 떨어뜨리는 고양이.</string>
+    <string name="play_husk_about">소라게. 껍데기가 작은 터미널이에요.</string>
+    <string name="play_glim_about">빛의 자국을 남기는 달팽이.</string>
+    <string name="play_burr_about">일할 때 가장자리를 굴러다니는 고슴도치.</string>
+    <string name="play_dunlin_about">늘 바쁜 바닷가 새.</string>
+    <string name="play_bluff_about">입력창에는 너무 큰 고래.</string>
+    <string name="play_plume_about">해파리. 모델이 생각하는 속도로 숨 쉬어요.</string>
+    <string name="play_cirrus_about">날씨가 있는 구름. 일할 때는 비가 와요.</string>
+    <string name="play_skiff_about">종이배. 일이 거셀수록 바다도 거칠어져요.</string>
+    <string name="play_skerry_about">등대. 에이전트가 일하는 동안 빛이 돌아요.</string>
+    <string name="play_wick_about">랜턴. 그 안에 불꽃이 살아요.</string>
+    <string name="play_simmer_about">점점 끓어오르는 주전자.</string>
+    <string name="play_cog_about">태엽 딱정벌레. 일이 태엽을 감아 줘요.</string>
+    <string name="play_fold_about">종이 토끼. 귀가 모든 걸 말해 줘요.</string>
+    <string name="play_crease_about">일할 때 날개를 퍼덕이는 종이학.</string>
+    <string name="play_sprig_about">식물. 오늘 끝낸 작업 하나가 잎 하나예요.</string>
+    <string name="play_other_waits">%1$s에서 답을 기다려요</string>
+    <string name="play_opens">보금자리 열기</string>
+    <string name="play_stroke">쓰다듬기</string>
+    <string name="play_treat">간식 던지기</string>
+    <string name="play_treat_none">소원이 이루어질 때마다 하나씩 생깁니다</string>
+    <string name="play_tap">탭하기</string>
+</resources>

@@ -1,0 +1,69 @@
+package dev.mako.vita.code.ui.motion
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+
+/** Lets a list compose its first rows over a few frames, see [arriving]. */
+@Stable
+class Arrival internal constructor(private val opening: Opening? = null) {
+    /** At 0 the list itself is made, without any rows. */
+    internal var step by mutableIntStateOf(0)
+    internal val shown = Animatable(0f)
+
+    private var waited = opening?.held == true
+
+    init { if (waited) opening?.expect() }
+
+    internal suspend fun run() {
+        while (step < Steps) {
+            withFrameNanos { }
+            // With nothing on the move yet a frame may take longer, and the page sets out sooner.
+            step = minOf(step + if (opening?.held == true) 2 else 1, Steps)
+        }
+        if (opening?.held == true) shown.snapTo(1f)
+        withFrameNanos { }
+        leave()
+        shown.animateTo(1f, tween(130))
+    }
+
+    /** The page no longer has to wait for this. */
+    internal fun leave() {
+        if (waited) opening?.arrived()
+        waited = false
+    }
+
+    internal companion object {
+        const val Steps = 6
+    }
+}
+
+@Composable
+fun rememberArrival(key: Any?): Arrival {
+    val opening = LocalOpening.current
+    val arrival = remember(key) { Arrival(opening) }
+    LaunchedEffect(arrival) { arrival.run() }
+    DisposableEffect(arrival) { onDispose { arrival.leave() } }
+    return arrival
+}
+
+/** A lazy list composes what fits, so it starts low and grows to its full height, unseen. It fades in if its page is already on the move. */
+fun Modifier.arriving(arrival: Arrival): Modifier = this
+    .graphicsLayer { alpha = arrival.shown.value }
+    .layout { measurable, constraints ->
+        val full = constraints.maxHeight
+        val height = if (constraints.hasBoundedHeight) full * arrival.step / Arrival.Steps else full
+        val placed = measurable.measure(if (constraints.hasBoundedHeight) constraints.copy(minHeight = height, maxHeight = height) else constraints)
+        layout(placed.width, if (constraints.hasBoundedHeight) full else placed.height) { placed.place(0, (if (constraints.hasBoundedHeight) full else placed.height) - placed.height) }
+    }

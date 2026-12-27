@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_access_stays">此设备仍与 %1$s 保持连接。对其他电脑的访问权限不变。</string>
+    <string name="setup_access_target">影响：%1$s\n仅限：%2$s</string>
+    <string name="setup_agents_differ">所选电脑的设置不同。新的选择将应用于所有这些电脑。</string>
+    <string name="setup_agents_new">新会话将使用这些设置。</string>
+    <string name="setup_agents_permissions">权限</string>
+    <string name="setup_agents_runs">智能体的工作方式</string>
+    <string name="setup_applies_to">适用于：%1$s</string>
+    <string name="setup_check_fine">已连接。</string>
+    <string name="setup_check_off">服务器已关闭。请开启后重新测试。</string>
+    <string name="setup_check_sign_in">服务器有响应，需要登录。</string>
+    <string name="setup_check_unknown">电脑无法测试此服务器。请重试。</string>
+    <string name="setup_health_connection">这部手机的连接方式</string>
+    <string name="setup_health_connection_about">连接状况与 %1$s 的负载无关。连接良好并不会让繁忙的电脑变快。</string>
+    <string name="setup_health_most">占用最多</string>
+    <string name="setup_health_others">同时运行</string>
+    <string name="setup_reason_address">在此地址未找到任何内容。</string>
+    <string name="setup_reason_certificate">服务器的证书不受信任。</string>
+    <string name="setup_reason_key">密钥被拒绝。</string>
+    <string name="setup_reason_slow">未及时收到响应。</string>
+    <string name="setup_reason_unknown">测试失败。请检查地址和密钥。</string>
+    <string name="setup_reason_unreachable">无法连接到服务器。请检查地址。</string>
+    <string name="setup_registry">从 ACP 注册表中选择。</string>
+    <string name="setup_step_account">已登录</string>
+    <string name="setup_step_account_next">在 %1$s 上登录其账户。</string>
+    <string name="setup_step_done">已完成</string>
+    <string name="setup_step_later">稍后</string>
+    <string name="setup_step_models">模型</string>
+    <string name="setup_step_models_next">%1$s 未找到模型。请重新测试连接。</string>
+    <string name="setup_step_now">下一步</string>
+    <string name="setup_step_on">已开启</string>
+    <string name="setup_step_on_next">在 %1$s 上开启。</string>
+    <string name="setup_step_program">程序</string>
+    <string name="setup_step_program_next">在 %1$s 上安装。</string>
+    <string name="setup_step_ready">可以使用</string>
+    <string name="setup_task_about">现在保存后的下次运行时间</string>
+    <string name="setup_task_both">%1$s（%3$s 上为 %2$s）</string>
+    <string name="setup_task_model">此模型在 %1$s 上不可用。</string>
+    <string name="setup_task_next">下次运行时间</string>
+    <string name="setup_task_paused">已关闭，不会运行。</string>
+    <string name="setup_test">测试连接</string>
+    <string name="setup_test_about">检查 %1$s 能否连接到服务器。</string>
+    <string name="setup_test_failed">%1$s 未完成测试。请重试。</string>
+    <string name="setup_test_missing">仍缺少：%1$s</string>
+    <string name="setup_test_ready">%1$s 可以使用此智能体。</string>
+    <string name="setup_test_save">保存并测试</string>
+    <string name="setup_test_save_about">保存到 %1$s 并从那里检查连接。你输入的内容会保留在此处。</string>
+    <string name="setup_test_service">%1$s 会向此地址请求模型列表。不会保存任何内容。</string>
+    <string name="setup_title">设置步骤</string>
+    <string name="setup_tool_address">更改地址</string>
+    <string name="setup_tool_gateway">开启网关</string>
+    <string name="setup_tools_all_added">T3 Code 已全部拥有。</string>
+    <string name="setup_tools_available">可从智能体添加</string>
+    <string name="setup_tools_installed">已安装</string>
+    <string name="setup_update_again">重试失败的更新</string>
+    <string name="setup_update_dismiss">忽略</string>
+    <string name="setup_update_failed">%2$s 上的 %1$s 未更新</string>
+    <string name="setup_update_versions">%1$s → %2$s</string>
+    <string name="setup_usage_missing">缺失或已过期</string>
+    <string name="setup_usage_room_partial">已检查的账户都有余量</string>
+    <string name="setup_usage_unread">暂时无法读取</string>
+    <plurals name="setup_access_stay">
+        <item quantity="other">此设备和另外 %1$d 台设备仍与 %2$s 保持连接。对其他电脑的访问权限不变。</item>
+    </plurals>
+    <plurals name="setup_models_found">
+        <item quantity="other">%1$d 个可用模型</item>
+    </plurals>
+    <plurals name="setup_usage_answered">
+        <item quantity="other">%2$d 台电脑中有 %1$d 台已响应</item>
+    </plurals>
+</resources>

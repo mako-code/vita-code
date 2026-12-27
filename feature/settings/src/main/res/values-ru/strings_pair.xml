@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_pair_step_open">Откройте T3 Code на компьютере</string>
+    <string name="settings_pair_step_page">Зайдите в настройки, затем «Общий доступ»</string>
+    <string name="settings_pair_step_code">Нажмите «Создать ссылку» и наведите телефон на код</string>
+    <string name="settings_pair_try_network">Дома: оба устройства должны быть в одной сети Wi-Fi. Гостевые сети разделяют устройства.</string>
+    <string name="settings_pair_try_access">В T3 Code в настройках, «Общий доступ», должен быть включён «Доступ по сети».</string>
+    <string name="settings_pair_try_tailnet">Вне дома: включите Tailscale на обоих и используйте адрес компьютера в tailnet.</string>
+    <string name="settings_pair_try_address">Сверьте его с адресом на компьютере, включая число в конце, например :3773.</string>
+    <string name="settings_pair_try_version">Возможно, T3 Code там устарел. Обновите его и создайте новый код.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_home_no_project">Brak projektu</string>
+    <string name="core_home_until_woken">Dopóki go nie obudzisz</string>
+    <string name="core_home_this_morning">Dziś rano</string>
+    <string name="core_home_this_afternoon">Dziś po południu</string>
+    <string name="core_home_this_evening">Dziś wieczorem</string>
+    <string name="core_home_tomorrow">Jutro</string>
+    <string name="core_home_next_week">W przyszłym tygodniu</string>
+    <string name="core_home_next_weekday">%1$s za tydzień</string>
+    <string name="core_home_day_and_time">%1$s %2$s</string>
+    <plurals name="core_home_in_minutes">
+        <item quantity="one">Za %1$d minutę</item>
+        <item quantity="few">Za %1$d minuty</item>
+        <item quantity="many">Za %1$d minut</item>
+        <item quantity="other">Za %1$d minut</item>
+    </plurals>
+    <plurals name="core_home_in_hours">
+        <item quantity="one">Za %1$d godzinę</item>
+        <item quantity="few">Za %1$d godziny</item>
+        <item quantity="many">Za %1$d godzin</item>
+        <item quantity="other">Za %1$d godzin</item>
+    </plurals>
+    <plurals name="core_home_in_days">
+        <item quantity="one">Za %1$d dzień</item>
+        <item quantity="few">Za %1$d dni</item>
+        <item quantity="many">Za %1$d dni</item>
+        <item quantity="other">Za %1$d dni</item>
+    </plurals>
+    <string name="core_home_wakes_now">teraz</string>
+    <string name="core_home_wakes_in_minutes">%1$d min</string>
+    <string name="core_home_wakes_in_hours">%1$d h</string>
+    <string name="core_home_wakes_in_days">%1$d d</string>
+    <string name="core_home_snooze_waits_on_user">Ten wątek czeka na Ciebie. Odpowiedz, zanim go uśpisz.</string>
+    <string name="core_home_snooze_guest">Gość wysłał wiadomość do tego wątku. Przeczytaj ją, zanim uśpisz wątek.</string>
+    <string name="core_home_snooze_starting">Ten wątek dopiero się uruchamia. Spróbuj ponownie, gdy zacznie działać.</string>
+</resources>

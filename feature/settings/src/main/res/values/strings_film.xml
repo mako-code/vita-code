@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shows the film of the first start once more. -->
+    <string name="settings_film">Opening film</string>
+    <string name="settings_film_detail">The ten seconds the app began with</string>
+</resources>

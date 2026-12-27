@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_detail_show_preview">显示回复预览</string>
+    <string name="thread_detail_hide_preview">隐藏回复预览</string>
+    <string name="thread_detail_filter">按请求或回复筛选</string>
+    <string name="thread_detail_no_match">已加载的请求和回复中没有匹配项</string>
+    <string name="thread_detail_older_unloaded">更早的请求尚未加载。编号从当前显示的最早一条开始。</string>
+    <string name="thread_detail_open_chat">打开对话</string>
+    <string name="thread_detail_read_only">只读</string>
+    <string name="thread_detail_reader_offline">%1$s 未连接。此处显示的内容可能不是最新的。</string>
+    <string name="thread_detail_reconnect">重新连接</string>
+    <string name="thread_detail_route">从 %1$s 到 %2$s</string>
+    <string name="thread_detail_move_offline">需要先连接 %1$s。</string>
+    <string name="thread_detail_move_access">此手机无权在 %1$s 上移动会话。</string>
+    <string name="thread_detail_move_turn">需要先等当前这一轮结束。</string>
+    <string name="thread_detail_source_app">来自 %1$s 的应用 · %2$s</string>
+    <string name="thread_detail_source_page">智能体制作的页面 · %1$s</string>
+    <string name="thread_detail_back_to_chat">返回对话</string>
+    <string name="thread_detail_current_step">当前步骤</string>
+    <string name="thread_detail_next_step">下一步</string>
+    <string name="thread_detail_preview">预览</string>
+    <string name="thread_detail_loading_original">正在加载原图…</string>
+    <string name="thread_detail_runs">运行</string>
+    <string name="thread_detail_never_run">列表中没有运行</string>
+    <string name="thread_detail_show_all">显示全部 %1$d 个</string>
+    <string name="thread_detail_jump_failure">跳转到失败处</string>
+    <plurals name="thread_detail_completed_steps">
+        <item quantity="other">%1$d 个已完成的步骤</item>
+    </plurals>
+    <plurals name="thread_detail_steps_done">
+        <item quantity="other">%1$d 个已完成</item>
+    </plurals>
+    <plurals name="thread_detail_steps_failed">
+        <item quantity="other">%1$d 个失败</item>
+    </plurals>
+    <plurals name="thread_detail_steps_open">
+        <item quantity="other">%1$d 个进行中</item>
+    </plurals>
+</resources>

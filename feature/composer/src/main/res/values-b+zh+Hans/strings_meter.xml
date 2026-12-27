@@ -1,0 +1,5 @@
+<resources>
+    <string name="composer_ring">顶部圆环</string>
+    <string name="composer_ring_model">模型用量</string>
+    <string name="composer_ring_used">模型用量：已用 %1$s</string>
+</resources>

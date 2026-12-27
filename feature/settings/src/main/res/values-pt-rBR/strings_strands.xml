@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_asked_ahead">%1$s, entre %2$s e %3$s</string>
+    <string name="settings_asked_estimated">%1$s, estimado</string>
+    <string name="settings_accounts">Contas</string>
+    <string name="settings_limit_chart">%1$s, ao longo do tempo</string>
+    <string name="settings_here">%1$s está bem aqui</string>
+    <string name="settings_reached">%1$s está conectado</string>
+    <string name="settings_on_way">A caminho de %1$s</string>
+    <string name="settings_lost">%1$s está fora de alcance</string>
+    <string name="settings_switched_off">%1$s está desativado aqui</string>
+    <string name="settings_ways">Formas de chegar a ele</string>
+    <string name="settings_local_network">Rede local</string>
+    <string name="settings_route_silent">Sem resposta</string>
+</resources>

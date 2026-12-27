@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_add">Ajouter un agent</string>
+    <string name="agent_edit">Gérer les agents</string>
+    <string name="agent_local">Commande ACP locale</string>
+    <string name="agent_local_note">Utiliser un programme déjà présent sur l’ordinateur.</string>
+    <string name="agent_chatgpt">Utilisez votre abonnement ChatGPT. T3 Code installe et gère Codex.</string>
+    <string name="agent_existing">Utiliser la commande Codex déjà installée.</string>
+    <string name="agent_configure">Configurer %1$s</string>
+    <string name="agent_computer">Utiliser sur ces ordinateurs</string>
+    <string name="agent_identity">Nom du compte</string>
+    <string name="agent_color">Couleur, par exemple #36A395</string>
+    <string name="agent_config">Dossier de configuration</string>
+    <string name="agent_second">Dossier distinct pour le compte</string>
+    <string name="agent_launch">Arguments de lancement</string>
+    <string name="agent_argument">Argument %1$d</string>
+    <string name="agent_arg_add">Ajouter un argument</string>
+    <string name="agent_arg_remove">Supprimer l’argument %1$d</string>
+    <string name="agent_args">Arguments</string>
+    <string name="agent_invalid_color">Utilisez # suivi de six chiffres ou lettres de A à F.</string>
+    <string name="agent_invalid_variable">Commencez par une lettre ou _. Utilisez au maximum 128 lettres, chiffres et traits de soulignement.</string>
+    <string name="agent_saved_name">Saisissez à nouveau la valeur avant de renommer le secret.</string>
+    <string name="agent_trusted">Cette commande s’exécute avec vos droits sur %1$s. Utilisez uniquement des programmes de confiance.</string>
+    <string name="agent_failed">Enregistrement impossible sur %1$s. Vérifiez la liste avant de réessayer.</string>
+    <string name="agent_saved">Enregistré sur %1$s</string>
+    <string name="agent_reset">Rétablir les réglages par défaut</string>
+    <string name="agent_remove_detail">La liste des modèles change pour tout le monde sur %1$s. Les discussions sont conservées.</string>
+    <string name="agent_advanced">Options avancées</string>
+</resources>

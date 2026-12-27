@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_vault_waiting_signins">Dina datorer kan inte läsas just nu. De finns kvar. Starta om telefonen om det fortsätter.</string>
+    <string name="app_vault_waiting">En del av det som sparats på telefonen kan inte läsas just nu. Det finns kvar. Starta om telefonen om det fortsätter.</string>
+    <string name="app_vault_try">Försök nu</string>
+    <string name="app_vault_lost_signins">Inloggningarna på telefonen kan inte längre läsas. Parkoppla dina datorer igen.</string>
+    <string name="app_vault_lost">En del av det som sparats på telefonen kan inte längre läsas.</string>
+    <string name="app_vault_unsaved">Vita Code kunde inte spara på telefonen. Frigör lite utrymme. Appen försöker igen av sig själv.</string>
+</resources>

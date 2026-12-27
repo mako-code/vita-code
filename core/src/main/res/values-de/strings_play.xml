@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">Die Box selbst hat Augen.</string>
+    <string name="play_kelp_about">Ein Otter. Die Kante ist sein Wasser, und er knackt Muscheln.</string>
+    <string name="play_lume_about">Ein Stück der Welle, das zeigt, wie es steht.</string>
+    <string name="play_tod_about">Ein Fuchs hinter der Kante. Sein Schwanz schaut woanders heraus.</string>
+    <string name="play_hush_about">Eine Eule. Sie dreht den Kopf und übersieht nichts.</string>
+    <string name="play_soot_about">Eine Katze, die Dinge von der Kante schiebt.</string>
+    <string name="play_husk_about">Ein Einsiedlerkrebs. Sein Haus ist ein winziges Terminal.</string>
+    <string name="play_glim_about">Eine Schnecke, die eine Spur aus Licht zieht.</string>
+    <string name="play_burr_about">Ein Igel, der bei der Arbeit an der Kante entlangrollt.</string>
+    <string name="play_dunlin_about">Ein Strandvogel, immer beschäftigt.</string>
+    <string name="play_bluff_about">Ein Wal, viel zu groß für die Box.</string>
+    <string name="play_plume_about">Eine Qualle. Sie atmet so schnell, wie das Modell denkt.</string>
+    <string name="play_cirrus_about">Eine Wolke mit Wetter. Arbeit ist Regen.</string>
+    <string name="play_skiff_about">Ein Papierboot. Die See ist so rau wie die Arbeit.</string>
+    <string name="play_skerry_about">Ein Leuchtturm. Er dreht sich, während der Agent arbeitet.</string>
+    <string name="play_wick_about">Eine Laterne. Die Flamme wohnt darin.</string>
+    <string name="play_simmer_about">Ein Kessel, der zu kochen beginnt.</string>
+    <string name="play_cog_about">Ein Käfer mit Uhrwerk, den die Arbeit aufzieht.</string>
+    <string name="play_fold_about">Ein Hase aus Papier. Seine Ohren sagen alles.</string>
+    <string name="play_crease_about">Ein Papierkranich, der bei der Arbeit mit den Flügeln schlägt.</string>
+    <string name="play_sprig_about">Eine Pflanze. Jede heute erledigte Aufgabe ist ein Blatt.</string>
+    <string name="play_other_waits">%1$s braucht dich</string>
+    <string name="play_opens">Seinen Platz öffnen</string>
+    <string name="play_stroke">Streicheln</string>
+    <string name="play_treat">Leckerbissen werfen</string>
+    <string name="play_treat_none">Jeder erfüllte Wunsch bringt einen</string>
+    <string name="play_tap">Antippen</string>
+</resources>

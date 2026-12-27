@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_limits">配额来源</string>
+    <string name="service_add_limits">添加配额来源</string>
+    <string name="service_writing">文本生成服务</string>
+    <string name="service_add_writing">添加文本生成服务</string>
+    <string name="service_http">HTTP 配额来源</string>
+    <string name="service_hub">CLIProxyAPI 中心</string>
+    <string name="service_compatible">兼容 OpenAI 的 API</string>
+    <string name="service_anthropic">Anthropic</string>
+    <string name="service_invalid">请输入不含用户名或密码的 HTTP 或 HTTPS 地址。</string>
+    <string name="service_base">请输入不含查询参数或片段的基础网址。</string>
+    <string name="service_changed">已保存的密钥与原地址绑定。请输入新密钥或恢复原地址。</string>
+    <string name="service_required">请输入管理密钥。</string>
+    <string name="service_management">管理密钥</string>
+    <string name="service_key">API 密钥（可选）</string>
+    <string name="service_saved">已保存密钥。留空可保留。</string>
+    <string name="service_forget">移除已保存的密钥</string>
+    <string name="service_taken">%1$s 已使用此地址。</string>
+    <string name="service_unsafe">此地址使用未加密的 HTTP。网络中的其他人可能看到发送的内容。</string>
+    <string name="service_trust">连接到 %1$s？</string>
+    <string name="service_quota_detail">%1$s 将访问此地址以查询使用限额。如有密钥，也会一并发送。</string>
+    <string name="service_write_detail">%1$s 会向此 API 请求模型列表。如果稍后选择其中的模型，需要润色的文本会发送至此服务。</string>
+    <string name="service_failed">无法加载模型。请检查地址和密钥。</string>
+    <string name="service_quota_failed">无法读取配额来源</string>
+    <string name="service_pick">选择文本润色模型</string>
+    <string name="service_custom">自定义服务器</string>
+    <string name="service_review">正在用于文本润色。请先选择其他模型，再关闭此服务。</string>
+</resources>

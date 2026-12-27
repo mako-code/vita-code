@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What an agent wants, under the name of its chat -->
+    <string name="core_chat_asks_subagent">A subagent asks for approval</string>
+    <string name="core_chat_asks_command">Asks to run a command</string>
+    <string name="core_chat_asks_change">Asks to change files</string>
+    <string name="core_chat_asks_read">Asks to read files</string>
+    <string name="core_chat_asks_access">Asks for more access</string>
+    <string name="core_chat_asks_answer">A connected tool asks for an answer</string>
+    <string name="core_chat_asks_tool">Asks to use a tool</string>
+    <string name="core_chat_asks_approval">Asks for your approval</string>
+    <string name="core_chat_asks_question">Has a question</string>
+    <string name="core_chat_asks_question_subagent">A subagent has a question</string>
+    <string name="core_chat_asks_action">Waits for you to finish something</string>
+    <string name="core_chat_asks_guest">A guest wrote a message</string>
+    <string name="core_chat_working">Working</string>
+    <!-- Said by a screen reader for the wave over a page. A touch opens the list of all agents that work or wait. -->
+    <string name="core_chat_now">Who is working</string>
+</resources>

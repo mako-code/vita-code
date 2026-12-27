@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">Al eliminar todas las copias de trabajo, se borrarán las tareas sin enviar de este proyecto.</string>
+    <string name="settings_project_drafts_moved">Las tareas sin enviar pasarán a otra copia de trabajo de este proyecto.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">Rozmiar tekstu</string>
+    <string name="settings_spot_code_size">Rozmiar kodu</string>
+    <string name="settings_spot_code_font">Czcionka kodu</string>
+    <string name="settings_spot_terminal_size">Rozmiar tekstu w terminalu</string>
+    <string name="settings_look">Styl</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">Model dla każdego zadania</string>
+    <string name="settings_help_each_same">Ten sam dla wszystkich</string>
+    <string name="settings_help_sends">Wysyłane: %1$s</string>
+    <string name="settings_help_remove_title">Usunąć wszystkie wątki pomocnicze?</string>
+    <string name="settings_revoke_one">Pytać ponownie przed użyciem %1$s?</string>
+    <string name="settings_revoke_all_title">Pytać ponownie przed każdym?</string>
+    <string name="settings_storage_pictures_title">Wyczyścić zapisane obrazy?</string>
+    <string name="settings_licenses_kind">Licencja</string>
+    <string name="settings_worktrees_new">Nowe worktree</string>
+    <string name="settings_check_version">Poszukaj aktualizacji</string>
+    <string name="settings_copy">Kopiuj</string>
+    <string name="settings_folder_remove_action">Usuń z projektu</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="one">%1$d inny</item>
+        <item quantity="few">%1$d inne</item>
+        <item quantity="many">%1$d innych</item>
+        <item quantity="other">%1$d innego</item>
+    </plurals>
+    <string name="settings_terms_aloud">czytanie na głos,synteza mowy,mowa,głos,szybkość,prędkość,odtwarzanie w tle,pomijaj bloki kodu,podgląd,synchronizacja słów,dostawca mowy,model lokalny,klucz api</string>
+    <string name="settings_terms_notifications">powiadomienia,push,alerty,alerty agentów</string>
+    <string name="settings_terms_language">język,polski,tłumaczenie</string>
+</resources>

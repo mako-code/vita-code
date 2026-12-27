@@ -1,0 +1,94 @@
+# Releasing Vita Code
+
+Releases are built and signed on the maintainer’s computer. GitHub Actions checks the build and never receives the release key.
+
+## Prepare the version
+
+Start from an up-to-date `main`. Set `VERSION` to the release number without a leading `v`. Increase both `versionName` and `versionCode` in [the app build](../app/build.gradle.kts). The code must exceed every previously distributed build.
+
+```sh
+git fetch origin
+git switch -c "release/$VERSION" origin/main
+```
+
+Add the date and user-visible changes to [the changelog](../CHANGELOG.md). Check the notices after dependency changes. Run the tests and open a pull request.
+
+```sh
+tools/github/ci.sh tools
+tools/github/ci.sh full
+tools/github/ci.sh release
+git add app/build.gradle.kts CHANGELOG.md
+git commit -m "Prepare Vita Code $VERSION"
+git push -u origin "release/$VERSION"
+gh pr create --base main --web
+```
+
+Review the diff, resolve conversations and squash-merge on GitHub after **CI passed** succeeds. Record the full squash commit ID from the merged pull request. Never push a release commit directly to `main`.
+
+## Build and sign
+
+Set `RELEASE_COMMIT` to the reviewed commit ID. Use a clean checkout and confirm the version before building. Run the remaining commands in Bash with `set -euo pipefail` so any failed check stops the release.
+
+```bash
+set -euo pipefail
+git fetch origin --tags
+git switch --detach "$RELEASE_COMMIT"
+git merge-base --is-ancestor HEAD origin/main
+test -z "$(git status --porcelain)"
+grep -F "versionName = \"$VERSION\"" app/build.gradle.kts
+./gradlew clean :app:assembleRelease
+python3 tools/check-apk-size.py
+python3 tools/test-apk-size.py
+```
+
+The Gradle release configuration uses the local debug signer for testing. **Never distribute these APKs directly.** Use the established release keystore outside the checkout. Set `KEYSTORE` to its absolute path and `KEY_ALIAS` to its alias. Set `SIGNER_SHA256` to the trusted certificate digest from a previously installed release, in lowercase hex without separators. Keep it with the offline release records. Let the signing tool prompt for passwords.
+
+```bash
+tools="$ANDROID_HOME/build-tools/36.0.0"
+out=$(mktemp -d)
+work=$(mktemp -d)
+sign() {
+  local source=$1 destination=$2
+  "$tools/zipalign" -P 16 -z 4 "app/build/outputs/apk/release/$source" "$work/$source"
+  "$tools/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+    --out "$out/$destination" "$work/$source"
+  "$tools/zipalign" -P 16 -c 4 "$out/$destination"
+  "$tools/apksigner" verify --verbose --print-certs "$out/$destination" |
+    grep -Fx "Signer #1 certificate SHA-256 digest: $SIGNER_SHA256"
+}
+sign app-release.apk "Vita-Code-$VERSION.apk"
+sign app-arm64-v8a-release.apk "Vita-Code-$VERSION-arm64.apk"
+sign app-armeabi-v7a-release.apk "Vita-Code-$VERSION-armeabi-v7a.apk"
+(cd "$out" && shasum -a 256 ./*.apk > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
+```
+
+Recompressing deflated entries with `zipalign -z` takes extra time on the release machine. Keep it before signing. Native libraries, DEX files and the resource table stay uncompressed for Android to map directly. Distribute only the signed files from `$out`.
+
+The app finds its updates by these names, so do not change them. It takes the `arm64` file on 64-bit ARM phones and the `armeabi-v7a` file on 32-bit ARM phones. A 32-bit phone can still use the universal APK when an older release lacks the matching split. Other architectures use the file without a suffix. The tag has to be `v` and three numbers, such as `v0.13.1`. The app skips drafts, prereleases and releases without its file. It installs a file only if the checksum from GitHub matches, the version code is higher and the signing certificate is the same.
+
+Test an upgrade from the previous release on a compatible device. Check pairing, a message, notifications and reopening the app. Keep the matching R8 mapping file privately. Prepare plain release notes in a file outside the repository and set `NOTES` to its absolute path.
+
+## Tag and publish
+
+Check the commit and all assets before pushing the signed tag. Version tags cannot be changed or deleted. If a release needs a correction, use a higher version and code.
+
+```bash
+test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+test -z "$(git status --porcelain)"
+git tag -s "v$VERSION" -m "Vita Code $VERSION" "$RELEASE_COMMIT"
+git tag -v "v$VERSION"
+git push origin "refs/tags/v$VERSION"
+gh release create "v$VERSION" --verify-tag --draft --title "Vita Code $VERSION" \
+  --notes-file "$NOTES" "$out"/*.apk "$out/SHA256SUMS"
+gh release view "v$VERSION"
+```
+
+Review the draft and make sure only the three APKs and checksums were attached. Publish it, then download the files into an empty directory and check them again.
+
+```bash
+gh release edit "v$VERSION" --draft=false --latest
+verify=$(mktemp -d)
+gh release download "v$VERSION" --dir "$verify"
+(cd "$verify" && shasum -a 256 -c SHA256SUMS)
+cmp "$out/SHA256SUMS" "$verify/SHA256SUMS"
+```

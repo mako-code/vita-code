@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_spot_text_size">文字大小</string>
+    <string name="settings_spot_code_size">代码大小</string>
+    <string name="settings_spot_code_font">代码字体</string>
+    <string name="settings_spot_terminal_size">终端文字大小</string>
+    <string name="settings_look">明暗</string>
+    <string name="settings_point_unit">pt</string>
+    <string name="settings_help_each_model">每项任务的模型</string>
+    <string name="settings_help_each_same">全部相同</string>
+    <string name="settings_help_sends">发送内容：%1$s</string>
+    <string name="settings_help_remove_title">移除所有辅助会话？</string>
+    <string name="settings_revoke_one">使用 %1$s 前重新询问？</string>
+    <string name="settings_revoke_all_title">每个工具使用前都重新询问？</string>
+    <string name="settings_storage_pictures_title">清除已保存的图片？</string>
+    <string name="settings_licenses_kind">许可证</string>
+    <string name="settings_worktrees_new">新工作树</string>
+    <string name="settings_check_version">检查更新</string>
+    <string name="settings_copy">复制</string>
+    <string name="settings_folder_remove_action">从项目中移除</string>
+    <plurals name="settings_help_each_apart">
+        <item quantity="other">%1$d 项不同</item>
+    </plurals>
+    <string name="settings_terms_aloud">朗读,文字转语音,语音,bluetooth,tts,声音,语速,速度,后台播放,跳过代码块,试听,预览,单词时间,语音提供商,本地模型,API 密钥</string>
+    <string name="settings_terms_notifications">通知,推送,提醒,智能体提醒</string>
+    <string name="settings_terms_language">语言,中文,翻译</string>
+</resources>

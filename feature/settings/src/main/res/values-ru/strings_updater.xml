@@ -1,0 +1,34 @@
+<resources>
+    <string name="vita_updates">Обновления</string>
+    <string name="vita_available">Доступно обновление</string>
+    <string name="vita_updated">Обновлено до %1$s</string>
+    <string name="vita_ready">Можно установить</string>
+    <string name="vita_check">Проверить обновления</string>
+    <string name="vita_install">Установить</string>
+    <string name="vita_wifi">Автоматически по Wi-Fi</string>
+    <string name="vita_notify">Только уведомлять</string>
+    <string name="vita_installed">Установлено</string>
+    <string name="vita_new">Новая версия</string>
+    <string name="vita_download_size">Размер</string>
+    <string name="vita_notes">Что нового</string>
+    <string name="vita_permission">Нужно разрешение</string>
+    <string name="vita_permission_detail">Разрешите Vita Code устанавливать обновления в настройках Android.</string>
+    <string name="vita_missing">Не удалось проверить обновления. Войдите в GitHub, чтобы увидеть закрытые выпуски.</string>
+    <string name="vita_releases">Открыть выпуски на GitHub</string>
+    <string name="vita_limit">GitHub перегружен. Повторите попытку позже.</string>
+    <string name="vita_source">Файл загружен не с GitHub.</string>
+    <string name="vita_size">Размер файла не совпадает.</string>
+    <string name="vita_checksum">Файл отличается от файла на GitHub.</string>
+    <string name="vita_package">Это обновление для другого приложения.</string>
+    <string name="vita_version">Эта версия не новее установленной.</string>
+    <string name="vita_signer">Подпись приложения не совпадает.</string>
+    <string name="vita_asset">Не удалось проверить эту версию.</string>
+    <string name="vita_failed">Android не удалось установить обновление.</string>
+    <string name="vita_storage">Не удалось сохранить изменения. Повторите попытку позже.</string>
+    <string name="vita_interrupted">Загрузка прервана. Проверьте подключение.</string>
+    <string name="vita_recording">Сначала завершите запись.</string>
+    <string name="vita_refused">Не удаётся установить обновление</string>
+    <string name="vita_last_checked">Последняя проверка</string>
+    <string name="vita_not_checked">Ещё не проверялось</string>
+    <string name="vita_stale">Vita Code не удаётся проверить наличие обновлений уже 14 дней или дольше.</string>
+</resources>

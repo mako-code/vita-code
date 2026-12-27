@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_processor">Processor</string>
+    <string name="health_memory">Minne</string>
+    <string name="health_disk">Disk</string>
+    <string name="health_system">Systemdisk</string>
+    <string name="health_t3">%1$s med T3</string>
+    <string name="health_of">%1$s av %2$s</string>
+    <string name="health_free">%1$s ledigt</string>
+    <string name="health_measured">Uppmätt %1$s</string>
+    <string name="health_say_processor">Processor, %1$s används</string>
+    <string name="health_say_unmeasured">Processor, inte uppmätt än</string>
+    <string name="health_say_memory">Minne, %1$s av %2$s används</string>
+    <string name="health_say_disk">%1$s, %2$s ledigt av %3$s</string>
+    <string name="health_busy">%1$s upptagen</string>
+    <string name="health_full">Minne %1$s</string>
+    <string name="health_short_memory">Ont om minne</string>
+    <string name="health_short_disk">Nästan slut på diskutrymme</string>
+    <string name="health_short_io">Väntar på disken</string>
+    <string name="health_short_cpu">Överbelastad</string>
+    <string name="health_short_over">Har utrymme igen</string>
+</resources>

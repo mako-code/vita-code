@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_project_drafts_removed">Если удалить все рабочие копии, неотправленные задачи этого проекта будут удалены.</string>
+    <string name="settings_project_drafts_moved">Неотправленные задачи перейдут в другую рабочую копию этого проекта.</string>
+</resources>

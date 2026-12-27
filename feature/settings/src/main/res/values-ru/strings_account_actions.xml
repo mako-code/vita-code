@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_save_plain">Сохранить без шифрования</string>
+    <string name="settings_plaintext_warning">%1$s не может использовать системную связку ключей на компьютере %2$s. Данные для входа сохранятся на нём в незашифрованном файле. Любой, кто прочитает файл, сможет войти в аккаунт.</string>
+    <string name="settings_copilot_login">Copilot использует сеанс GitHub CLI. Выйдите из аккаунта через GitHub CLI или смените аккаунт здесь, чтобы создать отдельный сеанс для Copilot.</string>
+    <string name="settings_auth_unavailable">Не удалось загрузить варианты входа для %1$s.</string>
+</resources>

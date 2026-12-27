@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_move_route">%1$s から %2$s へ</string>
+    <string name="core_move_not_chosen">未選択</string>
+    <string name="core_move_no_access">このスマートフォンには %1$s のスレッドを移動する権限がありません。</string>
+    <string name="core_move_none_ready">このスレッドを受け取れるコンピューターはまだありません。</string>
+    <string name="core_move_choose_computer">先にコンピューターを選んでください。</string>
+    <string name="core_move_choose_project">先に %1$s のプロジェクトを選んでください。</string>
+    <string name="core_move_after_turn">現在のターンが終わると移動が始まります。</string>
+</resources>

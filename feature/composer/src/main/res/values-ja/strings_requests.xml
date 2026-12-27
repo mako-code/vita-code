@@ -1,0 +1,7 @@
+<resources>
+    <string name="composer_question_title">質問</string>
+    <string name="composer_question_number">質問 %1$d / %2$d</string>
+    <string name="composer_approval_title">承認</string>
+    <string name="composer_answer_field">回答</string>
+    <string name="composer_skip_question">スキップ</string>
+</resources>

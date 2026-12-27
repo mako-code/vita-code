@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cleanup_model">文章の整形モデル</string>
+    <string name="settings_cleanup_default">T3 のテキストモデルに従う</string>
+    <string name="settings_cleanup_detail">自動または同じモデルを選ぶと、チャットを作成せずに文章を書きます。%1$s の音声入力の整形にも使われます。</string>
+    <string name="settings_cleanup_read_only">ここではこの設定を変更できません。</string>
+    <string name="settings_cleanup_confirm">%1$s の文章整形を変更しますか？</string>
+    <string name="settings_cleanup_effect">このコンピュータを利用するすべての人の整形モデルが %1$s になります。音声入力と自動の文章作成支援に適用されます。</string>
+    <string name="settings_cleanup_changed">コンピュータの設定が変更されました。確認してからもう一度お試しください。</string>
+</resources>

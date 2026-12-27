@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_child_delete">Supprimer le fil de l’agent</string>
+    <string name="thread_child_confirm">Supprimer « %1$s », ses messages, discussions annexes et sous-agents ? Cette action est irréversible.</string>
+    <string name="thread_child_changed">L’état de l’agent ou vos droits d’accès ont changé. Rien n’a été supprimé.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_alert_read">Marqué comme lu</string>
+    <string name="app_alert_settled">Clos</string>
+    <string name="app_alert_changed">Le fil a changé. Ouvrez-le pour voir les nouveautés.</string>
+</resources>

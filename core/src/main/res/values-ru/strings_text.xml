@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_text_code">Код</string>
+    <string name="core_text_wrap_lines">Переносить строки</string>
+    <string name="core_text_on">Вкл.</string>
+    <string name="core_text_off">Выкл.</string>
+    <string name="core_text_copy_code">Копировать код</string>
+    <string name="core_text_done">Выполнено</string>
+    <string name="core_text_not_done">Не выполнено</string>
+    <string name="core_text_open_state">Развёрнуто</string>
+    <string name="core_text_closed_state">Свёрнуто</string>
+    <string name="core_text_close">Закрыть</string>
+    <string name="core_text_open">Открыть</string>
+    <string name="core_text_table">Таблица</string>
+    <string name="core_text_copy_table">Копировать таблицу</string>
+    <string name="core_text_copy">Копировать</string>
+    <string name="core_text_copy_as_markdown">Копировать как Markdown</string>
+    <string name="core_text_copy_options">Варианты копирования</string>
+    <string name="core_text_no_app_on_this_phone_opens">На телефоне нет приложения, которое открывает такие ссылки.</string>
+    <string name="core_text_open_link">Открыть ссылку</string>
+    <string name="core_text_copy_link">Копировать ссылку</string>
+    <string name="core_text_video">Видео</string>
+    <string name="core_text_sound">Звук</string>
+    <string name="core_text_image">Изображение</string>
+    <string name="core_text_view">Открыть</string>
+    <string name="core_text_image_unavailable">Изображение недоступно. %1$s</string>
+    <string name="core_text_image_unavailable_2">Изображение недоступно</string>
+    <string name="core_text_load_from">Загрузить с %1$s</string>
+    <string name="core_text_loading_image">Загрузка изображения…</string>
+    <string name="core_text_formulas_cant_be_drawn_on_this">Этот телефон не может отобразить формулы.</string>
+    <string name="core_text_formula">Формула</string>
+    <string name="core_text_formula_2">Формула: %1$s</string>
+    <string name="core_text_show_diagram">Показать диаграмму</string>
+    <string name="core_text_show_code">Показать код</string>
+    <string name="core_text_unable_to_draw_this_diagram">Не удалось построить диаграмму. %1$s</string>
+    <string name="core_text_diagram">Диаграмма</string>
+    <string name="core_text_view_full_screen">На весь экран</string>
+    <string name="core_text_save_image">Сохранить изображение</string>
+    <string name="core_text_saved_to_pictures">Сохранено в папку Pictures.</string>
+    <string name="core_text_the_image_couldnt_be_saved">Не удалось сохранить изображение.</string>
+    <string name="core_text_the_renderer_didnt_answer">Модуль отрисовки не отвечает.</string>
+    <string name="core_text_the_picture_couldnt_be_read">Не удалось прочитать изображение.</string>
+    <string name="core_text_could_not_load_earlier_activity">Не удалось загрузить более раннюю активность.</string>
+    <string name="core_text_the_computer_didnt_say_why">Компьютер не сообщил причину</string>
+    <string name="core_text_show_all">Показать все строки (%1$s)</string>
+    <string name="core_text_show_less">Свернуть</string>
+</resources>

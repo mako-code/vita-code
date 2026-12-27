@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_smart_off">L’aide à l’écriture est désactivée dans les paramètres.</string>
+    <string name="core_smart_no_computer">Aucun ordinateur connecté ne peut écrire pour vous en ce moment. Connectez-en un sur lequel ce téléphone peut lancer du travail.</string>
+    <string name="core_smart_not_here">%1$s ne peut pas écrire pour vous pour l’instant. Dans les réglages, vous pouvez choisir un ordinateur qui prend le relais.</string>
+    <string name="core_smart_no_model">%1$s n’a aucun modèle capable d’écrire ceci. Vérifiez qu’un agent y est connecté à son compte.</string>
+    <string name="core_smart_slow">L’agent a mis trop de temps. Réessayez.</string>
+    <string name="core_smart_acted">L’agent a voulu utiliser un outil au lieu d’écrire et a été arrêté. Réessayez.</string>
+    <string name="core_smart_failed">%1$s n’a pas pu répondre sur %2$s. Vérifiez qu’il y est connecté à son compte.</string>
+    <string name="core_smart_empty">L’agent n’avait rien à dire. Réessayez.</string>
+    <string name="core_smart_unread">Impossible de lire ce fil. Vérifiez la connexion à son ordinateur, puis réessayez.</string>
+    <string name="core_smart_no_agent">%1$s n’a aucun agent qui demande avant d’agir, donc aucun ne peut écrire pour vous. Configurez-en un autre, comme Codex.</string>
+    <string name="core_smart_text_model">%1$s n’a pas pu l’écrire : %2$s</string>
+</resources>

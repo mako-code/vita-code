@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_live_terminal_number">Терминал %1$s</string>
+    <string name="core_live_terminal_busy">Задача выполняется</string>
+    <string name="core_live_terminal_ready">Готов</string>
+    <string name="core_live_terminal_starting">Запускается</string>
+    <string name="core_live_terminal_exited">Завершён</string>
+    <string name="core_live_terminal_error">Ошибка</string>
+    <string name="core_live_terminal_none">Не запущен</string>
+    <string name="core_live_new_terminal">Открыть новый терминал</string>
+    <plurals name="core_live_tabs_open">
+        <item quantity="one">Открыто вкладок: %1$d</item>
+        <item quantity="few">Открыто вкладок: %1$d</item>
+        <item quantity="many">Открыто вкладок: %1$d</item>
+        <item quantity="other">Открыто вкладок: %1$d</item>
+    </plurals>
+    <plurals name="core_live_devices_open">
+        <item quantity="one">Открыто устройств: %1$d</item>
+        <item quantity="few">Открыто устройств: %1$d</item>
+        <item quantity="many">Открыто устройств: %1$d</item>
+        <item quantity="other">Открыто устройств: %1$d</item>
+    </plurals>
+    <string name="core_live_open_browser">Открыть браузер, %1$s</string>
+    <string name="core_live_open_full_screen">открыть на весь экран</string>
+    <string name="core_live_close_float">Закрыть плавающий предпросмотр</string>
+    <string name="core_live_new_tab">Новая вкладка</string>
+    <string name="core_live_control_connecting">Подключение…</string>
+    <string name="core_live_control_read_only">Только чтение</string>
+    <string name="core_live_control_you">Управление у вас</string>
+    <string name="core_live_control_agent">Управление у агента</string>
+    <string name="core_live_control_other">Управление у другого зрителя</string>
+    <string name="core_live_control_watching">Просмотр</string>
+    <string name="core_live_setup_libraries">На этом компьютере не хватает библиотек, которые нужны браузеру. Выполните на нём эту команду один раз и повторите попытку.</string>
+    <string name="core_live_setup_sandbox">Этот компьютер блокирует песочницу, в которой работает его браузер. Выполните на нём эту команду один раз и повторите попытку.</string>
+    <string name="core_live_answered_error">Компьютер ответил ошибкой (%1$d).</string>
+    <string name="core_live_files_refused">Компьютер отклонил файлы.</string>
+    <string name="core_live_no_room">На телефоне нет места для этого файла.</string>
+    <string name="core_live_cannot_write">Телефону не удалось записать файл.</string>
+</resources>

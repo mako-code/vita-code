@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play_nook_about">Själva rutan har ögon.</string>
+    <string name="play_kelp_about">En utter. Kanten är dess vatten, och den knäcker musslor.</string>
+    <string name="play_lume_about">En bit av vågen som ritar hur det går.</string>
+    <string name="play_tod_about">En räv bakom kanten. Svansen sticker upp någon annanstans.</string>
+    <string name="play_hush_about">En uggla. Den vrider på huvudet och missar inget.</string>
+    <string name="play_soot_about">En katt som knuffar saker över kanten.</string>
+    <string name="play_husk_about">En eremitkräfta. Skalet är en liten terminal.</string>
+    <string name="play_glim_about">En snigel som lämnar ett spår av ljus.</string>
+    <string name="play_burr_about">En igelkott som rullar längs kanten när den jobbar.</string>
+    <string name="play_dunlin_about">En strandfågel som alltid har något för sig.</string>
+    <string name="play_bluff_about">En val, alldeles för stor för rutan.</string>
+    <string name="play_plume_about">En manet. Den andas lika fort som modellen tänker.</string>
+    <string name="play_cirrus_about">Ett moln med väder. Arbete är regn.</string>
+    <string name="play_skiff_about">En pappersbåt. Sjön är lika grov som arbetet.</string>
+    <string name="play_skerry_about">En fyr. Den snurrar medan agenten arbetar.</string>
+    <string name="play_wick_about">En lykta. Det är lågan som bor i den.</string>
+    <string name="play_simmer_about">En kittel som kokar upp.</string>
+    <string name="play_cog_about">En skalbagge med urverk som arbetet drar upp.</string>
+    <string name="play_fold_about">En pappershare. Öronen säger allt.</string>
+    <string name="play_crease_about">En papperstrana som slår med vingarna när den jobbar.</string>
+    <string name="play_sprig_about">En växt. Varje uppgift som blir klar i dag är ett blad.</string>
+    <string name="play_other_waits">%1$s behöver dig</string>
+    <string name="play_opens">Öppna dess plats</string>
+    <string name="play_stroke">Klappa</string>
+    <string name="play_treat">Kasta en godbit</string>
+    <string name="play_treat_none">Varje uppfylld önskan ger en</string>
+    <string name="play_tap">Tryck</string>
+</resources>

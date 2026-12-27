@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_page_play">Mascotas y celebraciones</string>
+    <string name="settings_terms_play">mascotas y celebraciones,mascota,mascotas,animal,compañero,confeti,celebración,diversión,nieve,estación,invierno,nutria,gato,búho,zorro,nivel,xp,experiencia,crecer,logros,insignias,hallazgos,deseos,ropa,armario,vestir,sombrero,gorro,bufanda,gafas</string>
+    <string name="settings_play_pet">Mascota</string>
+    <string name="settings_play_pet_detail">Se sienta en la caja de mensajes y muestra cómo le va al agente.</string>
+    <string name="settings_play_none">Ninguna</string>
+    <string name="settings_play_waits">Mostrar quién más espera</string>
+    <string name="settings_play_waits_detail">Si otro hilo te necesita, su proyecto aparece junto a la mascota. Tócalo para ir allí.</string>
+    <string name="settings_play_celebrate">Celebraciones</string>
+    <string name="settings_play_celebrate_detail">Al fusionar un pull request, cuando las pruebas pasan tras fallar, termina una ejecución larga o no queda nada abierto. Nunca mientras algo te necesite.</string>
+    <string name="settings_play_off">No</string>
+    <string name="settings_play_subtle">Sutil</string>
+    <string name="settings_play_full">Todo</string>
+    <string name="settings_play_show">Muéstramelo</string>
+    <string name="settings_play_snow">Nieve en diciembre</string>
+    <string name="settings_play_snow_detail">Se posa en la caja de mensajes cuando no pasa nada. Al escribir se cae.</string>
+</resources>

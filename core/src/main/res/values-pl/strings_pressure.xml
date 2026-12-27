@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Computers that run out of something, and who weighs on them. -->
+<resources>
+    <string name="core_pressure_memory">Na %1$s brakuje pamięci</string>
+    <string name="core_pressure_disk">Na %1$s kończy się miejsce na dysku</string>
+    <string name="core_pressure_io">%1$s czeka na dysk</string>
+    <string name="core_pressure_cpu">Komputer %1$s jest przeciążony</string>
+    <string name="core_pressure_memory_about">Agenci czekają, aż system zwolni pamięć, więc mogą przestać odpowiadać. Zatrzymanie największego pomoże pozostałym.</string>
+    <string name="core_pressure_mac_usage">Agenci i ich narzędzia używają około %1$s na tym Macu.</string>
+    <string name="core_pressure_mac">Agenci i ich narzędzia wliczają się do pamięci tego Maca.</string>
+    <string name="core_pressure_disk_left">Pozostało %1$s. Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.</string>
+    <string name="core_pressure_disk_about">Gdy dysk się zapełni, agenci przestaną działać. Usuń niepotrzebne worktree.</string>
+    <string name="core_pressure_cpu_about">Niektóre zadania czekają na wolny procesor.</string>
+    <string name="core_pressure_io_about">Niektóre zadania czekają na odczyt lub zapis na dysku.</string>
+    <string name="core_agent_shared">%1$s (współdzielony)</string>
+    <plurals name="core_cores">
+        <item quantity="one">%1$s rdzeń</item>
+        <item quantity="few">%1$s rdzenie</item>
+        <item quantity="many">%1$s rdzeni</item>
+        <item quantity="other">%1$s rdzenia</item>
+    </plurals>
+</resources>

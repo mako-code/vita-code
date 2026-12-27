@@ -1,0 +1,4 @@
+<resources>
+    <string name="core_return_to_request">%2$s의 %1$s(으)로 돌아가기</string>
+    <string name="core_more_waiting">외 %1$d개</string>
+</resources>

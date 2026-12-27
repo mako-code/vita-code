@@ -1,0 +1,31 @@
+<resources>
+    <string name="composer_destination">Destination: %1$s</string>
+    <string name="composer_browse">Browse repositories</string>
+    <string name="composer_browse_on">Browse %1$s repositories</string>
+    <string name="composer_clones_to">Clones to %1$s</string>
+    <string name="composer_clone_link_to">Clone from a link to %1$s</string>
+    <string name="composer_path_on">On %1$s: %2$s</string>
+    <string name="composer_group_prompt">Prompt</string>
+    <string name="composer_group_conversation">Conversation</string>
+    <string name="composer_recent_models">Recent</string>
+    <string name="composer_other_models">Other models</string>
+    <string name="composer_applies_task">Changes apply to this task.</string>
+    <string name="composer_applies_next">Changes apply from your next message on, not to the current run.</string>
+    <string name="composer_applies_queued">Model options apply to this queued message. Permissions and planning apply from your next message on.</string>
+    <string name="composer_reset_overrides">Reset overrides</string>
+    <string name="composer_changed_from">Changed from %1$s</string>
+    <string name="composer_show_changes">Show changes</string>
+    <string name="composer_original">Original</string>
+    <string name="composer_suggested">Suggested</string>
+    <string name="composer_apply">Apply</string>
+    <string name="composer_use_original">Use original</string>
+    <string name="composer_mode_words">Speech to text</string>
+    <string name="composer_mode_sound">Audio attachment</string>
+    <string name="composer_allow_once_covers">“Allow once” covers only this request.</string>
+    <string name="composer_request_on">On %1$s</string>
+    <string name="composer_request_on_in">On %1$s in %2$s</string>
+    <string name="composer_side_chat_of">Side chat of %1$s</string>
+    <string name="composer_return">Return</string>
+    <string name="composer_working_for">Working for %1$s</string>
+    <string name="composer_worked_for">Worked for %1$s</string>
+</resources>

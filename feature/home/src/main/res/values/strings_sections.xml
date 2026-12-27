@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_collapse">Collapse</string>
+    <string name="home_expand">Expand</string>
+    <string name="home_collapsed">Collapsed</string>
+    <string name="home_expanded">Expanded</string>
+    <string name="home_collapse_all">Collapse all</string>
+    <string name="home_expand_all">Expand all</string>
+    <string name="home_select_visible">Select visible</string>
+    <string name="home_arrange_includes">Includes threads in collapsed sections.</string>
+    <plurals name="home_count_waiting">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+    <plurals name="home_count_unread">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
+</resources>

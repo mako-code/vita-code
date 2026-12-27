@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_headline_connecting">Ansluter</string>
+    <string name="home_headline_no_computer">Ingen dator än</string>
+    <string name="home_headline_not_connected">Inte ansluten</string>
+    <string name="home_headline_offline">Telefonen är offline</string>
+    <string name="home_headline_unreachable">Kan inte nå %1$s</string>
+    <string name="home_headline_unreachable_all">Kan inte nå dina datorer</string>
+    <string name="home_headline_waiting">Väntar på %1$s</string>
+    <string name="home_headline_waits">%1$s väntar på dig</string>
+    <plurals name="home_headline_needs_you">
+        <item quantity="one">En tråd behöver dig</item>
+        <item quantity="other">%1$d trådar behöver dig</item>
+    </plurals>
+    <plurals name="home_headline_working">
+        <item quantity="one">En agent arbetar</item>
+        <item quantity="other">%1$d agenter arbetar</item>
+    </plurals>
+    <string name="home_headline_quiet">Allt är lugnt</string>
+    <string name="home_notice_offline">Telefonen är offline</string>
+    <string name="home_notice_approve">%1$s frågar om den här telefonen får släppas in. Koden är %2$s</string>
+    <string name="home_notice_trying">Försöker igen</string>
+    <string name="home_notice_reconnecting">Återansluter till %1$s</string>
+    <plurals name="home_notice_reconnecting_many">
+        <item quantity="one">Återansluter till %1$d dator</item>
+        <item quantity="other">Återansluter till %1$d datorer</item>
+    </plurals>
+    <string name="home_notice_not_connected">Inte ansluten</string>
+    <string name="home_open_computers">Öppna datorer</string>
+    <string name="home_empty_no_computer">Dina agenter körs på din dator. Lägg till den för att se vad de gör här och svara dem.</string>
+    <string name="home_empty_off_title">Avstängt</string>
+    <string name="home_empty_off">Slå på en dator igen i Inställningar för att se dess trådar.</string>
+    <string name="home_empty_unreachable_title">Inget att visa än</string>
+    <string name="home_empty_unreachable">Trådar visas här när %1$s är ansluten.</string>
+    <string name="home_empty_unreachable_all">Trådar visas här när en dator är ansluten.</string>
+    <string name="home_empty_project_title">Inget i %1$s</string>
+    <string name="home_empty_project">Trådar som du startar i projektet visas här.</string>
+    <string name="home_empty_computer_title">Inget på %1$s</string>
+    <string name="home_empty_computer">Trådar som du startar på datorn visas här.</string>
+    <string name="home_empty_no_project_title">Inga projekt än</string>
+    <string name="home_empty_no_project">Lägg till ett projekt och starta sedan en tråd i det.</string>
+    <string name="home_empty_title">Inga trådar än</string>
+    <string name="home_empty">Trådar som du startar här eller på datorn visas här.</string>
+    <string name="home_add_computer">Lägg till en dator</string>
+    <string name="home_loading_threads">Läser in trådar</string>
+    <string name="home_section_unsent">Inte skickat</string>
+    <string name="home_section_pinned">Fästa</string>
+    <string name="home_section_recent">Senaste</string>
+    <string name="home_section_snoozed">Snoozade</string>
+    <string name="home_section_settled">Klara</string>
+    <string name="home_threads">Trådar</string>
+    <string name="home_search_threads">Sök trådar</string>
+    <string name="home_filter">Filter och mer</string>
+    <string name="home_filter_on">Filter och mer, på</string>
+    <string name="home_state_open">Öppen</string>
+    <string name="home_state_closed">Stängd</string>
+    <string name="home_open">Öppna</string>
+    <string name="home_close">Stäng</string>
+    <string name="home_choose">Välj</string>
+    <string name="home_count_partly">%1$d+</string>
+    <string name="home_group_actions">Åtgärder för gruppen %1$s</string>
+    <string name="home_new_thread_in">Ny tråd i %1$s</string>
+    <plurals name="home_show_more">
+        <item quantity="one">Visa %1$d till</item>
+        <item quantity="other">Visa %1$d till</item>
+    </plurals>
+    <string name="home_show_more_plain">Visa fler</string>
+    <string name="home_show_less">Visa färre</string>
+    <string name="home_loading">Läser in</string>
+    <string name="home_older_failed">Kunde inte läsa in äldre trådar. Försök igen</string>
+    <string name="home_unsent_draft">Utkast</string>
+    <string name="home_unsent_failed">Inte skickat</string>
+    <string name="home_unsent_waiting">Skickas när datorn är ansluten</string>
+    <string name="home_new_thread">Ny tråd</string>
+    <string name="home_no_project">Inget projekt</string>
+    <string name="home_status_woke">Väckt</string>
+    <string name="home_status_pending">Väntar</string>
+    <string name="home_status_reconnecting">Återansluter</string>
+    <string name="home_status_connecting">Ansluter</string>
+    <string name="home_status_offline">Offline</string>
+    <string name="home_status_setting_up">Konfigurerar</string>
+    <string name="home_status_goal">Mål</string>
+    <string name="home_status_working">Arbetar</string>
+    <string name="home_status_waiting">Väntar</string>
+    <string name="home_status_failed">Misslyckad</string>
+    <string name="home_status_limited">Begränsad</string>
+    <string name="home_status_done">Färdig</string>
+    <string name="home_status_setting_up_for">Konfigurerar %1$s</string>
+    <string name="home_status_goal_for">Mål %1$s</string>
+    <string name="home_status_working_for">Arbetar %1$s</string>
+    <string name="home_time_seconds">%1$ds</string>
+    <string name="home_time_minutes">%1$dm</string>
+    <string name="home_time_hours">%1$dh %2$dm</string>
+    <plurals name="home_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagenter</item>
+    </plurals>
+    <plurals name="home_pull_stack">
+        <item quantity="one">Stack med %1$d</item>
+        <item quantity="other">Stack med %1$d</item>
+    </plurals>
+    <string name="home_pull_open">Öppen</string>
+    <string name="home_pull_draft">Utkast</string>
+    <string name="home_pull_merged">Mergad</string>
+    <string name="home_pull_closed">Stängd</string>
+    <string name="home_pull_failing">Kontroller misslyckas</string>
+    <string name="home_pull_running">Kontrollerna körs</string>
+    <string name="home_pull_passed">Kontroller godkända</string>
+    <string name="home_pull_conflicts">Konflikter</string>
+    <string name="home_pull_changes">Ändringar begärda</string>
+    <string name="home_pull_approved">Godkänd</string>
+    <string name="home_spoken_pull_open">Pull request %1$d är öppen</string>
+    <string name="home_spoken_pull_draft">Pull request %1$d är ett utkast</string>
+    <string name="home_spoken_pull_merged">Pull request %1$d är mergad</string>
+    <string name="home_spoken_pull_closed">Pull request %1$d är stängd</string>
+    <string name="home_spoken_syncing">Väntar på synkronisering</string>
+    <string name="home_spoken_wakes">Vaknar om %1$s</string>
+    <string name="home_spoken_queued">Har ett meddelande som väntar på att skickas</string>
+    <string name="home_spoken_pinned">Fäst</string>
+    <string name="home_pressure_memory_row">Använder %1$s medan %2$s har ont om minne. Om du stoppar den underlättar det för resten.</string>
+    <string name="home_pressure_cpu_row">Använder %1$s medan %2$s är överbelastad. Om du stoppar den underlättar det för resten.</string>
+    <string name="home_busy_computer">Upptagen dator</string>
+    <string name="home_settle">Klarmarkera</string>
+    <string name="home_reopen">Öppna igen</string>
+    <string name="home_snooze">Snooza</string>
+    <string name="home_wake">Väck</string>
+    <string name="home_pin">Fäst</string>
+    <string name="home_unpin">Lossa</string>
+    <string name="home_archive">Arkivera</string>
+    <string name="home_unarchive">Avarkivera</string>
+    <string name="home_copy_link">Kopiera länk</string>
+    <string name="home_mark_unread">Markera som oläst</string>
+    <string name="home_delete">Ta bort</string>
+    <string name="home_select">Markera</string>
+    <string name="home_edit">Redigera</string>
+    <string name="home_discard">Kasta</string>
+    <string name="home_undo">Ångra</string>
+    <string name="home_show">Visa</string>
+    <string name="home_copy">Kopiera</string>
+    <string name="home_cancel">Avbryt</string>
+    <string name="home_save">Spara</string>
+    <string name="home_hide">Dölj</string>
+    <string name="home_try_again">Försök igen</string>
+    <string name="home_more_actions">Fler åtgärder</string>
+    <string name="home_open_pull">Öppna pull request</string>
+    <string name="home_open_issue">Öppna ärende</string>
+    <string name="home_clear_woke">Ta bort Väckt</string>
+    <string name="home_why_warning">Varför varningen visas</string>
+    <plurals name="home_new_titles">
+        <item quantity="one">Skapa en ny titel</item>
+        <item quantity="other">Skapa nya titlar</item>
+    </plurals>
+    <string name="home_action_partly">%1$s (%2$d)</string>
+    <string name="home_move_up">Flytta upp</string>
+    <string name="home_move_down">Flytta ned</string>
+    <string name="home_move">Flytta</string>
+    <string name="home_move_thread">Flytta %1$s</string>
+    <string name="home_arrange">Ordna trådar</string>
+    <string name="home_group_edit">Redigera grupp</string>
+    <string name="home_group_ungroup">Dela upp gruppen</string>
+    <string name="home_two_sentences">%1$s. %2$s</string>
+    <plurals name="home_done_settled">
+        <item quantity="one">Klarmarkerad</item>
+        <item quantity="other">%1$d trådar klarmarkerade</item>
+    </plurals>
+    <plurals name="home_done_snoozed">
+        <item quantity="one">Snoozad</item>
+        <item quantity="other">%1$d trådar snoozade</item>
+    </plurals>
+    <plurals name="home_done_unpinned">
+        <item quantity="one">Lossad</item>
+        <item quantity="other">%1$d trådar lossade</item>
+    </plurals>
+    <plurals name="home_done_archived">
+        <item quantity="one">Arkiverad</item>
+        <item quantity="other">%1$d trådar arkiverade</item>
+    </plurals>
+    <string name="home_syncs_later">Synkroniseras när %1$s är tillbaka</string>
+    <plurals name="home_still_working">
+        <item quantity="one">%1$d arbetar fortfarande</item>
+        <item quantity="other">%1$d arbetar fortfarande</item>
+    </plurals>
+    <string name="home_auto_on">Klarmarkeras automatiskt igen</string>
+    <string name="home_auto_off">Klarmarkeras aldrig automatiskt</string>
+    <string name="home_unarchived">Avarkiverad</string>
+    <string name="home_command_copied">Kommandot har kopierats</string>
+    <string name="home_moved">Flyttad</string>
+    <string name="home_project_made">Projekt skapat</string>
+    <string name="home_already_sending">Redan på väg</string>
+    <string name="home_stopped">Stoppad</string>
+    <string name="home_preparing_on">Förbereder på %1$s</string>
+    <plurals name="home_could_settle">
+        <item quantity="one">Kunde inte klarmarkera tråden</item>
+        <item quantity="other">Kunde inte klarmarkera %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_reopen">
+        <item quantity="one">Kunde inte öppna tråden igen</item>
+        <item quantity="other">Kunde inte öppna %1$d trådar igen</item>
+    </plurals>
+    <plurals name="home_could_wake">
+        <item quantity="one">Kunde inte väcka tråden</item>
+        <item quantity="other">Kunde inte väcka %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_snooze">
+        <item quantity="one">Kunde inte snooza tråden</item>
+        <item quantity="other">Kunde inte snooza %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_pin">
+        <item quantity="one">Kunde inte fästa tråden</item>
+        <item quantity="other">Kunde inte fästa %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_unpin">
+        <item quantity="one">Kunde inte lossa tråden</item>
+        <item quantity="other">Kunde inte lossa %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_archive">
+        <item quantity="one">Kunde inte arkivera tråden</item>
+        <item quantity="other">Kunde inte arkivera %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_delete">
+        <item quantity="one">Kunde inte ta bort tråden</item>
+        <item quantity="other">Kunde inte ta bort %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_rename">
+        <item quantity="one">Kunde inte byta namn på tråden</item>
+        <item quantity="other">Kunde inte byta namn på %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_move">
+        <item quantity="one">Kunde inte flytta tråden</item>
+        <item quantity="other">Kunde inte flytta %1$d trådar</item>
+    </plurals>
+    <plurals name="home_could_unread">
+        <item quantity="one">Kunde inte markera tråden som oläst</item>
+        <item quantity="other">Kunde inte markera %1$d trådar som olästa</item>
+    </plurals>
+    <plurals name="home_could_title">
+        <item quantity="one">Kunde inte skriva en ny titel</item>
+        <item quantity="other">Kunde inte skriva %1$d titlar</item>
+    </plurals>
+    <string name="home_could_auto">Kunde inte ändra när tråden klarmarkeras</string>
+    <string name="home_could_clear">Kunde inte ta bort Väckt</string>
+    <string name="home_could_group">Kunde inte ändra gruppen</string>
+    <string name="home_could_snooze_group">Kunde inte snooza gruppen</string>
+    <string name="home_could_undo">Kunde inte ångra</string>
+    <string name="home_could_unarchive">Kunde inte avarkivera tråden</string>
+    <string name="home_could_project">Kunde inte skapa ett projekt</string>
+    <string name="home_could_stop">Kunde inte stoppa agenten</string>
+    <string name="home_could_prepare">Kunde inte förbereda det</string>
+    <string name="home_snooze_passed">Tiden för snoozen har passerat</string>
+    <string name="home_choose_other_time">Välj en annan tid</string>
+    <string name="home_archive_busy">Tråden arbetar. Stoppa den först</string>
+    <string name="home_thread_gone">Tråden är borta</string>
+    <string name="home_triage_none">Ingen ansluten dator kan förbereda det</string>
+    <string name="home_triage_instead">Kör %1$s på %2$s i stället</string>
+    <string name="home_refused_gone">Datorn är inte längre ansluten.</string>
+    <string name="home_refused_not_connected">%1$s är inte ansluten.</string>
+    <string name="home_refused_settling">Klarmarkeringen av tråden väntar fortfarande på %1$s.</string>
+    <string name="home_refused_working">Tråden arbetar och %1$s är inte ansluten.</string>
+    <string name="home_refused_by">%1$s nekade det här.</string>
+    <string name="home_refused_dropped">Anslutningen till %1$s bröts innan det här blev klart.</string>
+    <string name="home_refused_not_saved">Telefonen kunde inte spara ändringen.</string>
+    <string name="home_refused_title">Agenten kunde inte skriva en titel.</string>
+    <plurals name="home_delete_ask">
+        <item quantity="one">Ta bort den här tråden?</item>
+        <item quantity="other">Ta bort %1$d trådar?</item>
+    </plurals>
+    <string name="home_delete_one">”%1$s” och dess terminalhistorik tas bort för gott.</string>
+    <string name="home_delete_many">De och deras terminalhistorik tas bort för gott.</string>
+    <string name="home_group_name">Gruppnamn</string>
+    <string name="home_ungroup_ask">Dela upp %1$s?</string>
+    <string name="home_ungroup">Dela upp</string>
+    <string name="home_discard_ask">Kasta det här utkastet?</string>
+    <string name="home_discard_about">”%1$s” tas bort från telefonen.</string>
+    <string name="home_unsent_delete_ask">Ta bort den här uppgiften?</string>
+    <string name="home_unsent_delete_about">”%1$s” har inte skickats än. Den tas bort från telefonen.</string>
+    <string name="home_stop_ask">Tvångsstoppa den här agenten?</string>
+    <string name="home_stop_about">Det avslutar processerna för ”%1$s” och dess omgång.</string>
+    <string name="home_stop">Tvångsstoppa</string>
+    <string name="home_group_plain">Enkel</string>
+    <string name="home_group_emoji">Emoji</string>
+    <string name="home_group_letters">Bokstäver</string>
+    <string name="home_one_emoji">En emoji</string>
+    <string name="home_two_letters">En eller två bokstäver</string>
+    <string name="home_color_gray">Grå</string>
+    <string name="home_color_red">Röd</string>
+    <string name="home_color_orange">Orange</string>
+    <string name="home_color_amber">Bärnsten</string>
+    <string name="home_color_yellow">Gul</string>
+    <string name="home_color_lime">Limegrön</string>
+    <string name="home_color_green">Grön</string>
+    <string name="home_color_emerald">Smaragd</string>
+    <string name="home_color_teal">Blågrön</string>
+    <string name="home_color_cyan">Cyan</string>
+    <string name="home_color_sky">Himmelsblå</string>
+    <string name="home_color_blue">Blå</string>
+    <string name="home_color_indigo">Indigo</string>
+    <string name="home_color_violet">Violett</string>
+    <string name="home_color_purple">Lila</string>
+    <string name="home_color_fuchsia">Fuchsia</string>
+    <string name="home_color_pink">Rosa</string>
+    <string name="home_color_rose">Rosenröd</string>
+    <string name="home_archived_threads">Arkiverade trådar</string>
+    <string name="home_computer">Dator</string>
+    <string name="home_all_computers">Alla datorer</string>
+    <string name="home_project">Projekt</string>
+    <string name="home_all_projects">Alla projekt</string>
+    <string name="home_stop_selecting">Sluta markera</string>
+    <string name="home_choose_threads">Välj trådar</string>
+    <plurals name="home_selected">
+        <item quantity="one">%1$d markerad</item>
+        <item quantity="other">%1$d markerade</item>
+    </plurals>
+    <string name="home_select_all">Markera allt</string>
+    <string name="home_deselect_all">Avmarkera allt</string>
+    <string name="home_arrange_own">Dra en tråd till dess plats eller till en annan sektion.</string>
+    <string name="home_arrange_time">Dra en tråd till dess plats eller till en annan sektion. När den har arbetat igen hamnar den överst, om den inte är fäst.</string>
+    <string name="home_arrange_projects">Dra en tråd till en annan sektion. Inom ett projekt behåller trådar sin egen ordning.</string>
+    <string name="home_tomorrow">I morgon</string>
+    <string name="home_search">Sök i alla trådar</string>
+    <string name="home_search_in">Sök i %1$s</string>
+    <string name="home_search_messages">Meddelanden</string>
+    <string name="home_search_actions">Åtgärder</string>
+    <string name="home_search_clear">Rensa sökning</string>
+    <string name="home_search_close">Stäng sökning</string>
+    <string name="home_search_recent">Senaste sökningar</string>
+    <string name="home_search_forget">Rensa sökhistorik</string>
+    <string name="home_search_failed">Sökningen nådde inte dina meddelanden. Ändra den för att försöka igen.</string>
+    <string name="home_search_running">Söker i meddelanden</string>
+    <string name="home_nothing_found">Inget hittades</string>
+    <string name="home_search_none">Ingen tråd matchar ”%1$s”.</string>
+    <string name="home_command_project">Lägg till ett projekt</string>
+    <string name="home_command_settings">Inställningar</string>
+    <string name="home_command_issue">Undersök ett problem med appen</string>
+    <string name="home_archive_title">Arkiv</string>
+    <string name="home_archive_search">Sök i arkivet</string>
+    <string name="home_archive_none">Ingen arkiverad tråd matchar ”%1$s”.</string>
+    <string name="home_archive_empty_title">Inga arkiverade trådar</string>
+    <string name="home_archive_empty">Trådar som du arkiverar väntar här tills du tar tillbaka eller tar bort dem.</string>
+    <plurals name="home_archive_missing">
+        <item quantity="one">%2$s svarade inte.</item>
+        <item quantity="other">%2$s svarade inte.</item>
+    </plurals>
+    <string name="home_refresh">Ladda om</string>
+    <string name="home_newest">Nyaste först</string>
+    <string name="home_oldest">Äldsta först</string>
+    <plurals name="home_pressure_memory_many">
+        <item quantity="one">%1$d dator har ont om minne</item>
+        <item quantity="other">%1$d datorer har ont om minne</item>
+    </plurals>
+    <plurals name="home_pressure_disk_many">
+        <item quantity="one">%1$d dator har nästan slut på diskutrymme</item>
+        <item quantity="other">%1$d datorer har nästan slut på diskutrymme</item>
+    </plurals>
+    <plurals name="home_pressure_io_many">
+        <item quantity="one">%1$d dator väntar på sin disk</item>
+        <item quantity="other">%1$d datorer väntar på sina diskar</item>
+    </plurals>
+    <plurals name="home_pressure_cpu_many">
+        <item quantity="one">%1$d dator är överbelastad</item>
+        <item quantity="other">%1$d datorer är överbelastade</item>
+    </plurals>
+    <plurals name="home_pressure_many">
+        <item quantity="one">%1$d dator behöver ses över</item>
+        <item quantity="other">%1$d datorer behöver ses över</item>
+    </plurals>
+    <string name="home_pressure_clear_title">Allt är bra igen</string>
+    <string name="home_pressure_clear">Alla datorer har utrymme att arbeta igen.</string>
+    <string name="home_pressure_hide_until">Dölj tills det släpper</string>
+    <string name="home_pressure_until">Tills det släpper</string>
+    <plurals name="home_pressure_hours">
+        <item quantity="one">%1$d timme</item>
+        <item quantity="other">%1$d timmar</item>
+    </plurals>
+    <string name="home_move_agent">Flytta %1$s till en annan dator</string>
+    <string name="home_stop_agent">Tvångsstoppa %1$s</string>
+
+    <string name="home_inbox">Inkorg</string>
+    <string name="home_board_waiting">Behöver dig</string>
+    <string name="home_board_working">Arbetar</string>
+    <string name="home_board_finished">Klart nyligen</string>
+    <string name="home_board_next">Härnäst</string>
+    <string name="home_show_all">Visa alla</string>
+    <string name="home_board_unread">Oläst</string>
+    <string name="home_for_you">Till dig</string>
+    <string name="home_board_reply">Svara</string>
+    <string name="home_board_draft">Skriv ett utkast</string>
+    <string name="home_board_continue">Fortsätt där du slutade</string>
+    <string name="home_board_start">Starta en ny tråd</string>
+    <string name="home_limit_near">%1$s har använt %2$s av sin gräns</string>
+    <plurals name="home_board_files">
+        <item quantity="one">%1$d fil</item>
+        <item quantity="other">%1$d filer</item>
+    </plurals>
+    <string name="home_board_unfold">Visa vad som efterfrågas</string>
+    <string name="home_board_silent">Går inte att nå</string>
+    <string name="home_board_silent_since">Går inte att nå sedan %1$s</string>
+    <string name="home_menu_pull">Pull request %1$d</string>
+    <string name="home_menu_pulls">Pull requests</string>
+    <plurals name="home_menu_threads">
+        <item quantity="one">%1$d tråd</item>
+        <item quantity="other">%1$d trådar</item>
+    </plurals>
+    <string name="home_day_today">I dag</string>
+    <string name="home_day_yesterday">I går</string>
+    <string name="home_day_earlier">Tidigare</string>
+    <string name="home_only">Bara %1$s</string>
+    <string name="home_filter_reset">Återställ filter</string>
+    <string name="home_select_threads">Markera trådar</string>
+    <string name="home_arrange_about">Ändra ordningen för hand</string>
+    <string name="home_arrange_about_time">Dra för att fästa, lossa eller klarmarkera</string>
+    <plurals name="home_hidden_needs_you">
+        <item quantity="one">En dold tråd behöver dig</item>
+        <item quantity="other">%1$d dolda trådar behöver dig</item>
+    </plurals>
+    <plurals name="home_new_titles_about">
+        <item quantity="one">Skrivs utifrån konversationen</item>
+        <item quantity="other">Skrivs utifrån konversationerna</item>
+    </plurals>
+    <plurals name="home_archive_stay">
+        <item quantity="one">%1$d arbetar fortfarande och blir kvar</item>
+        <item quantity="other">%1$d arbetar fortfarande och blir kvar</item>
+    </plurals>
+    <plurals name="home_delete_good">
+        <item quantity="one">Ta bort %1$d tråd för gott?</item>
+        <item quantity="other">Ta bort %1$d trådar för gott?</item>
+    </plurals>
+    <string name="home_reconnect">Anslut igen</string>
+    <plurals name="home_delete_stay">
+        <item quantity="one">%1$d kan inte tas bort härifrån och blir kvar.</item>
+        <item quantity="other">%1$d kan inte tas bort härifrån och blir kvar.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_prompt_save">Salvar como prompt</string>
+    <string name="core_prompt_saved">Salvo. Digite / para usar.</string>
+    <string name="core_prompt_there">Você já tem este prompt.</string>
+</resources>
