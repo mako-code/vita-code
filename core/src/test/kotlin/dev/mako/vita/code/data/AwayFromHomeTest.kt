@@ -51,7 +51,7 @@ class AwayFromHomeTest {
                 assertEquals("what was paired is kept", home.toString(), computer.saved.routes.first().address)
 
                 // Out of the house.
-                lan.close()
+                lan.disconnect()
                 over(RouteKind.Relay)
 
                 // Whoever takes the way off does not get it back with the next look at the account.

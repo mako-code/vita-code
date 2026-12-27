@@ -19,7 +19,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
@@ -67,7 +66,7 @@ import org.robolectric.shadows.ShadowBuild
 
 /** One way to a computer. It can be shut, or fall silent as a home address does from far away, and it keeps all that came in. */
 internal class Gate(private val target: () -> Int) : AutoCloseable {
-    @Volatile private var server: ServerSocket? = null
+    @Volatile private var connected = false
     @Volatile var silent = false
         set(value) { field = value; if (!value) hangUp() }
     private val open = CopyOnWriteArrayList<Socket>()
@@ -76,7 +75,9 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
     @Volatile var deaf = false
     private val lost = ConcurrentHashMap.newKeySet<Socket>()
     private val heard = ByteArrayOutputStream()
-    val port = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+    // Keep ownership across outages so another test cannot claim this route.
+    private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+    val port = server.localPort
 
     /** Everything the phone sent this way. Nothing here is encrypted, so it can be read. */
     val text get() = synchronized(heard) { heard.toString("ISO-8859-1") }
@@ -84,12 +85,19 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
 
     fun open(silent: Boolean = false) = apply {
         this.silent = silent
-        val server = ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress("127.0.0.1", port)) }
-        this.server = server
+        connected = true
+    }
+
+    init {
         thread(isDaemon = true) {
             while (true) {
                 val phone = try { server.accept() } catch (_: Exception) { return@thread }
                 open += phone
+                if (!connected) {
+                    open.remove(phone)
+                    phone.close()
+                    continue
+                }
                 if (deaf) lost += phone
                 thread(isDaemon = true) { runCatching { pass(phone) }; phone.close() }
             }
@@ -117,7 +125,9 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
     private fun hangUp() = open.forEach { runCatching { it.close() } }.also { open.clear() }
 
     /** The way is gone: what was open breaks and nothing new gets through. */
-    override fun close() { server?.close(); hangUp() }
+    fun disconnect() { connected = false; hangUp() }
+
+    override fun close() { server.close(); disconnect() }
 }
 
 /** A computer with several ways to it, a relay with an account service, and a phone. All of it is made up. */
@@ -265,7 +275,7 @@ class DirectRoutesTest {
 
         // Later the sign-in has ended and the tunnel is down. The computer itself is enough.
         connect.dropSession(mac.id)
-        tunnel.close(); lan.forget()
+        tunnel.disconnect(); lan.forget()
         val again = phone(*phone.saved.routes.toTypedArray())
         again.start()
         again.online(RouteKind.Lan)
@@ -294,7 +304,7 @@ class DirectRoutesTest {
             for (word in listOf("authorization", "dpop", "oauth", "ticket", "/ws", Roads.OneTimeCode, Roads.MachineToken)) assertFalse(word, word in lan.text.lowercase())
         }
         // Even when it is the only way.
-        lan.close()
+        lan.disconnect()
         StandInMac(id = "stranger", label = "Stranger").use { stranger ->
             lanLeadsTo = stranger.url.toHttpUrl().port
             lan.forget(); lan.open()
@@ -316,7 +326,7 @@ class DirectRoutesTest {
         // In another network the same address is somebody else's.
         StandInMac(id = "stranger", label = "Stranger").use { stranger ->
             lanLeadsTo = stranger.url.toHttpUrl().port
-            lan.close(); lan.forget(); lan.open()
+            lan.disconnect(); lan.forget(); lan.open()
             val phone = phone(overLan)
             phone.start()
             until("told") { (phone.link.value as? Link.Blocked)?.problem?.trouble == LinkTrouble.WrongMachine }
@@ -394,7 +404,7 @@ class DirectRoutesTest {
             assertTrue("${route.kind}: $ms ms", ms != null && ms in 1..1_000)
         }
         assertNull("the relay has no address before a session", phone.delayOver(SavedRoute.Relay))
-        tail.close()
+        tail.disconnect()
         assertNull(phone.delayOver(overTail))
         lan.silent = true
         assertNull(phone.delayOver(overLan))
@@ -433,7 +443,7 @@ class DirectRoutesTest {
         until("the turn is on screen") { states.lastOrNull()?.live == true }
         phone.dispatch("message.dispatch", "c1") { }
 
-        lan.close()
+        lan.disconnect()
         assertTrue(phone.online(RouteKind.Tailnet) < 3_000)
         until("the thread is live again") { states.last().live }
         assertTrue("it never emptied", states.dropWhile { !it.live }.none { it.sequence < 0 })

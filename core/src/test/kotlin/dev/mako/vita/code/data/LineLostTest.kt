@@ -125,7 +125,7 @@ class LineLostTest {
         val (phone, _) = connected { network }
         phone.alertness = Alertness.Listening
         network = false
-        lan.close()
+        lan.disconnect()
         until("lost") { phone.link.value is Link.Retrying }
         delay(300)
         lan.forget(); lan.open()
