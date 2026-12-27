@@ -4,6 +4,7 @@ import android.content.ComponentCallbacks2
 import dev.mako.vita.code.data.AssetRef
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.Refusal
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.obj
@@ -21,20 +22,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PairedAssetsTest : DeletedChatScene() {
+    // The visible project can refresh its icon on the same connection at any time.
+    private fun StandInMac.signatures(ref: AssetRef) = asked("assets.createUrl").count { it["resource"] == ref.resource }
+
     private fun link(name: String) = json("""{"relativeUrl":"/pictures/$name","expiresAt":${System.currentTimeMillis() + 600_000},"fileRevision":"1"}""")
 
     @Test fun `readers rejecting the same image share one renewal`() = connected { mac, host, _ ->
         val assets = graph.assets
         val picture = AssetRef.attachment(host.id, "renew")
-        val requests = java.util.concurrent.atomic.AtomicInteger()
-        mac.answers["assets.createUrl"] = { link("image-${requests.incrementAndGet()}") }
+        mac.answers["assets.createUrl"] = { link("image-${mac.signatures(picture)}") }
         runBlocking {
             val original = checkNotNull(assets.link(picture))
             val renewed = checkNotNull(assets.link(picture, original))
             assertTrue(renewed.url.endsWith("/image-2"))
             assertEquals(renewed, assets.link(picture, original))
             assertEquals(renewed, assets.cached(picture))
-            assertEquals(2, requests.get())
+            assertEquals(2, mac.signatures(picture))
         }
     }
 
@@ -99,17 +102,19 @@ class PairedAssetsTest : DeletedChatScene() {
         val assets = graph.assets
         mac.answers["assets.createUrl"] = { link("first") }
         runBlocking { assets.url(file); assets.url(sent) }
+        assertEquals(1, mac.signatures(file))
         mac.scopes = mac.scopes - Scope.FilesystemRead.wire
         mac.away = true
         until("disconnected") { host.link.value != Link.Online }
+        mac.answers["assets.createUrl"] = { link("second") }
         mac.away = false
         host.wake()
         until("reduced grant") { host.link.value == Link.Online && host.scopes.value?.contains(Scope.FilesystemRead.wire) == false }
         assertNull(assets.cached(file))
-        val before = mac.asked("assets.createUrl").size
         assertNull(runBlocking { assets.link(file) })
-        assertEquals(before, mac.asked("assets.createUrl").size)
-        assertTrue(runBlocking { assets.url(sent) }.url.endsWith("/first"))
+        assertTrue(runBlocking { assets.url(sent) }.url.endsWith("/second"))
+        assertEquals("no request for the revoked file", 1, mac.signatures(file))
+        assertEquals("the attachment was signed on both connections", 2, mac.signatures(sent))
     }
 
     @Test fun `memory pressure drops signed links and missing icons but leaving for another app keeps them`() = connected { mac, host, _ ->
@@ -141,8 +146,10 @@ class PairedAssetsTest : DeletedChatScene() {
         val asked = CountDownLatch(1)
         val reply = CountDownLatch(1)
         mac.answers["assets.createUrl"] = {
-            asked.countDown()
-            check(reply.await(20, TimeUnit.SECONDS))
+            if (it["resource"] == picture.resource) {
+                asked.countDown()
+                check(reply.await(20, TimeUnit.SECONDS))
+            }
             link("old")
         }
         val first = app.scope.async { assets.link(picture) }
@@ -156,7 +163,7 @@ class PairedAssetsTest : DeletedChatScene() {
         runBlocking {
             val result = checkNotNull(first.await())
             next.forEach { assertEquals(result, it.await()) }
-            assertEquals(1, mac.asked("assets.createUrl").count { it["resource"].obj()?.get("attachmentId").str() == "photo" })
+            assertEquals(1, mac.signatures(picture))
             assertNull(assets.cached(picture))
             mac.answers["assets.createUrl"] = { link("new") }
             assertTrue(assets.url(picture).url.endsWith("/new"))
