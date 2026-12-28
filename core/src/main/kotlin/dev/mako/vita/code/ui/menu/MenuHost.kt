@@ -1,6 +1,7 @@
 package dev.mako.vita.code.ui.menu
 
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,9 @@ class Menus {
 
     /** Whether a menu is there, also while it closes. What moves behind it may rest. */
     val isOpen: Boolean get() = shown != null
+
+    @get:VisibleForTesting
+    val currentMenu: Menu? get() = shown?.menu
 
     /**
      * [menu] grows out of [from]. Opened by a long press, the finger may go on: it slides over the choices

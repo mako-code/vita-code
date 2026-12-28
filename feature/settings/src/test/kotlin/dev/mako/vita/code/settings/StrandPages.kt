@@ -114,7 +114,7 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
     private val menus = Menus()
 
     /** What a touch would offer now. The menu itself is drawn by the app, not here. */
-    val menu: Menu? get() = Menus::class.java.declaredMethods.first { it.name.startsWith("getShown") }.apply { isAccessible = true }.invoke(menus)?.let { open -> open.javaClass.declaredFields.first { it.type == Menu::class.java }.apply { isAccessible = true }.get(open) as Menu }
+    val menu: Menu? get() = menus.currentMenu
     val graph = Graph(controller.get(), CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> }))
 
     // Android's own clock forgets to go on after a quiet moment here, so the pages follow this one.
