@@ -33,6 +33,7 @@ import dev.mako.vita.code.data.recentPrompts
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.namedPress
+import dev.mako.vita.code.ui.softEnds
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.GitStatus
@@ -148,7 +149,8 @@ internal class Start(val label: String, val icon: String, val sign: String? = nu
 @Composable
 internal fun SetupLine(rows: List<SetupRow>, enabled: Boolean) {
     val colors = Vita.colors
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    val scroll = rememberScrollState()
+    Row(Modifier.fillMaxWidth().softEnds(colors.sheet, scroll, across = true).horizontalScroll(scroll).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         rows.forEachIndexed { index, row ->
             if (index > 0) Text("·", Vita.type.label, color = colors.faint)
             Row(

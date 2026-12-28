@@ -991,6 +991,8 @@ internal fun MessageComposer(
             else Text(action, Vita.type.label, Modifier.press { rest?.run?.invoke() }.heightIn(min = 48.dp).padding(horizontal = 12.dp).wrapContentHeight(), maxLines = 1)
         }
     }
+    // In a short window the compact project row is already above the message.
+    val setup = task?.takeUnless { it.compact }
     val field: @Composable (androidx.compose.ui.text.TextStyle, Int) -> Unit = { style, lines ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
@@ -1005,7 +1007,7 @@ internal fun MessageComposer(
                     }
                 }.focusRequester(focus).onFocusChanged { dock.focused = it.isFocused },
                 readOnly = readOnly || importing || (listening && dictation.state is Dictation.State.Transcribing),
-                maxLines = if (collapsed) 2 else lines, style = style, scroll = editorScroll, returnKey = returnKey, placeholderLines = if (suggestion != null && open) 4 else 1, asks = task == null,
+                maxLines = if (collapsed) 2 else lines, style = style, scroll = editorScroll, returnKey = returnKey, placeholderLines = if (suggestion != null && open) 4 else 1, asks = setup == null,
                 onPaste = { paste(it) }, onSubmit = { if (!blank || listening) press(it) },
                 onChip = { token -> if (!focused && task == null) runCatching { focus.requestFocus() } else chip(token, draft, place, catalog, navigator, attacher) { sheet(content = it) } },
                 onAcceptSuggestion = suggestion?.let { text -> { scope.launch { draft.setText(text) }; true } },
@@ -1034,10 +1036,10 @@ internal fun MessageComposer(
                 else if (rests == null) Box(Modifier.size(40.dp, 48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { ModelMark(catalog.model(selection)?.driver, 17.dp, colors.muted) }
             },
             tools = tools, primary = button,
-            head = task?.let { { Text(placeholder, Vita.type.small, Modifier.clearAndSetSemantics {}.padding(bottom = 6.dp), color = colors.muted, maxLines = 1) } },
-            rows = task?.let { { SetupRows(it.rows, it.enabled, it.destination) } }, brief = { task?.let { SetupLine(it.rows, it.enabled) } },
+            head = setup?.let { { Text(placeholder, Vita.type.small, Modifier.clearAndSetSemantics {}.padding(bottom = 6.dp), color = colors.muted, maxLines = 1) } },
+            rows = setup?.let { { SetupRows(it.rows, it.enabled, it.destination) } }, brief = { setup?.let { SetupLine(it.rows, it.enabled) } },
             written = dock.words, forms = { help.turn.moving },
-        ) { field(if (task != null) Vita.type.ask else Vita.type.body, Int.MAX_VALUE) }
+        ) { field(if (setup != null) Vita.type.ask else Vita.type.body, Int.MAX_VALUE) }
     }
     if (camera) CameraScreen(
         video = filesAllowed, limit = place.connection.fileLimit()?.bytes,
@@ -1064,6 +1066,7 @@ internal class TaskBox(
     val rows: List<SetupRow>,
     /** Something to begin with, among what the plus offers. */
     val starts: List<Start>,
+    val compact: Boolean,
     val enabled: Boolean,
     /** Where all the choices together lead, on one line above the start. */
     val destination: String?,

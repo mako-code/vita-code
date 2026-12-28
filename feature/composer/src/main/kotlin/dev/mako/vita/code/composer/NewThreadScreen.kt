@@ -19,7 +19,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import dev.mako.vita.code.data.Language
 import androidx.compose.ui.res.stringResource
 import dev.mako.vita.protocol.WireJson
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import dev.mako.vita.code.ui.PolishState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import dev.mako.vita.code.ui.softEnds
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -536,18 +543,20 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
         if (cwd != null && online) Start(stringResource(R.string.composer_browse_files), Icons.Folder) { navigator.open(Route.Files(connection.id, cwd)) } else null,
         if (cwd != null && online && status?.isRepository == true) Start("Git", Icons.Branch) { navigator.sheet { close -> GitSheet(GitTarget(connection, cwd, null, project?.id), close) } } else null,
     )
-    DockCard(Help.of(draft, graph.smart, null).turn) {
+    val ready = !starting && switching == null
+    TaskCard(Help.of(draft, graph.smart, null).turn) { compact ->
         MessageComposer(
             draft, git, catalog, selection, null, mode, draft.plan == true,
-            primary = if (draft.later != null) Primary.Later else if (online && draft.importing == 0) Primary.Send else Primary.Queue, idle = null, canSend = !starting && switching == null,
+            primary = if (draft.later != null) Primary.Later else if (online && draft.importing == 0) Primary.Send else Primary.Queue, idle = null, canSend = ready,
             placeholder = stringResource(R.string.composer_what_should_happen),
             commands = setOf(Command.Model, Command.Plan, Command.Wrapped), readOnly = starting, focus = focus, dock = dock,
             onPrimary = { _, _ -> scope.launch { start() } }, onCommand = {},
             defaults = RunDefaults(defaults.runtimeMode ?: "full-access", false, usual, Applies.Task) { draft.runtimeMode = null; draft.plan = null },
             onModel = { draft.model = it }, onMode = { draft.runtimeMode = it }, onPlan = { draft.plan = it }, onLater = { later() },
             primaryName = began?.let { stringResource(R.string.composer_plan_for, it) },
-            task = TaskBox(rows, starts, !starting && switching == null, destinationOf(project, place, isGit, status?.branch, defaultBranch, connection.saved.label)) {
-                Column(Modifier.padding(top = 6.dp)) {
+            task = TaskBox(rows, starts, compact, ready, destinationOf(project, place, isGit, status?.branch, defaultBranch, connection.saved.label)) {
+                Column(Modifier.noticeArea(reserveSetup = !compact).padding(top = 6.dp)) {
+                    if (compact) SetupLine(rows, ready)
                     clone?.let { CloneLine(it, connection) { navigator.confirm(Language.resources.getString(R.string.composer_remove_2, project?.title.orEmpty()), Language.resources.getString(R.string.composer_it_leaves_the_project_list_files_that, connection.saved.label), Language.resources.getString(R.string.composer_remove_3)) { scope.launch { removeProject(connection, it.projectId); draft.place = null } } } }
                     if (group != null) {
                         val label = if (config?.threadGroupsEnabled == false) R.string.composer_group_off else R.string.composer_group_in
@@ -557,7 +566,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
                     }
                     if (lost && place == null) StatusLine(stringResource(R.string.composer_project_is_gone), color = Vita.colors.ink)
                     val (failures, hints) = draft.notes.partition { it.failure }
-                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, onDismiss = { draft.notes = failures })
+                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, maxLines = Int.MAX_VALUE, onDismiss = { draft.notes = failures })
                     if (failures.isNotEmpty() && !starting) NotStarted(failures.joinToString("\n\n") { it.text }) {
                         draft.notes = hints
                         runCatching { focus.requestFocus() }
@@ -570,11 +579,28 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
     }
 }
 
+/**
+ * On short screens the project picker scrolls with the notices. If even one line and
+ * the controls won't fit, start at Send and let the whole form scroll into view.
+ */
+@Composable
+private fun TaskCard(turn: PolishState?, content: @Composable (Boolean) -> Unit) = DockCard(turn) {
+    BoxWithConstraints {
+        val scroll = rememberScrollState()
+        val compact = maxHeight < 280.dp
+        val frame = if (maxHeight >= 180.dp) Modifier else Modifier
+            .softEnds(Vita.colors.sheet, size = 14.dp, before = { (scroll.maxValue - scroll.value).toFloat() }, after = { scroll.value.toFloat() })
+            .verticalScroll(scroll, reverseScrolling = true)
+            .heightIn(max = 196.dp)
+        Box(frame) { content(compact) }
+    }
+}
+
 /** A thread its computer refused to start. Nothing is lost: the message is still in the field below, ready to be changed and sent again. */
 @Composable
 private fun NotStarted(reason: String, onDismiss: () -> Unit) = Column(Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) {
     StatusLine(stringResource(R.string.composer_not_started), color = Vita.colors.ink, onDismiss = onDismiss)
-    StatusLine("$reason\n${stringResource(R.string.composer_not_started_kept)}", color = Vita.colors.rose)
+    StatusLine("$reason\n${stringResource(R.string.composer_not_started_kept)}", color = Vita.colors.rose, maxLines = Int.MAX_VALUE)
 }
 
 internal class Clone(val projectId: String, val phase: String, val stage: String?, val percent: Long?, val stalled: Boolean, val error: String?)

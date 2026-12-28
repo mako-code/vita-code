@@ -467,11 +467,24 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     /** Whether a good part of the screen, a hundred points or more, has just this color. */
     fun shows(rgb: Int): Boolean = picture().let { seen -> IntArray(seen.width * seen.height).also { seen.getPixels(it, 0, seen.width, 0, 0, seen.width, seen.height) } }.count { it and 0xFFFFFF == rgb } >= 100
 
-    fun shot(name: String) {
+    fun shot(name: String) = shot(name, expectContent = false)
+
+    fun shot(name: String, expectContent: Boolean) {
         val folder = System.getenv("VITA_PICTURES")?.let(::File) ?: return
         folder.mkdirs()
         val picture = picture()
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        try {
+            if (expectContent) {
+                check(words().isNotEmpty()) { "No text or controls on $name" }
+                val background = picture.getPixel(0, 0)
+                check((picture.height - 1 downTo 0 step 12).any { y ->
+                    (0 until picture.width step 12).any { x -> picture.getPixel(x, y) != background }
+                }) { "The screenshot of $name only contains the background" }
+            }
+            File(folder, "$name.png").outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 90, it)) }
+        } finally {
+            picture.recycle()
+        }
     }
 
     fun end() {
