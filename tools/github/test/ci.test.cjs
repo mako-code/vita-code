@@ -10,15 +10,16 @@ const { jobsFor } = require('../ci-jobs.cjs')
 const full = jobsFor('schedule')
 const changes = jobsFor('push').filter(job => job !== 'tools')
 
-// Run the real script in an empty checkout whose Gradle only prints its arguments.
-function run(t, job, { cpus = 4, memory = 16e9, exit = 0 } = {}) {
+// Run the real script in an empty checkout with a controllable Gradle stub.
+function run(t, job, { cpus = 4, memory = 16e9, exit = 0, script = '' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'ci-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   mkdirSync(join(dir, 'tools/github'), { recursive: true })
   mkdirSync(join(dir, 'bin'))
   copyFileSync('tools/github/ci.sh', join(dir, 'tools/github/ci.sh'))
   chmodSync(join(dir, 'tools/github/ci.sh'), 0o755)
-  writeFileSync(join(dir, 'gradlew'), `#!/bin/sh\nprintf '%s\\n' "$@"\nexit ${exit}\n`, { mode: 0o755 })
+  writeFileSync(join(dir, 'gradlew'), `#!/bin/sh\nprintf '%s\\n' "$@"\n${script}\nexit ${exit}\n`, { mode: 0o755 })
+  writeFileSync(join(dir, 'bin/sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
   writeFileSync(join(dir, 'bin/getconf'), `#!/bin/sh
 case "$1" in
   _NPROCESSORS_ONLN) echo ${cpus} ;;
@@ -28,7 +29,7 @@ case "$1" in
 esac
 `, { mode: 0o755 })
   const result = spawnSync(join(dir, 'tools/github/ci.sh'), [job], {
-    encoding: 'utf8', env: { ...process.env, PATH: join(dir, 'bin') + ':' + process.env.PATH },
+    encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', PATH: join(dir, 'bin') + ':' + process.env.PATH },
   })
   return { ...result, args: result.stdout.trim().split('\n') }
 }
@@ -89,6 +90,23 @@ test('workers follow the CPUs and memory of the runner', t => {
   assert.equal(workers({ cpus: 2, memory: 16e9 }), '--max-workers=2')
   // macOS does not report its physical pages.
   assert.equal(workers({ cpus: 12, memory: 0 }), '--max-workers=2')
+})
+
+test('only a Maven Central rate limit gets one retry, with the original shard', t => {
+  const limited = "Could not GET 'https://repo.maven.apache.org/maven2/group/module.pom'.\nReceived status code 429 from server: Too Many Requests"
+  const first = `if [ ! -f attempted ]; then touch attempted; echo "${limited}"; exit 1; fi`
+  const recovered = run(t, 'settings-1/2', { script: first })
+  assert.equal(recovered.status, 0)
+  assert.equal(recovered.args.filter(arg => arg === '-PtestShard=1/2').length, 2)
+  const persistent = run(t, 'home', { script: `echo "${limited}"`, exit: 7 })
+  assert.equal(persistent.status, 7)
+  assert.equal(persistent.args.filter(arg => arg === ':feature:connect:testDebugUnitTest').length, 2)
+  for (const error of [limited + '\n10 tests completed, 1 failed', limited.replace('429', '404'),
+    limited.replace('repo.maven.apache.org', 'example.org'), 'There were failing tests']) {
+    const failed = run(t, 'app', { script: `echo "${error}"`, exit: 1 })
+    assert.equal(failed.status, 1)
+    assert.equal(failed.args.filter(arg => arg === '-PappSmoke').length, 1)
+  }
 })
 
 test('a failing build and an unknown job fail the script', t => {
