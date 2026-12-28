@@ -71,7 +71,7 @@ When an agent shares a plan, tap **Steps** under your request. Each request keep
 
 While a step is in progress, tap the count above the message field to see the checklist. Tap the text beside it to open **Now**. With **Live progress** enabled in **Settings → Helpers**, Now also shows up to two previous updates from the current run. The count always comes from the agent’s plan.
 
-Tap **Agents** beside the model or in the chat title menu to see who’s working. **Active** shows agents still on the task, including those waiting for input. **History** shows past agents. **All** lets you explore a workflow by phase. Each agent counts once, even when several work in the same phase.
+Tap **Agents** beside the model or in the chat title menu to see who’s working. **Active** shows agents still on the task, including those waiting for input. An agent waiting for its next assignment stays in **Active** with a pause icon. It doesn’t keep the task running. **History** shows past agents. **All** lets you explore a workflow by phase. Each agent counts once, even when several work in the same phase.
 
 In a read-only subagent chat, look for **Steps** under the request or at the top if there’s no opening message. **Open parent** takes you back to the chat that started it.
 

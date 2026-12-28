@@ -4,7 +4,7 @@
 
 - Tap **Steps** under a request to see the agent’s checklist, even with Helpers off. The chat title menu labels older plans **Earlier steps**.
 - Follow the current step above the message field. Tap its count for the full list or tap the text to open **Now**. With **Live progress** on, Now keeps the two previous updates from the same run. If a reply arrives while Now is open, tap the preview to read it from the start.
-- See how many agents are working across all phases of a workflow. When they finish, the chat summary shows the total and **Agents** keeps their results in **History**.
+- See how many agents are working across all phases of a workflow. When they finish, the chat summary shows the total and **Agents** keeps their results in **History**. Agents waiting for their next assignment stay in **Active** with a pause icon.
 - See checklists and replies in read-only subagent chats. **Open parent** returns to the same conversation without opening a second copy.
 - Turn all six helpers on or off in **Settings → Helpers**. See seven days of requests, tokens and estimated costs, including how much usage has a known price.
 - Find settings grouped by task and try a shorter introduction with a sample chat.
