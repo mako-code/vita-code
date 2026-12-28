@@ -194,7 +194,10 @@ class EffortPanelTest {
         assertTrue("leaving the thumb in place makes no change", calls.isEmpty())
         drag(0.25f, 0.25f, steps = 0)
         assertEquals("a tap goes there", listOf("Medium"), calls)
-        node()!!.config[SemanticsActions.SetProgress].action!!(3f)
+        val setProgress = node()!!.config[SemanticsActions.SetProgress].action!!
+        assertTrue("a screen reader can change the level", setProgress(3f))
+        assertTrue("repeating the current level reports no change", !setProgress(3f))
+        assertEquals("the change is sent once", listOf("Medium", "Extra high"), calls)
         room.frames(2)
         assertEquals("Extra high", chosen)
         assertEquals("Extra high", node()!!.config[SemanticsProperties.StateDescription])
