@@ -19,12 +19,15 @@ internal abstract class PlaySheet(look: String, private val name: String, privat
         val folder = File(System.getenv("VITA_PICTURES")!!)
         val pictures = pets.mapIndexed { index, pet ->
             graph.prefs[PlayPrefs.pet] = pet
-            mac.thread("t", parts = if (index % 3 == 1) "{${StandInMac.Running}}" else "{${StandInMac.Finished}}")
-            box(gap = 60f, asks = if (index % 3 == 1) "Add something while it works" else "Reply")
+            val running = index % 3 == 1
+            mac.thread("t", parts = if (running) "{${StandInMac.Running}}" else "{${StandInMac.Finished}}")
+            box(gap = 60f, running = running)
             turn(700)
             val whole = window()
             val high = (whole.width * 0.56f).toInt()
-            Bitmap.createBitmap(whole.width, whole.height, Bitmap.Config.ARGB_8888).also { whole.draw(Canvas(it)) }.let { Bitmap.createBitmap(it, 0, it.height - high, it.width, high) }
+            Bitmap.createBitmap(whole.width, high, Bitmap.Config.ARGB_8888).also { image ->
+                whole.draw(Canvas(image).apply { translate(0f, (high - whole.height).toFloat()) })
+            }
         }
         val (w, h) = pictures.first().let { it.width to it.height }
         val label = 60
@@ -35,11 +38,12 @@ internal abstract class PlaySheet(look: String, private val name: String, privat
             val x = 40f + (index % columns) * (w + 40f)
             val y = 40f + (index / columns) * (h + label + 20f)
             canvas.drawBitmap(picture, x, y, null)
+            picture.recycle()
             canvas.drawText(pets[index].title, x + 16f, y + h + 44f, ink)
         }
         folder.mkdirs()
         File(folder, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        Unit
+        sheet.recycle()
     }
 }
 

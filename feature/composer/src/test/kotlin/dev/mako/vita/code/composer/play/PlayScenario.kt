@@ -38,7 +38,7 @@ internal abstract class PlayStage(look: String? = null) : StandInTest(look = loo
     protected val menus = Menus()
 
     /** A conversation whose last words are [words], with [gap] dp free below them. */
-    protected fun Stage.box(gap: Float = 90f, words: String = "I change it to round once.", asks: String = "Reply") {
+    protected fun Stage.box(gap: Float = 90f, words: String = "I change it to round once.", running: Boolean = false) {
         show {
             val at = LocalDockHeight.current
             SideEffect { dock = at; beside = at.beside }
@@ -47,7 +47,7 @@ internal abstract class PlayStage(look: String? = null) : StandInTest(look = loo
                 Box(Modifier.align(Alignment.BottomCenter)) { ChatDock(host.id, "t", host.thread("t"), remember { NowState() }) }
             } }
         }
-        until("the box") { sees(asks) }
+        until("editable box, running=$running") { hasMessageField() && ("Stop" in words()) == running }
         beside!!.gap = gap * window().resources.displayMetrics.density
         turn(1_600)
     }
