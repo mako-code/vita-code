@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -174,10 +175,14 @@ private fun faded(seen: Float): Float = ((seen - 0.55f) / 0.45f).coerceIn(0f, 1f
  * around them moves on without a jump. With [alone] it is the name that goes there. [rest] knows how far that has come.
  */
 @Composable
-private fun NameAndWord(name: String, word: String, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
+private fun NameAndWord(name: String, account: String?, word: String, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
     LaunchedEffect(rest) { rest.follow() }
     Layout({
-        Text(name, Vita.type.label, color = ink, maxLines = 1)
+        if (account == null) Text(name, Vita.type.label, color = ink, maxLines = 1)
+        else Column {
+            Text(name, Vita.type.label, color = ink, maxLines = 1)
+            Text(account, Vita.type.tiny, color = quiet, maxLines = 1)
+        }
         Text(word, Vita.type.label, color = quiet, maxLines = 1)
     }, measurePolicy = remember(rest, alone) { NameAndWordPolicy(rest, alone) })
 }
@@ -219,13 +224,13 @@ private val NameLeast = 44.dp
 
 /** The model that answers and how hard it thinks, which is left out where there is no room for both. */
 @Composable
-internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, onClick: () -> Unit) {
+internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, account: String? = null, onClick: () -> Unit) {
     val colors = Vita.colors
     val fill by animateColorAsState(if (open) colors.accent else colors.lifted, Springs.settle(), label = "chip")
     val ink by animateColorAsState(if (open) colors.onAccent else colors.ink, Springs.settle(), label = "chip ink")
     Box(modifier.namedPress(spoken, onClick = onClick).widthIn(min = 48.dp).heightIn(min = 48.dp).padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
         // Other words are another matter, and stand there at once.
-        val rest = remember(name, effort) { Fits() }
+        val rest = remember(name, account, effort) { Fits() }
         Row(
             Modifier.drawBehind {
                 val over = rest.over
@@ -235,7 +240,7 @@ internal fun ModelChip(name: String, effort: String, driver: String?, open: Bool
         ) {
             ModelMark(driver, 17.dp, ink, turned = open)
             // While the finger changes the effort, its word is what matters.
-            NameAndWord(name, effort, alone = sliding && effort.isNotEmpty(), ink, if (open) ink.copy(alpha = 0.6f) else if (sliding) ink else colors.muted, rest)
+            NameAndWord(name, account, effort, alone = sliding && effort.isNotEmpty(), ink, if (open) ink.copy(alpha = 0.6f) else if (sliding) ink else colors.muted, rest)
         }
     }
 }

@@ -54,7 +54,10 @@ internal data class ThreadFacts(
 }
 
 @Immutable
-internal data class UsageLimit(val runId: String, val resetAt: String?, val autoResume: Boolean, val snooze: Boolean)
+internal data class UsageLimit(
+    val runId: String, val resetAt: String?, val autoResume: Boolean, val snooze: Boolean,
+    val instanceId: String? = null,
+)
 
 private val waiting = mapOf("secret_request" to TurnItem::secretStatus, "link_request" to TurnItem::linkStatus, "handoff_request" to TurnItem::handoffStatus, "feedback_request" to TurnItem::feedbackStatus)
 private val order = listOf("approval_request", "user_input_request", "secret_request", "link_request", "handoff_request", "feedback_request")
@@ -162,6 +165,7 @@ internal fun factsOf(
     val limit = if (failure?.get("class").str() == "usage_limit" && latest != null) UsageLimit(
         latest.id, recovery?.get("resetAt").str() ?: shell?.usageLimitResetAt ?: failure?.get("resetAt").str(),
         recovery?.get("autoResume").toString() == "true", recovery?.get("snooze").toString() == "true",
+        latest.providerInstanceId ?: latest.modelSelection?.instanceId ?: shell?.modelSelection?.instanceId,
     ) else null
     val instance = shell?.modelSelection?.instanceId
     return ThreadFacts(

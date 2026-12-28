@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import dev.mako.vita.code.ui.Haptics
@@ -68,6 +69,7 @@ import dev.mako.vita.protocol.CatalogModel
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelOption
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.modelChipName
 import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.favoriteChanges
@@ -278,19 +280,28 @@ internal fun RunSettingsCard(
     LaunchedEffect(scroll) { if (!settings.access) scroll.scrollTo(snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }) }
     val above = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() }
     Column(Modifier.fillMaxWidth().softEnds(colors.sheet, before = above, after = { scroll.value.toFloat() }).verticalScroll(scroll, reverseScrolling = true)) {
-        EffortOf(effort, awake)
-        if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = colors.muted)
-        if (effort.option != null) Hairline()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        // With several accounts on the same model, keep their names and balances above the keyboard.
+        val chooseAccount = remember(models) {
+            val seen = HashSet<Pair<String, String>>()
+            models.any { !seen.add(it.driver to it.slug) }
+        }
+        val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
+        if (!chooseAccount) EffortControls(effort, awake)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (chooseAccount) 6.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
             // Why a model can't be used is said where it was touched.
-            AnimatedContent(why, Modifier.weight(1f).padding(end = 16.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
-                Text(reason ?: listOfNotNull(stringResource(R.string.composer_model_3), runsOn(catalog.provider(selection?.instanceId), machine)).joinToString(" · "), Vita.type.small, Modifier.semantics { if (reason == null) heading() else liveRegion = LiveRegionMode.Polite }, color = colors.muted, maxLines = 2)
+            AnimatedContent(why, Modifier.weight(1f).padding(end = if (singleModel) 8.dp else 16.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
+                val title = if (singleModel) {
+                    val name = modelChipName(models.first())
+                    if (LocalDensity.current.fontScale > 1.25f) twoLines(name) else listOfNotNull(name, machine).joinToString(" · ")
+                } else listOfNotNull(stringResource(R.string.composer_model_3), runsOn(catalog.provider(selection?.instanceId), machine)).joinToString(" · ")
+                Text(reason ?: title, Vita.type.small, Modifier.semantics { if (reason == null) heading() else liveRegion = LiveRegionMode.Polite }, color = colors.muted, maxLines = 2)
             }
             Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight())
         }
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
-        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = 12.dp), { why = it }) { why = null; onModel(it) }
+        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = 12.dp), { why = it }, accountsOnly = singleModel) { why = null; onModel(it) }
         Hairline()
+        if (chooseAccount) EffortControls(effort, awake)
         val others = remember(catalog, selection) { catalog.options(selection).filter { it.id != effort.option?.id } }
         val usual = remember(catalog, selection, defaults?.options) { if (defaults == null) emptyMap() else catalog.usualOptions(selection, defaults.options) }
         val changed = others.filter { it.differs(usual[it.id]) }.map { it.id }
@@ -329,6 +340,13 @@ private fun switchedFrom(on: Boolean): String = stringResource(R.string.composer
 private fun AppliesLine(words: String, onReset: (() -> Unit)?) = Beside(Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 48.dp)) {
     Text(words, Vita.type.small, Modifier.padding(vertical = 10.dp), color = Vita.colors.muted)
     if (onReset != null) Text(stringResource(R.string.composer_reset_overrides), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onReset).heightIn(min = 48.dp).padding(start = 12.dp).wrapContentHeight(), maxLines = 1)
+}
+
+@Composable
+private fun EffortControls(effort: Effort, awake: Boolean) {
+    EffortOf(effort, awake)
+    if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = Vita.colors.muted)
+    if (effort.option != null) Hairline()
 }
 
 /** The effort scene. It goes on from one model to the next, and comes and goes only where one has no effort. The edge of the card goes after it. */

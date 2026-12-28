@@ -126,7 +126,7 @@ internal fun LimitRing(driver: String?, left: Float?, faint: Boolean, modifier: 
  * one is a row. What can't be used stays, faint, and says why when it is touched.
  */
 @Composable
-internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modifier = Modifier, onWhy: (String) -> Unit, onChoose: (CatalogModel) -> Unit) {
+internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modifier = Modifier, onWhy: (String) -> Unit, accountsOnly: Boolean = false, onChoose: (CatalogModel) -> Unit) {
     val colors = Vita.colors
     val glide = rememberGlide()
     val scroll = rememberScrollState()
@@ -158,9 +158,10 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
                 val ink = if (usable) colors.ink else colors.faint
                 val muted = if (usable) colors.muted else colors.faint
                 LimitRing(tile.model.driver, tile.left, !usable)
-                Text(tile.name, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 1)
-                Text(remember(tile.name) { twoLines(tile.name) }, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 2)
-                Text(tile.account.orEmpty(), quiet, Modifier.clearAndSetSemantics { }, color = muted)
+                val title = if (accountsOnly) "" else tile.name
+                Text(title, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 1)
+                Text(remember(title) { twoLines(title) }, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 2)
+                Text(tile.account.orEmpty(), if (accountsOnly) name else quiet, Modifier.clearAndSetSemantics { }, color = if (accountsOnly) ink else muted)
                 Text(said[index].orEmpty(), quiet, Modifier.clearAndSetSemantics { }, color = muted, maxLines = 1)
                 fun touched() = if (usable) choose(tile.model.key) else onWhy(tile.problem.orEmpty())
                 Box(
@@ -207,7 +208,10 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
         }
         // Two lines are enough for the longest name, and no word is ever cut.
         fun wants(part: Measurable) = part.maxIntrinsicWidth(Constraints.Infinity)
-        val needs = groups.maxOf { maxOf(wants(it[2]), wants(it[4])) } + inside * 2
+        val needs = groups.maxOf {
+            val word = it[3].minIntrinsicWidth(Constraints.Infinity).coerceAtMost((room * 0.8f).roundToInt())
+            maxOf(wants(it[2]), wants(it[4]), word)
+        } + inside * 2
         val share = room / groups.size
         val long = groups.size > 4 || needs > share
         // The next one looks in at the edge, so that it is clear there are more.
@@ -217,9 +221,9 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
         step = each
         val column = Constraints(maxWidth = (each - inside * 2).coerceAtLeast(0))
         val placed: List<List<Placeable>> = groups.map { group -> listOf(group[0], if (wants(group[1]) <= column.maxWidth) group[1] else group[2], group[3], group[4]).map { it.measure(column) } }
-        val top = 13.dp.roundToPx()
+        val top = (if (accountsOnly) 9.dp else 13.dp).roundToPx()
         val ring = placed[0][0].height
-        val names = placed.maxOf { it[1].height }
+        val names = if (accountsOnly) 0 else placed.maxOf { it[1].height }
         val accounts = placed.maxOf { if (it[2].width > 0) it[2].height else 0 }
         val lefts = placed.maxOf { if (it[3].width > 0) it[3].height else 0 }
         val high = top * 2 + ring + 8.dp.roundToPx() + names + accounts + lefts

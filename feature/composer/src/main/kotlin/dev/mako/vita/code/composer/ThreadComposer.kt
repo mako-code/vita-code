@@ -881,6 +881,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             )
         }
 
+        // Changing the next message's account does not move the previous run's limit or its recovery actions.
+        val limited = facts.limit?.let { catalog.provider(it.instanceId) }
         AnimatedContent(
             if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (facts.limit != null && !control.running) "limit" else null,
             transitionSpec = {
@@ -891,7 +893,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             val shown = remember(key) { facts.pending.find { it.item.id == key } }
             val line = when {
                 key == "missing" -> stringResource(R.string.composer_this_threads_folder_is_gone)
-                key == "limit" -> stringResource(R.string.composer_reached_its_limit, provider?.name ?: stringResource(R.string.composer_this_account))
+                key == "limit" -> stringResource(R.string.composer_reached_its_limit, limited?.name ?: stringResource(R.string.composer_this_account))
                 else -> null
             }
             FoldsAway(line != null && (shape.typing || help.catchUp?.shape == CatchingUp.Shape.Open), line.orEmpty(), { keyboard?.hide(); help.catchUp?.fold() }) { when {
@@ -900,7 +902,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                     fun recover(build: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) = answering.run("limit") {
                         connection.dispatch("thread.metadata.update") { put("threadId", threadId); putJsonObject("limitRecovery") { put("runId", limit.runId); put("resetAt", limit.resetAt); build() } }
                     }
-                    LimitCard(limit, provider?.name ?: stringResource(R.string.composer_this_account), may, answering, { recover { put("autoResume", it) } }, { recover { put("snooze", it) } }) { navigator.sheet { UsageSheet(connection, provider) } }
+                    LimitCard(limit, limited?.name ?: stringResource(R.string.composer_this_account), may, answering, { recover { put("autoResume", it) } }, { recover { put("snooze", it) } }) { navigator.sheet { UsageSheet(connection, limited) } }
                 }
                 shown != null -> PendingRequest(
                     connection, threadId, shown, facts.approvals.size, may, answering, selection?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),

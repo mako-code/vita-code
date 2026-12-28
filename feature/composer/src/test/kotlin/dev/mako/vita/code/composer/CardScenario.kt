@@ -148,24 +148,36 @@ internal class ModelCardTest : CardTest() {
     }
 }
 
-/** Both instances offer the same model. Only the next message can switch the account. */
+/** Only the next message can switch the account, even where the model stays the same. */
 internal class AccountSelectionTest : CardTest() {
     private val work = StandInMac.provider("work", "codex", "Work CLI", """"models":[${model("astra", "GPT-6.3-Astra")}],${limits(36, 3)}""")
     private val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"work"}"""
 
     @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
-        offer("codex:astra work:astra", codex, work)
-        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val chat = StandInMac.provider("managed", "codex", "ChatGPT - Work", """"models":[${model("astra", "GPT-6.3-Astra")}]""")
+        val failed = """{
+            "runs":[{"id":"r","ordinal":1,"status":"failed","providerInstanceId":"codex","requestedAt":"${StandInMac.Then}"}],
+            "turnItems":[{"id":"e","type":"error","threadId":"t","runId":"r","ordinal":2,"status":"failed",
+                "updatedAt":"${StandInMac.Then}","failure":{"class":"usage_limit","message":"Limit reached"}}]
+        }"""
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, failed, "GPT-6.3-Astra")
+        until("limit") { sees("Codex reached its limit") }
         card()
-        touched("GPT-6.3-Astra, Work CLI")
+        assertTrue(sees("GPT-6.3-Astra, ChatGPT - Work"))
+        touched("GPT-6.3-Astra, Work CLI, 64% left")
         turn(700)
         assertEquals("work", draft().model?.instanceId)
         assertTrue("the live session must not change", saved().isEmpty())
         shut()
         type("Continue")
+        assertTrue("the chosen account stays visible", sees("Work CLI"))
+        assertTrue("the old limit belongs to the old account", sees("Codex reached its limit"))
         tap("Send")
         until("delivered") { mac.asked("message.dispatch").isNotEmpty() }
-        val model = mac.asked("message.dispatch").single()["modelSelection"].obj()!!
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("Continue", sent["text"].str())
+        val model = sent["modelSelection"].obj()!!
         assertEquals("work", model["instanceId"].str())
         assertEquals("astra", model["model"].str())
     }

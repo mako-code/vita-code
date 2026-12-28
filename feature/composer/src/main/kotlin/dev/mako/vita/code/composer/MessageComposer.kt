@@ -932,14 +932,19 @@ internal fun MessageComposer(
                     ToolSet.Tools -> DockTools(stops = idle == Primary.Stop) {
                         PlusButton(plus.shown, Modifier.layoutId(Tool.Add).tourAccess(TourSpot.Send).onGloballyPositioned { plus.plus = it.boundsInRoot() }.slidesInto(plus, !readOnly), enabled = !readOnly) { plus.toggle() }
                         val model = catalog.model(selection)
+                        val account = remember(catalog, model) {
+                            model?.let { catalog.provider(it.instanceId) }?.let { accountWord(it, catalog.providers.filterNot { other -> other.off }) }
+                        }
                         val options by remember(catalog, selection, draft, LocalConfiguration.current.locales) {
                             derivedStateOf { catalog.summary(selection) { draft.string } }
                         }
                         val name = remember(model, selection, LocalConfiguration.current.locales) { model?.let(::modelChipName) ?: selection?.model?.let { formatModelSlugName(it).removePrefix("Claude ") } ?: Language.resources.getString(R.string.composer_choose_a_model) }
+                        val spoken = if (options.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name)
+                        else stringResource(R.string.composer_model_2, model?.name ?: name, options)
                         ModelChip(
                             name, if (plan) stringResource(R.string.composer_plans_first) else options.substringBefore(" · "), model?.driver, settings.shown,
-                            if (options.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name) else stringResource(R.string.composer_model_2, model?.name ?: name, options),
-                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding,
+                            if (account == null) spoken else "$spoken · $account",
+                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding, account,
                         ) { if (settings.shown) settings.close() else settings.open() }
                         dock.now.agents?.let { AgentsButton(it, Modifier.layoutId(Tool.Agents).menuOrigin(dock.now.agentsOrigin).tourAccess(TourSpot.Send)) { dock.now.openAgents() } }
                         val helpTool = when {
