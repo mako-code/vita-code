@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -62,10 +63,13 @@ class SmartEngine internal constructor(
     private val tasks = ConcurrentHashMap<String, SmartTask>()
     private val jobs = HashMap<String, Job>()
 
+    private val writingHelp = prefs.flow(DevicePrefs.writingHelp).onEach { lines.allowProgress(it.allows(SmartFeature.Progress)) }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override val ready: StateFlow<Boolean> = computers.all.flatMapLatest { all ->
+        lines.retain(all.orEmpty())
         if (all.isNullOrEmpty()) flowOf(false) else combine(all.map { computer -> combine(computer.link, computer.scopes, computer.config) { _, _, _ -> computer.canHelp() } }) { it.any { can -> can } }
-    }.combine(prefs.flow(DevicePrefs.writingHelp)) { can, help -> can && help.on }.stateIn(scope, SharingStarted.Eagerly, false)
+    }.combine(writingHelp) { can, help -> can && help.on }.stateIn(scope, SharingStarted.Eagerly, false)
 
     init {
         scope.launch(Dispatchers.Default) { helper.sweep() }

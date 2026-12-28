@@ -18,10 +18,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -69,6 +65,7 @@ internal class SmartProgress(
     private val lines = mutableStateMapOf<ThreadKey, ProgressUpdates>()
     private val follows = HashMap<ThreadKey, Follow>()
     private var loop: Job? = null
+    private var enabled = false
 
     /** A screen shows a line again, so nobody waits for the slow pace. */
     private val seen = Channel<Unit>(Channel.CONFLATED)
@@ -91,28 +88,40 @@ internal class SmartProgress(
         if (background) follow.background++ else follow.screens++
         if (!background || first) seen.trySend(Unit)
         if (state != null) follow.fed += state
-        if (loop?.isActive != true) loop = scope.launch(Dispatchers.Default) {
-            val enabled = prefs.flow(DevicePrefs.writingHelp).map { it.allows(SmartFeature.Progress) }.distinctUntilChanged()
-            enabled.combine(computers.all) { on, all -> on to all }.collectLatest { (on, all) ->
-                val context = currentCoroutineContext()
-                synchronized(this@SmartProgress) {
-                    if (!context.isActive) return@collectLatest
-                    // A removed computer's visible rows can outlive it during an exit animation.
-                    follows.values.removeAll { follow ->
-                        val gone = follow.computer != null && all.orEmpty().none { it === follow.computer }
-                        if (gone) stop(follow)
-                        gone
-                    }
-                    if (!on) {
-                        recent.clear()
-                        follows.values.forEach(::stop)
-                    } else recent.values.removeAll { saved -> all.orEmpty().none { it === saved.source.get() } }
-                }
-                if (on) pace()
-            }
-        }
+        updateLoop()
         val open = AtomicBoolean(true)
         return { if (open.getAndSet(false)) leave(follow, background, state) }
+    }
+
+    /** The same observations that publish helper availability invalidate the cache first. */
+    @Synchronized
+    fun allowProgress(on: Boolean) {
+        if (enabled == on) return
+        enabled = on
+        if (!on) {
+            recent.clear()
+            follows.values.forEach(::stop)
+        }
+        updateLoop()
+    }
+
+    @Synchronized
+    fun retain(computers: List<EnvironmentConnection>) {
+        // A removed computer's visible rows can outlive it during an exit animation.
+        follows.values.removeAll { follow ->
+            val gone = follow.computer != null && computers.none { it === follow.computer }
+            if (gone) stop(follow)
+            gone
+        }
+        recent.values.removeAll { saved -> computers.none { it === saved.source.get() } }
+        updateLoop()
+    }
+
+    private fun updateLoop() {
+        if (!enabled || follows.isEmpty()) {
+            loop?.cancel()
+            loop = null
+        } else if (loop?.isActive != true) loop = scope.launch(Dispatchers.Default) { pace() }
     }
 
     private fun attach(thread: ThreadKey, state: StateFlow<ThreadState>?): Follow {
@@ -169,10 +178,7 @@ internal class SmartProgress(
         }
         stop(follow)
         follows.remove(thread, follow)
-        if (follows.isEmpty() && recent.isEmpty()) {
-            loop?.cancel()
-            loop = null
-        }
+        updateLoop()
     }
 
     private fun stop(follow: Follow) {
@@ -185,14 +191,11 @@ internal class SmartProgress(
     private suspend fun pace() {
         val context = currentCoroutineContext()
         while (context.isActive) {
-            val idle = synchronized(this) {
-                if (!context.isActive) return
-                if (follows.isNotEmpty()) follows.values.toList().forEach(::tick)
-                follows.isEmpty()
+            synchronized(this) {
+                if (!context.isActive || !enabled || follows.isEmpty()) return
+                follows.values.toList().forEach(::tick)
             }
-            // Off-screen summaries are only memory. No timer, subscription or helper work.
-            if (idle) seen.receive()
-            else if (computers.away()) withTimeoutOrNull(AwayPaceMs) { seen.receive() } else delay(PaceMs)
+            if (computers.away()) withTimeoutOrNull(AwayPaceMs) { seen.receive() } else delay(PaceMs)
         }
     }
 

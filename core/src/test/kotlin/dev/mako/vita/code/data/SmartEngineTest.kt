@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import org.junit.Assert.assertEquals
@@ -491,12 +492,15 @@ class SmartEngineTest {
 
             // No screen is observing this conversation now. Both switches must forget
             // the stored line too. A fresh request will return different words.
-            until("helpers ready") { smart.ready.value }
+            suspend fun awaitReady(ready: Boolean) {
+                withTimeout(10_000) { smart.ready.first { it == ready } }
+            }
+            awaitReady(true)
             val settings = this[DevicePrefs.writingHelp]
             this[DevicePrefs.writingHelp] = settings.copy(on = false)
-            until("helpers off") { !smart.ready.value }
+            awaitReady(false)
             this[DevicePrefs.writingHelp] = settings
-            until("helpers on") { smart.ready.value }
+            awaitReady(true)
             mac.agent = { it.answer("Currently: Reading the report") }
             val back = smart.follow(key)
             assertTrue("switching helpers off clears hidden summaries", smart.progress(key) != line)
@@ -505,9 +509,9 @@ class SmartEngineTest {
             until("retired again") { mac.leftBehind().isEmpty() }
 
             connections.value = emptyList()
-            until("computer removed") { !smart.ready.value }
+            awaitReady(false)
             connections.value = listOf(host)
-            until("computer reconnected") { smart.ready.value }
+            awaitReady(true)
             mac.agent = { it.answer("Currently: Checking coverage") }
             val leaveAgain = smart.follow(key)
             assertTrue("forgetting the computer clears hidden summaries", smart.progress(key) != ProgressLine("Reading the report"))
