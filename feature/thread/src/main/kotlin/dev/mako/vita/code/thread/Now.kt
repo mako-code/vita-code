@@ -43,6 +43,7 @@ import dev.mako.vita.code.ui.Haptics
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WithRowLines
@@ -72,17 +73,18 @@ import dev.mako.vita.protocol.spokenProgress
 @Composable
 internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scroll: FeedScroll, trouble: String?, onShow: () -> Unit) {
     val smart = host.graph.smart
-    val onTop = LocalOnTop.current
-    DisposableEffect(host, onTop) {
-        val leave = if (onTop) smart.follow(host.key, state = host.states) else ({ })
-        onDispose { leave() }
-    }
+    val onTop = LocalOnTop.current && LocalTabShown.current
     val doing by remember(host) { derivedStateOf { view.value.doing } }
     val since by remember(host) { derivedStateOf { view.value.since } }
     val waits by remember(host) { derivedStateOf { view.value.waitsForUser } }
     val late by remember(host) { derivedStateOf { view.value.late } }
     // What was going on when this was saved or left may have ended long ago. Only the computer's word that it goes on counts.
     val current by remember(host) { derivedStateOf { view.value.live } }
+    // A cached or finished chat can show its checklist without keeping a progress writer awake.
+    if (onTop && current && since != null) DisposableEffect(host) {
+        val leave = smart.follow(host.key, state = host.states)
+        onDispose { leave() }
+    }
     val shell by host.parts.shell.collectAsStateWithLifecycle()
     val agents by host.parts.list.collectAsStateWithLifecycle()
     val plan by remember(view) { derivedStateOf { view.value.activeSteps } }

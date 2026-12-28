@@ -1,6 +1,11 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.code.data.NoSmart
+import dev.mako.vita.code.data.Smart
+import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.protocol.BackgroundTask
+import dev.mako.vita.protocol.ThreadState
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,5 +115,33 @@ class NowCardTest {
         assertTrue("The new request has no plan of its own", placesInPane(now, steps).isEmpty())
         goBack()
         assertTrue("The earlier plan stays in chat", sees(say(R.string.thread_of_done, 0, 1)))
+    }
+
+    @Test
+    fun `progress follows only live work and leaves the saved checklist accessible`() = with(stage) {
+        var active = 0
+        val probe = object : Smart by NoSmart {
+            override fun follow(thread: ThreadKey, background: Boolean, state: StateFlow<ThreadState>?): () -> Unit {
+                active++
+                return { active-- }
+            }
+        }
+        graph.javaClass.getDeclaredField("smart").apply { isAccessible = true }.set(graph, probe)
+        val script = Script().apply { turn("Task"); plan("Search" to "running") }
+        show(Script.shell(), script.state())
+        assertTrue(sees("Search"))
+        assertEquals(1, active)
+
+        script.done()
+        state(script.state())
+        assertTrue("The checklist stays", sees(say(R.string.thread_of_done, 0, 1)))
+        assertEquals("a finished thread has no live updates to follow", 0, active)
+        script.turn("Follow up")
+        state(script.state())
+        assertEquals(1, active)
+        state(script.state().copy(live = false))
+        assertEquals("a cached run has no live updates", 0, active)
+        state(script.state())
+        assertEquals("a reconnect resumes the current run", 1, active)
     }
 }
