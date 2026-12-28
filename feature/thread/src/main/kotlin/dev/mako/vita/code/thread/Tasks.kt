@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -141,6 +142,7 @@ internal fun StepsPanel(
         if (runId == null) feed.tasks else feed.plans?.get(runId)
     } }
     val list = plan
+    val stacked = LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 360
     val live by remember(view, list) { derivedStateOf { list != null && view.value.activeSteps == list && !view.value.waitsForUser } }
     val colors = Vita.colors
     Column(Modifier.fillMaxWidth().heightIn(max = if (title == null) 380.dp else 452.dp)) {
@@ -149,12 +151,13 @@ internal fun StepsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (back != null) IconButton(Icons.Back, say(R.string.thread_back), onClick = back)
-            Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+            Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() }, maxLines = 2)
             if (close != null) IconButton(Icons.Close, say(R.string.thread_close), tint = colors.muted, onClick = close)
         }
         if (list == null) return@Column Note(say(R.string.thread_no_steps_for_request))
-        Row(
-            Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 10.dp),
+        val progress = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 10.dp)
+        if (!stacked) Row(
+            progress,
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             StepTrack(list.done, list.steps.size, live, Modifier.weight(1f), list.steps)
@@ -168,26 +171,34 @@ internal fun StepsPanel(
                 if (list.steps.all { it.id.isNotBlank() && ids.add(it.id) }) ({ step: PlanStep -> "step:${step.id}" }) else null
             }
             val scroll = rememberLazyListState()
-            var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }
-            val open = picked ?: list.finished
+            var expanded by rememberSaveable { mutableStateOf(false) }
             // A long current step or explanation must scroll with the other steps on a short screen.
             LazyColumn(
                 Modifier.weight(1f, fill = false).softEnds(colors.sheet, scroll, 12.dp),
                 state = scroll, contentPadding = PaddingValues(bottom = 14.dp),
             ) {
+                // On narrow screens and at large text sizes, leave the list enough room for both lines of a step.
+                if (stacked) item(key = "progress", contentType = "progress") {
+                    Column(progress, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(list.countLabel(), Vita.type.small, color = colors.muted)
+                        StepTrack(list.done, list.steps.size, live, steps = list.steps)
+                    }
+                }
                 parts.current?.let { step ->
                     item(key = "current", contentType = "current") {
                         if (live) Text(say(if (step.running) R.string.thread_detail_current_step else R.string.thread_detail_next_step),
                             Vita.type.label, Modifier.padding(start = 24.dp, top = 6.dp), color = Vita.of(ThreadStatus.Working))
-                        TaskRow(step, live)
+                        TaskRow(step, live, stacked)
                     }
                 }
                 list.explanation?.takeIf { it.isNotBlank() }?.let { explanation -> item { Note(explanation) } }
                 if (parts.done.isNotEmpty()) {
-                    item(key = "completed", contentType = "completed") { CompletedRow(parts.done.size, open) { picked = !open } }
-                    if (open) items(parts.done, key = stepKey) { TaskRow(it, live) }
+                    if (!list.finished) item(key = "completed", contentType = "completed") {
+                        CompletedRow(parts.done.size, expanded) { expanded = !expanded }
+                    }
+                    if (expanded || list.finished) items(parts.done, key = stepKey) { TaskRow(it, live, stacked) }
                 }
-                items(parts.rest, key = stepKey) { TaskRow(it, live) }
+                items(parts.rest, key = stepKey) { TaskRow(it, live, stacked) }
             }
         }
     }
@@ -219,10 +230,11 @@ private fun CompletedRow(count: Int, open: Boolean, onToggle: () -> Unit) {
 
 /** One step of the agent's own list. */
 @Composable
-private fun TaskRow(step: PlanStep, live: Boolean) {
+private fun TaskRow(step: PlanStep, live: Boolean, stacked: Boolean) {
     val colors = Vita.colors
     val done = step.status == "completed"
     val failed = step.failed
+    val duration = step.durationMs?.takeIf { done && it >= 1_000 }?.let(::formatWorkDuration)
     val showStatus = step.endedEarly || (step.running && !live)
     val words = say(when {
         done -> R.string.thread_done
@@ -252,7 +264,8 @@ private fun TaskRow(step: PlanStep, live: Boolean) {
         Column(Modifier.weight(1f)) {
             Text(step.text, Vita.type.row, color = if (failed) colors.rose else if (done || step.endedEarly) colors.muted else colors.ink)
             if (showStatus) Text(words, Vita.type.small, color = colors.muted)
+            if (stacked && duration != null) Text(duration, Vita.type.small, color = colors.faint)
         }
-        step.durationMs?.takeIf { done && it >= 1_000 }?.let { Text(formatWorkDuration(it), Vita.type.small, Modifier.padding(top = 2.dp), color = colors.faint) }
+        if (!stacked && duration != null) Text(duration, Vita.type.small, Modifier.padding(top = 2.dp), color = colors.faint)
     }
 }
