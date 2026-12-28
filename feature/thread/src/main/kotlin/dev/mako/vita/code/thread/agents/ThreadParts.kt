@@ -78,21 +78,43 @@ internal data class ThreadCore(
         val sent = if (sameTimes(state)) sent else buildMap {
             for (message in state.messages) if (message.role == "user") put(message.id, message.createdAt)
         }
-        // Some hosts send a completion with a link but no subagent record.
-        // Keep only the latest result for each child, never the surrounding messages.
+        val notices = completions(state.items)
+        if (this.loaded == loaded && runs === state.runs && subagents === state.subagents && this.sent === sent && notices == this.notices) return this
+        return ThreadCore(loaded, state.runs, state.subagents, sent, notices)
+    }
+
+    // Some hosts send a completion with a link but no subagent record.
+    private fun TurnItem.child(): String? {
+        if (type != "notification" || outcome !in terminalOutcomes) return null
+        val link = source.obj() ?: return null
+        val kind = link["kind"].str()
+        if (kind != "delegated_task" && kind != "subagent") return null
+        return link["childThreadId"].str()?.takeIf { it.isNotBlank() }
+    }
+
+    /** Streaming edits leave completed agent notices alone. Compare their identities in order
+     * so we can reuse the index without keeping the rest of the conversation. */
+    private fun completions(items: List<TurnItem>): Map<String, TurnItem> {
+        if (sameNotices(items)) return notices
         var linked: MutableMap<String, TurnItem>? = null
-        for (item in state.items) {
-            if (item.type != "notification" || item.outcome !in terminalOutcomes) continue
-            val source = item.source.obj() ?: continue
-            val kind = source["kind"].str()
-            if (kind != "delegated_task" && kind != "subagent") continue
-            val child = source["childThreadId"].str()?.takeIf { it.isNotBlank() } ?: continue
+        for (item in items) {
+            val child = item.child() ?: continue
             if (linked == null) linked = LinkedHashMap()
             linked[child] = item
         }
-        val notices = linked.orEmpty()
-        if (this.loaded == loaded && runs === state.runs && subagents === state.subagents && this.sent === sent && notices == this.notices) return this
-        return ThreadCore(loaded, state.runs, state.subagents, sent, notices)
+        return linked.orEmpty()
+    }
+
+    private fun sameNotices(items: List<TurnItem>): Boolean {
+        if (notices.isEmpty()) return false
+        val previous = notices.values.iterator()
+        var next: TurnItem? = previous.next()
+        for (item in items) {
+            if (item.type != "notification") continue
+            if (item === next) next = if (previous.hasNext()) previous.next() else null
+            else if (item.child() != null) return false
+        }
+        return next == null
     }
 
     private companion object {
