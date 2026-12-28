@@ -22,24 +22,42 @@ class TurnEndsSlowlyTest {
 
     @After fun close() = stage.end()
 
+    private fun chat(reply: String, finished: Boolean) = Script().apply {
+        turn("Why does it stutter?")
+        ran("rg move")
+        say("Tracing the layout.\n\n" + "The answer before it. ".repeat(11))
+        ran("rg place")
+        say(reply)
+        if (finished) done()
+    }.state()
+
+    @Test fun `a visible single paragraph moves smoothly when the steps fold`() = with(stage) {
+        val reply = "Final answer. " + "The list stays in place. ".repeat(9).trimEnd()
+        show(Script.shell(), chat(reply, finished = false))
+        turn(500)
+        val before = wordPlaces(listOf(reply)).single().top
+        state(chat(reply, finished = true), wait = 0)
+        val tops = List(72) {
+            frame()
+            wordPlaces(listOf(reply)).single().top
+        }
+        val travel = before - tops.last()
+        val jump = (listOf(before) + tops).zipWithNext { a, b -> abs(a - b) }.max()
+        assertTrue("the steps folded", words().any { it.startsWith("Worked for") })
+        assertTrue("the answer moved up", travel > 0f)
+        assertTrue("moved $jump of $travel in one frame", jump < travel / 3)
+    }
+
     @Test fun `the last paragraph travels with its reply while the steps fold`() = with(stage) {
         val first = "First paragraph. " + "The list stays in place. ".repeat(8).trimEnd()
         val second = "Second paragraph. " + "The next line follows here. ".repeat(9).trimEnd()
         val paragraphs = listOf(first, second)
-        fun chat(finished: Boolean) = Script().apply {
-            turn("Why does it stutter?")
-            ran("rg move")
-            say("Tracing the layout.\n\n" + "The answer before it. ".repeat(11))
-            ran("rg place")
-            say("$first\n\n$second")
-            if (finished) done()
-        }.state()
-
-        show(Script.shell(), chat(false))
+        val reply = paragraphs.joinToString("\n\n")
+        show(Script.shell(), chat(reply, finished = false))
         turn(500)
         val before = wordPlaces(paragraphs)
         assertEquals(2, before.size)
-        state(chat(true), wait = 0)
+        state(chat(reply, finished = true), wait = 0)
         repeat(72) { at ->
             frame()
             val pair = wordPlaces(paragraphs)

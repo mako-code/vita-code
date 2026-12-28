@@ -336,7 +336,7 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
                         val stands = moves && passes && (index >= newest.at || line.key == LiveActivityRowId)
                         // The steps of a turn that ends go fast: what is left of them for a moment below the last answer must not read like a part of it.
                         val goes: FiniteAnimationSpec<Float> = if (folding && !moving) tween(90) else Springs.settle()
-                        val reply = ends?.replyFor(line)
+                        val reply = ends?.replyFor(line, index)
                         val motion = when {
                             !moves -> Modifier
                             stands -> Modifier.animateItem(null, null, snap())
@@ -423,7 +423,7 @@ private class Newest(val key: String?, val at: Int, val below: Boolean?) {
  */
 private class Ends(
     private val before: Set<String>, private val seen: Set<String>, private val last: Int,
-    val replies: Map<String, ReplyMove>,
+    val replies: Map<String, ReplyMove>, private val lines: List<Line>,
 ) {
     val remaining by lazy(LazyThreadSafetyMode.NONE) { Animatable(1f, visibilityThreshold = 0.0005f) }
 
@@ -439,7 +439,11 @@ private class Ends(
         }
     }
 
-    fun replyFor(line: Line): ReplyMove? = when (line) {
+    fun replyFor(line: Line, index: Int): ReplyMove? = when (line) {
+        // Keep the new summary directly above a readable reply as the tool steps disappear.
+        is Line.Entry -> if (line.entry is FeedEntry.Fold && isNew(line.key)) {
+            (lines.getOrNull(index + 1) as? Line.Block)?.let { replies[it.messageId] }
+        } else null
         is Line.Block -> replies[line.messageId]
         is Line.Pictures -> replies[line.messageId]
         is Line.Template -> replies[line.messageId]
@@ -459,19 +463,17 @@ private class Ends(
             val known = before.mapTo(HashSet()) { it.key }
             // Of one that has only just come in at the lower edge nothing can be read yet.
             val edge = info.viewportEndOffset - info.afterContentPadding
-            // A long upward flight across the collapsing steps makes the final answer hard to follow.
-            val answer = now.lastOrNull { it is Line.Block }?.key
             val visible = rows.filter {
-                it.offset + minOf(it.size, firstLine) <= edge && (it.key != answer || it.offset < info.viewportSize.height / 3)
+                it.offset + minOf(it.size, firstLine) <= edge
             }.associate { it.key.toString() to it.offset }
             val replies = mutableMapOf<String, ReplyMove>()
             for (line in now) {
-                if (line !is Line.Block || line.first && line.last) continue
+                if (line !is Line.Block) continue
                 val anchor = visible[line.key] ?: continue
                 replies.getOrPut(line.messageId) { ReplyMove(line.key, anchor) }
             }
             val last = now.indexOfLast { it.key in known || it is Line.Block || it is Line.Pictures || it is Line.Template }
-            return Ends(known, visible.keys, last, replies)
+            return Ends(known, visible.keys, last, replies, now)
         }
     }
 }
