@@ -184,7 +184,6 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     private val texts = HashMap<String, Reply>()
-    private val typed = HashMap<String, Typed>()
     private var before = HashMap<String, Line>()
     private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
@@ -223,8 +222,6 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     /** Context the user's messages carry, by the id their text refers to it with. */
     val records = java.util.concurrent.ConcurrentHashMap<String, JsonObject>()
-
-    private class Typed(val text: String, val context: JsonObject?, val line: Line.Sent)
 
     private fun around(): Flow<Around> {
         val prefs = host.graph.prefs
@@ -599,8 +596,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     private fun sent(entry: FeedEntry.Message, previous: FeedEntry?, next: FeedEntry?, opening: Boolean, newest: Boolean): Line.Sent {
         val grouping = resolveUserMessageGrouping(entry, previous as? UserMessageSource, next as? UserMessageSource)
-        val known = typed[entry.id]?.takeIf { it.text == entry.text && it.context == entry.context }?.line
-        val base = known ?: words(entry).also { typed[entry.id] = Typed(entry.text, entry.context, it) }
+        // Attribution and voice attachments can arrive after the text. Reuse only the same message.
+        val base = (before[entry.id] as? Line.Sent)?.takeIf { it.pending == null && it.message == entry } ?: words(entry)
         return base.copy(message = entry, joinsPrevious = grouping.groupedWithPrevious, joinsNext = grouping.groupedWithNext, continuesSteer = grouping.continuesSteer, opening = opening, newest = newest)
     }
 

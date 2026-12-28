@@ -7,6 +7,7 @@ import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HistoryLoad
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.FoldTurns
+import dev.mako.vita.protocol.MessageAttribution
 import dev.mako.vita.protocol.ThreadState
 import java.lang.management.ManagementFactory
 import kotlinx.coroutines.CoroutineScope
@@ -266,10 +267,27 @@ private fun FeedModel.buildForTest(): (ThreadState) -> FeedView = kotlinx.corout
     { state -> build.invoke(this@buildForTest, state, opened.value, emptyMap<String, Boolean>(), now, HistoryLoad(), ThreadPhase.Live) as FeedView }
 }
 
-/** What a long chat costs before it is on the screen. */
+/** Build the same feed again as the computer supplies updates. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 class FoldedTurnsCostTest {
+    @Test fun `a prompt gets its task attribution even if the words do not change`() {
+        val stage = ThreadStage()
+        try {
+            val state = Script().apply { turn("Check the build") }.state()
+            stage.begin(Script.shell(), state, ThreadPhase.Live)
+            val build = FeedModel(stage.host).buildForTest()
+            fun prompt(input: ThreadState) = build(input).lines.filterIsInstance<Line.Sent>().single()
+            val original = prompt(state)
+            val item = state.items.single().copy(scheduledTaskId = "nightly")
+            val updated = prompt(state.copy(items = listOf(item), rows = listOf(state.rows.single().copy(item = item))))
+            assertEquals(original.key, updated.key)
+            assertEquals(MessageAttribution.Automation, updated.attribution)
+            assertEquals("nightly", updated.taskId)
+            assertEquals(original, prompt(state))
+        } finally { stage.end() }
+    }
+
     @Test fun `folding history keeps old replies out of layout and reduces allocations as new text arrives`() {
         val stage = ThreadStage()
         try {
