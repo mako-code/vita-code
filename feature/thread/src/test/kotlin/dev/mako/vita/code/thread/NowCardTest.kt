@@ -124,6 +124,25 @@ class NowCardTest {
     }
 
     @Test
+    fun `reading a short visible reply does not cost another Back press`() = with(stage) {
+        val script = Script().apply { turn("Check the changelog"); read("/project/Notes.md", "running") }
+        show(Script.shell(), script.state())
+        tap("Reading Notes.md")
+        val reply = "The keyboard fix is in the changelog."
+        script.say(reply)
+        script.done()
+        state(script.state())
+        val map = requireNotNull(host.requestMap)
+        val first = map.model.view.value.lines.first { it is Line.Block }.key
+        val before = map.scroll.list.layoutInfo.visibleItemsInfo.first { it.key == first }
+        assertTrue(before.offset >= 0)
+        tap(reply, pane = say(R.string.thread_now))
+        assertFalse(host.nowCard.shown)
+        assertTrue(places(reply).any { it.height > 0 })
+        assertFalse("There is nowhere else to return to", map.canReturn)
+    }
+
+    @Test
     fun `Now shows the reply to work that just ended and takes the reader there`() = with(stage) {
         val script = Script().apply { turn("Check the changelog"); read("/project/Notes.md", "running") }
         show(Script.shell(), script.state())
@@ -148,6 +167,7 @@ class NowCardTest {
         tap(reply, pane = now)
         assertFalse(host.nowCard.shown)
         assertTrue("The beginning of the reply is visible", firstLineVisible())
+        assertTrue("Back can still return to the bottom", map.canReturn)
         assertTrue(places(reply).any { it.height > 0 })
 
         host.openNow()

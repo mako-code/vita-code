@@ -335,8 +335,9 @@ private fun TurnResult(host: ThreadHost, view: State<FeedView>, turn: FinishedWo
     val row = Modifier.fillMaxWidth()
     val click = if (map != null && line != null) {
         row.touchRow(label = say(R.string.thread_show_the_message), inset = 8.dp) {
+            val visible = map.scroll.fullyVisible(line.key)
             close()
-            map.visit(line)
+            if (!visible) map.visit(line)
         }
     } else row
     Row(

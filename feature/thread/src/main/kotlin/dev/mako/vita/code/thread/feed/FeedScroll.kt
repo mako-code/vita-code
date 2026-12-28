@@ -314,6 +314,13 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
 
     private fun seen(line: String?): LazyListItemInfo? = if (line == null) null else list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == line }
 
+    /** Ignore the parts of the list behind the header and the composer. */
+    fun fullyVisible(line: String): Boolean {
+        val item = seen(line) ?: return false
+        val info = list.layoutInfo
+        return item.size > 0 && item.offset >= 0 && item.offset + item.size <= info.viewportEndOffset - info.afterContentPadding
+    }
+
     /** The empty space is an item too, after all lines. */
     private fun LazyListLayoutInfo.lastLine(): LazyListItemInfo? = visibleItemsInfo.lastOrNull { it.index < totalItemsCount - 1 }
 
@@ -538,7 +545,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
             val fit = from?.let { fits(it.offset) }
             if (fit == true) fills = true
             // One on its way to the top gets there first, however long it is. The keyboard still closes meanwhile, so what is too much now can have room then.
-            if (fit == false && !(resting && (from!!.offset > 0 || flies))) {
+            if (fit == false && !(resting && (from.offset > 0 || flies))) {
                 if (resting && fills) fill() else { release(); glides = false }
             }
         }
