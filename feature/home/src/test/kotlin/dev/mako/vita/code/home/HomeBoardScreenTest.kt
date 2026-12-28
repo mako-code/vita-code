@@ -205,6 +205,41 @@ class HomeBoardScreenTest {
         repeat(frames) { frame(paced = false) }
     }
 
+    @Test fun `large previews and a late plan keep the next card in place`() {
+        var preview by mutableStateOf("Checking")
+        var plan by mutableStateOf<PlanProgress?>(null)
+        HomeStage {
+            Column {
+                ThreadBeat(one.row, Word(preview), changes = true, fine = true, steps = plan)
+                ThreadBeat(two.row, Word("Shop"), fine = true)
+            }
+        }.use { stage ->
+            stage.speed = 0f
+            val title = Regex.fromLiteral(two.row.title)
+            fun next(): Float {
+                stage.rest(64)
+                return stage.places(title).getValue(two.row.title)
+            }
+            val spoken = say(R.string.home_spoken_steps, 1, 4)
+            for (scale in listOf(1f, LargeText, 2f)) {
+                stage.font = scale
+                preview = "Checking"
+                val before = next()
+                // Force the break independently of the phone's fonts.
+                preview = "Checking\nresults"
+                assertEquals("preview at $scale", before, next(), 0f)
+                assertTrue(stage.sees(preview))
+                assertEquals("both lines at large type", scale >= LargeText, stage.whole(preview))
+                plan = PlanProgress(1, 4, null)
+                assertEquals("plan at $scale", before, next(), 0f)
+                assertEquals(1, stage.words().count { it == spoken })
+                plan = null
+                assertEquals("plan cleared at $scale", before, next(), 0f)
+                assertTrue(!stage.sees(spoken))
+            }
+        }
+    }
+
     @Test fun `a finished thread says so, then goes to its new place as one card`() {
         // Such as "+de-w320dp-h640dp", to look at another language on a smaller phone.
         val other = System.getenv("VITA_LOCALE")?.also { RuntimeEnvironment.setQualifiers(it) }

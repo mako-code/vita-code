@@ -93,6 +93,7 @@ internal fun Beat(
     tile: (@Composable () -> Unit)? = null,
     aside: (@Composable (Modifier) -> Unit)? = null,
     line: (@Composable () -> Unit)? = null,
+    track: (@Composable (Modifier) -> Unit)? = null,
     name: @Composable (Modifier) -> Unit,
 ) {
     val large = LocalDensity.current.fontScale >= LargeText
@@ -100,8 +101,8 @@ internal fun Beat(
     val below = Vita.type.small.lineHeight
     // The tile is centered on the name and its line at any text size, also when the name goes on.
     val down = if (line == null) 0.dp else with(LocalDensity.current) { ((lines.toDp() + below.toDp() + 2.dp - MarkSize) / 2).coerceAtLeast(0.dp) }
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = CardText, vertical = 12.dp),
+    @Composable fun Content(at: Modifier) = Row(
+        at.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = CardText, vertical = 12.dp),
         verticalAlignment = if (line == null) Alignment.CenterVertically else Alignment.Top,
     ) {
         if (tile != null) Box(Modifier.padding(top = down).size(TextInset, MarkSize), contentAlignment = Alignment.CenterStart) { tile() }
@@ -113,6 +114,12 @@ internal fun Beat(
             if (aside != null && large) aside(Modifier)
             line?.invoke()
         }
+    }
+    if (track == null) return Content(modifier)
+    // The 3 dp track fits in the lower padding, even when a plan first arrives after the row is shown.
+    Box(modifier) {
+        Content(Modifier)
+        track(Modifier.align(Alignment.BottomCenter).padding(start = if (tile == null) CardText else CardText + TextInset, end = CardText, bottom = 4.dp))
     }
 }
 
@@ -173,6 +180,14 @@ internal fun ThreadBeat(
 ) {
     val colors = Vita.colors
     val large = LocalDensity.current.fontScale >= LargeText
+    val maxLines = if (large) lines + 1 else lines
+    // Board previews keep their second line at large type. Questions and errors expand as needed.
+    // Ellipsized and single-line Android text can round a line's height differently.
+    val fixedPreview = fine && lines == 1
+    val preview = if (fixedPreview && !large) {
+        val line = Vita.type.small.lineHeight
+        Modifier.heightIn(min = with(LocalDensity.current) { kotlin.math.ceil(line.toPx()).toDp() })
+    } else Modifier
     Beat(
         modifier.then(if (row.stale) Modifier.alpha(0.76f) else Modifier),
         tile = if (row.group == null && !row.inFolder && !selecting && bare()) null else ({
@@ -180,6 +195,7 @@ internal fun ThreadBeat(
             else if (row.group == null && !row.inFolder) ProjectIcon(row.mark, Modifier.menuPart(OriginPart.Tile), dimmed = row.slim, on = colors.raised.takeIf { !row.stale })
         }),
         aside = { Solid({ !row.stale }) { Aside(row, it.menuPart(OriginPart.Aside), taps, done, fine) } },
+        track = if (fine) ({ if (steps != null) StepsBar(steps, row.status?.kind == ThreadStatus.Working, it) }) else null,
         line = if (word == null && row.draft == null) null else (@Composable line@{
             if (word == null) {
                 row.draft?.let { ReplyDraft(it) }
@@ -190,8 +206,8 @@ internal fun ThreadBeat(
                 val own = now.kind?.let { if (fine && row.status?.asks == true) colors.ink else Vita.of(it) }
                 BasicText(
                     remember(now, row.sought, colors, own) { now.shown(row.sought, colors.muted, colors.ink, own) },
-                    (if (row.status?.woke == true && taps != null) Modifier.press(onClick = taps.onWoke) else Modifier).then(if (now.place) Modifier.menuPart(OriginPart.Detail) else Modifier),
-                    Vita.type.small, maxLines = if (large) lines + 1 else lines, overflow = TextOverflow.Ellipsis,
+                    (if (row.status?.woke == true && taps != null) Modifier.press(onClick = taps.onWoke) else Modifier).then(preview).then(if (now.place) Modifier.menuPart(OriginPart.Detail) else Modifier),
+                    Vita.type.small, minLines = if (fixedPreview) maxLines else 1, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
                 )
             }
             val words = @Composable { if (changes) Changing(word, { listOf(it.text, it.kind, it.after) }) { said(it) } else said(word) }
@@ -206,7 +222,6 @@ internal fun ThreadBeat(
                 }
             }
             row.draft?.let { ReplyDraft(it) }
-            if (steps != null) StepsBar(steps, row.status?.kind == ThreadStatus.Working, Modifier.padding(top = 7.dp, bottom = 2.dp))
         }),
     ) { place ->
         Text(row.title, Vita.type.row, place.menuPart(OriginPart.Title, colors.ink).alpha(if (row.retitling) 0.45f else 1f), maxLines = if (large) 3 else 2)
