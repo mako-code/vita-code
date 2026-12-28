@@ -9,6 +9,8 @@ import android.graphics.RectF
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
+import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import dev.mako.vita.code.data.AssetUrl
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.PictureFiles
@@ -325,7 +327,13 @@ class GalleryTest : GalleryScene() {
     @Test
     fun `the card about now and the strip for Home`() = with(stage()) {
         shop()
-        assertFalse("The same sample is available in chat and in the picture strip", sees("Image unavailable"))
+        // Wait for this reply's image to decode. A negative sees() always waited the full 15 seconds.
+        val chat = PictureShelf.of(graph).known.value!!.getValue(ThreadKey(host.environmentId, "t"))
+        val ref = chat.pictures.single { it.name == "laptop.png" }.target(host.environmentId).asset!!
+        val cache = checkNotNull(SingletonImageLoader.get(graph.context).memoryCache)
+        val key = MemoryCache.Key(assetKey(ref, graph.assets.cached(ref)))
+        until { cache[key] != null }
+        assertFalse("The chat should have the same picture as the strip", "Image unavailable" in words())
         over = { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) { CardPictures(host.environmentId, "t", androidx.compose.ui.Modifier) } }
         turn(1_500); shot("strip")
         over = null; turn(200)
