@@ -15,8 +15,12 @@ gradle.projectsEvaluated {
     rootProject.allprojects { module ->
         module.tasks.withType(Test).configureEach { task ->
             // On a four-worker runner, leave a CPU for Gradle and the tests' loopback servers.
-            // Each module keeps its own forkEvery, so test classes stay as isolated as in a local run.
             if (module.path != ':protocol') task.maxParallelForks = Math.min(3, gradle.startParameter.maxWorkerCount)
+            // Amortize Robolectric startup across the smaller feature tests. Keep the app's
+            // native graphics tests and the terminal tests in their own shorter batches.
+            if (module.path == ':feature:composer') task.forkEvery = 32
+            if (module.path in [':feature:home', ':feature:thread', ':feature:settings', ':feature:review']) task.forkEvery = 18
+            if (module.path == ':core') task.forkEvery = 20
             if (module.path == ':core') {
                 // --tests alone can start a worker before JUnit discards the other package.
                 // Filter the class files first, including nested classes and inherited tests.
