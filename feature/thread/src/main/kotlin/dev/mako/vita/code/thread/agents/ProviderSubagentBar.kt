@@ -44,6 +44,7 @@ import dev.mako.vita.protocol.effortLabel
 import dev.mako.vita.protocol.formatModelSlugName
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.once
+import dev.mako.vita.protocol.runlessRoot
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.subagentStatusLabel
 import java.io.IOException
@@ -61,7 +62,7 @@ fun ProviderSubagentBar(host: ThreadHost, modifier: Modifier = Modifier) {
     val shell by host.parts.shell.collectAsStateWithLifecycle()
     val config by host.connection.config.collectAsStateWithLifecycle()
     val root by remember(host) {
-        host.states.map { state -> state.nodes.lastOrNull { it.kind == "root_turn" && it.runId == null } }.distinctUntilChanged().flowOn(Dispatchers.Default)
+        host.states.map { state -> state.runlessRoot() }.distinctUntilChanged().flowOn(Dispatchers.Default)
     }.collectAsStateWithLifecycle(null)
     val thread = shell ?: return
     val catalog = remember(config, thread.projectId) { ModelCatalog.of(config, thread.projectId, host.cwd) }

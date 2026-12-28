@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.ui.CardPlace
 import dev.mako.vita.protocol.ArtifactTemplate
 import dev.mako.vita.protocol.Attachment
+import dev.mako.vita.protocol.ExecutionNode
 import dev.mako.vita.protocol.FeedActivity
 import dev.mako.vita.protocol.FeedEntry
 import dev.mako.vita.protocol.FeedRun
@@ -156,6 +157,7 @@ internal data class FeedView(
     val live: Boolean = false,
     val working: Boolean = false,
     val latest: FeedRun? = null,
+    val providerRoot: ExecutionNode? = null,
     val plans: ThreadPlans? = null,
     val earlierSteps: Boolean = false,
     val visibility: ToolCallVisibility = ToolCallVisibility.showAll,

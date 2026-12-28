@@ -3,8 +3,10 @@ package dev.mako.vita.code.thread
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.ExecutionNode
 import dev.mako.vita.protocol.Lineage
+import dev.mako.vita.protocol.Message
 import dev.mako.vita.protocol.PlanStep
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.TimelineRow
 import dev.mako.vita.protocol.TurnItem
 import dev.mako.vita.protocol.subagentStatusLabel
 import kotlinx.serialization.json.buildJsonObject
@@ -55,12 +57,26 @@ class ProviderStepsTest {
         assertTrue(host.stepsCard.shown)
         assertTrue(sees(say(R.string.thread_detail_current_step)))
         assertTrue(sees("Match words"))
-        val finished = plan.copy(updatedAt = since + 600_000, steps = plan.steps.map { it.copy(status = "completed") })
-        state(child.copy(items = listOf(finished), nodes = listOf(node.copy(status = "completed", completedAt = finished.updatedAt))))
-        assertTrue(sees(say(R.string.thread_of_done, 2, 2)))
-        assertFalse(say(R.string.thread_detail_current_step) in words())
         goBack()
         assertFalse(host.stepsCard.shown)
+        host.openNow()
+        turn(1_200)
+        val now = say(R.string.thread_now)
+        assertTrue(placesInPane(now, first).isNotEmpty())
+        val finished = plan.copy(updatedAt = since + 600_000, steps = plan.steps.map { it.copy(status = "completed") })
+        val end = finished.updatedAt
+        val answer = Message("reply", "assistant", "Search finds the task.", createdAt = end, updatedAt = end)
+        val item = TurnItem("last", "assistant_message", "t", ordinal = 2, updatedAt = end, startedAt = end,
+            status = "completed", messageId = answer.id, text = answer.text)
+        state(child.copy(
+            items = listOf(finished, item), nodes = listOf(node.copy(status = "completed", completedAt = end)),
+            messages = listOf(answer), rows = listOf(TimelineRow(1, "local", "t", item.id, item)),
+        ))
+        assertTrue(placesInPane(now, say(R.string.thread_of_done, 2, 2)).isNotEmpty())
+        assertFalse(say(R.string.thread_detail_current_step) in words())
+        assertTrue(placesInPane(now, answer.text).isNotEmpty())
+        tap(answer.text, pane = now)
+        assertFalse(host.nowCard.shown)
         tap(say(R.string.thread_open_parent))
         assertEquals("parent", (opened.last() as Route.Thread).threadId)
     }

@@ -75,6 +75,7 @@ import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.turnsOf
 import dev.mako.vita.protocol.withoutFolders
 import dev.mako.vita.protocol.withoutVoiceReferences
+import dev.mako.vita.protocol.runlessRoot
 import dev.mako.vita.protocol.workingSince
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -370,6 +371,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private fun build(state: ThreadState, opened: Opened, held: Map<String, Boolean>, around: Around, history: dev.mako.vita.code.data.HistoryLoad, phase: ThreadPhase): FeedView {
         if (state.sequence < 0 && around.unsent.isEmpty()) return FeedView()
         val latest = state.feedRun(around.names)
+        val providerRoot = if (latest == null && around.thread?.isProviderSubagent == true) state.runlessRoot() else null
         val since = if (around.online) state.workingSince() else null
         if (around.locales != language) { language = around.locales; cache = FeedCache(); resultsCache = TurnResultsCache() }
         val whole = buildThreadFeed(state, cache)
@@ -573,13 +575,17 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // turn and opening it again must not change which answer is the newest.
         val newestText = whole.lastOrNull { it is FeedEntry.Sent || it is FeedEntry.Message && !it.fromUser }
         val streaming = (newestText as? FeedEntry.Message)?.takeIf { it.streaming }?.id
-        val reply = newestText?.takeIf { streaming != null || latest == null || it.runId == null || it.runId == latest.runId }?.let { entry ->
+        val childStartedAt = providerRoot?.startedAt
+        val reply = newestText?.takeIf {
+            if (childStartedAt != null) it.runId == null && it.createdAt >= childStartedAt
+            else streaming != null || latest == null || it.runId == null || it.runId == latest.runId
+        }?.let { entry ->
             val said = texts[entry.id]?.shown?.text ?: if (entry is FeedEntry.Sent) entry.text else (entry as FeedEntry.Message).text
             IncomingReply(entry.id, said, streaming == null)
         }
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
-            indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, plans = progress,
+            indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, providerRoot = providerRoot, plans = progress,
             earlierSteps = earlierSteps,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,

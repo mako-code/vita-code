@@ -66,6 +66,7 @@ import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.backgroundWorkTitle
 import dev.mako.vita.protocol.label
+import dev.mako.vita.protocol.replyStart
 import dev.mako.vita.protocol.running
 import dev.mako.vita.protocol.spokenProgress
 
@@ -188,15 +189,13 @@ internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     if (!host.nowCard.there) return
     // Only show a result for the run this card was following. Opening Now
     // later for a device, picture or agent should not replay an old answer.
-    val latest by remember(view) { derivedStateOf { view.value.latest } }
+    val workId by remember(view) { derivedStateOf { view.value.latest?.runId ?: view.value.providerRoot?.id } }
     val since by remember(view) { derivedStateOf { view.value.since } }
     val live by remember(view) { derivedStateOf { view.value.live } }
-    val run = latest
-    var began by remember(view, run?.runId) { mutableStateOf<Long?>(null) }
+    var began by remember(view, workId) { mutableStateOf<Long?>(null) }
     if (live) since?.let { active -> SideEffect { began = active } }
-    val ended = if (live && since == null && began != null && run?.completedAt != null && !run.unsettled) {
-        view.value.turns.lastOrNull { it.id == run.runId && it.over }
-    } else null
+    val result by remember(view) { derivedStateOf { view.value.finishedWork() } }
+    val ended = if (live && since == null && began != null) result else null
     val title = say(R.string.thread_now)
     val steps by remember(view) { view.stepsTitle(null) }
     OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 228.dp, second = {
@@ -215,7 +214,7 @@ internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
 }
 
 @Composable
-private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ended: FeedTurn?, close: () -> Unit) {
+private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ended: FinishedWork?, close: () -> Unit) {
     val colors = Vita.colors
     val doing by remember { derivedStateOf { view.value.doing } }
     val since by remember { derivedStateOf { view.value.since } }
@@ -301,9 +300,31 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
 /** Where text starts in a row of the card. */
 private val Edge = 20.dp
 
+private data class FinishedWork(val outcome: FeedTurn.Outcome, val endedAt: Long, val answer: String?, val said: String?)
+
+/** The provider's read-only chats carry the outcome on a root node instead of a turn. */
+private fun FeedView.finishedWork(): FinishedWork? {
+    val run = latest
+    if (run != null) {
+        if (run.completedAt == null || run.unsettled) return null
+        val turn = turns.lastOrNull { it.id == run.runId && it.over } ?: return null
+        return FinishedWork(turn.outcome, turn.endedAt, turn.answer, turn.said)
+    }
+    val node = providerRoot ?: return null
+    val at = node.completedAt ?: return null
+    val outcome = when (node.status) {
+        "completed" -> FeedTurn.Outcome.Done
+        "failed" -> FeedTurn.Outcome.Failed
+        "interrupted", "cancelled", "rolled_back" -> FeedTurn.Outcome.Stopped
+        else -> return null
+    }
+    val message = reply?.takeIf { it.done && outcome == FeedTurn.Outcome.Done }
+    return FinishedWork(outcome, at, message?.id, message?.text?.let(::replyStart))
+}
+
 /** A completed answer opens at its first line, with the same way back as a request. */
 @Composable
-private fun TurnResult(host: ThreadHost, view: State<FeedView>, turn: FeedTurn, close: () -> Unit) {
+private fun TurnResult(host: ThreadHost, view: State<FeedView>, turn: FinishedWork, close: () -> Unit) {
     val colors = Vita.colors
     val answer = turn.answer?.takeIf { turn.outcome == FeedTurn.Outcome.Done }
     val first by remember(view, answer) {

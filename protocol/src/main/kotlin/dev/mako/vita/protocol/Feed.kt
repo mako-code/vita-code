@@ -220,8 +220,10 @@ private fun ThreadState.limitedRun(): Run? {
 fun ThreadState.workingSince(): Long? = newestRun { it.active }?.let { it.workStartedAt ?: it.startedAt ?: it.requestedAt } ?: runlessWorkSince()
 
 /** An agent's own subagent threads have no runs. Their work hangs on one root step. */
+fun ThreadState.runlessRoot(): ExecutionNode? = nodes.lastOrNull { it.kind == "root_turn" && it.runId == null }
+
 fun ThreadState.runlessWorkSince(): Long? {
     if (thread["lineage"].obj()?.get("relationshipToParent").str() != "subagent" || thread["creationSource"].str() != "provider") return null
-    val root = nodes.lastOrNull { it.kind == "root_turn" && it.runId == null } ?: return null
+    val root = runlessRoot() ?: return null
     return root.startedAt.takeIf { root.status == "pending" || root.status == "running" || root.status == "waiting" }
 }
