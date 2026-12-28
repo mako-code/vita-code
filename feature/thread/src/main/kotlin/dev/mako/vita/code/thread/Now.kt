@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -198,14 +199,16 @@ internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     val ended = if (live && since == null && began != null) result else null
     val title = say(R.string.thread_now)
     val steps by remember(view) { view.stepsTitle(null) }
-    OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 228.dp, second = {
+    OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 184.dp, second = {
         StepsPanel(view, title = steps, back = host.nowCard::back, close = host.nowCard::close)
     }) {
         val scroll = rememberScrollState()
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() })
-                Elapsed(host, if (ended == null) since else began, ended?.endedAt, running = since != null)
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Vita.type.title, Modifier.padding(end = 8.dp).semantics { heading() })
+                    Elapsed(host, if (ended == null) since else began, ended?.endedAt, running = since != null)
+                }
                 IconButton(Icons.Close, say(R.string.thread_close), tint = Vita.colors.muted, onClick = host.nowCard::close)
             }
             Box(Modifier.weight(1f, fill = false).softEnds(Vita.colors.sheet, scroll).verticalScroll(scroll).padding(horizontal = 4.dp)) { NowRows(host, view, now, ended, host.nowCard::close) }
@@ -415,6 +418,7 @@ internal inline fun agentDoes(card: AgentCard, progress: () -> ProgressLine?): S
 @Composable
 private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: () -> Unit) {
     val colors = Vita.colors
+    val timeBelow = LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 360
     val doing = ask ?: agentDoes(card) {
         card.place?.let { host.graph.smart.progress(ThreadKey(it.environmentId, it.threadId)) }
     }
@@ -427,8 +431,9 @@ private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: ()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(agentHeading(card.title), Vita.type.row, maxLines = 2)
             doing?.let { Sentence(it, color = if (ask != null) Vita.asks else colors.muted, maxLines = 2) }
+            if (timeBelow) Elapsed(host, card.startedAt, card.completedAt, card.running)
         }
-        Elapsed(host, card.startedAt, card.completedAt, card.running)
+        if (!timeBelow) Elapsed(host, card.startedAt, card.completedAt, card.running)
         Icon(Icons.Next, size = 14.dp, color = colors.faint)
     }
 }

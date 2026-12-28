@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.ui.Icon
@@ -189,7 +188,7 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
         rest.fits = whole <= room
         rest.over = 0
         // Two letters and dots name nothing. The sign says more.
-        if (room < minOf(if (alone) effort else name, NameLeast.roundToPx())) return layout(0, first.height) {}
+        if (room < minOf(if (alone) effort else name, (NameLeast * fontScale).roundToPx())) return layout(0, first.height) {}
         if (alone && !rest.fits) return layout(minOf(second.width, room) + sides(), second.height) { second.placeRelative(lead(), 0) }
         val width = lerp(first.width, whole, rest.seen)
         rest.over = (width - room).coerceAtLeast(0)
@@ -203,8 +202,8 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = measurables.map { it.maxIntrinsicWidth(height) }.let { (name, word) -> name + gap(word) + word } + sides()
 }
 
-/** Less of a name than this is not shown. */
-private val NameLeast = 44.sp
+/** Space for several small glyphs. A single 44sp measurement grows more slowly with large text. */
+private val NameLeast = 44.dp
 
 /** The model that answers and how hard it thinks, which is left out where there is no room for both. */
 @Composable
