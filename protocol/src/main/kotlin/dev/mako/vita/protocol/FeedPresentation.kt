@@ -57,7 +57,7 @@ fun presentThreadFeed(
 
     val runlessPrompt = if (active == null && runless) source.lastOrNull { it is FeedEntry.Message && it.fromUser && it.runId == null } as? FeedEntry.Message else null
     val liveRun = active ?: runlessPrompt?.let(::runlessKeyOf)
-    var live = if (zen || !working || since == null || liveRun == null || liveRun in compactRuns) null else {
+    var live = if (zen || !working || liveRun == null || liveRun in compactRuns) null else {
         FeedEntry.Fold("run-fold:$liveRun", since, liveRun, null, threadWords.working(), expanded = false, workingSince = since)
     }
     val agents = if (display.hasAgents) agentRows(groups, folds, live, zen, display) else AgentRows(emptyMap(), emptyMap())
@@ -126,8 +126,8 @@ fun presentThreadFeed(
     if (live != null && !placed) out += live
     val streaming = (out.lastOrNull() as? FeedEntry.Message)?.let { !it.fromUser && it.streaming } == true
     val compacting = out.any { it is FeedEntry.Group && it.isCompaction && it.runId == active && it.first.item.status == "running" }
-    if (answering && since != null && !streaming && (active == null || active !in compactRuns) && !compacting && out.none { it.id == LiveActivityRowId }) {
-        val waiting = if (active == null) 0 else agentsAtTail(feed, active)
+    if (answering && !streaming && (active == null || active !in compactRuns) && !compacting && out.none { it.id == LiveActivityRowId }) {
+        val waiting = if (active == null) 0 else agentsAtTail(feed, active, display)
         val starting = latest?.starting
         // A row for each of them already says that they are at work.
         val told = waiting > 0 && lastContent is FeedEntry.Group && lastContent.runId == active && lastContent.activities.count { isLiveSubagentTurnItem(it.item) } == waiting
@@ -241,19 +241,23 @@ private fun agentGroup(fold: String, steps: List<FeedActivity>, open: Boolean, d
     val groupId = "agents:$fold"
     val all = groupId in display.openGroups
     visible += if (all) routine else routine.take(2)
-    val toggle = if (routine.size > 2) FeedEntry.AgentToggle(groupId, routine.size - 2, all, subagentGroupSummary(steps.map { it.item.status }).label) else null
-    return AgentGroup(FeedEntry.AgentCount(countLiveSubagentTurnItems(steps.map { it.item }), steps.size), visible, toggle, if (toggle == null) null else steps.lastOrNull { it in visible })
+    fun count(rows: List<FeedActivity>) = countSubagentTurnItems(rows.map { it.item }, display.workflowCounts)
+    val toggle = if (routine.size > 2) {
+        val more = count(routine.subList(2, routine.size)).total
+        FeedEntry.AgentToggle(groupId, more, all, subagentGroupSummary(steps.map { it.item.status }).label)
+    } else null
+    return AgentGroup(count(steps), visible, toggle, if (toggle == null) null else steps.lastOrNull { it in visible })
 }
 
 /** Agents the run waits for. Reads the feed before settings hide anything, since hidden newer work still counts. */
-private fun agentsAtTail(feed: List<FeedEntry>, runId: String): Int {
+private fun agentsAtTail(feed: List<FeedEntry>, runId: String, display: FeedDisplay): Int {
     val items = ArrayList<TurnItem>()
     for (entry in feed.asReversed()) {
         if (entry is FeedEntry.Message && !entry.fromUser && !entry.streaming && entry.runId == runId) continue
         if (entry !is FeedEntry.Group || entry.runId != runId || !entry.isAgents) break
-        items += entry.activities.map { it.item }
+        entry.activities.mapTo(items) { it.item }
     }
-    return countLiveSubagentTurnItems(items)
+    return countSubagentTurnItems(items, display.workflowCounts).active
 }
 
 /** Whether a new answer starts here: at a message, or when something that finished woke the agent. */

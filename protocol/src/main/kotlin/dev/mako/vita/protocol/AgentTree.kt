@@ -45,6 +45,8 @@ data class AgentTree(
     /** Agents that members of a workflow started, by the member's thread. */
     val belowMembers: Map<String, List<AgentLine>> = emptyMap(),
     val running: Int = 0,
+    /** Visible members, indexed by coordinator so each turn can count just its own workflows. */
+    val workflowCounts: Map<String, FeedEntry.AgentCount> = emptyMap(),
 )
 
 private fun shellStatus(shell: ThreadShell): String = subagentStatus(shell.activityRunStatus ?: shell.status)
@@ -170,7 +172,15 @@ fun agentTree(
     val coordinators = (visible.values + remote.values + threadless).filter { it.workflow != null }
     val groups = if (coordinators.isEmpty()) emptyMap() else
         deriveWorkflowGroups(projectedSubagentsToRuntime(coordinators).filter { it.childThreadId !in gone }).associateBy { it.workflow.id }
-    val memberThreads = groups.values.flatMapTo(HashSet()) { group -> group.members.mapNotNull { it.childThreadId } }
+    val memberThreads = HashSet<String>()
+    val workflowCounts = if (groups.isEmpty()) emptyMap() else buildMap {
+        for ((id, group) in groups) {
+            val members = group.members
+            if (members.isEmpty()) continue
+            members.mapNotNullTo(memberThreads) { it.childThreadId }
+            put(id, FeedEntry.AgentCount(members.count { isWorkActive(it.status) }, members.size))
+        }
+    }
     val visited = HashSet(memberThreads).apply { add(threadId) }
 
     // A native agent that another agent launched still belongs to this thread, so it nests by its launcher.
@@ -240,16 +250,10 @@ fun agentTree(
     }.filterValues { it.isNotEmpty() }
     val lines = flatten(roots)
     // Count each workflow member once, in place of its coordinator. Children it started are in below.
-    fun runningIn(line: AgentLine): Int {
-        val group = line.group
-        if (group != null && (group.unphasedMembers.isNotEmpty() || group.phases.any { it.members.isNotEmpty() })) {
-            return group.unphasedMembers.count { isWorkActive(it.status) } +
-                group.phases.sumOf { phase -> phase.members.count { isWorkActive(it.status) } }
-        }
-        return if (isWorkActive(line.status)) 1 else 0
-    }
+    fun runningIn(line: AgentLine): Int = line.group?.let { workflowCounts[it.workflow.id]?.active }
+        ?: if (isWorkActive(line.status)) 1 else 0
     val running = lines.sumOf(::runningIn) + below.values.sumOf { it.sumOf(::runningIn) }
-    return AgentTree(lines, below, running)
+    return AgentTree(lines, below, running, workflowCounts)
 }
 
 /** The word a row shows for its agent's state. */

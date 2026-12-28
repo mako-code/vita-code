@@ -83,10 +83,22 @@ class ChatControlsTest {
         assertTrue(words().toString(), sees("Active 2 · History 1"))
         goBack()
 
-        script.agents[0] = script.agents[0].copy(status = "completed", completedAt = System.currentTimeMillis())
-        script.done()
-        state(script.state())
+        val ended = Script().apply {
+            turn("Go on")
+            agent("Prepare release", null, status = "completed")
+            agents[0] = agents[0].copy(childThreadId = null, workflow = flow)
+            say("The release checks passed.")
+            done()
+        }
+        state(ended.state())
         assertTrue(words().toString(), sees("Agents, 3 in history"))
+        assertTrue(words().toString(), sees("3 agents"))
+        tap(words().single { it.startsWith("Worked for") })
+        assertTrue(words().toString(), sees("Show agents"))
+        assertTrue(words().toString(), "3 agents" in words())
+        tap("Show agents")
+        assertTrue(words().toString(), sees("3 agents finished"))
+        goBack()
         tap(shell.threads.getValue("t").title)
         assertEquals("3", told("Agents").second)
     }

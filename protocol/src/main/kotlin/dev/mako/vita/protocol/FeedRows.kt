@@ -243,4 +243,5 @@ data class FeedDisplay(
     val waitingChildren: Set<FeedChild> = emptySet(),
     /** An approval or a question is open. Its card says what it is about, so the live row does not repeat it. */
     val waitsForUser: Boolean = false,
+    val workflowCounts: Map<String, FeedEntry.AgentCount> = emptyMap(),
 )

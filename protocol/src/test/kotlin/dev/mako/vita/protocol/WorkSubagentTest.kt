@@ -184,6 +184,10 @@ class WorkSubagentTest {
         assertTrue(matcher.matches(child, "run-1"))
         assertFalse(matcher.matches(child.copy(sourceRunId = "run-2"), "run-1"))
         val remote = workItem("subagent", "running").copy(remoteChild = RemoteChild("env", "far"))
-        assertEquals(2, countLiveSubagentTurnItems(listOf(remote, remote, workItem("subagent", "waiting"), workItem("subagent"))))
+        val ordinary = listOf(remote, remote, workItem("subagent", "waiting"), workItem("subagent"))
+        assertEquals(FeedEntry.AgentCount(2, 3), countSubagentTurnItems(ordinary))
+        val jobs = listOf(remote.copy(status = "completed"), remote, workItem("subagent", "running").copy(subagentId = "phones"))
+        val workflows = mapOf("phones" to FeedEntry.AgentCount(2, 4), "other-run" to FeedEntry.AgentCount(2, 3))
+        assertEquals(FeedEntry.AgentCount(3, 5), countSubagentTurnItems(jobs, workflows))
     }
 }

@@ -132,6 +132,7 @@ private data class Around(
     val thread: ThreadShell?,
     val waiting: Set<FeedChild>,
     val hasAgents: Boolean,
+    val workflows: Map<String, FeedEntry.AgentCount>,
     val online: Boolean,
     val unsent: List<Outgoing>,
     val sending: Set<String>,
@@ -258,12 +259,15 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }.distinctUntilChanged()
         val threads = rows.map { it.first }.distinctUntilChanged().withWakes { host.connection.serverNow() }.let { woken -> combine(rows, woken) { row, (_, now) -> row to now } }
         val unsent = combine(host.graph.outbox.unseen(host.environmentId, host.threadId), host.graph.outbox.sending) { list, sending -> list to sending }
-        val agents = host.parts.agents.map { it?.tree?.lines?.isNotEmpty() == true }.distinctUntilChanged()
-        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), (row, now), (list, sending), hasAgents ->
+        val agents = host.parts.agents.map {
+            val tree = it?.tree
+            (tree?.lines?.isNotEmpty() == true) to tree?.workflowCounts.orEmpty()
+        }.distinctUntilChanged()
+        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), (row, now), (list, sending), (hasAgents, workflows) ->
             val (thread, waiting) = row
             Around(
                 visibility, math, names, descriptor?.platform?.os == "windows", descriptor?.capability("windowsDrivePaths")?.let { it.toString() == "true" },
-                thread, waiting, hasAgents, online, list, sending, now, null, fold,
+                thread, waiting, hasAgents, workflows, online, list, sending, now, null, fold,
             )
         }.combine(next) { around, next -> around.copy(next = next) }.combine(Language.locales) { around, locales -> around.copy(locales = locales) }
     }
@@ -382,6 +386,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val runs = latest?.takeIf { since != null && it.unsettled }?.let { opened.runs + it.runId } ?: opened.runs
         var display = FeedDisplay(
             around.visibility, runs, opened.groups, opened.steps, opened.revealed, around.windowsHost, hasAgents, host.environmentId, around.waiting,
+            workflowCounts = around.workflows,
             waitsForUser = state.requests.any { it.status == "pending" && it.kind != "auth_refresh" },
         )
         val ended = going.takeIf { it != state.activeRun?.id }
