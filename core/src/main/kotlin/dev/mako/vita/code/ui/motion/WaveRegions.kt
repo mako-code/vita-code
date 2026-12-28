@@ -9,20 +9,26 @@ private val Drifter.bounds: IntRect
         return IntRect(at.x - reach, at.y - reach, at.x + ceil(at.size.width).toInt() + reach, at.y + ceil(at.size.height).toInt() + reach)
     }
 
-internal class WaveRegion(val bounds: IntRect, val elements: List<Drifter>)
+internal class WaveRegion(val bounds: IntRect, val elements: List<Drifter>, val buffer: IntRect)
 
 internal fun separateWaves(all: List<Drifter>, width: Int, height: Int): List<WaveRegion> {
     val areas = all.map { it.bounds }
+    var top = 0
     return waveRegions(areas, width, height).map { area ->
-        WaveRegion(area, all.filterIndexed { index, _ -> area.overlaps(areas[index]) })
+        // Keep the dither pattern in screen coordinates when the two strips share a buffer.
+        val x = area.left and 7
+        val y = top + ((area.top - top) and 7)
+        val buffer = IntRect(x, y, x + area.width, y + area.height)
+        top = buffer.bottom
+        WaveRegion(area, all.filterIndexed { index, _ -> area.overlaps(areas[index]) }, buffer)
     }
 }
 
 /**
  * A small animated sign in the composer can be thousands of pixels below the
- * header. Give them separate buffers only if the empty band spans at least half
- * the picture and costs at least a MiB per RGBA buffer. Split between complete
- * drawings, keeping reflections and overlapping elements on the same layer.
+ * header. Split the drawing into two layers sharing one buffer only when the gap
+ * spans at least half of the picture and costs at least a MiB per RGBA buffer.
+ * Keep reflections and overlapping elements on the same layer.
  * Calculated once when the window hands off, never on an animation frame.
  */
 internal fun waveRegions(areas: List<IntRect>, width: Int, height: Int): List<IntRect> {

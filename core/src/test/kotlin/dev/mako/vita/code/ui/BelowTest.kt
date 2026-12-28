@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.withSave
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.motion.Beat
 import dev.mako.vita.code.ui.motion.Below
@@ -41,7 +40,7 @@ import dev.mako.vita.code.ui.motion.Drifter
 import dev.mako.vita.code.ui.motion.LocalBelow
 import dev.mako.vita.code.ui.motion.Wave
 import dev.mako.vita.code.ui.motion.WaveBody
-import dev.mako.vita.code.ui.motion.drawBeneath
+import dev.mako.vita.code.ui.motion.drawStrips
 import dev.mako.vita.code.ui.motion.lights
 import dev.mako.vita.code.ui.motion.mirrorsWave
 import dev.mako.vita.code.ui.motion.rememberLoop
@@ -96,17 +95,30 @@ class BelowTest {
 
         /** Off where frames are only counted, and nobody looks at what lies under the window. */
         var paints = true
+        private var packed: Bitmap? = null
         private fun paint(all: List<Drifter>) {
             val parts = separateWaves(all, picture.width, picture.height)
             if (height == 880) assertEquals("separate header and progress", 2, parts.size)
+            var high = 0
+            for (part in parts) {
+                val area = part.bounds
+                val crop = part.buffer
+                assertEquals(area.size, crop.size)
+                assertEquals("horizontal dither phase", 0, (area.left - crop.left) and 7)
+                assertEquals("vertical dither phase", 0, (area.top - crop.top) and 7)
+                assertTrue("the strips cannot overlap or waste the gap", crop.top - high in 0..7)
+                assertTrue(crop.right <= picture.width && crop.bottom <= picture.height)
+                high = crop.bottom
+            }
+            val width = parts.maxOf { it.buffer.right }
+            val pixels = packed?.takeIf { it.width >= width && it.height >= high }
+                ?: Bitmap.createBitmap(width, high, Bitmap.Config.ARGB_8888).also { packed = it }
+            CanvasDrawScope().drawStrips(Canvas(pixels), parts)
             val canvas = Canvas(picture)
             for (part in parts) {
                 val area = part.bounds
-                canvas.withSave {
-                    clipRect(area.left, area.top, area.right, area.bottom)
-                    translate(area.left.toFloat(), area.top.toFloat())
-                    CanvasDrawScope().drawBeneath(this, part.elements, area.left, area.top)
-                }
+                val source = with(part.buffer) { android.graphics.Rect(left, top, right, bottom) }
+                canvas.drawBitmap(pixels, source, android.graphics.Rect(area.left, area.top, area.right, area.bottom), null)
             }
         }
         override fun open(all: List<Drifter>): Boolean { opened++; paint(all); return true }
