@@ -33,7 +33,11 @@ internal val RpcException.saysMissing: Boolean get() = "$message $error".let { s
 class Glimpse(val state: ThreadState, val words: String?)
 
 /** A thread as it was read, and its [row] in the list from before that. News of a later row may be missing in [state]. */
-internal class Glance(val state: ThreadState, val row: ThreadShell?)
+internal class Glance(
+    val state: ThreadState, val row: ThreadShell?,
+    /** Only set on a shared result. A reader with newer news can wait for this copy to expire. */
+    val sharedUntilNanos: Long? = null,
+)
 
 /**
  * Looks at conversations now and then, for whoever shows a line about them and not the conversation. A followed thread
@@ -41,9 +45,7 @@ internal class Glance(val state: ThreadState, val row: ThreadShell?)
  * something happened, so only then is it looked at again.
  */
 internal class Glances(private val connection: EnvironmentConnection, private val scope: CoroutineScope, private val every: Long = 3_000) {
-    private class Seen(val at: Long, val glance: Glance)
-
-    private val seen = ConcurrentHashMap<String, Seen>()
+    private val seen = ConcurrentHashMap<String, Glance>()
     private val looking = ConcurrentHashMap<String, Mutex>()
 
     /** The recent part of a thread as it is now, or was a moment ago when somebody else asked. Null when it can't be had. */
@@ -51,16 +53,17 @@ internal class Glances(private val connection: EnvironmentConnection, private va
 
     /** Like [look], for whoever has to know which news it holds. */
     suspend fun glance(threadId: String): Glance? = looking.getOrPut(threadId, ::Mutex).withLock {
-        seen[threadId]?.takeIf { System.nanoTime() - it.at < FreshMs * 1_000_000 }?.let { return it.glance }
+        val shared = seen[threadId]
+        if (shared?.sharedUntilNanos?.let { System.nanoTime() < it } == true) return shared
         val row = connection.shell.value.threads[threadId]
-        val glance = Glance(page(threadId) ?: return null, row)
-        val now = Seen(System.nanoTime(), glance)
-        seen[threadId] = now
+        val state = page(threadId) ?: return null
+        val saved = Glance(state, row, System.nanoTime() + FreshMs * 1_000_000)
+        seen[threadId] = saved
         scope.launch {
             delay(FreshMs)
-            seen.remove(threadId, now)
+            seen.remove(threadId, saved)
         }
-        glance
+        Glance(state, row)
     }
 
     /** A server from before pages has none, so there the thread is followed until it has said what it is. */

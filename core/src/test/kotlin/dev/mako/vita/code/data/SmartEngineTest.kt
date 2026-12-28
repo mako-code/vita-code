@@ -578,19 +578,27 @@ class SmartEngineTest {
     @Test
     fun `news that came after a shared look still get their line`() = HelperComputer().use { mac ->
         val row = mac.thread("work", "Fix the crash", reply = null, ageMs = HelperComputer.UnderWayMs)
+        row.turns.last().say("Finding the project.")
         mac.agent = { it.answer("Currently: Reading the parser\nNext: Run the tests") }
         engine(mac) { smart, host ->
             until("ready") { smart.ready.value && "work" in host.shell.value.threads }
             val before = host.shell.value.threads.getValue("work")
-            // Somebody else looks just before the agent does something. Then its row stands still.
-            host.look("work")
+            // Another screen has cached enough work for an update. New work then
+            // arrives. The first and only request should already include it.
+            checkNotNull(host.look("work"))
             delay(5)
-            row.turns.last().say("Reading the parser.")
+            row.turns.last().say(" Reading the parser.")
             until("the new row") { host.shell.value.threads["work"] != before }
             val key = ThreadKey("mac", "work")
             val leave = smart.follow(key)
-            until("a line", 20_000) { smart.progress(key) == ProgressLine("Reading the parser") }
-            leave()
+            try {
+                until("a line", 20_000) { smart.progress(key) == ProgressLine("Reading the parser") }
+                val prompt = mac.helpers.single().prompts.single()
+                assertTrue(prompt, "Reading the parser." in prompt)
+                assertEquals(1, mac.asked("message.dispatch").size)
+            } finally {
+                leave()
+            }
             until("put away") { mac.leftBehind().isEmpty() }
         }
     }

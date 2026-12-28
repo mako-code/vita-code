@@ -234,9 +234,16 @@ internal class SmartProgress(
                 synchronized(this@SmartProgress) {
                     follow.asking = null
                     if (follow.handoff != null || !help.allows(SmartFeature.Progress) || follows[follow.thread] !== follow ||
-                        runNow(follow) != runId || glance.state.activeRun?.id != runId) return@synchronized
+                        runNow(follow) != runId) return@synchronized
+                    // A shared copy can already be old enough to miss the newest step. Wait out
+                    // its short lifetime instead of spending this update on the previous work.
+                    if (glance.sharedUntilNanos != null && glance.row != row) {
+                        follow.lookAgain = glance.sharedUntilNanos
+                        return@synchronized
+                    }
+                    if (glance.state.activeRun?.id != runId) return@synchronized
                     consider(follow, glance.state, now, every)
-                    // Still due after that, so there was nothing new in it. A shared look can be older than the row is now.
+                    // Still due after that, so there was nothing new in it.
                     follow.seen = glance.row.takeIf { follow.pacer.due(now, runId, startedAt, every) }
                 }
             }
