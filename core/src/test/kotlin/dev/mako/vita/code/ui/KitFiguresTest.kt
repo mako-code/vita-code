@@ -1,5 +1,6 @@
 package dev.mako.vita.code.ui
 
+import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import dev.mako.vita.code.ui.kit.ClockWords
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.kit.dayWords
 import dev.mako.vita.code.ui.theme.Vita
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
@@ -21,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -28,6 +31,27 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w400dp-h300dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KitFiguresTest {
+    @Test
+    fun `a running time stops waking every second once it shows only minutes`() {
+        var time = 3_599_000L
+        var reads = 0
+        val room = Showroom { Stand(true) { Ticking(since = 0) { reads++; time } } }
+        try {
+            val looper = shadowOf(Looper.getMainLooper())
+            val before = reads
+            time = 3_600_000L
+            looper.idleFor(Duration.ofSeconds(2))
+            room.frames()
+            assertEquals("the change of hour", before + 1, reads)
+            time = 3_660_000L
+            looper.idleFor(Duration.ofSeconds(59))
+            room.frames()
+            assertEquals("the next minute", before + 2, reads)
+        } finally {
+            room.end()
+        }
+    }
+
     @Test
     fun `figures roll inside their own line, and an evening begins at six`() {
         var time by mutableStateOf("4:30")

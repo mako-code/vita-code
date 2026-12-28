@@ -432,8 +432,8 @@ interface ThreadWords {
     fun steps(sentences: List<String>): String =
         list(sentences.mapIndexed { index, one -> if (index == 0) one else one.replaceFirstChar { it.lowercaseChar() } })
 
-    /** Whole units of time, from the largest to the smallest. Null leaves a unit out. */
-    fun time(hours: Long?, minutes: Long?, seconds: Long?): String =
+    /** Whole units, largest first. Null omits a unit. A ticking label is only useful until its next update. */
+    fun time(hours: Long?, minutes: Long?, seconds: Long?, ticking: Boolean = false): String =
         listOfNotNull(hours?.let { "${it}h" }, minutes?.let { "${it}m" }, seconds?.let { "${it}s" }).joinToString(" ")
     fun seconds(seconds: Double, digits: Int): String = decimal(seconds, digits, digits) + "s"
     fun milliseconds(milliseconds: Long): String = "${milliseconds}ms"

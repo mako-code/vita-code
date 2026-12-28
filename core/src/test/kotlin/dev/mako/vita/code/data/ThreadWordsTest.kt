@@ -83,10 +83,12 @@ class ThreadWordsTest {
         assertEquals("4.0s", live.seconds(4.0, 1))
         assertEquals("4ms", live.milliseconds(4))
         assertEquals("4m 4s", live.time(null, 4, 4))
+        assertEquals("4m 4s", live.time(null, 4, 4, ticking = true))
         assertEquals("4h 4m", live.time(4, 4, null))
         assertEquals("4.2s", live.seconds(4.2, 1))
         current = app.createConfigurationContext(Configuration(english.configuration).apply { setLocale(Locale.GERMAN) }).resources
         assertTrue(live.seconds(4.2, 1).startsWith("4,2"))
+        assertEquals(live.time(2, 15, null), live.time(2, 15, null, ticking = true))
         current = english
         assertEquals("4.2s", live.seconds(4.2, 1))
     }

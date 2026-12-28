@@ -436,12 +436,14 @@ class ThreadWordsResources(private val resources: () -> Resources) : ThreadWords
     private inline fun duration(key: Duration, format: () -> String): String =
         durations[key] ?: format().also { durations.put(key, it) }
 
-    override fun time(hours: Long?, minutes: Long?, seconds: Long?): String {
-        val key = Clock(locale, hours, minutes, seconds)
-        return duration(key) {
+    override fun time(hours: Long?, minutes: Long?, seconds: Long?, ticking: Boolean): String {
+        val language = locale
+        fun label(): String {
             val parts = listOfNotNull(hours?.let { Measure(it, MeasureUnit.HOUR) }, minutes?.let { Measure(it, MeasureUnit.MINUTE) }, seconds?.let { Measure(it, MeasureUnit.SECOND) })
-            MeasureFormat.getInstance(key.locale, MeasureFormat.FormatWidth.NARROW).formatMeasures(*parts.toTypedArray())
+            return MeasureFormat.getInstance(language, MeasureFormat.FormatWidth.NARROW).formatMeasures(*parts.toTypedArray())
         }
+        // A running clock would displace useful history entries with every passing second.
+        return if (ticking) label() else duration(Clock(language, hours, minutes, seconds)) { label() }
     }
 
     // Set by its own formatter, because the one for several units drops a zero after the point.

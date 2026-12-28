@@ -60,6 +60,7 @@ import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.onward
+import dev.mako.vita.code.ui.tickingTime
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.menu.OriginPart
 import dev.mako.vita.code.ui.menu.menuPart
@@ -282,7 +283,7 @@ private fun Running(since: Long, color: Color, clock: () -> Long, fine: Boolean)
     // The longest it says before and after the first hour. The name beside it keeps its lines while it counts. With large text none is beside it.
     val beside = fine && LocalDensity.current.fontScale < LargeText
     val room = remember(beside, LocalConfiguration.current) { if (beside) listOf(3_599_000L, 86_340_000L).map(::formatDuration) else emptyList() }
-    Figures(if (fine) formatDuration(seconds * 1000) else sayElapsed(seconds), Vita.type.value.copy(fontWeight = FontWeight(500)), up = true, color = color, clock = true, room = room, on = Vita.colors.raised)
+    Figures(if (fine) tickingTime(seconds * 1000) else sayElapsed(seconds), Vita.type.value.copy(fontWeight = FontWeight(500)), up = true, color = color, clock = true, room = room, on = Vita.colors.raised)
 }
 
 /** The agent's own list, using the same scale as the conversation. */
