@@ -204,6 +204,25 @@ class ProgressLinesTest {
         assertTrue("approval cleared without a sequence change", pacer.reserve(now + 71_000, answered, 30)!!.entries.contains("searched the web: layout"))
     }
 
+    @Test fun aSummaryFollowsTheWorkSeenWhenItWasRequested() {
+        val task = PlanStep(text = "Run tests", status = "running")
+        val item = state.items.last().copy(type = "todo_list", runId = "r1", ordinal = 10, steps = listOf(task))
+        val working = state.copy(items = state.items + item)
+        val now = working.activeRun!!.startedAt!! + 10_000
+        val pacer = ProgressPacer()
+        val offer = pacer.reserve(now, working, 30)!!
+        val line = ProgressLine("Checking the login", position = offer.position)
+        fun plan(vararg steps: PlanStep) = TaskList("r1", steps.toList(), null, now).position
+        assertEquals(line, line.at(plan(task.copy(durationMs = 900))))
+        assertNull("the first plan replaced the guess", ProgressLine("Reading").at(plan(task)))
+        assertNull("same count but new work", line.at(plan(task.copy(text = "Read logs"))))
+        assertNull("same name but the next task", line.at(plan(task.copy(status = "completed"), task)))
+        assertNull("the plan was cleared", line.at(null))
+        val next = working.copy(items = state.items + item.copy(steps = listOf(task.copy(text = "Read logs"))))
+        assertNull("changing steps does not spend another request", pacer.reserve(now + 1_000, next, 30))
+        assertEquals(plan(task.copy(text = "Read logs")), pacer.reserve(now + 30_000, next, 30)?.position)
+    }
+
     @Test fun aRunWithoutAStartTimeGetsItsFirstLineWhenOldEnough() {
         val screen = state.copy(runs = listOf(state.activeRun!!.copy(startedAt = null)))
         val pacer = ProgressPacer()

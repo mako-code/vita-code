@@ -122,7 +122,7 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
         trouble != null -> NowLine(NowLine.Kind.Trouble, trouble)
         started != null && waits -> NowLine(NowLine.Kind.Waiting, ThreadWords.current.waitingForYou(), started, running)
         asked != null -> NowLine(NowLine.Kind.Waiting, asked, started, running)
-        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key, runId), steps?.plan?.current?.text ?: doing) ?: ThreadWords.current.thinking(), started, running)
+        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key, runId)?.at(plan?.position), steps?.plan?.current?.text ?: doing) ?: ThreadWords.current.thinking(), started, running)
         background != null -> NowLine(NowLine.Kind.Working, background, null, running)
         running > 0 -> NowLine(NowLine.Kind.Working, many(R.plurals.thread_active_agents, running), null, running)
         else -> null
@@ -266,13 +266,20 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
         val main = host.doing
         val waits = main?.kind == NowLine.Kind.Waiting
         val list = plan
-        val step = if (activeSteps) list?.current?.text else null
+        val activePlan = list?.takeIf { activeSteps }
+        val step = activePlan?.current?.text
+        val latest = progress?.at(activePlan?.position)
         val current = when {
             since == null || trouble != null -> null
             waits -> main.text
-            else -> progress?.current ?: doing ?: step ?: main?.text ?: ThreadWords.current.thinking()
+            else -> latest?.current ?: step ?: doing ?: main?.text ?: ThreadWords.current.thinking()
         }
-        if (current != null) ProgressStory(current, earlier, waits)
+        if (current != null) {
+            val history = if (progress != null && latest == null && !waits) {
+                (listOf(progress.current) + earlier).filterNot { it == current }.take(2)
+            } else earlier
+            ProgressStory(current, history, waits)
+        }
         if (ended != null && trouble == null) TurnResult(host, view, ended, close)
         val nothing = ended == null && since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
         if (nothing && trouble == null) Text(say(R.string.thread_nothing_goes_on), Vita.type.body, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.muted)

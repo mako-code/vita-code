@@ -254,7 +254,7 @@ internal class SmartProgress(
     private fun consider(follow: Follow, state: ThreadState, now: Long, every: Int) {
         val run = state.activeRun ?: return
         val offer = follow.pacer.reserve(now, state, every) ?: return
-        val previous = line(follow.thread, run.id)
+        val previous = line(follow.thread, run.id)?.at(offer.position)
         val prompt = WritingPrompts.progress(ProgressLines.request(state, run.id), offer.entries, previous)
         val slot = follow.slot?.takeIf { it.runId == run.id } ?: ProgressSlot(run.id).also { closeSlot(follow); follow.slot = it }
         follow.asking = scope.launch(Dispatchers.Default) { ask(follow, slot, prompt, previous, offer) }
@@ -287,7 +287,7 @@ internal class SmartProgress(
             withTimeout(LineMs) {
                 // Shown once it is whole. Words that grow while they are read are what makes it restless.
                 val reply = helper.write(computer, SmartFeature.Progress, prompt, slot) { }
-                show(follow, slot, ProgressLines.after(reply, previous))
+                show(follow, slot, ProgressLines.after(reply, previous)?.copy(position = offer.position))
             }
         } catch (_: SmartBusy) {
             notSent(follow, offer)

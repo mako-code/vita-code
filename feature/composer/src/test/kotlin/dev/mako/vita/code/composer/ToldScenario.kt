@@ -47,7 +47,7 @@ internal abstract class Told(private val look: String) : WritingTest(look = look
     }
 
     /** Waits until the summary stands there, and no longer. */
-    protected fun tells() = with(stage) { smart.tells(Now); until("the summary") { sees(Now) }; repeat(30) { turn(1) } }
+    protected fun tells() = with(stage) { smart.tells(Now, position = film.now.steps?.plan?.position); until("the summary") { sees(Now) }; repeat(30) { turn(1) } }
 }
 
 /** Frames enough for a line to come. */
@@ -151,11 +151,22 @@ internal class ToldTouchTest : Told("+w320dp-h640dp") {
         assertEquals(1, nowOpened)
         finger("Steps", 1f, 1f)
         assertEquals(2, stepsOpened)
+        // Reading time belongs to this step. The checklist can move on before the next summary.
+        val next = plan.copy(steps = listOf(PlanStep("b", "Validate the screenshots", "completed"), PlanStep("c", "Check screen reader labels", "running")))
+        film.now.steps = DockSteps(next, "Current step", "Steps", "1 of 2 done")
+        turn(800)
+        assertTrue("current step: ${words()}", sees("Check screen reader labels"))
+        assertFalse("The previous summary is now history", sees(Now))
+        assertFalse(sees("Live progress"))
+        shot("progress-step-changed")
+        smart.tells(Next, position = next.position)
+        turn(800)
+        assertTrue("The new step has its own update: ${words()}", sees(Next))
         smart.tells(null)
         turn(800)
-        assertTrue("${words()}", sees("Validate the screenshots"))
+        assertTrue("${words()}", sees("Check screen reader labels"))
         film.now.steps = null
         turn(800)
-        assertFalse(sees("Validate the screenshots"))
+        assertFalse(sees("Check screen reader labels"))
     }
 }

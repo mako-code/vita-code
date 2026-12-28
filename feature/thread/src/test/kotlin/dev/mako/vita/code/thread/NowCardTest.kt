@@ -4,6 +4,8 @@ import dev.mako.vita.code.data.NoSmart
 import dev.mako.vita.code.data.Smart
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.protocol.BackgroundTask
+import dev.mako.vita.protocol.ProgressLine
+import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.ThreadState
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
@@ -211,6 +213,33 @@ class NowCardTest {
         state(script.state())
         assertTrue("${words()}", placesInPane(now, say(R.string.thread_failed)).any { it.height > 0 })
         assertTrue(placesInPane(now, say(R.string.thread_completed_2)).isEmpty())
+    }
+
+    @Test
+    fun `a step change moves the previous summary into history without waiting for another one`() = with(stage) {
+        val probe = object : Smart by NoSmart {
+            override fun progress(thread: ThreadKey, runId: String?) =
+                ProgressLine("Checking the signature", "Signing", StepPosition(0, "Verify release"))
+            override fun earlierProgress(thread: ThreadKey, runId: String) = listOf("Built the app", "Read the changes")
+        }
+        graph.javaClass.getDeclaredField("smart").apply { isAccessible = true }.set(graph, probe)
+        val script = Script().apply {
+            turn("Check the release")
+            plan("Verify release" to "running", "Check TalkBack" to "pending")
+            read("/project/App.kt", "running")
+        }
+        show(Script.shell(), script.state())
+        assertEquals("Signing", host.doing?.text)
+        tap("Reading App.kt")
+        val now = say(R.string.thread_now)
+        assertTrue(placeInPane(now, "Checking the signature").top < placeInPane(now, "Built the app").top)
+        script.plan("Verify release" to "completed", "Check TalkBack" to "running")
+        state(script.state())
+        assertEquals("Check TalkBack", host.doing?.text)
+        assertTrue(placeInPane(now, "Check TalkBack").top < placeInPane(now, "Checking the signature").top)
+        assertTrue(placeInPane(now, "Checking the signature").top < placeInPane(now, "Built the app").top)
+        assertTrue(placesInPane(now, "Read the changes").isEmpty())
+        shot("progress-current-and-history")
     }
 
     @Test

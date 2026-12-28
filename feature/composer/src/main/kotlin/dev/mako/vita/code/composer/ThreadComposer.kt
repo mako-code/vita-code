@@ -772,7 +772,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             var since = if (value == null) 0L else SystemClock.uptimeMillis()
             snapshotFlow { graph.smart.progress(key, activeRun.id) }.collectLatest { next ->
                 if (next == value) return@collectLatest
-                if (next != null && value != null) delay(since + StandsMs - SystemClock.uptimeMillis())
+                if (next != null && value != null && next.position == value?.position) {
+                    delay(since + StandsMs - SystemClock.uptimeMillis())
+                }
                 value = next
                 since = SystemClock.uptimeMillis()
             }
@@ -831,7 +833,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         shape.free = !asks && offer == null && edit == null && own.notice == null && blocked == null && feedback == null && control.stop == null && may
     }
     val steps = now.steps?.takeIf { !asks && activeRun != null && it.plan.belongsTo(activeRun) }
-    val summary = if (asks || !control.running) null else telling?.let { NowLine(NowLine.Kind.Told, it.current) }
+    // A step change takes effect even during the minimum reading time for a helper line.
+    val summary = if (asks || !control.running) null else telling?.at(steps?.plan?.position)?.let { NowLine(NowLine.Kind.Told, it.current) }
         ?: steps?.plan?.current?.text?.takeIf { it.isNotBlank() }?.let { NowLine(NowLine.Kind.Working, it) }
     // What is asked of the user has the place of these lines.
     val line = now.line.takeIf { !asks }

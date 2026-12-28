@@ -3,7 +3,14 @@ package dev.mako.vita.protocol
 import java.lang.ref.WeakReference
 
 /** What a working agent does now. */
-data class ProgressLine(val current: String, /** [current] in a few words, for a single narrow line. */ val short: String? = null)
+data class ProgressLine(
+    val current: String,
+    /** [current] in a few words, for a single narrow line. */
+    val short: String? = null,
+    val position: StepPosition? = null,
+) {
+    fun at(step: StepPosition?): ProgressLine? = takeIf { position == step }
+}
 
 /** A tool call in English, for a model to read. Null when it is not one of T3's own tools. */
 internal fun toolWords(item: TurnItem): String? {
@@ -202,7 +209,7 @@ class ProgressPacer {
     private var firstSeen = 0L
     /** A busy helper can decline the work before any request goes out. Only that reservation
      * can be returned. Replies that fail after dispatch still count towards the interval. */
-    class Offer internal constructor(val entries: List<String>, private val undo: () -> Unit) {
+    class Offer internal constructor(val entries: List<String>, val position: StepPosition?, private val undo: () -> Unit) {
         fun notSent() = undo()
     }
 
@@ -227,7 +234,9 @@ class ProgressPacer {
         val log = entries ?: return null
         if (!ask(now, run.id, run.startedAt, log, every)) return null
         val reserved = last
-        return Offer(log) { if (last === reserved) last = previous }
+        // Capture the step when asking. A slow reply may arrive after the checklist moves on.
+        val position = state.taskList()?.takeIf { it.belongsTo(run) }?.position
+        return Offer(log, position) { if (last === reserved) last = previous }
     }
 
     private fun waited(now: Long, startedAt: Long?, every: Int) =

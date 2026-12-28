@@ -19,6 +19,7 @@ import dev.mako.vita.code.ui.LocalLifted
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.StartKind
 import dev.mako.vita.code.ui.StartPoint
+import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.formatReference
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.play.How
@@ -46,7 +47,9 @@ internal class PlayedSmart : Smart by NoSmart {
 
     private var told by androidx.compose.runtime.mutableStateOf<dev.mako.vita.code.data.ProgressLine?>(null)
     /** The summary of the turn that runs, as Live progress writes it. */
-    fun tells(now: String?, short: String? = null) { told = now?.let { dev.mako.vita.code.data.ProgressLine(it, short) } }
+    fun tells(now: String?, short: String? = null, position: StepPosition? = null) {
+        told = now?.let { dev.mako.vita.code.data.ProgressLine(it, short, position) }
+    }
     override fun progress(thread: ThreadKey, runId: String?) = told
 
     private fun begin(key: String, what: String) = task(key).also { asked += key to what; it.put("error", null as String?); it.put("running", true) }

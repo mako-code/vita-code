@@ -2,7 +2,10 @@ package dev.mako.vita.code.data
 
 import android.app.Application
 import dev.mako.vita.protocol.HelperThreads
+import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.TurnItem
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
@@ -431,15 +434,22 @@ class SmartEngineTest {
         }
         engine(mac) { smart, host ->
             val key = ThreadKey("mac", "work")
-            val state = MutableStateFlow(host.thread("work").first { it.live })
-            val line = ProgressLine("Running tests")
+            val screen = host.thread("work").first { it.live && it.activeRun != null }
+            fun onStep(label: String) = screen.copy(items = screen.items + TurnItem(
+                "plan", "todo_list", "work", screen.activeRun!!.id, ordinal = 100, status = "running",
+                updatedAt = 1, steps = listOf(PlanStep(text = label, status = "running")),
+            ))
+            val state = MutableStateFlow(onStep("Run tests"))
+            val line = ProgressLine("Running tests", position = StepPosition(0, "Run tests"))
             val leaveChat = smart.follow(key, state = state)
             try {
                 until("helper started", 20_000) { sent.count == 0L }
+                state.value = onStep("Read logs")
                 leaveChat()
                 val leaveHome = smart.follow(key)
                 reply.countDown()
-                until("Home shows the same request") { smart.progress(key) == line }
+                until("the reply still describes the step that prompted it") { smart.progress(key) == line }
+                assertNull(smart.progress(key)?.at(StepPosition(0, "Read logs")))
                 assertEquals(1, mac.asked("message.dispatch").size)
                 leaveHome()
                 assertNull(smart.progress(key))
