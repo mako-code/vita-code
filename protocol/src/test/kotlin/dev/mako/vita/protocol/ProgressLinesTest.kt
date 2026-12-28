@@ -211,4 +211,13 @@ class ProgressLinesTest {
         assertNull(pacer.ask(20_000 + ProgressLines.FirstAfterMs - 1, screen, 30))
         assertEquals(ProgressLines.log(screen, "r1"), pacer.ask(20_000 + ProgressLines.FirstAfterMs, screen, 30))
     }
+
+    @Test fun liveProgressKeepsACompleteLastThoughtWhenItsStartIsClipped() {
+        val tail = "a".repeat(319)
+        val thought = state.items.first { it.type == "reasoning" }
+        val run = state.copy(items = listOf(thought.copy(text = "Earlier 👋$tail")))
+        assertEquals("thinking: \"$tail\"", ProgressLines.log(run, "r1").single())
+        val fits = run.copy(items = listOf(thought.copy(text = "👋" + tail.drop(1))))
+        assertEquals("thinking: \"👋${tail.drop(1)}\"", ProgressLines.log(fits, "r1").single())
+    }
 }

@@ -107,4 +107,10 @@ class NotificationSummariesTest {
         assertNull(NotificationSummaries.clean("```\n```"))
         assertNull(NotificationSummaries.clean("<summary></summary>"))
     }
+
+    @Test fun aLongUnbrokenWordStopsBeforeASplitCharacter() {
+        val text = "字".repeat(NotificationSummaries.Longest - 2)
+        assertEquals("$text…", NotificationSummaries.clean("${text}👋。"))
+        assertEquals("${text}👋", NotificationSummaries.clean("${text}👋"))
+    }
 }

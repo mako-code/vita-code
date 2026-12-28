@@ -47,21 +47,44 @@ class TurnSpan(val runId: String, val items: List<TurnItem>, private val askedBe
 
     /** The work in a few words a step. */
     fun steps(most: Int = 30): List<String> {
-        val all = items.filter { !it.isWorkspacePreparation }.mapNotNull { item ->
+        if (most <= 0) return emptyList()
+        val steps = RecapSteps(most)
+        for (item in items) {
+            if (item.isWorkspacePreparation) continue
             when (item.type) {
-                "command_execution" -> "ran: " + (commandLine(item) ?: item.title ?: "a command") + item.exitCode?.takeIf { it != 0 }?.let { " (exit $it)" }.orEmpty()
-                "file_change" -> "edited: " + (item.fileName ?: item.title ?: "a file") +
-                    listOfNotNull(item.additions?.let { "+$it" }, item.deletions?.let { "-$it" }).joinToString(" ").let { if (it.isEmpty()) "" else " ($it)" }
-                "dynamic_tool" -> "tool: " + (toolWords(item) ?: item.title ?: item.toolName?.substringAfterLast("__") ?: "a tool")
-                "web_search" -> "searched the web" + item.title?.let { ": $it" }.orEmpty()
-                "file_search" -> "searched files" + item.title?.let { ": $it" }.orEmpty()
-                "subagent" -> "subagent: " + (item.title ?: "a task")
-                "proposed_plan" -> "proposed a plan"
-                "error" -> "error: " + (item.failure.obj()?.get("message").str() ?: "failed")
-                else -> null
-            }?.replace('\n', ' ')?.take(140)
+                "command_execution" -> steps.add {
+                    "ran: " + (commandLine(item) ?: item.title ?: "a command") +
+                        item.exitCode?.takeIf { it != 0 }?.let { " (exit $it)" }.orEmpty()
+                }
+                "file_change" -> steps.add {
+                    val counts = listOfNotNull(item.additions?.let { "+$it" }, item.deletions?.let { "-$it" })
+                    "edited: " + (item.fileName ?: item.title ?: "a file") +
+                        if (counts.isEmpty()) "" else counts.joinToString(" ", " (", ")")
+                }
+                "dynamic_tool" -> steps.add { "tool: " + (toolWords(item) ?: item.title ?: item.toolName?.substringAfterLast("__") ?: "a tool") }
+                "web_search" -> steps.add { "searched the web" + item.title?.let { ": $it" }.orEmpty() }
+                "file_search" -> steps.add { "searched files" + item.title?.let { ": $it" }.orEmpty() }
+                "subagent" -> steps.add { "subagent: " + (item.title ?: "a task") }
+                "proposed_plan" -> steps.add { "proposed a plan" }
+                "error" -> steps.add { "error: " + (item.failure.obj()?.get("message").str() ?: "failed") }
+            }
         }
-        return if (all.size <= most) all else all.take(most - 1) + "…and ${all.size - most + 1} more steps"
+        return steps.result()
+    }
+
+    /** Count the rest of the work without formatting thousands of lines that the helper won't see. */
+    private class RecapSteps(private val most: Int) {
+        private var count = 0
+        private val lines = ArrayList<String>()
+
+        inline fun add(describe: () -> String) {
+            if (++count <= most) lines.add(describe().helperHead(140).replace('\n', ' '))
+        }
+
+        fun result(): List<String> {
+            if (count > most) lines[most - 1] = "…and ${count - most + 1} more steps"
+            return lines
+        }
     }
 }
 
@@ -123,7 +146,7 @@ object TurnRecaps {
     /** One paragraph without a label, quotes or Markdown around it. */
     fun clean(answer: String): String? {
         val text = answer.replace(recapTag, "").trim().replace(label, "").replace(recapMarks, "").replace(recapSpace, " ").trim().trim('"', '“', '”')
-        return if (text.isEmpty()) null else if (text.length <= 420) text else text.take(420).substringBeforeLast(' ') + "…"
+        return if (text.isEmpty()) null else if (text.length <= 420) text else text.helperHead(420).substringBeforeLast(' ') + "…"
     }
 
     fun encode(recaps: Map<String, TurnRecap>): String = JsonObject(recaps.mapValues { WireJson.encodeToJsonElement(TurnRecap.serializer(), it.value) }).toString()

@@ -111,4 +111,15 @@ class TurnRecapsTest {
         assertEquals("newer", TurnRecaps.newest(listOf(older, newer.copy(until = 118_000)), 120_000)?.text)
         assertNull(TurnRecaps.newest(listOf(newer.copy(until = 118_000)), 300_000))
     }
+
+    @Test fun recapLimitsKeepWholeCharactersAndCountOnlyDisplayedKinds() {
+        val file = item("a", "file_change", "r").copy(fileName = "a".repeat(131) + "📄.txt")
+        val unrelated = item("u", "user_message", "r")
+        val span = TurnSpan("r", List(200) { if (it % 2 == 0) file else unrelated })
+        assertEquals(listOf("edited: " + "a".repeat(131), "…and 99 more steps"), span.steps(2))
+        assertEquals(listOf("…and 100 more steps"), span.steps(1))
+        assertTrue(span.steps(0).isEmpty())
+        val text = "字".repeat(419)
+        assertEquals("$text…", TurnRecaps.clean("$text📄。"))
+    }
 }

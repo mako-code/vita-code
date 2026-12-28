@@ -5,6 +5,25 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Prompt and display limits count UTF-16 units. An edge that falls inside a pair loses one unit. */
+internal fun String.helperHead(limit: Int): String = when {
+    length <= limit -> this
+    limit <= 0 -> ""
+    this[limit - 1].isHighSurrogate() -> substring(0, limit - 1)
+    else -> substring(0, limit)
+}
+
+internal fun String.helperTail(limit: Int): String = when {
+    length <= limit -> this
+    limit <= 0 -> ""
+    this[length - limit].isLowSurrogate() -> substring(length - limit + 1)
+    else -> substring(length - limit)
+}
+
+/** The beginning and outcome of a long reply go to both recap and notification helpers. */
+internal fun String.helperReply(): String =
+    if (length <= 4_000) this else helperHead(1_500) + "\n[…]\n" + helperTail(2_500)
+
 /** One of the user's own earlier messages, so that a polished one keeps their names and style. */
 data class UserPrompt(val project: String, val thread: String, val text: String, val at: Long?)
 
@@ -76,9 +95,9 @@ object WritingPrompts {
             val by = startedBy?.let { " started_by=\"${PromptFence.attribute(it)}\"" }.orEmpty()
             appendLine("<turn status=\"${PromptFence.attribute(status ?: "completed")}\"$by>")
             val earlier = if (startedBy?.startsWith("itself") == true) arrayOf("from" to "an earlier turn") else emptyArray()
-            appendLine(PromptFence.block("user_prompt", prompt.take(1_500).ifBlank { "(not shown)" }, *earlier))
+            appendLine(PromptFence.block("user_prompt", prompt.helperHead(1_500).ifBlank { "(not shown)" }, *earlier))
             appendLine(PromptFence.block("steps", steps.joinToString("\n").ifBlank { "(no tools used)" }))
-            appendLine(PromptFence.block("final_reply", if (reply.length > 4_000) reply.take(1_500) + "\n[…]\n" + reply.takeLast(2_500) else reply.ifBlank { "(no reply)" }))
+            appendLine(PromptFence.block("final_reply", reply.helperReply().ifBlank { "(no reply)" }))
             appendLine("</turn>")
             append("Write the recap of this turn.")
         },
@@ -91,7 +110,7 @@ object WritingPrompts {
     private val time = DateTimeFormatter.ofPattern("EEE d MMM HH:mm", Locale.ENGLISH)
 
     private fun prompts(all: List<UserPrompt>, zone: ZoneId) = all.joinToString("\n\n") { prompt ->
-        "[${prompt.project} · ${prompt.thread}${prompt.at?.let { " · " + time.format(Instant.ofEpochMilli(it).atZone(zone)) } ?: ""}]\n${prompt.text.take(900)}"
+        "[${prompt.project} · ${prompt.thread}${prompt.at?.let { " · " + time.format(Instant.ofEpochMilli(it).atZone(zone)) } ?: ""}]\n${prompt.text.helperHead(900)}"
     }.ifBlank { "(no prompts available)" }
 
     /** Drafts the next message. */

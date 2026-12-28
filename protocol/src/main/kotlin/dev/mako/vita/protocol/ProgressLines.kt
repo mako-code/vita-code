@@ -69,7 +69,7 @@ object ProgressLines {
         val items = inOrder(state.items, runId)
         val lines = ArrayDeque<String>()
         val thought = items.lastOrNull { it.runId == runId && it.type == "reasoning" && !it.text.isNullOrBlank() }?.text
-        if (thought != null) lines.addFirst("thinking: \"${oneLine(thought.takeLast(320), 320)}\"")
+        if (thought != null) lines.addFirst("thinking: \"${oneLine(thought.helperTail(320), 320)}\"")
         // The request and the previous line can only reduce the final allowance in prompt().
         var left = PromptLimit - lines.sumOf { it.length + 1 }
         for (i in items.indices.reversed()) {
