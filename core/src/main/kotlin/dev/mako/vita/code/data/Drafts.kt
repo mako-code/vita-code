@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
@@ -471,6 +470,7 @@ class Drafts(
         live.remove(key) ?: before?.draft?.get()
     }
     private val saved = MutableStateFlow<Map<String, SavedDraft>>(emptyMap())
+    private val submitted = MutableStateFlow(saved.value)
     private val loaded = CompletableDeferred<Unit>()
     private val removedBeforeLoad = mutableListOf<Removal>()
 
@@ -511,19 +511,26 @@ class Drafts(
         scope.launch(io) {
             val first = vault.look(FileName, unread)
             val stored = readable((first as? Kept.Some)?.value.orEmpty())
+            submitted.value = stored
             take(stored, complete = first !is Kept.Unread)
             loaded.complete(Unit)
             // What is written from now on is kept, and the saved drafts join it when they can be read.
             if (first is Kept.Unread) launch {
                 take(readable((vault.await(FileName, unread) as? Kept.Some)?.value.orEmpty()), complete = true)
             }
-            // Also while somebody goes on writing or speaking without a pause.
-            saved.since(stored).conflate().collect {
-                delay(200)
-                // A full disk does not end saving. The vault keeps trying, with what is written by then.
-                vault.save(FileName, serializer) { saved.value }
+            // A forced save and a discard can happen between two reads of the editor.
+            // Observe both sides, even if the draft list goes from empty back to empty.
+            combine(saved, submitted) { drafts, sent -> drafts != sent }.collect { changed ->
+                if (!changed) return@collect
+                delay(200) // Keep saving even when typing continues without a pause.
+                if (saved.value != submitted.value) save()
             }
         }
+    }
+
+    // The vault reads the latest snapshot under its write lock, including on retries.
+    private fun save() = vault.save(FileName, serializer) {
+        saved.value.also { submitted.value = it }
     }
 
     /** What is written since is newer than what was saved. */
@@ -603,7 +610,7 @@ class Drafts(
                 saved.update { it.withDraft(draft.key, next) }
             }
         }
-        return vault.save(FileName, serializer) { saved.value }
+        return save()
     }
 
     private fun key(name: String) = name.substringBefore(':')
@@ -688,7 +695,7 @@ class Drafts(
         awaitLoaded()
         forget(environmentId)
         if (whole) withContext(io) {
-            vault.save(FileName, serializer) { saved.value }
+            save()
         }
     }
 

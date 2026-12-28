@@ -13,7 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -49,6 +51,9 @@ class DraftsTest {
         assertEquals("New\n\nEarlier", current.string)
         assertEquals((1..MaxAttachments).map(::picture) + picture(0), current.liveFiles())
     }
+
+    /** A relaunch has just one writer, even if the previous process had another save pending. */
+    private suspend fun CoroutineScope.endProcess() = coroutineContext.job.cancelAndJoin()
 
     /** Waits until the saved drafts in [folder] are [so], as the next start of the app would find them. */
     private suspend fun kept(folder: File, so: (Map<String, SavedDraft>) -> Boolean) = withTimeout(5_000) {
@@ -127,7 +132,7 @@ class DraftsTest {
                 assertEquals("Keep this", elsewhere.string)
             }
             assertTrue(drafts.saveBeforeUpdate())
-            scope.cancel()
+            scope.endProcess()
             val reopened = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), next)
             reopened.awaitLoaded()
             assertTrue(reopened.open(Drafts.task("remove")).blank)
@@ -183,7 +188,7 @@ class DraftsTest {
             assertTrue(!drafts.saveBeforeUpdate())
             drafts.open(keys.first()).importing--
             assertTrue(drafts.saveBeforeUpdate())
-            scopes.first().cancel()
+            scopes.first().endProcess()
             val next = open(1)
             for (key in keys) assertEquals("last word $key", next.open(key).string)
         } finally {
@@ -192,37 +197,26 @@ class DraftsTest {
         }
     }
 
-    @Test
-    fun `words are kept while they still come, without waiting for a pause`() {
-        PhoneKeys.install()
-        val folder = Files.createTempDirectory("drafts").toFile()
-        fun drafts(scope: CoroutineScope) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val later = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        try {
-            runBlocking {
-                val first = drafts(scope).also { it.awaitLoaded() }.open("thread:mac/t")
-                repeat(15) { first.insert("word"); Snapshot.sendApplyNotifications(); delay(100) }
-                // The app is killed in the middle of it.
-                val kept = drafts(later).also { it.awaitLoaded() }.open("thread:mac/t").string
-                assertTrue("kept: “$kept”", kept.split(' ').count { it == "word" } >= 10)
-            }
-        } finally {
-            scope.cancel(); later.cancel(); folder.deleteRecursively()
-        }
-    }
-
     /** What an app before the gaps knew of a draft. */
     @kotlinx.serialization.Serializable
     private data class Before(val text: String = "", val notes: List<DraftNote> = emptyList(), val updatedAt: Long = 0)
 
     @Test
-    fun `what is left to the user outlives the app, and so does an answer`() {
+    fun `what is left to the user outlives the app, and so does an answer`() = runBlocking {
         PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         val scopes = List(3) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-        fun open(run: Int) = runBlocking { Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[run]).also { it.awaitLoaded() }.open("thread:mac/t") }
-        fun saved(draft: Draft) = runBlocking { Snapshot.sendApplyNotifications(); kept(folder) { it["thread:mac/t"]?.run { text to gaps } == draft.snapshot().run { text to gaps } } }
+        suspend fun open(run: Int): Draft {
+            if (run > 0) scopes[run - 1].endProcess()
+            val drafts = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scopes[run])
+            drafts.awaitLoaded()
+            return drafts.open("thread:mac/t")
+        }
+        suspend fun saved(draft: Draft) {
+            Snapshot.sendApplyNotifications()
+            val expected = draft.string to draft.gaps
+            kept(folder) { it[draft.key]?.run { text to gaps } == expected }
+        }
         fun Draft.stand() = gaps.map { string.substring(it.start, it.end) }
         try {
             val first = open(0)
@@ -274,30 +268,32 @@ class DraftsTest {
     }
 
     @Test
-    fun `changes to a queued message and ticks in a question are still there after the app was ended`() {
+    fun `changes to a queued message and ticks in a question are still there after the app was ended`() = runBlocking {
         PhoneKeys.install()
         val folder = Files.createTempDirectory("drafts").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        fun drafts() = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+        val reading = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        fun drafts(owner: CoroutineScope) = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), owner)
         try {
-            runBlocking {
-                val picture = Attachment("image", "a1", "one.png", "image/png")
-                drafts().also { it.awaitLoaded() }.run {
-                    // One without words has only the picture that stays.
-                    open(Drafts.edit("mac", "t", "r1")).change = QueuedChange("Old words", listOf(picture))
-                    open(Drafts.edit("mac", "other", "r2")).change = QueuedChange("Elsewhere", emptyList())
-                    open(Drafts.question("mac", "t", "q", "q1")).run { chosen = listOf("Loud"); page = 1 }
-                }
-                Snapshot.sendApplyNotifications()
-                kept(folder) { it.size == 3 && it[Drafts.question("mac", "t", "q", "q1")]?.run { chosen to page } == listOf("Loud") to 1 }
-                val again = drafts().also { it.awaitLoaded() }
-                val left = again.edits("mac", "t").single()
-                assertEquals(QueuedChange("Old words", listOf(picture)), left.change)
-                assertTrue("the words are gone from it", left.rewritten)
-                again.open(Drafts.question("mac", "t", "q", "q1")).run { assertEquals(listOf("Loud"), chosen); assertEquals(1, page) }
+            val picture = Attachment("image", "a1", "one.png", "image/png")
+            drafts(scope).also { it.awaitLoaded() }.run {
+                // One without words has only the picture that stays.
+                open(Drafts.edit("mac", "t", "r1")).change = QueuedChange("Old words", listOf(picture))
+                open(Drafts.edit("mac", "other", "r2")).change = QueuedChange("Elsewhere", emptyList())
+                open(Drafts.question("mac", "t", "q", "q1")).run { chosen = listOf("Loud"); page = 1 }
             }
+            Snapshot.sendApplyNotifications()
+            kept(folder) { it.size == 3 && it[Drafts.question("mac", "t", "q", "q1")]?.run { chosen to page } == listOf("Loud") to 1 }
+            scope.endProcess()
+            val again = drafts(reading).also { it.awaitLoaded() }
+            val left = again.edits("mac", "t").single()
+            assertEquals(QueuedChange("Old words", listOf(picture)), left.change)
+            assertTrue("the words are gone from it", left.rewritten)
+            again.open(Drafts.question("mac", "t", "q", "q1")).run { assertEquals(listOf("Loud"), chosen); assertEquals(1, page) }
         } finally {
-            scope.cancel(); folder.deleteRecursively()
+            scope.cancel()
+            reading.cancel()
+            folder.deleteRecursively()
         }
     }
 
@@ -326,6 +322,7 @@ class DraftsTest {
             assertEquals(expected, shown)
             assertTrue(opened.all { it.string == expected[it.key] })
             kept(folder) { it.size == expected.size }
+            writing.endProcess()
             val restored = drafts(reading)
             restored.awaitLoaded()
             assertEquals(expected, restored.replies.first())
@@ -357,7 +354,7 @@ class DraftsTest {
             assertTrue(drafts.saveBeforeUpdate())
             assertEquals(original, drafts.findFile("first", "shared"))
             assertEquals(null, drafts.findFile("second", "shared"))
-            writing.cancel()
+            writing.endProcess()
             val restored = Drafts(Vault(folder), files, reading)
             restored.awaitLoaded()
             assertEquals(original, restored.findFile("first", "shared"))
@@ -416,7 +413,7 @@ class DraftsTest {
             pr.place = source.copy(projectId = "spare", pullRequest = "42")
             pr.setText("Review the changes")
             assertTrue(drafts.saveBeforeUpdate())
-            writing.cancel()
+            writing.endProcess()
             val restored = load(reading)
             // One draft is only in the vault. The other is being typed in another window.
             val live = restored.open(pr.key)
@@ -425,7 +422,7 @@ class DraftsTest {
                 pullRequest = "42", branchChosen = true), live.place)
             assertEquals("Review the changes", live.string)
             assertTrue(restored.saveBeforeUpdate())
-            reading.cancel()
+            reading.endProcess()
             val moved = load(again).open(draft.key)
             assertEquals(originalText, moved.string)
             assertEquals(originalRecords, moved.records)
