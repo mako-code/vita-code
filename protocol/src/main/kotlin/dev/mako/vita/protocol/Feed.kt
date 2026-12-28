@@ -1,14 +1,17 @@
 package dev.mako.vita.protocol
 
+import java.util.IdentityHashMap
+
 /**
- * Remembers what it worked out for rows that did not change, so a growing answer costs the same in a
- * long conversation as in a short one. One per open conversation, used from one thread at a time.
+ * Reuses unchanged rows when an answer grows. Keeps only the latest set of source rows and visible
+ * groups. One per open conversation, used from one thread at a time.
  */
 class FeedCache {
-    internal class Built(val row: TimelineRow, val attemptId: String?, val parts: List<Part>)
+    internal class Built(val attemptId: String?, val parts: List<Part>)
 
-    internal var parts = HashMap<String, Built>()
-    internal var rows = HashMap<String, PresentedGroup>()
+    // Only the very same immutable row can reuse its presentation. An edit keeps its ID.
+    internal var parts = IdentityHashMap<TimelineRow, Built>()
+    internal var rows: Map<String, PresentedGroup> = emptyMap()
 
     internal class PresentedGroup(val key: Any, val rows: List<FeedEntry>)
 }
@@ -37,7 +40,7 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
     }
     val attempts = Attempts(state)
     val before = cache.parts
-    val next = HashMap<String, FeedCache.Built>(state.rows.size * 2)
+    val next = IdentityHashMap<TimelineRow, FeedCache.Built>(state.rows.size)
     val parts = ArrayList<Part>(state.rows.size)
     for (row in state.rows) {
         val item = row.item
@@ -49,12 +52,11 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
             if (item.messageId in answered && answered[item.messageId] == item.runId) continue
         }
         if (item.type == "run_interrupt_result" && item.runId in compactPrompts && item.runId in compacted) continue
-        val key = "${row.sourceThreadId}/${row.sourceItemId}"
         val attempt = attempts.of(item)
-        val known = before[key]?.takeIf { it.row === row && it.attemptId == attempt }
-            ?: FeedCache.Built(row, attempt, partsOf(row, attempt))
-        next[key] = known
-        parts += known.parts
+        val known = before[row]?.takeIf { it.attemptId == attempt }
+            ?: FeedCache.Built(attempt, partsOf(row, attempt))
+        next[row] = known
+        if (known.parts.size == 1) parts += known.parts[0] else parts += known.parts
     }
     cache.parts = next
     val active = state.attempts.lastOrNull { it.status == "running" }?.id

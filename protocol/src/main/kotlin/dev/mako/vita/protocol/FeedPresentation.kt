@@ -65,6 +65,7 @@ fun presentThreadFeed(
     if (live != null && liveAgents != null) live = live.copy(expanded = live.runId in display.openRuns, agents = liveAgents.count)
 
     val out = ArrayList<FeedEntry>(source.size + 8)
+    val next = HashMap<String, FeedCache.PresentedGroup>()
     val tail = source.lastOrNull()
     var placed = false
     // Earlier turns can hold this run's own rows, so its line waits for its prompt.
@@ -116,9 +117,11 @@ fun presentThreadFeed(
             if (left.size == entry.activities.size) entry else entry.copy(activities = left)
         }
         val atTail = working && (active != null || runless) && entry === tail && runId == active
-        present(out, shown, display, active, working, atTail, runId != null && runId != active && runId in failedRuns, cache)
+        present(out, shown, display, active, working, atTail, runId != null && runId != active && runId in failedRuns, cache.rows, next)
     }
 
+    // Removed or folded groups can hold entire tool results. Only keep work still on the page.
+    cache.rows = next
     val lastContent = out.lastOrNull()
     if (live != null && !placed) out += live
     val streaming = (out.lastOrNull() as? FeedEntry.Message)?.let { !it.fromUser && it.streaming } == true
@@ -328,7 +331,8 @@ private data class PresentKey(
 )
 
 private fun present(
-    out: ArrayList<FeedEntry>, entry: FeedEntry.Group, display: FeedDisplay, active: String?, working: Boolean, tail: Boolean, failed: Boolean, cache: FeedCache,
+    out: ArrayList<FeedEntry>, entry: FeedEntry.Group, display: FeedDisplay, active: String?, working: Boolean, tail: Boolean, failed: Boolean,
+    previous: Map<String, FeedCache.PresentedGroup>, next: MutableMap<String, FeedCache.PresentedGroup>,
 ) {
     if (entry.isCompaction) {
         val before = out.lastOrNull()
@@ -360,14 +364,10 @@ private fun present(
         shown, working && entry.runId == active, tail, failed, active.takeIf { it == entry.runId }, groupId in display.openGroups, display.waitsForUser && tail,
         if (display.openSteps.isEmpty()) emptyList() else shown.mapNotNull { step -> step.id.takeIf { it in display.openSteps } },
     )
-    val known = cache.rows[groupId]
-    if (known != null && known.key == key) {
-        out += known.rows
-        return
-    }
-    val rows = toolRows(entry, shown, groupId, display, active, working, tail)
-    cache.rows[groupId] = FeedCache.PresentedGroup(key, rows)
-    out += rows
+    val group = previous[groupId]?.takeIf { it.key == key }
+        ?: FeedCache.PresentedGroup(key, toolRows(entry, shown, groupId, display, active, working, tail))
+    next[groupId] = group
+    out += group.rows
 }
 
 private val FeedActivity.isSettledOrPlain: Boolean

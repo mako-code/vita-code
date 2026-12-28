@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,6 +65,21 @@ class ConversationTest {
         fun opened(first: String) = shown(state(asked("u", 1), command("a", 2, "ls", first), command("b", 3, "npm test"), command("c", 4, "vp check")), display = hides).filterIsInstance<FeedEntry.Toggle>().single().expanded
         assertTrue(opened("running"))
         assertTrue(opened("completed"))
+    }
+
+    @Test
+    fun `a replay reuses unchanged rows but releases removed work and replaces edited replies`() {
+        val cache = FeedCache()
+        val initial = state(asked("u", 1), command("check", 2, "npm test", "completed"), said("a", 3, "Old reply"))
+        val display = FeedDisplay(ToolCallVisibility.showAll, openRuns = setOf("r1"))
+        val before = shown(initial, status = "completed", display = display, cache = cache)
+        assertTrue(cache.rows.isNotEmpty())
+        val edited = initial.rows.last().copy(item = said("a", 3, "New reply"))
+        val replay = initial.copy(rows = listOf(initial.rows.first(), edited), items = listOf(initial.items.first(), edited.item))
+        val after = shown(replay, status = "completed", display = display, cache = cache)
+        assertSame(before.first(), after.first())
+        assertEquals("New reply", (after.last() as FeedEntry.Message).text)
+        assertTrue(cache.rows.isEmpty())
     }
 
     @Test
