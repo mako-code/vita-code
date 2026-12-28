@@ -134,7 +134,13 @@ class CardEdgeTest {
         return Edge(middle, middle - lowest(13.5f * dp, top), middle - lowest(width - 13.5f * dp, top))
     }
 
-    private fun draw() = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+    // Inspect all frames at full resolution without holding a screen-sized native buffer per frame.
+    private val picture by lazy { Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888) }
+    private fun draw(): Bitmap {
+        picture.eraseColor(0)
+        root.draw(Canvas(picture))
+        return picture
+    }
 
     /** Runs a change and looks at the card's lower end in every frame. [turn] is a second change on the way. */
     private fun follow(what: String, next: List<HomeItem>, turn: List<HomeItem>? = null, lit: String? = null) {
@@ -142,15 +148,15 @@ class CardEdgeTest {
         val before = draw().edge(top)
         if (lit != null) touch(lit)
         items = next
-        val strip = mutableListOf<Bitmap>()
+        val strip = folder?.let { Strip(it) }
         val seen = List(70) {
             if (turn != null && it == 8) items = turn
             frame()
             val picture = draw()
-            if (folder != null && strip.size < 18) strip += picture
+            strip?.add(picture)
             picture.edge(top)
         }
-        if (folder != null) save(what, strip)
+        strip?.save(what)
         println("$what: from ${before.at} by ${seen.map { it.at }.distinct()}, corners ${seen.minOf { minOf(it.left, it.right) } / dp} dp at least")
         seen.forEachIndexed { index, edge ->
             // A corner of 26 dp is 17 dp high where this looks. A square one would be nothing.
@@ -165,12 +171,12 @@ class CardEdgeTest {
 
     /** Every raised block below the first [label] has round corners at both ends, in every frame in which it is there. */
     private fun blocks(what: String, next: List<HomeItem>, label: String) {
-        val strip = mutableListOf<Bitmap>()
+        val strip = folder?.let { Strip(it) }
         items = next
         repeat(50) { index ->
             frame()
             val picture = draw()
-            if (folder != null && strip.size < 18) strip += picture
+            strip?.add(picture)
             val half = (light(ground) + light(raised)) / 2
             fun column(x: Float) = IntArray(picture.height).also { picture.getPixels(it, 0, 1, x.toInt(), 0, 1, picture.height) }.map { light(it) > half }
             val middle = column(30 * dp)
@@ -187,25 +193,34 @@ class CardEdgeTest {
                 assertTrue("$what, frame $index: a square corner at $from to $y, ${above / dp} and ${below / dp} dp ($label)", minOf(above, below) > 13 * dp)
             }
         }
-        if (folder != null) save(what, strip)
+        strip?.save(what)
     }
 
-    private fun save(what: String, strip: List<Bitmap>) {
-        val scale = 0.4f
-        val width = (root.width * scale).toInt()
-        val height = (root.height * 0.62f * scale).toInt()
-        val sheet = Bitmap.createBitmap(width * 6, height * 3, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(sheet)
-        strip.forEachIndexed { index, one ->
+    /** Copy the first 18 samples directly to their places in the optional contact sheet. */
+    private inner class Strip(private val folder: File) {
+        private val scale = 0.4f
+        private val width = (root.width * scale).toInt()
+        private val height = (root.height * 0.62f * scale).toInt()
+        private val sheet = Bitmap.createBitmap(width * 6, height * 3, Bitmap.Config.ARGB_8888)
+        private val canvas = Canvas(sheet)
+        private var index = 0
+
+        fun add(one: Bitmap) {
+            if (index >= 18) return
             canvas.save()
             canvas.translate((index % 6 * width).toFloat(), (index / 6 * height).toFloat())
             canvas.clipRect(0, 0, width - 6, height - 6)
             canvas.scale(scale, scale)
             canvas.drawBitmap(one, 0f, 0f, null)
             canvas.restore()
+            index++
         }
-        folder!!.mkdirs()
-        File(folder, "card-${what.lowercase().replace(' ', '-')}.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 90, it) }
+
+        fun save(what: String) {
+            folder.mkdirs()
+            File(folder, "card-${what.lowercase().replace(' ', '-')}.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 90, it) }
+            sheet.recycle()
+        }
     }
 
     @Test
@@ -215,7 +230,8 @@ class CardEdgeTest {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         controller.get().actionBar?.hide()
         root = controller.get().window.decorView
-        val graph = Graph(controller.get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val graph = Graph(controller.get(), work)
         val recomposer = Recomposer(Dispatchers.Main + clock)
         val frames = CoroutineScope(Dispatchers.Main + clock)
         frames.launch { recomposer.runRecomposeAndApplyChanges() }
@@ -294,6 +310,7 @@ class CardEdgeTest {
         look("Only row goes", listOf(HomeItem.Label("l", "Today"), row("7", "Lonely thread"), settled()), listOf(settled()), "Settled")
         recomposer.cancel()
         frames.cancel()
+        work.cancel()
         controller.pause().stop().destroy()
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
