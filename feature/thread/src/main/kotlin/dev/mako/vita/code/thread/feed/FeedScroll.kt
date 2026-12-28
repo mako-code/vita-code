@@ -76,6 +76,14 @@ internal data class PageShape(val width: Int, val density: Float, val font: Floa
 /** A line on screen, [at] pixels below the top. With more than nothing of it above the top, [share] is that part of its height, which holds in another [shape] too. */
 internal data class Spot(val line: String, val at: Int, val share: Float, val shape: PageShape?)
 
+/** A turn fits only if its end is known and leaves space above the measured composer. */
+internal fun turnFits(used: Int, space: Int, complete: Boolean, correction: Int?): Boolean? = when {
+    correction == null -> null
+    used >= space - correction -> false
+    complete -> true
+    else -> null
+}
+
 /**
  * Where the reader is. At the end new text is followed. After sending, the sent message rests at
  * the top and the answer grows into the empty space below it. Anywhere else nothing moves.
@@ -124,6 +132,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     private var endGap = 0
     private var find: (String) -> Int? = { null }
     private var height = 0
+
+    /** Measured with [height]. The estimate can be confirmed without changing the list's height. */
+    var dockCorrection by mutableStateOf<Int?>(0)
+        private set
 
     /** Whether the end is followed once the answer fills the screen. Not when it already did as the thread was opened. */
     private var fills = false
@@ -344,11 +356,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     }
 
     /** Whether everything from the anchor on fits on screen. Null when that can't be seen from here. */
-    private fun fits(anchorOffset: Int): Boolean? {
+    private fun fits(anchorOffset: Int, correction: Int? = 0): Boolean? {
         val info = list.layoutInfo
         val last = info.lastLine() ?: return null
-        if (last.index == info.totalItemsCount - 2) return last.offset + last.size - anchorOffset < info.space
-        return if (last.offset + last.size - anchorOffset >= info.space) false else null
+        return turnFits(last.offset + last.size - anchorOffset, info.space, last.index == info.totalItemsCount - 2, correction)
     }
 
     /** Called with every new state of the lines, before they are measured. */
@@ -459,7 +470,8 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     private fun comesAndGoes(key: Any) = key.toString().let { it in Movable || it.startsWith("gap:") || it.startsWith("beside:") }
 
     /** Called when the space for the list changes, so that the end stays in view while the keyboard rises. */
-    fun onHeight(next: Int) {
+    fun onHeight(next: Int, correction: Int? = 0) {
+        dockCorrection = correction
         if (next == height) return
         val more = next - height
         height = next
@@ -548,7 +560,8 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
             if (goal == null && (untilLast() ?: 0f) >= 0f) release()
         } else if (anchor != null && info.viewportSize.height >= height) {
             val fit = from?.let { fits(it.offset) }
-            if (fit == true) fills = true
+            // A reply that only fits while a tall draft is opening was already long on entry.
+            if (!fills && fit == true) fills = fits(from.offset, dockCorrection) == true
             // One on its way to the top gets there first, however long it is. The keyboard still closes meanwhile, so what is too much now can have room then.
             if (fit == false && !(resting && (from.offset > 0 || flies))) {
                 if (resting && fills) fill() else { release(); glides = false }
@@ -800,7 +813,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     fun seenAgain() { glides = false }
 }
 
-private data class FeedLayout(val info: LazyListLayoutInfo, val moving: Boolean, val resting: Boolean, val flying: Boolean)
+private data class FeedLayout(val info: LazyListLayoutInfo, val moving: Boolean, val resting: Boolean, val flying: Boolean, val correction: Int?)
 
 /** Keeps [scroll] informed about the lines of the list and what became of them. */
 @Composable
@@ -809,7 +822,7 @@ internal fun KeepPlace(scroll: FeedScroll, lines: Int, opens: (String) -> Boolea
     val lastLine = with(LocalDensity.current) { (SentEnd + SentGap).roundToPx() + Vita.type.small.lineHeight.roundToPx() }
     SideEffect { scroll.onLines(lines, indexOf, opens, joined, gap, lastLine) }
     LaunchedEffect(scroll) {
-        snapshotFlow { FeedLayout(scroll.list.layoutInfo, scroll.list.isScrollInProgress, scroll.resting, scroll.flies) }
+        snapshotFlow { FeedLayout(scroll.list.layoutInfo, scroll.list.isScrollInProgress, scroll.resting, scroll.flies, scroll.dockCorrection) }
             .collect { scroll.onLaidOut() }
     }
     LaunchedEffect(scroll) { scroll.glide() }

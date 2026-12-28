@@ -14,7 +14,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import dev.mako.vita.code.ui.motion.Passage
 import dev.mako.vita.code.ui.Tab
 import dev.mako.vita.code.ui.menu.Origin
@@ -89,6 +89,9 @@ class DockAct(val name: String, val enabled: Boolean = true, val menu: ((Origin)
 interface DockHeight {
     /** Part of this height already used by the way back to other chats, read during measurement. */
     val returnHeight: Int get() = 0
+
+    /** Pixels still to add to [px] as the bar opens. Unknown until its first measurement. */
+    val correction: Int? get() = 0
 
     fun px(density: Density): Int
 }
@@ -158,6 +161,7 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
     internal val guessed = guess > 0
     internal var measured by mutableStateOf(false)
         private set
+    internal val measuredBody: Int get() = if (measured) bodyHeight else 0
 
     /** The content is there and can be seen. */
     internal val ready = Animatable(0f)
@@ -171,8 +175,8 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
     /** 0 while the page wants no bar. */
     internal val there = Animatable(1f)
 
-    /** What was wrong about the guess, and how much of that is put right. */
-    private var off by mutableFloatStateOf(0f)
+    /** The initial estimate, only when the first body needs a correction. */
+    private var correctionFrom by mutableIntStateOf(0)
     internal val right = Animatable(0f)
 
     internal var edge: WindowInsets? by mutableStateOf(null)
@@ -198,10 +202,15 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
         }
     }
 
-    // The page and the bar must follow the same correction when the real composer
-    // replaces the initial estimate. Capsule motion never resizes the page beneath it.
-    private fun correctedHeight(): Float =
-        if (off == 0f) height.toFloat() else height + off * (1f - right.value)
+    // The composer can resize again while the page and the bar are catching up.
+    // Follow its latest measurement. The return row already animates its own height.
+    private fun correctedHeight(): Float {
+        val from = correctionFrom
+        val body = bodyHeight
+        val shown = if (from == 0 || from == body) body.toFloat()
+            else lerp(from.toFloat(), body.toFloat(), right.value.coerceIn(0f, 1f))
+        return shown + returnHeight
+    }
 
     internal fun tall(): Float = capsule?.let { it.tall() + returnHeight } ?: correctedHeight()
 
@@ -215,14 +224,23 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
     }
 
     internal fun measured(now: Int) {
-        if (now <= 0 && !returns) return
-        if (!measured && guessed) off = (bodyHeight - now).toFloat()
+        // Gently reports zero while building a form, even with a return row beside it.
+        if (now < 0 || now == 0 && form !== justReturns) return
+        if (now == 0) correctionFrom = 0
+        else if (!measured && guessed && now != bodyHeight) correctionFrom = bodyHeight
         measured = true
         if (now == bodyHeight) return
         bodyHeight = now
         // In the same pass. The state alone would tell them a frame later.
         for (index in readers.indices) readers[index].invalidateMeasurement()
     }
+
+    override val correction: Int?
+        get() = when {
+            hidden -> 0
+            guessed && !measured -> null
+            else -> height - correctedHeight().roundToInt()
+        }
 
     override fun px(density: Density): Int = with(density) {
         val below = edge?.getBottom(this) ?: 0
