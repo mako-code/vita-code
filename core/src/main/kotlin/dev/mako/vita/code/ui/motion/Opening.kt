@@ -21,6 +21,7 @@ internal class Opening {
         private set
     var built by mutableStateOf(false)
     private var waits by mutableIntStateOf(0)
+    val preparingRows: Boolean get() = waits > 0
 
     /** The page is on its way already. */
     fun go() { held = false }
