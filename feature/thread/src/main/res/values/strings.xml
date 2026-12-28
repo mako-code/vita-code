@@ -847,6 +847,7 @@
     <string name="thread_shared_request">Shared request</string>
     <string name="thread_agents_active">Active</string>
     <string name="thread_agents_history">History</string>
+    <string name="thread_no_agent_history">No agents have finished yet.</string>
     <string name="thread_agents_search">Search agents</string>
     <string name="thread_agent_brief">Task instructions</string>
     <string name="thread_navigate">Navigate</string>

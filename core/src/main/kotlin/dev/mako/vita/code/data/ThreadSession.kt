@@ -330,7 +330,17 @@ class ThreadSession(
         if (_phase.value == ThreadPhase.Opening) _phase.value = ThreadPhase.Saved
     }
 
-    private suspend inline fun change(crossinline block: (ThreadState) -> ThreadState) = writes.withLock { _state.value = block(_state.value) }
+    private suspend inline fun change(crossinline block: (ThreadState) -> ThreadState) =
+        writes.withLock { publish(block(_state.value)) }
+
+    private fun publish(next: ThreadState) {
+        val before = _state.value
+        _state.value = next
+        if (!next.live) return
+        if (!before.live || before.runs.isEmpty() != next.runs.isEmpty() || (next.runs.isEmpty() && next.nodes !== before.nodes)) {
+            connection.rememberChild(source, next)
+        }
+    }
 
     @OptIn(FlowPreview::class)
     private suspend fun keepSaved() {

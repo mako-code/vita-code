@@ -782,6 +782,7 @@
     <string name="thread_shared_request">Общий запрос</string>
     <string name="thread_agents_active">Активные</string>
     <string name="thread_agents_history">История</string>
+    <string name="thread_no_agent_history">Пока ни один агент не закончил работу.</string>
     <string name="thread_agents_search">Найти агента</string>
     <string name="thread_agent_brief">Инструкции к задаче</string>
     <string name="thread_navigate">Навигация</string>

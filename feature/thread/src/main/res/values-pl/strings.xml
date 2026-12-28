@@ -782,6 +782,7 @@
     <string name="thread_shared_request">Wspólna prośba</string>
     <string name="thread_agents_active">Aktywne</string>
     <string name="thread_agents_history">Historia</string>
+    <string name="thread_no_agent_history">Żaden agent nie zakończył jeszcze pracy.</string>
     <string name="thread_agents_search">Szukaj agentów</string>
     <string name="thread_agent_brief">Instrukcje zadania</string>
     <string name="thread_navigate">Nawigacja</string>

@@ -701,6 +701,7 @@
     <string name="thread_shared_request">공통 요청</string>
     <string name="thread_agents_active">진행 중</string>
     <string name="thread_agents_history">기록</string>
+    <string name="thread_no_agent_history">아직 작업을 마친 에이전트가 없습니다.</string>
     <string name="thread_agents_search">에이전트 검색</string>
     <string name="thread_agent_brief">작업 지침</string>
     <string name="thread_navigate">이동</string>

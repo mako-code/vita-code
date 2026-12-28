@@ -87,6 +87,7 @@ private fun latestByRemoteThread(subagents: List<Subagent>): Map<String, Subagen
 }
 
 private fun stopOf(agent: Subagent?, childThreadId: String?, shell: ThreadShell?, active: Boolean): AgentStop? {
+    if (!active) return null
     if (agent != null) {
         val native = agent.nativeTaskRef?.get("nativeId").str()
         val claude = agent.origin == "provider_native" && agent.driver == "claudeAgent"
@@ -101,12 +102,31 @@ private fun stopOf(agent: Subagent?, childThreadId: String?, shell: ThreadShell?
         if (agent.origin == "provider_native") return null
     }
     val ownsThread = shell?.lineage?.let { it.relationshipToParent == "subagent" && !it.sideChat } == true && shell.creationSource != "provider"
-    return if (active && childThreadId != null && ownsThread) AgentStop.Thread(childThreadId) else null
+    return if (childThreadId != null && ownsThread) AgentStop.Thread(childThreadId) else null
+}
+
+/** A provider may finish its read-only child before it refreshes the parent's task. */
+private fun Subagent.childOutcome(parent: String, shell: ThreadShell, root: ExecutionNode?): Subagent {
+    if (origin != "provider_native" || remoteChild != null || !shell.isProviderSubagent ||
+        shell.lineage.parentThreadId != parent || shell.lineage.sideChat || shell.latestRunId != null ||
+        shell.activeRunId != null || shell.pendingRuntimeRequest != null || isWorkActive(shellStatus(shell))) return this
+    val changed = maxOf(startedAt ?: 0, updatedAt ?: 0)
+    if (changed <= 0) return this
+    // Runless children can return to idle. Only an observed finish can settle an idle one.
+    val ended = root?.completedAt
+    if (ended != null && ended > changed && isTerminalSubagentStatus(subagentStatus(root.status))) {
+        return copy(status = subagentStatus(root.status), updatedAt = ended, completedAt = ended, progress = null, parked = false)
+    }
+    val outcome = subagentStatus(shell.status)
+    if (!isTerminalSubagentStatus(outcome) || shell.updatedAt <= changed) return this
+    // updatedAt orders the reports, but may be later than the actual finish.
+    return copy(status = outcome, updatedAt = shell.updatedAt, progress = null, parked = false)
 }
 
 /** A child can be sent on by the user after its task ended. Its own thread then knows better than the task. */
-private fun Subagent.reconciled(shell: ThreadShell?): Subagent {
-    if (shell == null || workflow != null || isWorkActive(status)) return this
+private fun Subagent.reconciled(parent: String, shell: ThreadShell?, root: ExecutionNode?): Subagent {
+    if (shell == null || workflow != null) return this
+    if (isWorkActive(status)) return childOutcome(parent, shell, root)
     val live = shell.activityRunStatus ?: "queued".takeIf { shell.status == "queued" }
     val ran = maxOf(shell.latestRunRequestedAt ?: 0, shell.latestRunStartedAt ?: 0)
     if (live == null && (ran == 0L || ran <= (completedAt ?: updatedAt ?: startedAt ?: 0))) return this
@@ -124,7 +144,7 @@ private fun Subagent.reconciled(shell: ThreadShell?): Subagent {
  */
 fun agentTree(
     threadId: String, runs: List<Run>, subagents: List<Subagent>, shells: Collection<ThreadShell>,
-    complete: Boolean, removed: Set<String> = emptySet(),
+    complete: Boolean, removed: Set<String> = emptySet(), childOutcomes: Map<String, ExecutionNode> = emptyMap(),
 ): AgentTree {
     val undone = runs.filter { it.status == "rolled_back" }.mapTo(HashSet()) { it.id }
     val (dropped, eligible) = subagents.partition { it.runId in undone }
@@ -174,7 +194,7 @@ fun agentTree(
         if (child != null) visited += child
         val shell = child?.let(shellsById::get)
         val group = agent?.let { groups[it.id] }
-        val now = agent?.reconciled(shell)
+        val now = agent?.reconciled(parent, shell, childOutcomes[child])
         val status = subagentStatus(group?.workflow?.status ?: now?.status ?: shell?.let(::shellStatus))
         val active = isWorkActive(status)
         val started = if (now != null) now.startedAt else if (active) shell?.activityRunStartedAt else shell?.latestRunStartedAt ?: shell?.createdAt

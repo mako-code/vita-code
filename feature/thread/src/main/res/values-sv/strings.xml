@@ -728,6 +728,7 @@
     <string name="thread_shared_request">Gemensam fråga</string>
     <string name="thread_agents_active">Aktiva</string>
     <string name="thread_agents_history">Historik</string>
+    <string name="thread_no_agent_history">Ingen agent är klar än.</string>
     <string name="thread_agents_search">Sök agenter</string>
     <string name="thread_agent_brief">Uppgiftsinstruktioner</string>
     <string name="thread_navigate">Navigera</string>

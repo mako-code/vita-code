@@ -755,6 +755,7 @@
     <string name="thread_shared_request">Demande commune</string>
     <string name="thread_agents_active">En cours</string>
     <string name="thread_agents_history">Historique</string>
+    <string name="thread_no_agent_history">Aucun agent n’a encore terminé.</string>
     <string name="thread_agents_search">Rechercher des agents</string>
     <string name="thread_agent_brief">Consignes de la tâche</string>
     <string name="thread_navigate">Naviguer</string>

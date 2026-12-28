@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.DpopKey
 import dev.mako.vita.protocol.EnvironmentApi
 import dev.mako.vita.protocol.EnvironmentDescriptor
+import dev.mako.vita.protocol.ExecutionNode
 import dev.mako.vita.protocol.HelperThreads
 import dev.mako.vita.protocol.HostPressure
 import dev.mako.vita.protocol.HttpStatusException
@@ -33,6 +34,7 @@ import dev.mako.vita.protocol.applyPressureEvent
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.isPrivateWay
+import dev.mako.vita.protocol.isTerminalSubagentStatus
 import dev.mako.vita.protocol.kind
 import dev.mako.vita.protocol.learning
 import dev.mako.vita.protocol.obj
@@ -40,7 +42,9 @@ import dev.mako.vita.protocol.originText
 import dev.mako.vita.protocol.placeIn
 import dev.mako.vita.protocol.putPlace
 import dev.mako.vita.protocol.reduce
+import dev.mako.vita.protocol.runlessRoot
 import dev.mako.vita.protocol.str
+import dev.mako.vita.protocol.subagentStatus
 import dev.mako.vita.protocol.usable
 import java.io.IOException
 import java.util.UUID
@@ -259,6 +263,27 @@ class EnvironmentConnection internal constructor(
     private val _terminalAccess = MutableStateFlow(TerminalAccess())
     val terminalAccess: StateFlow<TerminalAccess> = _terminalAccess.asStateFlow()
 
+    /** A provider child may return to idle without a run ID. Keep only the last few observed
+     * endings, never prompts or replies. This needs no background subscriptions. */
+    private val _childOutcomes = MutableStateFlow<Map<String, ExecutionNode>>(emptyMap())
+    val childOutcomes = _childOutcomes.asStateFlow()
+
+    internal fun rememberChild(read: ThreadRead, state: ThreadState) {
+        val id = read.threadId
+        val root = if (state.runs.isEmpty()) state.runlessRoot() else null
+        val ended = root?.takeIf { it.completedAt != null && isTerminalSubagentStatus(subagentStatus(it.status)) }
+        if (ended == _childOutcomes.value[id]) return
+        _childOutcomes.update { all ->
+            if (read.connection !== this || !read.current() || !state.live || state.eventLogId != eventLogId) return@update all
+            if (ended == null) return@update all - id
+            LinkedHashMap(all).apply {
+                remove(id)
+                if (size >= 32) remove(keys.first())
+                put(id, ended)
+            }
+        }
+    }
+
     internal val memory = MediaLifetime(initial.mediaKey)
     @Volatile internal var assetLogin = Any()
         private set
@@ -292,6 +317,7 @@ class EnvironmentConnection internal constructor(
 
     internal suspend fun forget() {
         forgotten = true
+        _childOutcomes.value = emptyMap()
         _chatAccess.value = null
         Assets.forget(assetLogin, null)
         Spare.forget(this)
@@ -404,7 +430,11 @@ class EnvironmentConnection internal constructor(
     }
 
     /** One after another, so that an older list never takes the place of a newer one. */
-    private fun showShell() = synchronized(reducer) { _shell.value = reducer.shell }
+    private fun showShell() = synchronized(reducer) {
+        val log = _shell.value.eventLogId
+        if (log != null && reducer.shell.eventLogId != log) _childOutcomes.value = emptyMap()
+        _shell.value = reducer.shell
+    }
 
     @Volatile private var later: Job? = null
 
@@ -852,6 +882,7 @@ class EnvironmentConnection internal constructor(
                     if (outcome == ShellReducer.Outcome.ThreadDeleted) {
                         val threadId = checkNotNull(update["threadId"].str())
                         if (deleted.add(threadId)) changes.update { it + 1 }
+                        _childOutcomes.update { it - threadId }
                         Assets.forget(assetLogin, threadId)
                         Spare.forget(this@EnvironmentConnection, threadId)
                         terminalAccess.value.forget(threadId)

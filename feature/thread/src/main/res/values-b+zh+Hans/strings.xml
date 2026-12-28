@@ -701,6 +701,7 @@
     <string name="thread_shared_request">共同请求</string>
     <string name="thread_agents_active">进行中</string>
     <string name="thread_agents_history">历史</string>
+    <string name="thread_no_agent_history">暂时没有已结束的智能体。</string>
     <string name="thread_agents_search">搜索智能体</string>
     <string name="thread_agent_brief">任务说明</string>
     <string name="thread_navigate">导航</string>

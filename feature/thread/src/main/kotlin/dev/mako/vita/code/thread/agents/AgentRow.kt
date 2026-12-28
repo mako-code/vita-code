@@ -35,6 +35,7 @@ import dev.mako.vita.protocol.ChildAsk
 import dev.mako.vita.protocol.Subagent
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.TurnItem
+import dev.mako.vita.protocol.isTerminalSubagentStatus
 import dev.mako.vita.protocol.providerName
 import dev.mako.vita.protocol.spokenProgress
 import dev.mako.vita.protocol.subagentCardPreview
@@ -42,6 +43,7 @@ import dev.mako.vita.protocol.subagentStatusLabel
 import dev.mako.vita.protocol.subagentTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -65,7 +67,9 @@ internal data class AgentSentence(val title: String, /** The whole sentence, wit
 internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent?): AgentSentence {
     val status = live?.status ?: item.status
     val remote = live?.remoteChild ?: item.remoteChild
-    val preview = subagentCardPreview(status, live?.result ?: item.result, live?.progress ?: item.progress)?.let { if (status == "running") spokenProgress(it) else it }
+    // The launch item can still have an old progress update after the child has replied.
+    val progress = live?.progress ?: item.progress?.takeUnless { isTerminalSubagentStatus(status) && status != item.status }
+    val preview = subagentCardPreview(status, live?.result ?: item.result, progress)?.let { if (status == "running") spokenProgress(it) else it }
     val title = agentHeading(live?.title ?: item.title ?: subagentTitle(null, item.prompt.orEmpty()))
     val machine = remote?.label?.ifEmpty { null }
     fun said(plain: Int, there: Int) = if (machine == null) say(plain, title) else say(there, title, machine)
@@ -103,14 +107,24 @@ private fun AgentSentence.asking(asks: List<ChildAsk>): AgentSentence {
     return copy(word = say(if (ask.approval) R.string.thread_needs_your_approval else R.string.thread_has_a_question_for_you), says = say(if (ask.approval) R.string.thread_agent_needs_approval else R.string.thread_agent_has_question, title), pulse = ThreadStatus.Input)
 }
 
+/** Use the same task as the agents card. Older turns can have a previous assignment to the same child. */
+private fun AgentsNow.forItem(item: TurnItem): Subagent? {
+    val id = item.subagentId ?: return null
+    return tree.lines.firstOrNull { it.subagent?.id == id }?.subagent ?: core.subagents.find { it.id == id }
+}
+
 /** Keep the title and touch target still while progress changes. */
 @Composable
 internal fun AgentRow(host: ThreadHost, item: TurnItem, rail: StepRail, modifier: Modifier = Modifier) {
     val locales = LocalConfiguration.current.locales
+    val agents = host.parts.agents
     val now by remember(host, item, locales) {
-        host.states.map { it.subagents }.distinctUntilChanged { a, b -> a === b }.map { all -> agentSentence(host.environmentId, item, all.find { it.id == item.subagentId }) }
-            .distinctUntilChanged().flowOn(Dispatchers.Default)
-    }.collectAsStateWithLifecycle(remember(item, locales) { agentSentence(host.environmentId, item, host.states.value.subagents.find { it.id == item.subagentId }) })
+        agents.filterNotNull().map { it.forItem(item) }.distinctUntilChanged()
+            .map { agentSentence(host.environmentId, item, it) }.flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(remember(host, item, locales) {
+        val last = agents.value?.forItem(item) ?: host.states.value.subagents.find { it.id == item.subagentId }
+        agentSentence(host.environmentId, item, last)
+    })
     val asks by host.parts.asks.collectAsStateWithLifecycle()
     val agent = remember(now, asks) { now.asking(asks) }
     val place = agent.place

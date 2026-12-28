@@ -728,6 +728,7 @@
     <string name="thread_shared_request">Gemeinsame Anfrage</string>
     <string name="thread_agents_active">Aktiv</string>
     <string name="thread_agents_history">Verlauf</string>
+    <string name="thread_no_agent_history">Noch kein Agent hat seine Arbeit beendet.</string>
     <string name="thread_agents_search">Agenten suchen</string>
     <string name="thread_agent_brief">Auftrag</string>
     <string name="thread_navigate">Navigation</string>

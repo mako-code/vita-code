@@ -118,7 +118,7 @@ class AgentsSheetTest {
             assertEquals(stage.words().toString(), 1, stage.words().count { it == "Receipt review" })
             stage.host.openAgents()
             stage.turn(900)
-            assertTrue(stage.words().toString(), stage.sees("1 of 2 agents done"))
+            assertTrue(stage.words().toString(), stage.sees("Active 1 · History 1"))
             stage.shot(name)
             check(stage)
         } finally {

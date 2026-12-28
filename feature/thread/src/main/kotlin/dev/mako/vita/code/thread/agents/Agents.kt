@@ -131,8 +131,8 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
     }
     val note = board?.takeIf { it.total > 0 }?.let { counts ->
         val ended = counts.ended
-        if (ended > counts.done) "${say(R.string.thread_ended)} · $ended / ${counts.total}"
-        else many(R.plurals.thread_agents_done_of, counts.total, counts.done)
+        if (ended == counts.total && ended == counts.done) many(R.plurals.thread_agents_finished, ended)
+        else "${say(R.string.thread_agents_active)} ${counts.total - ended} · ${say(R.string.thread_agents_history)} $ended"
     }
     Panel(say(R.string.thread_agents_2), note, modifier) {
         val shown = list
@@ -147,12 +147,19 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
                             initial = null
                             host.graph.prefs[DevicePrefs.agentFilter] = AgentFilter.entries[it].name
                         }
-                        if (shown.cards.size > 4 || query.isNotEmpty() || filter == AgentFilter.History) {
+                        if (query.isNotEmpty() || sections.isNotEmpty() && (shown.cards.size > 4 || filter == AgentFilter.History)) {
                             SearchField(query, say(R.string.thread_agents_search), { query = it }, Modifier.fillMaxWidth())
                         }
                     }
                 }
-                if (sections.isEmpty()) item("none") { Note(say(if (query.isBlank() && filter == AgentFilter.Active) R.string.thread_nothing_is_running else R.string.thread_no_results)) }
+                if (sections.isEmpty()) item("none") {
+                    Note(say(when {
+                        query.isNotBlank() -> R.string.thread_no_results
+                        filter == AgentFilter.History -> R.string.thread_no_agent_history
+                        filter == AgentFilter.Active -> R.string.thread_nothing_is_running
+                        else -> R.string.thread_no_agents_yet
+                    }))
+                }
                 sections.forEachIndexed { at, section ->
                     item("section/${section.part}", "section") {
                         SectionHead(section, mayStop, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null).padding(top = if (at == 0) 0.dp else 16.dp))
@@ -251,7 +258,7 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
             .then(if (opens) Modifier.touchRow(
                 label = if (card.phases != null) say(R.string.thread_show_its_phases) else say(R.string.thread_open_this_agents_thread),
                 onLongPress = hold,
-            ) { onOpen?.invoke(card) } else Modifier)
+            ) { onOpen(card) } else Modifier)
             .semantics(mergeDescendants = true) {
                 val description = if (expanded && result != null) card.copy(detail = result).spoken else card.spoken
                 contentDescription = listOfNotNull(description, ask).joinToString(", ")

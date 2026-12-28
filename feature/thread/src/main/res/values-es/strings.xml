@@ -755,6 +755,7 @@
     <string name="thread_shared_request">Solicitud común</string>
     <string name="thread_agents_active">Activos</string>
     <string name="thread_agents_history">Historial</string>
+    <string name="thread_no_agent_history">Todavía no ha terminado ningún agente.</string>
     <string name="thread_agents_search">Buscar agentes</string>
     <string name="thread_agent_brief">Instrucciones de la tarea</string>
     <string name="thread_navigate">Navegar</string>

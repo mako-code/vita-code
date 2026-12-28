@@ -177,7 +177,7 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
         var from: Family? = null
         val seen = HashSet<String>()
         val listed = connection.shell.map { shell -> shell.threads.filterValues { it.lineage.relationshipToParent == "subagent" && !it.lineage.sideChat } }.distinctUntilChanged()
-        combine(core, listed, read, removed) { core, listed, family, deleted ->
+        combine(core, listed, read, removed, connection.childOutcomes) { core, listed, family, deleted, outcomes ->
             if (family !== from) {
                 from = family
                 seen.clear()
@@ -192,7 +192,7 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
                     agent.childThreadId?.takeIf { it !in rows }?.let(::add)
                 }
             }
-            val tree = agentTree(host.threadId, core.runs, core.subagents, rows.values, family.complete, deleted)
+            val tree = agentTree(host.threadId, core.runs, core.subagents, rows.values, family.complete, deleted, outcomes)
             val threads = if (gone.isEmpty()) rows else rows.filterKeys { it !in gone }
             AgentsNow(core.loaded, tree, threads, core, gone)
         }.collect { send(it) }
@@ -266,4 +266,3 @@ internal suspend fun EnvironmentConnection.threadFamily(threadId: String): Famil
 
 /** Whether [id] is a machine this phone can talk to right now. */
 internal fun ThreadHost.reaches(id: String): Boolean = graph.environments.find(id)?.link?.value == Link.Online
-

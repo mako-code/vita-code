@@ -8,7 +8,6 @@ import dev.mako.vita.code.ui.thread.destinationsOf
 import dev.mako.vita.code.ui.thread.foldersOn
 import dev.mako.vita.code.ui.thread.guestProblem
 import dev.mako.vita.code.ui.thread.guestShareOf
-import dev.mako.vita.protocol.AgentStop
 import dev.mako.vita.protocol.Lineage
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProgressLine
@@ -58,6 +57,10 @@ class AgentWordsTest {
         assertEquals("Find flaky tests failed: Out of tokens", done.says)
         assertEquals(ThreadStatus.Failed, done.pulse)
         assertFalse(done.running)
+        val finished = agentSentence("m", item.copy(progress = "Still testing"), live.copy(status = "completed", progress = null, completedAt = 40))
+        assertFalse(finished.running)
+        assertEquals(40L, finished.completedAt)
+        assertEquals(null, finished.preview)
         val far = agentSentence("m", item.copy(childThreadId = null, status = "completed", remoteChild = RemoteChild("n", "x", "Studio")), null)
         assertEquals("Find flaky tests finished on Studio", far.says)
         assertEquals(AgentPlace("n", "x", "Studio"), far.place)
@@ -91,10 +94,11 @@ class AgentWordsTest {
         val card = AgentWriter("m", emptyMap()) { null }.cards(AgentsNow(true, tree, mapOf("b" to shell), core, emptySet()), null).single()
         assertEquals("Release", card.title)
         assertEquals("1 of 3 agents done", card.facts)
-        assertEquals(listOf(null, "0/2"), card.phases!!.map { it.count })
-        assertEquals("Completed, from before", card.phases!![0].members.single().word)
-        assertEquals(listOf("m:b", null), card.phases!![1].members.map { it.place?.key })
-        assertNull("only Claude's own workflows can be stopped", card.stop as AgentStop?)
+        val phases = checkNotNull(card.phases)
+        assertEquals(listOf(null, "0/2"), phases.map { it.count })
+        assertEquals("Completed, from before", phases[0].members.single().word)
+        assertEquals(listOf("m:b", null), phases[1].members.map { it.place?.key })
+        assertNull("only Claude's own workflows can be stopped", card.stop)
     }
 
     @Test

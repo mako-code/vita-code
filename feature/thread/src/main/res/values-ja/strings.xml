@@ -701,6 +701,7 @@
     <string name="thread_shared_request">共通のリクエスト</string>
     <string name="thread_agents_active">実行中</string>
     <string name="thread_agents_history">履歴</string>
+    <string name="thread_no_agent_history">まだ終了したエージェントはありません。</string>
     <string name="thread_agents_search">エージェントを検索</string>
     <string name="thread_agent_brief">タスクの指示</string>
     <string name="thread_navigate">移動</string>

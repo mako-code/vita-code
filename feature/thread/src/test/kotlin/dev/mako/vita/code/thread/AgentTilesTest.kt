@@ -1,6 +1,7 @@
 package dev.mako.vita.code.thread
 
 import dev.mako.vita.code.ui.Route
+import dev.mako.vita.protocol.Lineage
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +33,7 @@ class AgentTilesTest {
             assertTrue(button, "1 of 4 agents working" in button)
             stage.tap(button)
             stage.shot("agents-overview")
-            assertTrue(stage.words().toString(), stage.sees("Ended · 3 / 4"))
+            assertTrue(stage.words().toString(), stage.sees("Active 1 · History 3"))
             stage.tap(stage.words().last { it.startsWith("Picture recovery and memory, ") })
             assertEquals("pictures", (stage.opened.last() as Route.Thread).threadId)
         } finally { stage.end() }
@@ -58,6 +59,40 @@ class AgentTilesTest {
             stage.shot("agents-history")
             assertTrue(stage.words().toString(), stage.words().any { it.startsWith("Design agent, ") })
             stage.tap("All")
+        } finally { stage.end() }
+    }
+
+    @Test fun `a newer child completion updates the composer and the message together`() {
+        val stage = ThreadStage()
+        try {
+            val script = Script().apply {
+                turn("Review the app")
+                agent("Keyboard checks", "Testing search")
+            }.state()
+            val task = script.subagents.single().copy(origin = "provider_native")
+            val parent = Script.shell()
+            val id = requireNotNull(task.childThreadId)
+            val child = parent.threads.getValue("t").copy(
+                id = id, title = "Keyboard checks", lineage = Lineage("t", "subagent"), creationSource = "provider",
+                status = "running", updatedAt = requireNotNull(task.startedAt), activeRunId = null, latestRunId = null,
+            )
+            stage.show(parent.copy(threads = parent.threads + (id to child)), script.copy(subagents = listOf(task)))
+            fun tally() = stage.words().first { it.startsWith("Agents, ") }
+            assertTrue(stage.words().toString(), "1 of 1 agent working" in tally())
+            assertTrue(stage.words().toString(), stage.sees("Testing search"))
+            stage.tap(tally())
+            stage.tap("History")
+            assertTrue(stage.words().toString(), stage.sees("Active 1 · History 0"))
+            assertTrue(stage.sees("No agents have finished yet."))
+            assertFalse(stage.sees("Search agents"))
+            stage.set(parent.copy(threads = parent.threads + (id to child.copy(status = "completed", updatedAt = child.updatedAt + 1))))
+            stage.turn(850)
+            assertTrue(stage.words().toString(), stage.sees("1 agent finished"))
+            assertTrue(stage.words().toString(), stage.words().any { it.startsWith("Keyboard checks, ") && "Completed" in it })
+            stage.goBack()
+            assertFalse(stage.words().toString(), "working" in tally())
+            assertTrue(stage.words().toString(), stage.sees("Completed"))
+            assertFalse(stage.sees("Testing search"))
         } finally { stage.end() }
     }
 
