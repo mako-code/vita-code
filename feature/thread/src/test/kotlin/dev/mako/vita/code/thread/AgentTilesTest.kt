@@ -84,7 +84,8 @@ class AgentTilesTest {
             stage.tap("History")
             assertTrue(stage.words().toString(), stage.sees("Active 1 · History 0"))
             assertTrue(stage.sees("No agents have finished yet."))
-            assertFalse(stage.sees("Search agents"))
+            val empty = stage.words()
+            assertFalse(empty.toString(), "Search agents" in empty)
             stage.set(parent.copy(threads = parent.threads + (id to child.copy(status = "completed", updatedAt = child.updatedAt + 1))))
             stage.turn(850)
             assertTrue(stage.words().toString(), stage.sees("1 agent finished"))
@@ -92,7 +93,8 @@ class AgentTilesTest {
             stage.goBack()
             assertFalse(stage.words().toString(), "working" in tally())
             assertTrue(stage.words().toString(), stage.sees("Completed"))
-            assertFalse(stage.sees("Testing search"))
+            val completed = stage.words()
+            assertFalse(completed.toString(), completed.any { "Testing search" in it })
         } finally { stage.end() }
     }
 
