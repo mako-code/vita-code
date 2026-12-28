@@ -1,19 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.20.0 · 2026-12-28
 
 - See which account will receive a message when several accounts offer the same model. Keep your draft if that account becomes unavailable. Usage limits and handoffs name the account involved.
 - Keep the reasoning wave visible while typing. Drag to preview levels and lift your finger to save one choice. Find provider settings, **Permissions** and **Plan first** together in the model picker.
 - See the wave reflected on the top Home card, including pinned chats. Section counts now sit beside the heading.
-- Keep reply paragraphs from overlapping as earlier steps fold away.
+- See when Home needs an approval, an answer or another action. If a filter hides the request, the heading includes the task name.
+- Keep visible replies and their summaries together when tool steps close. Fix overlapping paragraphs and replies that jumped in one frame.
+- Edit a task that failed to start without losing its project, account or draft. Keep the error and Send within reach on short screens and with large text.
 - Tap **Steps** under a request to see the agent’s checklist, even with Helpers off. The chat title menu labels older plans **Earlier steps**.
 - Follow the current step above the message field. Tap its count for the full list or tap the text to open **Now**. With **Live progress** on, Now keeps the two previous updates from the same run. If a reply arrives while Now is open, tap the preview to read it from the start.
 - See how many agents are working across all phases of a workflow. When they finish, the chat summary shows the total and **Agents** keeps their results in **History**. Agents waiting for their next assignment stay in **Active** with a pause icon.
 - See checklists and replies in read-only subagent chats. **Open parent** returns to the same conversation without opening a second copy.
 - Turn all six helpers on or off in **Settings → Helpers**. See seven days of requests, tokens and estimated costs, including how much usage has a known price.
-- Find settings grouped by task and try a shorter introduction with a sample chat.
+- Find settings grouped by task. Try a sample workspace and learn the chat controls before connecting a computer.
 - Retry images after reconnecting, keep available previews visible offline and show wide or transparent pictures more clearly in Gallery.
-- Keep drafts and visible messages in place across reconnects and restarts. Refresh notification delivery when a computer or account changes.
+- Keep drafts and visible messages in place across reconnects and restarts. Refresh notification delivery when a computer, account or relay changes. Retry after signing in to Wi-Fi.
 - Load the rest of a pull request’s changes even when the first files came from the phone’s cache, all were filtered out or the next page repeated a file.
 - Keep a file selection when the browser reconnects while Android’s file chooser is open.
 - Stop checking network addresses when a computer is switched off or its settings page is hidden.
