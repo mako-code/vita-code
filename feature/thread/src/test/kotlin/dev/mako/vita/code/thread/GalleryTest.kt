@@ -343,9 +343,26 @@ class GalleryTest : GalleryScene() {
 
     @Test
     @Config(qualifiers = "w320dp-h640dp-320dpi")
-    fun `narrow, light and large`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
-        with(stage(dark = false, font = 2f)) { shop(); over = { PicturesScreen(Route.Pictures()) }; until { "Today" in it }; turn(1_200); shot("all-320-light-200"); over = null; turn(100); chat(); shot("chat-320-light-200"); tap(words().first { it.startsWith("laptop.png") }); shot("viewer-320-200") }
+    fun `timestamps leave room for both gallery headings with large text`() = with(stage(dark = false, font = 2f)) {
+        shop()
+        val title = "Address dialog on small phones"
+        over = { PicturesScreen(Route.Pictures()) }
+        until { "Today" in it }
+        turn(1_200)
+        shot("all-320-light-200")
+        val chatTitle = places(title).last()
+        over = null
+        turn(100)
+        chat()
+        shot("chat-320-light-200")
+        val prompt = places("And on a large screen?").last()
+        // Even with the project icon and margins, the title should get two thirds of the width.
+        val minWidth = root.width * 2f / 3
+        assertTrue("Chat title $chatTitle and prompt $prompt on ${root.width}px", minOf(chatTitle.width, prompt.width) >= minWidth)
+        if (System.getenv("VITA_PICTURES") != null) {
+            tap(words().first { it.startsWith("laptop.png") })
+            shot("viewer-320-200")
+        }
     }
 
     @Test
