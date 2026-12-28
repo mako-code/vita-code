@@ -273,8 +273,10 @@ private fun Card(tour: Tour, spot: TourSpot, flat: Boolean, onNext: () -> Unit, 
     before[0] = number
     val title = stringResource(spot.title)
     val leave = stringResource(R.string.core_tour_leave)
+    // Let the scroll container handle drags. Consuming even tiny moves here
+    // cancels taps on the buttons before the finger comes up.
     val place = Modifier.floating(shape).semantics { isTraversalGroup = true; paneTitle = title }
-        .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }.verticalScroll(rememberScrollState())
+        .verticalScroll(rememberScrollState())
         .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
     val words = @Composable { modifier: Modifier ->
         AnimatedVisibility(!tour.aside, modifier, enter = expandVertically(Springs.spatial(), Alignment.Top) + fadeIn(Springs.quick()), exit = shrinkVertically(Springs.spatial(), Alignment.Top) + fadeOut(Springs.quick())) { AnimatedContent(spot, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "tour") { shown ->

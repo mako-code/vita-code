@@ -41,6 +41,14 @@ class TourTest {
 
     private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears("${at + 1} of 6") }
 
+    // A real tap can move a few pixels before release. Performing the accessibility
+    // action directly would miss a parent intercepting that movement.
+    private fun Phone.touchButton(label: String) {
+        val at = node(label).boundsInWindow.center
+        Hand(this).swipe(at, at + Offset(3f, 2f), steps = 2)
+        turn(900)
+    }
+
     /** Somebody with a computer, right after an update. */
     private fun with(phone: Phone, steps: Phone.() -> Unit) = workday().use { mac ->
         try {
@@ -56,7 +64,7 @@ class TourTest {
     fun `Next leads through all six, Back one back, and the end leads home`() = with(Phone()) {
         begins()
         for (at in 0..5) {
-            if (at > 0) tap("Next", wait = 900)
+            if (at > 0) touchButton("Next")
             card(at)
             turn(1_200)
             val blocked = wrongs().filter { "is read at" in it }
@@ -65,7 +73,7 @@ class TourTest {
         }
         back(900); card(4)
         tap("Next", wait = 900); card(5)
-        tap("Done", wait = 1_200)
+        touchButton("Done")
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
         assertFalse("offered once", hears(activity.getString(R.string.first_tour_offer)))
     }
@@ -75,7 +83,7 @@ class TourTest {
         begins()
         assertEquals("one's own bar is out of reach below: ${spoken()}", 1, spoken().count { it == "New thread" })
         shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
-        tap("Next", wait = 900); card(1); assertFalse("the places are folded away", hears("Pull requests"))
+        touchButton("Next"); card(1); assertFalse("the places are folded away", hears("Pull requests"))
 
         hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
         back(900); card(1); turn(1_500); card(1)
