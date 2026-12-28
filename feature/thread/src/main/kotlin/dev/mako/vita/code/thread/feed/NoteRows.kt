@@ -178,7 +178,12 @@ internal fun switchLabel(config: ServerConfig?, change: ModelSwitch): String? {
     return when {
         from.instanceId != to.instanceId -> {
             val account = provider?.let { config.accountName(it) }
-            say(R.string.thread_now_with, listOfNotNull(account, name).distinct().joinToString(" · "))
+            val target = when {
+                account == null -> name
+                from.model == to.model || name == account -> account
+                else -> "$account · $name"
+            }
+            say(R.string.thread_now_with, target)
         }
         from.model != to.model -> say(R.string.thread_now_with, name)
         change.effortChanged(model?.options) -> say(R.string.thread_effort_changed_for, name)
@@ -193,15 +198,17 @@ internal fun Handoff(host: ThreadHost, item: TurnItem, modifier: Modifier) {
     val from = source?.let { id -> handoffSide(config, id, item.fromModelSelections.find { it.instanceId == id }?.model) }
     val to = handoffSide(config, item.toProviderInstanceId, item.toModel)
     val showAccounts = source != item.toProviderInstanceId && from?.account != to.account
+    val sharedModel = showAccounts && from?.name == to.name && from.account != null && to.account != null
     val failed = item.status == "failed"
     val tone = if (failed) Vita.colors.rose else Vita.colors.muted
     val title = when {
         failed -> say(R.string.thread_the_handoff_to_failed, to.name)
         from == null -> say(R.string.thread_handed_over_to, to.name)
+        sharedModel -> "${ThreadWords.current.contextHandedOff()} · ${to.name}"
         else -> ThreadWords.current.contextHandedOff()
     }
     Column(modifier.fillMaxWidth().padding(horizontal = Margin, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, Vita.type.small, color = tone)
+        Text(title, Vita.type.small.copy(textAlign = TextAlign.Center), color = tone)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             @Composable fun Side(side: HandoffSide) {
                 val account = side.account
@@ -209,7 +216,9 @@ internal fun Handoff(host: ThreadHost, item: TurnItem, modifier: Modifier) {
                 Row(Modifier.weight(1f, fill = false).then(show).heightIn(min = 48.dp).widthIn(min = 48.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(side.sign.path, size = 16.dp, color = if (failed) tone else side.sign.color(Vita.colors.dark) ?: tone)
-                    Column {
+                    if (sharedModel && account != null) {
+                        Text(account, Vita.type.label, color = if (failed) tone else Vita.colors.ink, maxLines = 2)
+                    } else Column {
                         Text(side.name, Vita.type.small, color = tone, maxLines = 2)
                         if (showAccounts && account != null && account != side.name) {
                             Text(account, Vita.type.tiny, color = Vita.colors.muted, maxLines = 2)

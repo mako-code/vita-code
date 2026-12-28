@@ -68,7 +68,7 @@ class ChatDetailsTest {
         val config = ServerConfig(listOf(own, work))
         val before = ModelSelection("codex", "astra")
         val after = before.copy(instanceId = "work", options = Json.parseToJsonElement("""[{"id":"reasoningEffort","value":"high"}]"""))
-        assertEquals("Now with Work CLI · GPT-6.3-Astra", switchLabel(config, ModelSwitch(before, after)))
+        assertEquals("Now with Work CLI", switchLabel(config, ModelSwitch(before, after)))
         assertEquals("Codex", handoffSide(config, before.instanceId, before.model).account)
         assertEquals("Work CLI", handoffSide(config, after.instanceId, after.model).account)
         assertEquals("Effort changed for GPT-6.3-Astra", switchLabel(config, ModelSwitch(before, after.copy(instanceId = "codex"))))

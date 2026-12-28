@@ -42,6 +42,7 @@ class HandoffRowTest {
                 ServerProvider("a", displayName = "Work"), ServerProvider("b", displayName = "Personal"),
             )))
             stage.turn(500)
+            assertEquals(2, stage.wordPlaces(listOf("Work", "Personal")).size)
             stage.tap("Alpha")
             stage.tap("Beta")
             assertEquals(listOf("Work", "Personal"), stage.toasts.takeLast(2))
