@@ -70,6 +70,7 @@ enum class HomeTab {
     @SerialName("pullRequests") PullRequests,
     @SerialName("issues") Issues,
     @SerialName("usage") Usage,
+    @SerialName("gallery") Gallery,
 }
 
 @Serializable

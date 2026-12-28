@@ -81,6 +81,7 @@ fun placesNow(places: List<Place>, here: Place, seen: String?): PlacesNow {
                 Place.Home -> atHome
                 Place.PullRequests -> pullsNow()?.let { PlaceNow(it) }
                 Place.Issues -> issuesNow()?.let { PlaceNow(it) }
+                Place.Gallery -> null
                 Place.Usage -> usageNow()?.let { PlaceNow(it) }
                 Place.Settings -> offline
             }

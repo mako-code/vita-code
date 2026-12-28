@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -54,12 +57,15 @@ import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.ThreadReadError
 import dev.mako.vita.code.data.ThreadSession
 import dev.mako.vita.code.data.canReadChats
+import dev.mako.vita.code.ui.BackToTop
 import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.LocalHomeFrame
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.LocalPane
+import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Page
 import dev.mako.vita.code.ui.PictureMemory
@@ -67,6 +73,7 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Skeleton
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.ThreadTile
+import dev.mako.vita.code.ui.WithoutHero
 import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.menu.Act
@@ -105,7 +112,22 @@ import kotlinx.coroutines.withContext
 fun PicturesScreen(route: Route.Pictures) {
     val environmentId = route.environmentId
     val threadId = route.threadId
-    if (environmentId == null || threadId == null) AllPictures() else ChatPictures(ThreadKey(environmentId, threadId), route.title)
+    if (environmentId == null || threadId == null) AllPictures(LocalNavigator.current::back)
+    else ChatPictures(ThreadKey(environmentId, threadId), route.title)
+}
+
+/** The all-chats wall in the navigation bar. Keep its scroll position but stop inspecting hidden pictures. */
+@Composable
+fun GalleryPane() {
+    val frame = LocalHomeFrame.current
+    val shown = LocalTabShown.current
+    val list = rememberLazyListState()
+    WithoutHero(list)
+    BackToTop(frame, shown, list)
+    val visible = shown && !frame.covered && !frame.under && LocalOnTop.current
+    CompositionLocalProvider(LocalOnTop provides visible) {
+        AllPictures(onBack = null, list = list)
+    }
 }
 
 /** A chat that is on screen or right below, so that its pictures need no second line to its computer. */
@@ -252,10 +274,12 @@ private fun InspectPictures(shelf: PictureShelf, computers: List<EnvironmentConn
 }
 
 @Composable
-private fun AllPictures() {
+private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLazyListState()) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val shelf = remember(graph) { PictureShelf.of(graph) }
+    // A one-row placeholder would reset a restored list to its beginning before the wall arrives.
+    val restoring = remember(list) { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 }
     val everything by graph.environments.connections.collectAsStateWithLifecycle()
     val enabled = remember(everything) { everything.orEmpty().filter { it.saved.enabled } }
     val (connections, blocked) = enabled.partition { host ->
@@ -308,7 +332,8 @@ private fun AllPictures() {
         val left by produceState(0, connections, known, looking, looked, away) {
             value = if (!looked || looking) 0 else shelf.unread(connections, recent = false).count
         }
-        Page(say(dev.mako.vita.code.core.R.string.core_gallery), navigator::back, widest = Widest) {
+        if (restoring && wall == null) return@Roomy
+        Page(say(dev.mako.vita.code.core.R.string.core_gallery), onBack, state = list, widest = Widest) {
             items(blocked, key = { "blocked ${it.id}" }) { GalleryAccess(it) }
             items(away, key = { "away ${it.id}" }, contentType = { "away" }) { Quiet(say(R.string.thread_gallery_away, it.saved.label)) }
             if (connections.isEmpty() && blocked.isNotEmpty()) return@Page

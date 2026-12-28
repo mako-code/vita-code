@@ -113,14 +113,16 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
     var listOver by mutableStateOf(false)
         private set
 
-    /** The list has the whole window beside the rail: Usage always, and Home until something is opened from it. */
-    val listAlone: Boolean get() = room.panes && (place == Place.Usage || place == Place.Home && main.top == null)
+    private val Place.fullWidth get() = this == Place.Usage || this == Place.Gallery
+
+    /** The gallery and usage charts use the full width beside the rail. Home does too until a chat opens. */
+    val listAlone: Boolean get() = room.panes && (place.fullWidth || place == Place.Home && main.top == null)
 
     /** The same for the place that can be seen, which on the way to another one is still the old one up to the middle. */
     internal val listAloneNow: Boolean
         get() {
             val seen = passage.front
-            return if (seen == place.ordinal) listAlone else room.panes && (seen == Place.Usage.ordinal || seen == Place.Home.ordinal && main.layers.none { it.leaving })
+            return if (seen == place.ordinal) listAlone else room.panes && (Place.entries[seen].fullWidth || seen == Place.Home.ordinal && main.layers.none { it.leaving })
         }
 
     /** How the window is divided at this moment. It follows [listAloneNow] while nothing can be seen of either. */
@@ -244,8 +246,8 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
 
     val fromList: Navigator = Way { route, origin, radius ->
         val lay = listOver && !route.whole
-        // Usage has no room beside it, so what is opened there goes where it belongs.
-        if (room.panes && place == Place.Usage && !route.whole) choose(route.home)
+        // A full-width page leaves no space for a chat. Show its own list alongside it.
+        if (room.panes && place.fullWidth && !route.whole) choose(route.home)
         listOver = false
         when {
             room.panes && route.whole -> over.push(route, origin, radius)

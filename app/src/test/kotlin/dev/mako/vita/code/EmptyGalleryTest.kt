@@ -44,8 +44,8 @@ class EmptyGalleryTest {
         with(Phone()) {
             try {
                 join(mac)
-                until("Home") { hears("Gallery") && sees("Another season") }
-                tap("Gallery")
+                until("Home") { on("Home") && sees("Another season") }
+                go("Gallery")
                 val button = "Look through older chats"
                 until("older chats") { hears(button) }
                 tap(button)
@@ -72,8 +72,8 @@ class EmptyGalleryTest {
         with(Phone()) {
             try {
                 join(mac)
-                until("Home") { hears("Gallery") && sees("Spring") }
-                tap("Gallery")
+                until("Home") { on("Home") && sees("Spring") }
+                go("Gallery")
                 tap("Look through older chats")
                 until("first request") { count.get() > 0 }
                 leave()

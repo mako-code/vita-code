@@ -36,8 +36,8 @@ class GalleryAccessTest : DeletedChatScene() {
             throw Refusal("AssetWorkspaceAssetNotFoundError", "Not found")
         }
         try {
-            until("Home") { sees("The orchard") && sees("Gallery") }
-            tap("Gallery")
+            until("Home") { sees("The orchard") && on("Home") }
+            go("Gallery")
             until("the first picture was requested") { count.get() > 0 }
             back()
             until("the gallery has closed") { sees("The orchard") && !sees("No pictures yet") }
@@ -47,6 +47,42 @@ class GalleryAccessTest : DeletedChatScene() {
         }
         elapsed(500)
         assertEquals("a hidden gallery keeps asking for metadata", 1, count.get())
+    }
+
+    @Test fun `Gallery remembers the visible day without keeping its pictures open behind Home`() = connected { _, host, _ ->
+        val key = ThreadKey(host.id, "t")
+        val today = System.currentTimeMillis()
+        val image = Bitmap.createBitmap(240, 180, Bitmap.Config.ARGB_8888)
+        val pictures = List(8) { day ->
+            val at = today - day * 86_400_000L
+            val picture = SeenPicture(
+                PictureSource.File("t", "/day-$day.png"), "day-$day.png", "p$day", (8 - day).toLong(), at, "m$day",
+                size = MediaSize(240, 180), shown = true, said = "On day $day",
+            )
+            val copy = PictureFiles.copy(app, key, picture.id)
+            copy.parentFile!!.mkdirs()
+            copy.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            picture
+        }
+        image.recycle()
+        runBlocking {
+            graph.environments.pictures.update(key) { KnownPictures("t", upTo = today, pictures = pictures.reversed()) }
+        }
+        until("Home") { on("Home") }
+        go("Gallery")
+        until("the newest day") { hears("day-0.png") }
+        scroll(activity.window.decorView.height * 1.6f)
+        turn(1_000)
+        fun days() = spoken().filter { it.startsWith("day-") }
+        val visible = days()
+        assertTrue("another day: $visible", visible.isNotEmpty() && visible.none { it.startsWith("day-0.") })
+        go("Home")
+        until("the inactive pictures have been released") { on("Home") && !sees("day-") }
+        go("Gallery")
+        until("the wall is drawn again") { days().isNotEmpty() }
+        assertEquals("the same pictures after returning", visible, days())
+        go("Gallery")
+        until("reselecting goes to the top") { hears("day-0.png") }
     }
 
     @Test fun `a local thumbnail and its viewer honor a change of access even while open`() = connected { mac, host, _ ->
@@ -70,8 +106,8 @@ class GalleryAccessTest : DeletedChatScene() {
             host.wake()
             until("access updated") { host.link.value == Link.Online && host.scopes.value?.contains(permission.wire) == read }
         }
-        until("Home") { sees("The orchard") && sees("Gallery") }
-        tap("Gallery")
+        until("Home") { sees("The orchard") && on("Home") }
+        go("Gallery")
         val tile = "page.png, A page of fruit"
         until("the saved picture") { sees(tile) }
         tap(words().first { it.startsWith(tile) })

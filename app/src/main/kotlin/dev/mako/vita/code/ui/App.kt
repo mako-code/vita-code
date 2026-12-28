@@ -171,6 +171,7 @@ fun App(graph: Graph, watch: Watch, incoming: Incoming?, startOver: Boolean = fa
                     null, LinkedTab.Threads -> Place.Home
                     LinkedTab.PullRequests -> Place.PullRequests
                     LinkedTab.Issues -> Place.Issues
+                    LinkedTab.Gallery -> Place.Gallery
                 },
             )
         }

@@ -15,7 +15,7 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 ## What you can do
 
 - **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Read saved conversations and queue messages while offline.
-- **Gallery** · Tap the picture icon beside the Home heading to see pictures across chats. It moves to the search bar as you scroll. The same icon in a chat shows just that conversation. Compare pictures, check older chats or jump back to the original message.
+- **Gallery** · Choose **Gallery** from the navigation menu to browse pictures across chats. The picture icon in a chat shows only that conversation. Compare pictures, check older chats or jump back to the original message.
 - **Sharing** · Send text, pictures and files from other apps to a thread.
 - **Code review** · Browse files and diffs, comment on lines, see what changed since your last review, review pull requests and follow issues.
 - **Tools** · Open a terminal on your computer, preview local web pages and check the usage limits of your accounts.
@@ -31,6 +31,8 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 ## Install
 
 Vita Code requires Android 12 or later. Choose **Try a sample workspace** to explore the app offline, or connect a computer running T3 Code to work on your projects.
+
+To revisit setup, open **Settings → About → Getting started → Replay onboarding**. You can also choose **Chat tour** to practice the controls in a sample workspace. Your paired computers and drafts stay in place.
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.

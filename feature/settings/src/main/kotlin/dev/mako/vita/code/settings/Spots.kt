@@ -253,6 +253,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     }),
     PullsTab(SettingsPages.Appearance, "places", R.string.settings_tab_pulls, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     IssuesTab(SettingsPages.Appearance, "places", R.string.settings_tab_issues, old = listOf(R.string.settings_places, R.string.settings_tabs)),
+    GalleryTab(SettingsPages.Appearance, "places", dev.mako.vita.code.core.R.string.core_gallery, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     UsageTab(SettingsPages.Appearance, "places", R.string.settings_tab_usage, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     CodeSize(SettingsPages.Appearance, Advanced, R.string.settings_spot_code_size),
     CodeFont(SettingsPages.Appearance, Advanced, R.string.settings_spot_code_font, kind = Kind.OneOf(AppearancePrefs.codeFont) { text ->
@@ -517,6 +518,7 @@ private fun Spot.ownValue(state: ScopeState): String? {
         Spot.PolishColors -> prefs.state(WavePrefs.waves).value.let { stringResource(if (it.polishApart) it.polished.set.title else R.string.settings_polish_like_wave) }
         Spot.PullsTab -> onOff(HomeTab.PullRequests !in hidden)
         Spot.IssuesTab -> onOff(HomeTab.Issues !in hidden)
+        Spot.GalleryTab -> onOff(HomeTab.Gallery !in hidden)
         Spot.UsageTab -> onOff(HomeTab.Usage !in hidden)
         Spot.Chosen -> languageName(prefs.state(DevicePrefs.language).value)
         Spot.Tile -> stringResource(prefs.state(TilePrefs.show).value.title)

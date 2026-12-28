@@ -98,7 +98,12 @@ fun AppearancePage(onBack: (() -> Unit)?) {
 }
 
 /** What can be taken out of the bar. Home and Settings always stay. */
-private val Places = listOf(HomeTab.PullRequests to Spot.PullsTab, HomeTab.Issues to Spot.IssuesTab, HomeTab.Usage to Spot.UsageTab)
+private val Places = listOf(
+    HomeTab.PullRequests to Spot.PullsTab,
+    HomeTab.Issues to Spot.IssuesTab,
+    HomeTab.Gallery to Spot.GalleryTab,
+    HomeTab.Usage to Spot.UsageTab,
+)
 
 /** What the ruler for the saturation says while it moves, in percent. */
 @Stable

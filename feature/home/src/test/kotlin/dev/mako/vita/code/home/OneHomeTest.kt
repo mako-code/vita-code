@@ -155,16 +155,14 @@ class HomeFieldTest {
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.until("the threads") { stage.sees("Rounding of totals") }
             stage.rest(800)
-            assertTrue("Gallery should sit by the headline, even with a full board", (stage.y("Gallery") ?: Float.MAX_VALUE) in 0f..180f)
-            assertEquals("one Gallery shortcut", 1, stage.words().count { it == "Gallery" })
+            assertTrue("the headline leaves Gallery to the navigation bar", "Gallery" !in stage.words())
             stage.shot("gallery-board")
             val way = mutableListOf<Float>()
             repeat(3) { stage.drag(700f, -500f) { stage.y(Field)?.let(way::add) } }
             stage.rest(1_200) { stage.y(Field)?.let(way::add) }
             assertTrue("it only goes up, and then stands still: $way", way.zipWithNext().all { (before, after) -> after <= before + 0.5f })
             stage.shot("field-stays")
-            assertEquals("Gallery travels with search when the headline leaves", 1, stage.words().count { it == "Gallery" })
-            assertTrue("Gallery at the top", (stage.y("Gallery") ?: Float.MAX_VALUE) in 0f..60f)
+            assertTrue("no second Gallery in the pinned search field", "Gallery" !in stage.words())
             val top = stage.y(Field)!!
             assertTrue("at the upper edge: $top", top in 0f..40f)
             stage.drag(700f, -300f) { assertEquals("and stays there", top, stage.y(Field)!!, 0.5f) }

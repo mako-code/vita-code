@@ -52,19 +52,18 @@ fun SearchFrame(modifier: Modifier = Modifier, content: @Composable RowScope.() 
  * everything somebody has chosen.
  */
 @Composable
-fun SearchTools(words: String, search: String, filter: String, filtered: Boolean, modifier: Modifier = Modifier, field: Modifier = Modifier, onSearch: () -> Unit, action: (@Composable () -> Unit)? = null, onFilter: (Origin) -> Unit) {
-    SearchTools(filter, filtered, modifier.then(field), onFilter, action) { place ->
+fun SearchTools(words: String, search: String, filter: String, filtered: Boolean, modifier: Modifier = Modifier, field: Modifier = Modifier, onSearch: () -> Unit, onFilter: (Origin) -> Unit) {
+    SearchTools(filter, filtered, modifier.then(field), onFilter) { place ->
         SearchFrame(place.namedPress(search) { onSearch() }) { Text(words, Vita.type.body, Modifier.weight(1f), color = Vita.colors.muted, maxLines = 1) }
     }
 }
 
 /** Share the filter and its space with lists that search in place. */
 @Composable
-fun SearchTools(filter: String, filtered: Boolean, modifier: Modifier = Modifier, onFilter: (Origin) -> Unit, action: (@Composable () -> Unit)? = null, field: @Composable (Modifier) -> Unit) {
+fun SearchTools(filter: String, filtered: Boolean, modifier: Modifier = Modifier, onFilter: (Origin) -> Unit, field: @Composable (Modifier) -> Unit) {
     val origin = rememberOrigin(corner = 14.dp, side = 0.dp)
     Row(modifier.fillMaxWidth().background(Vita.colors.raised, Squircle(18.dp)), verticalAlignment = Alignment.CenterVertically) {
         field(Modifier.weight(1f))
-        action?.invoke()
         FilterTool(filter, filtered, Modifier.menuOrigin(origin)) { onFilter(origin) }
     }
 }

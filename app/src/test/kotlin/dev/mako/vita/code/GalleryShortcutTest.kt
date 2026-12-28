@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "en-rUS-w320dp-h640dp-320dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GalleryShortcutTest {
-    @Test fun `both galleries are one tap away with no activity or pictures at twice the text size`() = StandInMac().use { mac ->
+    @Test fun `the navigation gallery and chat gallery are reachable at twice the text size`() = StandInMac().use { mac ->
         val title = "Planning a weekend in the mountains"
         val answer = "The map is ready."
         Talk(mac, "t", title).apply { turn("Plan the route", answer); tell() }
@@ -33,7 +33,10 @@ class GalleryShortcutTest {
                 until("Home") { sees(title) }
                 turn(600)
                 shot("gallery-home-narrow")
-                assertTrue(words().toString(), "Gallery" in words())
+                assertTrue("no Gallery button in the Home title", "Gallery" !in words())
+                places()
+                assertTrue("Gallery is in the navigation menu", "Gallery" in spoken())
+                shot("gallery-navigation-narrow")
                 tap("Gallery")
                 until("all chats") { sees("No pictures yet") || sees("Look through older chats") }
                 back()
@@ -75,8 +78,8 @@ class GalleryShortcutTest {
                 join(mac)
                 graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
                 text(2f)
-                until("Home") { sees("The garden") && hears("Gallery") }
-                tap("Gallery")
+                until("Home") { sees("The garden") && on("Home") }
+                go("Gallery")
                 val look = "Look through older chats"
                 until("the older chats") { hears(look) }
                 turn(600)

@@ -367,7 +367,7 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
             Modifier.fillMaxSize().placed(place).calm(calm).edgeFade(Vita.colors.ground, bottom = 32.dp).cardGround(cards), state = list,
             contentPadding = room,
         ) {
-            item(key = "head", contentType = "head") { Head(state, parts) }
+            item(key = "head", contentType = "head") { Head(state, parts.ui) }
             item(key = "notice", contentType = "notice") {
                 Column(dimmed.settling(this)) {
                     Notice(ui.notice) { parts.navigator.open(it.environmentId?.let { id -> Route.Environment(id) } ?: Route.Settings("environments")) }

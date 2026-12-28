@@ -9,6 +9,7 @@ import dev.mako.vita.protocol.str
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -101,6 +102,10 @@ class WholeTabletTest {
             shot("tablet-home-thread")
             back()
             until("all of Home again") { app.watch.openThread == null }
+            tap("Gallery")
+            until("gallery beside the rail") { on("Gallery") && hears("No pictures yet") }
+            assertTrue("Gallery has the full width", workspace.listAlone)
+            shot("tablet-gallery")
             tap("Usage")
             until("usage") { on("Usage") }
             follow("vitacode://threads/${host.id}/done")
@@ -122,7 +127,7 @@ class WholeSmallTest {
         RuntimeEnvironment.setFontScale(2f)
         (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs.let {
             it[DevicePrefs.language] = "de"
-            it[DevicePrefs.hiddenTabs] = setOf(HomeTab.Issues)
+            it[DevicePrefs.hiddenTabs] = setOf(HomeTab.Issues, HomeTab.Gallery)
         }
         with(Phone()) {
             join(mac)
@@ -130,14 +135,21 @@ class WholeSmallTest {
             turn(1_500)
             shot("small-home-de")
             places(); shot("small-places-de")
-            assertFalse("a hidden place is not among them", "Issues" in spoken())
+            val gallery = activity.getString(dev.mako.vita.code.core.R.string.core_gallery)
+            assertFalse("hidden places stay out of the menu", "Issues" in spoken() || gallery in spoken())
             back()
             follow("vitacode://issues")
             until("a hidden tab opens for a link") { on("Issues") }
             turn(500)
             shot("small-issues-de")
             back()
-            until("and is gone afterwards") { on("Home") }; places(); assertFalse("Issues" in spoken())
+            until("back at Home") { on("Home") }
+            follow("vitacode://gallery")
+            until("a direct link reaches the hidden gallery") { on(gallery) }
+            back()
+            until("and it is hidden again afterwards") { on("Home") }
+            places()
+            assertFalse("Issues" in spoken() || gallery in spoken())
             end()
         }
     }

@@ -80,6 +80,7 @@ class AppLinksTest {
     fun `a list's own address opens its tab`() {
         assertEquals(LinkTarget.Home, readLink("vitacode://home"))
         assertEquals(LinkTarget.Tab(LinkedTab.Threads), readLink("vitacode://threads"))
+        assertEquals(LinkTarget.Tab(LinkedTab.Gallery), readLink("vitacode://gallery"))
         assertEquals(LinkTarget.Tab(LinkedTab.PullRequests), readLink("t3code://pull-requests"))
         assertEquals(LinkTarget.Tab(LinkedTab.Issues), readLink("https://app.t3.codes/issues"))
         assertTrue(readLink("vitacode://issues/e/p") is LinkTarget.Refused)

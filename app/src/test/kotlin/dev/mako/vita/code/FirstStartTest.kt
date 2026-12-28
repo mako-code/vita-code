@@ -113,7 +113,7 @@ class FirstStartTest {
             until("the example threads") { hears("Clean up the build folder") && hears("Rounding of totals") && hears("New start page") && hears("Faster search") && hears("npm run clean") }
             assertTrue("marked as what they are: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             turn(900); shot("look-1-home")
-            tap("Gallery", wait = 700)
+            go("Gallery")
             until("Gallery explains that it needs a computer") { hears(activity.getString(R.string.first_needs)) && hears("Back") }
             assertEquals("the way out appears once: ${spoken()}", 1, spoken().count { it == "Connect a computer" })
             tap("Back", wait = 700)
