@@ -18,12 +18,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import dev.mako.vita.code.ui.Haptics
+import dev.mako.vita.code.ui.motion.Beat
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 
 /** What the scene and the slider share: the level, and where the finger or the spring is between two levels. */
 @Stable
-class EffortState internal constructor(val levels: List<EffortLevel>, first: Int, internal val still: Boolean, private val view: View, from: Float = first.toFloat(), private val choose: (String) -> Unit) {
+class EffortState internal constructor(
+    val levels: List<EffortLevel>,
+    first: Int,
+    internal val still: Boolean,
+    private val view: View,
+    from: Float = first.toFloat(),
+    internal val motion: Beat = Beat.of,
+    private val choose: (String) -> Unit,
+) {
     internal var index by mutableIntStateOf(first)
     internal var held by mutableStateOf(false)
         private set
@@ -85,6 +94,8 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
         if (next == index || next !in levels.indices) return false
         index = next
         steps++
+        // Accessibility actions can change the level without a key or touch event.
+        motion.resume()
         Haptics.level(view, levels.shareOf(next), levels[next].endless)
         if (!held) choose(levels[next].id)
         return true

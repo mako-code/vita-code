@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
@@ -22,6 +24,7 @@ import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
 import dev.mako.vita.code.ui.effort.EffortState
 import dev.mako.vita.code.ui.effort.rememberEffortState
+import dev.mako.vita.code.ui.motion.Beat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,15 +40,44 @@ class EffortPanelTest {
     private val five = listOf("Low", "Medium", "High", "Extra high", "Max").map { EffortLevel(it, it) }
 
     @Test
+    fun `automatic motion rests in the picker and a level change wakes it`() {
+        var time = 0L
+        val motion = Beat { time }
+        var chosen = "High"
+        lateinit var state: EffortState
+        val room = Showroom {
+            Stand(dark = true) {
+                val view = LocalView.current
+                state = remember { EffortState(five, 2, false, view, motion = motion) { chosen = it } }
+                EffortPanel(state, "Effort")
+            }
+        }
+        try {
+            room.millis(600)
+            assertTrue("the wave starts moving", room.asks)
+            time += 31_000_000_000L
+            room.frames(10)
+            assertTrue("the picker gives back the frame clock", !room.asks)
+            state.step(1)
+            room.millis(900)
+            assertEquals("Extra high", chosen)
+            assertTrue("changing effort wakes the wave", room.asks)
+        } finally {
+            room.end()
+        }
+    }
+
+    @Test
     fun `another model takes over where the last one stood`() {
         val seven = listOf("Low", "Medium", "High", "Extra high", "Max", "Ultra", "Endless").map { EffortLevel(it, it) }
         var levels by mutableStateOf(five)
         var chosen by mutableStateOf("Max")
+        var account by mutableStateOf("first")
         lateinit var state: EffortState
         val room = Showroom {
             Stand(dark = true) {
                 Box(Modifier.width(400.dp)) {
-                    state = rememberEffortState(levels, chosen) { chosen = it }
+                    state = rememberEffortState(levels, chosen, account) { chosen = it }
                     EffortPanel(state, "Effort")
                 }
             }
@@ -61,6 +93,16 @@ class EffortPanelTest {
         room.millis(900)
         assertEquals("Medium", state.level!!.name)
         assertEquals(1f / 6, state.place / state.levels.lastIndex, 0.01f)
+
+        // A second account can have the very same levels. It must not inherit a gesture.
+        state.hold(1f)
+        room.frames(4)
+        assertEquals("Endless", state.level!!.name)
+        account = "second"
+        room.millis(900)
+        assertTrue("the new account has its own slider", !state.held)
+        assertEquals("the previous preview did not persist", "Medium", state.level!!.name)
+        room.end()
     }
 
     @Test

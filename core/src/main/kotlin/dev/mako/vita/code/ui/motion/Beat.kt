@@ -64,7 +64,7 @@ class Beat internal constructor(private val now: () -> Long) {
         wavePaused = false
     }
 
-    /** Only the idle header can stop. Other animations keep using the frame clock.
+    /** The header and reasoning waves can rest. Other animations keep using the frame clock.
      * Let it coast to a standstill over one second, without a timer to poll for work. */
     internal fun waveSpeed(quiet: Boolean): Float {
         if (chosen > 0) return 1f

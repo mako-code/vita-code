@@ -157,7 +157,10 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
     val swing = remember(look, colors) { Swing(state, look, colors) }
     swing.state = state
     val awakeNow by rememberUpdatedState(awake)
-    val flow = rememberFlow({ awakeNow }) { swing.go(it); true }
+    val flow = rememberFlow({ awakeNow && !state.motion.wavePaused }) { seconds ->
+        swing.go(seconds * state.motion.waveSpeed(quiet = !state.held))
+        true
+    }
     val ink = waveInk()
     val compact = layout != EffortLayout.Full
     val inline = layout == EffortLayout.Inline
