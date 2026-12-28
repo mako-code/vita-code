@@ -103,8 +103,6 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> println("in the background: $error") })
     private val controller = run {
-        // Robolectric resets uptime between tests. No answered request preceded this application.
-        RequestPlace.answeredLeft = -1_000L
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         Robolectric.buildActivity(ComponentActivity::class.java).setup().windowFocusChanged(true)

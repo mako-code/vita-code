@@ -209,25 +209,25 @@ internal class RequestPlace {
     }
 
     /** Whether a tap answers what stands here. It is asked when the finger comes, since a place can change under a card. */
-    val open: Boolean get() = android.os.SystemClock.uptimeMillis().let { it >= opens && it - answeredLeft >= ReadMs }
-
-    companion object {
-        /** When a card that had its answer last left the screen. What stood below it lies under the finger now. */
-        var answeredLeft = -ReadMs.toLong()
-    }
+    fun open(answeredLeft: Long): Boolean =
+        android.os.SystemClock.uptimeMillis().let { it >= opens && it - answeredLeft >= ReadMs }
 }
 
 /** The place the cards over one message box share, whoever shows them. */
 internal val LocalRequestPlace = staticCompositionLocalOf<RequestPlace?> { null }
 
-/** For a card that stands on no place of its own. */
-private val elsewhere = RequestPlace()
+@Composable
+private fun rememberAnswerStates(): AnswerStates {
+    val graph = LocalGraph.current
+    return remember(graph) { graph.kept(AnswerStates::class.java) { AnswerStates() } }
+}
 
 /** A card that leaves with its answer says so, because the tap that answered it may be followed by a second. */
 @Composable
 internal fun LeavesAnswered(answering: Answering) {
-    DisposableEffect(answering) {
-        onDispose { if (answering.here && (answering.busy != null || answering.done != null)) RequestPlace.answeredLeft = android.os.SystemClock.uptimeMillis() }
+    val states = rememberAnswerStates()
+    DisposableEffect(answering, states) {
+        onDispose { if (answering.here && (answering.busy != null || answering.done != null)) states.answeredLeft = android.os.SystemClock.uptimeMillis() }
     }
 }
 
@@ -244,6 +244,9 @@ internal class AnswerState {
 
 /** The answers that are on screen or on their way, by what they answer. Only the main thread uses them. */
 private class AnswerStates {
+    // All pages of this app share the guard, including the card that moves up under the finger.
+    var answeredLeft = -ReadMs.toLong()
+    val elsewhere = RequestPlace()
     private val all = HashMap<String, AnswerState>()
 
     fun find(name: String?): AnswerState = name?.let(all::get) ?: AnswerState()
@@ -254,14 +257,14 @@ private class AnswerStates {
 }
 
 /**
- * Runs one answer at a time and says in words why one did not arrive. Taps are not taken while its [place] is closed.
+ * Runs one answer at a time and says in words why one did not arrive. A tap is only taken while [open] permits it.
  * [scope] outlives the card where leaving it is no way to take an answer back. [tell] then says what went wrong.
  */
 @androidx.compose.runtime.Stable
 internal class Answering(
     private val scope: kotlinx.coroutines.CoroutineScope,
     private val machine: String,
-    private val place: RequestPlace? = null,
+    private val open: () -> Boolean = { true },
     private val state: AnswerState = AnswerState(),
     /** Waits a little for a computer that is only on its way. */
     private val comes: suspend () -> Unit = {},
@@ -281,7 +284,7 @@ internal class Answering(
         private set
 
     fun run(key: String, block: suspend () -> Unit) {
-        if (busy != null || place?.open == false) return
+        if (busy != null || !open()) return
         state.busy = key
         here = true
         problem = null
@@ -318,7 +321,7 @@ internal fun rememberAnswering(connection: EnvironmentConnection, key: String?, 
 private fun rememberAnswering(machine: String, name: String?, place: RequestPlace?, comes: suspend () -> Unit = {}): Answering {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
-    val states = remember(graph) { graph.kept(AnswerStates::class.java) { AnswerStates() } }
+    val states = rememberAnswerStates()
     val state = remember(states, name) { place?.shows(name); states.find(name) }
     fun over() { if (name != null) states.tidy(name, state) }
     DisposableEffect(state) {
@@ -326,7 +329,9 @@ private fun rememberAnswering(machine: String, name: String?, place: RequestPlac
         if (name != null) states.keep(name, state)
         onDispose { state.shown--; over() }
     }
-    return remember(state) { Answering(graph.scope + Dispatchers.Main.immediate, machine, place, state, comes, { over() }) { navigator.toast(it) } }
+    return remember(state, place) {
+        Answering(graph.scope + Dispatchers.Main.immediate, machine, { place?.open(states.answeredLeft) != false }, state, comes, { over() }) { navigator.toast(it) }
+    }
 }
 
 @Composable
@@ -1089,7 +1094,7 @@ internal fun ReportCard(connection: EnvironmentConnection, item: TurnItem, enabl
 /** A child's approval, for the screen of its parent, which sends the answer itself. */
 @Composable
 fun RequestCard(item: TurnItem, machine: String, onDecide: suspend (String) -> Unit) {
-    val answering = rememberAnswering(machine, "child/${item.threadId}/${item.id}", LocalRequestPlace.current ?: elsewhere)
+    val answering = rememberAnswering(machine, "child/${item.threadId}/${item.id}", LocalRequestPlace.current ?: rememberAnswerStates().elsewhere)
     LeavesAnswered(answering)
     val chat = remember(item.threadId, item.id) { WaitingChat(dev.mako.vita.code.data.ThreadKey(machine, item.threadId), item.id, item.type, item.requestId) }
     CompositionLocalProvider(LocalRequestDock provides RequestDock(chat) {}) {
