@@ -117,7 +117,7 @@ private fun EnvironmentPage(connection: EnvironmentConnection, onBack: () -> Uni
     val outdated = (link as? Link.Blocked)?.problem?.trouble == LinkTrouble.MachineOutdated
     val route by connection.route.collectAsStateWithLifecycle()
     val descriptor by connection.descriptor.collectAsStateWithLifecycle()
-    val delays = rememberDelays(connection, saved.routes.map { it.id }, route?.id)
+    val delays = if (saved.enabled) rememberDelays(connection, saved.routes, route?.id) else emptyMap()
     val health = rememberHealth(connection)
     var removing by remember { mutableStateOf(false) }
     // The page leaves with what it showed. With the last computer the whole window changes, so that waits until it has left.
@@ -134,7 +134,7 @@ private fun EnvironmentPage(connection: EnvironmentConnection, onBack: () -> Uni
         }
     }
     ComputerPage(
-        saved.label, link, route, route?.let { delays[it.id]?.ms }, ComputerShape.of(descriptor?.platform?.machine), onBack,
+        saved.label, link, route, route?.let { delays[it.id] }, ComputerShape.of(descriptor?.platform?.machine), onBack,
         onAdd = { navigator.open(Route.Pair(addTo = connection.id)) },
     ) {
         item(key = "state", contentType = "state") {
@@ -333,14 +333,15 @@ internal fun DiagnosisSheet(label: String, diagnosis: Diagnosis) {
 
 /** Every saved way to reach the computer with its delay, tried from top to bottom. The one in use is marked. */
 @Composable
-private fun Routes(connection: EnvironmentConnection, delays: Map<String, Delay>) {
+private fun Routes(connection: EnvironmentConnection, delays: Map<String, Int?>) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val menus = LocalMenus.current
     val resources = LocalResources.current
     val work = rememberCoroutineScope()
     val saved by connection.record.collectAsStateWithLifecycle()
-    val used by connection.route.collectAsStateWithLifecycle()
+    val current by connection.route.collectAsStateWithLifecycle()
+    val used = current.takeIf { saved.enabled }
     val refused by connection.refusedRoutes.collectAsStateWithLifecycle()
     var problem by remember { mutableStateOf<String?>(null) }
     var pairing by remember { mutableStateOf<String?>(null) }
@@ -386,16 +387,19 @@ private fun Routes(connection: EnvironmentConnection, delays: Map<String, Delay>
         // Several addresses in one network are one way for whoever reads this. Its menu tells them apart.
         saved.routes.groupBy { it.wayName(resources) }.forEach { (name, routes) ->
             val here = routes.find { it.id == used?.id }
-            val route = here ?: routes.minBy { delays[it.id]?.ms ?: Int.MAX_VALUE }
+            val route = here ?: routes.minBy { delays[it.id] ?: Int.MAX_VALUE }
             val origin = rememberOrigin()
-            fun value(route: SavedRoute): String? = when {
-                pairing == route.id -> resources.getString(R.string.settings_route_pairing)
-                delays[route.id]?.ms != null -> milliseconds(delays[route.id]!!.ms!!)
-                used?.id == route.id -> resources.getString(R.string.settings_route_in_use)
-                route.id in refused -> resources.getString(R.string.settings_route_refused)
-                route.isOverConnect -> resources.getString(R.string.settings_route_relay)
-                route.id in delays -> resources.getString(R.string.settings_route_silent)
-                else -> null
+            fun value(route: SavedRoute): String? {
+                if (!saved.enabled) return null
+                if (pairing == route.id) return resources.getString(R.string.settings_route_pairing)
+                delays[route.id]?.let { return milliseconds(it) }
+                return when {
+                    used?.id == route.id -> resources.getString(R.string.settings_route_in_use)
+                    route.id in refused -> resources.getString(R.string.settings_route_refused)
+                    route.isOverConnect -> resources.getString(R.string.settings_route_relay)
+                    route.id in delays -> resources.getString(R.string.settings_route_silent)
+                    else -> null
+                }
             }
             key(name) {
                 ValueRow(name, value(route), Modifier.menuOrigin(origin), chosen = here != null) {

@@ -8,6 +8,7 @@
 - Find settings grouped by task and try a shorter introduction with a sample chat.
 - Retry images after reconnecting, keep available previews visible offline and show wide or transparent pictures more clearly in Gallery.
 - Keep drafts and visible messages in place across reconnects and restarts. Refresh notification delivery when a computer or account changes.
+- Stop checking network addresses when a computer is switched off or its settings page is hidden.
 - Reduce work while the composer sits idle and memory allocations while a reply streams in.
 - For relay operators, show generated passwords only on an interactive terminal.
 

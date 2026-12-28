@@ -432,6 +432,25 @@ class DirectRoutesTest {
     }
 
     @Test
+    fun `a settings page cannot probe a disabled, removed or replaced address`() = run {
+        mac.pages["/.well-known/t3/environment"] = { MockResponse(body = mac.descriptor.toString()) }
+        lan.open()
+        val phone = phone(overLan)
+        phone.setEnabled(false)
+        assertNull(phone.delayOver(overLan))
+        assertTrue("switching off must stop route checks", mac.visits.isEmpty())
+
+        phone.setEnabled(true)
+        phone.online(RouteKind.Lan)
+        assertNotNull(phone.delayOver(overLan))
+        assertNull("an old row with the same id", phone.delayOver(overLan.copy(address = overTail.address)))
+        phone.forget()
+        val before = mac.visits.size
+        assertNull(phone.delayOver(overLan))
+        assertEquals("a late probe must ignore a removed computer", before, mac.visits.size)
+    }
+
+    @Test
     fun `a silent home address holds up nobody`() = run {
         lan.open(silent = true); tail.open()
         val fresh = phone(overLan, overTail)

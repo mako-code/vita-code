@@ -609,8 +609,14 @@ class EnvironmentConnection internal constructor(
      * when nothing comes back, and for the relay while it is not in use, since its address comes with a session.
      */
     suspend fun delayOver(route: SavedRoute): Int? {
-        live?.takeIf { it.route.id == route.id }?.let { return it.socket.roundTrip(RouteCheckMs) }
-        if (route.url == null || check(route) == null) return null
+        // A settings page can outlive a change of address, disabling or removal.
+        fun current(): Boolean {
+            val computer = saved
+            return !forgotten && computer.enabled && computer.routes.any { it.id == route.id && it.address == route.address }
+        }
+        if (!current()) return null
+        live?.takeIf { it.route.id == route.id && it.route.address == route.address }?.let { return it.socket.roundTrip(RouteCheckMs) }
+        if (route.url == null || check(route) == null || !current()) return null
         val asked = System.nanoTime()
         return if (check(route) == null) null else ((System.nanoTime() - asked) / 1_000_000).toInt().coerceAtLeast(1)
     }
