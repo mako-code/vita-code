@@ -80,6 +80,9 @@ class AgentTilesTest {
             fun tally() = stage.words().first { it.startsWith("Agents, ") }
             assertTrue(stage.words().toString(), "1 of 1 agent working" in tally())
             assertTrue(stage.words().toString(), stage.sees("Testing search"))
+            val active = stage.told("Keyboard checks · Testing search").first
+            assertEquals(active.toString(), 1, active.count { "Keyboard checks" in it })
+            assertEquals(active.toString(), 1, active.count { "Testing search" in it })
             stage.tap(tally())
             stage.tap("History")
             assertTrue(stage.words().toString(), stage.sees("Active 1 · History 0"))
@@ -93,6 +96,8 @@ class AgentTilesTest {
             stage.goBack()
             assertFalse(stage.words().toString(), "working" in tally())
             assertTrue(stage.words().toString(), stage.sees("Completed"))
+            val done = stage.told("Keyboard checks finished").first
+            assertEquals(done.toString(), 1, done.count { "Keyboard checks" in it })
             val completed = stage.words()
             assertFalse(completed.toString(), completed.any { "Testing search" in it })
         } finally { stage.end() }

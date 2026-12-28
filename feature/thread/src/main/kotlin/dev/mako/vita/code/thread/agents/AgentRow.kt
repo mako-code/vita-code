@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -93,7 +94,7 @@ internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent
     return AgentSentence(
         title, says, preview?.takeIf { status == "running" } ?: subagentStatusLabel(status, live?.parked == true), when (status) {
             "completed" -> ThreadStatus.Done
-            "cancelled", "stopped" -> ThreadStatus.Offline
+            "cancelled", "interrupted" -> ThreadStatus.Offline
             else -> pulseOf(status)
         }, isRunning(status), live?.startedAt ?: item.startedAt,
         live?.completedAt ?: item.completedAt, placeOf(environmentId, live?.childThreadId ?: item.childThreadId, remote),
@@ -168,6 +169,8 @@ internal fun AgentTile(
     val summary = remember(preview, short) {
         preview?.take(320)?.trim()?.replace(whitespace, " ")?.takeUnless { it.isBlank() || it == short }
     }
+    // The spoken sentence already includes the name and current activity. Keep timing and results separate.
+    val described = if (spoken == null) Modifier else Modifier.clearAndSetSemantics { }
     Row(
         modifier.fillMaxWidth().railBeside(rail).padding(start = inset, end = 16.dp, top = 4.dp, bottom = 4.dp)
             .clip(Shapes.tile).then(if (compact) Modifier else Modifier.background(colors.raised))
@@ -184,10 +187,10 @@ internal fun AgentTile(
         }
         if (compact) {
             Icon(icon, size = 16.dp, color = accent)
-            Text(short, Vita.type.label, Modifier.weight(1f), color = colors.muted, maxLines = 1)
+            Text(short, Vita.type.label, Modifier.weight(1f).then(described), color = colors.muted, maxLines = 1)
         } else {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(described, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(sign?.path ?: Icons.Agents, size = 18.dp, color = sign?.color(colors.dark) ?: colors.muted)
                     Text(short, Vita.type.label, Modifier.weight(1f), color = colors.ink, maxLines = 2)
                 }
@@ -196,12 +199,15 @@ internal fun AgentTile(
                         val breath = rememberBreath(true)
                         Box(Modifier.size(7.dp).graphicsLayer { alpha = 0.55f + 0.45f * breath.value }.background(accent, CircleShape))
                     } else Icon(icon, size = 14.dp, color = accent)
-                    AnimatedContent(detail, Modifier.weight(1f, fill = false), transitionSpec = { WordsChange }, label = "agent progress") {
+                    AnimatedContent(detail, Modifier.weight(1f, fill = false).then(described), transitionSpec = { WordsChange }, label = "agent progress") {
                         Text(it, Vita.type.small, color = if (active) colors.muted else accent, maxLines = 2)
                     }
                     trailing()
                 }
-                if (summary != null) Text(summary, Vita.type.small, color = colors.muted, maxLines = 2)
+                if (summary != null) Text(
+                    summary, Vita.type.small, if (status == ThreadStatus.Failed) described else Modifier,
+                    color = colors.muted, maxLines = 2,
+                )
             }
         }
         if (onClick != null) Icon(Icons.Next, size = 16.dp, color = colors.faint)
