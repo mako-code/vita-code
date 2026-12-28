@@ -33,6 +33,7 @@ import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadChange
 import dev.mako.vita.protocol.ThreadGroup
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.Undoable
 import dev.mako.vita.protocol.childRequests
 import dev.mako.vita.protocol.contextWindow
@@ -79,6 +80,12 @@ internal fun ThreadHost.threadMenu(
     if (shell == null) return Menu(head, tiles, groups = listOfNotNull(steps?.let { listOf(it) }))
     val agents = parts.list.value
     // Historical records remain in the transcript even after the last child was removed.
+    val agentCount = when {
+        agents == null -> null
+        agents.running > 0 -> many(R.plurals.thread_running, agents.running)
+        agents.parked > 0 -> ThreadWords.current.waitingNamed(agents.parked.toString())
+        else -> agents.people.size.takeIf { it > 0 }?.toString()
+    }
     val hasAgents = agents?.takeIf { it.loaded }?.cards?.isNotEmpty() ?: (
         state.subagents.isNotEmpty() || connection.shell.value.threads.values.any {
             it.lineage.parentThreadId == threadId && it.lineage.relationshipToParent == "subagent" &&
@@ -88,7 +95,7 @@ internal fun ThreadHost.threadMenu(
     val here = listOfNotNull(
         if (nowHolds(shell, view.currentSteps)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
         steps,
-        if (hasAgents) Act(say(R.string.thread_agents_2), agents?.running?.takeIf { it > 0 }?.let { many(R.plurals.thread_running, it) } ?: agents?.people?.size?.takeIf { it > 0 }?.toString(), Icons.Agents) { openAgents() } else null,
+        if (hasAgents) Act(say(R.string.thread_agents_2), agentCount, Icons.Agents) { openAgents() } else null,
         picturesAct(),
         requestMap?.takeIf { it.available }?.let { map ->
             Act(say(R.string.thread_requests_map), icon = Icons.List) { map.open() }

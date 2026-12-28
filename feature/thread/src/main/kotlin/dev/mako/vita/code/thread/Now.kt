@@ -108,8 +108,9 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
     // Those below the steps of a workflow work too, and have no card of their own.
     val showPast by host.graph.prefs.state(DevicePrefs.pastAgents)
     val waiting = asks.count { !it.thread.lineage.sideChat }
-    val crew = agents?.people?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0) }
-        ?.let { known -> DockAgents(known, running, waiting) }
+    val parked = agents?.parked ?: 0
+    val crew = agents?.people?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0 || parked > 0) }
+        ?.let { known -> DockAgents(known, running, waiting, parked) }
     SideEffect {
         now.steps = steps
         now.openSteps = { host.openTasks(it, steps?.plan?.runId) }
@@ -446,7 +447,11 @@ private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: ()
             }.heightIn(min = 56.dp).padding(horizontal = Edge, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(if (ask != null) Icons.Warning else Icons.Agent, size = 18.dp, color = if (ask != null) Vita.asks else colors.teal)
+        when {
+            ask != null -> Icon(Icons.Warning, size = 18.dp, color = Vita.asks)
+            card.parked -> Icon(Icons.Pause, size = 18.dp, color = colors.amber)
+            else -> Icon(Icons.Agent, size = 18.dp, color = colors.teal)
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(agentHeading(card.title), Vita.type.row, maxLines = 2)
             doing?.let { Sentence(it, color = if (ask != null) Vita.asks else colors.muted, maxLines = 2) }

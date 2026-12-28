@@ -42,6 +42,7 @@ import dev.mako.vita.protocol.spokenProgress
 import dev.mako.vita.protocol.subagentCardPreview
 import dev.mako.vita.protocol.subagentStatusLabel
 import dev.mako.vita.protocol.subagentTitle
+import dev.mako.vita.protocol.waitingForWork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -74,7 +75,8 @@ internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent
     val title = agentHeading(live?.title ?: item.title ?: subagentTitle(null, item.prompt.orEmpty()))
     val machine = remote?.label?.ifEmpty { null }
     fun said(plain: Int, there: Int) = if (machine == null) say(plain, title) else say(there, title, machine)
-    val waits = status == "waiting" || live?.parked == true
+    val parked = live?.waitingForWork == true
+    val waits = status == "waiting" || parked
     val says = when (status) {
         "pending" -> said(R.string.thread_agent_starts, R.string.thread_agent_starts_on)
         "running" -> when {
@@ -95,9 +97,9 @@ internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent
         title, says, preview?.takeIf { status == "running" } ?: subagentStatusLabel(status, live?.parked == true), when (status) {
             "completed" -> ThreadStatus.Done
             "cancelled", "interrupted" -> ThreadStatus.Offline
-            else -> pulseOf(status)
+            else -> if (parked) ThreadStatus.Waiting else pulseOf(status)
         }, isRunning(status), live?.startedAt ?: item.startedAt,
-        live?.completedAt ?: item.completedAt, placeOf(environmentId, live?.childThreadId ?: item.childThreadId, remote),
+        if (parked) null else live?.completedAt ?: item.completedAt, placeOf(environmentId, live?.childThreadId ?: item.childThreadId, remote),
         live?.driver?.takeIf { it.isNotBlank() } ?: item.driver?.takeIf { it.isNotBlank() },
         preview?.takeIf { status == "completed" || status == "failed" },
     )
@@ -181,7 +183,8 @@ internal fun AgentTile(
     ) {
         val icon = when (status) {
             ThreadStatus.Failed, ThreadStatus.Input -> Icons.Warning
-            ThreadStatus.Waiting, ThreadStatus.Offline -> Icons.Stop
+            ThreadStatus.Waiting -> Icons.Pause
+            ThreadStatus.Offline -> Icons.Stop
             ThreadStatus.Done -> Icons.Check
             else -> Icons.Agent
         }

@@ -115,7 +115,7 @@ internal class Rest(val line: NowLine, val action: String?, val run: () -> Unit)
 
 /** The agents of a chat, working or done: how many there are, how many work and how many wait for the user. */
 @Immutable
-data class DockAgents(val total: Int, val running: Int = 0, val asks: Int = 0)
+data class DockAgents(val total: Int, val running: Int = 0, val asks: Int = 0, val parked: Int = 0)
 
 /** The current turn's plan and localized labels shared with the thread. */
 @Immutable

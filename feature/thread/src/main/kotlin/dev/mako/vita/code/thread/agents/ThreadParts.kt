@@ -121,6 +121,7 @@ internal data class AgentList(val loaded: Boolean, val cards: List<AgentCard>, v
     val people = if (cards.none { it.phases != null }) cards else buildList {
         for (card in cards) card.eachAgent { add(it) }
     }
+    val parked = people.count { it.parked }
 }
 
 /** What several parts of the open conversation read, worked out once and only while something shows it. */

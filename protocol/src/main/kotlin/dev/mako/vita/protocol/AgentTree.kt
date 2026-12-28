@@ -23,7 +23,7 @@ data class AgentLine(
     val group: SubagentWorkflowGroup?,
     val stop: AgentStop?,
     val status: String,
-    /** This agent, or one below it, is at work. */
+    /** This branch contains work or a parked agent and cannot be removed. */
     val subtreeActive: Boolean,
     val startedAt: Long?,
     val completedAt: Long?,
@@ -52,6 +52,9 @@ data class AgentTree(
 private fun shellStatus(shell: ThreadShell): String = subagentStatus(shell.activityRunStatus ?: shell.status)
 
 private val knownStatuses = setOf("idle", "pending", "running", "waiting", "completed", "failed", "cancelled", "interrupted")
+
+/** Parked workers can be woken, but do not keep a turn running. */
+val Subagent.waitingForWork: Boolean get() = status == "idle" && parked
 
 /** Runs, nodes and agents name their states differently. This is the agent's word for each. */
 fun subagentStatus(status: String?): String = when (status) {
@@ -136,7 +139,7 @@ private fun Subagent.reconciled(parent: String, shell: ThreadShell?, root: Execu
     val ended = if (live != null) null else shell.latestRunCompletedAt
     return copy(
         status = subagentStatus(live ?: shell.status), startedAt = started, completedAt = ended,
-        updatedAt = ended ?: started ?: shell.updatedAt, result = null, progress = null,
+        updatedAt = ended ?: started ?: shell.updatedAt, result = null, progress = null, parked = false,
     )
 }
 
@@ -207,8 +210,9 @@ fun agentTree(
         val now = agent?.reconciled(parent, shell, childOutcomes[child])
         val status = subagentStatus(group?.workflow?.status ?: now?.status ?: shell?.let(::shellStatus))
         val active = isWorkActive(status)
+        val parked = now?.waitingForWork == true
         val started = if (now != null) now.startedAt else if (active) shell?.activityRunStartedAt else shell?.latestRunStartedAt ?: shell?.createdAt
-        val ended = if (active) null else if (now != null) now.completedAt else shell?.latestRunCompletedAt
+        val ended = if (active || parked) null else if (now != null) now.completedAt else shell?.latestRunCompletedAt
         val below = ArrayList<Node>()
         nested[launcher].orEmpty().forEach { local ->
             if (local in placed || (local.child != null && local.child in visited)) return@forEach
@@ -224,7 +228,7 @@ fun agentTree(
         return Node(
             AgentLine(
                 key, depth, parent, child, now, shell, group, stopOf(agent, child, shell, active), status,
-                subtreeActive = active || busyMember || below.any { it.line.subtreeActive }, startedAt = started, completedAt = ended,
+                subtreeActive = active || parked || busyMember || below.any { it.line.subtreeActive }, startedAt = started, completedAt = ended,
                 sortedAt = maxOf(started ?: 0, ended ?: 0, now?.updatedAt ?: 0, maxOf(shell?.updatedAt ?: 0, shell?.createdAt ?: 0)),
             ),
             below,

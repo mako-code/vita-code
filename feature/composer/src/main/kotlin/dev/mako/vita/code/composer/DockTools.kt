@@ -111,12 +111,22 @@ internal fun DockTools(stops: Boolean = false, content: @Composable () -> Unit) 
 internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = Vita.colors
     val play = rememberIconPlay()
-    val status = if (agents.asks > 0) ThreadStatus.Input else if (agents.running > 0) ThreadStatus.Working else null
-    val count = if (agents.asks > 0) agents.asks else agents.running
+    val status = when {
+        agents.asks > 0 -> ThreadStatus.Input
+        agents.running > 0 -> ThreadStatus.Working
+        agents.parked > 0 -> ThreadStatus.Waiting
+        else -> null
+    }
+    val count = when (status) {
+        ThreadStatus.Input -> agents.asks
+        ThreadStatus.Working -> agents.running
+        else -> agents.parked
+    }
     val number = remember(count, LocalConfiguration.current.locales) { NumberFormat.getIntegerInstance().format(count) }
-    val state = when {
-        agents.asks > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_need_you, agents.asks, agents.asks)
-        agents.running > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_working, agents.total, agents.total, agents.running)
+    val state = when (status) {
+        ThreadStatus.Input -> pluralStringResource(CoreR.plurals.core_thread_agents_need_you, agents.asks, agents.asks)
+        ThreadStatus.Working -> pluralStringResource(CoreR.plurals.core_thread_agents_working, agents.total, agents.total, agents.running)
+        ThreadStatus.Waiting -> stringResource(CoreR.string.core_thread_waiting_named, number)
         else -> stringResource(CoreR.string.core_thread_agents_in_history, agents.total)
     }
     Box(
@@ -130,7 +140,10 @@ internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onC
             Box {
                 MovingIcon(Icons.Agents, play, size = 19.dp) { colors.ink }
                 // It lies on the corner, so nothing moves when the work begins or ends.
-                if (status != null) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).background(colors.lifted, CircleShape).padding(1.dp)) { Pulse(status, size = 9.dp) }
+                if (status != null) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).background(colors.lifted, CircleShape).padding(1.dp)) {
+                    if (status == ThreadStatus.Waiting) Icon(Icons.Pause, size = 10.dp, color = colors.amber, stroke = 3.2f)
+                    else Pulse(status, size = 9.dp)
+                }
             }
             if (count > 0) Text(number, Vita.type.label.copy(fontFeatureSettings = "tnum"), color = colors.ink, maxLines = 1)
         }

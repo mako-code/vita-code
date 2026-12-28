@@ -19,6 +19,7 @@ import dev.mako.vita.protocol.subagentCardPreview
 import dev.mako.vita.protocol.subagentStatusLabel
 import dev.mako.vita.protocol.subagentTitle
 import dev.mako.vita.protocol.threadKey
+import dev.mako.vita.protocol.waitingForWork
 import dev.mako.vita.protocol.workflowMemberModelSelection
 import dev.mako.vita.protocol.workflowPhases
 
@@ -50,6 +51,9 @@ internal data class AgentCard(
     val result: String? = null,
     val brief: String? = null,
 ) {
+    // A worker waiting to be woken stays in Active without a running timer.
+    val parked: Boolean get() = status == ThreadStatus.Waiting && !running
+
     /** What a screen reader says in one go. */
     val spoken: String get() = listOfNotNull(title, word, facts.ifEmpty { null }, detail).joinToString(", ")
 }
@@ -58,7 +62,7 @@ internal data class AgentCard(
 internal data class PhaseCard(val key: String, val title: String, val count: String?, val tone: WorkflowPhase.Tone, val members: List<AgentCard>, val phase: WorkflowPhase)
 
 /** What the sheet of agents parts its rows by, in the order they stand there. */
-internal enum class BoardPart { Asks, Running, Ended }
+internal enum class BoardPart { Asks, Running, Waiting, Ended }
 
 @Immutable
 internal data class BoardSection(val part: BoardPart, val cards: List<AgentCard>, /** How many are in this state. One that ended can stand above another that still works. */ val count: Int) {
@@ -80,6 +84,7 @@ private class AgentFamily(val card: AgentCard, var part: BoardPart, val below: M
 private fun AgentCard.part(asking: Set<String>) = when {
     asks(asking) -> BoardPart.Asks
     running -> BoardPart.Running
+    parked -> BoardPart.Waiting
     else -> BoardPart.Ended
 }
 
@@ -127,14 +132,14 @@ internal inline fun AgentCard.eachAgent(visit: (AgentCard) -> Unit) {
 
 /** The threads of an agent, or of everyone in its workflow. */
 internal fun AgentCard.asks(asking: Set<String>): Boolean =
-    place?.key in asking || phases?.any { phase -> phase.members.any { it.asks(asking) } } == true
+    asking.isNotEmpty() && (place?.key in asking || phases?.any { phase -> phase.members.any { it.asks(asking) } } == true)
 
 /**
  * Parts agents by what they need, and keeps whoever started another right above it. Those at work stand by when they
  * started and not by their last news, so a step that one of them takes moves no row.
  */
 internal fun activeAgents(cards: List<AgentCard>, asking: Set<String>): List<AgentCard> =
-    cards.filter { it.running || it.asks(asking) }.sortedBy { !it.asks(asking) }
+    cards.filter { it.part(asking) != BoardPart.Ended }.sortedBy { it.part(asking) }
 
 internal fun agentBoard(cards: List<AgentCard>, asking: Set<String>): AgentBoard {
     val roots = ArrayList<AgentFamily>()
@@ -236,9 +241,9 @@ internal class AgentWriter(private val environmentId: String, private val projec
             listOfNotNull(provider?.name, about.modelLabel.takeIf { it != ThreadWords.current.modelNotReported() }, catalog?.effortLabel(selection)) + about.workspace.map { it.value }
         }
         return AgentCard(
-            line.key, line.depth, agentHeading(title), pulseOf(line.status),
+            line.key, line.depth, agentHeading(title), if (agent?.waitingForWork == true) ThreadStatus.Waiting else pulseOf(line.status),
             subagentStatusLabel(line.status, agent?.parked == true).let { state -> agent?.remoteChild?.label?.ifEmpty { null }?.let { say(R.string.thread_on_2, state, it) } ?: state },
-            facts.joinToString(" · "), agent?.takeIf { group == null }?.let { subagentCardPreview(it.status, it.result, it.progress)?.let { words -> if (it.status == "running") spokenProgress(words) else words } },
+            facts.joinToString(" · "), agent?.takeIf { group == null && !it.waitingForWork }?.let { subagentCardPreview(it.status, it.result, it.progress)?.let { words -> if (it.status == "running") spokenProgress(words) else words } },
             line.startedAt, line.completedAt, isRunning(line.status), placeOf(environmentId, line.childThreadId, agent?.remoteChild).takeIf { group == null }, line.stop,
             phases?.map { phase ->
                 PhaseCard(

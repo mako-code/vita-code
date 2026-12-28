@@ -43,7 +43,11 @@ internal class AgentsButtonTest : WritingTest() {
         now.agents = DockAgents(5, 2, asks = 1); turn(500)
         assertEquals(listOf("Agents, 1 subagent needs you"), ways())
 
-        now.agents = DockAgents(125, 103); turn(500)
+        now.agents = DockAgents(125, parked = 7); turn(500)
+        assertEquals(listOf("Agents, Waiting · 7"), ways())
+        assertTrue(sees("7"))
+
+        now.agents = DockAgents(125, 103, parked = 7); turn(500)
         assertFalse(sees("99+"))
         assertTrue(sees("103"))
 

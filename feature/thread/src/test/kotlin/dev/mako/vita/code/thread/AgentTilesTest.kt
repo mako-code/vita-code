@@ -103,6 +103,44 @@ class AgentTilesTest {
         } finally { stage.end() }
     }
 
+    @Test fun `a parked worker stays visible until it wakes or ends`() {
+        val stage = ThreadStage()
+        try {
+            val script = Script().apply {
+                turn("Stay ready")
+                agent("Screenshots", null, "idle")
+            }.state()
+            val idle = script.subagents.single().copy(
+                parked = true, completedAt = null, origin = "provider_native", progress = "Previous job",
+            )
+            val parent = Script.shell()
+            val id = requireNotNull(idle.childThreadId)
+            val child = parent.threads.getValue("t").copy(
+                id = id, title = "Screenshots", lineage = Lineage("t", "subagent"), creationSource = "provider",
+                status = "idle", updatedAt = requireNotNull(idle.startedAt), activeRunId = null, latestRunId = null,
+            )
+            stage.show(parent.copy(threads = parent.threads + (id to child)), script.copy(subagents = listOf(idle)))
+            fun tally() = stage.words().single { it.startsWith("Agents, ") }
+            assertEquals("Agents, Waiting · 1", tally())
+            val description = stage.told("Screenshots is waiting").first
+            assertEquals(listOf("Screenshots is waiting"), description)
+            stage.tap(tally())
+            stage.tap("Active")
+            val active = stage.words()
+            assertTrue(active.toString(), "Active 1 · History 0" in active)
+            assertTrue(active.toString(), active.any { it.startsWith("Screenshots, Waiting") })
+            assertFalse(active.toString(), "Hold one for more" in active)
+            assertFalse(active.toString(), active.any { "Previous job" in it })
+            stage.state(script.copy(subagents = listOf(idle.copy(parked = false, status = "running"))))
+            assertEquals("Agents, 1 of 1 agent working", tally())
+            stage.state(script.copy(subagents = listOf(idle.copy(parked = false, status = "completed", completedAt = child.updatedAt + 500))))
+            assertEquals("Agents, 1 in history", tally())
+            assertTrue(stage.words().toString(), stage.sees("Nothing is running."))
+            stage.tap("History")
+            assertTrue(stage.words().toString(), stage.words().any { it.startsWith("Screenshots, Completed") })
+        } finally { stage.end() }
+    }
+
     @Test fun `unfamiliar notifications keep their original wording`() {
         assertEquals("Compiler “A”", agentNoticeTitle("Delegated task “Compiler “A”” finished"))
         assertEquals("New task on Laptop", agentNoticeTitle("New task on Laptop"))

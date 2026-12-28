@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.allow
 import dev.mako.vita.code.ui.Chip
+import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
@@ -186,6 +187,7 @@ private fun SectionHead(section: BoardSection, mayRemove: Boolean, modifier: Mod
     val name = when (section.part) {
         BoardPart.Asks -> say(R.string.thread_needs_you)
         BoardPart.Running -> say(R.string.thread_running_2)
+        BoardPart.Waiting -> say(R.string.thread_waiting)
         BoardPart.Ended -> say(R.string.thread_ended)
     }
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)) {
@@ -241,7 +243,7 @@ private fun LazyListScope.workflow(
 private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, mayStop: Boolean, modifier: Modifier, onOpen: ((AgentCard) -> Unit)?) {
     val colors = Vita.colors
     var expanded by remember(card.key) { mutableStateOf(false) }
-    val result = card.result?.takeIf { !card.running && it.isNotBlank() }
+    val result = card.result?.takeIf { !card.running && !card.parked && it.isNotBlank() }
     val opens = onOpen != null && (card.place != null || card.phases != null)
     val hold = card.removal?.takeIf { opens && mayStop && ask == null }?.let { target ->
         { host.askToRemove(target, card.title) }
@@ -268,7 +270,12 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val line = with(LocalDensity.current) { Vita.type.row.lineHeight.toDp() }
-        Pulse(if (ask != null) ThreadStatus.Input else card.status, Modifier.padding(top = 9.dp + ((line - 16.dp) / 2).coerceAtLeast(0.dp)), size = 16.dp)
+        val marker = Modifier.padding(top = 9.dp + ((line - 16.dp) / 2).coerceAtLeast(0.dp))
+        when {
+            ask != null -> Pulse(ThreadStatus.Input, marker, size = 16.dp)
+            card.parked -> Icon(Icons.Pause, marker, size = 16.dp, color = colors.amber)
+            else -> Pulse(card.status, marker, size = 16.dp)
+        }
         Column(Modifier.weight(1f).padding(top = 9.dp, bottom = if (tight && stop != null) 0.dp else 9.dp)) {
             Text(agentHeading(card.title), Vita.type.row, Modifier.clearAndSetSemantics { }, maxLines = 2)
             // Put Stop ahead of wrapping progress and provider details on a short screen.
@@ -278,7 +285,13 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
             }
             Column(Modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val word = card.lead(ask)
-                val tint = if (ask != null) Vita.asks else if (failed) colors.rose else if (card.running) colors.iris else colors.muted
+                val tint = when {
+                    ask != null -> Vita.asks
+                    failed -> colors.rose
+                    card.parked -> colors.amber
+                    card.running -> colors.iris
+                    else -> colors.muted
+                }
                 // What it does changes all the time. The room for it does not, so nothing below it moves.
                 val room = if (steps) (if (large) 2 else 1) else if (failed) 3 else 2
                 BasicText(

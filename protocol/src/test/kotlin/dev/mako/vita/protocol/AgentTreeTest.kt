@@ -34,6 +34,22 @@ class AgentTreeTest {
     }
 
     @Test
+    fun `a parked worker neither holds the turn open nor becomes removable`() {
+        val task = agent("a", "idle", "child", origin = "provider_native").copy(parked = true)
+        val child = shell("child", "t", "idle", source = "provider")
+        fun tree(row: ThreadShell) = agentTree("t", listOf(run), listOf(task), listOf(row), complete = true)
+        val ready = tree(child)
+        assertEquals(0, ready.running)
+        assertNull(ready.lines.single().stop)
+        assertNull(ready.lines.single().removable)
+        val live = tree(child.copy(activityRunStatus = "running", activityRunStartedAt = 12))
+        assertEquals(1, live.running)
+        val done = tree(child.copy(status = "completed", latestRunStartedAt = 12, latestRunCompletedAt = 24))
+        assertEquals("child", done.lines.single().removable?.id)
+        assertEquals(false, done.lines.single().subagent?.parked)
+    }
+
+    @Test
     fun `drops finished children only once the whole family is known`() {
         val agents = listOf(agent("a", "completed", "gone"), agent("b", "running", "starting"))
         assertEquals(2, agentTree("t", listOf(run), agents, emptyList(), complete = false).lines.size)

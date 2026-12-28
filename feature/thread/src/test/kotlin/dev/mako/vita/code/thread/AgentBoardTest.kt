@@ -41,7 +41,14 @@ class AgentBoardTest {
         assertTrue(activeAgents(history, emptySet()).isEmpty())
         val running = card("running", 3)
         val blocked = card("blocked", 4, 5)
-        assertEquals(listOf(blocked, running), activeAgents(history + running + blocked, setOf("m:blocked")))
+        val parked = card("standby", 1).copy(status = ThreadStatus.Waiting, running = false)
+        val all = history + parked + running + blocked
+        val asking = setOf("m:blocked")
+        assertEquals(listOf(blocked, running, parked), activeAgents(all, asking))
+        val board = agentBoard(all, asking)
+        assertEquals(history.size, board.ended)
+        assertEquals(listOf(BoardPart.Asks, BoardPart.Running, BoardPart.Waiting),
+            board.visible(AgentFilter.Active, "", asking).map { it.part })
     }
 
     @Test fun `a thousand nested agents stay searchable and respect folded ancestors`() {
