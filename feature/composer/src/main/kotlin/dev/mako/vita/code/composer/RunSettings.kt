@@ -369,7 +369,7 @@ internal fun RunSettingsCard(
         val modeWas = defaults?.mode?.takeIf { it != mode }?.let { stringResource(R.string.composer_changed_from, RuntimeModeChoice.of(it).label) }
         val planWas = if (defaults != null && defaults.plan != plan) switchedFrom(defaults.plan) else null
         if (defaults != null) AppliesLine(stringResource(defaults.applies.words), if (changed.isEmpty() && modeWas == null && planWas == null) null else ({ onReset(changed, usual) }))
-        AccessRows(modes, mode, settings.access, settings.card, ::showAccess, onMode) { toggle ->
+        AccessRows(modes, mode, settings.access, settings.card, { showAccess(it) }, onMode) { toggle ->
             RunButtons {
                 others.forEach { option ->
                     key(option.id) {
