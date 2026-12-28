@@ -106,5 +106,5 @@
         <item quantity="other">Все %1$d компьютера</item>
     </plurals>
     <string name="settings_tour">Обзор</string>
-    <string name="settings_tour_detail">Показывает на примерах, где что находится.</string>
+    <string name="settings_tour_detail">Попробуйте жесты в чате, одобрение команд и выбор модели.</string>
 </resources>

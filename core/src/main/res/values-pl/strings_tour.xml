@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">Jeden pasek do wszystkiego</string>
-    <string name="core_tour_bar_line">Dotknij nazwy, by przejść gdzie indziej, a plusa, by zacząć coś nowego.</string>
-    <string name="core_tour_rail_line">Wszystkie miejsca są tu z boku. Plus zaczyna coś nowego.</string>
-    <string name="core_tour_thread">Przytrzymaj wątek</string>
-    <string name="core_tour_thread_line">Wszystko w jednym menu: przypnij, uśpij, dokończ.</string>
-    <string name="core_tour_answer">Odpowiedz od razu tutaj</string>
-    <string name="core_tour_answer_line">Zezwól lub odmów, a agent ruszy dalej.</string>
-    <string name="core_tour_send">Przytrzymaj Wyślij, żeby dopracować</string>
-    <string name="core_tour_send_line">Pisz, jak leci. Przytrzymaj Wyślij, a tekst się uporządkuje.</string>
-    <string name="core_tour_push">Przesuń nagłówek w bok</string>
-    <string name="core_tour_push_line">Pojawi się następny czat, który pracuje lub czeka.</string>
-    <string name="core_tour_model">Wybierz, kto wykona pracę</string>
-    <string name="core_tour_model_line">Dotknij modelu, by go zmienić albo ustawić, jak mocno myśli.</string>
+    <string name="core_tour_bar">Zmiana sekcji</string>
+    <string name="core_tour_bar_line">Dotknij nazwy sekcji, aby otworzyć menu. Dotknij +, aby rozpocząć zadanie.</string>
+    <string name="core_tour_rail_line">Zmień sekcję na pasku bocznym. Dotknij +, aby rozpocząć zadanie.</string>
+    <string name="core_tour_thread">Zarządzanie czatem</string>
+    <string name="core_tour_thread_line">Przytrzymaj czat, aby go przypiąć, uśpić lub zakończyć.</string>
+    <string name="core_tour_answer">Sprawdzanie poleceń</string>
+    <string name="core_tour_answer_line">Zezwól na wykonanie polecenia lub je odrzuć na ekranie głównym.</string>
+    <string name="core_tour_send">Poprawianie wiadomości</string>
+    <string name="core_tour_send_line">Przytrzymaj przycisk Wyślij, aby przejrzeć poprawioną wersję przed wysłaniem.</string>
+    <string name="core_tour_push">Zmiana czatu</string>
+    <string name="core_tour_push_line">Przesuń palcem po nagłówku, aby otworzyć inny aktywny czat lub czat czekający na odpowiedź.</string>
+    <string name="core_tour_model">Zmiana modelu</string>
+    <string name="core_tour_model_line">Dotknij nazwy modelu, aby wybrać inny model lub zmienić poziom rozumowania.</string>
     <string name="core_tour_count">%1$d z %2$d</string>
     <string name="core_tour_leave">Zakończ pokaz</string>
     <string name="core_tour_next">Dalej</string>

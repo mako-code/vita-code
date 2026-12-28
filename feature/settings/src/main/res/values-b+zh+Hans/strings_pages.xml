@@ -97,5 +97,5 @@
         <item quantity="other">全部 %1$d 台电脑</item>
     </plurals>
     <string name="settings_tour">导览</string>
-    <string name="settings_tour_detail">用示例介绍各项功能的位置。</string>
+    <string name="settings_tour_detail">体验对话手势、命令审核和模型选择。</string>
 </resources>

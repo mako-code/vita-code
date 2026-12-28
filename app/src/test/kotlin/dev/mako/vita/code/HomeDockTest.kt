@@ -35,14 +35,14 @@ class HomeDockTest {
             graph.prefs[FirstPrefs.tourGone] = false
             join(mac)
             text(2f)
-            until("the request and the offer") { sees("rm -rf build dist") && hears("See how it works") }
+            until("the request and the offer") { sees("rm -rf build dist") && hears(activity.getString(R.string.first_tour_offer)) }
             turn(900)
             clear(); shot("dock-with-tour")
             assertTrue("${wrongs()}", wrongs().none { "Decline" in it || "Allow once" in it })
 
             scroll(-20_000f); turn(400)
             tap("Not now", wait = 900)
-            until("no offer") { !hears("See how it works") }
+            until("no offer") { !hears(activity.getString(R.string.first_tour_offer)) }
             clear(); turn(600)
             val (_, allow) = clear(); shot("dock-without-tour")
             Hand(this).tap(allow.center)

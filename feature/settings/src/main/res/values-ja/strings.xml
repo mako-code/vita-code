@@ -630,7 +630,7 @@
     <string name="settings_swipe_copy">スレッドをコピー</string>
     <string name="settings_swipe_unread">未読にする</string>
     <string name="settings_swipe_snooze">スヌーズ</string>
-    <string name="settings_about_what">Vita Code は、このスマートフォンを自分のコンピューターの T3 Code に接続します。</string>
+    <string name="settings_about_what">Vita Code は T3 Code 用の非公式 Android クライアントです。パソコンに直接、または T3 Connect 経由で接続します。</string>
     <string name="settings_about_unofficial">独立した非公式アプリです。T3 Tools, Inc. による開発、推奨、サポートは受けていません。T3 Code と T3 Connect は T3 Tools, Inc. の名称です。</string>
     <string name="settings_app_version">バージョン</string>
     <string name="settings_storage">ストレージ</string>
@@ -1089,7 +1089,7 @@
     <string name="settings_help_pace">頻度</string>
     <string name="settings_help_every_minute">1 分ごと</string>
     <string name="settings_help_polish">推敲</string>
-    <string name="settings_help_polish_detail">送信を長押しすると、文章が読みやすくなります。送信前に確認できます。</string>
+    <string name="settings_help_polish_detail">送信ボタンを長押しすると、書き直したプロンプトを送信前に確認できます。</string>
     <string name="settings_help_polish_sent">書いた文章と、そのプロジェクトでの最近のプロンプト。返信の場合は、代わりにスレッドの最後の部分。</string>
     <string name="settings_help_reply">返信を下書き</string>
     <string name="settings_help_reply_detail">次のメッセージを書きます。確認してから自分で送信できます。</string>

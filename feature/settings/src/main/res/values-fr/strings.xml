@@ -644,7 +644,7 @@
     <string name="settings_swipe_copy">Copier le fil</string>
     <string name="settings_swipe_unread">Marquer comme non lu</string>
     <string name="settings_swipe_snooze">Reporter</string>
-    <string name="settings_about_what">Vita Code connecte ce téléphone à T3 Code sur vos propres ordinateurs.</string>
+    <string name="settings_about_what">Vita Code est un client Android alternatif pour T3 Code. Il se connecte à votre ordinateur directement ou via T3 Connect.</string>
     <string name="settings_about_unofficial">C’est une app non officielle et indépendante. Elle n’est ni créée, ni approuvée, ni prise en charge par T3 Tools, Inc. T3 Code et T3 Connect sont des noms de T3 Tools, Inc.</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_storage">Stockage</string>
@@ -1125,7 +1125,7 @@
     <string name="settings_help_pace">Fréquence</string>
     <string name="settings_help_every_minute">Toutes les minutes</string>
     <string name="settings_help_polish">Peaufiner</string>
-    <string name="settings_help_polish_detail">Maintenez Envoyer, et vos mots deviennent clairs. Vous les voyez avant l’envoi.</string>
+    <string name="settings_help_polish_detail">Appuyez longuement sur Envoyer pour relire le message reformulé avant l’envoi.</string>
     <string name="settings_help_polish_sent">Votre texte et vos derniers prompts dans ce projet. Pour une réponse, la fin du fil à la place.</string>
     <string name="settings_help_reply">Rédiger une réponse</string>
     <string name="settings_help_reply_detail">Écrit votre prochain message. Vous le voyez d’abord et l’envoyez vous-même.</string>

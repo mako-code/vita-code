@@ -651,7 +651,7 @@
     <string name="settings_swipe_copy">Копировать тред</string>
     <string name="settings_swipe_unread">Отметить непрочитанным</string>
     <string name="settings_swipe_snooze">Отложить</string>
-    <string name="settings_about_what">Vita Code связывает этот телефон с T3 Code на ваших компьютерах.</string>
+    <string name="settings_about_what">Vita Code — альтернативный клиент T3 Code для Android. Подключается к компьютеру напрямую или через T3 Connect.</string>
     <string name="settings_about_unofficial">Это неофициальное независимое приложение. T3 Tools, Inc. его не создавала, не одобряла и не поддерживает. T3 Code и T3 Connect — названия T3 Tools, Inc.</string>
     <string name="settings_app_version">Версия</string>
     <string name="settings_storage">Хранилище</string>
@@ -1143,7 +1143,7 @@
     <string name="settings_help_pace">Как часто</string>
     <string name="settings_help_every_minute">Каждую минуту</string>
     <string name="settings_help_polish">Улучшить текст</string>
-    <string name="settings_help_polish_detail">Удерживайте «Отправить», и ваши слова станут ясными. Вы увидите их до отправки.</string>
+    <string name="settings_help_polish_detail">Удерживайте кнопку отправки, чтобы проверить отредактированный запрос перед отправкой.</string>
     <string name="settings_help_polish_sent">Ваш текст и последние промпты в этом проекте. Для ответа вместо них отправляется конец треда.</string>
     <string name="settings_help_reply">Набросать ответ</string>
     <string name="settings_help_reply_detail">Пишет ваше следующее сообщение. Сначала вы его видите и отправляете сами.</string>

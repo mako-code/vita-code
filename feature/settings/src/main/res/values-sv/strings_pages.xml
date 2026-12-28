@@ -100,5 +100,5 @@
         <item quantity="other">Alla %1$d datorer</item>
     </plurals>
     <string name="settings_tour">Rundtur</string>
-    <string name="settings_tour_detail">Visar med exempel var allt finns.</string>
+    <string name="settings_tour_detail">Prova chattgester, godkänn kommandon och välj modell.</string>
 </resources>

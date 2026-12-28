@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">どこへでも行けるバー</string>
-    <string name="core_tour_bar_line">名前をタップすると移動、プラスで新しく始めます。</string>
-    <string name="core_tour_rail_line">移動先はすべて横にあります。プラスで新しく始めます。</string>
-    <string name="core_tour_thread">スレッドを長押し</string>
-    <string name="core_tour_thread_line">ピン留めもスヌーズも対応済みも、このメニューで。</string>
-    <string name="core_tour_answer">ここで答える</string>
-    <string name="core_tour_answer_line">許可か拒否を選ぶと、エージェントが作業を続けます。</string>
-    <string name="core_tour_send">送信を長押しで推敲</string>
-    <string name="core_tour_send_line">思いつくまま書いて、送信を長押し。文章が整います。</string>
-    <string name="core_tour_push">ヘッダーを横にスライド</string>
-    <string name="core_tour_push_line">作業中か返事待ちの、次のチャットに移ります。</string>
-    <string name="core_tour_model">誰に任せるかを選ぶ</string>
-    <string name="core_tour_model_line">モデルをタップして、種類や考える深さを変えられます。</string>
+    <string name="core_tour_bar">画面を切り替える</string>
+    <string name="core_tour_bar_line">画面名をタップするとメニューが開きます。＋でタスクを開始できます。</string>
+    <string name="core_tour_rail_line">サイドバーで画面を切り替えます。＋でタスクを開始できます。</string>
+    <string name="core_tour_thread">チャットを管理する</string>
+    <string name="core_tour_thread_line">チャットを長押しすると、ピン留め、スヌーズ、対応済みの設定ができます。</string>
+    <string name="core_tour_answer">コマンドを確認する</string>
+    <string name="core_tour_answer_line">ホーム画面でコマンドの実行を許可または拒否できます。</string>
+    <string name="core_tour_send">プロンプトを推敲する</string>
+    <string name="core_tour_send_line">送信ボタンを長押しすると、書き直した文章を送信前に確認できます。</string>
+    <string name="core_tour_push">チャットを切り替える</string>
+    <string name="core_tour_push_line">ヘッダーを横にスワイプすると、実行中または回答待ちの別のチャットが開きます。</string>
+    <string name="core_tour_model">モデルを変更する</string>
+    <string name="core_tour_model_line">モデル名をタップして、モデルの切り替えや推論レベルの調整ができます。</string>
     <string name="core_tour_count">%1$d / %2$d</string>
     <string name="core_tour_leave">ツアーを終了</string>
     <string name="core_tour_next">次へ</string>

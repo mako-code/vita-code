@@ -97,5 +97,5 @@
         <item quantity="other">컴퓨터 %1$d대 모두</item>
     </plurals>
     <string name="settings_tour">둘러보기</string>
-    <string name="settings_tour_detail">예시로 무엇이 어디에 있는지 보여 줍니다.</string>
+    <string name="settings_tour_detail">채팅 제스처, 명령 승인, 모델 선택을 체험해 보세요.</string>
 </resources>

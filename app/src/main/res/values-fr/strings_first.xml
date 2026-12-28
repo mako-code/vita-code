@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Reprenez vos discussions T3 Code sur mobile. Examinez les modifications, approuvez des commandes ou précisez vos consignes en cours de route.</string>
+    <string name="first_welcome_about">Un client Android alternatif pour T3 Code. Lancez des tâches, vérifiez les modifications du code et autorisez les commandes.</string>
     <string name="first_connect">Connecter un ordinateur</string>
     <string name="first_look">Essayer un espace de démonstration</string>
     <string name="first_met">%1$s est connecté</string>
@@ -13,12 +13,12 @@
     <string name="first_notices_quiet">La nuit va de %1$s à %2$s</string>
     <string name="first_notices_on">Activer les notifications</string>
     <string name="first_not_now">Pas maintenant</string>
-    <string name="first_tour_offer">Découvrez l’app en six étapes</string>
+    <string name="first_tour_offer">Découvrir les commandes du chat</string>
     <string name="first_tour_take">Faire la visite</string>
     <string name="first_examples">Espace d’exemple</string>
     <string name="first_leave">Revenir à mes fils</string>
-    <string name="first_needs">Il faut votre ordinateur</string>
-    <string name="first_needs_computer">Les exemples ne montrent que des fils. Tout le reste vient de l’ordinateur que vous connectez.</string>
+    <string name="first_needs">Indisponible dans la démo</string>
+    <string name="first_needs_computer">Pour utiliser cette fonction, connectez un ordinateur qui exécute T3 Code.</string>
     <string name="first_ex_shop">Boutique</string>
     <string name="first_ex_site">Site web</string>
     <string name="first_ex_clean">Nettoyer le dossier de build</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">Mode sombre pour les factures</string>
     <string name="first_ex_dark_ask">Les factures devraient aussi avoir un mode sombre.</string>
     <string name="first_ex_dark_done">Les factures suivent maintenant le mode sombre. Sur papier, elles restent blanches.</string>
-    <string name="first_ex_reply">Ceci est un exemple, rien ne s’exécute ici. Une fois votre ordinateur connecté, un agent lit votre projet, fait le travail et vous dit ici ce qu’il a fait.</string>
+    <string name="first_ex_reply">Ce chat de démonstration ne lance pas de tâches. Connectez-vous à T3 Code pour travailler sur vos projets.</string>
     <string name="first_ex_rough">le total du panier est faux quand ya une remise corrige stp et ajoute un test</string>
     <string name="first_ex_polished">Le total du panier est faux quand il y a une remise. Corrige-le, s’il te plaît, et ajoute un test.</string>
     <string name="first_ex_drafted">Ça me va. Ajoute aussi un test avec deux remises à la fois.</string>

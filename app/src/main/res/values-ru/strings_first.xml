@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Продолжайте беседу в T3 Code с телефона. Проверяйте изменения, одобряйте команды и уточняйте задачу, пока агент работает.</string>
+    <string name="first_welcome_about">Альтернативный клиент T3 Code для Android. Запускайте задачи, проверяйте изменения в коде и одобряйте команды.</string>
     <string name="first_connect">Подключить компьютер</string>
     <string name="first_look">Попробовать демопроект</string>
     <string name="first_met">%1$s: подключено</string>
@@ -13,12 +13,12 @@
     <string name="first_notices_quiet">Ночь с %1$s до %2$s</string>
     <string name="first_notices_on">Включить уведомления</string>
     <string name="first_not_now">Не сейчас</string>
-    <string name="first_tour_offer">Как это работает, за шесть шагов</string>
+    <string name="first_tour_offer">Как управлять чатами</string>
     <string name="first_tour_take">Показать</string>
     <string name="first_examples">Пример рабочего пространства</string>
     <string name="first_leave">К моим тредам</string>
-    <string name="first_needs">Здесь нужен ваш компьютер</string>
-    <string name="first_needs_computer">В примерах есть только треды. Всё остальное приходит с подключённого компьютера.</string>
+    <string name="first_needs">Недоступно в деморежиме</string>
+    <string name="first_needs_computer">Для этой функции подключите компьютер с запущенным T3 Code.</string>
     <string name="first_ex_shop">Магазин</string>
     <string name="first_ex_site">Сайт</string>
     <string name="first_ex_clean">Очистить папку сборки</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">Тёмная тема для счетов</string>
     <string name="first_ex_dark_ask">У счетов тоже должна быть тёмная тема.</string>
     <string name="first_ex_dark_done">Счета теперь следуют тёмной теме. На бумаге они остаются белыми.</string>
-    <string name="first_ex_reply">Это пример, здесь ничего не запускается. Когда компьютер подключён, агент читает ваш проект, делает работу и рассказывает здесь, что сделал.</string>
+    <string name="first_ex_reply">В демочате задачи не запускаются. Подключитесь к T3 Code, чтобы работать со своими проектами.</string>
     <string name="first_ex_rough">сумма в корзине неверная если есть скидка поправь плиз и добавь тест</string>
     <string name="first_ex_polished">Сумма в корзине неверна, если есть скидка. Исправь это, пожалуйста, и добавь тест.</string>
     <string name="first_ex_drafted">Выглядит хорошо. Добавь ещё тест для двух скидок сразу.</string>

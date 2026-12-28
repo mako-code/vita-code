@@ -644,7 +644,7 @@
     <string name="settings_swipe_copy">Copiar thread</string>
     <string name="settings_swipe_unread">Marcar como não lida</string>
     <string name="settings_swipe_snooze">Adiar</string>
-    <string name="settings_about_what">O Vita Code conecta este celular ao T3 Code nos seus próprios computadores.</string>
+    <string name="settings_about_what">O Vita Code é um cliente alternativo do T3 Code para Android. Ele se conecta ao seu computador diretamente ou pelo T3 Connect.</string>
     <string name="settings_about_unofficial">É um app não oficial e independente. Não é feito, endossado nem mantido pela T3 Tools, Inc. T3 Code e T3 Connect são nomes da T3 Tools, Inc.</string>
     <string name="settings_app_version">Versão</string>
     <string name="settings_storage">Armazenamento</string>
@@ -1125,7 +1125,7 @@
     <string name="settings_help_pace">Frequência</string>
     <string name="settings_help_every_minute">A cada minuto</string>
     <string name="settings_help_polish">Aprimorar</string>
-    <string name="settings_help_polish_detail">Mantenha Enviar pressionado e suas palavras ficam claras. Você vê antes de enviar.</string>
+    <string name="settings_help_polish_detail">Toque e segure Enviar para revisar o prompt reformulado antes do envio.</string>
     <string name="settings_help_polish_sent">O que você escreveu e seus últimos prompts nesse projeto. Para uma resposta, o final da thread no lugar deles.</string>
     <string name="settings_help_reply">Rascunhar uma resposta</string>
     <string name="settings_help_reply_detail">Escreve sua próxima mensagem. Você vê antes e envia por conta própria.</string>

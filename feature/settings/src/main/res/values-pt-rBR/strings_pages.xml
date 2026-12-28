@@ -103,5 +103,5 @@
         <item quantity="other">Todos os %1$d computadores</item>
     </plurals>
     <string name="settings_tour">Tour</string>
-    <string name="settings_tour_detail">Mostra com exemplos onde fica cada coisa.</string>
+    <string name="settings_tour_detail">Experimente os gestos do chat, a aprovação de comandos e a seleção de modelos.</string>
 </resources>

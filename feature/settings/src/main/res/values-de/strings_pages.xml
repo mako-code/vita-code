@@ -100,5 +100,5 @@
         <item quantity="other">Alle %1$d Computer</item>
     </plurals>
     <string name="settings_tour">Rundgang</string>
-    <string name="settings_tour_detail">Zeigt mit Beispielen, was wo ist.</string>
+    <string name="settings_tour_detail">Probiere Chatgesten, Befehlsfreigaben und die Modellauswahl aus.</string>
 </resources>

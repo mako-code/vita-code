@@ -54,13 +54,13 @@ class FirstStartTest {
             until("it goes on by itself") { hears(activity.getString(R.string.first_notices)) }; turn(900); shot("5-notices")
             assertFalse(graph.prefs[AlertPrefs.alerts])
             tap("Not now")
-            until("Home") { on("Home") && hears("See how it works") }; turn(900); shot("6-home")
+            until("Home") { on("Home") && hears(activity.getString(R.string.first_tour_offer)) }; turn(900); shot("6-home")
             assertFalse("a no stays a no", graph.prefs[AlertPrefs.alerts])
             tap("Not now", wait = 900)
-            assertFalse(hears("See how it works"))
+            assertFalse(hears(activity.getString(R.string.first_tour_offer)))
             recreate()
             until("Home again") { on("Home") }; turn(500)
-            assertFalse("neither comes back: ${spoken()}", hears("See how it works") || hears(activity.getString(R.string.first_notices)))
+            assertFalse("neither comes back: ${spoken()}", hears(activity.getString(R.string.first_tour_offer)) || hears(activity.getString(R.string.first_notices)))
             end()
         }
     }
@@ -113,7 +113,7 @@ class FirstStartTest {
             assertTrue("marked as what they are: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             turn(900); shot("look-1-home")
             tap("Gallery", wait = 700)
-            until("Gallery explains that it needs a computer") { hears("This needs your computer") && hears("Back") }
+            until("Gallery explains that it needs a computer") { hears(activity.getString(R.string.first_needs)) && hears("Back") }
             assertEquals("the way out appears once: ${spoken()}", 1, spoken().count { it == "Connect a computer" })
             tap("Back", wait = 700)
             until("back in the sample") { hears("Sample workspace") && hears("Allow once") }
@@ -126,11 +126,11 @@ class FirstStartTest {
             shot("look-3-chat")
             type("Please also check the invoices")
             tap("Queue", wait = 200)
-            until("something small comes back", 15_000) { hears("This is an example, so nothing runs here.") }
+            until("something small comes back", 15_000) { hears(activity.getString(R.string.first_ex_reply)) }
             turn(900); shot("look-4-written")
             back(900)
             go("Pull requests")
-            until("what there is no example of says so") { hears("This needs your computer") }; turn(600); shot("look-5-needs")
+            until("what there is no example of says so") { hears(activity.getString(R.string.first_needs)) }; turn(600); shot("look-5-needs")
             go("Home")
             assertEquals("nothing of it is real", emptyList<Any>(), graph.environments.connections.value)
             tap("Connect a computer", wait = 900)
@@ -167,14 +167,14 @@ class FirstStartTest {
     fun `the tour among the examples ends on their Home, with the way to a computer in sight, and what it showed is not explained again`() {
         with(Phone(fresh = true)) {
             welcomed()
-            tap(activity.getString(R.string.first_look)); until("the offer") { hears("See how it works") }
-            tap("Take the tour", wait = 900)
+            tap(activity.getString(R.string.first_look)); until("the offer") { hears(activity.getString(R.string.first_tour_offer)) }
+            tap(activity.getString(R.string.first_tour_take), wait = 900)
             for (at in 1..5) { until("card $at") { hears("$at of 6") }; tap("Next", wait = 900) }
             until("the last card") { hears("6 of 6") }
             assertFalse("the chat lies over Home", hears("Clean up the build folder"))
             tap("Done", wait = 1_500); shot("look-6-toured")
             assertTrue("${spoken()}", on("Home") && hears("Clean up the build folder") && hears("Connect a computer"))
-            assertFalse("${spoken()}", hears("6 of 6") || hears("See how it works"))
+            assertFalse("${spoken()}", hears("6 of 6") || hears(activity.getString(R.string.first_tour_offer)))
             // The words of the tour still stand in the box, long enough to be polished.
             tap("Rounding of totals", wait = 1_500); shot("look-7-chat")
             assertTrue("${spoken()}", words().any { "discount" in it })

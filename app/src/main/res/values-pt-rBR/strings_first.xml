@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Continue uma conversa do T3 Code no celular. Revise alterações, aprove comandos ou envie instruções enquanto o agente trabalha.</string>
+    <string name="first_welcome_about">Um cliente alternativo do T3 Code para Android. Inicie tarefas, revise alterações no código e aprove comandos.</string>
     <string name="first_connect">Conectar um computador</string>
     <string name="first_look">Testar um projeto de exemplo</string>
     <string name="first_met">%1$s está conectado</string>
@@ -13,12 +13,12 @@
     <string name="first_notices_quiet">A noite vai de %1$s a %2$s</string>
     <string name="first_notices_on">Ativar notificações</string>
     <string name="first_not_now">Agora não</string>
-    <string name="first_tour_offer">Veja como funciona em seis passos</string>
+    <string name="first_tour_offer">Conheça os controles do chat</string>
     <string name="first_tour_take">Fazer o tour</string>
     <string name="first_examples">Espaço de exemplo</string>
     <string name="first_leave">Voltar às minhas threads</string>
-    <string name="first_needs">Isto precisa do seu computador</string>
-    <string name="first_needs_computer">Os exemplos mostram só threads. Todo o resto vem do computador que você conectar.</string>
+    <string name="first_needs">Indisponível na demonstração</string>
+    <string name="first_needs_computer">Conecte um computador com o T3 Code em execução para usar este recurso.</string>
     <string name="first_ex_shop">Loja</string>
     <string name="first_ex_site">Site</string>
     <string name="first_ex_clean">Limpar a pasta de build</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">Modo escuro para faturas</string>
     <string name="first_ex_dark_ask">As faturas também devem ter modo escuro.</string>
     <string name="first_ex_dark_done">As faturas agora seguem o modo escuro. No papel continuam brancas.</string>
-    <string name="first_ex_reply">Isto é um exemplo, então nada roda aqui. Com o seu computador conectado, um agente lê o projeto, faz o trabalho e conta aqui o que fez.</string>
+    <string name="first_ex_reply">Este chat de exemplo não executa tarefas. Conecte-se ao T3 Code para trabalhar nos seus projetos.</string>
     <string name="first_ex_rough">total do carrinho ta errado quando tem desconto arruma pfv e poe um teste</string>
     <string name="first_ex_polished">O total do carrinho está errado quando há desconto. Corrija, por favor, e adicione um teste.</string>
     <string name="first_ex_drafted">Parece bom. Adicione também um teste com dois descontos ao mesmo tempo.</string>

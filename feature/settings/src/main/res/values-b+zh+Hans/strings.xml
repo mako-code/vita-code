@@ -630,7 +630,7 @@
     <string name="settings_swipe_copy">复制会话</string>
     <string name="settings_swipe_unread">标为未读</string>
     <string name="settings_swipe_snooze">稍后处理</string>
-    <string name="settings_about_what">Vita Code 将此手机连接到你自己电脑上的 T3 Code。</string>
+    <string name="settings_about_what">Vita Code 是一款第三方 T3 Code 安卓客户端，可直接连接电脑，也可通过 T3 Connect 连接。</string>
     <string name="settings_about_unofficial">这是一款非官方的独立应用，并非由 T3 Tools, Inc. 开发、认可或提供支持。T3 Code 和 T3 Connect 是 T3 Tools, Inc. 的名称。</string>
     <string name="settings_app_version">版本</string>
     <string name="settings_storage">存储</string>
@@ -1089,7 +1089,7 @@
     <string name="settings_help_pace">频率</string>
     <string name="settings_help_every_minute">每分钟</string>
     <string name="settings_help_polish">润色</string>
-    <string name="settings_help_polish_detail">按住“发送”，你的文字就会变得清晰。发送前你会先看到。</string>
+    <string name="settings_help_polish_detail">长按发送按钮，在发送前查看润色后的提示词。</string>
     <string name="settings_help_polish_sent">你写的内容，以及你在该项目中最近的提示词。如果是回复，则改为发送会话的结尾部分。</string>
     <string name="settings_help_reply">起草回复</string>
     <string name="settings_help_reply_detail">撰写你的下一条消息。你先查看，再自己发送。</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">휴대폰에서 T3 Code 대화를 이어 가세요. 변경 사항을 검토하고 명령을 승인하거나 작업 중인 에이전트에게 추가 지시를 보낼 수 있어요.</string>
+    <string name="first_welcome_about">T3 Code용 비공식 Android 클라이언트입니다. 작업을 시작하고 코드 변경 사항을 검토하고 명령 실행을 승인할 수 있습니다.</string>
     <string name="first_connect">컴퓨터 연결</string>
     <string name="first_look">샘플 작업 공간 둘러보기</string>
     <string name="first_met">%1$s 연결됨</string>
@@ -13,12 +13,12 @@
     <string name="first_notices_quiet">밤은 %1$s부터 %2$s까지</string>
     <string name="first_notices_on">알림 켜기</string>
     <string name="first_not_now">나중에</string>
-    <string name="first_tour_offer">여섯 단계로 사용법 보기</string>
+    <string name="first_tour_offer">채팅 사용법 알아보기</string>
     <string name="first_tour_take">둘러보기</string>
     <string name="first_examples">예시 작업 공간</string>
     <string name="first_leave">내 스레드로 돌아가기</string>
-    <string name="first_needs">컴퓨터가 필요합니다</string>
-    <string name="first_needs_computer">예시에는 스레드만 있습니다. 나머지는 모두 연결한 컴퓨터에서 옵니다.</string>
+    <string name="first_needs">데모에서는 사용할 수 없습니다</string>
+    <string name="first_needs_computer">이 기능을 사용하려면 T3 Code를 실행 중인 컴퓨터에 연결하세요.</string>
     <string name="first_ex_shop">쇼핑몰</string>
     <string name="first_ex_site">웹사이트</string>
     <string name="first_ex_clean">빌드 폴더 정리</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">청구서 다크 모드</string>
     <string name="first_ex_dark_ask">청구서에도 다크 모드가 있으면 좋겠어요.</string>
     <string name="first_ex_dark_done">이제 청구서도 다크 모드를 따릅니다. 인쇄하면 흰색 그대로입니다.</string>
-    <string name="first_ex_reply">예시라서 여기서는 아무것도 실행되지 않습니다. 컴퓨터를 연결하면 에이전트가 프로젝트를 읽고 작업한 뒤 무엇을 했는지 여기서 알려 줍니다.</string>
+    <string name="first_ex_reply">샘플 채팅에서는 작업을 실행할 수 없습니다. 프로젝트에서 작업하려면 T3 Code에 연결하세요.</string>
     <string name="first_ex_rough">장바구니 합계 할인있으면 틀림 고쳐주고 테스트도 추가</string>
     <string name="first_ex_polished">할인이 있으면 장바구니 합계가 맞지 않습니다. 고치고 테스트도 추가해 주세요.</string>
     <string name="first_ex_drafted">좋아 보여요. 할인이 두 개일 때의 테스트도 추가해 주세요.</string>

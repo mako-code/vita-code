@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">Ett fält för alla platser</string>
-    <string name="core_tour_bar_line">Tryck på namnet för att gå någon annanstans, på plus för något nytt.</string>
-    <string name="core_tour_rail_line">Allt finns här vid sidan. Plus börjar något nytt.</string>
-    <string name="core_tour_thread">Håll på en tråd</string>
-    <string name="core_tour_thread_line">Allt i en meny: fäst, snooza, klarmarkera.</string>
-    <string name="core_tour_answer">Svara direkt här</string>
-    <string name="core_tour_answer_line">Tillåt eller avböj, så fortsätter agenten.</string>
-    <string name="core_tour_send">Håll på Skicka för att putsa</string>
-    <string name="core_tour_send_line">Skriv som det kommer. Håll på Skicka så får texten ordning.</string>
-    <string name="core_tour_push">Skjut rubriken åt sidan</string>
-    <string name="core_tour_push_line">Nästa chatt som arbetar eller väntar kommer fram.</string>
-    <string name="core_tour_model">Välj vem som gör jobbet</string>
-    <string name="core_tour_model_line">Tryck på modellen för att byta den eller hur mycket den tänker.</string>
+    <string name="core_tour_bar">Byt vy</string>
+    <string name="core_tour_bar_line">Tryck på vyns namn för att öppna menyn. Tryck på + för att starta en uppgift.</string>
+    <string name="core_tour_rail_line">Byt vy i sidofältet. Tryck på + för att starta en uppgift.</string>
+    <string name="core_tour_thread">Hantera en chatt</string>
+    <string name="core_tour_thread_line">Håll fingret på en chatt för att fästa, snooza eller klarmarkera den.</string>
+    <string name="core_tour_answer">Granska ett kommando</string>
+    <string name="core_tour_answer_line">Tillåt eller neka kommandot direkt på startskärmen.</string>
+    <string name="core_tour_send">Förbättra en prompt</string>
+    <string name="core_tour_send_line">Håll inne Skicka för att granska en omarbetad text innan du skickar den.</string>
+    <string name="core_tour_push">Byt chatt</string>
+    <string name="core_tour_push_line">Svep över rubriken för att öppna en annan aktiv chatt eller en som väntar på ditt svar.</string>
+    <string name="core_tour_model">Byt modell</string>
+    <string name="core_tour_model_line">Tryck på modellnamnet för att byta modell eller justera resonemangsnivån.</string>
     <string name="core_tour_count">%1$d av %2$d</string>
     <string name="core_tour_leave">Avsluta turen</string>
     <string name="core_tour_next">Nästa</string>

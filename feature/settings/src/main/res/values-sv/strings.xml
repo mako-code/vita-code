@@ -637,7 +637,7 @@
     <string name="settings_swipe_copy">Kopiera tråd</string>
     <string name="settings_swipe_unread">Markera som oläst</string>
     <string name="settings_swipe_snooze">Snooza</string>
-    <string name="settings_about_what">Vita Code ansluter telefonen till T3 Code på dina egna datorer.</string>
+    <string name="settings_about_what">Vita Code är en alternativ Android-klient för T3 Code. Den ansluter till din dator direkt eller via T3 Connect.</string>
     <string name="settings_about_unofficial">Det är en inofficiell, oberoende app. Den är inte gjord, godkänd eller stödd av T3 Tools, Inc. T3 Code och T3 Connect är namn som tillhör T3 Tools, Inc.</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_storage">Lagring</string>
@@ -1107,7 +1107,7 @@
     <string name="settings_help_pace">Hur ofta</string>
     <string name="settings_help_every_minute">Varje minut</string>
     <string name="settings_help_polish">Putsa</string>
-    <string name="settings_help_polish_detail">Håll in Skicka så blir dina ord tydliga. Du ser dem innan de går i väg.</string>
+    <string name="settings_help_polish_detail">Håll inne Skicka för att granska den omarbetade prompten innan du skickar den.</string>
     <string name="settings_help_polish_sent">Det du skrivit och dina senaste promptar i projektet. För ett svar skickas slutet av tråden i stället.</string>
     <string name="settings_help_reply">Skriv utkast till svar</string>
     <string name="settings_help_reply_detail">Skriver ditt nästa meddelande. Du ser det först och skickar det själv.</string>

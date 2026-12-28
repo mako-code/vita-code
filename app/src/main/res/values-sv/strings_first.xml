@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Fortsätt en T3 Code-chatt på mobilen. Granska ändringar, godkänn kommandon eller skicka nya instruktioner medan agenten arbetar.</string>
+    <string name="first_welcome_about">En alternativ Android-klient för T3 Code. Starta uppgifter, granska kodändringar och godkänn kommandon.</string>
     <string name="first_connect">Anslut en dator</string>
     <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>
@@ -13,12 +13,12 @@
     <string name="first_notices_quiet">Natten är från %1$s till %2$s</string>
     <string name="first_notices_on">Aktivera aviseringar</string>
     <string name="first_not_now">Inte nu</string>
-    <string name="first_tour_offer">Se hur det fungerar i sex steg</string>
+    <string name="first_tour_offer">Lär dig chattens kontroller</string>
     <string name="first_tour_take">Ta turen</string>
     <string name="first_examples">Exempelarbetsyta</string>
     <string name="first_leave">Tillbaka till mina trådar</string>
-    <string name="first_needs">Det här kräver din dator</string>
-    <string name="first_needs_computer">Exemplen visar bara trådar. Allt annat kommer från datorn du ansluter.</string>
+    <string name="first_needs">Inte tillgängligt i demon</string>
+    <string name="first_needs_computer">Anslut en dator som kör T3 Code för att använda den här funktionen.</string>
     <string name="first_ex_shop">Butik</string>
     <string name="first_ex_site">Webbplats</string>
     <string name="first_ex_clean">Städa byggmappen</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">Mörkt läge för fakturor</string>
     <string name="first_ex_dark_ask">Fakturorna ska också ha mörkt läge.</string>
     <string name="first_ex_dark_done">Fakturorna följer nu mörkt läge. På papper är de fortfarande vita.</string>
-    <string name="first_ex_reply">Det här är ett exempel, så inget körs här. När din dator är ansluten läser en agent ditt projekt, gör jobbet och berättar här vad den gjorde.</string>
+    <string name="first_ex_reply">Exempelchatten kör inga uppgifter. Anslut till T3 Code för att arbeta med dina projekt.</string>
     <string name="first_ex_rough">summan i varukorgen blir fel när det finns rabatt fixa pls och lägg till ett test</string>
     <string name="first_ex_polished">Summan i varukorgen blir fel när det finns en rabatt. Rätta det, tack, och lägg till ett test.</string>
     <string name="first_ex_drafted">Ser bra ut. Lägg till ett test för två rabatter samtidigt också.</string>

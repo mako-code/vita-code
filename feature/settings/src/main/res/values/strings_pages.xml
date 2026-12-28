@@ -116,5 +116,5 @@
         <item quantity="other">All %1$d computers</item>
     </plurals>
     <string name="settings_tour">Tour</string>
-    <string name="settings_tour_detail">Shows what is where, with examples.</string>
+    <string name="settings_tour_detail">Try chat gestures, command approvals and model selection.</string>
 </resources>

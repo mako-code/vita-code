@@ -3,7 +3,7 @@
   <img alt="Vita Code" src="docs/images/header-light.png" width="100%">
 </picture>
 
-Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/t3code) servers, built with Kotlin and Jetpack Compose.
+Vita Code is an alternative Android client for [T3 Code](https://github.com/pingdotgg/t3code), built with Kotlin and Jetpack Compose.
 
 [![Latest release](https://img.shields.io/github/v/release/mako-code/vita-code?label=release&color=187864)](https://github.com/mako-code/vita-code/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-52616b)](LICENSE) [![CI](https://github.com/mako-code/vita-code/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mako-code/vita-code/actions/workflows/ci.yml)
 
@@ -30,7 +30,7 @@ Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/
 
 ## Install
 
-You need Android 12 or later and a computer running T3 Code. Choose **Try a sample workspace** to try the app with sample threads before connecting.
+Vita Code requires Android 12 or later. Choose **Try a sample workspace** to explore the app offline, or connect a computer running T3 Code to work on your projects.
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.
