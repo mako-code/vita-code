@@ -3,6 +3,7 @@ package dev.mako.vita.code.data
 import android.util.AtomicFile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.protocol.WireJson
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.plus
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.serializer
 
@@ -61,7 +63,7 @@ class Prefs(
         }.launchIn(scope + io)
     }
 
-    operator fun <T> get(pref: Pref<T>): T = read(values.value, pref)
+    operator fun <T> get(pref: Pref<T>): T = read(values.value[pref.name], pref)
 
     operator fun <T> set(pref: Pref<T>, value: T) =
         values.update { JsonObject(it + (pref.name to WireJson.encodeToJsonElement(pref.serializer, value))) }
@@ -69,11 +71,15 @@ class Prefs(
     /** Only [prefs], as they are set now. */
     fun only(vararg prefs: Pref<*>): JsonObject = JsonObject(values.value.filterKeys { name -> prefs.any { it.name == name } })
 
-    fun <T> flow(pref: Pref<T>): Flow<T> = values.map { read(it, pref) }.distinctUntilChanged()
+    // An update to one setting should not decode the other settings visible on screen.
+    fun <T> flow(pref: Pref<T>): Flow<T> = values.map { it[pref.name] }.distinctUntilChanged()
+        .map { read(it, pref) }.distinctUntilChanged()
 
     @Composable
-    fun <T> state(pref: Pref<T>): State<T> = remember(pref) { flow(pref) }.collectAsStateWithLifecycle(get(pref))
+    fun <T> state(pref: Pref<T>): State<T> = key(this, pref) {
+        remember { flow(pref) }.collectAsStateWithLifecycle(remember { get(pref) })
+    }
 
-    private fun <T> read(from: JsonObject, pref: Pref<T>): T =
-        from[pref.name]?.let { runCatching { WireJson.decodeFromJsonElement(pref.serializer, it) }.getOrNull() } ?: pref.default
+    private fun <T> read(value: JsonElement?, pref: Pref<T>): T =
+        value?.let { runCatching { WireJson.decodeFromJsonElement(pref.serializer, it) }.getOrNull() } ?: pref.default
 }
