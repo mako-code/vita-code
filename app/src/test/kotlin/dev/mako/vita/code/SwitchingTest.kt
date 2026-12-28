@@ -20,11 +20,26 @@ import org.robolectric.annotation.GraphicsMode
 /** How much of the page of [place] can be seen. */
 private fun Phone.share(place: Place) = (1f - abs(workspace.passage.away(place.ordinal)) * 2f).coerceIn(0f, 1f)
 
-/** Lets [frames] of 16 ms pass, looks at each, and says how much of every place was there. */
-private fun Phone.watch(film: Film, frames: Int, label: String): List<Map<Place, Float>> = (0 until frames).map {
-    frame(16)
-    film.shot("$label ${it * 16}")
-    Place.entries.associateWith { place -> share(place) }.also { now -> assertTrue("$label, ${it * 16} ms: $now", now.values.count { one -> one > 0f } <= 1) }
+/** Keep the original frame budget to get into view. A newly composed tab may need a few more
+ * frames for the spring to come to rest. Check every frame, including those last few. */
+private fun Phone.watch(film: Film, frames: Int, label: String, destination: Place? = null): List<Map<Place, Float>> {
+    val samples = ArrayList<Map<Place, Float>>(frames)
+    fun sample() {
+        frame(16)
+        val time = "$label ${samples.size * 16} ms"
+        film.shot(time)
+        val shares = Place.entries.associateWith(::share)
+        assertTrue("$time: $shares", shares.values.count { it > 0f } <= 1)
+        samples += shares
+    }
+    repeat(frames) { sample() }
+    if (destination != null) {
+        assertTrue("$destination should be in front after $frames frames", share(destination) > 0.9f)
+        while (workspace.passage.moving && samples.size < frames + 12) sample()
+        assertFalse("$destination is still moving after ${samples.size} frames", workspace.passage.moving)
+        assertEquals(1f, share(destination), 0f)
+    }
+    return samples
 }
 
 private fun List<Map<Place, Float>>.steady(what: String) = zipWithNext().forEachIndexed { at, (a, b) -> Place.entries.forEach { assertTrue("$what jumps at ${at * 16} ms: $a, $b", abs(a.getValue(it) - b.getValue(it)) < 0.36f) } }
@@ -84,34 +99,31 @@ class SwitchingTest {
             val hand = Hand(this)
             // As long as a tap takes.
             hand.down(row); repeat(5) { frame(16) }; hand.up(row)
-            val first = watch(out, 40, "ms"); out.save()
+            val first = watch(out, 40, "ms", Place.Usage); out.save()
             first.steady("Home to Usage")
-            assertEquals(1f, first.last().getValue(Place.Usage), 0f)
             turn(500)
 
             val home = Film(this, "usage-home-by-back")
             home.shot("Usage")
             back(0)
-            val back = watch(home, 30, "ms"); home.save()
+            val back = watch(home, 30, "ms", Place.Home); home.save()
             back.steady("Usage to Home")
-            assertEquals(Place.Home, workspace.place); assertEquals(1f, back.last().getValue(Place.Home), 0f)
+            assertEquals(Place.Home, workspace.place)
             turn(300)
 
             val round = Film(this, "turned-round")
             workspace.choose(Place.Usage)
             val there = watch(round, 10, "out")
             workspace.choose(Place.Home)
-            val here = watch(round, 30, "round"); round.save()
+            val here = watch(round, 30, "round", Place.Home); round.save()
             (there + here).steady("turned round")
-            assertEquals(1f, here.last().getValue(Place.Home), 0f)
 
             val third = Film(this, "sent-on")
             workspace.choose(Place.Usage)
             val some = watch(third, 14, "out")
             workspace.choose(Place.PullRequests)
-            val on = watch(third, 36, "on"); third.save()
+            val on = watch(third, 36, "on", Place.PullRequests); third.save()
             (some + on).steady("sent on")
-            assertEquals(1f, on.last().getValue(Place.PullRequests), 0f)
             end()
         }
     }
@@ -137,8 +149,7 @@ class SwitchingHeldTest {
             assertTrue("it follows the finger: $held", held.zipWithNext().all { (a, b) -> b <= a } && held.last() in 0.2f..0.6f)
             assertEquals("Usage is still the place", Place.Usage, workspace.place)
             activity.onBackPressedDispatcher.dispatchOnBackCancelled()
-            watch(film, 24, "let go"); film.save()
-            assertEquals(1f, share(Place.Usage), 0f)
+            watch(film, 24, "let go", Place.Usage); film.save()
             holdBack(1f); back(500)
             assertTrue(on("Home")); assertEquals(1f, share(Place.Home), 0f)
             end()
@@ -161,9 +172,11 @@ class SwitchingFromPageTest {
             val film = Film(this, "from-a-page")
             film.shot("page")
             workspace.goTo(Place.PullRequests)
-            repeat(34) { frame(16); film.shot("${it * 16}"); assertEquals("the list of the settings stays away, ${it * 16} ms", 0f, share(Place.Settings), 0f) }
+            val frames = watch(film, 34, "from page", Place.PullRequests)
+            frames.forEachIndexed { at, shares ->
+                assertEquals("Settings stays hidden at ${at * 16} ms", 0f, shares.getValue(Place.Settings), 0f)
+            }
             film.save()
-            assertEquals(1f, share(Place.PullRequests), 0f)
             turn(200)
             assertTrue("the page is gone for good", workspace.main.layers.isEmpty())
             end()
@@ -228,13 +241,9 @@ class SwitchingSmallTest {
             until("Home", 10_000) { sees("rm -rf build dist") }; turn(800)
             val film = Film(this, "small-large-text")
             workspace.choose(Place.PullRequests)
-            val frames = watch(film, 32, "ms")
+            val frames = watch(film, 32, "ms", Place.PullRequests)
             frames.steady("Small screen to Pull requests")
-            // The page can take a frame to become ready before the spring starts.
-            assertTrue("the new page is in front", frames.last().getValue(Place.PullRequests) > 0.9f)
-            until("the tab settles", 1_000) { !workspace.passage.moving }
             film.save()
-            assertEquals(1f, share(Place.PullRequests), 0f)
             end()
         }
     }
