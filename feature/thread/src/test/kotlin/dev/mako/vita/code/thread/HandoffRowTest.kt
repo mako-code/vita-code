@@ -46,6 +46,24 @@ class HandoffRowTest {
             stage.tap("Alpha")
             stage.tap("Beta")
             assertEquals(listOf("Work", "Personal"), stage.toasts.takeLast(2))
+            val shared = item.copy(fromModelSelections = listOf(ModelSelection("a", "astra")), toModel = "astra")
+            val accounts = listOf("ChatGPT - Development", "Development CLI")
+            stage.serverConfig(ServerConfig(providers = listOf(
+                ServerProvider("a", driver = "codex", displayName = accounts.first()),
+                ServerProvider("b", driver = "codex", displayName = accounts.last()),
+            )))
+            stage.over = {
+                Column {
+                    Handoff(stage.host, shared, Modifier)
+                    WorkflowAbout(subject, stage.host.connection)
+                }
+            }
+            stage.turn(500)
+            val (from, to) = stage.wordPlaces(accounts)
+            assertTrue("long names stack in task order", from.bottom <= to.top)
+            assertEquals("the two names line up", from.left, to.left, 1f)
+            accounts.forEach { stage.tap(it) }
+            assertEquals(accounts, stage.toasts.takeLast(2))
             stage.tap(subject.line)
             assertTrue(stage.opened.last() is Route.Thread)
         } finally {

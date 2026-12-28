@@ -22,11 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.openLink
@@ -204,33 +207,63 @@ internal fun Handoff(host: ThreadHost, item: TurnItem, modifier: Modifier) {
     val title = when {
         failed -> say(R.string.thread_the_handoff_to_failed, to.name)
         from == null -> say(R.string.thread_handed_over_to, to.name)
-        sharedModel -> "${ThreadWords.current.contextHandedOff()} · ${to.name}"
         else -> ThreadWords.current.contextHandedOff()
     }
     Column(modifier.fillMaxWidth().padding(horizontal = Margin, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, Vita.type.small.copy(textAlign = TextAlign.Center), color = tone)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            @Composable fun Side(side: HandoffSide) {
-                val account = side.account
-                val show = if (account == null) Modifier else Modifier.press(label = account) { host.navigator.toast(account) }
-                Row(Modifier.weight(1f, fill = false).then(show).heightIn(min = 48.dp).widthIn(min = 48.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(side.sign.path, size = 16.dp, color = if (failed) tone else side.sign.color(Vita.colors.dark) ?: tone)
-                    if (sharedModel && account != null) {
-                        Text(account, Vita.type.label, color = if (failed) tone else Vita.colors.ink, maxLines = 2)
-                    } else Column {
-                        Text(side.name, Vita.type.small, color = tone, maxLines = 2)
-                        if (showAccounts && account != null && account != side.name) {
-                            Text(account, Vita.type.tiny, color = Vita.colors.muted, maxLines = 2)
-                        }
+        val caption = Vita.type.small.copy(textAlign = TextAlign.Center)
+        if (sharedModel && !failed) {
+            HandoffPair(arrow = false) {
+                Text(title, caption, color = tone)
+                Text("·", caption, color = tone)
+                BasicText(to.name, style = caption.copy(color = tone), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            }
+        } else Text(title, caption, color = tone)
+        @Composable fun Side(side: HandoffSide) {
+            val account = side.account
+            val show = if (account == null) Modifier else Modifier.press(label = account) { host.navigator.toast(account) }
+            Row(show.heightIn(min = 48.dp).widthIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(side.sign.path, size = 16.dp, color = if (failed) tone else side.sign.color(Vita.colors.dark) ?: tone)
+                if (sharedModel && account != null) {
+                    BasicText(account, style = Vita.type.label.copy(color = if (failed) tone else Vita.colors.ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                } else Column {
+                    BasicText(side.name, style = Vita.type.small.copy(color = tone), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                    if (showAccounts && account != null && account != side.name) {
+                        BasicText(account, style = Vita.type.tiny.copy(color = Vita.colors.muted), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
                     }
                 }
             }
-            if (from != null) {
-                Side(from)
-                Icon(Icons.Next, size = 14.dp, color = tone)
-            }
+        }
+        if (from == null) Side(to) else HandoffPair(arrow = true) {
+            Side(from)
+            Icon(Icons.Next, size = 14.dp, color = tone)
             Side(to)
+        }
+    }
+}
+
+/** Give both names their natural width. If they cannot share a line, keep the direction of the handoff clear. */
+@Composable
+private fun HandoffPair(arrow: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { parts, constraints ->
+        val (before, separator, after) = parts.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val gap = (if (arrow) 8.dp else 4.dp).roundToPx()
+        val width = before.width + after.width + separator.width + 2 * gap
+        if (width <= constraints.maxWidth) {
+            val height = maxOf(before.height, separator.height, after.height)
+            layout(width, height) {
+                before.placeRelative(0, (height - before.height) / 2)
+                separator.placeRelative(before.width + gap, (height - separator.height) / 2)
+                after.placeRelative(width - after.width, (height - after.height) / 2)
+            }
+        } else {
+            val wide = maxOf(before.width, after.width)
+            val turn = if (layoutDirection == LayoutDirection.Rtl) -90f else 90f
+            layout(wide, before.height + after.height) {
+                before.placeRelative(if (arrow) 0 else (wide - before.width) / 2, 0)
+                if (arrow) separator.placeRelativeWithLayer(1.dp.roundToPx(), before.height - separator.height / 2) { rotationZ = turn }
+                after.placeRelative(if (arrow) 0 else (wide - after.width) / 2, before.height)
+            }
         }
     }
 }
