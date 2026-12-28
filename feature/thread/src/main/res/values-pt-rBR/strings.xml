@@ -20,7 +20,7 @@
     <string name="thread_show_all_steps">Mostrar todas as etapas</string>
     <string name="thread_of_done">%1$s de %2$s concluídas</string>
     <string name="thread_steps">Etapas</string>
-    <string name="thread_when_the_agent_writes_itself_a">Quando o agente escreve uma lista de etapas para si, ela aparece aqui.</string>
+    <string name="thread_no_steps_for_request">Nenhuma etapa para esta solicitação.</string>
     <string name="thread_done">Concluída</string>
     <string name="thread_in_progress">Em andamento</string>
     <string name="thread_step_last_progress">Em andamento na última atualização</string>

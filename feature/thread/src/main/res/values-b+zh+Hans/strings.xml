@@ -20,7 +20,7 @@
     <string name="thread_show_all_steps">显示所有步骤</string>
     <string name="thread_of_done">已完成 %1$s/%2$s</string>
     <string name="thread_steps">步骤</string>
-    <string name="thread_when_the_agent_writes_itself_a">智能体为自己列出步骤后，会显示在这里。</string>
+    <string name="thread_no_steps_for_request">此请求没有步骤。</string>
     <string name="thread_done">已完成</string>
     <string name="thread_in_progress">进行中</string>
     <string name="thread_step_last_progress">上次更新时正在进行</string>

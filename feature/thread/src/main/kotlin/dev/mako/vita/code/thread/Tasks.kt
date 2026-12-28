@@ -135,7 +135,7 @@ internal fun StepsPanel(
             Text(say(R.string.thread_steps), Vita.type.title, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
             if (close != null) IconButton(Icons.Close, say(R.string.thread_close), tint = colors.muted, onClick = close)
         }
-        if (list == null) return@Column Note(say(R.string.thread_when_the_agent_writes_itself_a))
+        if (list == null) return@Column Note(say(R.string.thread_no_steps_for_request))
         Row(
             Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
@@ -148,7 +148,7 @@ internal fun StepsPanel(
             // A provider can reuse a step id. In that case let the list fall back to positions.
             val stepKey = remember(list) {
                 val ids = HashSet<String>()
-                if (list.steps.all { ids.add(it.id) }) ({ step: PlanStep -> "step:${step.id}" }) else null
+                if (list.steps.all { it.id.isNotBlank() && ids.add(it.id) }) ({ step: PlanStep -> "step:${step.id}" }) else null
             }
             val scroll = rememberLazyListState()
             var picked by rememberSaveable { mutableStateOf<Boolean?>(null) }

@@ -25,6 +25,24 @@ class PlanOnlyTest {
     }
 
     @Test
+    fun `steps stay in plan order even when their ids repeat or are missing`() {
+        // A plan replaces the previous list in full. An id is only a hint for drawing its rows.
+        for (id in listOf("\"id\":\"same\",", "")) {
+            val steps = """[{$id"text":"Build","status":"completed","durationMs":1200},
+                {$id"text":"Check","status":"in_progress"},{$id"text":"Build","status":"pending"}]"""
+            val item = """{"id":"plan","threadId":"t","runId":"r","ordinal":2,"status":"running","updatedAt":"$at","type":"todo_list","steps":$steps}"""
+            val decoded = WireJson.decodeFromString(TurnItem.serializer(), item)
+            val state = ThreadState(runs = listOf(Run("r", 1, "running", requestedAt = 1)), items = listOf(decoded))
+            val plan = requireNotNull(ThreadPlans.read(state).active)
+            assertEquals(listOf("Build", "Check", "Build"), plan.steps.map { it.text })
+            assertEquals(1, plan.done)
+            assertEquals(1200L, plan.steps.first().durationMs)
+            assertEquals("Check", plan.current?.text)
+            assertEquals(plan, state.onlyPlans().taskList())
+        }
+    }
+
+    @Test
     fun `updates are tied to the right turn, replaced in wire order and never resurrected by a rollback`() {
         fun plan(run: String?, number: Long, at: Long, vararg labels: String) = TurnItem(
             "list$number", "todo_list", "t", run, ordinal = number, updatedAt = at, status = "completed",

@@ -24,7 +24,7 @@
     <!-- How many steps of a list are done. -->
     <string name="thread_of_done">%1$s of %2$s done</string>
     <string name="thread_steps">Steps</string>
-    <string name="thread_when_the_agent_writes_itself_a">When the agent writes itself a list of steps, it shows up here.</string>
+    <string name="thread_no_steps_for_request">No steps for this request.</string>
     <string name="thread_done">Done</string>
     <string name="thread_in_progress">In progress</string>
     <string name="thread_step_last_progress">In progress at last update</string>

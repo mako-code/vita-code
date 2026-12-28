@@ -20,7 +20,7 @@
     <string name="thread_show_all_steps">Alle Schritte anzeigen</string>
     <string name="thread_of_done">%1$s von %2$s erledigt</string>
     <string name="thread_steps">Schritte</string>
-    <string name="thread_when_the_agent_writes_itself_a">Wenn der Agent sich eine Liste von Schritten schreibt, erscheint sie hier.</string>
+    <string name="thread_no_steps_for_request">Für diese Anfrage gibt es keine Schritte.</string>
     <string name="thread_done">Erledigt</string>
     <string name="thread_in_progress">Läuft</string>
     <string name="thread_step_last_progress">Bei der letzten Aktualisierung in Arbeit</string>

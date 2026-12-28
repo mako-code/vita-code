@@ -20,7 +20,7 @@
     <string name="thread_show_all_steps">Visa alla steg</string>
     <string name="thread_of_done">%1$s av %2$s klara</string>
     <string name="thread_steps">Steg</string>
-    <string name="thread_when_the_agent_writes_itself_a">När agenten skriver en lista med steg åt sig själv visas den här.</string>
+    <string name="thread_no_steps_for_request">Det finns inga steg för den här uppgiften.</string>
     <string name="thread_done">Klart</string>
     <string name="thread_in_progress">Pågår</string>
     <string name="thread_step_last_progress">Pågick vid senaste uppdateringen</string>
