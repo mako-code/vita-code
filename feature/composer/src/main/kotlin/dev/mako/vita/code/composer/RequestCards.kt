@@ -67,12 +67,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Draft
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -460,7 +462,7 @@ internal fun approvalTitle(item: TurnItem): String = when {
  * the message its room, and all of it again afterwards. The card stays as it was underneath.
  */
 @Composable
-internal fun FoldsAway(folded: Boolean, line: String, onOpen: () -> Unit, card: @Composable () -> Unit) {
+internal fun FoldsAway(folded: Boolean, line: String, limitAccount: String?, onOpen: () -> Unit, card: @Composable () -> Unit) {
     val colors = Vita.colors
     val away = remember { Animatable(if (folded) 1f else 0f) }
     LaunchedEffect(folded) { away.animateTo(if (folded) 1f else 0f, Springs.spatial()) }
@@ -473,7 +475,8 @@ internal fun FoldsAway(folded: Boolean, line: String, onOpen: () -> Unit, card: 
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 LiveSign(LiveKind.Waits)
-                Text(line, Vita.type.label, Modifier.weight(1f), maxLines = 1)
+                if (limitAccount == null) Text(line, Vita.type.label, Modifier.weight(1f), maxLines = 2)
+                else FoldedLimit(line, limitAccount, Modifier.weight(1f))
                 Icon(Icons.Chevron, size = 17.dp, color = colors.faint)
             }
         },
@@ -486,6 +489,28 @@ internal fun FoldsAway(folded: Boolean, line: String, onOpen: () -> Unit, card: 
             if (t < 1f) whole.place(0, 0)
             if (t > 0f) short.place(0, 0)
         }
+    }
+}
+
+/** A long account name must not push the reason for the warning off the screen. */
+@Composable
+private fun FoldedLimit(line: String, account: String, modifier: Modifier) {
+    Layout(
+        modifier = modifier,
+        content = {
+            Text(line, Vita.type.label, maxLines = 1)
+            Column(Modifier.padding(vertical = 5.dp)) {
+                Text(stringResource(CoreR.string.core_thread_usage_limit_reached), Vita.type.tiny, color = Vita.colors.muted, maxLines = 2)
+                BasicText(
+                    account, style = Vita.type.label.copy(color = Vita.colors.ink),
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis,
+                )
+            }
+        },
+    ) { (sentence, stacked), bounds ->
+        val fits = sentence.maxIntrinsicWidth(Constraints.Infinity) <= bounds.maxWidth
+        val content = (if (fits) sentence else stacked).measure(bounds)
+        layout(content.width, content.height) { content.place(0, 0) }
     }
 }
 
