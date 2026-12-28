@@ -136,6 +136,19 @@ internal data class Pending(val entryId: String, val createdAt: Long, val sendin
     }
 }
 
+/** One immutable key index serves the next update and every scroll lookup for this snapshot. */
+internal class IndexedLines(
+    private val rows: List<Line> = emptyList(),
+    val positions: Map<String, Int> = emptyMap(),
+) : AbstractList<Line>(), RandomAccess {
+    override val size: Int get() = rows.size
+    override fun get(index: Int): Line = rows[index]
+    operator fun get(key: String): Line? = positions[key]?.let(rows::get)
+
+    fun sameOrder(lines: List<Line>): Boolean =
+        size == lines.size && lines.indices.all { rows[it].key == lines[it].key }
+}
+
 @Immutable
 internal data class FeedView(
     val lines: List<Line> = emptyList(),
@@ -165,7 +178,11 @@ internal data class FeedView(
     val tasks: TaskList? get() = plans?.latest
     val activeSteps: TaskList? get() = if (live && working) plans?.active else null
 
-    private val places by lazy(LazyThreadSafetyMode.PUBLICATION) { HashMap<String, Int>(lines.size * 2).also { map -> lines.forEachIndexed { index, line -> map[line.key] = index } } }
+    private val places by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        (lines as? IndexedLines)?.positions ?: HashMap<String, Int>(lines.size * 2).also { map ->
+            lines.forEachIndexed { index, line -> map[line.key] = index }
+        }
+    }
 
     fun indexOf(key: String): Int? = places[key]
 

@@ -316,6 +316,12 @@ class FoldedTurnsCostTest {
             assertTrue(blocks.first().offers)
             assertFalse(blocks.last().offers)
             assertEquals(sizes, more.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            // Look up old snapshots after the second turn arrived and then disappeared again.
+            val back = build(chat(streaming = false))
+            for (view in listOf(first, done, more, back)) {
+                view.lines.forEachIndexed { index, line -> assertEquals(index, view.indexOf(line.key)) }
+            }
+            assertNull(back.indexOf(blocks.last().key))
         } finally { stage.end() }
     }
 
@@ -344,6 +350,7 @@ class FoldedTurnsCostTest {
                     assertEquals(if (folded) 300 else 0, view.lines.count { it is Line.Turn && !it.open })
                     val replies = view.lines.filterIsInstance<Line.Block>().map { it.messageId }.toSet()
                     assertEquals(if (folded) 1 else 301, replies.size)
+                    assertEquals(view.lines.lastIndex, view.indexOf(view.lines.last().key))
                 }
                 assertEquals("It begins", first.reply?.text)
                 assertEquals(last.text, updated.reply?.text)

@@ -185,7 +185,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     private var texts: Map<String, Reply> = emptyMap()
-    private var before = HashMap<String, Line>()
+    private var before = IndexedLines()
     private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
     /** [feed] is there. What a chat showed the last time stands before it. */
@@ -515,16 +515,24 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // Lazy lists require unique keys. Use the same index to detect duplicates and carry
         // unchanged rows into the next update. Deduplicate before looking for adjacent tools.
         val arranged = placed(groupInspections(joinAgents(joinWakes(joinPictures(lines)), opened.steps), opened))
-        val next = HashMap<String, Line>(arranged.size * 2)
+        val sameOrder = before.sameOrder(arranged)
         val shown = ArrayList<Line>(arranged.size)
-        for (line in arranged) if (next.putIfAbsent(line.key, line) == null) shown += line
-        if (shown.size != arranged.size) Twice.heard?.invoke("lines of a chat")
+        val positions = if (sameOrder) {
+            shown.addAll(arranged)
+            before.positions
+        } else {
+            val indices = HashMap<String, Int>(arranged.size * 2)
+            for (line in arranged) if (indices.putIfAbsent(line.key, shown.size) == null) shown += line
+            if (shown.size != arranged.size) Twice.heard?.invoke("lines of a chat")
+            indices
+        }
         // What the agent said or was told since then ends the work before it, whatever the wire still says.
         val from = shown.indexOfLast { it is Line.Block || it is Line.Sent } + 1
         val lastAt = if (since == null) -1 else shown.indexOfLast { it.goesOn(active) || (it as? Line.Entry)?.entry is FeedEntry.Thinking }
         // In opened work a step can wait behind the one that runs.
         val newestAt = if ((shown.getOrNull(lastAt) as? Line.Step)?.activity?.live != false) lastAt else shown.indexOfLast { it is Line.Step && it.activity.live && it.goesOn(active) }.takeIf { it >= 0 } ?: lastAt
         for (index in shown.indices) {
+            if (shown[index] is Line.Block) continue
             fun onRail(at: Int) = at in shown.indices && (shown[at].onRail || shown[at].besideRail && at < shown.lastIndex && shown[at + 1].onRail)
             if (!onRail(index)) continue
             val rail = StepRail(onRail(index - 1), onRail(index + 1), if (index < from || since == null) Going.Over else if (index == newestAt) Going.Now else if (shown[index].goesOn(active)) Going.Beside else Going.Over)
@@ -538,11 +546,11 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }
         for (index in shown.indices) {
             val line = shown[index]
-            val same = before[line.key]?.takeIf { it == line } ?: line
-            shown[index] = same
-            next[line.key] = same
+            val known = if (sameOrder) before[index] else before[line.key]
+            if (known != null && known == line) shown[index] = known
         }
-        before = next
+        val indexed = IndexedLines(shown, positions)
+        before = indexed
         for (line in shown.takeLast(ReadyTurns)) if (line is Line.Turn && !line.open) line.turn.run { asked; said }
         // The server can finish a reply between two UI samples. Keep the final text in
         // the same snapshot as its blocks, including the case with no streaming sample.
@@ -556,7 +564,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
-            shown, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, plans = progress,
+            indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, plans = progress,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
             doing = if (since == null) null else doing(rows), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
