@@ -97,6 +97,7 @@ import dev.mako.vita.protocol.contextOf
 import dev.mako.vita.protocol.dispatchMode
 import dev.mako.vita.protocol.feedbackReason
 import dev.mako.vita.protocol.isClearCommand
+import dev.mako.vita.protocol.isCompactCommand
 import dev.mako.vita.protocol.isForkCommand
 import dev.mako.vita.protocol.isSkillReload
 import dev.mako.vita.protocol.isSnoozed
@@ -556,10 +557,11 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             if (finished) return own.clear()
         }
         val follow = if (redirect) SendMode.Steer else if (graph.prefs[DevicePrefs.followUp] == FollowUp.Steer) SendMode.Steer else SendMode.Queue
-        val now = source.value.control
+        val current = source.value
+        val now = current.control
         val how = if (redirect && !now.starting) (if (now.running) SendMode.Steer else null) else dispatchMode(now.running, now.canSteer, now.starting, follow, opposite)
         val fresh = !redirect && own.freshSession
-        val compact = facts.compactTokens != null && !fresh && how == null && !keepsAll && !redirect && unseen.isEmpty()
+        val compact = current.compactTokensFor(selection) != null && !fresh && how == null && !keepsAll && !redirect && unseen.isEmpty() && !isCompactCommand(text)
         val message = OutgoingMessage(
             text = text, files = files, records = records, model = selection, runtimeMode = knownMode, plan = plan,
             mode = how, freshSession = fresh, compactFirst = compact, ways = own.ways,
@@ -768,13 +770,14 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         if (!tellable) null else CatchUpPlace("catchup:${connection.id}/$threadId@${shell?.latestRunId}:${shell?.latestRunCompletedAt}", facts.changed, { navigator.open(Route.Review(connection.id, threadId, it)) }) { now.showLast() }
     }
     val key = remember(connection.id, threadId) { ThreadKey(connection.id, threadId) }
-    // Whoever has begun to read a line can finish it, however quickly the work moves on.
     val activeRun = control.activeRun
-    val telling by androidx.compose.runtime.key(key, activeRun?.id) {
-        produceState(activeRun?.let { graph.smart.progress(key, it.id) }) {
-            if (activeRun == null) return@produceState
+    // Give each helper line time to be read. After compaction, start with the latest line.
+    val progressRunId = activeRun?.id
+    val telling by androidx.compose.runtime.key(key, progressRunId, control.compacting) {
+        produceState(progressRunId?.let { graph.smart.progress(key, it) }) {
+            if (progressRunId == null || control.compacting) return@produceState
             var since = if (value == null) 0L else SystemClock.uptimeMillis()
-            snapshotFlow { graph.smart.progress(key, activeRun.id) }.collectLatest { next ->
+            snapshotFlow { graph.smart.progress(key, progressRunId) }.collectLatest { next ->
                 if (next == value) return@collectLatest
                 if (next != null && value != null && next.position == value?.position) {
                     delay(since + StandsMs - SystemClock.uptimeMillis())
@@ -838,8 +841,16 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     }
     val steps = now.steps?.takeIf { !asks && activeRun != null && it.plan.belongsTo(activeRun) }
     // A step change takes effect even during the minimum reading time for a helper line.
-    val summary = if (asks || !control.running) null else telling?.at(steps?.plan?.position)?.let { NowLine(NowLine.Kind.Told, it.current) }
-        ?: steps?.plan?.current?.text?.takeIf { it.isNotBlank() }?.let { NowLine(NowLine.Kind.Working, it) }
+    val summary = when {
+        asks || !control.running -> null
+        // Replace stale progress in place. If the divider is the only progress, don't
+        // open a second panel over the conversation just to repeat its label.
+        control.compacting -> if (facts.live && (steps != null || telling != null || now.line?.kind == NowLine.Kind.Working)) {
+            NowLine(NowLine.Kind.Working, stringResource(CoreR.string.core_thread_compacting))
+        } else null
+        else -> telling?.at(steps?.plan?.position)?.let { NowLine(NowLine.Kind.Told, it.current) }
+            ?: steps?.plan?.current?.text?.takeIf { it.isNotBlank() }?.let { NowLine(NowLine.Kind.Working, it) }
+    }
     // What is asked of the user has the place of these lines.
     val line = now.line.takeIf { !asks }
     val queue = if (asks || queued == 0 || control.held) null else NowLine(NowLine.Kind.Queued, pluralStringResource(R.plurals.composer_queued, queued, queued))
@@ -864,7 +875,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             }
         }) {
             StatusLines(
-                facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
+                control, facts.compactTokensFor(selection), own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
                 catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
                 keepsAll, shape.typing || !draft.blank, waiting to online, connection.saved.label, feedback,
                 onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
@@ -933,7 +944,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                 draft, place, catalog, selection, boundTo, mode, plan, primary, idle, dock = shape, line = line, summary = summary, queue = queue, rest = rest,
                 now = { shown ->
                     if (!shape.slim && summary != null && shown !== rest?.line && shown.kind != NowLine.Kind.Queued) {
-                        LiveProgress(shown, steps, queued, onNow, now.openSteps)
+                        LiveProgress(shown, steps, queued, onNow, now.openSteps, compacting = control.compacting)
                     } else NowRow(shown, queued, shape.slim, if (shape.slim || shown === rest?.line) null else ({
                         if (shown.kind == NowLine.Kind.Queued) openQueue() else onNow(it)
                     }))

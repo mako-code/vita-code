@@ -3,6 +3,7 @@ package dev.mako.vita.code.composer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.PlanStep
 import dev.mako.vita.protocol.TaskList
 import org.junit.Assert.assertEquals
@@ -126,6 +127,48 @@ internal class ToldStandsTest : Told("+w320dp-h640dp") {
 }
 
 internal class ToldTouchTest : Told("+w320dp-h640dp") {
+    @Test
+    fun `a live compaction replaces helper and step text but leaves alerts and the checklist available`() = with(stage) {
+        fun summary(status: String) {
+            val item = json("""{"id":"c","type":"compaction","threadId":"t","runId":"r1","ordinal":2,"status":"$status","updatedAt":"${StandInMac.Then}"}""")
+            mac.thread("t", parts = """{${StandInMac.Running},"turnItems":[$item]}""", events = listOf("turn-item.updated" to item))
+        }
+        starts()
+        val step = "Check exports"
+        val plan = TaskList("r1", listOf(PlanStep("a", step, "running")), null, Long.MAX_VALUE)
+        var stepsOpened = 0
+        film.now.openSteps = { stepsOpened++ }
+        film.now.steps = DockSteps(plan, "Current step", "Steps", "0 of 1 done")
+        until("the current step") { sees(step) }
+        tells()
+        summary("running")
+        until("summary progress replaces the helper") { sees("Summarizing") && !sees(Now) }
+        assertFalse(sees("Live progress"))
+        assertFalse(sees("Current step"))
+        val saved = film.now.steps
+        film.now.steps = null
+        turn(800)
+        assertTrue("the old helper does not return without a plan", sees("Summarizing") && !sees(Now))
+        film.now.steps = saved
+        until("the checklist returns") { sees("Steps") }
+        finger("Steps", 1f, 1f)
+        assertEquals(1, stepsOpened)
+
+        smart.tells(null)
+        film.now.line = NowLine(NowLine.Kind.Waiting, "Waiting for you")
+        until("the question takes priority") { sees("Waiting for you") && !sees("Summarizing") }
+        film.now.line = NowLine(NowLine.Kind.Trouble, "Connection lost")
+        until("the alert takes priority") { sees("Connection lost") && !sees("Summarizing") }
+        film.now.line = null
+        until("summary progress replaces the step") { sees("Summarizing") && !sees("Connection lost") }
+        assertFalse(sees(step))
+        smart.tells(Next, position = plan.position)
+        summary("completed")
+        until("the latest helper returns") { sees(Next) && !sees("Summarizing") }
+        smart.tells(null)
+        until("the plan is still current") { sees(step) && !sees(Next) }
+    }
+
     @Test
     fun `a touch opens the window about now`() = with(stage) {
         starts(); tells(); finger(Now.take(20), 3f, 2f); assertEquals(1, nowOpened)

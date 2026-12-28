@@ -11,12 +11,20 @@ import dev.mako.vita.protocol.ThreadState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ThreadFactsTest {
     private val thread = ThreadShell("t", "p", "Totals", ModelSelection("codex", "one"), createdAt = 0)
+
+    @Test fun `an idle summary follows the account across model changes`() {
+        val facts = ThreadFacts(shell = thread, compactTokens = 300_000)
+        assertEquals(300_000L, facts.compactTokensFor(ModelSelection("codex", "two")))
+        assertNull(facts.compactTokensFor(ModelSelection("other", "one")))
+        assertNull(facts.compactTokensFor(null))
+    }
 
     @Test fun `sidebar previews leave typing alone but changes to the task are observed`() {
         val active = thread.copy(activeRunId = "run", status = "running")

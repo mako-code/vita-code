@@ -172,8 +172,8 @@ class ComposerPictures {
         cards("link") { LinkCard(studio, item("link_request"), true, Answering(rememberCoroutineScope(), "Studio Mac")) }
         cards("status") {
             StatusLine("Laptop", null)
-            val facts = ThreadFacts(control = ThreadControl(stop = ThreadControl.Stop.Unresponsive, held = true, queue = listOf(QueuedMessage(Run("r", 1, "queued", requestedAt = 1), null, "Then", true))), compactTokens = 240_000)
-            StatusLines(facts, graph.drafts.scratch(), false, null, dev.mako.vita.protocol.ComposerWords.current.signedOut("Claude"), null, null, false, true, 2 to false, "Studio Mac", Feedback("fb_12", null), {}, {}, {}, {}, {}, {}, {}, {})
+            val control = ThreadControl(stop = ThreadControl.Stop.Unresponsive, held = true, queue = listOf(QueuedMessage(Run("r", 1, "queued", requestedAt = 1), null, "Then", true)))
+            StatusLines(control, 240_000, graph.drafts.scratch(), false, null, dev.mako.vita.protocol.ComposerWords.current.signedOut("Claude"), null, null, false, true, 2 to false, "Studio Mac", Feedback("fb_12", null), {}, {}, {}, {}, {}, {}, {}, {})
         }
         stage.readCard()
         val summary = Language.resources.getString(R.string.composer_summary)

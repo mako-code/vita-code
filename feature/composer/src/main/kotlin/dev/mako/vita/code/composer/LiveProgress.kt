@@ -55,7 +55,7 @@ import dev.mako.vita.protocol.ThreadStatus
  * the line from the very first step, even with writing helpers off. */
 @Composable
 internal fun LiveProgress(
-    line: NowLine, steps: DockSteps?, queued: Int, onNow: (Origin) -> Unit, onSteps: (Origin) -> Unit,
+    line: NowLine, steps: DockSteps?, queued: Int, onNow: (Origin) -> Unit, onSteps: (Origin) -> Unit, compacting: Boolean,
 ) {
     val colors = Vita.colors
     val working = line.kind == NowLine.Kind.Told || line.kind == NowLine.Kind.Working
@@ -68,7 +68,7 @@ internal fun LiveProgress(
     val heading = when {
         largeText && (steps != null || queued > 0) -> stringResource(R.string.composer_now)
         line.kind == NowLine.Kind.Told -> stringResource(R.string.composer_live_progress)
-        working && steps != null -> steps.heading
+        working && steps != null && !compacting -> steps.heading
         else -> stringResource(R.string.composer_now)
     }
     val origin = rememberOrigin(22.dp, 0.dp)
