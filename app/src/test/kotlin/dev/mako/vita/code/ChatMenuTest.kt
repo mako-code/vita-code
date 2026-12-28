@@ -83,7 +83,7 @@ private fun now(name: String, hintId: Int = ComposerRes.string.composer_add_some
             val node = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
                 .first { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == label }
             val text = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action!!(text)
+            assertTrue("Text layout for $label", node.config[SemanticsActions.GetTextLayoutResult].action!!(text))
             assertEquals("The timer must leave room for $label", 1, text.single().lineCount)
             assertFalse("$label is complete", text.single().isLineEllipsized(0))
         }
