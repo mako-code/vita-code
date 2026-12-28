@@ -24,6 +24,7 @@ import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -104,7 +105,13 @@ class ThreadSideLiveTest {
                 while (!shell.shell.live) delay(50)
                 block()
             } finally {
-                made.forEach { id -> runCatching { dispatch("thread.delete") { put("threadId", id) } } }
+                for (id in made) {
+                    try {
+                        dispatch("thread.delete") { put("threadId", id) }
+                    } catch (_: Exception) {
+                        // A launch can be refused before the thread exists. Still clean up the others.
+                    }
+                }
                 socket.close()
                 scope.cancel()
             }
@@ -136,6 +143,7 @@ class ThreadSideLiveTest {
         val tree = agentTree(id, finished.runs, finished.subagents, rows, complete = true)
         assertTrue(tree.lines.mapNotNull { it.childThreadId }.containsAll(children))
         assertTrue(tree.lines.none { it.subtreeActive })
+        assertEquals(0, tree.running)
 
         val shellThread = launch("background-shell", instance = instance)
         val row = withTimeout(40_000) {
@@ -146,11 +154,21 @@ class ThreadSideLiveTest {
     }
 
     @Test
-    fun `reads the family of a thread`() = live {
+    fun `reads the family of a thread and retains its completed checklist`() = live {
         val id = launch("todo-list")
         withTimeout(20_000) { while (id !in shell.shell.threads) delay(50) }
         val family = call("orchestration.getThreadFamily") { put("threadId", id); put("compactShell", true) }.obj()!!
         assertEquals(listOf(id), family["threads"].arr()!!.map { WireJson.decodeFromJsonElement(ThreadShell.serializer(), it).id })
+
+        // The replay agent may already be done by the time the subscription starts.
+        val finished = withTimeout(40_000) {
+            follow(id).first { state -> state.live && state.runs.isNotEmpty() && state.runs.none { it.unfinished } }
+        }
+        val plans = ThreadPlans.read(finished)
+        val list = checkNotNull(plans.latest)
+        assertEquals(listOf("Inspect package.json", "Inspect tsconfig.json", "Report completion"), list.steps.map { it.text })
+        assertEquals(3, list.done)
+        assertNull(plans.active)
     }
 
     @Test
