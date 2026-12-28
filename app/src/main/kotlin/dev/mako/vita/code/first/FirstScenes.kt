@@ -91,7 +91,7 @@ internal fun OnboardingAgain() {
     Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
         LightGround(light, { onTop })
         AnimatedContent(notices, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "setup") { review ->
-            if (review) NoticesPage(light, replay = true, onDone = ::sample)
+            if (review) NoticesPage(light, replay = true, onDone = { sample() })
             else FirstWords(
                 light, stringResource(R.string.first_review_notifications), { notices = true },
                 stringResource(R.string.first_look), { sample() },
@@ -101,7 +101,7 @@ internal fun OnboardingAgain() {
         if (ready) IconButton(
             if (notices) Icons.Back else Icons.Close,
             stringResource(if (notices) CoreR.string.core_back else CoreR.string.core_close),
-            Modifier.safeDrawingPadding().padding(start = 6.dp, top = 4.dp), onClick = ::back,
+            Modifier.safeDrawingPadding().padding(start = 6.dp, top = 4.dp), onClick = { back() },
         )
     }
 }
