@@ -94,7 +94,7 @@ internal fun readSnapshot(text: String): Found? {
 
 private fun JsonObject.version() = Tag.matchEntire(this["tag_name"].str().orEmpty())?.groupValues?.get(1)
 
-private suspend fun JsonObject.asset(version: String, wanted: Apk): Release {
+private suspend fun JsonObject.asset(version: String, wanted: Apk, notesBudgetMs: Long): Release {
     if (version() != version || this["draft"].bool() != false || this["prerelease"].bool() != false) throw Refused(UpdateProblem.Asset)
     val assets = this["assets"].arr()?.mapNotNull { it.obj() } ?: throw Refused(UpdateProblem.Asset)
     // Keep supporting older releases that had only arm64 and universal. Never fall back
@@ -106,7 +106,7 @@ private suspend fun JsonObject.asset(version: String, wanted: Apk): Release {
     val release = Release(version, size, digest, apk)
     // The address is built here. Neither a name nor a URL in release data chooses where the client goes.
     if (file["browser_download_url"].str() != release.url) throw Refused(UpdateProblem.Source)
-    return release.copy(lines = releaseNotes(this["body"].str().orEmpty()))
+    return release.copy(lines = releaseNotes(this["body"].str().orEmpty(), notesBudgetMs))
 }
 
 private fun HttpUrl.trusted(asset: Boolean, initialHost: String) =
@@ -114,7 +114,7 @@ private fun HttpUrl.trusted(asset: Boolean, initialHost: String) =
         (host == initialHost || asset && (host == "release-assets.githubusercontent.com" || host == "objects.githubusercontent.com"))
 
 /** No cookies, credentials, or redirects inherited from a connection to a computer. */
-internal class GitHub(http: OkHttpClient = OkHttpClient()) {
+internal class GitHub(http: OkHttpClient = OkHttpClient(), private val notesBudgetMs: Long = 250) {
     private val client = http.newBuilder().followRedirects(false).followSslRedirects(false)
         .callTimeout(5, TimeUnit.MINUTES).readTimeout(25, TimeUnit.SECONDS).build()
 
@@ -207,7 +207,7 @@ internal class GitHub(http: OkHttpClient = OkHttpClient()) {
                     if (rejected == null) rejected = tag
                     continue
                 }
-                val update = try { data.asset(tag, apk) } catch (e: Refused) {
+                val update = try { data.asset(tag, apk, notesBudgetMs) } catch (e: Refused) {
                     if (invalid == null) invalid = e
                     continue
                 }

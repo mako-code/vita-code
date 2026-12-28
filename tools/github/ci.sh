@@ -9,8 +9,25 @@ pages=$(getconf _PHYS_PAGES 2>/dev/null) || pages=0
 memory=$((pages * $(getconf PAGE_SIZE)))
 if (($(getconf _NPROCESSORS_ONLN) >= 4 && memory >= 14000000000)); then workers=4; fi
 
+# Maven Central sometimes rate-limits a fresh runner. Retry the download once, never a failing test.
+with_maven_retry() (
+  if [[ ${GITHUB_ACTIONS:-} != true ]]; then exec "$@"; fi
+  local log code
+  log=$(mktemp)
+  trap 'rm -f "$log"' EXIT
+  if "$@" 2>&1 | tee "$log"; then exit 0; else code=$?; fi
+  if ! grep -Eq "Could not (GET|HEAD) 'https://repo\\.maven\\.apache\\.org/maven2/" "$log" ||
+     ! grep -Fq 'Received status code 429 from server' "$log" ||
+     grep -Eq 'There were failing tests|tests completed, [1-9][0-9]* failed| > .* FAILED$' "$log"; then
+    exit "$code"
+  fi
+  echo 'Maven Central rate limit. Retrying once in 15 seconds.' >&2
+  sleep 15
+  "$@"
+)
+
 gradle() {
-  ./gradlew "--max-workers=$workers" -I tools/github/ci.gradle "$@"
+  with_maven_retry ./gradlew "--max-workers=$workers" -I tools/github/ci.gradle "$@"
 }
 
 if [[ $# != 1 ]]; then echo "Usage: $0 job" >&2; exit 2; fi
@@ -25,6 +42,7 @@ case "$job" in
   tools)
     python3 tools/check-design.py
     python3 -B tools/test_frames.py
+    python3 -B tools/test_licenses.py
     python3 tools/check-references.py
     python3 tools/check-translations.py
     python3 tools/icons/write.py --check
@@ -36,7 +54,7 @@ case "$job" in
     gradle :app:assembleRelease :benchmark:assembleRelease
     python3 tools/check-apk-size.py
     python3 tools/test-apk-size.py
-    python3 tools/licenses.py
+    with_maven_retry python3 tools/licenses.py
     git diff --exit-code -- licenses/
     ;;
   app)

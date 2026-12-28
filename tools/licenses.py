@@ -81,17 +81,51 @@ def classpath():
     return found
 
 
-def pom_licenses(group, artifact, version, depth=0):
-    files = glob.glob(f"{CACHE}/{group}/{artifact}/{version}/*/*.pom")
-    if not files:
-        sys.exit(f"No published description of {group}:{artifact}:{version} in the Gradle cache")
-    root = xml.parse(files[0]).getroot()
+def cached_pom(coordinate):
+    return next(glob.iglob(os.path.join(CACHE, *coordinate, "*", "*.pom")), None)
+
+
+def resolve_poms(coordinates):
+    """A restored Gradle cache can contain compiled code and module metadata without the POMs."""
+    paths, missing = {}, {}
+    for coordinate in coordinates:
+        key = ":".join(coordinate)
+        if not all(re.fullmatch(r"[\w-][\w.-]*", part) for part in coordinate):
+            sys.exit(f"Invalid Maven coordinate: {key}")
+        path = cached_pom(coordinate)
+        if path:
+            paths[coordinate] = path
+        else:
+            missing[key] = coordinate
+    if missing:
+        # Use the app's repositories, resolving only absent descriptors in one Gradle invocation.
+        result = subprocess.run([
+            os.path.join(ROOT, "tools/gw"), "--no-configuration-cache",
+            "-I", os.path.join(ROOT, "tools/license-poms.gradle"),
+            "-PlicensePoms=" + ",".join(sorted(missing)), ":app:resolveLicensePoms",
+        ], text=True, stdout=subprocess.PIPE, check=True)
+        for line in result.stdout.splitlines():
+            if line.startswith("POM\t"):
+                _, key, path = line.split("\t", 2)
+                if key in missing and os.path.isfile(path):
+                    paths[missing.pop(key)] = path
+        if missing:
+            sys.exit("No published description of " + ", ".join(sorted(missing)))
+    return paths
+
+
+def pom_licenses(paths, coordinate, depth=0):
+    if coordinate not in paths:
+        # A parent can own the license without being part of the runtime classpath.
+        paths.update(resolve_poms([coordinate]))
+    root = xml.parse(paths[coordinate]).getroot()
     space = root.tag[: root.tag.index("}") + 1] if "}" in root.tag else ""
     names = [(one.findtext(space + "name") or "").strip() for one in root.iter(space + "license")]
     parent = root.find(space + "parent")
     if names or parent is None or depth > 4:
         return names
-    return pom_licenses(*(parent.findtext(space + key) for key in ("groupId", "artifactId", "version")), depth + 1)
+    parent_id = tuple(parent.findtext(space + key, "") for key in ("groupId", "artifactId", "version"))
+    return pom_licenses(paths, parent_id, depth + 1)
 
 
 def family(group, artifact):
@@ -106,15 +140,20 @@ def family(group, artifact):
 
 def libraries():
     families = collections.defaultdict(dict)
+    descriptions = []
     for (group, artifact), version in classpath().items():
-        families[family(group, artifact)][f"{group}:{artifact}"] = version
+        key = family(group, artifact)
+        families[key][f"{group}:{artifact}"] = version
+        if key not in OWN_TEXT:
+            descriptions.append((group, artifact, version))
+    paths = resolve_poms(descriptions)
     entries = []
     for key, modules in families.items():
         if key in OWN_TEXT:
             license, file = OWN_TEXT[key]
         else:
             for module, version in modules.items():
-                names = pom_licenses(*module.split(":"), version)
+                names = pom_licenses(paths, (*module.split(":"), version))
                 # CameraX names the license of libyuv too, which has an entry of its own.
                 strange = [name for name in names if name.lower() not in KNOWN and not (module == "androidx.camera:camera-core" and name == "BSD-3-Clause")]
                 if strange or not names:
@@ -224,4 +263,5 @@ def main():
     print(f"{len(entries)} entries, {sum(len(one.get('modules', [])) for one in entries)} modules")
 
 
-main()
+if __name__ == "__main__":
+    main()

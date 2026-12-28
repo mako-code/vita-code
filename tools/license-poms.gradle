@@ -1,0 +1,25 @@
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+// Ask the repositories already configured for the app for the exact versions on its classpath.
+gradle.projectsEvaluated {
+    def app = rootProject.project(':app')
+    app.tasks.register('resolveLicensePoms') {
+        def coordinates = app.providers.gradleProperty('licensePoms').get().split(',')
+        doLast {
+            def query = app.dependencies.createArtifactResolutionQuery()
+            coordinates.each { key ->
+                def (group, name, version) = key.split(':')
+                query.forModule(group, name, version)
+            }
+            def result = query.withArtifacts(MavenModule, MavenPomArtifact).execute()
+            result.components.each { component ->
+                if (component instanceof UnresolvedComponentResult) throw component.failure
+                component.getArtifacts(MavenPomArtifact).each { pom ->
+                    if (pom instanceof UnresolvedArtifactResult) throw pom.failure
+                    println "POM\t${component.id}\t${pom.file}"
+                }
+            }
+        }
+    }
+}
