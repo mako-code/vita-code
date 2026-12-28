@@ -183,6 +183,19 @@ class ThreadControlTest {
         assertEquals("Uses the network", commandRisk("eval \"\$setup\"\necho $(curl https://example.com)"))
     }
 
+    @Test
+    fun approvalSummariesKeepTheSameWordsAndPriorityAcrossLineBreaks() {
+        assertEquals(threadWords.riskAdministrator(), commandRisk("sudo ls"))
+        assertEquals(threadWords.riskWritesDisk(), commandRisk("diskutil list"))
+        assertEquals(threadWords.riskNetwork(), commandRisk("curl https://example.com"))
+        assertEquals(threadWords.riskDeletesData(), commandRisk("DeLeTe FROM sample"))
+        assertEquals(threadWords.riskDeletesData(), commandRisk("DROP TA\\\nBLE sample"))
+        assertEquals(threadWords.riskPublic(), commandRisk("npm pu\\\nbli\\\nsh"))
+        assertEquals(threadWords.riskAdministrator(), commandRisk("npm publish\nsudo ls"))
+        assertNull(commandRisk("npm pu\\\\\nblish"))
+        assertNull(commandRisk("publications draft deleteFrom docs"))
+    }
+
     @Test(timeout = 5_000)
     fun `a command made to be read slowly is read at once`() {
         assertNull(commandRisk("git" + " -C -x".repeat(2_000) + " --a=b".repeat(2_000) + " -C \"a\"".repeat(2_000) + " status"))
