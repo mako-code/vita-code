@@ -419,6 +419,12 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // A workspace is prepared for one turn, and its card belongs under that turn's message.
         val preparing = state.runs.lastOrNull { it.workspacePreparation != null }?.id
         val progress = ThreadPlans.read(state, plans).also { plans = it }
+        // Keep a previous checklist reachable without presenting it as part of a follow-up.
+        // A provider can still update that same checklist during the newer request.
+        val earlierSteps = progress.latest?.let { plan ->
+            latest != null && latest.runId != plan.runId && progress.active == null &&
+                state.runs.lastOrNull { it.id == latest.runId }?.let(plan::belongsTo) == false
+        } == true
         val withSteps = HashSet<String>()
         val prepared = rows.firstOrNull { it is FeedEntry.Message && it.fromUser && it.runId == preparing && preparing != null }?.id ?: rows.firstOrNull { it is FeedEntry.Turn || it is FeedEntry.Message && it.fromUser }?.id
 
@@ -565,6 +571,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
             indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, plans = progress,
+            earlierSteps = earlierSteps,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
             doing = if (since == null) null else doing(rows), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,

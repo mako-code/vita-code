@@ -182,9 +182,11 @@ internal const val LineFits = 32
 @Composable
 internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     DisposableEffect(host) { onDispose { host.nowCard.close() } }
+    if (!host.nowCard.there) return
     val title = say(R.string.thread_now)
-    OverCardHost(host.nowCard, if (host.nowCard.level == 1) say(R.string.thread_steps) else title, enough = 228.dp, second = {
-        StepsPanel(view, back = host.nowCard::back, close = host.nowCard::close)
+    val steps by remember(view) { view.stepsTitle(null) }
+    OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 228.dp, second = {
+        StepsPanel(view, title = steps, back = host.nowCard::back, close = host.nowCard::close)
     }) {
         val since by remember(view) { derivedStateOf { view.value.since } }
         val scroll = rememberScrollState()
@@ -213,12 +215,7 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
     val asks by host.parts.asks.collectAsStateWithLifecycle()
     val setup = rememberSetup(host)
     val live = rememberThreadLive(host.connection, host.threadId, withTerminals = true)
-    // A follow-up without a plan must not inherit the previous request's checklist in Now.
-    // Earlier plans stay with their requests and the latest one is still in the header.
-    val plan by remember(view) { derivedStateOf {
-        val feed = view.value
-        if (feed.working) feed.plans?.active else feed.tasks
-    } }
+    val plan by remember(view) { derivedStateOf { view.value.currentSteps } }
     val activeSteps by remember(view) { derivedStateOf { view.value.activeSteps != null && !view.value.waitsForUser } }
     val tasks = shell?.pendingBackgroundTasks.orEmpty().filter { it.kind != "subagent" }
     val cards = agents?.cards.orEmpty()

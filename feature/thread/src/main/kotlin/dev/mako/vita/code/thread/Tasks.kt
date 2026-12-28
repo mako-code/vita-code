@@ -64,6 +64,20 @@ import dev.mako.vita.protocol.failed
 import dev.mako.vita.protocol.formatWorkDuration
 import dev.mako.vita.protocol.running
 
+/** The title follows the selected checklist even as the chat moves on to another request. */
+internal fun State<FeedView>.stepsTitle(runId: String?): State<String> {
+    val steps = say(R.string.thread_steps)
+    val previous = say(R.string.thread_past_steps)
+    return derivedStateOf {
+        val feed = value
+        val earlier = when (runId) {
+            null, feed.tasks?.runId -> feed.earlierSteps
+            else -> runId != feed.latest?.runId
+        }
+        if (earlier) previous else steps
+    }
+}
+
 internal fun TaskList.countLabel(): String = say(R.string.thread_of_done, done, steps.size)
 
 /** Tapping a previous turn always opens that turn's list, even if another run has already started. */
@@ -76,8 +90,11 @@ internal fun ThreadHost.openTasks(from: Origin? = null, runId: String? = null) {
 @Composable
 internal fun StepsCard(host: ThreadHost, view: State<FeedView>) {
     DisposableEffect(host) { onDispose { host.stepsCard.close() } }
-    OverCardHost(host.stepsCard, say(R.string.thread_steps), enough = 228.dp) {
-        StepsPanel(view, host.stepsRun, close = host.stepsCard::close)
+    if (!host.stepsCard.there) return
+    val runId = host.stepsRun
+    val title by remember(view, runId) { view.stepsTitle(runId) }
+    OverCardHost(host.stepsCard, title, enough = 228.dp) {
+        StepsPanel(view, title, runId, close = host.stepsCard::close)
     }
 }
 
@@ -116,7 +133,7 @@ internal fun PlanSummary(plan: TaskList, live: Boolean, modifier: Modifier, deta
 /** All entry points share this list. The header has its own Back row and height limit. */
 @Composable
 internal fun StepsPanel(
-    view: State<FeedView>, runId: String? = null, inMenu: Boolean = false,
+    view: State<FeedView>, title: String?, runId: String? = null,
     back: (() -> Unit)? = null, close: (() -> Unit)? = null,
 ) {
     val plan by remember(view, runId) { derivedStateOf {
@@ -126,13 +143,13 @@ internal fun StepsPanel(
     val list = plan
     val live by remember(view, list) { derivedStateOf { list != null && view.value.activeSteps == list && !view.value.waitsForUser } }
     val colors = Vita.colors
-    Column(Modifier.fillMaxWidth().heightIn(max = if (inMenu) 380.dp else 452.dp)) {
-        if (!inMenu) Row(
+    Column(Modifier.fillMaxWidth().heightIn(max = if (title == null) 380.dp else 452.dp)) {
+        if (title != null) Row(
             Modifier.fillMaxWidth().padding(start = if (back == null) 24.dp else 6.dp, end = 8.dp, top = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (back != null) IconButton(Icons.Back, say(R.string.thread_back), onClick = back)
-            Text(say(R.string.thread_steps), Vita.type.title, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+            Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
             if (close != null) IconButton(Icons.Close, say(R.string.thread_close), tint = colors.muted, onClick = close)
         }
         if (list == null) return@Column Note(say(R.string.thread_no_steps_for_request))

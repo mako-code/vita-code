@@ -20,6 +20,7 @@
     <string name="thread_show_all_steps">Visa alla steg</string>
     <string name="thread_of_done">%1$s av %2$s klara</string>
     <string name="thread_steps">Steg</string>
+    <string name="thread_past_steps">Tidigare steg</string>
     <string name="thread_no_steps_for_request">Det finns inga steg för den här uppgiften.</string>
     <string name="thread_done">Klart</string>
     <string name="thread_in_progress">Pågår</string>

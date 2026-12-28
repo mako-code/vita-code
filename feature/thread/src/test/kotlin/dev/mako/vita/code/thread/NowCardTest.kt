@@ -90,6 +90,7 @@ class NowCardTest {
         assertTrue("${words()}", sees("Index chats"))
         assertTrue("${words()}", sees("Match words"))
         assertEquals("r1", host.stepsRun)
+        assertTrue("The checklist belongs to an earlier request", sees("Earlier steps"))
         goBack()
         val menu = "Smooth chats list"
         val steps = say(R.string.thread_steps)
@@ -115,6 +116,11 @@ class NowCardTest {
         assertTrue("The new request has no plan of its own", placesInPane(now, steps).isEmpty())
         goBack()
         assertTrue("The earlier plan stays in chat", sees(say(R.string.thread_of_done, 0, 1)))
+        script.done()
+        state(script.state())
+        tap(menu)
+        assertTrue("A completed follow-up still has no plan", placeInPane(menu, "Earlier steps").height > 0)
+        assertTrue("A previous checklist cannot open an empty Now card", placesInPane(menu, now).isEmpty())
     }
 
     @Test

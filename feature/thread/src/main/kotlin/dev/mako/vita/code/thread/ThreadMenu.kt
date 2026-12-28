@@ -69,10 +69,11 @@ internal fun ThreadHost.threadMenu(
         if (state.checkpoints.any { it.files.isNotEmpty() }) Act(say(R.string.thread_changes), icon = Icons.Changes) { navigator.open(Route.Review(environmentId, threadId)) } else null,
         if (project != null && connection.offersTerminals(project)) navigator.terminalEntry(say(R.string.thread_terminal), connection, threadId, project, shell.worktreePath, parts.terminals.value.of(threadId)) else null,
     )
-    val tasks = feed.value.tasks
-    val steps = tasks?.let { plan ->
-        MenuPanel(say(R.string.thread_steps), plan.countLabel(), Icons.Steps) {
-            StepsPanel(feed, inMenu = true)
+    val view = feed.value
+    val steps = view.tasks?.let { plan ->
+        val label = feed.stepsTitle(plan.runId)
+        MenuPanel(label.value, plan.countLabel(), Icons.Steps, title = label) {
+            StepsPanel(feed, title = null, runId = plan.runId)
         }
     }
     if (shell == null) return Menu(head, tiles, groups = listOfNotNull(steps?.let { listOf(it) }))
@@ -85,7 +86,7 @@ internal fun ThreadHost.threadMenu(
         }
     )
     val here = listOfNotNull(
-        if (nowHolds(shell, tasks)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
+        if (nowHolds(shell, view.currentSteps)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
         steps,
         if (hasAgents) Act(say(R.string.thread_agents_2), agents?.running?.takeIf { it > 0 }?.let { many(R.plurals.thread_running, it) } ?: agents?.cards?.size?.takeIf { it > 0 }?.toString(), Icons.Agents) { openAgents() } else null,
         picturesAct(),

@@ -20,6 +20,7 @@
     <string name="thread_show_all_steps">Показать все шаги</string>
     <string name="thread_of_done">Выполнено %1$s из %2$s</string>
     <string name="thread_steps">Шаги</string>
+    <string name="thread_past_steps">Предыдущие шаги</string>
     <string name="thread_no_steps_for_request">Для этого запроса нет шагов.</string>
     <string name="thread_done">Готово</string>
     <string name="thread_in_progress">Выполняется</string>

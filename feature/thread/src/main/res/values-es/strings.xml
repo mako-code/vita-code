@@ -20,6 +20,7 @@
     <string name="thread_show_all_steps">Mostrar todos los pasos</string>
     <string name="thread_of_done">%1$s de %2$s hechos</string>
     <string name="thread_steps">Pasos</string>
+    <string name="thread_past_steps">Pasos anteriores</string>
     <string name="thread_no_steps_for_request">No hay pasos para esta solicitud.</string>
     <string name="thread_done">Hecho</string>
     <string name="thread_in_progress">En curso</string>

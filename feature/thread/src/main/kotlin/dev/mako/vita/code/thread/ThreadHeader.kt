@@ -147,10 +147,11 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
         val link by host.connection.link.collectAsStateWithLifecycle()
         val scopes by host.connection.scopes.collectAsStateWithLifecycle()
         val agents by host.parts.list.collectAsStateWithLifecycle()
+        val earlier by remember(feed) { derivedStateOf { feed.value.earlierSteps } }
         val tasks by remember(feed) { derivedStateOf { feed.value.tasks } }
         remember(
             shell?.activeRunId, shell?.runtimeStatus, shell?.latestRunStopRequested, shell?.archivedAt,
-            name, place, link, scopes, agents?.running, agents?.cards?.size, tasks?.done, tasks?.steps?.size,
+            name, place, link, scopes, agents?.running, agents?.cards?.size, earlier, tasks?.runId, tasks?.done, tasks?.steps?.size,
             host.doing?.text, host.holds,
         ) { menu() }
     }

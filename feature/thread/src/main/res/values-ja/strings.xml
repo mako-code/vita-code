@@ -20,6 +20,7 @@
     <string name="thread_show_all_steps">すべてのステップを表示</string>
     <string name="thread_of_done">%2$s 件中 %1$s 件完了</string>
     <string name="thread_steps">ステップ</string>
+    <string name="thread_past_steps">以前のステップ</string>
     <string name="thread_no_steps_for_request">このリクエストには手順がありません。</string>
     <string name="thread_done">完了</string>
     <string name="thread_in_progress">進行中</string>

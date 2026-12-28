@@ -157,6 +157,7 @@ internal data class FeedView(
     val working: Boolean = false,
     val latest: FeedRun? = null,
     val plans: ThreadPlans? = null,
+    val earlierSteps: Boolean = false,
     val visibility: ToolCallVisibility = ToolCallVisibility.showAll,
     val hasFolds: Boolean = false,
     /** The newest message of the user, for opening there and for following a sent one. */
@@ -176,6 +177,12 @@ internal data class FeedView(
     val late: Boolean = false,
 ) {
     val tasks: TaskList? get() = plans?.latest
+    /** What belongs in Now. A previous plan stays accessible from its message and the title menu. */
+    val currentSteps: TaskList? get() = when {
+        working -> plans?.active
+        earlierSteps -> null
+        else -> tasks
+    }
     val activeSteps: TaskList? get() = if (live && working) plans?.active else null
 
     private val places by lazy(LazyThreadSafetyMode.PUBLICATION) {

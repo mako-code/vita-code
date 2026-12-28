@@ -20,6 +20,7 @@
     <string name="thread_show_all_steps">모든 단계 표시</string>
     <string name="thread_of_done">%2$s개 중 %1$s개 완료</string>
     <string name="thread_steps">단계</string>
+    <string name="thread_past_steps">이전 단계</string>
     <string name="thread_no_steps_for_request">이 요청에는 단계가 없습니다.</string>
     <string name="thread_done">완료</string>
     <string name="thread_in_progress">진행 중</string>
