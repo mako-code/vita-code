@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -96,7 +97,8 @@ internal fun StatusLine(text: String, action: String? = null, color: Color = Vit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Beside(Modifier.weight(1f)) {
-            Text(text, Vita.type.small, Modifier.padding(vertical = 14.dp), color = color, maxLines = maxLines)
+            val style = if (action == null) Vita.type.small else Vita.type.small.copy(lineBreak = LineBreak.Heading)
+            Text(text, style, Modifier.padding(vertical = 14.dp), color = color, maxLines = maxLines)
             if (action != null) Text(action, Vita.type.label, Modifier.press(onClick = onAction).heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 15.dp), maxLines = 1)
         }
         if (onDismiss != null) IconButton(Icons.Close, stringResource(R.string.composer_dismiss_3), tint = Vita.colors.faint, onClick = onDismiss)
@@ -335,7 +337,9 @@ internal fun StatusLines(
             ThreadControl.Stop.Stopping -> StatusLine(stringResource(R.string.composer_stopping))
             null -> Unit
         }
-        val notice = draft.notice
+        // The live status below already explains what blocks Send and offers another account.
+        val returned = draft.notes.singleOrNull()?.kind == DraftNote.Kind.MessageReturned
+        val notice = if (returned && problem != null) null else draft.notice
         val refusal = if (refused && draft.notes.none { it.kind == DraftNote.Kind.BackgroundWork })
             stringResource(CoreR.string.core_background_held) else null
         if (notice != null || refusal != null) StatusLine(

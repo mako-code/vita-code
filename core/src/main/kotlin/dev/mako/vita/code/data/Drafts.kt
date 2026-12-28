@@ -120,7 +120,7 @@ data class SavedDraft(
 data class DraftNote(val kind: Kind, val detail: String = "", val code: Int = 0) {
     enum class Kind {
         /** [detail] is the text itself, as a server or an agent wrote it. */
-        Said, PromptFromLink, PromptWasHidden, ModelUnavailable,
+        Said, PromptFromLink, PromptWasHidden, ModelUnavailable, MessageReturned,
 
         /** [detail] is the number. */
         PullRequestNotLoaded, EditReturned, EditDiscarded, ModelNotSaved, TaskNotStarted, SideChatNotStarted, ThreadArchived, ThreadDeleted, WorktreeChanged, NoModel, MachineGone,
@@ -146,6 +146,7 @@ data class DraftNote(val kind: Kind, val detail: String = "", val code: Int = 0)
                 Kind.PromptWasHidden -> ConnectWords.current.promptWasHidden()
                 Kind.ModelUnavailable -> modelUnavailable()
                 Kind.PullRequestNotLoaded -> pullRequestNotLoaded(detail)
+                Kind.MessageReturned -> messageReturned()
                 Kind.EditReturned -> editReturned()
                 Kind.EditDiscarded -> editDiscarded()
                 Kind.ModelNotSaved -> modelNotSaved()

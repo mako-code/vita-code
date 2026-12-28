@@ -157,7 +157,8 @@ fun EnvironmentConnection.checkedModel(model: ModelSelection, projectId: String?
     }
     fun check(config: ServerConfig): ModelSelection {
         val catalog = ModelCatalog.of(config, projectId, null)
-        catalog.problem(model)?.let { throw UploadRefusedException(it) }
+        // Keep the precise cause on the receipt. A saved draft outlives this account's sign-in state.
+        catalog.problem(model)?.let { throw UploadRefusedException(it, DraftNote(DraftNote.Kind.MessageReturned)) }
         return catalog.normalize(model)
     }
     val before = current()
@@ -405,7 +406,7 @@ class Outbox internal constructor(
                 else error.message?.let { DraftNote(DraftNote.Kind.Said, it) } ?: DraftNote(DraftNote.Kind.Refused, connection.saved.label)
                 refuse(connection, next, reason)
             } catch (error: UploadRefusedException) {
-                refuse(connection, next, error.note)
+                refuse(connection, next, error.note, error.message)
             } catch (error: IOException) {
                 if (error is HttpStatusException && error.status == 403) {
                     refuse(connection, next, DraftNote(DraftNote.Kind.Said, error.message.orEmpty()))
@@ -561,14 +562,14 @@ class Outbox internal constructor(
     private fun seed(message: OutgoingMessage) = titleSeed(message.text, message.files.map { Attachment(if (it.image) "image" else "file", it.id, it.name, it.mimeType, it.sizeBytes) })
 
     /** Nothing written is ever lost: a refused message goes back to where it came from, with the reason. */
-    private suspend fun refuse(connection: EnvironmentConnection, entry: Outgoing, reason: DraftNote) {
+    private suspend fun refuse(connection: EnvironmentConnection, entry: Outgoing, reason: DraftNote, receipt: String? = null) {
         val message = entry.message
         if (message == null) {
             _entries.update { list -> list.map { if (it.id == entry.id) it.copy(refusal = reason.text) else it } }
             persist()
             return
         }
-        refused[entry.id] = reason.text
+        refused[entry.id] = receipt ?: reason.text
         var why = reason
         if (message.place == null && connection.shell.value.threads[entry.threadId].let { it == null || it.deletedAt != null }) {
             // Archived threads leave the list too, so the machine is asked before a thread counts as deleted.

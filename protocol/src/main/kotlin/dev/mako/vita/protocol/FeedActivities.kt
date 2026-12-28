@@ -329,7 +329,9 @@ fun ThreadState.handoffTo(selection: ModelSelection, providers: List<ServerProvi
     }?.modelSelection ?: return null
     if (from.instanceId == selection.instanceId) return null
     val source = providers.find { it.instanceId == from.instanceId }
-    val target = providers.find { it.instanceId == selection.instanceId }
-    if (source?.continuation != null && source.driver == target?.driver && source.continuation == target.continuation) return null
+    val target = providers.find { it.instanceId == selection.instanceId } ?: return null
+    // The composer offers recovery instead of a handoff while this account can't receive messages.
+    if (!target.enabled || !target.installed || target.auth.status == "unauthenticated") return null
+    if (source?.continuation != null && source.driver == target.driver && source.continuation == target.continuation) return null
     return ModelSwitch(from, selection)
 }

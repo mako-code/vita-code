@@ -100,6 +100,7 @@
     <string name="core_composer_upload_not_finished">%1$s wurde nicht hochgeladen (Fehler %2$d).</string>
     <string name="core_composer_model_unavailable">Das angefragte Modell ist nicht verfügbar, deshalb wird dein Standard verwendet.</string>
     <string name="core_composer_pull_request_not_loaded">Pull Request #%1$s konnte nicht geladen werden, deshalb startet diese Aufgabe von deinem Standard-Branch.</string>
+    <string name="core_composer_message_returned">Nachricht nicht gesendet. Entwurf gespeichert.</string>
     <string name="core_composer_edit_returned">Diese Nachricht wurde schon gestartet. Deine Bearbeitung ist wieder im Nachrichtenfeld.</string>
     <string name="core_composer_edit_discarded">Diese Nachricht wurde schon gestartet, deshalb wurde die Bearbeitung verworfen.</string>
     <string name="core_composer_model_not_saved">Das Modell wurde nicht im Thread gespeichert. Es gilt ab deiner nächsten Nachricht.</string>

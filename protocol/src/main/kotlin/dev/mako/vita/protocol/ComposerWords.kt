@@ -102,6 +102,7 @@ interface ComposerWords {
     // Notes above the message box, kept with a draft.
     fun modelUnavailable(): String = "The requested model isn’t available, so your default is used."
     fun pullRequestNotLoaded(number: String): String = "Pull request #$number couldn’t be loaded, so this task starts from your default branch."
+    fun messageReturned(): String = "Message not sent. Draft saved."
     fun editReturned(): String = "That message already started. Your edit is back in the message box."
     fun editDiscarded(): String = "That message already started, so the edit was discarded."
     fun modelNotSaved(): String = "The model was not saved on the thread. It is used with your next message."

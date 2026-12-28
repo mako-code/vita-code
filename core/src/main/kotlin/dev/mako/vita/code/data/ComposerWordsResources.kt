@@ -92,6 +92,7 @@ class ComposerWordsResources(private val resources: () -> Resources) : ComposerW
     override fun uploadNotFinished(file: String, code: Int): String = resources().getString(R.string.core_composer_upload_not_finished, file, code)
     override fun modelUnavailable(): String = resources().getString(R.string.core_composer_model_unavailable)
     override fun pullRequestNotLoaded(number: String): String = resources().getString(R.string.core_composer_pull_request_not_loaded, number)
+    override fun messageReturned(): String = resources().getString(R.string.core_composer_message_returned)
     override fun editReturned(): String = resources().getString(R.string.core_composer_edit_returned)
     override fun editDiscarded(): String = resources().getString(R.string.core_composer_edit_discarded)
     override fun modelNotSaved(): String = resources().getString(R.string.core_composer_model_not_saved)

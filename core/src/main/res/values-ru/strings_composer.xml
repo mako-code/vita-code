@@ -110,6 +110,7 @@
     <string name="core_composer_upload_not_finished">Файл %1$s не загружен (ошибка %2$d).</string>
     <string name="core_composer_model_unavailable">Запрошенная модель недоступна, поэтому используется ваша модель по умолчанию.</string>
     <string name="core_composer_pull_request_not_loaded">Не удалось загрузить пул-реквест #%1$s, поэтому задача начнётся с вашей ветки по умолчанию.</string>
+    <string name="core_composer_message_returned">Сообщение не отправлено. Черновик сохранён.</string>
     <string name="core_composer_edit_returned">Это сообщение уже в работе. Ваша правка возвращена в поле ввода.</string>
     <string name="core_composer_edit_discarded">Это сообщение уже в работе, поэтому правка отброшена.</string>
     <string name="core_composer_model_not_saved">Модель не сохранена в треде. Она будет использована со следующим сообщением.</string>

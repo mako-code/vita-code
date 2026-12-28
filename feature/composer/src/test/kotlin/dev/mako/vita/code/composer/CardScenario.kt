@@ -207,7 +207,24 @@ internal class AccountSelectionTest : CardTest() {
         assertTrue(mac.asked("message.dispatch").isEmpty())
         assertEquals(message.text, draft().string)
         assertEquals(message.model, draft().model)
-        assertEquals("Work CLI is signed out.", graph.outbox.refusalOf(entry.id))
+        val issue = "Work CLI is signed out."
+        assertEquals(issue, graph.outbox.refusalOf(entry.id))
+        until("the reason and the recovery action") { sees(issue) && sees("Choose a model") }
+        assertEquals(1, words().count { it == issue })
+        assertFalse(sees("Message not sent. Draft saved."))
+        assertFalse(canTap("Send"))
+        offer("codex:astra work:astra", codex, work)
+        until("the account is ready again") { canTap("Send") }
+        assertFalse(sees(issue))
+        assertTrue(sees("Message not sent. Draft saved."))
+        assertEquals(message.text, draft().string)
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+        tap("Send")
+        until("the explicit retry") { mac.asked("message.dispatch").isNotEmpty() }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("work", sent["modelSelection"].obj()!!["instanceId"].str())
+        assertEquals(message.text, sent["text"].str())
+        until("the saved draft notice leaves") { !sees("Message not sent. Draft saved.") }
     }
 
     @Test fun `a sign out during compaction keeps the actual message on the phone`() = with(stage) {
@@ -229,6 +246,20 @@ internal class AccountSelectionTest : CardTest() {
             assertEquals(listOf("/compact"), mac.asked("message.dispatch").map { it["text"].str() })
             assertEquals(message.text, draft().string)
             assertEquals(message.model, draft().model)
+
+            until("the recovery action") { canTap("Choose a model") }
+            tap("Choose a model")
+            until("the other account") { words().any { "GPT-6.3-Astra, Codex" in it } }
+            tap("GPT-6.3-Astra, Codex", exact = false)
+            shut()
+            until("ready to retry") { canTap("Send") }
+            assertFalse(sees("Work CLI is signed out."))
+            assertEquals(1, mac.asked("message.dispatch").size)
+            tap("Send")
+            until("retry on Codex") { mac.asked("message.dispatch").size > 1 }
+            val retry = mac.asked("message.dispatch").drop(1).single()
+            assertEquals(message.text, retry["text"].str())
+            assertEquals("codex", retry["modelSelection"].obj()!!["instanceId"].str())
         } finally { held.countDown() }
     }
 }

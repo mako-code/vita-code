@@ -137,6 +137,7 @@
     <string name="core_composer_model_unavailable">The requested model isn’t available, so your default is used.</string>
     <!-- %1$s is its number. -->
     <string name="core_composer_pull_request_not_loaded">Pull request #%1$s couldn’t be loaded, so this task starts from your default branch.</string>
+    <string name="core_composer_message_returned">Message not sent. Draft saved.</string>
     <string name="core_composer_edit_returned">That message already started. Your edit is back in the message box.</string>
     <string name="core_composer_edit_discarded">That message already started, so the edit was discarded.</string>
     <string name="core_composer_model_not_saved">The model was not saved on the thread. It is used with your next message.</string>

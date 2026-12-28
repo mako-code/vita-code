@@ -92,6 +92,8 @@ class ChatDetailsTest {
         assertNull(state.handoffTo(checkNotNull(failed.modelSelection), config.providers))
         assertNull(state.copy(items = emptyList()).handoffTo(target, config.providers))
         assertNull(state.handoffTo(target, config.providers.map { it.copy(continuation = "shared") }))
+        assertNull(state.handoffTo(target, listOf(own, work.copy(auth = ServerProvider.Auth(status = "unauthenticated")))))
+        assertNull(state.handoffTo(target, listOf(own)))
     }
 
     @Test fun `a failure belongs to the account that ran the turn even after switching`() {

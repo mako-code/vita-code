@@ -95,6 +95,7 @@
     <string name="core_composer_upload_not_finished">%1$s をアップロードできませんでした (エラー %2$d)。</string>
     <string name="core_composer_model_unavailable">指定されたモデルを利用できないため、デフォルトのモデルを使用します。</string>
     <string name="core_composer_pull_request_not_loaded">プルリクエスト #%1$s を読み込めなかったため、このタスクはデフォルトブランチから開始します。</string>
+    <string name="core_composer_message_returned">メッセージは送信されず、下書きとして保存されました。</string>
     <string name="core_composer_edit_returned">そのメッセージはすでに開始されています。編集内容は入力欄に戻しました。</string>
     <string name="core_composer_edit_discarded">そのメッセージはすでに開始されているため、編集内容は破棄されました。</string>
     <string name="core_composer_model_not_saved">モデルはスレッドに保存されませんでした。次のメッセージで使用されます。</string>

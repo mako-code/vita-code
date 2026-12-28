@@ -110,6 +110,7 @@
     <string name="core_composer_upload_not_finished">Nie udało się przesłać pliku %1$s (błąd %2$d).</string>
     <string name="core_composer_model_unavailable">Żądany model jest niedostępny, więc używany jest Twój domyślny.</string>
     <string name="core_composer_pull_request_not_loaded">Nie udało się wczytać pull requesta #%1$s, więc to zadanie zaczyna się od Twojej domyślnej gałęzi.</string>
+    <string name="core_composer_message_returned">Nie wysłano wiadomości. Zapisano wersję roboczą.</string>
     <string name="core_composer_edit_returned">Ta wiadomość już się zaczęła. Twoja edycja wróciła do pola wiadomości.</string>
     <string name="core_composer_edit_discarded">Ta wiadomość już się zaczęła, więc edycję odrzucono.</string>
     <string name="core_composer_model_not_saved">Model nie został zapisany w wątku. Zostanie użyty z następną wiadomością.</string>
