@@ -14,15 +14,19 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.ui.dock.DockGap
 import dev.mako.vita.code.ui.dock.DockHost
 import dev.mako.vita.code.ui.dock.DockReturn
+import dev.mako.vita.code.ui.dock.DockSlot
 import dev.mako.vita.code.ui.dock.PageDock
 import dev.mako.vita.code.ui.motion.Stage
 import dev.mako.vita.code.ui.motion.StageHost
 import dev.mako.vita.code.ui.motion.rememberStage
 import dev.mako.vita.code.ui.theme.VitaTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,6 +42,24 @@ import org.robolectric.annotation.GraphicsMode
 class DockRoomTest {
     private lateinit var stage: Stage<String>
     private var wants by mutableStateOf<Dp>(200.dp)
+
+    @Test
+    fun `the conversation follows the first height correction in both directions`() = runBlocking {
+        val density = Density(2.625f)
+        val gap = with(density) { DockGap.roundToPx() }
+        for (estimate in listOf(142, 288, 640)) {
+            val slot = DockSlot(guess = estimate)
+            assertEquals(estimate + gap, slot.px(density))
+            slot.measured(254)
+            assertEquals("no snap when the composer is measured", estimate + gap, slot.px(density))
+            slot.right.snapTo(0.5f)
+            assertEquals("half way", (estimate + 254) / 2 + gap, slot.px(density))
+            slot.right.snapTo(1f)
+            assertEquals(254 + gap, slot.px(density))
+            slot.measured(320)
+            assertEquals("ordinary edits still take effect immediately", 320 + gap, slot.px(density))
+        }
+    }
 
     @Test
     fun `a box that wants more than there is stays whole on its card`() {

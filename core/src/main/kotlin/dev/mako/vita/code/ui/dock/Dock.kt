@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.ui.motion.Passage
 import dev.mako.vita.code.ui.Tab
 import dev.mako.vita.code.ui.menu.Origin
+import kotlin.math.roundToInt
 
 /** What the one bar at the lower edge holds while a page is in front. */
 sealed interface DockForm {
@@ -197,7 +198,12 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
         }
     }
 
-    internal fun tall(): Float = capsule?.let { it.tall() + returnHeight } ?: (height + off * (1f - right.value))
+    // The page and the bar must follow the same correction when the real composer
+    // replaces the initial estimate. Capsule motion never resizes the page beneath it.
+    private fun correctedHeight(): Float =
+        if (off == 0f) height.toFloat() else height + off * (1f - right.value)
+
+    internal fun tall(): Float = capsule?.let { it.tall() + returnHeight } ?: correctedHeight()
 
     /** As [tall], without what has grown out of it for a moment. */
     internal fun low(): Float = capsule?.let { it.low() + returnHeight } ?: tall()
@@ -220,7 +226,7 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
 
     override fun px(density: Density): Int = with(density) {
         val below = edge?.getBottom(this) ?: 0
-        if (hidden || height == 0) below else height + DockGap.roundToPx() + below
+        if (hidden || height == 0) below else correctedHeight().roundToInt() + DockGap.roundToPx() + below
     }
 
     /** How much of the lower edge it takes while no keyboard is open. */
