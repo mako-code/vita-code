@@ -258,7 +258,13 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             shell.threads[host.threadId] to waiting
         }.distinctUntilChanged()
         val threads = rows.map { it.first }.distinctUntilChanged().withWakes { host.connection.serverNow() }.let { woken -> combine(rows, woken) { row, (_, now) -> row to now } }
-        val unsent = combine(host.graph.outbox.unseen(host.environmentId, host.threadId), host.graph.outbox.sending) { list, sending -> list to sending }
+        // Sending another chat's message does not change any pending row here.
+        val outbox = host.graph.outbox
+        val unsent = combine(outbox.unseen(host.environmentId, host.threadId), outbox.sending) { list, sending ->
+            val active = if (list.isEmpty() || sending.isEmpty()) emptySet() else
+                list.mapNotNullTo(HashSet()) { entry -> entry.id.takeIf(sending::contains) }
+            list to active
+        }.distinctUntilChanged()
         val agents = host.parts.agents.map {
             val tree = it?.tree
             (tree?.lines?.isNotEmpty() == true) to tree?.workflowCounts.orEmpty()
