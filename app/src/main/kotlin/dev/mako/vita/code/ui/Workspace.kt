@@ -183,7 +183,7 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
         when {
             // As everywhere beside what is written in the bar, a touch puts that away.
             main.top?.inBar == true -> main.pop()
-            !room.rail || listAlone -> frame.toTop++
+            !room.rail || listAlone || room == Room.Rail && place == Place.Gallery && main.top == null -> frame.toTop++
             // Beside its threads Home is only a column. Its whole width is where one looks things over.
             place == Place.Home && room.panes -> { side.clear(); main.clear(); listShown = true }
             else -> toggleList()
@@ -245,6 +245,11 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
     internal var sideAt = Offset.Zero
 
     val fromList: Navigator = Way { route, origin, radius ->
+        // Back from the Gallery tab returns to Home, including its search and any panes.
+        // On a single pane switching tabs would discard a chat behind the floating list.
+        if (route is Route.Pictures && route.environmentId == null && route.threadId == null &&
+            place == Place.Home && !this@Workspace.single && over.top == null && (room.panes || main.top == null)
+        ) return@Way goTo(Place.Gallery)
         val lay = listOver && !route.whole
         // A full-width page leaves no space for a chat. Show its own list alongside it.
         if (room.panes && place.fullWidth && !route.whole) choose(route.home)
@@ -336,6 +341,15 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
         override fun replace(route: Route) = asked { if (inFront()) around.replace(route) else around.open(route) }
     }
 
+    /** A detail opened over a full-width tab on a phone needs its own list beside it.
+     * Keep the existing layers. Choosing the tab would replace them with its previous stack. */
+    private fun showBesideList(pages: List<Route>) {
+        if (!place.fullWidth) return
+        val owner = pages.firstOrNull { !it.whole }?.home ?: return
+        left.remove(owner)
+        place = owner
+    }
+
     /** Folding the phone takes the third pane away. What was in it carries on over the conversation. */
     fun resize(next: Room): Unit = PageTrail.because("from ${room.name} to ${next.name}") {
         if (room == next) return@because
@@ -352,7 +366,9 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
         if (next != Room.Three && side.layers.isNotEmpty()) side.open().let { side.clear(); it.forEach(main::put) }
         // Pages about the whole app have the window beside panes, and else their place among the others.
         if (next.panes) {
-            val whole = main.open().takeLastWhile { it.whole }
+            val pages = main.open()
+            showBesideList(pages)
+            val whole = pages.takeLastWhile { it.whole }
             repeat(whole.size) { main.take() }
             whole.forEach(over::put)
         } else if (over.open().any { it.inBar || it.ofSettings }) {
@@ -376,6 +392,7 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
 
     /** Puts [pages] back where they lay, for a window that has [room] now. Where there is none beside each other they lie on each other, and [resize] sorts them. */
     internal fun reopen(pages: OpenPages.Kept, room: Room) {
+        if (room.panes) showBesideList(pages.main)
         if (room != Room.Three) return main.set(pages.main + pages.side + pages.over)
         main.set(pages.main)
         side.set(pages.side)
@@ -396,6 +413,7 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
         over.top == null && main.foldPlaces() -> true
         side.top != null -> true.also { side.pop() }
         main.top != null -> true.also { main.pop() }
+        place == Place.Gallery -> true.also { choose(Place.Home) }
         else -> false
     }
 

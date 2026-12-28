@@ -99,8 +99,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -274,6 +277,16 @@ private fun InspectPictures(shelf: PictureShelf, computers: List<EnvironmentConn
 }
 
 @Composable
+private fun EnvironmentConnection.galleryEnabled(): Boolean = key(this) {
+    remember { record.map { it.enabled }.distinctUntilChanged() }.collectAsStateWithLifecycle(saved.enabled).value
+}
+
+@Composable
+private fun EnvironmentConnection.galleryReadable(): Boolean = key(this) {
+    remember { scopes.map { it.canReadChats() }.distinctUntilChanged() }.collectAsStateWithLifecycle(scopes.value.canReadChats()).value
+}
+
+@Composable
 private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLazyListState()) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
@@ -281,10 +294,8 @@ private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLaz
     // A one-row placeholder would reset a restored list to its beginning before the wall arrives.
     val restoring = remember(list) { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 }
     val everything by graph.environments.connections.collectAsStateWithLifecycle()
-    val enabled = remember(everything) { everything.orEmpty().filter { it.saved.enabled } }
-    val (connections, blocked) = enabled.partition { host ->
-        key(host) { host.scopes.collectAsStateWithLifecycle().value.canReadChats() }
-    }
+    val enabled = everything.orEmpty().filter { it.galleryEnabled() }
+    val (connections, blocked) = enabled.partition { it.galleryReadable() }
     val known by shelf.known.collectAsStateWithLifecycle()
     val looking by shelf.looking.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
@@ -322,11 +333,11 @@ private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLaz
     val layout = rememberLayout(graph)
     Roomy(scene) { room, timeBelow ->
         // Drop the previous wall immediately if a computer no longer grants access.
-        val wall by key(connections) {
-            produceState<Wall?>(null, known, room) {
-                val all = known ?: return@produceState
-                value = withContext(Dispatchers.Default) { layout.ofAll(chatsOf(all, connections), room) }
-            }
+        val wall by key(shelf, connections) {
+            remember(known, room, onTop) {
+                val all = known
+                if (!onTop || all == null) emptyFlow() else wallsOf(all, connections, layout, room, restoring)
+            }.collectAsStateWithLifecycle(null)
         }
         scene.wall = wall
         val left by produceState(0, connections, known, looking, looked, away) {
@@ -352,19 +363,42 @@ private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLaz
     }
 }
 
-/** What there is to show, by the chat the user knows it from. Chats that are gone or put away are left out. */
-private fun chatsOf(known: Map<ThreadKey, KnownPictures>, connections: List<EnvironmentConnection>): Map<ThreadKey, List<WallPicture>> {
+/** Follow only the roots with pictures. A change to a title or a running chat needn't lay out the wall again. */
+private fun wallsOf(
+    known: Map<ThreadKey, KnownPictures>, connections: List<EnvironmentConnection>, layout: WallLayout, room: WallRoom, restoring: Boolean,
+) = flow<Wall?> {
     val machines = connections.associateBy { it.id }
-    val chats = LinkedHashMap<ThreadKey, MutableList<WallPicture>>()
-    for ((key, of) in known) {
-        if (of.shown.isEmpty()) continue
-        val root = rootOf(key, known)
-        val shell = machines[key.environmentId]?.shell?.value ?: continue
-        if (shell.threads[root.threadId]?.let { it.deletedAt == null && it.archivedAt == null } != true) continue
-        of.shown.mapTo(chats.getOrPut(root) { ArrayList() }) { WallPicture(key, it, of.isLost(it.id)) }
+    val chats = known.entries.asSequence()
+        .filter { (key, of) -> key.environmentId in machines && of.shown.isNotEmpty() }
+        .groupBy { rootOf(it.key, known) }
+    if (chats.isEmpty()) {
+        emit(layout.ofAll(emptyMap(), room))
+        return@flow
     }
-    return chats
-}
+    val visible = chats.keys.groupBy { it.environmentId }.map { (id, roots) ->
+        val computer = machines.getValue(id)
+        combine(computer.shell, computer.link) { shell, link ->
+            // The index can arrive before the saved thread list. A failed connection still gets its away message.
+            val waiting = shell.sequence < 0 && !shell.live && shell.threads.isEmpty()
+            if (waiting && (link == Link.Connecting || link == Link.Online)) return@combine null
+            roots.filter { root ->
+                val thread = shell.threads[root.threadId] ?: return@filter false
+                thread.deletedAt == null && thread.archivedAt == null
+            }
+        }.distinctUntilChanged()
+    }
+    emitAll(combine(visible) { parts ->
+        val listed = parts.flatMapTo(HashSet()) { it.orEmpty() }
+        // Measuring a partial list would clamp the saved position before the missing rows arrive.
+        if ((restoring || listed.isEmpty()) && parts.any { it == null }) return@combine null
+        val pictures = chats.filterKeys(listed::contains).mapValues { (_, entries) ->
+            buildList<WallPicture> {
+                for ((key, of) in entries) of.shown.mapTo(this) { WallPicture(key, it, of.isLost(it.id)) }
+            }
+        }
+        layout.ofAll(pictures, room)
+    })
+}.flowOn(Dispatchers.Default)
 
 @Composable
 private fun GalleryAccess(connection: EnvironmentConnection) {
@@ -379,8 +413,8 @@ private fun ChatPictures(key: ThreadKey, title: String) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val connections by graph.environments.connections.collectAsStateWithLifecycle()
-    val connection = connections?.find { it.id == key.environmentId }
-    if (connection == null || !connection.scopes.collectAsStateWithLifecycle().value.canReadChats()) {
+    val connection = connections?.find { it.id == key.environmentId }?.takeIf { it.galleryEnabled() }
+    if (connection == null || !connection.galleryReadable()) {
         Page(say(dev.mako.vita.code.core.R.string.core_gallery), navigator::back, widest = Widest) {
             item {
                 when {

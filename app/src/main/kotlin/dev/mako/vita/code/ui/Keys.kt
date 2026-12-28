@@ -9,6 +9,8 @@ import android.content.Context
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.links.launch
+import dev.mako.vita.code.ui.motion.Stage
 import kotlinx.coroutines.delay
 import dev.mako.vita.protocol.HomeMachine
 import dev.mako.vita.protocol.ThreadSection
@@ -67,8 +70,9 @@ fun KeyCommands(workspace: Workspace) {
     val graph = LocalGraph.current
     val context = LocalContext.current
     val screens = LocalScreenKeys.current
-    DisposableEffect(workspace, screens) {
-        val detach = Keys.attach { event -> onKey(event, workspace, screens, graph, context) }
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    DisposableEffect(workspace, screens, back) {
+        val detach = Keys.attach { event -> onKey(event, workspace, screens, graph, context, back) }
         onDispose(detach)
     }
     val numbers = screens.numbers
@@ -83,7 +87,14 @@ fun KeyCommands(workspace: Workspace) {
     LaunchedEffect(numbers, focused) { if (!focused) numbers.held = false }
 }
 
-internal fun onKey(event: KeyEvent, workspace: Workspace, screens: ScreenKeys, graph: Graph, context: Context): Boolean {
+private fun Stage<Route>.inSetup() = layers.any { !it.leaving && (it.screen is Route.Examples || it.screen is Route.Onboarding) }
+
+internal fun onKey(event: KeyEvent, workspace: Workspace, screens: ScreenKeys, graph: Graph, context: Context, back: OnBackPressedDispatcher? = null): Boolean {
+    // The sample has its own workspace. No key in setup should reach the paired computers.
+    if (workspace.single || workspace.over.inSetup() || workspace.main.inSetup()) {
+        screens.numbers.held = false
+        return false
+    }
     screens.numbers.held = when (event.keyCode) {
         KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> event.action == KeyEvent.ACTION_DOWN && !event.isAltPressed && !event.isShiftPressed && !workspace.sheets.covers
         in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> screens.numbers.held
@@ -93,7 +104,15 @@ internal fun onKey(event: KeyEvent, workspace: Workspace, screens: ScreenKeys, g
     val front = workspace.over.top ?: workspace.side.top ?: workspace.main.top
     if (front is Route.Terminal || front is Route.Browser || front is Route.Device || front is Route.LocalPreview) return false
     val down = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
-    if (event.isAltPressed && !event.isCtrlPressed && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return if (down) workspace.back() else true
+    if (event.isAltPressed && !event.isCtrlPressed && event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+        if (!down) return true
+        // A picture viewer or menu over Gallery handles Back before the tab itself.
+        if (workspace.place == Place.Gallery && back?.hasEnabledCallbacks() == true) {
+            back.onBackPressed()
+            return true
+        }
+        return workspace.back()
+    }
     // What lies over the pages comes first, and nothing happens behind it.
     if (!event.isCtrlPressed || event.isAltPressed || workspace.sheets.covers) return false
     val digit = event.keyCode - KeyEvent.KEYCODE_1
