@@ -27,6 +27,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
@@ -347,8 +348,11 @@ class PushWakeTest {
             mac.asking("a", null)
             mac.asking("b", null)
             val host = away(mac, ongoing = true)
-            turn(2_000)
-            assertEquals(Alertness.Listening, graph.environments.alertness)
+            // The notification batches shell changes on a real clock, independently of Compose frames.
+            until("both agents appear on the ongoing notification", 5_000) {
+                app.watch.ongoing.value.card?.active == 2 && graph.environments.alertness == Alertness.Listening
+            }
+            assertTrue(host.shell.value.live)
             assertEquals(2, app.watch.ongoing.value.card?.active)
             val now = System.currentTimeMillis() / 1_000 * 1_000
             mac.turn("a", "completed", now, "Done.")
