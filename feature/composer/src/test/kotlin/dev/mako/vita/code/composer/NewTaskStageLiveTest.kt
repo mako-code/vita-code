@@ -12,7 +12,6 @@ import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.threadRecord
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -26,9 +25,16 @@ internal fun EnvironmentConnection.link(value: Link) {
     (EnvironmentConnection::class.java.getDeclaredField("_link").apply { isAccessible = true }.get(this) as MutableStateFlow<Link>).value = value
 }
 
-private fun Stage.started(what: String = "it starts"): String {
-    until(what, 60_000) { opened.lastOrNull() is Route.Thread }
-    return (opened.last() as Route.Thread).threadId.also { made += it; opened.clear() }
+private fun Stage.started(host: EnvironmentConnection): String {
+    // Navigation follows the local outbox write. A subscription can still return
+    // "thread not found" until the computer creates the thread.
+    until("the chat opens", 60_000) { opened.lastOrNull() is Route.Thread }
+    val chat = opened.last() as Route.Thread
+    assertEquals(host.id, chat.environmentId)
+    made += chat.threadId
+    opened.clear()
+    until("the computer confirms the new thread", 60_000) { chat.threadId in host.shell.value.threads }
+    return chat.threadId
 }
 
 /** Where a new task works: the checkout, another branch, a worktree, or no project at all. */
@@ -50,9 +56,9 @@ class NewTaskStageLiveTest : StageTest() {
             tap("other"); until("the sentence follows") { sees("The project folder, switched to other") }
             assertEquals("not yet", "main", repo.git("branch", "--show-current"))
             type("On the other branch"); tap("Send")
-            val first = started(); assertEquals("other", repo.git("branch", "--show-current"))
-            println("first ${host.shell.value.threads[first]?.let { it.branch to it.worktreePath }}")
-            wait { host.thread(first).first { it.live && it.messages.any { message -> message.text == "On the other branch" } } }
+            val first = started(host)
+            state(host, first) { it.messages.any { message -> message.text == "On the other branch" } }
+            assertEquals("other", repo.git("branch", "--show-current"))
 
             // A branch that lives in a worktree takes the task there.
             show { NewThreadScreen(Route.NewThread(host.id, project)) }
@@ -60,7 +66,8 @@ class NewTaskStageLiveTest : StageTest() {
             tap("Branch:", exact = false); until("the branches") { sees("taken") && sees("In a worktree") }
             tap("taken"); until("the worktree") { sees("Worktree taken") }
             type("Next door"); tap("Send")
-            assertEquals(apart.path, host.shell.value.threads[started()]?.worktreePath)
+            val second = started(host)
+            assertEquals(apart.path, host.shell.value.threads[second]?.worktreePath)
 
             // A new worktree from a branch, as the remote has it.
             show { NewThreadScreen(Route.NewThread(host.id, project)) }
@@ -72,7 +79,7 @@ class NewTaskStageLiveTest : StageTest() {
             tap("Start from the remote")
             tap("main"); until("the sentence") { sees("New worktree from main on the remote") }
             type("Apart from the rest"); tap("Send")
-            val third = started()
+            val third = started(host)
             until("its worktree", 40_000) { host.shell.value.threads[third]?.worktreePath != null }
             val made = worktree(project, third, repo.folder)
             assertEquals(repo.git("rev-parse", "origin/main"), sh(made, "git", "rev-parse", "HEAD"))
@@ -116,7 +123,7 @@ class OfflineStageLiveTest : StageTest() {
             tap("Project:", exact = false); until("the projects") { sees("No project") }; tap("No project")
             until("no project") { graph.drafts.open(graph.drafts.onScreen!!).place?.projectId.let { host.shell.value.projects[it]?.isScratch == true } }
             type("Just a question"); tap("Send")
-            val asked = started()
+            val asked = started(host)
             assertTrue(host.shell.value.projects[host.shell.value.threads[asked]!!.projectId]!!.isScratch)
 
             // Away: the task and a message for a thread wait on the phone.
