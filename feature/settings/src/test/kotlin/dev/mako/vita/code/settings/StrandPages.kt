@@ -192,7 +192,8 @@ internal class StrandPage(dark: Boolean = true, font: Float = 1f, rtl: Boolean =
         if (it % 4 == 0 && (it == 0 || recording || wired.isNotEmpty() || !workersRest())) Thread.sleep(5)
     }
 
-    private fun frame() {
+    /** Advance only the UI clock when the data driving an animation has already arrived. */
+    fun frame() {
         Snapshot.sendApplyNotifications()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
         nanos += 16_666_667

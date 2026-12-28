@@ -68,13 +68,13 @@ class RoomLevelTest {
             prefs[SeenForms] = mapOf("soot" to stageOf(levelOf(seen ?: total)))
             if (told != null) { prefs[CarePrefs.told] = mapOf("soot" to told, "soot/stage" to stageOf(told)); prefs[CarePrefs.forms] = mapOf("soot" to stageOf(told)) }
             prefs[PlayPrefs.pet] = Pet.Soot
-            awaitGrowth(total)
+            awaitGrowth { it == total }
         }) { Settings(route) }
         if (rests) { page.ready(); page.turn(60) }
     }
 
-    private fun Graph.awaitGrowth(total: Long) = runBlocking {
-        withTimeout(10_000) { growth.growth.first { it.of(Pet.Soot).total == total } }
+    private fun Graph.awaitGrowth(reached: (Long) -> Boolean) = runBlocking {
+        withTimeout(10_000) { growth.growth.first { reached(it.of(Pet.Soot).total) } }
     }
 
     private fun nodes(): List<SemanticsNode> = page.semantics.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
@@ -86,45 +86,78 @@ class RoomLevelTest {
     private fun stroke() {
         val before = total
         page.graph.growth.did(Deed.Care, "${System.nanoTime()}", How.Stroke)
-        val end = System.currentTimeMillis() + 10_000
-        while (total == before && System.currentTimeMillis() < end) Thread.sleep(2)
+        page.graph.awaitGrowth { it > before }
     }
 
     /** What is compared of one picture: the light of its line, and of each place the ink on every second pixel and its ground. */
     private class Seen(val line: FloatArray, val ink: List<ByteArray>, val ground: List<Int>)
 
-    /**
-     * Pictures that follow each other, and how much of the line and of the figures changes from each to the next. The places are
-     * where they are after the last one. Each picture is read once, since all of them are compared several times.
-     */
-    private inner class Way(val pictures: List<Bitmap>) {
-        private val pet = nodes().first { "Soot" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }.boundsInRoot
-        private val places = says("Soot · Level").let { head -> listOf(head, Rect(head.left, head.bottom + 4f * density, page.root.width.toFloat(), says("Today").bottom)) }
-        private val seen = pictures.map { one -> Seen(light(one), places.map { ink(one, it) }, places.map { one.getPixel(2, it.top.toInt()) shr 8 and 255 }) }
+    /** Keep one drawing surface. Only the green channel of the text band is needed once
+     * the line has been measured. A new level can change the width of the text, so apply
+     * the final horizontal bounds to every frame, including the first one. */
+    private inner class Way(frames: Int, sheet: Sheet?) {
+        private val pet = petBounds()
+        private val width = page.root.width
+        private val top = says("Soot · Level").top.toInt()
+        private val bottom = says("Today").bottom.toInt()
 
+        private val seen: List<Seen> = run {
+            val picture = page.picture()
+            val canvas = Canvas(picture)
+            val band = IntArray(width * (bottom - top))
+            val strip = IntArray(width * (40 * density).toInt())
+            val samples = List(frames + 1) { frame ->
+                if (frame > 0) {
+                    page.frame()
+                    picture.eraseColor(0)
+                    page.root.draw(canvas)
+                }
+                sheet?.draw(frame, picture)
+                picture.getPixels(band, 0, width, 0, top, width, bottom - top)
+                light(picture, strip) to ByteArray(band.size) { (band[it] shr 8).toByte() }
+            }
+            sheet?.save()
+            val head = says("Soot · Level")
+            assertEquals(pet, petBounds())
+            assertEquals(top, head.top.toInt())
+            assertEquals(bottom, says("Today").bottom.toInt())
+            val places = listOf(head, Rect(head.left, head.bottom + 4f * density, width.toFloat(), bottom.toFloat()))
+            samples.map { (line, green) ->
+                Seen(line, places.map { ink(green, it) }, places.map { green[(it.top.toInt() - top) * width + 2].toInt() and 255 })
+            }
+        }
+
+        private fun petBounds() = nodes().first { "Soot" in it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }.boundsInRoot
+        val indices get() = seen.indices
         /** How bright each strip of 4 dp of the line is, left and right of the pet. */
         val lights: List<FloatArray> get() = seen.map { it.line }
         val line = seen.indices.drop(1).map { lineChange(it - 1, it) }
         val figures = seen.indices.drop(1).map { figureChange(it - 1, it) }
 
-        private fun light(picture: Bitmap): FloatArray {
-            val wide = (4 * density).toInt(); val high = (40 * density).toInt()
-            val top = (pet.bottom - 10f * density - 14f * density).toInt()
-            val all = IntArray(wide * high)
-            return FloatArray(picture.width / wide) { strip ->
+        private fun light(picture: Bitmap, pixels: IntArray): FloatArray {
+            val wide = (4 * density).toInt()
+            val high = pixels.size / width
+            val y = (pet.bottom - 24f * density).toInt()
+            picture.getPixels(pixels, 0, width, 0, y, width, high)
+            return FloatArray(width / wide) { strip ->
                 val x = strip * wide
                 if (x + wide > pet.left - 14f * density && x < pet.right + 14f * density) return@FloatArray 0f
-                picture.getPixels(all, 0, wide, x, top, wide, high)
-                all.sumOf { (it shr 8 and 255) } / all.size.toFloat()
+                var light = 0
+                for (row in 0 until high) {
+                    val first = row * width + x
+                    for (i in first until first + wide) light += pixels[i] shr 8 and 255
+                }
+                light.toFloat() / (wide * high)
             }
         }
 
-        private fun ink(picture: Bitmap, place: Rect): ByteArray {
-            val left = place.left.toInt(); val top = place.top.toInt()
-            val wide = place.right.toInt() - left; val high = place.bottom.toInt() - top
-            val all = IntArray(wide * high).also { picture.getPixels(it, 0, wide, left, top, wide, high) }
-            val across = (wide + 1) / 2
-            return ByteArray(across * ((high + 1) / 2)) { (all[it / across * 2 * wide + it % across * 2] shr 8).toByte() }
+        private fun ink(green: ByteArray, place: Rect): ByteArray {
+            val start = place.top.toInt()
+            val left = place.left.toInt()
+            val across = (place.right.toInt() - left + 1) / 2
+            val down = (place.bottom.toInt() - start + 1) / 2
+            val first = (start - top) * width + left
+            return ByteArray(across * down) { green[first + it / across * 2 * width + it % across * 2] }
         }
 
         /** How much brighter or darker the whole line is in picture [b] than in [a]. */
@@ -134,7 +167,7 @@ class RoomLevelTest {
         }
 
         /** How much of the ink of the figures is somewhere else in picture [b] than in [a]: 0 nothing, about 1.5 when all figures are others. */
-        fun figureChange(a: Int, b: Int): Float = places.indices.maxOf { place ->
+        fun figureChange(a: Int, b: Int): Float = seen[a].ink.indices.maxOf { place ->
             val ones = seen[a].ink[place]; val others = seen[b].ink[place]; val ground = seen[a].ground[place]
             var moved = 0L; var ink = 0L
             for (at in ones.indices) {
@@ -145,21 +178,36 @@ class RoomLevelTest {
         }
     }
 
-    /** The next [frames] pictures. */
-    private fun way(frames: Int): Way {
-        val pictures = arrayListOf(page.picture())
-        repeat(frames) { page.turn(1); pictures += page.picture() }
-        return Way(pictures)
+    /** Optional contact sheet. Copy its thumbnails while the drawing is available. */
+    private inner class Sheet(private val file: File, frames: Int, private val from: Int, private val each: Int) {
+        private val width = page.root.width / 2
+        private val height = (says("Today").bottom + 8 * density).toInt() / 2
+        private val size = minOf(20, (frames - from) / each + 1)
+        private val sheet = Bitmap.createBitmap(width * 5, height * ((size + 4) / 5), Bitmap.Config.ARGB_8888)
+        private val canvas = Canvas(sheet)
+
+        fun draw(frame: Int, picture: Bitmap) {
+            if (frame < from || (frame - from) % each != 0) return
+            val index = (frame - from) / each
+            if (index >= size) return
+            canvas.save()
+            canvas.translate((index % 5 * width).toFloat(), (index / 5 * height).toFloat())
+            canvas.clipRect(0, 0, width, height)
+            canvas.scale(0.5f, 0.5f)
+            canvas.drawBitmap(picture, 0f, 0f, null)
+            canvas.restore()
+        }
+
+        fun save() {
+            file.parentFile?.mkdirs()
+            file.outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 
-    private fun save(name: String, way: Way, from: Int, each: Int) {
-        val folder = File(System.getenv("VITA_PICTURES") ?: return).apply { mkdirs() }
-        val some = way.pictures.drop(from).filterIndexed { index, _ -> index % each == 0 }.take(20)
-        val high = (says("Today").bottom + 8 * density).toInt()
-        val sheet = Bitmap.createBitmap(some[0].width / 2 * 5, high / 2 * ((some.size + 4) / 5), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(sheet)
-        some.forEachIndexed { i, one -> canvas.save(); canvas.translate((i % 5 * (one.width / 2)).toFloat(), (i / 5 * (high / 2)).toFloat()); canvas.clipRect(0, 0, one.width / 2, high / 2); canvas.scale(0.5f, 0.5f); canvas.drawBitmap(one, 0f, 0f, null); canvas.restore() }
-        File(folder, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    private fun way(frames: Int, name: String? = null, from: Int = 0, each: Int = 6): Way {
+        val folder = System.getenv("VITA_PICTURES")
+        val sheet = if (name != null && folder != null) Sheet(File(folder, "$name.png"), frames, from, each) else null
+        return Way(frames, sheet)
     }
 
     /**
@@ -167,11 +215,11 @@ class RoomLevelTest {
      * whole of it. The figures are on their way for a while, neither what they were nor what they will be.
      */
     private fun smooth(way: Way, figures: Boolean = true) {
-        val last = way.pictures.lastIndex
+        val last = way.indices.last
         val whole = way.lineChange(0, last)
         assertTrue("the light goes ${way.line.max()} of $whole in one picture, ${way.line}", whole > 2 * Most && way.line.max() < Most)
         assertTrue("nobody could follow it, ${way.line}", way.line.count { it > 0.2f } > 20)
-        val between = way.pictures.indices.count { way.figureChange(0, it) > 0.05f && way.figureChange(last, it) > 0.05f }
+        val between = way.indices.count { way.figureChange(0, it) > 0.05f && way.figureChange(last, it) > 0.05f }
         if (figures) assertTrue("$between pictures of figures on their way, ${way.figures}", between in 8..40)
     }
 
@@ -180,8 +228,7 @@ class RoomLevelTest {
         room(experienceOf(12) - 1)
         assertTrue("${words()}", "Soot · Level 11" in words())
         stroke()
-        val way = way(150)
-        save("room-level", way, 0, 6)
+        val way = way(150, "room-level")
         assertTrue("${words()}", "Soot · Level 12" in words())
         assertEquals(total, kept)
         smooth(way)
@@ -193,8 +240,7 @@ class RoomLevelTest {
         room(experienceOf(12) + 60, dark = false)
         assertTrue("${words()}", "330 XP" in words() && "0 XP" in words())
         stroke()
-        val way = way(110)
-        save("room-gain", way, 0, 5)
+        val way = way(110, "room-gain", each = 5)
         assertTrue("${words()}", "315 XP" in words() && "15 XP" in words() && "Soot · Level 12" in words())
         // It is a short way, so all of it is compared with what one picture may show.
         assertTrue("${way.line}", way.line.max() < 1f && way.line.count { it > 0.02f } > 20)
@@ -208,8 +254,7 @@ class RoomLevelTest {
         page.turn(20)
         assertTrue("it opens as it was: ${words()}", "Soot · Level 9" in words())
         assertEquals("nobody has seen it yet", experienceOf(9) + 200, kept)
-        val way = way(210)
-        save("room-since", way, 10, 8)
+        val way = way(210, "room-since", from = 10, each = 8)
         assertTrue("${words()}", "Soot · Level 12" in words() && "300 XP" in words())
         assertTrue("never by way of the levels between ${way.line}", way.line.max() < Most)
         assertEquals(total, kept)
@@ -226,7 +271,7 @@ class RoomLevelTest {
         }
         page.end()
 
-        page = StrandPage(prepare = { awaitGrowth(experienceOf(12) + 90) }) { Settings(SettingsPages.Play) }
+        page = StrandPage(prepare = { awaitGrowth { it == experienceOf(12) + 90 } }) { Settings(SettingsPages.Play) }
         page.turn(20)
         assertTrue("${words()}", "Soot · Level 12" in words())
         assertTrue("the next time it simply is so", way(80).run { line.all { it < 0.02f } && figures.all { it < 0.01f } })
@@ -237,8 +282,7 @@ class RoomLevelTest {
         room(experienceOf(12) + 200, seen = experienceOf(9) + 200, told = 12, rests = false)
         page.turn(20)
         assertTrue("it says at once how it is: ${words()}", "Soot · Level 12" in words() && "190 XP" in words())
-        val way = way(140)
-        save("room-told", way, 10, 6)
+        val way = way(140, "room-told", from = 10)
         assertTrue("${way.figures}", way.figures.all { it < 0.01f })
         assertTrue("the light sets out in its new level: ${way.line}", way.line.count { it > 0.1f } > 8)
         val far = way.lights.map { it.takeLast(10).max() }
@@ -297,8 +341,7 @@ class RoomLevelTest {
     fun `read from the right the light runs to the left`() {
         room(experienceOf(12) - 1, rtl = true)
         stroke()
-        val way = way(150)
-        save("room-level-rtl", way, 0, 6)
+        val way = way(150, "room-level-rtl")
         smooth(way)
     }
 
