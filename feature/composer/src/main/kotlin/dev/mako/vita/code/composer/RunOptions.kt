@@ -2,12 +2,11 @@ package dev.mako.vita.code.composer
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,11 +16,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -38,9 +41,8 @@ import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
 import kotlin.math.roundToInt
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -89,24 +91,42 @@ internal fun AccessRows(
     mode: String,
     open: Boolean,
     card: OverCard,
+    scroll: ScrollState,
     onOpen: (Boolean) -> Unit,
     onMode: (String) -> Unit,
     buttons: @Composable (toggle: () -> Unit) -> Unit,
 ) {
-    val place = remember { BringIntoViewRequester() }
     var chose by remember { mutableIntStateOf(0) }
     LaunchedEffect(chose) {
         if (chose == 0) return@LaunchedEffect
         delay(SeenMs)
         onOpen(false)
     }
-    Column(Modifier.bringIntoViewRequester(place)) {
+    Column {
         buttons { chose = 0; onOpen(!open) }
-        Fold(open, onMoving = { moving -> card.leads = moving; if (!moving && open) place.bringIntoView() }) {
-            BarRows(Modifier.padding(bottom = 6.dp).selectableGroup()) {
+        Fold(open, card) {
+            var height by remember { mutableIntStateOf(0) }
+            var selectedTop by remember { mutableIntStateOf(0) }
+            val inset = with(LocalDensity.current) { 12.dp.roundToPx() }
+            LaunchedEffect(open) {
+                val target = if (open) {
+                    snapshotFlow { height }.first { it > 0 }
+                    // Show every choice if possible. With very large text, keep the current
+                    // permission in view as the list unfolds, even when it's taller than the card.
+                    val overflow = height - scroll.viewportSize
+                    if (overflow > 0) (overflow - selectedTop + inset).coerceAtLeast(0) else 0
+                } else 0
+                if (scroll.value != target) scroll.animateScrollTo(target, Springs.settle())
+            }
+            BarRows(Modifier.onSizeChanged { height = it.height }.padding(bottom = 6.dp).selectableGroup()) {
                 CardRows {
                     choices.forEach { choice ->
-                        ValueRow(choice.label, enabled = choice.blocked == null, chosen = choice.mode == mode, note = choice.blocked ?: choice.detail) {
+                        val selected = choice.mode == mode
+                        ValueRow(
+                            choice.label,
+                            modifier = if (selected) Modifier.onPlaced { selectedTop = it.positionInParent().y.roundToInt() } else Modifier,
+                            enabled = choice.blocked == null, chosen = selected, note = choice.blocked ?: choice.detail,
+                        ) {
                             if (choice.mode != mode) onMode(choice.mode)
                             chose++
                         }
@@ -122,19 +142,22 @@ private const val SeenMs = 420L
 
 /** Uncovers [content] from its upper edge, and covers it again. What stands above and below makes room on the same spring. */
 @Composable
-private fun Fold(open: Boolean, onMoving: suspend (Boolean) -> Unit, content: @Composable () -> Unit) {
+private fun Fold(open: Boolean, card: OverCard, content: @Composable () -> Unit) {
     val share = remember { Animatable(if (open) 1f else 0f) }
     var there by remember { mutableStateOf(open) }
-    val moving by rememberUpdatedState(onMoving)
     LaunchedEffect(open) {
         val aim = if (open) 1f else 0f
-        if (share.value == aim) return@LaunchedEffect
+        if (share.value == aim) {
+            there = open
+            return@LaunchedEffect
+        }
         there = true
         try {
-            moving(true)
-            share.animateTo(aim, Springs.settle())
+            card.leads = true
+            // A 1% jump at the end of a tall list is visible against the scrolling card.
+            share.animateTo(aim, Springs.settle(visibilityThreshold = 0.0005f))
         } finally {
-            withContext(NonCancellable) { moving(false) }
+            card.leads = false
         }
         there = open
     }

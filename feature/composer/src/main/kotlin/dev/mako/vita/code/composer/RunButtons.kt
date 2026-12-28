@@ -3,7 +3,6 @@ package dev.mako.vita.code.composer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -60,8 +59,12 @@ internal fun RunButtons(content: @Composable () -> Unit) {
         }
         val rows = groups.map { group ->
             val width = (bounds.maxWidth - gap * (group.size - 1)) / group.size
-            val height = group.maxOf { it.minIntrinsicHeight(width) }
-            group.map { it.measure(Constraints.fixed(width, height)) }
+            // A full-width button can put both labels on one line. Only siblings need a shared height.
+            if (group.size == 1) listOf(group.single().measure(Constraints.fixedWidth(width)))
+            else {
+                val height = group.maxOf { it.minIntrinsicHeight(width) }
+                group.map { it.measure(Constraints.fixed(width, height)) }
+            }
         }
         val height = rows.sumOf { it.first().height } + gap * (rows.size - 1)
         layout(bounds.maxWidth, height) {
@@ -152,9 +155,24 @@ private fun RunButton(
             .heightIn(min = 52.dp).background(background, Shapes.button).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).padding(end = 4.dp)) {
+        Layout(modifier = Modifier.weight(1f).padding(end = 4.dp), content = {
             Text(title, Vita.type.tiny, color = colors.ink.copy(alpha = 0.74f))
             Text(value, Vita.type.label, color = if (was != null || active) accent else colors.ink)
+        }) { (name, setting), bounds ->
+            val room = bounds.copy(minWidth = 0, minHeight = 0)
+            val label = name.measure(room)
+            val detail = setting.measure(room)
+            val inline = bounds.maxWidth >= 206.dp.roundToPx() && label.width + detail.width + 12.dp.roundToPx() <= bounds.maxWidth
+            val height = if (inline) maxOf(label.height, detail.height) else label.height + detail.height
+            layout(bounds.maxWidth, height) {
+                if (inline) {
+                    label.placeRelative(0, (height - label.height) / 2)
+                    detail.placeRelative(bounds.maxWidth - detail.width, (height - detail.height) / 2)
+                } else {
+                    label.placeRelative(0, 0)
+                    detail.placeRelative(0, label.height)
+                }
+            }
         }
         val progress by animateFloatAsState(if (active) 1f else 0f, Springs.quick(), label = "run control")
         if (switch == null) {

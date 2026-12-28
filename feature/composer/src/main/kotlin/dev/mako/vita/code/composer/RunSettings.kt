@@ -282,7 +282,6 @@ internal fun RunSettingsCard(
     // so the keyboard doesn't push the controls someone is using off screen.
     var pinBottom by rememberSaveable { mutableStateOf(false) }
     var scroll by rememberSaveable(stateSaver = ScrollState.Saver) { mutableStateOf(ScrollState(0)) }
-    val fromBottom = settings.access || pinBottom
     LaunchedEffect(scroll) {
         snapshotFlow {
             !settings.access && !scroll.isScrollInProgress && scroll.value > 0 && scroll.value == scroll.maxValue
@@ -293,7 +292,8 @@ internal fun RunSettingsCard(
     fun showAccess(open: Boolean) {
         if (settings.access == open) return
         // Permissions unfold upwards. Count from the bottom without moving the tapped row.
-        if (!pinBottom) {
+        if (open && !pinBottom) {
+            pinBottom = true
             val range = scroll.maxValue
             scroll = ScrollState(if (range == Int.MAX_VALUE) 0 else range - scroll.value)
         }
@@ -314,14 +314,14 @@ internal fun RunSettingsCard(
     }
     // Stay within the inset below the thumb when the keyboard leaves just enough room for the slider.
     val fade = 12.dp
-    val edges = if (fromBottom) {
+    val edges = if (pinBottom) {
         Modifier.softEnds(
             colors.sheet, size = fade,
             before = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() },
             after = { scroll.value.toFloat() },
         )
     } else Modifier.softEnds(colors.sheet, scroll, size = fade)
-    Column(Modifier.fillMaxWidth().then(edges).verticalScroll(scroll, reverseScrolling = fromBottom)) {
+    Column(Modifier.fillMaxWidth().then(edges).verticalScroll(scroll, reverseScrolling = pinBottom)) {
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
         val chooseAccount = tiles.any { it.account != null }
         val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
@@ -372,7 +372,7 @@ internal fun RunSettingsCard(
         val modeWas = defaults?.mode?.takeIf { it != mode }?.let { stringResource(R.string.composer_changed_from, RuntimeModeChoice.of(it).label) }
         val planWas = if (defaults != null && defaults.plan != plan) switchedFrom(defaults.plan) else null
         if (defaults != null) AppliesLine(stringResource(defaults.applies.words), if (changed.isEmpty() && modeWas == null && planWas == null) null else ({ onReset(changed, usual) }))
-        AccessRows(modes, mode, settings.access, settings.card, { showAccess(it) }, onMode) { toggle ->
+        AccessRows(modes, mode, settings.access, settings.card, scroll, ::showAccess, onMode) { toggle ->
             RunButtons {
                 others.forEach { option ->
                     key(option.id) {

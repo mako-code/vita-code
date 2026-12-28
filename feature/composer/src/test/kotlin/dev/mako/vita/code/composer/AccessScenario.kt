@@ -18,6 +18,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /** What the agent may do, in the card of the model. */
 internal class AccessTest : WritingTest() {
@@ -54,6 +55,55 @@ internal class AccessTest : WritingTest() {
         type("Go on"); tap("Close"); until("closed") { !sees("All models") }; tap("Send")
         until("sent") { mac.asked("thread.runtime-mode.set").isNotEmpty() || mac.asked("message.dispatch").isNotEmpty() }
         assertEquals("auto-accept-edits", mac.asked("thread.runtime-mode.set").last()["runtimeMode"].str())
+    }
+}
+
+internal class AccessLargeTest : WritingTest(look = "2") {
+    private val button = "What the agent may do"
+    private val current = "Ask before everything"
+    private val explanation = "Runs commands and changes files without asking."
+
+    private fun openPermissions() = with(stage) {
+        prepare(mac)
+        dock(this)
+        tap("Claude Opus 5.6", exact = false)
+        until("the card") { sees("All models") }
+        turn(800)
+        if (!whole(button)) finger("All models", 0f, -205f, wait = 900)
+        assertTrue("permissions are in reach", whole(button))
+        finger(button, 0f, 0f, wait = 0)
+    }
+
+    @Test
+    fun `the enlarged permissions list shows what full access allows`() = with(stage) {
+        openPermissions()
+        turn(900)
+        assertTrue("the first level stays in reach", whole(current))
+        assertEquals("the explanation fits without scrolling", lies(explanation).height, place(explanation).height, 1f)
+        shot("access-large-expanded")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun `a tall permissions list opens on the selected row without moving past it`() = with(stage) {
+        openPermissions()
+        val path = List(40) {
+            turn(16)
+            if (sees(current)) lies(current).top else null
+        }.filterNotNull()
+        assertTrue("the current permission is visible", whole(current))
+        val edge = pane().top
+        assertTrue("the choice never slides off the top: $path", path.isNotEmpty() && path.all { it >= edge })
+        assertTrue("no second scroll to reveal it: $path", path.zipWithNext().all { (a, b) -> b <= a + 1f })
+        shot("access-small-expanded")
+
+        finger("Edit files, ask for the rest", 0f, -250f, wait = 900)
+        assertEquals("one swipe reaches the last line", lies(explanation).height, place(explanation).height, 1f)
+        finger("Decide by itself", 0f, 0f, wait = 1_300)
+        assertTrue("the button returns after choosing", whole(button))
+        finger(button, 0f, 0f, wait = 900)
+        assertTrue("the new selection is visible on reopening", whole("Decide by itself"))
+        shot("access-small-chosen")
     }
 }
 

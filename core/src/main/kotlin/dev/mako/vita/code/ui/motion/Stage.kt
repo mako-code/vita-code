@@ -69,7 +69,8 @@ object Springs {
     fun <T> spatial() = spring<T>(dampingRatio = 0.86f, stiffness = 420f)
     fun <T> quick() = spring<T>(dampingRatio = 0.9f, stiffness = 900f)
     fun <T> bouncy() = spring<T>(dampingRatio = 0.62f, stiffness = 520f)
-    fun <T> settle() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f)
+    fun <T> settle(visibilityThreshold: T? = null) =
+        spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f, visibilityThreshold = visibilityThreshold)
 
     /** From one place of the app to another, about 350 ms. */
     fun <T> passage() = spring<T>(dampingRatio = 0.92f, stiffness = 260f)
