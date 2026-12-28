@@ -106,7 +106,7 @@ abstract class HomePictures {
         note: String? = null, pull: PullBadge? = null, unread: Boolean = false, provider: List<String> = listOf("Claude"), letter: String = "S",
         group: GroupDifferences? = null, last: Boolean = false, queued: Boolean = false, sought: String? = null, pressure: String? = null, said: String? = null,
     ) = ThreadRow(
-        key = "a:$id", environmentId = "a", threadId = id, section = section, title = title, status = status, time = time, note = note, messageId = "m".takeIf { sought != null && note != null },
+        key = "a:$id", runId = "run-$id", environmentId = "a", threadId = id, section = section, title = title, status = status, time = time, note = note, messageId = "m".takeIf { sought != null && note != null },
         mark = ProjectMark("", project = Projects.getValue(letter), thread = TileThread(status?.kind, if (provider.lastOrNull() == "Claude") "claudeAgent" else "codex", "a:$id")), project = "Shop", machine = machine, branch = "main", worktree = false, pull = pull, issues = emptyList(), providers = provider, subagents = 0,
         pinned = false, queued = queued, pending = false, pressure = pressure, unread = unread, stale = false, retitling = false, group = group, lastOfGroup = last,
         swipe = RowSwipe(if (section == ThreadSection.Settled) RowAction.Unsettle else RowAction.Settle, RowAction.Snooze), launching = false, sought = sought, said = said,
@@ -122,14 +122,12 @@ abstract class HomePictures {
         row("6", "Icon cleanup", RowStatus("Failed", ThreadStatus.Failed), "9h", letter = "P").copy(project = "No project").let { it.copy(mark = ProjectMark("·", thread = it.mark.thread, none = true)) },
     ).map { HomeItem.Row(it.copy(machine = null, branch = null)) }
 
-    @Suppress("UNCHECKED_CAST")
     private fun Scene.set(show: TileShow) {
         val graph = parts.store.graph
         graph.prefs[TilePrefs.show] = show
+        parts.store.facts.progress.show("a:1", KeptDoing("run-1", null, PlanProgress(5, 8, "Editing ThreadList.kt")))
+        parts.store.facts.progress.show("a:2", KeptDoing("run-2", null, PlanProgress(2, 8, "Comparing both themes")))
         listOf("P" to WaveSet.Aurora, "L" to WaveSet.Dusk, "E" to WaveSet.Lagoon, "A" to WaveSet.Coral, "V" to WaveSet.Lavender).forEach { (letter, set) -> graph.tiles.choose(listOf(Projects.getValue(letter)), if (show == TileShow.Emoji || show == TileShow.Letter) null else SignChoice(SignKind.Wave, set)) }
-        val plans = parts.store.facts.javaClass.getDeclaredField("plans").apply { isAccessible = true }.get(parts.store.facts) as MutableMap<String, PlanProgress>
-        plans["a:1"] = PlanProgress(5, 8, "Editing ThreadList.kt")
-        plans["a:2"] = PlanProgress(2, 8, "Comparing both themes")
     }
 
     protected fun tiles() {

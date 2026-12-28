@@ -249,7 +249,7 @@ private fun BoardBeat(card: HomeCard, row: BoardRow, parts: HomeParts, failed: B
         thread, word, modifier, lines = if (news) 3 else if (now) 2 else 1, changes = true, selecting = selecting, selected = chosen,
         done = done, fine = true,
         // What is known of its list stays while its computer is away. One step alone measures nothing.
-        steps = (doing?.plan ?: parts.store.facts.plan(card.key))?.takeIf { now && !asks && it.total > 1 },
+        steps = (doing?.plan ?: parts.store.facts.progress[card.key, card.runId]?.plan)?.takeIf { now && !asks && it.total > 1 },
         facts = when {
             news -> ({ })
             now && !asks -> ({ Helpers(thread) })

@@ -20,6 +20,7 @@ import dev.mako.vita.code.data.SwipeActions
 import dev.mako.vita.code.data.ThreadAlerts
 import dev.mako.vita.code.data.asksForUser
 import dev.mako.vita.code.data.busy
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.code.ui.ago
 import dev.mako.vita.code.ui.strainedAgents
 import dev.mako.vita.protocol.ActiveOrder
@@ -432,6 +433,13 @@ internal class HomeStore private constructor(val graph: Graph) {
     val search: StateFlow<SearchState> = built.map { it.search }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), built.value.search)
 
     init {
+        // A computer paired again can have the same thread and run IDs.
+        scope.launch {
+            val environments = graph.environments
+            combine(environments.connections, environments.whole) { all, whole ->
+                all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing }
+            }.filterNotNull().distinctUntilChanged().collect(facts.progress::retain)
+        }
         // Noted where a connection ends, since the list is not built while nobody sees it.
         scope.launch {
             graph.environments.connections.filterNotNull().collectLatest { all ->

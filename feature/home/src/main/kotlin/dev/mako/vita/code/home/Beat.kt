@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -337,32 +336,27 @@ internal class Doing(val now: String?, val plan: PlanProgress?)
 @Composable
 internal fun doing(row: ThreadRow, parts: HomeParts, ends: Boolean = false): Doing? {
     if (row.status?.kind != ThreadStatus.Working && !ends) return null
+    val runId = row.runId ?: return null
     val smart = parts.store.graph.smart
     val facts = parts.store.facts
     val thread = remember(row.key) { ThreadKey(row.environmentId, row.threadId) }
     val owner = LocalLifecycleOwner.current
-    val since = row.status?.since
-    val last = remember { arrayOf<String?>(null) }
-    if (parts.ui.awake && !ends) LaunchedEffect(thread, since, owner) {
+    if (parts.ui.awake && !ends) LaunchedEffect(thread, runId, owner) {
         // Every word of every agent comes through here, so nobody listens while the app is out of sight.
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             // Rows that only pass by while the list is scrolled ask nothing.
             delay(250)
             val stop = smart.follow(thread)
-            val job = facts.follow(thread.environmentId, thread.threadId, row.key, row.status?.since)
+            val job = facts.follow(thread.environmentId, thread.threadId, row.key, runId)
             try {
                 awaitCancellation()
             } finally {
-                last[0]?.let { facts.keep(row.key, since, it) }
                 stop()
                 job.cancel()
             }
         }
     }
-    val plan = facts.plan(row.key)
-    // The step of its list says it best. Without one the agent's own words do.
-    val now = smart.progress(thread)?.current ?: plan?.current ?: facts.says(row.key, since.takeIf { !ends })
-    if (now != null) SideEffect { last[0] = now }
-    val kept = if (now == null || plan == null) facts.kept(row.key, since) else null
-    return Doing(now ?: kept?.said, plan ?: kept?.takeIf { it.total > 0 }?.let { PlanProgress(it.done, it.total, null) })
+    val work = facts.progress[row.key, runId]
+    val now = smart.progress(thread, runId)?.current ?: work?.plan?.current ?: work?.said
+    return Doing(now, work?.plan)
 }

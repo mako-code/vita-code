@@ -36,9 +36,9 @@ internal enum class StatusFilter(val words: Int) {
 /** Whether a thread holds the place the user gives it. By project they stand as they were written in. */
 internal val Prefs.arranges: Boolean get() = !this[DevicePrefs.groupByProject]
 
-/** What an agent [said] it does, and how far it was with its list, in the turn that began at [since]. */
+/** A cached Home row without a run ID is from an older version and cannot identify the task. */
 @Serializable
-internal data class KeptDoing(val since: Long?, val said: String?, val done: Int = 0, val total: Int = 0)
+internal data class KeptDoing(val runId: String? = null, val said: String?, val plan: PlanProgress? = null, val pairing: String? = null)
 
 /** So much [used] of the limit of an [account] until it begins anew at [resetsAt], as one computer said. */
 @Serializable

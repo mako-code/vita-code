@@ -184,6 +184,8 @@ internal data class ThreadRow(
     val twofold: Boolean = false,
     /** The list is narrowed to its project, whose name stands over all of it. */
     val narrowed: Boolean = false,
+    /** A finishing board card can still refer to the run it just showed. */
+    val runId: String? = null,
 ) {
     val slim: Boolean get() = section == ThreadSection.Snoozed || section == ThreadSection.Settled
 }
@@ -241,6 +243,7 @@ internal fun threadRow(
     val runtime = if (shell.latestRunId != null) shell.providerInstanceId else shell.modelSelection.instanceId
     return ThreadRow(
         key = thread.key,
+        runId = shell.activeRunId ?: shell.latestRunId.takeUnless { kind == ThreadStatus.Working },
         environmentId = thread.environmentId,
         threadId = shell.id,
         section = section,
@@ -273,8 +276,8 @@ internal fun threadRow(
         pending = thread.key in context.pending,
         pressure = culprit?.let { agent ->
             val cores = agent.cpuCores
-            val byMemory = machine.pressure?.byMemory != false || cores == null
-            if (byMemory) say(R.string.home_pressure_memory_row, sayBytes(agent.memoryBytes), machine.label) else say(R.string.home_pressure_cpu_row, sayCores(cores!!), machine.label)
+            val byMemory = machine.pressure.byMemory || cores == null
+            if (byMemory) say(R.string.home_pressure_memory_row, sayBytes(agent.memoryBytes), machine.label) else say(R.string.home_pressure_cpu_row, sayCores(cores), machine.label)
         },
         unread = kind == ThreadStatus.Done || woke,
         stale = context.stale,

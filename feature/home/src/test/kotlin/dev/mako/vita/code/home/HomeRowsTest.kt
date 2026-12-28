@@ -3,6 +3,7 @@ package dev.mako.vita.code.home
 import dev.mako.vita.code.ui.thread.anHourOn
 import android.app.Application
 import android.os.LocaleList
+import dev.mako.vita.code.data.Glimpse
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.LinkPart
@@ -19,10 +20,14 @@ import dev.mako.vita.code.ui.chats.asked
 import dev.mako.vita.protocol.PendingRequest
 import dev.mako.vita.protocol.ProjectIcon
 import dev.mako.vita.protocol.ProjectShell
+import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.Run
 import dev.mako.vita.protocol.ThreadGroup
 import dev.mako.vita.protocol.ThreadSection
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.ThreadStatus
+import dev.mako.vita.protocol.TurnItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +48,48 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class HomeRowsTest {
+    @Test fun homeNeverRestoresAnotherRunsChecklist() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val graph = Graph(RuntimeEnvironment.getApplication(), scope)
+            val before = KeptDoing("old", "Old request", PlanProgress(2, 5, "Checking the keyboard"), "pair-1")
+            graph.prefs[HomePrefs.doing] = mapOf("a:t" to before, "a:legacy" to before.copy(runId = null))
+            val history = HomeProgress(graph.prefs)
+            assertEquals(before, history["a:t", "old"])
+            assertEquals(null, history["a:t", "next"])
+            assertEquals(null, history["a:legacy", "next"])
+            assertEquals("Two missing timestamps cannot identify the same request", null, history["a:t", null])
+            val shell = archived("t", "Example", 1).copy(activeRunId = "old")
+            val threads = mapOf("a:t" to HomeThread("a", shell))
+            val cleared = before.copy(said = null, plan = null)
+            history.show("a:t", cleared)
+            history.save("a:t", "old", threads)
+            assertEquals(cleared, HomeProgress(graph.prefs)["a:t", "old"])
+            history.show("a:t", before)
+            history.save("a:t", "old", mapOf("a:t" to HomeThread("a", shell.copy(activeRunId = "next"))))
+            assertEquals("a late save cannot undo the clear", cleared, HomeProgress(graph.prefs)["a:t", "old"])
+            history.retain(setOf("pair-2"))
+            assertEquals(null, history["a:t", "old"])
+            assertTrue(graph.prefs[HomePrefs.doing].isEmpty())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun anOlderGlanceCannotGiveItsPlanOrWordsToAnotherRun() {
+        val run = Run("first", 1, "running", requestedAt = 1)
+        val steps = listOf(PlanStep("a", "Collect reports", "completed"), PlanStep("b", "Compare results", "in_progress"))
+        val item = TurnItem("plan", "todo_list", "t", run.id, ordinal = 2, status = "running", updatedAt = 5, steps = steps)
+        val state = ThreadState(runs = listOf(run), items = listOf(item))
+        val first = Glimpse(state, "Reading reports")
+        assertEquals(KeptDoing(run.id, "Reading reports", PlanProgress(1, 2, "Compare results"), "pair"), first.forRun(run.id, "pair"))
+        assertEquals(null, first.forRun("next", "pair"))
+        val cleared = state.copy(items = listOf(item.copy(steps = emptyList())))
+        assertEquals(KeptDoing(run.id, null, pairing = "pair"), Glimpse(cleared, null).forRun(run.id, "pair"))
+        val next = state.copy(runs = listOf(run.copy(id = "next", ordinal = 3, requestedAt = item.updatedAt)))
+        assertEquals(KeptDoing("next", null, pairing = "pair"), Glimpse(next, null).forRun("next", "pair"))
+    }
+
     private fun row(machine: String? = null, providers: List<String> = listOf("Codex"), section: ThreadSection = ThreadSection.Active, note: String? = null) = ThreadRow(
         key = "a:t", environmentId = "a", threadId = "t", section = section, title = "Title", status = null, time = "2m", note = note, messageId = null,
         mark = ProjectMark("S"), project = "Shop", machine = machine, branch = null, worktree = false, pull = null, issues = emptyList(), providers = providers, subagents = 0,
