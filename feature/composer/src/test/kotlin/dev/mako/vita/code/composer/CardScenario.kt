@@ -161,13 +161,18 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
         val top = place(last).bottom
         val left = slider.center.x
         assertTrue("the wave has room between the account and slider", top < slider.top)
-        val pixels = Bitmap.createBitmap((slider.width * 0.4f).toInt(), (slider.top - top).toInt(), Bitmap.Config.ARGB_8888)
+        val waveHeight = (slider.top - top).toInt()
+        val pixels = Bitmap.createBitmap((slider.width * 0.4f).toInt(), (slider.bottom - top).toInt(), Bitmap.Config.ARGB_8888)
         try {
             window().draw(Canvas(pixels).apply { translate(-left, -top) })
-            val samples = IntArray(pixels.width * pixels.height)
-            pixels.getPixels(samples, 0, pixels.width, 0, 0, pixels.width, pixels.height)
+            val samples = IntArray(pixels.width * waveHeight)
+            pixels.getPixels(samples, 0, pixels.width, 0, 0, pixels.width, waveHeight)
             val lit = samples.count { android.graphics.Color.green(it) - android.graphics.Color.red(it) > 20 }
             assertTrue("there is a wave above the slider, found $lit lit pixels", lit > samples.size / 100)
+            // At High the white thumb sits in the right half. The scroll fade must not dim its lower edge.
+            val low = waveHeight + (slider.height * 0.76f).toInt()
+            val brightest = (0 until pixels.width).maxOf { android.graphics.Color.red(pixels.getPixel(it, low)) }
+            assertTrue("the slider thumb is clear of the fade, brightest red channel was $brightest", brightest >= 250)
         } finally {
             pixels.recycle()
         }

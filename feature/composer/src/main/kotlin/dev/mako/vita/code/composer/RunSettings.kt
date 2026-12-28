@@ -311,13 +311,15 @@ internal fun RunSettingsCard(
         delay(6_000)
         why = null
     }
+    // Stay within the inset below the thumb when the keyboard leaves just enough room for the slider.
+    val fade = 12.dp
     val edges = if (fromBottom) {
         Modifier.softEnds(
-            colors.sheet,
+            colors.sheet, size = fade,
             before = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() },
             after = { scroll.value.toFloat() },
         )
-    } else Modifier.softEnds(colors.sheet, scroll)
+    } else Modifier.softEnds(colors.sheet, scroll, size = fade)
     Column(Modifier.fillMaxWidth().then(edges).verticalScroll(scroll, reverseScrolling = fromBottom)) {
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
         val chooseAccount = tiles.any { it.account != null }
