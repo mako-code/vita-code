@@ -3,6 +3,7 @@ package dev.mako.vita.code.ui
 import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.PorterDuff
 import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
@@ -120,6 +121,24 @@ internal class Showroom(still: Boolean = false, content: @Composable () -> Unit)
 
     fun picture(): Bitmap = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).also { page.draw(Canvas(it)) }
 
+    private var sheet: Bitmap? = null
+
+    /**
+     * The points of a part of the window, at their places in a whole [picture]. Everything on the page still draws, but only
+     * these points are filled, on one bitmap that is used again. For whoever reads a few points in many frames.
+     */
+    fun points(left: Int = 0, top: Int = 0, right: Int = page.width, bottom: Int = page.height): Points {
+        val bitmap = sheet?.takeIf { it.width == page.width && it.height == page.height } ?: Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).also { sheet = it }
+        val canvas = Canvas(bitmap)
+        canvas.clipRect(left, top, right, bottom)
+        canvas.drawColor(0, PorterDuff.Mode.CLEAR)
+        page.draw(canvas)
+        return bitmap.points(left, top, right, bottom)
+    }
+
+    /** The page draws all it has, and nobody looks. For whoever counts what is drawn. */
+    fun draw() { points(0, 0, 1, 1) }
+
     fun shot(name: String) {
         folder ?: return
         folder.mkdirs()
@@ -130,6 +149,25 @@ internal class Showroom(still: Boolean = false, content: @Composable () -> Unit)
         recomposer.cancel()
         scope.cancel()
         controller.pause().stop().destroy()
+    }
+}
+
+/** Points of a picture, read at once: asking a [Bitmap] for each of them costs more than drawing it. Places are those in the whole picture. */
+internal class Points(val left: Int, val top: Int, val width: Int, val height: Int, val all: IntArray) {
+    operator fun get(x: Int, y: Int): Int = all[(y - top) * width + x - left]
+}
+
+internal fun Bitmap.points(left: Int = 0, top: Int = 0, right: Int = width, bottom: Int = height): Points =
+    Points(left, top, right - left, bottom - top, IntArray((right - left) * (bottom - top)).also { getPixels(it, 0, right - left, left, top, right - left, bottom - top) })
+
+/** Calls [each] with the points of both pictures for every row that is not the same in them, from the top. */
+internal inline fun Bitmap.unlike(other: Bitmap, each: (y: Int, one: IntArray, two: IntArray) -> Unit) {
+    val one = IntArray(width)
+    val two = IntArray(width)
+    for (y in 0 until height) {
+        getPixels(one, 0, width, 0, y, width, 1)
+        other.getPixels(two, 0, width, 0, y, width, 1)
+        if (!one.contentEquals(two)) each(y, one, two)
     }
 }
 

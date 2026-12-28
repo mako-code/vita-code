@@ -9,18 +9,25 @@ import android.graphics.RectF
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
+import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import dev.mako.vita.code.data.AssetUrl
+import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.KnownPictures
 import dev.mako.vita.code.data.ThreadKey
+import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.ThreadRead
+import dev.mako.vita.code.ui.PictureLook
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectShell
+import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.SeenPicture
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.seenPictures
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -83,8 +90,7 @@ internal object Shots {
 }
 
 /**
- * The wall of pictures over a real conversation, and the viewer over the wall. Every scene has a class of its own,
- * since Compose lives through only one in a process.
+ * The wall of pictures over a real conversation, and the viewer over the wall.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
@@ -174,11 +180,17 @@ abstract class GalleryScene {
     }
 
     internal fun ThreadStage.shop() {
-        val now = System.currentTimeMillis()
-        show(shells(), checkout().state())
-        photographed(checkout())
-        photographed(Script(now - 5_400_000).apply { turn("Draw the week"); say("Here it is.\n\n![Orders by day](/tmp/chart.png)", sizes = mapOf("/tmp/chart.png" to MediaSize(1200, 760))); done() }, "u")
-        photographed(Script(now - 93_000_000).apply {
+        // Anchor each group to a calendar day. A rolling 25-minute offset puts every picture
+        // under Yesterday just after midnight and can even split a chat between days.
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone).atTime(12, 0).atZone(zone)
+        // The reply and Gallery should see the same files on the first frame.
+        val chat = checkout(today.toInstant().toEpochMilli())
+        begin(shells(), chat.state(), ThreadPhase.Live)
+        photographed(chat)
+        turn(1_200)
+        photographed(Script(today.minusHours(1).toInstant().toEpochMilli()).apply { turn("Draw the week"); say("Here it is.\n\n![Orders by day](/tmp/chart.png)", sizes = mapOf("/tmp/chart.png" to MediaSize(1200, 760))); done() }, "u")
+        photographed(Script(today.minusDays(1).toInstant().toEpochMilli()).apply {
             turn("Make a dark theme")
             for (page in 1..14) { say("Page $page of the shop in the dark."); looked("/tmp/dark/${listOf("home", "cart", "list", "help", "login")[page % 5]}$page.png", 1080, if (page % 4 == 0) 1500 else 2400) }
             say("The shop is dark now.\n\n![The start page](/tmp/dark-start.png)", sizes = mapOf("/tmp/dark-start.png" to wide)); done()
@@ -192,27 +204,70 @@ abstract class GalleryScene {
     }
 }
 
-class GalleryChatTest : GalleryScene() {
+class GalleryTest : GalleryScene() {
+    @Test
+    fun `offline chat and its viewer use only this picture's copy until file access changes`() = with(stage()) {
+        val demo = Script().apply {
+            turn("Show both headers.")
+            say("![First](/one/header.png)\n\n![Second](/two/header.png)")
+            done()
+        }.state()
+        begin(shells(), demo, ThreadPhase.Live)
+        link(Link.Off)
+        val first = demo.seenPictures("t", null).first()
+        val file = PictureFiles.copy(graph.context, ThreadKey(host.environmentId, "t"), first.id)
+        Shots.page("offline", 420, 260, false, 120f).copyTo(file, overwrite = true)
+        until { all -> "Image 1 of 2" in all && all.count { it == "Image unavailable" } == 1 }
+        tap("Image 1 of 2")
+        until { "Preview" in it }
+        permissions(setOf(Scope.OrchestrationRead.wire))
+        until { all -> "Preview" !in all && all.any { "can’t read files" in it } }
+        goBack()
+        until { all -> all.count { it == "Image unavailable" } == 2 }
+    }
+
     @Test
     fun `a chat shows its pictures turn by turn with the words to them`() = with(stage()) {
-        shop(); chat(); shot("chat")
+        shop(); chat()
+        val key = ThreadKey(host.environmentId, "t")
+        val pictures = PictureShelf.of(graph).known.value!!.getValue(key).pictures
+        // Scrolling can cancel off-screen loads. Check this chat's previews while each row is visible.
+        fun checkPreviews(vararg names: String) {
+            val files = names.associateWith { name ->
+                PictureFiles.copy(graph.context, key, pictures.single { it.name == name }.id)
+            }
+            val saved = waitFor { files.values.all(PictureFiles::hasHeader) }
+            assertTrue("Preview sizes in bytes: ${files.mapValues { it.value.length() }}", saved)
+        }
+        checkPreviews("laptop.png", "whole-page.png", "orders-dark.png")
+        shot("chat")
         val words = words()
         assertTrue("$words", words.any { it.startsWith("The page on a laptop") })
         assertTrue("$words", "And on a large screen?" in words)
-        scroll(1_500f); shot("chat-below")
+        scroll(1_500f)
+        checkPreviews("before.png", "after.png")
+        shot("chat-below")
         assertEquals("ten equal steps lie on one pile: ${words()}", 1, words().count { it.startsWith("10 pictures that look alike") })
         assertTrue("with the words said before them: ${words()}", words().any { it.startsWith("The last field lies under the button.") })
-        // Everything that was loaded left a small copy, and nothing in Android's own gallery.
-        val copies = PictureFiles.copies(RuntimeEnvironment.getApplication()).walk().filter { it.extension == "webp" }.toList()
-        assertTrue("${copies.size}", copies.size >= 4)
-        assertTrue(copies.all { it.length() in 1..400_000 })
+        val copies = PictureFiles.copies(graph.context, host.environmentId).walk().filter { it.extension == "webp" }
+        copies.forEach { assertTrue("Preview size: ${it.length()}", it.length() in 12..400_000) }
     }
-}
 
-class GalleryViewerTest : GalleryScene() {
     @Test
     fun `a picture opens over the wall, says what belongs to it and leads to its place`() = with(stage()) {
-        shop(); chat()
+        val early = "There is room on the laptop."
+        val demo = Script().apply {
+            turn("Show the dialog.")
+            say("$early\n\n![The page on a laptop](/tmp/laptop.png)", sizes = mapOf("/tmp/laptop.png" to wide))
+            ran("npm test")
+            say("The dialog passed the tests.")
+            done()
+        }
+        begin(shells(), demo.state(), ThreadPhase.Live)
+        photographed(demo)
+        until { all -> all.any { it.contains("The dialog passed the tests.") } }
+        assertFalse("the picture starts inside a fold", words().any { early in it })
+        chat()
         val laptop = words().first { it.startsWith("The page on a laptop") }
         tap(words().first { it.startsWith("laptop.png") }); shot("viewer")
         assertTrue("${words()}", sees("The page on a laptop"))
@@ -220,12 +275,12 @@ class GalleryViewerTest : GalleryScene() {
         assertFalse("nothing earlier is of its size", "Compare" in words())
         tap(words().first { it.startsWith("Show in chat · ") }, wait = 1_800)
         assertTrue("the wall has gone", over == null)
+        until { all -> all.any { early in it } }
         assertTrue("$laptop is on screen in the chat: ${words()}", words().any { "The page on a laptop" in it })
+        assertTrue("the message is still here: $toasts", toasts.isEmpty())
         assertTrue("no second copy of the chat was opened", opened.none { it is Route.Thread })
     }
-}
 
-class GalleryCompareTest : GalleryScene() {
     @Test
     fun `before and after lie over each other`() = with(stage()) {
         shop(); chat(); scroll(900f)
@@ -235,9 +290,7 @@ class GalleryCompareTest : GalleryScene() {
         goBack()
         assertTrue("back leads to the picture first: ${words()}", "Compare" in words() && "Line between before and after" !in words())
     }
-}
 
-class GalleryAllTest : GalleryScene() {
     @Test
     fun `all chats stand by day, each with a few rows and the way to the rest`() = with(stage()) {
         shop()
@@ -253,9 +306,7 @@ class GalleryAllTest : GalleryScene() {
         tap("All 15 pictures")
         assertEquals("v", (opened.last() as Route.Pictures).threadId)
     }
-}
 
-class GalleryNothingTest : GalleryScene() {
     @Test
     fun `nothing yet, and a file that is gone`() = with(stage()) {
         show(shells(), Script().apply { turn("Hello"); say("Hi."); done() }.state())
@@ -269,9 +320,7 @@ class GalleryNothingTest : GalleryScene() {
         over = { PicturesScreen(Route.Pictures(host.environmentId, "t", "")) }
         until { all -> all.any { it.startsWith("two.png") } }; turn(1_200); shot("missing")
     }
-}
 
-class GalleryWebTest : GalleryScene() {
     @Test
     fun `a picture on a web host is not asked for before a tap, not by paging and not on Home either`() = with(stage()) {
         val script = Script().apply { turn("Look"); say("Two of them.\n\n![From the web](https://pictures.example.org/a.png)\n\n![From here](/tmp/here.png)", sizes = mapOf("/tmp/here.png" to phone)); done() }
@@ -286,30 +335,48 @@ class GalleryWebTest : GalleryScene() {
         assertFalse("the viewer has only the one from the computer: ${words()}", words().any { it == "1 of 2" || it == "2 of 2" })
         assertTrue(host.held(known.first()) && !host.held(known.last()))
     }
-}
 
-class GalleryNowTest : GalleryScene() {
     @Test
     fun `the card about now and the strip for Home`() = with(stage()) {
         shop()
+        // Wait for this reply's image to decode. A negative sees() always waited the full 15 seconds.
+        val chat = PictureShelf.of(graph).known.value!!.getValue(ThreadKey(host.environmentId, "t"))
+        val ref = chat.pictures.single { it.name == "laptop.png" }.target(host.environmentId).asset!!
+        val cache = checkNotNull(SingletonImageLoader.get(graph.context).memoryCache)
+        val key = MemoryCache.Key(assetKey(ref, graph.assets.cached(ref)))
+        until { cache[key] != null }
+        assertFalse("The chat should have the same picture as the strip", "Image unavailable" in words())
         over = { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) { CardPictures(host.environmentId, "t", androidx.compose.ui.Modifier) } }
         turn(1_500); shot("strip")
         over = null; turn(200)
         host.openNow(null); assertTrue("${words()}", sees("Now")); turn(1_200); shot("now")
         assertTrue("${words()}", words().any { it.startsWith("All ") && it.endsWith(" pictures") })
     }
-}
 
-class GalleryNarrowTest : GalleryScene() {
     @Test
     @Config(qualifiers = "w320dp-h640dp-320dpi")
-    fun `narrow, light and large`() {
-        assumeTrue(System.getenv("VITA_PICTURES") != null)
-        with(stage(dark = false, font = 2f)) { shop(); over = { PicturesScreen(Route.Pictures()) }; until { "Today" in it }; turn(1_200); shot("all-320-light-200"); over = null; turn(100); chat(); shot("chat-320-light-200"); tap(words().first { it.startsWith("laptop.png") }); shot("viewer-320-200") }
+    fun `timestamps leave room for both gallery headings with large text`() = with(stage(dark = false, font = 2f)) {
+        shop()
+        val title = "Address dialog on small phones"
+        over = { PicturesScreen(Route.Pictures()) }
+        until { "Today" in it }
+        turn(1_200)
+        shot("all-320-light-200")
+        val chatTitle = places(title).last()
+        over = null
+        turn(100)
+        chat()
+        shot("chat-320-light-200")
+        val prompt = places("And on a large screen?").last()
+        // Even with the project icon and margins, the title should get two thirds of the width.
+        val minWidth = root.width * 2f / 3
+        assertTrue("Chat title $chatTitle and prompt $prompt on ${root.width}px", minOf(chatTitle.width, prompt.width) >= minWidth)
+        if (System.getenv("VITA_PICTURES") != null) {
+            tap(words().first { it.startsWith("laptop.png") })
+            shot("viewer-320-200")
+        }
     }
-}
 
-class GalleryTabletTest : GalleryScene() {
     @Test
     @Config(qualifiers = "w1000dp-h700dp-land-240dpi")
     fun `a tablet`() {
@@ -382,6 +449,46 @@ class WallLayoutTest {
         assertEquals(200, wall.items.filterIsInstance<WallItem.All>().single().count)
         assertEquals(200, wall.pictures.size)
         assertEquals("the newest leads", "p200", wall.items.filterIsInstance<WallItem.Row>().first().tiles.first().top.picture.entry)
+    }
+
+    @Test
+    fun `a remembered panorama fits its row without resizing other chats or claiming an original size`() {
+        val banner = picture("same", at(3, 5), size = null)
+        val phone = banner.copy(thread = ThreadKey("other", "t"))
+        val layout = WallLayout({ one ->
+            if (one.thread == banner.thread) PictureLook(1960, 360, IntArray(24)) else PictureLook(450, 1000, IntArray(24))
+        }, zone)
+        fun row(one: WallPicture) = layout.ofChat(listOf(one), emptyMap(), room).items.filterIsInstance<WallItem.Row>().single()
+        val wide = row(banner)
+        assertEquals(room.width, wide.tiles.single().width)
+        assertTrue("height of the banner: ${wide.height}", wide.height in 180..320)
+        assertEquals("a cached thumbnail is only a hint for the wall", null, wide.tiles.single().top.picture.size)
+        layout.seen(wide.tiles.single())
+        assertEquals("a different computer can use the same picture id", 243, row(phone).tiles.single().width)
+        val actual = MediaSize(1440, 900)
+        val fromComputer = phone.copy(picture = phone.picture.copy(size = actual))
+        assertEquals("known sizes take precedence over thumbnails", 864, row(fromComputer).tiles.single().width)
+        assertEquals("a visible row does not jump", wide.height, row(banner.copy(picture = banner.picture.copy(size = actual))).height)
+    }
+
+    @Test
+    fun `a child and its parent can reuse the same ids without losing a picture or retrying both`() {
+        val chat = picture("same", at(3, 5))
+        val child = chat.copy(thread = ThreadKey("mac", "child"))
+        val layout = WallLayout({ null }, zone)
+        val both = layout.ofChat(listOf(chat, child), emptyMap(), room)
+        assertEquals(setOf(chat, child), both.pictures.toSet())
+        assertEquals(both.items.size, both.items.map { it.key }.toSet().size)
+
+        fun batch() = listOf(chat, child).flatMap {
+            listOf(it.copy(lost = true), picture("different", at(3, 10), moment = "same").copy(thread = it.thread))
+        }
+        val visible = layout.ofChat(batch(), emptyMap(), room)
+        visible.items.filterIsInstance<WallItem.Row>().forEach { layout.seen(it.tiles.single()) }
+        layout.again(listOf(child))
+        val after = layout.ofChat(batch(), emptyMap(), room)
+        assertEquals(listOf(child.thread), after.pictures.filter { it.lost }.map { it.thread })
+        assertEquals(chat.thread, after.items.filterIsInstance<WallItem.Lost>().single().pictures.single().thread)
     }
 
     @Test

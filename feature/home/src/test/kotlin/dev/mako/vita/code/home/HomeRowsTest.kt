@@ -3,6 +3,7 @@ package dev.mako.vita.code.home
 import dev.mako.vita.code.ui.thread.anHourOn
 import android.app.Application
 import android.os.LocaleList
+import dev.mako.vita.code.data.Glimpse
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.LinkPart
@@ -19,10 +20,15 @@ import dev.mako.vita.code.ui.chats.asked
 import dev.mako.vita.protocol.PendingRequest
 import dev.mako.vita.protocol.ProjectIcon
 import dev.mako.vita.protocol.ProjectShell
+import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.Run
 import dev.mako.vita.protocol.ThreadGroup
 import dev.mako.vita.protocol.ThreadSection
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.ThreadStatus
+import dev.mako.vita.protocol.TurnItem
+import dev.mako.vita.protocol.taskList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,6 +49,49 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class HomeRowsTest {
+    @Test fun homeNeverRestoresAnotherRunsChecklist() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val graph = Graph(RuntimeEnvironment.getApplication(), scope)
+            val before = KeptDoing("old", "Old request", PlanProgress(2, 5, "Checking the keyboard"), "pair-1")
+            graph.prefs[HomePrefs.doing] = mapOf("a:t" to before, "a:legacy" to before.copy(runId = null))
+            val history = HomeProgress(graph.prefs)
+            assertEquals(before, history["a:t", "old"])
+            assertEquals(null, history["a:t", "next"])
+            assertEquals(null, history["a:legacy", "next"])
+            assertEquals("Two missing timestamps cannot identify the same request", null, history["a:t", null])
+            val shell = archived("t", "Example", 1).copy(activeRunId = "old")
+            val threads = mapOf("a:t" to HomeThread("a", shell))
+            val cleared = before.copy(said = null, plan = null)
+            history.show("a:t", cleared)
+            history.save("a:t", "old", threads)
+            assertEquals(cleared, HomeProgress(graph.prefs)["a:t", "old"])
+            history.show("a:t", before)
+            history.save("a:t", "old", mapOf("a:t" to HomeThread("a", shell.copy(activeRunId = "next"))))
+            assertEquals("a late save cannot undo the clear", cleared, HomeProgress(graph.prefs)["a:t", "old"])
+            history.retain(setOf("pair-2"))
+            assertEquals(null, history["a:t", "old"])
+            assertTrue(graph.prefs[HomePrefs.doing].isEmpty())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun anOlderGlanceCannotGiveItsPlanOrWordsToAnotherRun() {
+        val run = Run("first", 1, "running", requestedAt = 1)
+        val steps = listOf(PlanStep("a", "Collect reports", "completed"), PlanStep("b", "Compare results", "in_progress"))
+        val item = TurnItem("plan", "todo_list", "t", run.id, ordinal = 2, status = "running", updatedAt = 5, steps = steps)
+        val state = ThreadState(runs = listOf(run), items = listOf(item))
+        val first = Glimpse(state, "Reading reports")
+        assertEquals(KeptDoing(run.id, "Reading reports", PlanProgress(1, 2, "Compare results", item.updatedAt, item.ordinal), "pair"), first.forRun(run.id, "pair"))
+        assertEquals(state.taskList()!!.position, first.forRun(run.id, "pair")?.plan?.position)
+        assertEquals(null, first.forRun("next", "pair"))
+        val cleared = state.copy(items = listOf(item.copy(steps = emptyList())))
+        assertEquals(KeptDoing(run.id, null, pairing = "pair"), Glimpse(cleared, null).forRun(run.id, "pair"))
+        val next = state.copy(runs = listOf(run.copy(id = "next", ordinal = 3, requestedAt = item.updatedAt)))
+        assertEquals(KeptDoing("next", null, pairing = "pair"), Glimpse(next, null).forRun("next", "pair"))
+    }
+
     private fun row(machine: String? = null, providers: List<String> = listOf("Codex"), section: ThreadSection = ThreadSection.Active, note: String? = null) = ThreadRow(
         key = "a:t", environmentId = "a", threadId = "t", section = section, title = "Title", status = null, time = "2m", note = note, messageId = null,
         mark = ProjectMark("S"), project = "Shop", machine = machine, branch = null, worktree = false, pull = null, issues = emptyList(), providers = providers, subagents = 0,
@@ -92,6 +141,8 @@ class HomeRowsTest {
         val works = row().copy(status = status(ThreadStatus.Working, "Working"))
         assertEquals("Title, Working, ${say(R.string.home_spoken_steps, 5, 8)}, Shop, Codex", works.spoken(PlanProgress(5, 8, null)))
         assertEquals("Title, Working, Shop, Codex", works.spoken())
+        val draft = say(R.string.home_unsent_draft) + Between + "Try the smaller screen"
+        assertEquals("Title, Working, Shop, Codex, $draft", works.copy(draft = "Try the smaller screen").spoken())
         assertEquals("a question matters more", "Title, Asks, Shop, Codex", works.copy(status = status(ThreadStatus.Approval, "Asks")).spoken(PlanProgress(5, 8, null)))
     }
 
@@ -138,7 +189,16 @@ class HomeRowsTest {
 
     @Test
     fun `requests are told in plain words`() {
-        fun ask(kind: ThreadStatus, request: String?, child: ChildRequest? = null) = RuntimeEnvironment.getApplication().getString(asked(kind, HomeThread("a", archived("1", "t", 1).copy(pendingRuntimeRequest = request?.let { PendingRequest("q", it, 1) }), child))!!)
+        val app = RuntimeEnvironment.getApplication()
+        fun thread(request: String?, child: ChildRequest? = null) =
+            HomeThread("a", archived("1", "t", 1).copy(pendingRuntimeRequest = request?.let { PendingRequest("q", it, 1) }), child)
+        fun ask(kind: ThreadStatus, request: String?, child: ChildRequest? = null) = app.getString(asked(kind, thread(request, child))!!)
+        fun heading(kind: ThreadStatus, request: String? = null) = app.getString(requestHeadline(kind, thread(request)))
+        assertEquals("Approval requested", heading(ThreadStatus.Approval, "command"))
+        assertEquals("Input requested", heading(ThreadStatus.Approval, "mcp-elicitation"))
+        assertEquals("Input requested", heading(ThreadStatus.Input, "user_input"))
+        assertEquals("Action needed", heading(ThreadStatus.Action))
+        assertEquals("A guest wrote a message", heading(ThreadStatus.Request))
         assertEquals("Asks to run a command", ask(ThreadStatus.Approval, "command"))
         assertEquals("Asks for your approval", ask(ThreadStatus.Approval, "something-new"))
         assertEquals("A subagent asks for approval", ask(ThreadStatus.Approval, null, ChildRequest.Approval))
@@ -150,7 +210,7 @@ class HomeRowsTest {
         ThreadShell(id = id, projectId = project, title = title, modelSelection = ModelSelection("codex", "m"), createdAt = 1, archivedAt = at)
 
     private val page = ArchivePage(
-        "a", "Mac", true,
+        "a", "Mac",
         listOf(ProjectShell("p", "Shop", workspaceRoot = "/code/shop", createdAt = 1), ProjectShell("q", "Blog", workspaceRoot = "/code/blog", createdAt = 1)),
         listOf(archived("1", "Fix login", 10), archived("2", "Add cart", 30), archived("3", "Write post", 20, "q")),
     )
@@ -176,7 +236,7 @@ class HomeRowsTest {
     fun `an archived thread says only what its heading does not`() {
         val said = archived("4", "Prompt polish", 40, "q").copy(latestVisibleMessage = LatestMessage("m", "assistant", "All done.\n\nThe **draft** is shorter now.", 1))
         val branch = archived("5", "Reply draft", 50, "q").copy(branch = "t3/reply")
-        val here = ArchivePage("a", "Mac", true, page.projects, page.threads.filter { it.projectId == "q" } + said + branch)
+        val here = ArchivePage("a", "Mac", page.projects, page.threads.filter { it.projectId == "q" } + said + branch)
         val group = archiveGroups(listOf(here), null, "", oldestFirst = false, several = true, now = 100).single()
         assertEquals("Blog" to "Mac", group.title to group.machine)
         assertEquals(listOf("reply", "The draft is shorter now.", ""), group.rows.map { it.facts })
@@ -225,12 +285,18 @@ class HomeRowsTest {
         val store = HomeStore.of(Graph(RuntimeEnvironment.getApplication(), scope))
         val watching = scope.launch { store.state.collect { } }
         suspend fun told(right: (String) -> Boolean) = withTimeout(10_000) { store.state.first { it.empty != null && right(it.empty.message) }.empty!!.message }
-        assertTrue(told { it.isNotEmpty() }.startsWith("Your agents"))
-        RuntimeEnvironment.setQualifiers("+en-rXA")
-        store.locales.value = LocaleList.forLanguageTags("en-XA")
-        assertTrue(told { !it.startsWith("Your agents") }.startsWith("["))
-        watching.cancel()
-        scope.cancel()
+        try {
+            val initial = told { it.isNotEmpty() }
+            assertEquals(say(R.string.home_empty_no_computer), initial)
+            RuntimeEnvironment.setQualifiers("+en-rXA")
+            store.locales.value = LocaleList.forLanguageTags("en-XA")
+            val translated = told { it != initial }
+            assertTrue(translated.startsWith("["))
+            assertEquals(say(R.string.home_empty_no_computer), translated)
+        } finally {
+            watching.cancel()
+            scope.cancel()
+        }
     }
 
     @Test fun `a new row fades in only where nothing solid uncovers it`() {

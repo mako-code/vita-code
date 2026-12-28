@@ -24,7 +24,11 @@ tools/github/ci.sh app
 
 - `tools/github/ci.sh tools` runs the source, translation, drawing, pull request and relay tests. Use `npm test --prefix relay` for the relay alone. The Android push tests also start a loopback Node relay with a local Firebase stand-in. They need no cloud credentials.
 - `tools/github/ci.sh release` builds the release variants and the benchmark APK, checks the app sizes and contents, and verifies the notices. Run `python3 tools/licenses.py` after changing dependencies and review the diff.
-- `tools/github/ci.sh full` runs the full app unit suite with a longer timeout. CI runs it nightly and on manual dispatch in 12 parallel jobs. Reproduce one job with `tools/github/ci.sh full-3/12`. Settings uses two jobs, for example `tools/github/ci.sh settings-1/2`. `tools/github/ci.sh composer` runs the full composer suite in a single job. Omit the suffix to run the entire suite locally. Tests that need a live server or a picture directory skip when these are absent.
+- Every pull request runs the repository and relay tests. Documentation-only changes can skip the Android jobs. If the remaining changes are all under individual modules’ `src/test/` directories, CI runs the usual jobs for those modules, including every shard of each selected suite. App code changes, shared test fixtures, unknown paths and pushes to `main` run all the regular jobs. If the checked-out merge doesn't match the pull request, CI runs them all too.
+- CI splits each of `ui`, `thread`, `composer` and `settings` into two jobs. Run `tools/github/ci.sh thread-1/2` to reproduce the first half, or `tools/github/ci.sh thread` to run both halves locally.
+- `tools/github/ci.sh full` runs the full app unit suite with a longer timeout. CI runs it nightly and on manual dispatch in 12 parallel jobs. Reproduce one job with `tools/github/ci.sh full-3/12`. Tests that need a live server or a picture directory skip when these are absent.
+- To time folded and expanded histories on the same machine, run `VITA_MEASURE_FOLDING=1 ./gradlew :protocol:test --tests '*TurnFoldsTest' --rerun --info`. The test checks the rows and amount of work independently of machine speed.
+- Classes that only render pictures skip Android startup unless `VITA_PICTURES` points to an output folder. To draw the permission menu, create a fresh folder with `out="$(mktemp -d)"` and run `VITA_PICTURES="$out" ./gradlew :feature:composer:testDebugUnitTest --tests '*AccessDarkPictures' --rerun`. Look in `$out` for the frames. Tests that check on-screen pixels still run by default.
 - `tools/readme/generate.sh` redraws the [README pictures](docs/images/) with Robolectric and invented data. Run it from a clean checkout before updating the pictures. Check the result in both themes.
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
@@ -56,6 +60,14 @@ OS build, display mode, compilation mode, thread, scroll parameters and iteratio
 Expand Settled on Home if recent threads fit on one screen. Keep the device viewer
 disconnected during the run because Android allows only one automation service.
 
+To keep benchmark data separate from an installed release, build `:app:assembleTrial`,
+pair the trial with the test server, and add `-e vitaVariant trial` to the runner.
+Use the trial package in the process filter in `tools/display_frames.sql`.
+Add `-e vitaMemory true` to measure peak memory. Collect energy separately on a
+phone with power rails using `-e vitaEnergy true` and a long scroll run. AndroidX
+needs multiple samples per rail, which short traces can lack. Energy includes
+the whole device. Compare the same gesture duration, brightness and charging state.
+
 The check requires all four workloads and at least two iterations of 100 frames each.
 Use `--only scrollConversation` for a diagnostic comparison. Investigate a CPU p95 increase
 above 10% plus 0.5 ms, a missed deadline rate increase above two percentage points,
@@ -64,6 +76,8 @@ does not establish a sustained refresh rate. Check the Perfetto presentation int
 `trace_processor_shell -q tools/display_frames.sql capture.perfetto-trace`.
 Use a trace containing Android FrameTimeline data. The query matches the activity
 surface to actual display frames and excludes independent decorative surfaces.
+It limits the result to the benchmark’s `measureBlock` slices when present. Setup
+and gaps between iterations are excluded. Unmarked traces use the full capture.
 Zero intervals or unmatched frames indicate insufficient trace coverage. Gaps
 include deliberate pauses between gestures. Inspect the trace before treating a
 long gap as a stall.

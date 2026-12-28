@@ -105,7 +105,7 @@ internal fun ChangesSheet(original: String, suggested: String, onOriginal: () ->
         }
         ButtonPair(
             back = { place -> Button(stringResource(R.string.composer_use_original), place, Tone.Quiet) { close(); onOriginal() } },
-            ahead = { place -> Button(stringResource(R.string.composer_apply), place) { close(); onApply() } },
+            ahead = { place -> Button(stringResource(R.string.composer_use_suggestion), place) { close(); onApply() } },
             modifier = Modifier.padding(horizontal = 24.dp),
         )
     }

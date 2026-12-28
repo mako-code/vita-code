@@ -1,6 +1,7 @@
 package dev.mako.vita.code.review.pull
 
 import android.annotation.SuppressLint
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Box
@@ -328,25 +330,40 @@ private fun HtmlArtifact(model: PullModel, page: Int, artifact: Artifact) {
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun SealedHtml(html: String, modifier: Modifier = Modifier) = Box(modifier) {
-    // What a stranger wrote runs here. It may not, while a preview has a way into a computer's localhost.
+fun SealedHtml(html: String, modifier: Modifier = Modifier) = Box(modifier) { key(html) {
+    var lost by remember { mutableStateOf(false) }
     val page = remember { arrayOfNulls<WebView>(1) }
-    OffTheLocalRoute(end = { page[0]?.destroy(); page[0] = null }) { AndroidView(
-    factory = { context ->
-        WebView(context).also { page[0] = it }.apply {
-            settings.javaScriptEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.domStorageEnabled = false
-            settings.cacheMode = WebSettings.LOAD_NO_CACHE
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+    fun release(view: WebView) {
+        if (page[0] !== view) return
+        page[0] = null
+        view.destroy()
+    }
+    if (lost) Trouble(say(R.string.review_page_failed)) { lost = false }
+    // What a stranger wrote runs here. It may not, while a preview has a way into a computer's localhost.
+    else OffTheLocalRoute(end = { page[0]?.let { release(it) } }) { AndroidView(
+        factory = { context ->
+            WebView(context).also { page[0] = it }.apply {
+                settings.javaScriptEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.domStorageEnabled = false
+                settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+
+                    // Unhandled, Android ends the whole app with the page.
+                    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                        if (page[0] !== view) return true
+                        release(view)
+                        lost = true
+                        return true
+                    }
+                }
             }
-        }
-    },
-    modifier = Modifier.fillMaxSize(),
-    update = { if (it.tag != html) { it.tag = html; it.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } },
-    onRelease = { it.destroy(); page[0] = null },
-) }
-}
+        },
+        modifier = Modifier.fillMaxSize(),
+        update = { if (it.tag != html) { it.tag = html; it.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } },
+        onRelease = { release(it) },
+    ) }
+} }

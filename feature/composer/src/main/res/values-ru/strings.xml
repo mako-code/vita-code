@@ -388,7 +388,7 @@
     <string name="composer_not_started">Не удалось запустить задачу</string>
     <string name="composer_not_started_kept">Ваш текст и файлы на месте.</string>
     <string name="composer_what_should_happen">Что нужно сделать?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Агенты работают на ваших компьютерах. Чтобы начать, подключите один из них.</string>
+    <string name="composer_pair_instructions">Отсканируйте QR-код в T3 Code или вставьте ссылку для сопряжения.</string>
     <string name="composer_did_not_answer_in_time">%1$s не ответил вовремя.</string>
     <string name="composer_could_not_start_without_a_project">Не удалось начать без проекта. %1$s</string>
     <string name="composer_choose_a_project_first">Сначала выберите проект.</string>
@@ -405,6 +405,10 @@
     <string name="composer_project">Проект</string>
     <string name="composer_computer_2">Компьютер</string>
     <string name="composer_model_3">Модель</string>
+    <string name="composer_permissions">Разрешения</string>
+    <string name="composer_mode_asks">Сначала спрашивает</string>
+    <string name="composer_mode_edits">Правит сам</string>
+    <string name="composer_mode_auto">Авто</string>
     <string name="composer_what_the_agent_may_do">Что можно агенту</string>
     <string name="composer_unfolded">развёрнуто</string>
     <string name="composer_folded">свёрнуто</string>
@@ -726,6 +730,7 @@
     <string name="composer_left_until">Осталось %1$s до %2$s</string>
     <string name="composer_send_later">Отправить позже</string>
     <string name="composer_when_should_it_start">Когда начать?</string>
+    <string name="composer_live_progress">Ход работы</string>
     <string name="composer_now">Сейчас</string>
     <string name="composer_when_back">Когда %1$s снова будет на связи</string>
     <string name="composer_choose_a_time">Выбрать время</string>

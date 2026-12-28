@@ -42,6 +42,7 @@ import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.data.CrashLog
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.Prefs
 import java.io.File
@@ -53,6 +54,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -117,7 +119,7 @@ class FeedGuardTest {
         guard.begin { restarts++ }
         ahead = Ahead()
         list = LazyListState(0, 0, ahead)
-        val lines = List(10) { Line.Handover(if (it == at) "bad" else "row $it", "") }
+        val lines = List(10) { Line.Merged(if (it == at) "bad" else "row $it") }
         controller.get().setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 LazyColumn(Modifier.fillMaxWidth().height(400.dp).guardedBy(guard), list) {
@@ -146,6 +148,43 @@ class FeedGuardTest {
         val window = controller.get().window.decorView
         roots(window).forEach { it.measureAndLayoutForTest() }
         if (window.width > 0) window.draw(Canvas(Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)))
+    }
+
+    @Test fun `leaving a chat releases its activity after another chat takes over recovery`() {
+        controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val second = FeedGuard()
+        var firstOpen by mutableStateOf(true)
+        var secondOpen by mutableStateOf(false)
+        var reopened by mutableStateOf(false)
+        controller.get().setContent {
+            if (firstOpen) Rescue(guard)
+            if (secondOpen) Rescue(second)
+            if (reopened) Rescue(second)
+        }
+        frames(2)
+        assertNotNull(guard.restart)
+        secondOpen = true
+        frames(2)
+        val rescue = CrashLog.rescue
+        assertNotNull(rescue)
+        firstOpen = false
+        frames(2)
+        assertNull(guard.restart)
+        assertSame(rescue, CrashLog.rescue)
+        assertNotNull(second.restart)
+
+        // The same thread can be opened in a new activity before the old one goes away.
+        reopened = true
+        frames(2)
+        val replacement = second.restart
+        assertNotNull(replacement)
+        secondOpen = false
+        frames(2)
+        assertSame(replacement, second.restart)
+        reopened = false
+        frames(2)
+        assertNull(second.restart)
+        assertNull(CrashLog.rescue)
     }
 
     private fun onlyTheRowIsMissing(vararg others: String) {

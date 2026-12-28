@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.ui.CardPlace
 import dev.mako.vita.protocol.ArtifactTemplate
 import dev.mako.vita.protocol.Attachment
+import dev.mako.vita.protocol.ExecutionNode
 import dev.mako.vita.protocol.FeedActivity
 import dev.mako.vita.protocol.FeedEntry
 import dev.mako.vita.protocol.FeedRun
@@ -13,7 +14,9 @@ import dev.mako.vita.protocol.FileQuote
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.MessageAttribution
+import dev.mako.vita.protocol.ModelSwitch
 import dev.mako.vita.protocol.TaskList
+import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ToolCallVisibility
 import kotlinx.serialization.json.JsonObject
 
@@ -65,12 +68,13 @@ internal sealed interface Line {
     data class Template(override val key: String, val messageId: String, val template: ArtifactTemplate) : Line
 
     /** The next message goes to another agent, named [to], which gets this conversation handed over. */
-    data class Handover(override val key: String, val to: String) : Line
+    data class Handover(override val key: String, val change: ModelSwitch) : Line
 
     /** A fork gave back what it knows, and the next message takes it along. */
     data class Merged(override val key: String) : Line
 
     data class PlanActions(override val key: String, val itemId: String) : Line
+    data class Steps(override val key: String, val plan: TaskList, val live: Boolean) : Line
 
     /** Something the user, or something in the user's place, sent. */
     data class Sent(
@@ -128,10 +132,23 @@ internal sealed interface Line {
 
 /** Where a message is that the thread does not know yet. */
 @Immutable
-internal data class Pending(val entryId: String, val sending: Boolean, val waiting: Boolean) {
+internal data class Pending(val entryId: String, val createdAt: Long, val sending: Boolean, val waiting: Boolean) {
     companion object {
-        fun of(entry: Outgoing, sending: Boolean, offline: Boolean) = Pending(entry.id, sending, offline)
+        fun of(entry: Outgoing, sending: Boolean, offline: Boolean) = Pending(entry.id, entry.createdAt, sending, offline)
     }
+}
+
+/** One immutable key index serves the next update and every scroll lookup for this snapshot. */
+internal class IndexedLines(
+    private val rows: List<Line> = emptyList(),
+    val positions: Map<String, Int> = emptyMap(),
+) : AbstractList<Line>(), RandomAccess {
+    override val size: Int get() = rows.size
+    override fun get(index: Int): Line = rows[index]
+    operator fun get(key: String): Line? = positions[key]?.let(rows::get)
+
+    fun sameOrder(lines: List<Line>): Boolean =
+        size == lines.size && lines.indices.all { rows[it].key == lines[it].key }
 }
 
 @Immutable
@@ -141,7 +158,9 @@ internal data class FeedView(
     val live: Boolean = false,
     val working: Boolean = false,
     val latest: FeedRun? = null,
-    val tasks: TaskList? = null,
+    val providerRoot: ExecutionNode? = null,
+    val plans: ThreadPlans? = null,
+    val earlierSteps: Boolean = false,
     val visibility: ToolCallVisibility = ToolCallVisibility.showAll,
     val hasFolds: Boolean = false,
     /** The newest message of the user, for opening there and for following a sent one. */
@@ -160,9 +179,24 @@ internal data class FeedView(
     /** From when the page is seen again until the computer has told what was missed. What is new in it came while nobody saw it. */
     val late: Boolean = false,
 ) {
-    private val places by lazy(LazyThreadSafetyMode.PUBLICATION) { HashMap<String, Int>(lines.size * 2).also { map -> lines.forEachIndexed { index, line -> map[line.key] = index } } }
+    val tasks: TaskList? get() = plans?.latest
+    /** What belongs in Now. A previous plan stays accessible from its message and the title menu. */
+    val currentSteps: TaskList? get() = when {
+        working -> plans?.active
+        earlierSteps -> null
+        else -> tasks
+    }
+    val activeSteps: TaskList? get() = if (live && working) plans?.active else null
+
+    private val places by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        (lines as? IndexedLines)?.positions ?: HashMap<String, Int>(lines.size * 2).also { map ->
+            lines.forEachIndexed { index, line -> map[line.key] = index }
+        }
+    }
 
     fun indexOf(key: String): Int? = places[key]
+
+    fun ownerOf(key: String): String? = indexOf(key)?.let { keyOwner(lines[it]) }
 
     /** The first line of what the agent said in the message, or the plan, [id]. */
     fun beginningOf(id: String): String? = lines.firstOrNull { it is Line.Block && it.messageId == id || it is Line.Pictures && it.messageId == id || it is Line.Template && it.messageId == id }?.key
@@ -182,6 +216,7 @@ internal data class FeedView(
         is Line.Template -> with(line.messageId)
         is Line.Files -> with(line.key.removeSuffix(":files"))
         is Line.PlanActions -> with(line.itemId)
+        is Line.Steps -> of(line.plan.runId)
         is Line.Actions -> of(line.runId)
         is Line.Step -> of(line.activity.runId)
         is Line.Inspections -> of(line.members.first().runId)

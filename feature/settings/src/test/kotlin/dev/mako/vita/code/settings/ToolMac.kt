@@ -14,8 +14,9 @@ import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
+import java.lang.ref.WeakReference
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -28,21 +29,25 @@ internal fun until(what: String, met: () -> Boolean) {
     error("Never: $what")
 }
 
+/** Keeps neither alive: what a computer answers often leads back to the test and its page. */
+private val playing = WeakHashMap<Graph, MutableList<WeakReference<StandInMac>>>()
+
+/** The test computers this app is connected to. */
+internal val Graph.played: List<StandInMac> get() = playing[this].orEmpty().mapNotNull { it.get() }
+
 /** Connect the app to a test computer. A second host can be added to exercise a shared setting. */
 internal fun Graph.follows(mac: StandInMac, label: String = StandInMac.Label, append: Boolean = false, waitForScopes: Boolean = true): EnvironmentConnection {
-    until("the saved computers") { environments.connections.value != null }
+    playing.getOrPut(this) { ArrayList() }.add(WeakReference(mac))
     val http = OkHttpClient()
-    fun part(name: String) = environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(environments)
+    val cache = environments.javaClass.getDeclaredField("cache").apply { isAccessible = true }.get(environments)
     val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
     val yes: () -> Boolean = { true }
     val saved: () -> Unit = {}
     val host = make.newInstance(
         SavedEnvironment(mac.id, label, listOf(SavedRoute.paired(mac.url.toHttpUrl(), Credential.Bearer("stand-in")))), http, http.newBuilder().readTimeout(0, TimeUnit.SECONDS).build(),
-        SoftwareDpopKey.generate(), ClientIdentity("Vita test", "0.0.1", false), connect, yes, part("cache"), scope, saved,
+        SoftwareDpopKey.generate(), ClientIdentity("Vita test", "0.0.1", false), connect, yes, cache, scope, saved,
     ) as EnvironmentConnection
-    @Suppress("UNCHECKED_CAST")
-    val connections = part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>
-    connections.value = if (append) connections.value.orEmpty() + host else listOf(host)
+    installTestComputers(listOf(host), append)
     host.start()
     until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && (!waitForScopes || host.scopes.value != null) }
     return host

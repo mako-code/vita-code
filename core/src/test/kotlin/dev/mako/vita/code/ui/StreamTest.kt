@@ -90,12 +90,13 @@ abstract class StreamStand {
     internal val odd = listOf(0.9f, 3.1f, 3.9f, 6.6f, 9.4f, 10.1f, 13.2f, 14.0f, 17.3f, 19.4f, 20.2f, 23.5f)
 
     /** The mean of all three colors in a part of the picture, in dp. */
-    internal fun Bitmap.mean(top: Float, bottom: Float, side: Float = 0f): Float {
+    internal fun Bitmap.mean(top: Float, bottom: Float, side: Float = 0f): Float = points().mean(top, bottom, side)
+    internal fun Points.mean(top: Float, bottom: Float, side: Float = 0f): Float {
         val dp = width / 412f
         var sum = 0L
         var count = 0
         for (y in (top * dp).toInt() until (bottom * dp).toInt() step 2) for (x in (side * dp).toInt() until ((412 - side) * dp).toInt() step 3) {
-            val p = getPixel(x, y)
+            val p = this[x, y]
             sum += (p shr 16 and 255) + (p shr 8 and 255) + (p and 255)
             count += 3
         }
@@ -115,8 +116,12 @@ class StreamTest : StreamStand() {
         words = false
         val room = room()
         room.millis(1_500)
-        val calm = List(480) { room.frames(6); room.picture().mean(26f, 129f) }.span()
-        println("~~ without any step: %.1f to %.1f, within half a second %.1f".format(calm.first, calm.second, calm.third))
+        room.draw()
+        // Only said to whoever looks at the pictures. The time goes by all the same, so the steps come at the same moments of the wave.
+        if (System.getenv("VITA_PICTURES") != null) {
+            val calm = List(480) { room.frames(6); room.points().mean(26f, 129f) }.span()
+            println("~~ without any step: %.1f to %.1f, within half a second %.1f".format(calm.first, calm.second, calm.third))
+        } else room.frames(480 * 6)
         val wave = ArrayList<Float>()
         val card = ArrayList<Float>()
         for (round in 0 until 2) {
@@ -125,7 +130,7 @@ class StreamTest : StreamStand() {
             for (frame in 0 until 480) {
                 if (told < odd.size && frame / 20f >= odd[told]) { body.step(1 + told % 3); told++ }
                 room.frames(6)
-                val now = room.picture()
+                val now = room.points()
                 wave += now.mean(26f, 129f)
                 card += now.mean(194f, 354f, 22f)
             }
@@ -180,8 +185,8 @@ class StreamTest : StreamStand() {
         var apart = 0
         repeat(40) {
             room.millis(700)
-            val now = card()
-            fun half(from: Int, top: Float, bottom: Float): Float { val part = Bitmap.createBitmap(now, from, 0, 180, now.height); var sum = 0f; for (y in top.toInt() until bottom.toInt() step 2) for (x in 0 until 180 step 3) sum += Color(part.getPixel(x, y)).luminance(); return sum }
+            val now = room.points()
+            fun half(from: Int, top: Float, bottom: Float): Float { var sum = 0f; for (y in top.toInt() until bottom.toInt() step 2) for (x in 0 until 180 step 3) sum += Color(now[from + x, y]).luminance(); return sum }
             val wave = half(22, 20f, 140f) / half(210, 20f, 140f)
             val mirror = half(22, 193f, 280f) / half(210, 193f, 280f)
             if (wave > 1.25f || wave < 0.8f) if ((wave > 1f) == (mirror > 1f)) same++ else apart++
@@ -276,9 +281,9 @@ class StreamTest : StreamStand() {
             var worst = 21f
             repeat(4) {
                 body.step(3); room.millis(450)
-                val now = room.picture()
+                val now = room.points()
                 for (y in 204 until 350 step 3) for (x in 30 until 382 step 4) {
-                    val (light, low) = listOf(muted.luminance(), Color(now.getPixel(x, y)).luminance()).sortedDescending()
+                    val (light, low) = listOf(muted.luminance(), Color(now[x, y]).luminance()).sortedDescending()
                     worst = minOf(worst, (light + 0.05f) / (low + 0.05f))
                 }
             }

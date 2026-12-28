@@ -33,7 +33,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -42,11 +41,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.timePattern
 import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.PictureFrom
 import dev.mako.vita.code.ui.PictureGround
@@ -54,6 +54,7 @@ import dev.mako.vita.code.ui.PictureMemory
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.edgeFade
+import dev.mako.vita.code.ui.learn
 import dev.mako.vita.code.ui.loadFrom
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.menuOrigin
@@ -155,7 +156,7 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
     val time = remember(picture.at) { clockTime(picture.at) }
     val spoken = listOfNotNull(name, picture.label, picture.said, time).joinToString(", ")
     Box(
-        modifier.menuOrigin(origin).clip(shape).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(
+        modifier.menuOrigin(origin).clip(shape).background(colors.raised).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(
             if (acts == null) Modifier else Modifier.semantics { contentDescription = spoken }.touchRow(label = from?.let(::loadFrom) ?: say(if (seen == Shown.Away || seen == Shown.Gone) R.string.thread_try_again else R.string.thread_view), inset = 0.dp, covered = true, onLongPress = { acts.menu(top, origin) }) {
                 when {
                     from != null -> host?.pictureHosts?.show(from)
@@ -173,9 +174,15 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
         val look = remember(copy, seen) { memory.look(copy.name) }
         when {
             from != null -> PictureFrom(from, Modifier.fillMaxSize())
-            seen == Shown.Gone || seen == Shown.Away && look == null -> Box(Modifier.fillMaxSize().background(colors.raised), contentAlignment = Alignment.Center) {
-                // Of a computer that is away, the page says so once.
-                if (!small && (seen == Shown.Gone || host?.connection?.link?.value == Link.Online)) Text(say(if (seen == Shown.Gone) R.string.thread_gallery_gone else R.string.thread_image_unavailable), Vita.type.small.copy(textAlign = TextAlign.Center), Modifier.padding(8.dp).clearAndSetSemantics { }, color = colors.muted, maxLines = 5)
+            seen == Shown.Gone || seen == Shown.Away -> Box(Modifier.fillMaxSize().background(colors.raised), contentAlignment = Alignment.Center) {
+                // A remembered blur alone looks like a download that never finishes. Offer a
+                // retry even in the header strip, but not on the non-interactive Home card.
+                if (acts != null && (seen == Shown.Gone || connection?.link?.value == Link.Online)) {
+                    Column(Modifier.padding(8.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Refresh, size = 20.dp, color = colors.muted)
+                        if (!small) Text(say(R.string.thread_try_again), Vita.type.small.copy(textAlign = TextAlign.Center), color = colors.ink, maxLines = 3)
+                    }
+                } else if (look != null) PictureGround(look, shape)
             }
             else -> {
                 // It stays until the picture lies over it, or the place would go dark for a moment.
@@ -183,10 +190,17 @@ internal fun Tile(tile: WallTile, acts: WallActs?, modifier: Modifier, small: Bo
                 LaunchedEffect(seen) { if (seen == Shown.There) { delay(220); covered = true } }
                 if (!covered) PictureGround(look, shape)
                 if (seen != Shown.Away) key(tries) {
-                    AsyncImage(
+                    PictureImage(
                         remember(copy) { copy.request(context, graph) }, null, Modifier.fillMaxSize().then(if (cut && !small) Modifier.edgeFade(colors.ground, bottom = 36.dp) else Modifier),
-                        alignment = if (cut || tile.pile.size > 1) Alignment.TopCenter else Alignment.Center, contentScale = ContentScale.Crop,
-                        onSuccess = { seen = Shown.There },
+                        alignment = if (cut || tile.pile.size > 1) Alignment.TopCenter else Alignment.Center, contentScale = TileScale,
+                        onSuccess = { result ->
+                            seen = Shown.There
+                            // A hit on an older disk or memory copy bypasses thumbnail creation.
+                            if (picture.size == null && memory.look(copy.name) == null) {
+                                val image = result.result.image
+                                memory.learn(copy.name, image, IntSize(image.width, image.height))
+                            }
+                        },
                         onError = {
                             val read = copy.read
                             if (it.result.throwable is PictureGone) seen = Shown.Gone

@@ -51,6 +51,7 @@ import dev.mako.vita.code.ui.theme.Vita
 internal class MenuScene(still: Boolean = false, private val rows: Int = 6, private val whole: Boolean = false) {
     var dark by mutableStateOf(true)
     var rtl by mutableStateOf(false)
+    var refreshOpenMenu by mutableStateOf(false)
     var font by mutableStateOf(1f)
     val done = mutableListOf<String>()
     val menus = Menus()
@@ -72,6 +73,7 @@ internal class MenuScene(still: Boolean = false, private val rows: Int = 6, priv
         val origin = rememberOrigin()
         val menus = LocalMenus.current
         val menu = if (whole) whole(index) else menu(index)
+        if (refreshOpenMenu) menus.Follow(origin, confirmationKey = index) { menu }
         CompositionLocalProvider(LocalOrigin provides origin) {
             Row(
                 Modifier.listCard(CardPlace(index == 0, index == rows - 1), 56.dp).fillMaxWidth().touchRow(onLongPress = { menus.open(menu, origin) }) { done += "opened $index" }.menuOrigin(origin).padding(horizontal = 24.dp, vertical = 12.dp),

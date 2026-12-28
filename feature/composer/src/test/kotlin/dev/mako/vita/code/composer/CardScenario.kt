@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
@@ -57,7 +59,7 @@ internal abstract class CardTest(look: String = "") : WritingTest(look = look) {
 
     val now = NowState()
 
-    fun open(thread: String = Session, parts: String = "{}") = with(stage) {
+    fun open(thread: String = Session, parts: String = "{}", chip: String = "Opus 5.6") = with(stage) {
         mac.thread("t", thread, parts)
         show {
             Box(Modifier.fillMaxSize()) {
@@ -65,7 +67,7 @@ internal abstract class CardTest(look: String = "") : WritingTest(look = look) {
                 Box(Modifier.align(Alignment.BottomCenter)) { ChatDock(host.id, "t", host.thread("t"), now) }
             }
         }
-        until("the chip") { words().any { "Opus 5.6" in it } }; turn(400)
+        until("the chip") { words().any { chip in it } }; turn(400)
     }
 
     fun offer(favorites: String, vararg agents: String = arrayOf(claude, codex, neon)) { mac.config = offers(favorites, *agents); stage.turn(500) }
@@ -146,6 +148,291 @@ internal class ModelCardTest : CardTest() {
     }
 }
 
+/** Only the next message can switch the account, even where the model stays the same. */
+internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
+    private val chat = StandInMac.provider("managed", "codex", "ChatGPT - Work", """"models":[${model("astra", "GPT-6.3-Astra")}]""")
+    private val work = StandInMac.provider("work", "codex", "Work CLI", """"models":[${model("astra", "GPT-6.3-Astra")}],${limits(36, 3)}""")
+    private val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"work"}"""
+
+    /** Sample the ribbon beside or above the level, away from the words and the slider. */
+    private fun checkWave(last: String) = with(stage) {
+        val slider = place("Reasoning")
+        assertEquals("the whole slider clears the keyboard", lies("Reasoning").height, slider.height, 1f)
+        val top = place(last).bottom
+        val left = slider.center.x
+        assertTrue("the wave has room between the account and slider", top < slider.top)
+        val waveHeight = (slider.top - top).toInt()
+        val pixels = Bitmap.createBitmap((slider.width * 0.4f).toInt(), (slider.bottom - top).toInt(), Bitmap.Config.ARGB_8888)
+        try {
+            window().draw(Canvas(pixels).apply { translate(-left, -top) })
+            val samples = IntArray(pixels.width * waveHeight)
+            pixels.getPixels(samples, 0, pixels.width, 0, 0, pixels.width, waveHeight)
+            val lit = samples.count { android.graphics.Color.green(it) - android.graphics.Color.red(it) > 20 }
+            assertTrue("there is a wave above the slider, found $lit lit pixels", lit > samples.size / 100)
+            // At High the white thumb sits in the right half. The scroll fade must not dim its lower edge.
+            val low = waveHeight + (slider.height * 0.76f).toInt()
+            val brightest = (0 until pixels.width).maxOf { android.graphics.Color.red(pixels.getPixel(it, low)) }
+            assertTrue("the slider thumb is clear of the fade, brightest red channel was $brightest", brightest >= 250)
+        } finally {
+            pixels.recycle()
+        }
+    }
+
+    @Test fun `a slow drag only saves the reasoning level where it ends`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val bar = place("Reasoning")
+        fun point(action: Int, x: Float) = finger(action, bar.left + x * bar.width, bar.center.y)
+        point(MotionEvent.ACTION_DOWN, 0.63f)
+        point(MotionEvent.ACTION_MOVE, 0.13f)
+        turn(100)
+        point(MotionEvent.ACTION_CANCEL, 0.13f)
+        turn(550)
+        assertTrue("an interrupted slide saves nothing", saved().isEmpty())
+        point(MotionEvent.ACTION_DOWN, 0.63f)
+        point(MotionEvent.ACTION_MOVE, 0.4f)
+        turn(600)
+        assertTrue("a pause in the middle must not change the chat", saved().isEmpty())
+        point(MotionEvent.ACTION_MOVE, 0.13f)
+        turn(600)
+        assertTrue("the choice waits for release", saved().isEmpty())
+        point(MotionEvent.ACTION_UP, 0.13f)
+        until("the final choice") { saved().isNotEmpty() }
+        val model = mac.asked("thread.model-selection.set").single()["modelSelection"].obj()!!
+        assertEquals("codex", model["instanceId"].str())
+        assertEquals("low", model["options"].arr()!!.first { it.obj()!!["id"].str() == "effort" }.obj()!!["value"].str())
+    }
+
+    @Test fun `the model chip previews effort and a cancelled slide changes nothing`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val chip = place("Model:").center
+        fun drag(end: Int) {
+            finger(MotionEvent.ACTION_DOWN, chip.x, chip.y)
+            turn(750)
+            finger(MotionEvent.ACTION_MOVE, chip.x + 185f, chip.y)
+            turn(600)
+            assertTrue("the chip follows the finger: ${spoken()}", sees("Model: GPT-6.3-Astra, Max"))
+            assertTrue("no update while held", saved().isEmpty())
+            finger(end, chip.x + 185f, chip.y)
+            turn(650)
+        }
+        drag(MotionEvent.ACTION_CANCEL)
+        assertTrue("cancelled", saved().isEmpty() && sees("Model: GPT-6.3-Astra, High"))
+        drag(MotionEvent.ACTION_UP)
+        until("the released value is saved") { saved().isNotEmpty() }
+        assertEquals(listOf("astra"), saved())
+        assertTrue(sees("Model: GPT-6.3-Astra, Max"))
+    }
+
+    @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
+        val failed = """{
+            "runs":[{"id":"r","ordinal":1,"status":"failed","providerInstanceId":"codex","requestedAt":"${StandInMac.Then}"}],
+            "turnItems":[{"id":"e","type":"error","threadId":"t","runId":"r","ordinal":2,"status":"failed",
+                "updatedAt":"${StandInMac.Then}","failure":{"class":"usage_limit","message":"Limit reached"}}]
+        }"""
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, failed, "GPT-6.3-Astra")
+        until("limit") { sees("Codex reached its limit") }
+        keyboard(true)
+        turn(350)
+        card()
+        val personal = place("GPT-6.3-Astra, Codex")
+        val managed = place("GPT-6.3-Astra, ChatGPT - Work")
+        val cli = place("GPT-6.3-Astra, Work CLI")
+        assertTrue("accounts stay in separate rows", personal.height > 0 && personal.bottom <= managed.top && managed.bottom <= cli.top)
+        assertEquals("the CLI account clears the keyboard", personal.height, cli.height, 1f)
+        touched("GPT-6.3-Astra, Work CLI, 64% left")
+        turn(700)
+        assertEquals("work", draft().model?.instanceId)
+        checkWave("GPT-6.3-Astra, Work CLI")
+        shot("account-wave")
+        val bar = place("Reasoning")
+        finger(MotionEvent.ACTION_DOWN, bar.right - 20f, bar.center.y)
+        turn(20)
+        finger(MotionEvent.ACTION_UP, bar.right - 20f, bar.center.y)
+        turn(500)
+        assertTrue("the live session must not change", saved().isEmpty())
+        assertFalse("limit controls stay out of the picker", sees("Codex reached its limit"))
+        shut()
+        type("Continue")
+        assertTrue("the chosen account stays visible", sees("Work CLI"))
+        assertTrue("the old limit belongs to the old account", sees("Codex reached its limit"))
+        tap("Send")
+        until("delivered") { mac.asked("message.dispatch").isNotEmpty() }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("Continue", sent["text"].str())
+        val model = sent["modelSelection"].obj()!!
+        assertEquals("work", model["instanceId"].str())
+        assertEquals("astra", model["model"].str())
+        assertEquals("max", model["options"].arr()!!.first { it.obj()!!["id"].str() == "effort" }.obj()!!["value"].str())
+    }
+
+    @Test fun `choosing an account before typing keeps the picker in view until send`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val account = "GPT-6.3-Astra, Work CLI"
+        touched("$account, 64% left")
+        turn(350)
+        val heading = place("All models").height
+        val height = place(account).height
+        assertTrue("the account is visible before typing", height > 0 && heading > 0)
+        type("Continue")
+        keyboard(true)
+        turn(600)
+        assertEquals("All models stays above the account rows", heading, place("All models").height, 1f)
+        assertEquals("the first choice stays on screen", height, place("GPT-6.3-Astra, Codex").height, 1f)
+        assertEquals("the whole selected row stays on screen", height, place(account).height, 1f)
+        assertEquals("work", draft().model?.instanceId)
+        tap("Send")
+        until("the message leaves and the picker closes") { mac.asked("message.dispatch").isNotEmpty() && !sees("All models") }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("Continue", sent["text"].str())
+        assertEquals("work", sent["modelSelection"].obj()!!["instanceId"].str())
+    }
+
+    @Test fun `typing keeps the lower controls visible after scrolling to them`() = with(stage) {
+        offer("neon:neon codex:astra managed:astra", neon, codex, chat, work)
+        val active = row.dropLast(1) + ""","activeProviderThreadId":"pt"}"""
+        val linked = """{"id":"pt","appThreadId":"t","instanceId":"codex","supportsProviderSwitchingViaHandoff":true}"""
+        open(active, """{${StandInMac.Finished},"providerThreads":[$linked]}""", "GPT-6.3-Astra")
+        card()
+        val account = "GPT-6.3-Astra, Work CLI"
+        val end = "Plan first"
+        assertTrue("with an empty draft both ends fit", place("All models").height > 0 && place(end).height == lies(end).height)
+        type("Check the layout.\nCheck the spacing.\nTry a narrow phone.\nTest the keyboard.\nReport any problems.")
+        turn(450)
+        assertTrue("the longer draft requires scrolling", place(end).height == 0f)
+        drag(account, -290f)
+        turn(350)
+        val height = place(end).height
+        assertTrue("scrolled to the bottom", height > 0 && place("All models").height == 0f)
+        type("Continue")
+        keyboard(true)
+        turn(600)
+        assertEquals("the bottom stays visible", height, place(end).height, 1f)
+        drag(end, 420f)
+        turn(400)
+        assertTrue("can scroll back to the model list", place("All models").height > 0)
+        checkWave(account)
+        shot("mixed-wave")
+    }
+
+    @Test fun `a sign out while waiting returns the message without trying either account`() = with(stage) {
+        offer("codex:astra work:astra", codex, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val message = OutgoingMessage(text = "Continue", model = ModelSelection("work", "astra"), compactFirst = true)
+        val entry = wait { graph.outbox.send(host.id, "t", message, held = true) }
+        offer("codex:astra work:astra", codex, work.replace("\"authenticated\"", "\"unauthenticated\""))
+        until("sign out") { host.config.value?.providers?.last()?.auth?.status == "unauthenticated" }
+        wait { graph.outbox.hold(entry.id, false) }
+        until("delivery resolved") { graph.outbox.entries.value.none { it.id == entry.id } }
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+        assertEquals(message.text, draft().string)
+        assertEquals(message.model, draft().model)
+        val issue = "Work CLI is signed out."
+        assertEquals(issue, graph.outbox.refusalOf(entry.id))
+        until("the reason and the recovery action") { sees(issue) && sees("Choose a model") }
+        assertEquals(1, words().count { it == issue })
+        assertFalse(sees("Message not sent. Draft saved."))
+        assertFalse(canTap("Send"))
+        offer("codex:astra work:astra", codex, work)
+        until("the account is ready again") { canTap("Send") }
+        assertFalse(sees(issue))
+        assertTrue(sees("Message not sent. Draft saved."))
+        assertEquals(message.text, draft().string)
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+        tap("Send")
+        until("the explicit retry") { mac.asked("message.dispatch").isNotEmpty() }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("work", sent["modelSelection"].obj()!!["instanceId"].str())
+        assertEquals(message.text, sent["text"].str())
+        until("the saved draft notice leaves") { !sees("Message not sent. Draft saved.") }
+    }
+
+    @Test fun `a sign out during compaction keeps the actual message on the phone`() = with(stage) {
+        offer("codex:astra work:astra", codex, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val held = java.util.concurrent.CountDownLatch(1)
+        mac.answers["message.dispatch"] = {
+            if (it["text"].str() == "/compact") held.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            json("""{"sequence":2}""")
+        }
+        try {
+            val message = OutgoingMessage(text = "Continue", model = ModelSelection("work", "astra"), compactFirst = true)
+            val queued = wait { graph.outbox.send(host.id, "t", message) }
+            until("first compact command") { mac.asked("message.dispatch").isNotEmpty() }
+            offer("codex:astra work:astra", codex, work.replace("\"authenticated\"", "\"unauthenticated\""))
+            until("sign out") { host.config.value?.providers?.last()?.auth?.status == "unauthenticated" }
+            held.countDown()
+            until("delivery resolved") { graph.outbox.entries.value.none { it.id == queued.id } }
+            assertEquals(listOf("/compact"), mac.asked("message.dispatch").map { it["text"].str() })
+            assertEquals(message.text, draft().string)
+            assertEquals(message.model, draft().model)
+
+            until("the recovery action") { canTap("Choose a model") }
+            tap("Choose a model")
+            until("the other account") { words().any { "GPT-6.3-Astra, Codex" in it } }
+            tap("GPT-6.3-Astra, Codex", exact = false)
+            shut()
+            until("ready to retry") { canTap("Send") }
+            assertFalse(sees("Work CLI is signed out."))
+            assertEquals(1, mac.asked("message.dispatch").size)
+            tap("Send")
+            until("retry on Codex") { mac.asked("message.dispatch").size > 1 }
+            val retry = mac.asked("message.dispatch").drop(1).single()
+            assertEquals(message.text, retry["text"].str())
+            assertEquals("codex", retry["modelSelection"].obj()!!["instanceId"].str())
+        } finally { held.countDown() }
+    }
+}
+
+internal class CompactSettingsTest : CardTest("+w320dp-h640dp-320dpi") {
+    @Test fun `secondary choices share two rows and opening a provider option does not change it`() = with(stage) {
+        val options = """
+            $four,
+            {"id":"serviceTier","label":"Service tier","type":"select","options":[
+                {"id":"default","label":"Standard","isDefault":true},{"id":"flex","label":"Flexible"}]},
+            {"id":"cyberAccess","label":"Cyber access","description":"Available with this account.","type":"boolean"}
+        """
+        val personal = StandInMac.provider(
+            "codex", "codex", "Codex",
+            """"models":[{"slug":"astra","name":"GPT-6.3-Astra","capabilities":{"optionDescriptors":[$options]}}]""",
+        )
+        offer("codex:astra", personal)
+        val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"codex","runtimeMode":"approval-required"}"""
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val tier = place("Service tier")
+        val access = place("Cyber access")
+        val permissions = place("What the agent may do")
+        val plan = place("Plan first")
+        assertTrue("the full picker fits", place("All models").height > 0 && plan.height > 0)
+        assertTrue("the provider choices share a row", tier.right < access.left && tier.top == access.top)
+        assertTrue("the chat choices share a row below them", tier.bottom < permissions.top && permissions.right < plan.left && plan.center.y in permissions.top..permissions.bottom)
+        assertTrue("Standard" in states() && "Off" in states())
+        shot("model-buttons")
+        val before = draft().model
+        tap("Cyber access"); turn(450)
+        assertTrue("the provider explains the choice", sees("Available with this account."))
+        assertEquals("opening the control cannot grant access", before, draft().model)
+        tap("Off"); turn(800)
+        tap("Service tier"); turn(450)
+        tap("Flexible"); turn(800)
+        assertTrue("the tier shows its override: ${states()}", "Flexible, Changed from Standard" in states() && canTap("Reset overrides"))
+        assertEquals("the adjacent control stays put", access, place("Cyber access"))
+        assertEquals("the reset action must not push planning out of view", plan, place("Plan first"))
+        tap("Reset overrides"); turn(500)
+        assertTrue("Standard" in states() && "Off" in states() && !sees("Reset overrides"))
+        tap("Plan first"); turn(450)
+        assertEquals(true, draft().plan)
+        assertEquals("the toggle stays under the finger", plan, place("Plan first"))
+        shot("planning-on")
+    }
+}
+
 /** As many tiles as there are favorites. */
 internal class ModelTilesTest : CardTest() {
     @Test
@@ -185,8 +472,9 @@ internal class AllModelsTest : CardTest() {
         tap("Add GPT-6.2-Sol to favorites"); assertTrue(sees("Remove GPT-6.2-Sol from favorites"))
         assertEquals("true", mac.asked("server.updateSettings").last()["patch"].obj()!!["setModelFavorites"].arr()!!.single().obj()!!["favorite"].toString())
         shot("all-star")
-        mac.answers["server.updateSettings"] = { Thread.sleep(400); throw Refusal("ServerSettingsError", "This computer keeps its settings.") }
-        tap("Add GPT-6.1 Terra to favorites"); assertTrue("at once", sees("Remove GPT-6.1 Terra from favorites"))
+        val no = java.util.concurrent.CountDownLatch(1)
+        mac.answers["server.updateSettings"] = { no.await(20, java.util.concurrent.TimeUnit.SECONDS); throw Refusal("ServerSettingsError", "This computer keeps its settings.") }
+        tap("Add GPT-6.1 Terra to favorites"); assertTrue("at once", sees("Remove GPT-6.1 Terra from favorites")); no.countDown()
         until("it is taken back") { sees("Add GPT-6.1 Terra to favorites") }; assertTrue("$toasts", toasts.any { "keeps its settings" in it })
 
         // The back gesture can be held, let go of and finished.
@@ -309,6 +597,13 @@ internal class PlusCardTest : CardTest() {
         finger(MotionEvent.ACTION_UP, aim.x, aim.y); turn(600); assertEquals("@", draft().string); assertFalse("Camera" in words()); draft().clear(); turn(300)
         finger(MotionEvent.ACTION_DOWN, from.x, from.y); turn(30); finger(MotionEvent.ACTION_UP, from.x, from.y); turn(600); assertTrue("a touch opens it", "Camera" in words())
         touch(60f, 60f); assertFalse("a touch beside it closes it", "Camera" in words())
+
+        type("No attachment")
+        plus()
+        until("the attachment menu") { sees("Camera") }
+        tap("Send")
+        until("the message leaves and the menu closes") { mac.asked("message.dispatch").isNotEmpty() && !sees("Camera") }
+        assertEquals("No attachment", mac.asked("message.dispatch").single()["text"].str())
     }
 }
 
@@ -317,7 +612,6 @@ internal class PlusTilesTest : CardTest() {
     @Test
     fun `each missing in turn`() = with(stage) {
         assertEquals(listOf(2, 2), spread((1..4).toList()).map { it.size }); assertEquals(listOf(2, 3), spread((1..5).toList()).map { it.size }); assertEquals(listOf(2, 2, 3), spread((1..7).toList()).map { it.size }); assertEquals(listOf(3, 3), spread((1..6).toList()).map { it.size })
-        assertEquals(listOf("GPT-6.3-\nAstra", "Gemini\n4 Neon", "Opus\n5.6", "GPT-5.3-\nCodex-Spark", "Fable"), listOf("GPT-6.3-Astra", "Gemini 4 Neon", "Opus 5.6", "GPT-5.3-Codex-Spark", "Fable").map(::twoLines))
         val names = listOf("Mention", "Commands", "Secret", "Camera", "Photos", "Files")
         fun item(name: String, value: String? = null) = PlusItem(name, ComposerIcons.At, value) { }
         for (gone in listOf(null, "Secret", "Files", "rows")) {
@@ -348,6 +642,7 @@ internal abstract class CardLook(private val name: String, look: String) : CardT
         shot("look-$name-0-box")
         tap(ids(R.string.composer_add_photos_or_files)); turn(800); shot("look-$name-1-plus")
         tap(words().last { "Opus 5.6" in it }); until("the card") { sees(ids(R.string.composer_all_models)) }; turn(800); shot("look-$name-2-model")
+        assertTrue("the source label fits", entireTextVisible("Claude · ${host.saved.label}") || entireTextVisible("Claude"))
         tap(ids(R.string.composer_all_models)); turn(700); tap("Codex"); turn(700); shot("look-$name-3-all")
         if (!sees("GPT-6-Luna")) readCard()
         assertTrue(sees("GPT-6-Luna"))

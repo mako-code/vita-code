@@ -57,7 +57,7 @@ data class McpSignIn(val server: String, val requested: Boolean = false)
 data class FileTotals(val count: Int = 0, val additions: Int = 0, val deletions: Int = 0)
 
 @Serializable
-data class PlanStep(val id: String, val text: String, val status: String, val durationMs: Long? = null)
+data class PlanStep(val id: String = "", val text: String, val status: String, val durationMs: Long? = null)
 
 @Serializable
 data class Question(
@@ -85,7 +85,6 @@ data class FileChange(val operation: String, val path: String, val oldPath: Stri
 @Serializable
 data class CheckpointFile(val path: String, val kind: String? = null, val additions: Int = 0, val deletions: Int = 0)
 
-internal object StepsOnce : OnceEach<PlanStep>(PlanStep.serializer(), "steps", { it.id })
 internal object ChangedOnce : OnceEach<CheckpointFile>(CheckpointFile.serializer(), "changed files", { it.path })
 internal object AttachmentsOnce : OnceEach<Attachment>(Attachment.serializer(), "attachments", { it.id })
 
@@ -156,7 +155,8 @@ data class TurnItem(
     val senderThreadId: String? = null,
     @Serializable(AttachmentsOnce::class) val attachments: List<Attachment> = emptyList(),
     val context: JsonElement? = null,
-    @Serializable(StepsOnce::class) val steps: List<PlanStep> = emptyList(),
+    // A plan is an ordered snapshot. Some providers omit or reuse step ids.
+    val steps: List<PlanStep> = emptyList(),
     val explanation: String? = null,
     // Tools and commands
     val input: JsonElement? = null,

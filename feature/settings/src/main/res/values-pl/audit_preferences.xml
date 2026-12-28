@@ -40,7 +40,7 @@
     <string name="audit_hops">Od komputera do telefonu</string>
     <string name="audit_hop_phone">Ten telefon</string>
     <string name="audit_hop_waits">Następny krok</string>
-    <string name="audit_hop_none">Nie dodano jeszcze komputera.</string>
+    <string name="audit_hop_none">Dodaj lub włącz komputer, aby otrzymywać alerty.</string>
     <string name="audit_hop_without">Nie można wysłać push na ten telefon: %1$s.</string>
     <string name="audit_hop_relay">Przyczyna jest podana pod adresem.</string>
     <string name="audit_hop_push">Push jest wyłączone.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Wersja %1$s</string>
     <string name="audit_report_preview">Podgląd raportu</string>
     <string name="audit_report_about">Dokładnie to zostanie skopiowane. Rozpoznane adresy, e-maile i klucze są już ukryte. Nazwy plików mogą pozostać.</string>
+    <string name="audit_delivery_waiting">Trwa konfiguracja powiadomień push. Alerty docierają, gdy telefon jest połączony.</string>
+    <string name="audit_delivery_restart">Aby zakończyć zmianę przekaźnika, otwórz poniżej ustawienia Androida, wybierz „Wymuś zatrzymanie” i ponownie otwórz Vita Code. Do tego czasu alerty docierają, gdy telefon jest połączony.</string>
+    <string name="audit_delivery_failed">Powiadomienia push są niedostępne. Vita Code spróbuje ponownie. Alerty docierają, gdy telefon jest połączony.</string>
+    <string name="audit_delivery_away">Komputery offline wznowią wysyłanie powiadomień push po ponownym połączeniu.</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -63,14 +64,17 @@ internal val RowBar = 8.dp
 /** From this text size on a value stands under its name. */
 internal const val LargeText = 1.45f
 
+// Tighter margins for grouped navigation. Rows still grow with text and keep their 48 dp target.
+private val LocalCompactRows = staticCompositionLocalOf { false }
+
 /** A card of rows with hairlines, 12 dp from the sides of the page. One bar serves all of them. */
 @Composable
-fun Rows(modifier: Modifier = Modifier, title: String? = null, content: @Composable () -> Unit) {
+fun Rows(modifier: Modifier = Modifier, title: String? = null, compact: Boolean = false, content: @Composable () -> Unit) {
     val glide = rememberGlide()
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-        if (title != null) Text(title, Vita.type.label, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp).semantics { heading() }, color = Vita.colors.muted)
-        CompositionLocalProvider(LocalGlide provides glide) {
-            CardRows(Modifier.background(Vita.colors.raised, Squircle(26.dp)).padding(vertical = 6.dp).glideOver(glide), RowText, glide, content)
+        if (title != null) Text(title, Vita.type.label, Modifier.padding(start = 12.dp, end = 12.dp, top = if (compact) 2.dp else 12.dp, bottom = if (compact) 5.dp else 10.dp).semantics { heading() }, color = Vita.colors.muted)
+        CompositionLocalProvider(LocalGlide provides glide, LocalCompactRows provides compact) {
+            CardRows(Modifier.background(Vita.colors.raised, Squircle(26.dp)).padding(vertical = if (compact) 4.dp else 6.dp).glideOver(glide), RowText, glide, content)
         }
     }
 }
@@ -189,7 +193,7 @@ private fun KitRow(
             .then(if (around == null) Modifier.glideOver(glide) else Modifier)
             .semantics(mergeDescendants = true) { if (chosen) selected = true; says() }
             .then(if (onClick != null) Modifier.givesKeys().clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
-            .padding(horizontal = RowBar).glideStop(glide, key, chosen, enabled && onClick != null).heightIn(min = 48.dp).padding(horizontal = RowText - RowBar, vertical = 12.dp),
+            .padding(horizontal = RowBar).glideStop(glide, key, chosen, enabled && onClick != null).heightIn(min = 48.dp).padding(horizontal = RowText - RowBar, vertical = if (LocalCompactRows.current) 5.dp else 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {

@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.Route
 import java.util.Locale
@@ -7,12 +8,11 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** How a computer is doing, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HealthPictures {

@@ -1,6 +1,7 @@
 package dev.mako.vita.code.ui
 
 import androidx.compose.runtime.remember
+import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.menu.LocalMenus
 import android.content.ComponentName
@@ -10,7 +11,6 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,11 +20,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.Prefs
 import dev.mako.vita.code.ui.theme.VitaTheme
@@ -94,7 +106,8 @@ class MarkdownMeasureTest {
     private var asks by mutableStateOf(emptyList<Ask>())
     private val failures = LinkedHashMap<String, String>()
     private var source = ""
-    private var answered = 0
+    private var inspected = 0
+    private val sides = intArrayOf(0, 1, 40, 720, Constraints.Infinity)
     private val asked = HashSet<Ask>()
     private lateinit var controller: ActivityController<ComponentActivity>
 
@@ -112,7 +125,7 @@ class MarkdownMeasureTest {
         Language.start(app, Prefs(File(app.filesDir, "prefs.json"), CoroutineScope(Dispatchers.Unconfined)))
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        controller.get().setContent {
+        controller.get().setTestContent {
             CompositionLocalProvider(LocalNavigator provides Nowhere, LocalMenus provides remember { Menus() }, LocalDensity provides Density(2f, 1.3f)) {
                 VitaTheme(true) { asks.forEach { ask -> key(ask) { Probe(ask) } } }
             }
@@ -124,33 +137,64 @@ class MarkdownMeasureTest {
         repeat(3) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
     }
 
+    @Test fun `a streaming reply follows the same words around a narrower line break`() {
+        val text = "These words arrive together مرحبا بالعالم and wrap."
+        val density = Density(1f)
+        val measure = TextMeasurer(createFontFamilyResolver(controller.get()), density, LayoutDirection.Ltr)
+        fun layout(width: Int) = measure.measure(text, TextStyle(fontSize = 18.sp), constraints = Constraints(maxWidth = width))
+        fun mask(arrival: Arrival, layout: TextLayoutResult): Bitmap {
+            val image = ImageBitmap(600, 240)
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), Size(600f, 240f)) {
+                with(arrival) { veil(layout, Color.Red) }
+            }
+            return image.asAndroidBitmap()
+        }
+        val wide = layout(600)
+        val narrow = layout(130)
+        assertTrue(narrow.lineCount > wide.lineCount)
+        val streaming = Arrival().apply { laidOut(text, live = true) }
+        val first = mask(streaming, wide)
+        assertTrue(first.sameAs(mask(streaming, wide)))
+        streaming.laidOut(text, live = true)
+        val wrapped = mask(streaming, narrow)
+        assertTrue(!first.sameAs(wrapped))
+        val fresh = Arrival().apply { laidOut(text, live = true) }
+        assertTrue(wrapped.sameAs(mask(fresh, narrow)))
+    }
+
     @Composable
     private fun Probe(ask: Ask) = Layout({ MarkdownBlock(ask.block) }) { measurables, _ ->
         fun attempt(what: String, act: () -> Int) {
             try {
-                assertTrue("$what of ${act()}", act() in 0 until (1 shl 24))
-                answered++
+                val size = act()
+                if (size !in 0 until (1 shl 24)) throw AssertionError("$what of $size")
             } catch (error: Throwable) {
                 val at = error.stackTrace.firstOrNull { "vita.code" in it.className && "Test" !in it.className }
                 failures.putIfAbsent("${ask.block.javaClass.simpleName} in ${ask.block.place.containers.map { it.javaClass.simpleName }}, ${what.substringBefore(" for ").substringBefore(" in ")}: ${"$error".take(160)} at $at", "$what of ${source.take(200)}")
             }
         }
-        asked += ask
-        for (inner in measurables) {
-            for (side in listOf(0, 1, 40, 720, Constraints.Infinity)) {
+        // The parent hasn't passed its limits to the child yet. These twenty intrinsic
+        // queries have the same inputs in all eight layouts. Exercise them once per
+        // block, and still measure, place and draw it under every set of constraints.
+        if (asked.add(ask) && ask.limits == limits.first() && measurables.isNotEmpty()) {
+            inspected++
+            for (inner in measurables) for (side in sides) {
                 attempt("min width for $side") { inner.minIntrinsicWidth(side) }
                 attempt("max width for $side") { inner.maxIntrinsicWidth(side) }
                 attempt("min height for $side") { inner.minIntrinsicHeight(side) }
                 attempt("max height for $side") { inner.maxIntrinsicHeight(side) }
             }
         }
-        var placed = measurables.map { it to null as androidx.compose.ui.layout.Placeable? }
-        placed = placed.map { (inner, _) ->
-            var result: androidx.compose.ui.layout.Placeable? = null
-            attempt("size in ${ask.limits}") { (result ?: inner.measure(ask.limits).also { result = it }).let { maxOf(it.width, it.height) } }
-            inner to result
+        val placed = measurables.mapNotNull { inner ->
+            var result: Placeable? = null
+            attempt("size in ${ask.limits}") {
+                val place = inner.measure(ask.limits)
+                result = place
+                maxOf(place.width, place.height)
+            }
+            result
         }
-        layout(720, 1600) { placed.forEach { it.second?.place(0, 0) } }
+        layout(720, 1600) { placed.forEach { it.place(0, 0) } }
     }
 
     private val limits = listOf(
@@ -181,17 +225,17 @@ class MarkdownMeasureTest {
 
     private fun allAnswered(atLeast: Int) {
         assertEquals(failures.entries.joinToString("\n\n") { "${it.key}\n  in: ${it.value}" }, 0, failures.size)
-        assertTrue("only $answered answers", answered >= atLeast)
+        assertTrue("only $inspected blocks had intrinsic measurements", inspected >= atLeast)
     }
 
     @Test fun `every block by itself`() {
         blocks.values.forEach { measure(it) }
-        allAnswered(1_000)
+        allAnswered(20)
     }
 
     @Test fun `every block in lists, quotes, callouts and notes`() {
         for (place in around) blocks.values.forEach { measure(if (place.first.startsWith("[^")) "Words[^1]\n\n" + it.inside(place) else it.inside(place)) }
-        allAnswered(10_000)
+        allAnswered(100)
     }
 
     @Test fun `every block in places within places`() {
@@ -200,12 +244,12 @@ class MarkdownMeasureTest {
         }
         measure("- ".repeat(30) + "deep")
         measure("> ".repeat(30) + "deep")
-        allAnswered(10_000)
+        allAnswered(270)
     }
 
     @Test fun `text that people typed`() {
         blocks.values.forEach { measure(it, MdOptions.Typed) }
-        allAnswered(1_000)
+        allAnswered(20)
     }
 
     /** The texts the original project tests its own Markdown with. They are not part of this repository. */
@@ -220,6 +264,6 @@ class MarkdownMeasureTest {
         println("${written.size} pages and ${tested.size} samples")
         assertTrue(written.isNotEmpty() && tested.size > 100)
         (written + tested).forEach { measure(it) }
-        allAnswered(10_000)
+        allAnswered(100)
     }
 }

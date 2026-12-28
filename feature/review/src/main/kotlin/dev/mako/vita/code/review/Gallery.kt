@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,8 +24,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,14 +54,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import coil3.compose.AsyncImage
 import dev.mako.vita.code.ui.Haptics
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.MediaCover
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.menu.LocalMenus
@@ -69,6 +69,7 @@ import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.menuPart
 import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.Springs
+import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.OnPicture
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.label
@@ -78,19 +79,11 @@ import kotlinx.coroutines.launch
 
 class GalleryItem(val name: String, val model: Any?)
 
-/**
- * Pictures on black, one at a time. Pull one up or down to let go of it. It is a window of its own, since it
- * is raised from sheets and from one pane of several too, and so it brings its own place for menus.
- */
+/** Pictures raised from any pane or sheet, with their own menus above them. */
 @Composable
 fun Gallery(items: List<GalleryItem>, start: Int, menu: ((Int) -> Menu)? = null, onClose: () -> Unit) {
     if (items.isEmpty()) return
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val view = LocalView.current
-        DisposableEffect(view) {
-            (view.parent as? DialogWindowProvider)?.window?.let { window -> WindowCompat.getInsetsController(window, view).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false } }
-            onDispose { }
-        }
+    MediaCover(darkBars = true, onLeave = onClose) {
         MenuHost {
             val menus = LocalMenus.current
             val origin = rememberOrigin(26.dp, 12.dp)
@@ -99,7 +92,7 @@ fun Gallery(items: List<GalleryItem>, start: Int, menu: ((Int) -> Menu)? = null,
             fun open() { menu?.let { menus.open(it(pages.currentPage), origin) } }
             Box(Modifier.fillMaxSize().background(OnPicture.ground)) {
                 HorizontalPager(pages, Modifier.fillMaxSize(), userScrollEnabled = !zoomed) { page ->
-                    ZoomImage(items[page].model, items[page].name, dismissable = true, onZoom = { zoomed = it }, onClose = onClose, onHold = if (menu == null) null else ({ open() }))
+                    GalleryPage(items[page], onZoom = { zoomed = it }, onClose = onClose, onHold = if (menu == null) null else ({ open() }))
                 }
                 Row(Modifier.fillMaxWidth().systemBarsPadding().menuOrigin(origin).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(Icons.Close, say(R.string.review_gallery_close), tint = OnPicture.ink, onClick = onClose)
@@ -112,8 +105,38 @@ fun Gallery(items: List<GalleryItem>, start: Int, menu: ((Int) -> Menu)? = null,
     }
 }
 
+private enum class PictureState { Loading, Ready, Failed }
+
 @Composable
-fun ZoomImage(model: Any?, name: String, dismissable: Boolean = false, onZoom: (Boolean) -> Unit = {}, onClose: () -> Unit = {}, modifier: Modifier = Modifier, onTap: (() -> Unit)? = null, onHold: (() -> Unit)? = null) {
+private fun GalleryPage(item: GalleryItem, onZoom: (Boolean) -> Unit, onClose: () -> Unit, onHold: (() -> Unit)?) {
+    var attempt by remember(item.model) { mutableIntStateOf(0) }
+    key(item.model, attempt) {
+        var state by remember { mutableStateOf(PictureState.Loading) }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            ZoomImage(item.model, item.name, dismissable = true, onZoom = onZoom, onClose = onClose, onHold = onHold,
+                onResult = { state = if (it) PictureState.Ready else PictureState.Failed })
+            when (state) {
+                PictureState.Loading -> {
+                    var waiting by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { delay(250); waiting = true }
+                    if (waiting) Text(say(R.string.review_loading), Vita.type.small, color = OnPicture.ink)
+                }
+                PictureState.Failed -> Column(Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(say(dev.mako.vita.code.core.R.string.core_text_the_picture_couldnt_be_read), Vita.type.body, color = OnPicture.ink)
+                    Text(say(R.string.review_try_again), Vita.type.label, Modifier.press(onClick = { onZoom(false); attempt++ }).padding(16.dp), color = OnPicture.ink)
+                }
+                PictureState.Ready -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+fun ZoomImage(
+    model: Any?, name: String, dismissable: Boolean = false, onZoom: (Boolean) -> Unit = {},
+    onClose: () -> Unit = {}, modifier: Modifier = Modifier, onTap: (() -> Unit)? = null,
+    onResult: ((Boolean) -> Unit)? = null, onHold: (() -> Unit)? = null,
+) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val scale = remember { Animatable(1f) }
@@ -173,7 +196,12 @@ fun ZoomImage(model: Any?, name: String, dismissable: Boolean = false, onZoom: (
                 alpha = 1f - (abs(fall) / size.height).coerceIn(0f, 0.6f)
             },
         contentScale = ContentScale.Fit,
-        onSuccess = { state -> picture = state.painter.intrinsicSize.takeIf { it.isSpecified && it.minDimension > 0f } },
+        onSuccess = { state ->
+            picture = state.painter.intrinsicSize.takeIf { it.isSpecified && it.minDimension > 0f }
+            onResult?.invoke(true)
+        },
+        // A signed image can still be waiting for its URL.
+        onError = { if (model != null) onResult?.invoke(false) },
     )
 }
 

@@ -451,7 +451,7 @@ internal fun MenuCard(trigger: ComposerTrigger, menu: Menu, modifier: Modifier =
         LaunchedEffect(item, highlighted) {
             val layout = list.layoutInfo
             val row = layout.visibleItemsInfo.firstOrNull { it.index == item }
-            if (row == null || row.offset < 0 || row.offset + row.size > layout.viewportEndOffset) list.scrollToItem(item)
+            if (row == null || row.offset < 0 || row.offset + row.size > layout.viewportEndOffset) list.requestScrollToItem(item)
         }
     }
     val configuration = LocalConfiguration.current

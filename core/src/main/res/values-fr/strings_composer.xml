@@ -105,6 +105,7 @@
     <string name="core_composer_upload_not_finished">%1$s n’a pas été envoyé (erreur %2$d).</string>
     <string name="core_composer_model_unavailable">Le modèle demandé n’est pas disponible, votre modèle par défaut est utilisé.</string>
     <string name="core_composer_pull_request_not_loaded">Impossible de charger la pull request #%1$s, cette tâche part donc de votre branche par défaut.</string>
+    <string name="core_composer_message_returned">Message non envoyé. Brouillon enregistré.</string>
     <string name="core_composer_edit_returned">Ce message a déjà démarré. Votre modification est de retour dans la zone de saisie.</string>
     <string name="core_composer_edit_discarded">Ce message a déjà démarré, la modification a donc été abandonnée.</string>
     <string name="core_composer_model_not_saved">Le modèle n’a pas été enregistré sur le fil. Il servira pour votre prochain message.</string>

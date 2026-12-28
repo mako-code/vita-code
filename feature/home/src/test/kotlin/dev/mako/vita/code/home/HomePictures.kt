@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.ThreadRowLayout
 import dev.mako.vita.code.testing.setTestContent
@@ -66,12 +67,12 @@ import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -79,7 +80,7 @@ import org.robolectric.annotation.GraphicsMode
 private val Projects = listOf("S" to "Shop", "V" to "violet", "B" to "Billing", "L" to "lantern", "P" to "Pocket", "E" to "Ember", "A" to "Arbor").associate { (letter, name) -> letter to TileProject("a/$name", name, null, null) }
 
 /**
- * Draws the list's screens into VITA_PICTURES, to look at them without a phone. Three classes run beside each
+ * Draws the list's screens into VITA_PICTURES, to look at them without a phone. Four classes run beside each
  * other, with one test each: Compose keeps one dispatcher for the process, which does not survive the reset
  * between two tests.
  */
@@ -106,7 +107,7 @@ abstract class HomePictures {
         note: String? = null, pull: PullBadge? = null, unread: Boolean = false, provider: List<String> = listOf("Claude"), letter: String = "S",
         group: GroupDifferences? = null, last: Boolean = false, queued: Boolean = false, sought: String? = null, pressure: String? = null, said: String? = null,
     ) = ThreadRow(
-        key = "a:$id", environmentId = "a", threadId = id, section = section, title = title, status = status, time = time, note = note, messageId = "m".takeIf { sought != null && note != null },
+        key = "a:$id", runId = "run-$id", environmentId = "a", threadId = id, section = section, title = title, status = status, time = time, note = note, messageId = "m".takeIf { sought != null && note != null },
         mark = ProjectMark("", project = Projects.getValue(letter), thread = TileThread(status?.kind, if (provider.lastOrNull() == "Claude") "claudeAgent" else "codex", "a:$id")), project = "Shop", machine = machine, branch = "main", worktree = false, pull = pull, issues = emptyList(), providers = provider, subagents = 0,
         pinned = false, queued = queued, pending = false, pressure = pressure, unread = unread, stale = false, retitling = false, group = group, lastOfGroup = last,
         swipe = RowSwipe(if (section == ThreadSection.Settled) RowAction.Unsettle else RowAction.Settle, RowAction.Snooze), launching = false, sought = sought, said = said,
@@ -122,14 +123,12 @@ abstract class HomePictures {
         row("6", "Icon cleanup", RowStatus("Failed", ThreadStatus.Failed), "9h", letter = "P").copy(project = "No project").let { it.copy(mark = ProjectMark("·", thread = it.mark.thread, none = true)) },
     ).map { HomeItem.Row(it.copy(machine = null, branch = null)) }
 
-    @Suppress("UNCHECKED_CAST")
     private fun Scene.set(show: TileShow) {
         val graph = parts.store.graph
         graph.prefs[TilePrefs.show] = show
+        parts.store.facts.progress.show("a:1", KeptDoing("run-1", null, PlanProgress(5, 8, "Editing ThreadList.kt")))
+        parts.store.facts.progress.show("a:2", KeptDoing("run-2", null, PlanProgress(2, 8, "Comparing both themes")))
         listOf("P" to WaveSet.Aurora, "L" to WaveSet.Dusk, "E" to WaveSet.Lagoon, "A" to WaveSet.Coral, "V" to WaveSet.Lavender).forEach { (letter, set) -> graph.tiles.choose(listOf(Projects.getValue(letter)), if (show == TileShow.Emoji || show == TileShow.Letter) null else SignChoice(SignKind.Wave, set)) }
-        val plans = parts.store.facts.javaClass.getDeclaredField("plans").apply { isAccessible = true }.get(parts.store.facts) as MutableMap<String, PlanProgress>
-        plans["a:1"] = PlanProgress(5, 8, "Editing ThreadList.kt")
-        plans["a:2"] = PlanProgress(2, 8, "Comparing both themes")
     }
 
     protected fun tiles() {
@@ -176,53 +175,75 @@ abstract class HomePictures {
         shadowOf(org.robolectric.RuntimeEnvironment.getApplication().packageManager).addActivityIfNotPresent(android.content.ComponentName(org.robolectric.RuntimeEnvironment.getApplication(), ComponentActivity::class.java))
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default))
-        val sheets = SheetStack()
-        val navigator = Stub(sheets)
-        var scene: Scene? = null
-        val menus = Menus()
-        activity.setTestContent {
-            val density = LocalDensity.current
-            activity.actionBar?.hide()
-            VitaTheme(dark) {
-                CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides navigator, LocalHomeFrame provides remember { HomeFrame() }, LocalDensity provides Density(density.density, font)) {
-                    val view = LocalView.current
-                    val context = LocalContext.current
-                    val scope = rememberCoroutineScope()
-                    val made = remember {
-                        val store = HomeStore.of(graph)
-                        val ui = HomeUi()
-                        val actions = HomeActions(store, ui, navigator, HomeFrame(), view, scope)
-                        Scene(HomeParts(store, ui, actions, MenuMaker(actions, navigator, menus, { vitaColors(context, Tint.Anthracite, dark) }), navigator, ThreadRowLayout.Default), sheets, menus).also { scene = it }
-                    }
-                    MenuHost(menus) {
-                        Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
-                            content(made)
-                            SheetHost(sheets)
+        val lifetime = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val graph = Graph(activity, lifetime)
+            val sheets = SheetStack()
+            val navigator = Stub(sheets)
+            var scene: Scene? = null
+            val menus = Menus()
+            activity.setTestContent {
+                val density = LocalDensity.current
+                activity.actionBar?.hide()
+                VitaTheme(dark) {
+                    CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides navigator, LocalHomeFrame provides remember { HomeFrame() }, LocalDensity provides Density(density.density, font)) {
+                        val view = LocalView.current
+                        val context = LocalContext.current
+                        val scope = rememberCoroutineScope()
+                        val made = remember {
+                            val store = HomeStore.of(graph)
+                            val ui = HomeUi()
+                            val actions = HomeActions(store, ui, navigator, HomeFrame(), view, scope)
+                            Scene(HomeParts(store, ui, actions, MenuMaker(actions, navigator, menus, { vitaColors(context, Tint.Anthracite, dark) }), navigator, ThreadRowLayout.Default), sheets, menus).also { scene = it }
+                        }
+                        MenuHost(menus) {
+                            Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
+                                content(made)
+                                SheetHost(sheets)
+                            }
                         }
                     }
                 }
             }
+            val root = activity.window.decorView
+            settle()
+            steps.forEach { it(root, scene!!); settle() }
+            val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            try {
+                val canvas = Canvas(picture)
+                // Popups are windows of their own, so every window is drawn in order.
+                windows().forEach { view -> view.draw(canvas) }
+                folder!!.mkdirs()
+                File(folder, "$name.png").outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 90, it)) }
+            } finally {
+                picture.recycle()
+            }
+        } finally {
+            lifetime.cancel()
+            controller.pause().stop().destroy()
         }
-        settle()
-        settle()
-        val root = activity.window.decorView
-        steps.forEach { it(root, scene!!); settle() }
-        val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(picture)
-        // Popups are windows of their own, so every window is drawn in order.
-        windows().forEach { view -> view.draw(canvas) }
-        folder!!.mkdirs()
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
-        controller.pause().stop().destroy()
     }
 
-    private fun settle(ms: Long = 1_500) {
-        repeat((ms / 16).toInt()) {
-            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            // Delays inside Compose run on the real clock.
-            Thread.sleep(12)
+    private fun settle() {
+        // A lazy item's placement animation can start on the first draw. Give it frames
+        // before capturing the screen, including after the connection warning appears.
+        val sample = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(sample)
+            val looper = shadowOf(Looper.getMainLooper())
+            val interval = Duration.ofMillis(16)
+            // 96 frames include the 800 ms grace period for a lost connection and its transition.
+            repeat(12) {
+                repeat(8) {
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                    looper.idleFor(interval)
+                }
+                windows().forEach { it.draw(canvas) }
+                // Tile previews are supplied by background workers.
+                Thread.sleep(2)
+            }
+        } finally {
+            sample.recycle()
         }
     }
 
@@ -306,7 +327,7 @@ abstract class HomePictures {
     }
 
     protected fun others() {
-        shoot("search", steps = listOf({ _, scene -> scene.parts.store.graph.prefs[HomePrefs.searches] = listOf("refunds", "image pipeline") }, { _, _ -> settle(4_000) })) { SearchPage(it.parts, rememberLazyListState(), PaddingValues()) }
+        shoot("search", steps = listOf { _, scene -> scene.parts.store.graph.prefs[HomePrefs.searches] = listOf("refunds", "image pipeline") }) { SearchPage(it.parts, rememberLazyListState(), PaddingValues()) }
         shoot("search-results", dark = false) { Found(it) }
         shoot("search-found") { Found(it) }
         val unsent = HomeItem.Unsent(UnsentRow("task:1", true, "Look at the checkout flow, it feels slow", "", "Demo Mac", say(R.string.home_unsent_draft)))
@@ -327,28 +348,28 @@ abstract class HomePictures {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeListPictures : HomePictures() {
     @Test fun pictures() = list()
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeTouchPictures : HomePictures() {
     @Test fun pictures() { tint(); swipe(); select() }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeStatePictures : HomePictures() {
     @Test fun pictures() { sheets(); others() }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeTilePictures : HomePictures() {

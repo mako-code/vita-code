@@ -30,7 +30,7 @@ class BoardCardsBugsTest {
         NextCard(HomeState(places = listOf(StartPlace("a", "p", "Project", ProjectMark("P")))), parts)
     }.use { stage ->
         stage.font = 2f
-        stage.watch(200)
+        stage.rest(200)
         assertTrue(stage.words().toString(), stage.whole(say(R.string.home_board_start)))
     }
 }

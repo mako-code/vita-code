@@ -42,13 +42,24 @@ class ChatDetailsScreenTest {
     }
 
     private fun ThreadStage.`the current step stays above a list whose completed steps are folded`() {
-        show(Script.shell(), Script().apply { turn("Fix it"); plan("Find it" to "completed", "Repair it" to "running", "Break it" to "failed", "Tell of it" to "pending") }.state())
+        val script = Script().apply { turn("Fix it"); plan("Find it" to "completed", "Repair it" to "running", "Break it" to "failed", "Tell of it" to "pending") }
+        show(Script.shell(), script.state())
         host.openTasks(); turn(900)
         assertTrue("${words()}", sees(say(R.string.thread_detail_current_step)))
-        assertTrue(places("Repair it").last().top < places("Break it").last().top)
+        val pane = say(R.string.thread_steps)
+        val current = placeInPane(pane, "Repair it")
+        val failed = placeInPane(pane, "Break it")
+        assertTrue("Current step $current above failed step $failed", current.height > 0 && failed.height > 0 && current.bottom <= failed.top)
         assertFalse("${words()}", "Find it" in words())
         tap(many(R.plurals.thread_detail_completed_steps, 1))
         assertTrue("${words()}", sees("Find it"))
+        // Providers can stop a run without sending a final checklist.
+        val lastKnown = say(R.string.thread_step_last_progress)
+        assertFalse(lastKnown in words())
+        script.done(status = "interrupted")
+        state(script.state())
+        assertTrue("${words()}", sees(lastKnown))
+        assertFalse(say(R.string.thread_detail_current_step) in words())
         goBack()
     }
 

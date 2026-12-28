@@ -19,6 +19,7 @@ import dev.mako.vita.code.ui.LocalLifted
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.StartKind
 import dev.mako.vita.code.ui.StartPoint
+import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.formatReference
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.play.How
@@ -46,8 +47,10 @@ internal class PlayedSmart : Smart by NoSmart {
 
     private var told by androidx.compose.runtime.mutableStateOf<dev.mako.vita.code.data.ProgressLine?>(null)
     /** The summary of the turn that runs, as Live progress writes it. */
-    fun tells(now: String?, short: String? = null) { told = now?.let { dev.mako.vita.code.data.ProgressLine(it, short) } }
-    override fun progress(thread: ThreadKey) = told
+    fun tells(now: String?, short: String? = null, position: StepPosition? = null) {
+        told = now?.let { dev.mako.vita.code.data.ProgressLine(it, short, position) }
+    }
+    override fun progress(thread: ThreadKey, runId: String?) = told
 
     private fun begin(key: String, what: String) = task(key).also { asked += key to what; it.put("error", null as String?); it.put("running", true) }
     fun writes(key: String, text: String) = task(key).put("text", text)
@@ -98,7 +101,7 @@ internal class HelpTest : WritingTest() {
         tap("Undo"); until("back") { draft().string == mine }; turn(700); assertFalse(sees("Undo"))
 
         // Typing ends the offer to go back, and one tap sends.
-        tap("Send", long = true); smart.finishes(polish, "Fix the login."); until("the new words") { "Fix the login." in draft().string }
+        tap("Polish"); smart.finishes(polish, "Fix the login."); until("the new words") { "Fix the login." in draft().string }
         assertTrue("a chip the answer lost is still there", chip in draft().string); turn(900); assertTrue(canTap("Undo"))
         type("Fix the login. Today."); assertFalse(sees("Undo"))
         tap("Send"); until("sent") { mac.asked("message.dispatch").size == 1 }

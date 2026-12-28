@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.Lifecycle
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.SavedEnvironment
@@ -25,19 +26,18 @@ import dev.mako.vita.code.first.FirstPrefs
 import dev.mako.vita.code.first.Step
 import dev.mako.vita.code.first.film.FilmPrefs
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.withTestWindows
 import dev.mako.vita.protocol.ClientIdentity
 import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.protocol.SoftwareDpopKey
 import java.io.File
 import java.net.InetAddress
-import java.security.Security
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -51,10 +51,10 @@ import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowLog
 
 /** The whole app on the JVM, from its manifest on. What is on screen is found and touched by its words, as TalkBack would. */
-class Phone(link: String? = null, /** Nobody has been through the first start yet. */ fresh: Boolean = false, /** The first start begins with its film. */ film: Boolean = false) {
+class Phone(link: String? = null, /** Nobody has been through the first start yet. */ fresh: Boolean = false, /** The first start begins with its film. */ film: Boolean = false) : AutoCloseable {
     init {
         // First of all: the app needs it as soon as it starts, and it starts with the next line.
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         if (!fresh) (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs.let { it[FirstPrefs.step] = Step.Done; it[FirstPrefs.tourGone] = true }
         if (!film) (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs[FilmPrefs.seen] = true
         ShadowChoreographer.setPaused(true)
@@ -63,10 +63,11 @@ class Phone(link: String? = null, /** Nobody has been through the first start ye
 
     val app = RuntimeEnvironment.getApplication() as VitaApp
     val graph get() = app.graph
+    private var ended = false
     private var controller: ActivityController<MainActivity> = Robolectric.buildActivity(MainActivity::class.java, link?.let(::view) ?: Intent(Intent.ACTION_MAIN)).setup()
     val activity: MainActivity get() = controller.get()
 
-    // Android tells the process that it is seen. Here only the first app of all tests in one process hears of it.
+    // The test application does not run the process lifecycle startup provider.
     init { app.watch.inFront = true }
 
     fun view(link: String) = Intent(Intent.ACTION_VIEW, Uri.parse(link), app, MainActivity::class.java)
@@ -96,13 +97,21 @@ class Phone(link: String? = null, /** Nobody has been through the first start ye
         } catch (early: NullPointerException) {
             if (early.stackTrace.none { it.className == ActivityController::class.java.name && it.methodName == "recreate" }) throw early
             remade++
-            if (!remakes) throw AssertionError("The app has had its screen made anew", ShadowLog.getLogsForTag("Vita").lastOrNull { it.throwable != null }?.throwable)
+            if (!remakes) {
+                // A second recreate can report the destruction of the first window. Preserve
+                // the error which initiated recovery, before that lifecycle diagnostic.
+                val failures = ShadowLog.getLogsForTag("Vita").mapNotNull { it.throwable }
+                val cause = failures.lastOrNull { it.stackTrace.firstOrNull()?.methodName != "madeAnew" }
+                    ?: failures.lastOrNull() ?: early
+                throw AssertionError("The app has had its screen made anew", cause)
+            }
         }
     }
 
     /** The app is started again, and nothing was kept. */
     fun recreate() {
-        runCatching { controller.pause().stop().destroy() }
+        runCatching { hide() }
+        runCatching { controller.destroy() }
         controller = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).setup()
         turn(300)
     }
@@ -110,7 +119,8 @@ class Phone(link: String? = null, /** Nobody has been through the first start ye
     /** What Android does with an app that was away for long: it ends it, and starts it again with what it had kept. */
     fun kill() {
         val kept = android.os.Bundle()
-        controller.pause().stop().saveInstanceState(kept).destroy()
+        hide()
+        controller.saveInstanceState(kept).destroy()
         controller = Robolectric.buildActivity(MainActivity::class.java, Intent(Intent.ACTION_MAIN)).create(kept).start().restoreInstanceState(kept).resume().visible()
         turn(300)
     }
@@ -267,13 +277,31 @@ class Phone(link: String? = null, /** Nobody has been through the first start ye
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
 
-    fun end() {
+    /** Pauses and stops only what still runs. A second pause fails on a screen that is gone, and miscounts the screens of the process. */
+    private fun hide() {
+        val lifecycle = activity.lifecycle
         try {
-            controller.pause().stop().destroy()
+            if (lifecycle.currentState == Lifecycle.State.RESUMED) controller.pause()
         } finally {
-            // Robolectric reuses the process. Cancel the jobs of this install before creating another.
-            app.scope.cancel()
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(240))
+            if (lifecycle.currentState == Lifecycle.State.STARTED) controller.stop()
+        }
+    }
+
+    override fun close() = end()
+
+    /** Ends the screen and everything the app still does. Every step runs, whatever failed before it, and a second call does nothing. */
+    fun end() {
+        if (ended) return
+        ended = true
+        val failures = ArrayList<Throwable>()
+        fun step(work: () -> Unit) { try { work() } catch (failure: Throwable) { failures += failure } }
+        step(::hide)
+        step { if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) controller.destroy() }
+        // Robolectric reuses the process. End the jobs of this install before creating another.
+        step { app.endWork() }
+        failures.firstOrNull()?.let { first ->
+            failures.drop(1).filter { it !== first }.forEach(first::addSuppressed)
+            throw first
         }
     }
 
@@ -320,11 +348,7 @@ fun Phone.join(mac: StandInMac, vararg others: SavedRoute, /** Another address o
 }
 
 /** For tests that own the entire application. Cancel delayed writes before Robolectric deletes its files. */
-internal fun withTestPhone(test: Phone.() -> Unit) {
-    val phone = Phone()
-    try {
-        phone.test()
-    } finally {
-        phone.end()
-    }
+internal fun withTestPhone(test: Phone.() -> Unit) = withTestWindows {
+    // A failure of the test stays the one reported. One at the end is added to it.
+    Phone().use { it.test() }
 }

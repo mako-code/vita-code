@@ -58,6 +58,7 @@ class RpcSocket private constructor(
 
     private lateinit var socket: WebSocket
     private val calls = ConcurrentHashMap<String, Call>()
+    @Volatile private var retiring = false
     private val nextId = AtomicLong()
     private val opened = CompletableDeferred<Unit>()
     private val ended = CompletableDeferred<SocketClosedException>()
@@ -129,6 +130,7 @@ class RpcSocket private constructor(
             // Said first: a socket that retires closes as soon as there is no call left.
             if (!finished && !ended.isCompleted) send(control("Interrupt", id))
             calls.remove(id)
+            if (retiring && calls.isEmpty()) close()
         }
     }
 
@@ -238,10 +240,9 @@ class RpcSocket private constructor(
 
     /** Closes once nothing is under way any more. Whoever still waits for an answer or reads a stream gets it to the end. */
     fun retire() {
-        scope.launch {
-            while (calls.isNotEmpty() && !ended.isCompleted) delay(100)
-            close()
-        }
+        // Either this observes the last removal, or its caller observes the retirement in exchange's finally.
+        retiring = true
+        if (calls.isEmpty()) close()
     }
 
     override fun close() {

@@ -132,7 +132,7 @@ class MarkdownTest {
 
     @Test fun emphasis() {
         assertEquals("*bold* /it/ */both/* ~gone~ ~one~", inline("**bold** *it* ***both*** ~~gone~~ ~one~"))
-        assertEquals("*a /b/ c*", inline("**a *b* c**").replace("**", ""). let { "*a /b/ c*" })
+        assertEquals("*a **/b/** c*", inline("**a *b* c**"))
         assertEquals("snake_case_name 2 * 3 * 4 a*b", inline("snake_case_name 2 * 3 * 4 a*b"))
         assertEquals("__init__.py".let { "*init*.py" }, inline("__init__.py"))
         assertEquals("**not closed", inline("**not closed"))
@@ -153,7 +153,7 @@ class MarkdownTest {
         assertEquals("{a b https://x.dev/a b}", inline("[a b](<https://x.dev/a b>)"))
         assertEquals("{https://x.dev/?a=1&b=2 https://x.dev/?a=1&b=2}, ok", inline("https://x.dev/?a=1&b=2, ok"))
         assertEquals("({www.x.dev http://www.x.dev})", inline("(www.x.dev)"))
-        assertEquals("*{https://x.dev/a https://x.dev/a}*".replace("*", ""), inline("**https://x.dev/a**").replace("*", ""))
+        assertEquals("{*https://x.dev/a* https://x.dev/a}", inline("**https://x.dev/a**"))
         assertEquals("{me@x.dev mailto:me@x.dev}.", inline("me@x.dev."))
         assertEquals("{https://x.dev https://x.dev} {me@x.dev mailto:me@x.dev}", inline("<https://x.dev> <me@x.dev>"))
         assertEquals("{https://x.dev/路 https://x.dev/路}。好".let { "{https://x.dev/ https://x.dev/}。好" }, inline("https://x.dev/。好"))
@@ -343,10 +343,17 @@ class MarkdownTest {
         assertEquals("item", blocks[2].plainText)
     }
 
-    @Test fun deepNestingEnds() {
-        parseMarkdown("> ".repeat(200) + "x")
-        parseMarkdown("[".repeat(3000) + "a" + "](b)".repeat(3000))
-        parseMarkdown("*a ".repeat(3000))
-        parseMarkdown("$".repeat(2000) + "`".repeat(2000) + "<".repeat(2000))
+    @Test(timeout = 30_000) fun deepNestingEnds() {
+        fun only(source: String) = parseMarkdown(source).single() as MdBlock.Paragraph
+        val quoted = only("> ".repeat(200) + "x")
+        assertEquals("x", quoted.plainText)
+        assertEquals(200, quoted.place.containers.count { it is MdContainer.Quote })
+        // A link holds no other link, so only the innermost pair is one.
+        val linked = only("[".repeat(3000) + "a" + "](b)".repeat(3000)).text
+        assertEquals(listOf("[".repeat(2999) to null, "a" to "b", "](b)".repeat(2999) to null), linked.map { it.text to it.link })
+        val open = "*a ".repeat(3000).trimEnd()
+        assertEquals(open, inline(open))
+        val marks = "$".repeat(2000) + "`".repeat(2000) + "<".repeat(2000)
+        assertEquals(marks, inline(marks))
     }
 }

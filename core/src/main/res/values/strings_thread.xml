@@ -210,6 +210,7 @@
     <string name="core_thread_earlier_work">Earlier work</string>
     <string name="core_thread_working">Working</string>
     <string name="core_thread_agents">Agents</string>
+    <string name="core_thread_agents_in_history">%1$d in history</string>
     <string name="core_thread_waiting_for_you">Waiting for you</string>
     <!-- The answer to a question with several choices when none was picked. -->
     <string name="core_thread_none_selected">None selected</string>
@@ -232,10 +233,6 @@
     <plurals name="core_thread_agents_working">
         <item quantity="one">%2$d of %1$d agent working</item>
         <item quantity="other">%2$d of %1$d agents working</item>
-    </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d agent done</item>
-        <item quantity="other">%1$d agents done</item>
     </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d agent</item>

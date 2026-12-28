@@ -40,7 +40,6 @@ import java.io.IOException
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -55,7 +54,7 @@ val Graph.aloud: ReadAloud get() = ReadAloud.of(this)
 class ReadAloud private constructor(private val graph: Graph) {
     private class Source(val environmentId: String, val threadId: String, val title: String)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(graph.scope.coroutineContext + Dispatchers.Main.immediate)
     private val controller = AloudController(scope, ::explain)
     private val phone = PhoneVoices(graph.context)
     private val audio = AloudAudio(graph.context, ::soundLost, ::soundBack)
@@ -98,18 +97,31 @@ class ReadAloud private constructor(private val graph: Graph) {
     private val settings: ReadAloudSettings get() = graph.prefs[DevicePrefs.readAloud]
 
     init {
-        scope.launch { controller.state.collect(::changed) }
         scope.launch {
             controller.place.collect { place ->
                 block = place?.let { blocks.getOrNull(it.block) }
                 word = if (place == null) IntRange.EMPTY else place.start until place.end
             }
         }
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+        val observer = object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
                 if (!settings.backgroundPlayback) controller.pause()
             }
-        })
+        }
+        scope.launch {
+            val lifecycle = ProcessLifecycleOwner.get().lifecycle
+            lifecycle.addObserver(observer)
+            try {
+                controller.state.collect(::changed)
+            } finally {
+                lifecycle.removeObserver(observer)
+                if (running === this@ReadAloud) running = null
+                controller.stop()
+                audio.give()
+                hold.give()
+                phone.close()
+            }
+        }
     }
 
     private fun changed(now: AloudState) {

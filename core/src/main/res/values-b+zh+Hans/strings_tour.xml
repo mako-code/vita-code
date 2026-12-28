@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">一个栏，通往各处</string>
-    <string name="core_tour_bar_line">点名称去别处，点加号开始新的。</string>
-    <string name="core_tour_rail_line">各处都在旁边。点加号开始新的。</string>
-    <string name="core_tour_thread">长按一个会话</string>
-    <string name="core_tour_thread_line">一个菜单全都有：置顶、稍后处理、搞定。</string>
-    <string name="core_tour_answer">就在这里回答</string>
-    <string name="core_tour_answer_line">允许或拒绝，智能体就会继续。</string>
-    <string name="core_tour_send">长按发送来润色</string>
-    <string name="core_tour_send_line">想到什么写什么。长按发送，文字会理顺。</string>
-    <string name="core_tour_push">把顶部栏推向一侧</string>
-    <string name="core_tour_push_line">下一个在工作或等你的对话会过来。</string>
-    <string name="core_tour_model">选择由谁来做</string>
-    <string name="core_tour_model_line">点模型，可以换一个，或调整思考深度。</string>
+    <string name="core_tour_bar">切换页面</string>
+    <string name="core_tour_bar_line">点按页面名称打开菜单。点按 + 发起任务。</string>
+    <string name="core_tour_rail_line">在侧栏中切换页面。点按 + 发起任务。</string>
+    <string name="core_tour_thread">管理对话</string>
+    <string name="core_tour_thread_line">长按对话即可将其置顶、设为稍后处理或标为已完成。</string>
+    <string name="core_tour_answer">审核命令</string>
+    <string name="core_tour_answer_line">在首页即可允许或拒绝执行命令。</string>
+    <string name="core_tour_send">润色提示词</string>
+    <string name="core_tour_send_line">长按发送按钮，在发送前预览改写后的文本。</string>
+    <string name="core_tour_push">切换对话</string>
+    <string name="core_tour_push_line">左右滑动标题栏，打开其他正在进行或等待你回复的对话。</string>
+    <string name="core_tour_model">切换模型</string>
+    <string name="core_tour_model_line">点按模型名称，切换模型或调整推理强度。</string>
     <string name="core_tour_count">%1$d / %2$d</string>
     <string name="core_tour_leave">退出导览</string>
     <string name="core_tour_next">下一步</string>

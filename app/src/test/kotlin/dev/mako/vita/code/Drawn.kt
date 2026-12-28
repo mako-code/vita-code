@@ -41,10 +41,10 @@ internal class Drawn(private val phone: Phone, private val mark: String) {
         val bubble = nodes.filter { mark in it.says() }.mapNotNull { node -> node.up { it.config.getOrNull(SemanticsActions.OnLongClick) != null } }.lastOrNull { it.size.width < root.width * 0.9f } ?: return
         val list = bubble.up { it.config.getOrNull(SemanticsActions.ScrollBy) != null } ?: return
         val (left, top) = bubble.positionInRoot
-        // The page fades out under the header. The box lies over its last 44 dp, and above that it goes dark: over 26 dp, and over 66 dp for somebody who
+        // The page fades out under the header. The box lies over the bottom, and above that it goes dark: over 26 dp, and over 66 dp for somebody who
         // was further up, which takes a moment to go (Modifier.dusk in FeedList.kt). Every message comes out of that.
         val first = list.positionInRoot.y + 16 * dp
-        val last = list.positionInRoot.y + list.size.height - (44 + 66 + 2) * dp
+        val last = list.positionInRoot.y + list.size.height - (DockOverlapDp + 66 + 2) * dp
         val from = (first - top).coerceAtLeast(0f).roundToInt()
         val until = (last - top).coerceAtMost(bubble.size.height.toFloat()).roundToInt()
         if (until - from < 8) return

@@ -89,7 +89,7 @@ class MachineUpdatesTest {
 
     @Test fun `a computer reached only over T3 Connect is told what is newer`() {
         val (page, words) = check("""{"tag_name":"v1.2.0"}""")
-        assertTrue("${words()}", "1.2.0 is available" in words())
+        page.await("the newer version") { "1.2.0 is available" in words() }
         assertTrue("nothing here could send it the update", "Update and restart T3 Code on that computer." in words())
         assertFalse("Update to 1.2.0" in words())
         page.end()
@@ -97,7 +97,7 @@ class MachineUpdatesTest {
 
     @Test fun `an answer that is none is said as such`() {
         val (page, words) = check("<html>Welcome to our Wi-Fi</html>")
-        assertTrue("${words()}", words().any { it.startsWith("Couldn’t look for updates") })
+        page.await("that it could not look") { words().any { it.startsWith("Couldn’t look for updates") } }
         page.end()
     }
 

@@ -19,17 +19,17 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.nio.file.Files
-import java.security.Security
 import java.time.Instant
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +67,7 @@ import org.robolectric.shadows.ShadowBuild
 
 /** One way to a computer. It can be shut, or fall silent as a home address does from far away, and it keeps all that came in. */
 internal class Gate(private val target: () -> Int) : AutoCloseable {
-    @Volatile private var server: ServerSocket? = null
+    @Volatile private var connected = false
     @Volatile var silent = false
         set(value) { field = value; if (!value) hangUp() }
     private val open = CopyOnWriteArrayList<Socket>()
@@ -76,7 +76,16 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
     @Volatile var deaf = false
     private val lost = ConcurrentHashMap.newKeySet<Socket>()
     private val heard = ByteArrayOutputStream()
-    val port = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+
+    /** How often something was taken that gets no answer, see [deaf]. */
+    val swallowed = AtomicInteger()
+
+    /** How many connections are passed on now. At zero, nothing more is added to [text]. */
+    val carrying = AtomicInteger()
+
+    // Keep ownership across outages so another test cannot claim this route.
+    private val server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+    val port = server.localPort
 
     /** Everything the phone sent this way. Nothing here is encrypted, so it can be read. */
     val text get() = synchronized(heard) { heard.toString("ISO-8859-1") }
@@ -84,14 +93,24 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
 
     fun open(silent: Boolean = false) = apply {
         this.silent = silent
-        val server = ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress("127.0.0.1", port)) }
-        this.server = server
+        connected = true
+    }
+
+    init {
         thread(isDaemon = true) {
             while (true) {
                 val phone = try { server.accept() } catch (_: Exception) { return@thread }
                 open += phone
+                if (!connected) {
+                    open.remove(phone)
+                    phone.close()
+                    continue
+                }
                 if (deaf) lost += phone
-                thread(isDaemon = true) { runCatching { pass(phone) }; phone.close() }
+                carrying.incrementAndGet()
+                thread(isDaemon = true) {
+                    try { runCatching { pass(phone) }; phone.close() } finally { carrying.decrementAndGet() }
+                }
             }
         }
     }
@@ -107,7 +126,7 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
         while (true) {
             val read = from.getInputStream().read(buffer)
             if (read < 0) return
-            if (from in lost) continue
+            if (from in lost) { swallowed.incrementAndGet(); continue }
             if (inbound) synchronized(heard) { heard.write(buffer, 0, minOf(read, 4096)) }
             while (silent) Thread.sleep(20)
             to.getOutputStream().apply { write(buffer, 0, read); flush() }
@@ -117,7 +136,9 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
     private fun hangUp() = open.forEach { runCatching { it.close() } }.also { open.clear() }
 
     /** The way is gone: what was open breaks and nothing new gets through. */
-    override fun close() { server?.close(); hangUp() }
+    fun disconnect() { connected = false; hangUp() }
+
+    override fun close() { server.close(); disconnect() }
 }
 
 /** A computer with several ways to it, a relay with an account service, and a phone. All of it is made up. */
@@ -177,7 +198,7 @@ internal class Roads(val mac: StandInMac = StandInMac(Capabilities)) : AutoClose
     }
 
     init {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         account.dispatcher = object : Dispatcher() { override fun dispatch(request: RecordedRequest) = answer(request) }
         account.start()
         val base = "http://account.example:${account.port}"
@@ -265,7 +286,7 @@ class DirectRoutesTest {
 
         // Later the sign-in has ended and the tunnel is down. The computer itself is enough.
         connect.dropSession(mac.id)
-        tunnel.close(); lan.forget()
+        tunnel.disconnect(); lan.forget()
         val again = phone(*phone.saved.routes.toTypedArray())
         again.start()
         again.online(RouteKind.Lan)
@@ -294,7 +315,7 @@ class DirectRoutesTest {
             for (word in listOf("authorization", "dpop", "oauth", "ticket", "/ws", Roads.OneTimeCode, Roads.MachineToken)) assertFalse(word, word in lan.text.lowercase())
         }
         // Even when it is the only way.
-        lan.close()
+        lan.disconnect()
         StandInMac(id = "stranger", label = "Stranger").use { stranger ->
             lanLeadsTo = stranger.url.toHttpUrl().port
             lan.forget(); lan.open()
@@ -316,7 +337,7 @@ class DirectRoutesTest {
         // In another network the same address is somebody else's.
         StandInMac(id = "stranger", label = "Stranger").use { stranger ->
             lanLeadsTo = stranger.url.toHttpUrl().port
-            lan.close(); lan.forget(); lan.open()
+            lan.disconnect(); lan.forget(); lan.open()
             val phone = phone(overLan)
             phone.start()
             until("told") { (phone.link.value as? Link.Blocked)?.problem?.trouble == LinkTrouble.WrongMachine }
@@ -331,10 +352,12 @@ class DirectRoutesTest {
 
     @Test
     fun `a better way opens beside the live one, and what is under way comes to its end`() = run {
-        mac.answers["git.commit"] = { Thread.sleep(3_000); json("""{"done":true}""") }
+        // Both replies belong to the old route. Release them only after the new stream works.
+        val reply = CountDownLatch(1)
+        mac.answers["git.commit"] = { check(reply.await(30, TimeUnit.SECONDS)); json("""{"done":true}""") }
         mac.answers["terminal.attach"] = { json("""{"text":"$ "}""") }
         mac.answers["subscribeTerminal"] = { json("""{"text":"$ "}""") }
-        mac.pages["/api/read"] = { Thread.sleep(3_000); MockResponse(body = """{"read":true}""") }
+        mac.pages["/api/read"] = { check(reply.await(30, TimeUnit.SECONDS)); MockResponse(body = """{"read":true}""") }
         mac.thread("t", parts = "{${StandInMac.Running}}")
         tail.open()
         val phone = phone(overLan, overTail)
@@ -348,18 +371,26 @@ class DirectRoutesTest {
         scope.launch { phone.stream("subscribeTerminal").collect { terminal += it.obj()?.get("text").str() } }
         val commit = scope.async { phone.call("git.commit") }
         val read = scope.async { phone.get("/api/read") }
-        until("the turn is on screen") { gaps.lastOrNull() == true && terminal.size == 1 && mac.asked("git.commit").size == 1 }
-        val before = gaps.size
-
-        lan.open()
-        phone.wake()
-        phone.online(RouteKind.Lan)
-        assertFalse("still running", commit.isCompleted || read.isCompleted)
-        mac.push("subscribeTerminal", json("""{"text":"ls"}"""))
-        until("the stream reads on") { terminal.lastOrNull() == "ls" }
+        val before: Int
+        try {
+            until("the turn is on screen and both requests have reached the computer") {
+                gaps.lastOrNull() == true && terminal.size == 1 && mac.asked("git.commit").size == 1 &&
+                    mac.visits.any { it.url.encodedPath == "/api/read" }
+            }
+            before = gaps.size
+            lan.open()
+            phone.wake()
+            phone.online(RouteKind.Lan)
+            assertFalse("still running", commit.isCompleted || read.isCompleted)
+            mac.push("subscribeTerminal", json("""{"text":"ls"}"""))
+            until("the stream reads on") { terminal.lastOrNull() == "ls" }
+        } finally {
+            reply.countDown()
+        }
         assertEquals("true", withTimeout(8_000) { commit.await() }.obj()!!["done"].toString())
         assertEquals("true", withTimeout(8_000) { read.await() }.obj()!!["read"].toString())
         assertEquals("nothing was sent twice", 1, mac.asked("git.commit").size)
+        assertEquals(1, mac.visits.count { it.url.encodedPath == "/api/read" })
         assertEquals("nothing showed on screen", listOf<Link>(Link.Online), links.distinct())
         assertTrue("the thread never went stale: $gaps", gaps.drop(before - 1).all { it })
     }
@@ -394,10 +425,29 @@ class DirectRoutesTest {
             assertTrue("${route.kind}: $ms ms", ms != null && ms in 1..1_000)
         }
         assertNull("the relay has no address before a session", phone.delayOver(SavedRoute.Relay))
-        tail.close()
+        tail.disconnect()
         assertNull(phone.delayOver(overTail))
         lan.silent = true
         assertNull(phone.delayOver(overLan))
+    }
+
+    @Test
+    fun `a settings page cannot probe a disabled, removed or replaced address`() = run {
+        mac.pages["/.well-known/t3/environment"] = { MockResponse(body = mac.descriptor.toString()) }
+        lan.open()
+        val phone = phone(overLan)
+        phone.setEnabled(false)
+        assertNull(phone.delayOver(overLan))
+        assertTrue("switching off must stop route checks", mac.visits.isEmpty())
+
+        phone.setEnabled(true)
+        phone.online(RouteKind.Lan)
+        assertNotNull(phone.delayOver(overLan))
+        assertNull("an old row with the same id", phone.delayOver(overLan.copy(address = overTail.address)))
+        phone.forget()
+        val before = mac.visits.size
+        assertNull(phone.delayOver(overLan))
+        assertEquals("a late probe must ignore a removed computer", before, mac.visits.size)
     }
 
     @Test
@@ -422,6 +472,36 @@ class DirectRoutesTest {
     }
 
     @Test
+    fun `a route change publishes the new socket and remembered address together`() = run {
+        // Same computer, distinct endpoints so a request on the old socket cannot pass.
+        StandInMac(Roads.Capabilities).use { home ->
+            lanLeadsTo = home.url.toHttpUrl().port
+            home.answers["git.status"] = { json("""{"via":"lan"}""") }
+            tail.open()
+            val phone = phone(overLan, overTail)
+            phone.start()
+            phone.online(RouteKind.Tailnet)
+            val login = phone.assetLogin
+            // Read at publication, without giving the connection time to catch up on another dispatcher.
+            val observed = scope.async(Dispatchers.Unconfined) {
+                phone.route.first { it?.kind == RouteKind.Lan }
+                val remembered = phone.saved.lastRoute
+                val signing = phone.assetLogin
+                val via = phone.call("git.status").obj()!!["via"].str()
+                assertEquals(overLan.id, remembered)
+                assertTrue("the signing session changed", signing !== login)
+                via
+            }
+            lan.open()
+            phone.wake()
+            assertEquals("lan", withTimeout(10_000) { observed.await() })
+            assertTrue(mac.asked("git.status").isEmpty())
+            assertEquals(1, home.asked("git.status").size)
+            phone.stop()
+        }
+    }
+
+    @Test
     fun `the way dies during a turn and the turn goes on over another`() = run {
         mac.thread("t", parts = "{${StandInMac.Running}}")
         lan.open(); tail.open()
@@ -433,7 +513,7 @@ class DirectRoutesTest {
         until("the turn is on screen") { states.lastOrNull()?.live == true }
         phone.dispatch("message.dispatch", "c1") { }
 
-        lan.close()
+        lan.disconnect()
         assertTrue(phone.online(RouteKind.Tailnet) < 3_000)
         until("the thread is live again") { states.last().live }
         assertTrue("it never emptied", states.dropWhile { !it.live }.none { it.sequence < 0 })

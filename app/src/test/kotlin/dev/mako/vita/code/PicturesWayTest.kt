@@ -23,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 
 private const val Title = "Smooth chats list"
 
@@ -78,7 +77,7 @@ class PicturesWayTest {
             tap(activity.getString(dev.mako.vita.code.home.R.string.home_filter)); turn(600)
             tap("Gallery"); until("all pictures", 8_000) { sees("list.png, The list while it scrolls") }; turn(1_500); shot("way-all")
             assertFalse("no tile for one known to be gone: ${words()}", sees("gone.png"))
-            assertTrue("${words()}", "1 picture is no longer on the computer" in words())
+            assertTrue("${words()}", "1 picture unavailable" in words())
             assertEquals("and the computer is not asked for it again", asked, gone.get())
             assertEquals("the whole picture was fetched once for the chat and both walls", 1, fetched.get())
             fun copies() = PictureFiles.copies(app, host.id).walk().filter { it.isFile }.map(File::getName).toList()
@@ -90,12 +89,11 @@ class PicturesWayTest {
             val tile = "list.png, The list while it scrolls"
             until("Gallery again") { sees(tile) }
             tap(words().first { it.startsWith(tile) })
-            until("viewer") { ShadowDialog.getShownDialogs().any { it.isShowing } }
-            val viewer = ShadowDialog.getShownDialogs().last { it.isShowing }
+            until("viewer") { hears("Close") && hears("Save") && !hears(tile) }
             mac.remove("t", deleted = true)
             until("the computer deleted the chat") { "t" !in host.shell.value.threads }
             until("no open viewer of the deleted chat", 4_000) {
-                sees("No pictures yet") && !sees(tile) && !viewer.isShowing
+                sees("No pictures yet") && !sees(tile) && !hears("Save")
             }
             back()
             until("Home after deletion") { !sees("No pictures yet") }

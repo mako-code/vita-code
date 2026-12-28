@@ -1,9 +1,9 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.Config
-import org.robolectric.RobolectricTestRunner
 import org.junit.runner.RunWith
 import org.junit.Before
 import org.junit.After
@@ -103,8 +103,6 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> println("in the background: $error") })
     private val controller = run {
-        // Robolectric resets uptime between tests. No answered request preceded this application.
-        RequestPlace.answeredLeft = -1_000L
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         Robolectric.buildActivity(ComponentActivity::class.java).setup().windowFocusChanged(true)
@@ -120,7 +118,10 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     @Volatile private var uiError: Throwable? = null
     private val ui = CoroutineScope(Dispatchers.Main + clock + pace + CoroutineExceptionHandler { _, error -> uiError = error })
     private val recomposer = Recomposer(ui.coroutineContext)
+    val changes get() = recomposer.changeCount
     private var frameNanos = 0L
+    /** Pictures that were asked for one at a time, as those of a film or of a finger's way are. */
+    private var singles = 0
     val graph = Security.addProvider(PhoneKeys).let { Graph(activity, scope) }.also { graph ->
         looks.firstNotNullOfOrNull { look -> look.removePrefix("language=").takeIf { it != look } }?.let { graph.prefs[dev.mako.vita.code.data.DevicePrefs.language] = it }
         Language.start(activity, graph.prefs)
@@ -203,6 +204,14 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
 
     /** What TalkBack goes through, each with all of its words. */
     fun spoken(): List<String> = roots().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true) }.filter { it.layoutInfo.isPlaced }.map { said(it).joinToString(", ") }.filter { it.isNotBlank() }
+
+    fun entireTextVisible(text: String): Boolean {
+        val node = find(text, exact = true) ?: return false
+        val layouts = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        val layout = layouts.singleOrNull() ?: return false
+        return !layout.hasVisualOverflow && !layout.isLineEllipsized(0) && layout.getLineEnd(0, visibleEnd = true) == text.length
+    }
 
     /** Where these words are on the screen, in pixels. */
     fun place(text: String): Rect = find(text, exact = false)!!.boundsInRoot
@@ -298,7 +307,9 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
             shadowOf(Looper.getMainLooper()).idle()
             uiError?.let { throw AssertionError("The test window stopped rendering", it) }
             roots().forEach { it.measureAndLayoutForTest() }
-            if (i % 3 == 0) Thread.sleep(4)
+            // Every third picture leaves the threads behind it some time, also where each is asked for by itself.
+            // What is recorded to be looked at keeps the time it had, since tiles are drawn on those threads.
+            if (if (frames == 1 && !Records) singles++ % 3 == 0 else i % 3 == 0) Thread.sleep(4)
         }
     }
 
@@ -456,11 +467,24 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     /** Whether a good part of the screen, a hundred points or more, has just this color. */
     fun shows(rgb: Int): Boolean = picture().let { seen -> IntArray(seen.width * seen.height).also { seen.getPixels(it, 0, seen.width, 0, 0, seen.width, seen.height) } }.count { it and 0xFFFFFF == rgb } >= 100
 
-    fun shot(name: String) {
+    fun shot(name: String) = shot(name, expectContent = false)
+
+    fun shot(name: String, expectContent: Boolean) {
         val folder = System.getenv("VITA_PICTURES")?.let(::File) ?: return
         folder.mkdirs()
         val picture = picture()
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
+        try {
+            if (expectContent) {
+                check(words().isNotEmpty()) { "No text or controls on $name" }
+                val background = picture.getPixel(0, 0)
+                check((picture.height - 1 downTo 0 step 12).any { y ->
+                    (0 until picture.width step 12).any { x -> picture.getPixel(x, y) != background }
+                }) { "The screenshot of $name only contains the background" }
+            }
+            File(folder, "$name.png").outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 90, it)) }
+        } finally {
+            picture.recycle()
+        }
     }
 
     fun end() {
@@ -473,6 +497,7 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
 
     companion object {
         val url: String? = System.getenv("VITA_TEST_URL")
+        private val Records = System.getenv("VITA_PICTURES") != null
         val codes = System.getenv("VITA_TEST_CODES").orEmpty().split(',').filter { it.isNotBlank() }.toMutableList()
         val http: OkHttpClient = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
     }
@@ -505,7 +530,7 @@ private object PhoneKeys : Provider("AndroidKeyStore", 1.0, "for tests") {
 }
 
 /** Each scenario owns its [Stage], frame clock, and recomposer. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class StageTest {

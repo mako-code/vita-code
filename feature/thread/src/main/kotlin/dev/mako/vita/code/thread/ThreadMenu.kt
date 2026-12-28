@@ -1,5 +1,6 @@
 package dev.mako.vita.code.thread
 
+import androidx.compose.runtime.State
 import dev.mako.vita.code.composer.GitSheet
 import dev.mako.vita.code.composer.GitTarget
 import dev.mako.vita.code.composer.gitQuickStep
@@ -15,6 +16,7 @@ import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.Page
+import dev.mako.vita.code.ui.menu.Panel as MenuPanel
 import dev.mako.vita.code.ui.offersTerminals
 import dev.mako.vita.code.ui.terminalEntry
 import dev.mako.vita.code.ui.theme.VitaColors
@@ -31,6 +33,7 @@ import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadChange
 import dev.mako.vita.protocol.ThreadGroup
 import dev.mako.vita.protocol.ThreadShell
+import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.Undoable
 import dev.mako.vita.protocol.childRequests
 import dev.mako.vita.protocol.contextWindow
@@ -56,7 +59,7 @@ internal fun ThreadHost.facts(git: GitStatus?, colors: VitaColors): List<Fact> =
 
 /** All that can be done with the thread: the same as on a list, with what is in this chat before it. */
 internal fun ThreadHost.threadMenu(
-    colors: VitaColors, head: MenuHead, shell: ThreadShell?, git: GitStatus?, tasks: TaskList?, from: Origin, onFind: () -> Unit,
+    colors: VitaColors, head: MenuHead, shell: ThreadShell?, git: GitStatus?, feed: State<FeedView>, from: Origin, onFind: () -> Unit,
 ): Menu {
     val project = shell?.let { connection.shell.value.projects[it.projectId] }
     val folder = cwd
@@ -67,9 +70,22 @@ internal fun ThreadHost.threadMenu(
         if (state.checkpoints.any { it.files.isNotEmpty() }) Act(say(R.string.thread_changes), icon = Icons.Changes) { navigator.open(Route.Review(environmentId, threadId)) } else null,
         if (project != null && connection.offersTerminals(project)) navigator.terminalEntry(say(R.string.thread_terminal), connection, threadId, project, shell.worktreePath, parts.terminals.value.of(threadId)) else null,
     )
-    if (shell == null) return Menu(head, tiles)
+    val view = feed.value
+    val steps = view.tasks?.let { plan ->
+        val label = feed.stepsTitle(plan.runId)
+        MenuPanel(label.value, plan.countLabel(), Icons.Steps, title = label) {
+            StepsPanel(feed, title = null, runId = plan.runId)
+        }
+    }
+    if (shell == null) return Menu(head, tiles, groups = listOfNotNull(steps?.let { listOf(it) }))
     val agents = parts.list.value
     // Historical records remain in the transcript even after the last child was removed.
+    val agentCount = when {
+        agents == null -> null
+        agents.running > 0 -> many(R.plurals.thread_running, agents.running)
+        agents.parked > 0 -> ThreadWords.current.waitingNamed(agents.parked.toString())
+        else -> agents.people.size.takeIf { it > 0 }?.toString()
+    }
     val hasAgents = agents?.takeIf { it.loaded }?.cards?.isNotEmpty() ?: (
         state.subagents.isNotEmpty() || connection.shell.value.threads.values.any {
             it.lineage.parentThreadId == threadId && it.lineage.relationshipToParent == "subagent" &&
@@ -77,8 +93,9 @@ internal fun ThreadHost.threadMenu(
         }
     )
     val here = listOfNotNull(
-        if (nowHolds(shell, tasks)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
-        if (hasAgents) Act(say(R.string.thread_agents_2), agents?.running?.takeIf { it > 0 }?.let { many(R.plurals.thread_running, it) } ?: agents?.cards?.size?.takeIf { it > 0 }?.toString(), Icons.Agents) { openAgents() } else null,
+        if (nowHolds(shell, view.currentSteps)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
+        steps,
+        if (hasAgents) Act(say(R.string.thread_agents_2), agentCount, Icons.Agents) { openAgents() } else null,
         picturesAct(),
         requestMap?.takeIf { it.available }?.let { map ->
             Act(say(R.string.thread_requests_map), icon = Icons.List) { map.open() }

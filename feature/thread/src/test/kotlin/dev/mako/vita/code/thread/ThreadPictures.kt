@@ -1,5 +1,6 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.thread.Script.Companion.Folder
 import dev.mako.vita.code.thread.Script.Companion.question
 import dev.mako.vita.protocol.BackgroundTask
@@ -23,10 +24,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -128,7 +127,7 @@ internal class Script(private val began: Long = System.currentTimeMillis() - 600
 }
 
 /** Draws the conversation into VITA_PICTURES, to look at it without a phone. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ThreadPictures {
@@ -149,7 +148,6 @@ class ThreadPictures {
     }
 
     @Test fun pictures() {
-        assumeTrue(System.getenv("VITA_PICTURES")?.let(::File) != null)
         System.getenv("VITA_LOOK")?.let { RuntimeEnvironment.setQualifiers(it) }
         val tail = System.getenv("VITA_TAIL").orEmpty()
         val stage = ThreadStage("light" !in tail, if ("large" in tail) 2f else 1f)

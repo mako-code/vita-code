@@ -81,7 +81,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 /** Home, Threads and the archive with the real store, connected to computers that a test plays. */
-class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingValues) -> Unit) : AutoCloseable {
+class HomeStage(vararg macs: StandInMac, waitForPermissions: Boolean = true, /** Whether [seen] follows the tasks of an office. It reads every word on the page in every frame, so nobody else pays for it. */ private val tracks: Boolean = false, private val page: @Composable (PaddingValues) -> Unit) : AutoCloseable {
     val opened = mutableListOf<String>()
     val answered = mutableListOf<String>()
     var dark by mutableStateOf(true)
@@ -131,26 +131,25 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
         }
         close = { recomposer.cancel(); frames.cancel(); scope.cancel(); controller.pause().stop().destroy() }
         until("the saved computers") { graph.environments.connections.value != null }
-        macs.forEach(::join)
+        macs.forEach { join(it, waitForPermissions) }
     }
 
     val back get() = (root.context as? ComponentActivity ?: (root.findViewById<ViewGroup>(android.R.id.content).getChildAt(0).context as ComponentActivity)).onBackPressedDispatcher
 
-    private fun join(mac: StandInMac) {
+    private fun join(mac: StandInMac, waitForPermissions: Boolean) {
         fun part(name: String) = graph.environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(graph.environments)
         val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
-        val http = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
         val yes: () -> Boolean = { true }
         val saved: () -> Unit = {}
         val host = make.newInstance(
-            SavedEnvironment(mac.id, StandInMac.Label, listOf(SavedRoute.paired(mac.url.toHttpUrl(), Credential.Bearer("stand-in")))), http,
-            http.newBuilder().readTimeout(0, TimeUnit.SECONDS).build(), SoftwareDpopKey.generate(), ClientIdentity("Vita test", "0.0.1", false), graph.connect, yes, part("cache"), scope, saved,
+            SavedEnvironment(mac.id, StandInMac.Label, listOf(SavedRoute.paired(mac.url.toHttpUrl(), Credential.Bearer("stand-in")))), Http,
+            Streams, SoftwareDpopKey.generate(), ClientIdentity("Vita test", "0.0.1", false), graph.connect, yes, part("cache"), scope, saved,
         ) as EnvironmentConnection
         @Suppress("UNCHECKED_CAST")
         val all = part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>
         all.value = all.value.orEmpty() + host
         host.start()
-        until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && host.scopes.value != null }
+        until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && (!waitForPermissions || host.scopes.value != null) }
     }
 
     /** Whether all of the computers answer. */
@@ -187,7 +186,8 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
     val density get() = root.resources.displayMetrics.density
     fun order() = seen.places.entries.sortedBy { it.value }.map { it.key }
 
-    fun frame(nanos: Long = 16_000_000L) {
+    /** One picture. It takes [wall] of real time at least, by default as long as it does on a phone. */
+    fun frame(nanos: Long = 16_000_000L, wall: Long = nanos) {
         val start = System.nanoTime()
         Snapshot.sendApplyNotifications()
         val looper = shadowOf(Looper.getMainLooper())
@@ -196,15 +196,26 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
         clock.sendFrame(time)
         looper.idle()
         owners().forEach { it.measureAndLayoutForTest() }
-        seen.see(places(Task))
-        // Everything that waits here lives by the real clock.
-        Thread.sleep((nanos / 1_000_000 - (System.nanoTime() - start) / 1_000_000).coerceAtLeast(0))
+        if (tracks) seen.see(places(Task))
+        // The store, the pacer and the connections live by the real clock.
+        Thread.sleep((wall / 1_000_000 - (System.nanoTime() - start) / 1_000_000).coerceAtLeast(0))
     }
 
     fun watch(ms: Long, each: () -> Unit = {}) {
         val end = System.currentTimeMillis() + ms
         var pictures = 0L
         while (System.currentTimeMillis() < end || pictures * 16 < ms) { each(); frame(); pictures++ }
+    }
+
+    /**
+     * Lets something come to rest that only frames and the looper's clock move: a menu, a sheet, a fold, a fling or
+     * another text size. It is as many pictures as in [watch], in less real time. What waits for the store, the pacer or
+     * a computer needs [until], and what must not happen needs [watch].
+     */
+    fun rest(ms: Long, each: () -> Unit = {}) {
+        // Tiles are drawn away from the main thread, and a picture to look at has to have them.
+        if (Records) return watch(ms, each)
+        repeat(((ms + 15) / 16).toInt()) { each(); frame(wall = Quick) }
     }
 
     fun until(what: String, ms: Long = 15_000, ready: () -> Boolean) {
@@ -219,7 +230,8 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
     fun finger(action: Int, at: Offset) {
         if (action == MotionEvent.ACTION_DOWN) since = SystemClock.uptimeMillis()
         MotionEvent.obtain(since, SystemClock.uptimeMillis(), action, at.x * density, at.y * density, 0).let { root.dispatchTouchEvent(it); it.recycle() }
-        frame()
+        // A gesture is timed by the looper's clock.
+        frame(wall = if (Records) 16_000_000L else Quick)
     }
 
     fun tap(at: Offset) { finger(MotionEvent.ACTION_DOWN, at); frame(); finger(MotionEvent.ACTION_UP, at) }
@@ -236,7 +248,7 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
         fun more() = nodes().filter { node -> said(node).any { it.startsWith(words) } }.firstNotNullOfOrNull { node -> generateSequence(node) { it.parent }.firstNotNullOfOrNull { one -> one.config.getOrNull(SemanticsActions.CustomActions).orEmpty().find { it.label == "More actions" } } }
         until("the row “$words”") { more() != null }
         more()!!.action()
-        watch(600)
+        rest(600)
     }
 
     /** What TalkBack offers for the row that begins with [words], beside a touch. */
@@ -268,5 +280,13 @@ class HomeStage(vararg macs: StandInMac, private val page: @Composable (PaddingV
 
     override fun close() = close.invoke()
 
-    private companion object { val Task = Regex("^Task \\d\\d") }
+    private companion object {
+        val Task = Regex("^Task \\d\\d")
+        val Records = System.getenv("VITA_PICTURES") != null
+        const val Quick = 4_000_000L
+
+        // One for all, or every computer of every test would read the system's certificates and start threads of its own.
+        val Http: OkHttpClient = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+        val Streams: OkHttpClient = Http.newBuilder().readTimeout(0, TimeUnit.SECONDS).build()
+    }
 }

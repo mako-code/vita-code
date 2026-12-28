@@ -24,9 +24,11 @@
     <!-- How many steps of a list are done. -->
     <string name="thread_of_done">%1$s of %2$s done</string>
     <string name="thread_steps">Steps</string>
-    <string name="thread_when_the_agent_writes_itself_a">When the agent writes itself a list of steps, it shows up here.</string>
+    <string name="thread_past_steps">Earlier steps</string>
+    <string name="thread_no_steps_for_request">No steps for this request.</string>
     <string name="thread_done">Done</string>
     <string name="thread_in_progress">In progress</string>
+    <string name="thread_step_last_progress">In progress at last update</string>
     <string name="thread_not_started">Not started</string>
     <string name="thread_subagent_of">Subagent of %1$s</string>
     <string name="thread_no_project">No project</string>
@@ -231,7 +233,7 @@
     <!-- Puts the selected words into the message. -->
     <string name="thread_quote_action">Quote</string>
     <string name="thread_read_from_here">Read from here</string>
-    <string name="thread_your_next_message_hands_this_conversation">Your next message hands this conversation to %1$s.</string>
+    <string name="thread_next_message_to">Your next message goes to %1$s.</string>
     <!-- A thread that was forked from this one was told to report back here. -->
     <string name="thread_merge_waits">A fork has reported back. The agent reads it with your next message.</string>
     <string name="thread_show_fewer_agents">Show fewer agents</string>
@@ -845,6 +847,7 @@
     <string name="thread_shared_request">Shared request</string>
     <string name="thread_agents_active">Active</string>
     <string name="thread_agents_history">History</string>
+    <string name="thread_no_agent_history">No agents have finished yet.</string>
     <string name="thread_agents_search">Search agents</string>
     <string name="thread_agent_brief">Task instructions</string>
     <string name="thread_navigate">Navigate</string>

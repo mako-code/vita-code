@@ -28,13 +28,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Leave room for the visible gallery, video, terminal surfaces and the thread model. */
 internal fun imageCacheBytes(heap: Long) = minOf(heap / 8, 32L * 1024 * 1024)
 
-class VitaApp : Application(), SingletonImageLoader.Factory {
+open class VitaApp : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
         .components { add(OkHttpNetworkFetcherFactory(cacheStrategy = { PictureCacheStrategy })) }
         .memoryCache { MemoryCache.Builder().maxSizeBytes(imageCacheBytes(Runtime.getRuntime().maxMemory())).build() }
@@ -74,7 +75,7 @@ class VitaApp : Application(), SingletonImageLoader.Factory {
         if (packageName == "dev.mako.vita.code" && independent()) updates = Updater(this).also { it.start() }
         scope.launch { followShortcuts(this@VitaApp, graph) }
         scope.launch { graph.prefs.flow(DevicePrefs.language).drop(1).collect { Language.choose(this@VitaApp, graph.prefs, it) } }
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+        val observer = object : DefaultLifecycleObserver {
             private var refreshing: Job? = null
 
             override fun onStart(owner: LifecycleOwner) {
@@ -92,7 +93,16 @@ class VitaApp : Application(), SingletonImageLoader.Factory {
                 refreshing?.cancel()
                 updates?.background()
             }
-        })
+        }
+        scope.launch(Dispatchers.Main.immediate) {
+            val lifecycle = ProcessLifecycleOwner.get().lifecycle
+            lifecycle.addObserver(observer)
+            try {
+                awaitCancellation()
+            } finally {
+                lifecycle.removeObserver(observer)
+            }
+        }
     }
 
     /** Comes when the last screen goes out of sight, and on older phones also when memory runs low. */

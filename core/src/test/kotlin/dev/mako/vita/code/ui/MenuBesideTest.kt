@@ -18,6 +18,7 @@ import dev.mako.vita.code.ui.menu.MenuHost
 import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 class MenuBesideTest {
     private val menus = Menus()
     private lateinit var room: Showroom
+    @After fun end() { if (::room.isInitialized) room.end() }
     private val view get() = room.root as View
     private val density get() = view.resources.displayMetrics.density
 

@@ -89,16 +89,17 @@ class PassageTest {
     /** Lets it run, and looks at every frame. */
     private fun run(frames: Int, name: String? = null): List<List<Float>> = (0 until frames).map {
         room.frames()
-        if (name != null && it % 2 == 0 && it < 48) strip += room.picture()
+        if (folder != null && name != null && it % 2 == 0 && it < 48) strip += room.picture()
         shares()
     }.also { if (name != null) sheet(name) }
 
+    private val folder = System.getenv("VITA_PICTURES")?.let(::File)
     private val strip = ArrayList<Bitmap>()
 
     /** Every second frame side by side, when somebody wants to look. */
     private fun sheet(name: String) {
         val all = strip.toList().also { strip.clear() }
-        val folder = System.getenv("VITA_PICTURES")?.let(::File) ?: return
+        val folder = this.folder ?: return
         val wide = all[0].width / 4 + 6
         val high = all[0].height / 4 + 6
         val whole = Bitmap.createBitmap(wide * 8, high * ((all.size + 7) / 8), Bitmap.Config.ARGB_8888)

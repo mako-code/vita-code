@@ -1,8 +1,8 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.code.ServerOnRequest
 import org.robolectric.annotation.Config
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.RobolectricTestRunner
 import org.junit.runner.RunWith
 import org.junit.Before
 import java.io.File
@@ -44,7 +44,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** Checks the wire calls of pages, apps and pictures against a real server when VITA_TEST_URL and VITA_TEST_CODE are set. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], application = Application::class)
 class ThreadMediaLiveTest {
     @Before fun language() = Language.start(RuntimeEnvironment.getApplication(), Prefs(File(RuntimeEnvironment.getApplication().filesDir, "prefs.json"), CoroutineScope(Dispatchers.Unconfined)))

@@ -3,7 +3,7 @@
   <img alt="Vita Code" src="docs/images/header-light.png" width="100%">
 </picture>
 
-Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/t3code) servers, built with Kotlin and Jetpack Compose.
+Vita Code is an alternative Android client for [T3 Code](https://github.com/pingdotgg/t3code), built with Kotlin and Jetpack Compose.
 
 [![Latest release](https://img.shields.io/github/v/release/mako-code/vita-code?label=release&color=187864)](https://github.com/mako-code/vita-code/releases/latest) [![MIT license](https://img.shields.io/badge/license-MIT-52616b)](LICENSE) [![CI](https://github.com/mako-code/vita-code/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mako-code/vita-code/actions/workflows/ci.yml)
 
@@ -30,7 +30,7 @@ Vita Code is a native Android client for [T3 Code](https://github.com/pingdotgg/
 
 ## Install
 
-You need Android 12 or later and a computer running T3 Code. Choose **Look around first** to try the app with sample threads before connecting.
+Vita Code requires Android 12 or later. Choose **Try a sample workspace** to explore the app offline, or connect a computer running T3 Code to work on your projects.
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.
@@ -63,19 +63,45 @@ Agent replies appear in bubbles on the left. In **Settings → Chat → Reading*
 
 Use the menu on a request or reply to bookmark it. Once you have a bookmark, open **Bookmarks** from the chat menu to jump back to it. Bookmarks stay on this device. On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
 
+The **Gallery** can keep small previews of screenshots on this phone. While a chat is open on an unmetered connection, Vita can also fetch previews of files the agent is viewing before a temporary folder is cleaned up. Android can clear these previews to free space. Keep the originals on the computer for full resolution. If files return to their original paths, tap **Try again** in the Gallery.
+
+### Choose an account and reasoning level
+
+Tap the model name in the message box. When the same model is available through several accounts, each row shows the account name and its remaining usage when the computer reports it. For a CLI login, pick its row or open **All models** and choose the CLI account, then the model. The new account applies to your next message, including a follow-up in an existing chat. Each account needs its own sign-in on the computer.
+
+For models with reasoning levels, drag the slider or hold the model name in the message box and slide sideways. The level changes as you move. Lift your finger to save it. Tap **Permissions** to see what the agent can do, or turn on **Plan first** to review a plan before work begins. Other controls depend on the provider.
+
+### Follow a task
+
+When an agent shares a plan, tap **Steps** under your request. Each request keeps its own list. To jump to the latest one from anywhere in the chat, tap the chat title and choose **Steps**. If the latest request has no plan, **Earlier steps** takes you to the last one. Both ways work with Helpers off.
+
+While a step is in progress, tap the count above the message field to see the checklist. Tap the text beside it to open **Now**. With **Live progress** enabled in **Settings → Helpers**, Now also shows up to two previous updates from the current run. The count always comes from the agent’s plan.
+
+Tap **Agents** beside the model or in the chat title menu to see who’s working. **Active** shows agents still on the task, including those waiting for input. An agent waiting for its next assignment stays in **Active** with a pause icon. It doesn’t keep the task running. **History** shows past agents. **All** lets you explore a workflow by phase. Each agent counts once, even when several work in the same phase.
+
+In a read-only subagent chat, look for **Steps** under the request or at the top if there’s no opening message. **Open parent** takes you back to the chat that started it.
+
+Leave **Now** open to see when the agent finishes, stops or runs into a problem. When a reply is ready, tap the preview to jump to the beginning of the answer.
+
 ### Reuse a prompt
 
 Pin frequently used prompts to bring them to the top of matching results. In a saved prompt, write `{{?file}}` wherever you want a file name. Choose the prompt from the slash menu and fill in the field once to replace every occurrence. Review the draft before sending.
 
 ### Polish a prompt
 
-Press and hold **Send** to polish a draft. Review the result before sending it. Select a model in **Settings → Writing help → Model for each task → Polish**.
+Press and hold **Send** to polish a draft. Review the result before sending it. Select a model in **Settings → Helpers → Model for each task → Polish**.
+
+**Settings → Helpers** also lets you disable all six helpers together and see seven days of requests, tokens and estimated API costs on this phone. Open **Details** for a breakdown. If the computer omits token counts, Vita estimates one token per four bytes of prompt and reply text. This excludes hidden instructions, reasoning and earlier context. Prices come from recent usage on that computer. A dash means unavailable, and a fraction shows how many requests are covered. Estimates are not charges.
 
 To use Codex without starting a chat, select the same account and model as the computer’s **Text cleanup model**. **Automatic** also uses cleanup when the computer supports it. Changing the cleanup model requires confirmation because it affects dictation and automatic writing help for everyone on that computer. With a different model or an older server, the provider may keep a chat.
 
 ## Notifications
 
-Turn on alerts under **Settings → Notifications**. There are two ways to get them.
+Turn on **Agent alerts** under **Settings → Notifications**. Choose **When an agent needs me** for questions and approvals and **When an agent is done** for completed work. Failures still get through when completion alerts are off.
+
+By default, the completion alert waits for subagents. Turn on **Don’t wait for subagents** to hear when the main session finishes its turn. If you’re already reading the chat, you’ll see the reply there. Vita Code groups subagent questions under the parent chat and doesn’t send a separate notification for each finished subagent or checklist step. Open **Agents** in the chat to see individual results.
+
+Choose how to stay connected.
 
 - **Stay connected** · The phone keeps its connection to your computers. **While agents work** rests a few minutes after the last agent finishes. **Always** also notices work that was started elsewhere and uses a little more battery. This needs no setup.
 - **Your own push relay** · A relay wakes the phone when it is not connected. There is no relay in the app and no shared one. [Run your own](relay/README.md) with a Firebase project of your own, then enter its address and password under **Settings → Notifications → Relay**.

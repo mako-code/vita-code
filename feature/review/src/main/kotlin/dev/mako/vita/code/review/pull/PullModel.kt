@@ -11,8 +11,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.error
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
@@ -37,6 +41,7 @@ import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Route
+import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.TaskPlace
 import dev.mako.vita.protocol.WireJson
@@ -70,11 +75,15 @@ import dev.mako.vita.protocol.review.withChecks
 import dev.mako.vita.protocol.str
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
@@ -111,6 +120,24 @@ fun rememberPullTarget(environmentId: String, projectId: String, host: String?, 
         return PullTarget(other.id, PullRef(project.id, authority, repository, number))
     }
     return wanted
+}
+
+/**
+ * Sends a tap on one reaction once those before it on the same one are answered. A computer works on all it is asked at the
+ * same time, so of two sent together the first could be the last to count. Everything else goes on beside it. [thing] is the
+ * pull request or the issue, and [then] hears on the main thread what went wrong, or null.
+ */
+internal fun Graph.sendReaction(thing: String, subject: String?, content: String, send: suspend () -> Unit, then: (String?) -> Unit) {
+    val turn = ReviewStore.of(this).turn("reaction $thing ${subject.orEmpty()} $content")
+    // The scope has many threads, and two taps could overtake each other on the way there. So they queue up where they are made.
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        turn.withLock {
+            // From here on it is no work for the thread that was tapped on.
+            yield()
+            val problem = attempt(send)
+            withContext(Dispatchers.Main) { then(problem) }
+        }
+    }
 }
 
 /** One pull request on screen: what is known about it and everything that can be done to it. */
@@ -300,10 +327,8 @@ class PullModel(
 
     fun react(subject: String?, content: String, on: Boolean, onDone: (Boolean) -> Unit) {
         val machine = connection ?: return
-        graph.scope.launch {
-            val problem = attempt {
-                machine.request("pullRequests.setReaction", ref.json("subjectId" to subject?.let(::JsonPrimitive), "content" to JsonPrimitive(content), "reacted" to JsonPrimitive(on)))
-            }
+        val payload = ref.json("subjectId" to subject?.let(::JsonPrimitive), "content" to JsonPrimitive(content), "reacted" to JsonPrimitive(on))
+        graph.sendReaction(draftKey, subject, content, { machine.request("pullRequests.setReaction", payload) }) { problem ->
             if (problem != null) navigator.toast(problem) else activity.refresh()
             onDone(problem == null)
         }
@@ -311,6 +336,12 @@ class PullModel(
 
     fun diff(path: String? = null, commit: String? = null, line: Int? = null, oldSide: Boolean = false) =
         Route.PullRequestDiff(target.environmentId, ref.projectId, ref.repository, ref.number, path, ref.host, commit, line, oldSide)
+}
+
+/** What a page has to catch up on after nobody saw it. */
+private class Unseen {
+    var missed = false
+    var caughtUp = false
 }
 
 @Composable
@@ -334,25 +365,42 @@ fun rememberPull(target: PullTarget): PullModel {
     var live by remember(target) { mutableStateOf<PullChecks?>(null) }
     var polls by remember(target) { mutableStateOf(true) }
     val pull = remember(known, live) { known?.withChecks(live) }
-    var resumed by remember { mutableStateOf(false) }
-    LifecycleResumeEffect(target) {
-        resumed = true
-        if (detail.fresh) detail.refresh()
-        onPauseOrDispose { resumed = false }
+    val unseen = remember(target, connection?.id) { Unseen() }
+    // Out of sight nobody listens for changes, so whatever they would have had read again is read on the way back.
+    LifecycleStartEffect(target, connection?.id) {
+        if (unseen.missed) {
+            unseen.missed = false
+            unseen.caughtUp = true
+            detail.refresh()
+            activity.refresh()
+            linked.refresh()
+        }
+        onStopOrDispose {
+            unseen.missed = true
+            unseen.caughtUp = false
+        }
     }
-    if (connection.has("pullRequestChecks") && polls && resumed && online && pull?.state == "open") {
-        LaunchedEffect(target, checksInterval(pull.checks)) {
-            while (true) {
-                delay(checksInterval(pull.checks))
-                attempt {
-                    val answer = connection!!.request("pullRequests.checks", payload)
-                    if (answer.obj() == null) polls = false else live = dev.mako.vita.protocol.WireJson.decodeFromJsonElement(PullChecks.serializer(), answer)
+    LifecycleResumeEffect(target, connection?.id) {
+        if (unseen.caughtUp) unseen.caughtUp = false else if (detail.fresh) detail.refresh()
+        onPauseOrDispose { }
+    }
+    val owner = LocalLifecycleOwner.current
+    if (connection.has("pullRequestChecks") && polls && online && pull?.state == "open") {
+        LaunchedEffect(target, connection, checksInterval(pull.checks), owner) {
+            // A window that stops may not compose once more, so this does not wait for that to end it.
+            owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(checksInterval(pull.checks))
+                    attempt {
+                        val answer = connection!!.request("pullRequests.checks", payload)
+                        if (answer.obj() == null) polls = false else live = dev.mako.vita.protocol.WireJson.decodeFromJsonElement(PullChecks.serializer(), answer)
+                    }
                 }
             }
         }
     }
-    LaunchedEffect(connection, target) {
-        val machine = connection ?: return@LaunchedEffect
+    WhileSeen(connection, target) {
+        val machine = connection ?: return@WhileSeen
         launch {
             runCatchingStream {
                 machine.follow("pullRequests.subscribeRefreshes", buildJsonObject { put("scoped", true) }).collect { event ->

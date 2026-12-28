@@ -24,7 +24,6 @@ import dev.mako.vita.code.ui.OpenPages
 import dev.mako.vita.code.ui.Place
 import dev.mako.vita.code.ui.Route
 import java.io.File
-import java.security.Security
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
@@ -176,6 +175,24 @@ class UpdaterTest {
         assertTrue(releaseNotes(bad, budgetMs = 0).isEmpty())
     }
 
+    @Test fun manualCheckFindsAFreshReleaseWhileThePublicPageIsStillCached() = runBlocking {
+        val installed = BuildConfig.VERSION_NAME
+        val next = "10.0.0"
+        val release = asset(next, "sha256:" + "a".repeat(64))
+        server.enqueue(MockResponse.Builder().addHeader("ETag", "old").body("""{"tag_name":"v$installed"}""").build())
+        updates.look()
+        assertNull(updates.state.value.available)
+        assertEquals(1, server.requestCount)
+
+        server.enqueue(MockResponse(code = 304))
+        server.enqueue(MockResponse(body = "[$release]"))
+        updates.look(manual = true)
+        assertEquals(next, updates.state.value.available)
+        assertEquals(3, server.requestCount)
+        server.takeRequest()
+        assertEquals("old", server.takeRequest().headers["If-None-Match"])
+    }
+
     @Test fun aClockCorrectionMakesAFutureSuccessStaleUntilTheNextSuccess() = runBlocking {
         var now = 1_750_000_000_000L
         val current = MockResponse(body = """{"tag_name":"v${BuildConfig.VERSION_NAME}"}""")
@@ -187,6 +204,7 @@ class UpdaterTest {
         assertEquals(Retry, next.look())
         assertTrue(next.state.value.stale)
         server.enqueue(current)
+        server.enqueue(MockResponse(body = "[]"))
         next.look(manual = true)
         assertFalse(next.state.value.stale)
         assertEquals(now, next.state.value.lastSuccess)
@@ -350,7 +368,7 @@ class UpdaterTest {
             .putString("failed", installed)
             .putString("failed.$installed", UpdateProblem.Checksum.name)
             .commit()
-        server.enqueue(MockResponse(body = """{"tag_name":"v$installed"}"""))
+        listReleases(installed)
         updates.look(manual = true)
         assertTrue(updates.state.value.checked)
         assertNull(updates.state.value.refusedVersion)
@@ -358,7 +376,7 @@ class UpdaterTest {
     }
 
     @Test fun updateRestoresOnceAndRemovesItsFile() = runBlocking {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val old = UpdatePlace(BuildConfig.VERSION_CODE - 1, Place.Settings, OpenPages.Kept(listOf(Route.Settings("updates"))), false)
         assertTrue(app.graph.keepPlace(old))
         assertEquals(old, app.graph.afterUpdate())

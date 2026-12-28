@@ -38,7 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.core.R as CoreR
@@ -96,7 +98,8 @@ internal fun StatusLine(text: String, action: String? = null, color: Color = Vit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Beside(Modifier.weight(1f)) {
-            Text(text, Vita.type.small, Modifier.padding(vertical = 14.dp), color = color, maxLines = maxLines)
+            val style = if (action == null) Vita.type.small else Vita.type.small.copy(lineBreak = LineBreak.Heading)
+            Text(text, style, Modifier.padding(vertical = 14.dp), color = color, maxLines = maxLines)
             if (action != null) Text(action, Vita.type.label, Modifier.press(onClick = onAction).heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 15.dp), maxLines = 1)
         }
         if (onDismiss != null) IconButton(Icons.Close, stringResource(R.string.composer_dismiss_3), tint = Vita.colors.faint, onClick = onDismiss)
@@ -105,16 +108,25 @@ internal fun StatusLine(text: String, action: String? = null, color: Color = Vit
 
 /** Words with what can be done about them at their end, or below them where that would leave the words too little room. */
 @Composable
-internal fun Beside(modifier: Modifier, content: @Composable () -> Unit) = Layout(content, modifier) { parts, constraints ->
+internal fun Beside(modifier: Modifier, content: @Composable () -> Unit) =
+    Beside(modifier, gap = 0.dp, actionInset = 6.dp, content = content)
+
+@Composable
+private fun Beside(modifier: Modifier, gap: Dp, actionInset: Dp, content: @Composable () -> Unit) = Layout(content, modifier) { parts, constraints ->
     val width = constraints.maxWidth
     val action = parts.getOrNull(1)?.measure(Constraints(maxWidth = width))
-    val below = action != null && action.width > width * 0.42f
-    val words = parts[0].measure(Constraints(maxWidth = if (below || action == null) width else width - action.width))
-    val height = if (action == null) words.height else if (below) words.height + action.height else maxOf(words.height, action.height)
-    layout(width, height.coerceAtLeast(constraints.minHeight)) {
+    val space = gap.roundToPx()
+    val below = action != null && action.width + space > width * 0.42f
+    val words = parts[0].measure(Constraints(maxWidth = if (below || action == null) width else width - action.width - space))
+    val height = when {
+        action == null -> words.height
+        below -> words.height + space + action.height
+        else -> maxOf(words.height, action.height)
+    }.coerceAtLeast(constraints.minHeight)
+    layout(width, height) {
         words.placeRelative(0, if (below) 0 else (height - words.height) / 2)
         // Its own padding would make it stand further in than the words above it.
-        action?.placeRelative(if (below) -6.dp.roundToPx() else width - action.width, if (below) words.height else (height - action.height) / 2)
+        action?.placeRelative(if (below) -actionInset.roundToPx() else width - action.width, if (below) words.height + space else (height - action.height) / 2)
     }
 }
 
@@ -245,10 +257,10 @@ private fun ResetCredits(connection: EnvironmentConnection, instanceId: String, 
             using = null
         }
     }
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         credits.forEach { credit ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
+            Beside(Modifier.fillMaxWidth().heightIn(min = 54.dp), gap = 12.dp, actionInset = 0.dp) {
+                Column {
                     Text(credit.summary, Vita.type.row)
                     moment(credit.expiresAt)?.let { Text(stringResource(R.string.composer_expires, it), Vita.type.small, color = colors.muted) }
                 }
@@ -291,6 +303,22 @@ internal fun GoalSheet(goal: JsonObject, driver: String?, working: Boolean, enab
     }
 }
 
+/** Bound the notices before measuring the text field. A new task has a heading and a project row as well. */
+@Composable
+internal fun Modifier.noticeArea(reserveSetup: Boolean = false): Modifier {
+    val scroll = rememberScrollState()
+    val background = if (LocalDocked.current) Vita.colors.sheet else Vita.colors.ground
+    val header = Vita.type.small.lineHeight
+    val line = Vita.type.ask.lineHeight
+    return fillMaxWidth().layout { measurable, constraints ->
+        // Leave two lines above the compact project row. Account for the actual font scale.
+        val reserve = if (reserveSetup) 136.dp.roundToPx() + header.roundToPx() + line.roundToPx() * 2 else 132.dp.roundToPx()
+        val limit = (constraints.maxHeight - reserve).coerceIn(48.dp.roundToPx(), 280.dp.roundToPx())
+        val lines = measurable.measure(constraints.copy(maxHeight = minOf(limit, constraints.maxHeight)))
+        layout(lines.width, lines.height) { lines.placeRelative(0, 0) }
+    }.animateContentSize(Springs.spatial(), Alignment.BottomStart).softEdges(scroll, background).verticalScroll(scroll)
+}
+
 /** Everything there is to say above the message, in order of how much it matters. Usually nothing. */
 @Composable
 internal fun StatusLines(
@@ -322,20 +350,16 @@ internal fun StatusLines(
     val colors = Vita.colors
     val control = facts.control
     val queued = control.queue.size
-    // Long text at a large size must not push the message itself off the screen.
-    Column(Modifier.fillMaxWidth().layout { measurable, constraints ->
-        // Leave the field and its controls their room even in a short window.
-        val limit = (constraints.maxHeight - 132.dp.roundToPx()).coerceIn(48.dp.roundToPx(), 280.dp.roundToPx())
-        val lines = measurable.measure(constraints.copy(maxHeight = minOf(limit, constraints.maxHeight)))
-        layout(lines.width, lines.height) { lines.placeRelative(0, 0) }
-    }.animateContentSize(Springs.spatial(), Alignment.BottomStart).verticalScroll(rememberScrollState())) {
+    Column(Modifier.noticeArea()) {
         permission?.let { StatusLine(it) }
         when (control.stop) {
             ThreadControl.Stop.Unresponsive -> StatusLine(stringResource(R.string.composer_the_agent_is_not_responding_to_stop), stringResource(R.string.composer_force_stop), colors.rose, urgent = true, onAction = onForceStop)
             ThreadControl.Stop.Stopping -> StatusLine(stringResource(R.string.composer_stopping))
             null -> Unit
         }
-        val notice = draft.notice
+        // The live status below already explains what blocks Send and offers another account.
+        val returned = draft.notes.singleOrNull()?.kind == DraftNote.Kind.MessageReturned
+        val notice = if (returned && problem != null) null else draft.notice
         val refusal = if (refused && draft.notes.none { it.kind == DraftNote.Kind.BackgroundWork })
             stringResource(CoreR.string.core_background_held) else null
         if (notice != null || refusal != null) StatusLine(

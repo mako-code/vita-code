@@ -5,8 +5,14 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import androidx.benchmark.macro.CompilationMode
+import androidx.benchmark.macro.ExperimentalMetricApi
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.benchmark.macro.MemoryUsageMetric
+import androidx.benchmark.macro.Metric
+import androidx.benchmark.macro.PowerCategory
+import androidx.benchmark.macro.PowerCategoryDisplayLevel
+import androidx.benchmark.macro.PowerMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -17,6 +23,7 @@ import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -32,8 +39,16 @@ class FrameTiming {
     @get:Rule val rule = MacrobenchmarkRule()
 
     private val arguments = InstrumentationRegistry.getArguments()
+    // Trial is minified like the release and keeps disposable benchmark pairings in its own sandbox.
+    private val app = when (arguments.getString("vitaVariant", "release")) {
+        "release" -> "dev.mako.vita.code"
+        "trial" -> "dev.mako.vita.code.trial"
+        else -> error("vitaVariant must be release or trial")
+    }
     private val threadTitle = arguments.getString("threadTitle")
         ?.trim()?.takeIf { it.isNotEmpty() } ?: "A long investigation"
+    // Home exposes one accessible button per row. Its label includes the age and project.
+    private val threadLabel = Pattern.compile(Pattern.quote(threadTitle) + "(?:, .*)?", Pattern.DOTALL)
 
     // Keep the historical workload by default. A long run can use slower drags with
     // less time at rest, without changing how we collect or count frames.
@@ -52,12 +67,12 @@ class FrameTiming {
     @Before fun neverWaitForStillness() { Configurator.getInstance().waitForIdleTimeout = 0 }
 
     @Test fun scrollThreads() = measure({
-        waitFor(By.pkg(App).scrollable(true), "a scrollable thread list")
+        waitFor(By.pkg(app).scrollable(true), "a scrollable thread list")
     }) { scroll() }
 
     @Test fun scrollConversation() = measure({
         openThread()
-        waitFor(By.pkg(App).scrollable(true), "a scrollable conversation")
+        waitFor(By.pkg(app).scrollable(true), "a scrollable conversation")
         Thread.sleep(800)
     }) { scroll(up = true) }
 
@@ -77,7 +92,7 @@ class FrameTiming {
             waitFor(dock(current), "the $current menu").click()
             // The tab choices animate out from the button before they can receive a tap.
             Thread.sleep(450)
-            val option = By.pkg(App).desc(next).clickable(true)
+            val option = By.pkg(app).desc(next).clickable(true)
             waitFor(option, "the $next tab from $current").click()
             waitFor(dock(next), "the $next menu")
             Thread.sleep(450)
@@ -85,7 +100,7 @@ class FrameTiming {
         }
     }
 
-    private fun dock(name: String) = By.pkg(App).clazz("android.widget.Button").desc(name)
+    private fun dock(name: String) = By.pkg(app).clazz("android.widget.Button").desc(name)
 
     private fun MacrobenchmarkScope.waitFor(selector: BySelector, what: String): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), 5_000)) {
@@ -118,9 +133,9 @@ class FrameTiming {
     }
 
     private fun MacrobenchmarkScope.openThread() {
-        val row = By.pkg(App).text(threadTitle)
+        val row = By.pkg(app).clazz("android.widget.Button").desc(threadLabel)
         waitFor(row, "a visible thread named “$threadTitle”").click()
-        waitFor(By.pkg(App).desc("Back"), "the thread header")
+        waitFor(By.pkg(app).desc("Back"), "the thread header")
     }
 
     private fun MacrobenchmarkScope.scroll(up: Boolean = false) {
@@ -165,10 +180,25 @@ class FrameTiming {
         deliver(MotionEvent.ACTION_UP, to.toFloat(), sync = true)
     }
 
+    @OptIn(ExperimentalMetricApi::class)
+    private fun metrics(): List<Metric> = buildList {
+        add(FrameTimingMetric())
+        if (arguments.getString("vitaMemory", "false").toBooleanStrict()) {
+            add(MemoryUsageMetric(MemoryUsageMetric.Mode.Max))
+        }
+        // A short trace may not have two samples on every rail. Collect power separately
+        // on long runs. The counters cover the whole phone.
+        if (arguments.getString("vitaEnergy", "false").toBooleanStrict()) {
+            check(PowerMetric.deviceSupportsHighPrecisionTracking()) { "Power rails unavailable on this device" }
+            val categories = PowerCategory.entries.associateWith { PowerCategoryDisplayLevel.TOTAL }
+            add(PowerMetric(PowerMetric.Energy(categories)))
+        }
+    }
+
     private fun measure(prepare: MacrobenchmarkScope.() -> Unit = {}, block: MacrobenchmarkScope.() -> Unit) =
         rule.measureRepeated(
-            packageName = App,
-            metrics = listOf(FrameTimingMetric()),
+            packageName = app,
+            metrics = metrics(),
             compilationMode = CompilationMode.Full(),
             startupMode = StartupMode.WARM,
             iterations = runs,
@@ -186,5 +216,3 @@ class FrameTiming {
             measureBlock = block,
         )
 }
-
-private const val App = "dev.mako.vita.code"

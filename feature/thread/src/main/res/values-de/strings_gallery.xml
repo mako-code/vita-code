@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">Noch keine Bilder</string>
     <string name="thread_gallery_none_detail">Hier erscheinen Bildschirmfotos und Filme, die deine Agenten machen, zeigen oder ansehen.</string>
     <string name="thread_gallery_in_chat">Im Chat zeigen</string>
-    <string name="thread_gallery_gone">Nicht mehr auf dem Computer</string>
-    <string name="thread_gallery_copy">Das Bild ist nicht mehr auf %1$s. Das ist die kleine Kopie auf diesem Telefon.</string>
+    <string name="thread_gallery_copy">Gespeicherte Vorschau. Das Original konnte nicht von %1$s geladen werden.</string>
     <string name="thread_gallery_away">%1$s ist nicht verbunden. Du siehst, was dieses Telefon schon kennt.</string>
     <string name="thread_gallery_older">Ältere Chats durchsehen</string>
     <string name="thread_gallery_looking">Chats werden durchgesehen</string>
@@ -21,8 +20,8 @@
         <item quantity="other">%1$d Bilder, die sich gleichen</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="one">%1$d Bild ist nicht mehr auf dem Computer</item>
-        <item quantity="other">%1$d Bilder sind nicht mehr auf dem Computer</item>
+        <item quantity="one">%1$d Bild nicht verfügbar</item>
+        <item quantity="other">%1$d Bilder nicht verfügbar</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="one">%1$d Bild in diesem Chat</item>

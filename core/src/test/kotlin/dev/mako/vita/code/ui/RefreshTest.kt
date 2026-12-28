@@ -87,12 +87,11 @@ class RefreshTest {
 
     /** How much light the line has, all of it together. */
     private fun line(): Float {
-        val bits = room.picture()
-        val density = view.resources.displayMetrics.density
-        val ground = bits.getPixel(4, (31 * density).toInt())
+        val row = (31 * view.resources.displayMetrics.density).toInt()
+        val bits = room.points(top = row, bottom = row + 1)
+        val ground = bits[4, row]
         var sum = 0f
-        val row = (31 * density).toInt()
-        for (x in 0 until bits.width step 4) { val p = bits.getPixel(x, row); sum += max(abs((p shr 16 and 255) - (ground shr 16 and 255)), max(abs((p shr 8 and 255) - (ground shr 8 and 255)), abs((p and 255) - (ground and 255)))) }
+        for (x in 0 until bits.width step 4) { val p = bits[x, row]; sum += max(abs((p shr 16 and 255) - (ground shr 16 and 255)), max(abs((p shr 8 and 255) - (ground shr 8 and 255)), abs((p and 255) - (ground and 255)))) }
         return sum / (bits.width / 4) / 255f
     }
 
@@ -156,7 +155,7 @@ class RefreshTest {
     }
 
     /** How bright the wave is, all of it together. */
-    private fun light(): Float { val bits = room.picture(); var sum = 0f; for (x in 0 until bits.width step 6) for (y in 0 until 420 step 6) { val p = bits.getPixel(x, y); sum += (p shr 16 and 255) }; return sum }
+    private fun light(): Float { val bits = room.points(bottom = 420); var sum = 0f; for (x in 0 until bits.width step 6) for (y in 0 until 420 step 6) { val p = bits[x, y]; sum += (p shr 16 and 255) }; return sum }
 
     @Test
     fun `a wave that comes later does not show what was asked before it`() {

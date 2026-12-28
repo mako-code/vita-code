@@ -43,16 +43,20 @@ internal class AgentsButtonTest : WritingTest() {
         now.agents = DockAgents(5, 2, asks = 1); turn(500)
         assertEquals(listOf("Agents, 1 subagent needs you"), ways())
 
-        now.agents = DockAgents(125, 103); turn(500)
+        now.agents = DockAgents(125, parked = 7); turn(500)
+        assertEquals(listOf("Agents, Waiting · 7"), ways())
+        assertTrue(sees("7"))
+
+        now.agents = DockAgents(125, 103, parked = 7); turn(500)
         assertFalse(sees("99+"))
         assertTrue(sees("103"))
 
         now.agents = DockAgents(125); turn(500)
         assertFalse(sees("99+"))
-        tap("Agents, 125"); assertEquals("done, and still there", 3, opened)
+        tap("Agents, 125 in history"); assertEquals("done, and still there", 3, opened)
         now.reading = false; turn(1_200); shot("agents-done")
-        assertEquals(listOf("Agents, 125"), ways())
-        tap("Agents, 125"); assertEquals(4, opened)
+        assertEquals(listOf("Agents, 125 in history"), ways())
+        tap("Agents, 125 in history"); assertEquals(4, opened)
     }
 
     @Test
@@ -74,7 +78,7 @@ internal class NarrowAgentsButtonTest : WritingTest(look = "+w320dp-h640dp,2") {
         val now = NowState().apply { agents = DockAgents(12, 11) }
         mac.thread("t", parts = "{${StandInMac.Running}}")
         dock(host.id, host.thread("t"), now)
-        until("the field") { sees("Add something while it works") }; turn(700); shot("agents-narrow")
+        until("the field during a live run") { sees("Reply") && sees("Stop") }; turn(700); shot("agents-narrow")
         fun apart() {
             val controls = listOf("Add photos or files", "Model:", "Agents, ").map(::place)
             controls.zipWithNext().forEach { (one, next) -> assertTrue("$one before $next", one.right <= next.left + 1) }

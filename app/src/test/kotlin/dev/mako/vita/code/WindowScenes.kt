@@ -23,12 +23,11 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Home with projects of every kind, whose own icons come from their computer, to look at beside the drawing of the window. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class WindowScenes(private val name: String, private val show: TileShow, private val dark: Boolean) {

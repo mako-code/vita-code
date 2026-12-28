@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import dev.mako.vita.code.data.AssetRef
@@ -105,18 +104,22 @@ fun ThreadMedia(host: ThreadHost, media: MdBlock.Media, sizes: Map<String, Media
     when (media.kind) {
         MdMediaKind.Image -> {
             val asset = rememberThreadAsset(host, target.asset)
+            val preview = if (asset.unavailable) host.savedPreview(target.asset) else null
             val known = host.sizeOf(target, asset, sizes?.get(imageSizeKey(media.url)))
             MarkdownPicture(
-                asset.url?.url ?: target.url, media.alt, known?.let { IntSize(it.width, it.height) }, modifier.menuOrigin(origin),
-                key = asset.key ?: target.key, unavailable = asset.unavailable, problem = asset.problem,
+                preview?.file?.absolutePath ?: asset.url?.url ?: target.url, media.alt, known?.let { IntSize(it.width, it.height) }, modifier.menuOrigin(origin),
+                key = preview?.name ?: asset.key ?: target.key, unavailable = asset.unavailable && preview == null, problem = asset.problem,
                 from = from, onShow = { from?.let(host.pictureHosts::show) },
                 onLongPress = { menu() },
                 onLoaded = {
-                    asset.loaded()
-                    if (known == null) host.mediaParts.sizes[target.key] = MediaSize(it.width, it.height)
+                    if (preview == null) {
+                        asset.loaded()
+                        host.keepDisplayed(target, asset.url)
+                        if (known == null) host.mediaParts.sizes[target.key] = MediaSize(it.width, it.height)
+                    }
                 },
                 // An address on the web is as good as it was. Only one that was signed can be signed again.
-                onFailed = { if (target.asset != null) asset.failed() },
+                onFailed = { if (target.asset != null && preview == null) asset.failed() },
                 onRetry = if (asset.canRetry) asset::retry else null, refresh = asset.round > 0,
             ) { origin ->
                 // A picture that is a link is there to be followed.
@@ -176,47 +179,52 @@ internal fun ThreadHost.sizeOf(target: MediaTarget?, asset: ThreadAsset?, said: 
 
 /** One picture that fills its frame, which has its proportions. [target] is null while there is nothing to ask for yet. */
 @Composable
-internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: String, modifier: Modifier, shape: Shape = Shapes.image, more: Int = 0, asset: ThreadAsset = rememberThreadAsset(host, target?.asset), scale: ContentScale = ContentScale.Crop, onOpen: (Rect) -> Unit) {
+internal fun Thumbnail(host: ThreadHost, target: MediaTarget?, description: String, modifier: Modifier, shape: Shape = Shapes.image, more: Int = 0, asset: ThreadAsset = rememberThreadAsset(host, target?.asset), scale: ContentScale = TileScale, onOpen: (Rect) -> Unit) {
     val colors = Vita.colors
     val context = LocalContext.current
     val memory = PictureMemory.of(context)
-    val model = target?.file ?: asset.url?.url ?: target?.url
-    val key = asset.key ?: target?.key
+    var failedPreview by remember(asset, asset.round) { mutableStateOf(false) }
+    val preview = if (asset.unavailable && !failedPreview) host.savedPreview(target?.asset) else null
+    val missing = asset.unavailable && preview == null
+    val model = preview?.file ?: target?.file ?: asset.url?.url ?: target?.url
+    val key = preview?.name ?: asset.key ?: target?.key
     val look = remember(target?.key) { target?.let { memory.look(it.key) } }
     var loaded by remember(key) { mutableStateOf(false) }
     val bounds = remember { arrayOf(Rect.Zero) }
     val origin = rememberOrigin(16.dp, 0.dp)
     val from = host.heldFrom(target)
     Box(
-        modifier.menuOrigin(origin).clip(shape).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(if (asset.unavailable) Modifier.background(colors.raised) else Modifier)
+        modifier.menuOrigin(origin).clip(shape).onGloballyPositioned { bounds[0] = it.boundsInRoot() }.then(if (missing) Modifier.background(colors.raised) else Modifier)
             .semantics { contentDescription = description }
             .then(
                 if (target == null) Modifier else Modifier.touchRow(
-                    enabled = from != null || !asset.unavailable || asset.canRetry,
-                    label = from?.let(::loadFrom) ?: if (asset.canRetry) say(R.string.thread_try_again) else say(R.string.thread_view), inset = 0.dp, covered = true,
+                    enabled = from != null || !missing || asset.canRetry,
+                    label = from?.let(::loadFrom) ?: if (missing && asset.canRetry) say(R.string.thread_try_again) else say(R.string.thread_view), inset = 0.dp, covered = true,
                     onLongPress = { host.openMediaMenu(target, origin) },
-                ) { if (from != null) host.pictureHosts.show(from) else if (asset.unavailable) asset.retry() else onOpen(bounds[0]) },
+                ) { if (from != null) host.pictureHosts.show(from) else if (missing) asset.retry() else onOpen(bounds[0]) },
             ),
         contentAlignment = Alignment.Center,
     ) {
         if (from != null) {
             PictureFrom(from, Modifier.fillMaxSize())
-        } else if (asset.unavailable) {
+        } else if (missing) {
             Text(say(R.string.thread_image_unavailable), Vita.type.small.copy(textAlign = TextAlign.Center), Modifier.padding(8.dp), color = colors.muted, maxLines = 3)
         } else {
             if (!loaded) PictureGround(look, shape)
             if (model != null) {
                 val request = remember(model, key) { ImageRequest.Builder(context).picture(model, key, asset.round > 0).crossfade(180).build() }
-                AsyncImage(request, null, Modifier.fillMaxSize(), contentScale = scale, onSuccess = {
-                    asset.loaded()
+                PictureImage(request, null, Modifier.fillMaxSize(), contentScale = scale, onSuccess = {
                     loaded = true
+                    if (preview != null) return@PictureImage
+                    asset.loaded()
                     if (target != null) {
+                        host.keepDisplayed(target, asset.url)
                         val image = it.result.image
                         val size = asset.url?.size ?: MediaSize(image.width, image.height)
                         if (target.key !in host.mediaParts.sizes) host.mediaParts.sizes[target.key] = size
                         memory.learn(target.key, image, IntSize(size.width, size.height))
                     }
-                }, onError = { asset.failed() })
+                }, onError = { if (preview == null) asset.failed() else failedPreview = true })
             }
         }
         if (more > 0 && from == null) Box(Modifier.fillMaxSize().background(OnPicture.veil), contentAlignment = Alignment.Center) { Text("+$more", Vita.type.title, color = OnPicture.ink, maxLines = 1) }

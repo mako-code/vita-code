@@ -1,7 +1,9 @@
 package dev.mako.vita.code
 
+import android.animation.ValueAnimator
 import android.view.View
 import android.view.animation.PathInterpolator
+import androidx.core.animation.doOnEnd
 import dev.mako.vita.code.ui.opening.Waits
 
 /**
@@ -46,15 +48,32 @@ internal class SplashLeaves(
         }
         if (unfolding) return
         passes()
-        val comes = Runnable { leaves.animate().alpha(0f).setDuration(Takes - MarkGoes).setInterpolator(Soft).withEndAction(remove) }
-        val mark = mark(leaves) ?: return comes.run()
-        mark.animate().alpha(0f).setDuration(MarkGoes).setInterpolator(Soft).withEndAction(comes)
+        val icon = mark(leaves)
+        val finish = remove
+        // One clock keeps the page moving in as the icon disappears. Chaining the two animations
+        // left several solid frames between them, especially on high-refresh screens.
+        val split = if (icon == null) 0f else Soft.getInterpolation(MarkGoes.toFloat() / Takes)
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (icon == null) Takes - MarkGoes else Takes
+            interpolator = Soft
+            addUpdateListener {
+                val progress = it.animatedFraction
+                if (icon != null && progress < split) {
+                    icon.alpha = 1f - progress / split
+                } else {
+                    icon?.alpha = 0f
+                    leaves.alpha = (1f - progress) / (1f - split)
+                }
+            }
+            doOnEnd { leaves.post(finish) }
+            start()
+        }
     }
 
     companion object {
         const val Takes = 250L
 
-        /** So much of that the mark has for itself. Without animations each of the two takes one picture. */
+        /** The icon leaves before the page becomes visible. */
         const val MarkGoes = 100L
 
         /** The saved computers are read long before. Nobody looks at the mark for longer than this. */

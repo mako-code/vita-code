@@ -60,11 +60,12 @@ class RibbonMeshTest {
     private val paint = Paint().apply { blendMode = BlendMode.SRC; isDither = false }
     private val out = IntArray(4)
 
-    private fun send(pose: WavePose, stage: StrandStage) {
+    private fun send(pose: WavePose, stage: StrandStage): Float {
         val course = Course(2).apply { begin(pose, stage) }
         RibbonMesh.values(pose, stage, course, Ribbon().count(pose, course.low), shader::setFloatUniform)
         shader.setFloatUniform("heads", course.heads)
         shader.setFloatUniform("dyes", pose.dyes)
+        return course.threads
     }
 
     private fun run(at: FloatArray): Corner {
@@ -93,7 +94,7 @@ class RibbonMeshTest {
         val stage = StrandStage().apply { width = 1_440f; this.height = height; dp = 3.5f; this.dark = dark; this.mirrored = mirrored }
         val wave = WavePose().apply { begin(time); WavePose.dye(waveLook(RuntimeEnvironment.getApplication(), WaveChoice(WaveSet.Mako), dark).colors, dyes); pose() }
         val ribbon = Ribbon().apply { build(wave, stage) }
-        send(wave, stage)
+        val threads = send(wave, stage)
         val body = corners.count { it[0] == 0f }
         val grid = corners.indexOfFirst { it[0] == 2f || it[0] == 3f }
         fun alike(what: String, old: Corner, new: Corner, light: Corner = old) {
@@ -106,7 +107,15 @@ class RibbonMeshTest {
         val rows = Ribbon.Across.size
         for (i in 0 until (grid - body) / 2 step 5) for (side in 0..1) {
             val row = body + i * rows
-            alike("thread ${i / Ribbon.Columns}, column ${i % Ribbon.Columns}, side $side", ribbon.corner(row + side * (rows - 1)), run(corners[body + i * 2 + side]), ribbon.corner(row + rows / 2))
+            val thread = i / Ribbon.Columns
+            val corner = run(corners[body + i * 2 + side])
+            val light = ribbon.corner(row + rows / 2)
+            if (thread < threads) {
+                alike("thread $thread, column ${i % Ribbon.Columns}, side $side", ribbon.corner(row + side * (rows - 1)), corner, light)
+            } else {
+                assertEquals("$name: unlit thread $thread", 0f, light.alpha, 0f)
+                alike("collapsed thread $thread", Corner(if (mirrored) stage.width else 0f, 0f, 0f, 0f, 0f, 0f), corner)
+            }
         }
         val fans = body + (grid - body) / 2 * rows
         var shown = 0

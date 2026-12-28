@@ -1,13 +1,18 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import android.view.accessibility.AccessibilityManager
+import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.Message
+import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.formatReference
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -42,6 +48,30 @@ class ChatNavigationTest {
     private fun ThreadStage.until(what: String, holds: () -> Boolean) {
         repeat(300) { if (holds()) return; turn(30) }
         assertTrue("$what: $toasts ${words()}", holds())
+    }
+
+    @Test fun `the open chat follows a screen reader turning on and off`() = with(stage) {
+        val manager = root.context.getSystemService(AccessibilityManager::class.java)!!
+        val enabled = manager.isEnabled
+        val chat = Script()
+        try {
+            shadowOf(manager).setEnabled(false)
+            show(Script.shell(), chat.state())
+            assertTrue("no idle announcement node", announcements().isEmpty())
+            shadowOf(manager).setEnabled(true)
+            until("starts silently") { "" in announcements() }
+            chat.turn("Check the draft")
+            state(chat.state())
+            until("working") { "Working" in announcements() }
+            chat.say("Ready.")
+            chat.done()
+            state(chat.state())
+            until("finished") { "Done" in announcements() }
+            shadowOf(manager).setEnabled(false)
+            until("stops listening") { announcements().isEmpty() }
+        } finally {
+            shadowOf(manager).setEnabled(enabled)
+        }
     }
 
     @Test fun `closing a long message far down in it brings back its beginning`() = with(stage) {
@@ -170,15 +200,8 @@ class ChatNavigationTest {
         assertTrue("$read in ${inSight()}", read.any { "turn:$it" in inSight() })
         assertFalse(map.canReturn)
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w700dp-h300dp-land-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ShortChatNavigationTest {
-    private val stage = ThreadStage()
-    @After fun close() = stage.end()
-
+    @Config(qualifiers = "w700dp-h300dp-land-420dpi")
     @Test fun `a page too low for the request handle has none and keeps the way to the end`() = with(stage) {
         show(Script.shell(), requests(18)); assertTrue(sees("Answer 18"))
         scroll(-900f)
@@ -190,6 +213,21 @@ class ShortChatNavigationTest {
 /** What needs no page. */
 class ChatWordsTest {
     private fun read(text: String) = MarkdownStream(MdOptions.Typed).update(text, true)
+
+    @Test fun `only pending replies shown in this chat need receipts`() {
+        fun pending(id: String, mode: SendMode? = null) = Outgoing(
+            id = "out-$id", environmentId = "mac", threadId = "t", method = "send", payload = JsonObject(emptyMap()),
+            message = OutgoingMessage(messageId = id, text = "Same text", mode = mode),
+        )
+        val state = ThreadState(messages = listOf("earlier", "other", "queued", "latest").map {
+            Message(it, "user", "Same text", createdAt = 1, updatedAt = 1)
+        })
+        val queued = pending("queued", SendMode.Queue)
+        val items = listOf(pending("earlier"), pending("new"), queued, pending("latest"))
+        assertTrue(state.knownReplies(listOf(queued), online = true).isEmpty())
+        assertEquals(setOf("earlier", "latest"), state.knownReplies(items, online = true))
+        assertEquals(setOf("earlier", "queued", "latest"), state.knownReplies(items, online = false))
+    }
 
     @Test fun `many short lines fold however few letters they have`() {
         val log = (1..60).joinToString("\n") { "step $it is fine" }

@@ -1,8 +1,8 @@
 <resources>
     <string name="settings_wave_rate">Bildrate der Welle</string>
     <string name="settings_wave_rate_auto">Automatisch</string>
-    <string name="settings_wave_rate_auto_detail">In Ruhe %1$d pro Sekunde, jedes Bild deines Displays, wenn sich die Seite bewegt, und %2$d, wenn dein Handy Strom spart.</string>
+    <string name="settings_wave_rate_auto_detail">Die Welle folgt bei Bedienung dem Display. In Ruhe läuft sie mit %1$d Bildern pro Sekunde, nach 8 Sekunden oder im Energiesparmodus mit %2$d. Nach 30 Sekunden ohne Aktivität pausiert sie.</string>
     <string name="settings_wave_rate_of">%1$d pro Sekunde</string>
-    <string name="settings_wave_rate_least">Braucht am wenigsten Akku.</string>
+    <string name="settings_wave_rate_least">Niedrigste dauerhafte Bildrate.</string>
     <string name="settings_wave_rate_most">Am flüssigsten. Braucht am meisten Akku.</string>
 </resources>

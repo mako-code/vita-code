@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import dev.mako.vita.code.connect.PushDelivery
+import dev.mako.vita.code.connect.RelayNow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,6 +22,24 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h1400dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RelayPageBugsTest {
+    @Test fun `a relay change waiting on a process restart opens app info`() {
+        lateinit var activity: ComponentActivity
+        val page = StrandPage {
+            activity = LocalActivity.current as ComponentActivity
+            PushWay(Delivery(true, true, push = true, relay = RelayNow("https://relay.example"), offered = true, delivery = PushDelivery.Restart))
+        }
+        try {
+            page.ready()
+            assertTrue(page.says("Force stop"))
+            page.press("Open Android settings")
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+            assertEquals("package:${activity.packageName}", intent.dataString)
+        } finally {
+            page.end()
+        }
+    }
+
     @Test fun `a blocked camera leads to the app settings`() {
         shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.CAMERA)
         lateinit var activity: ComponentActivity

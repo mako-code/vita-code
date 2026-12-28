@@ -1,5 +1,6 @@
 package dev.mako.vita.protocol
 
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -214,32 +215,34 @@ private fun ThreadState.textDelta(delta: JsonObject): ThreadState {
     val chunk = delta["chunk"].str() ?: return this
     val done = delta["done"].bool() == true
     val mirror = delta["mirrorItemId"].str()
-    val at = (delta["mirrorUpdatedAt"] ?: delta["updatedAt"] ?: delta["occurredAt"]).str()?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+    val at = (delta["mirrorUpdatedAt"] ?: delta["updatedAt"] ?: delta["occurredAt"]).str()?.let { runCatching { isoMillis(it) }.getOrNull() }
     return when (delta["target"].str()) {
         "message" -> {
             val index = messages.indexOfLast { it.id == id }
             val message = messages.getOrNull(index) ?: throw TextGapException()
             if (!message.streaming || message.text.length != offset) throw TextGapException()
-            val next = copy(
-                messages = messages.replaced(index, message.copy(text = message.text + chunk, streaming = !done, updatedAt = at ?: message.updatedAt)),
-            )
-            if (mirror == null) next else next.extendItem(mirror, offset, chunk, done, at)
+            val text = message.text + chunk
+            val next = copy(messages = messages.replaced(index, message.copy(text = text, streaming = !done, updatedAt = at ?: message.updatedAt)))
+            if (mirror == null) next else next.extendItem(mirror, offset, done, at) { before ->
+                // The two views of a streamed answer normally share a prefix. Keep one copy of the growing string.
+                if (before == message.text) text else before + chunk
+            }
         }
-        "turn-item" -> extendItem(id, offset, chunk, done, at)
-        "plan" -> if (mirror == null) this else extendItem(mirror, offset, chunk, done, at)
+        "turn-item" -> extendItem(id, offset, done, at) { it + chunk }
+        "plan" -> if (mirror == null) this else extendItem(mirror, offset, done, at) { it + chunk }
         else -> this
     }
 }
 
-private fun ThreadState.extendItem(id: String, offset: Int, chunk: String, done: Boolean, at: Long?): ThreadState {
+private inline fun ThreadState.extendItem(id: String, offset: Int, done: Boolean, at: Long?, append: (String) -> String): ThreadState {
     val index = items.indexOfLast { it.id == id }
     val item = items.getOrNull(index) ?: throw TextGapException()
     val isPlan = item.type == "proposed_plan"
     val before = (if (isPlan) item.markdown else item.text).orEmpty()
     if (!item.streaming || before.length != offset) throw TextGapException()
     val extended = item.copy(
-        text = if (isPlan) item.text else before + chunk,
-        markdown = if (isPlan) before + chunk else item.markdown,
+        text = if (isPlan) item.text else append(before),
+        markdown = if (isPlan) append(before) else item.markdown,
         streaming = !done,
         status = if (done) "completed" else item.status,
         completedAt = if (done) at ?: item.completedAt else item.completedAt,
@@ -251,7 +254,11 @@ private fun ThreadState.extendItem(id: String, offset: Int, chunk: String, done:
 
 internal fun TimelineRow.restored(from: BodySource): TimelineRow = item.restored(from).let { if (it === item) this else copy(item = it) }
 
-internal fun <T> List<T>.replaced(index: Int, value: T): List<T> = toMutableList().also { it[index] = value }
+/** A streamed answer can replace the same message, item and row hundreds of times.
+ * Keep small lists flat and share the untouched parts of a long history between frames. */
+internal fun <T> List<T>.replaced(index: Int, value: T): List<T> =
+    if (size >= 96) toPersistentList().replacingAt(index, value)
+    else toMutableList().also { it[index] = value }
 
 private inline fun <T> List<T>.upsert(value: T, key: (T) -> String): List<T> {
     val id = key(value)

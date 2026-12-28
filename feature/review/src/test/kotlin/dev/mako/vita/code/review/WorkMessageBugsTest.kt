@@ -41,7 +41,7 @@ class WorkMessageBugsTest {
         fun nodes() = page.views().filterIsInstance<RootForTest>().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
         val column = nodes().first { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
         column.config[SemanticsActions.ScrollBy].action!!(0f, 5000f)
-        page.turn()
+        page.frames()
         val action = nodes().first { it.config.getOrNull(SemanticsActions.OnClick) != null }
         assertTrue("action: ${action.boundsInRoot}", action.boundsInRoot.height >= 48f && action.boundsInRoot.bottom <= column.boundsInRoot.bottom - 72f)
     }

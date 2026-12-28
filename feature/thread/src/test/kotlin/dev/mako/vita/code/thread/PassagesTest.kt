@@ -18,18 +18,21 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Which place in the chat is meant by the words somebody selected. Each test has its own class, since Compose keeps one dispatcher for each process. */
-abstract class PassagesTest {
-    protected val link = "https://github.com/owner/repo/pull/12"
+/** Which place in the chat is meant by the words somebody selected. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PassagesTest {
+    private val link = "https://github.com/owner/repo/pull/12"
 
-    internal class Chat(val stage: ThreadStage, val model: FeedModel) {
+    private class Chat(val stage: ThreadStage, val model: FeedModel) {
         val host get() = stage.host
         private val blocks = model.view.value.lines.filterIsInstance<Line.Block>()
         fun see(words: String) { val key = blocks.single { words in it.block.plainText }.key; model.inSight = { listOf(key) } }
         fun id(words: String) = blocks.single { words in it.block.plainText }.messageId
     }
 
-    internal fun chat(test: Chat.() -> Unit) {
+    private fun chat(test: Chat.() -> Unit) {
         val stage = ThreadStage()
         val scope = CoroutineScope(Dispatchers.Default)
         try {
@@ -49,12 +52,7 @@ abstract class PassagesTest {
             stage.end()
         }
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class QuotedLinkTest : PassagesTest() {
     @Test
     fun `a passage with a link in it is quoted`() = chat {
         val draft = host.graph.drafts.open(Drafts.thread(host.environmentId, host.threadId))
@@ -65,12 +63,7 @@ class QuotedLinkTest : PassagesTest() {
         assertEquals("no complaint", emptyList<String>(), stage.toasts)
         assertTrue(draft.string, "github.com" in java.net.URLDecoder.decode(draft.string, "UTF-8"))
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class QuotedWordTest : PassagesTest() {
     @Test
     fun `a common word is quoted from what is in sight`() = chat {
         // A common word: the one in sight is offered, and where none is, the newest are.
@@ -85,12 +78,7 @@ class QuotedWordTest : PassagesTest() {
         assertFalse("not with older ones", "…Answer 4 speaks of the list once.…" in stage.words())
         stage.goBack()
     }
-}
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ReadFromHereTest : PassagesTest() {
     @Test
     fun `reading begins at the words in sight`() = chat {
         // Reading begins at the words in sight.

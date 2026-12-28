@@ -2,7 +2,6 @@ package dev.mako.vita.code.data
 
 import dev.mako.vita.code.testing.Memory
 import java.io.File
-import java.security.Security
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +19,7 @@ import org.robolectric.annotation.Config
 class ProgressKeptTest {
     @Test
     fun `two hundred lines leave nothing behind`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val mac = HelperComputer()
         mac.agent = { it.answer("Currently: Reading\nNext: Testing") }
         val phone = HelperPhone(mac)

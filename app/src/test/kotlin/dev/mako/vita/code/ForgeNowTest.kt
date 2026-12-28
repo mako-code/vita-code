@@ -65,14 +65,18 @@ class ForgeNowTest {
                 assertFalse("${words()}", sees("ivy") || sees("omar"))
                 back()
 
-                // Two quick taps, of which the host hears one after the other.
-                val answered = CountDownLatch(1)
-                mac.answers["pullRequests.setReaction"] = { answered.await(20, TimeUnit.SECONDS); json("{}") }
+                // Two quick taps show at once. The host hears of the second only after it has answered the first.
+                val answered = List(2) { CountDownLatch(1) }
+                mac.answers["pullRequests.setReaction"] = { asked -> answered[if (asked["reacted"].bool() == true) 0 else 1].await(20, TimeUnit.SECONDS); json("{}") }
                 fun heart() = tap("heart")
                 press("2 reactions: heart"); heart(); press("3 reactions: heart"); heart()
-                until("both") { mac.asked("pullRequests.setReaction").size == 2 }
-                assertEquals(listOf(true, false), mac.asked("pullRequests.setReaction").map { it["reacted"].bool() })
-                answered.countDown(); turn(900)
+                fun taps() = mac.asked("pullRequests.setReaction").map { it["reacted"].bool() }
+                until("the first") { taps().isNotEmpty() }; elapsed(500)
+                assertEquals("the second waits for its turn", listOf(true), taps())
+                assertTrue("and shows already: ${words()}", words().any { it.startsWith("2 reactions: heart") })
+                answered[0].countDown(); until("the second") { taps().size == 2 }
+                assertEquals(listOf(true, false), taps())
+                answered[1].countDown(); turn(900)
                 // Then the user reacts on the web, and the computer tells of it.
                 reactions.set("""[{"content":"heart","count":3,"viewerHasReacted":true}]""")
                 tap("Activity"); turn(400); shot("now-activity")

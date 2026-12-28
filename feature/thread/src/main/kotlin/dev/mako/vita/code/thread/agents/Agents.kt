@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.allow
 import dev.mako.vita.code.ui.Chip
+import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
@@ -121,7 +122,7 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
     val closed = remember(host) { mutableStateMapOf<String, Boolean>() }
     val sections = remember(board, filter, query, asking) { board?.visible(filter, query, asking.keys).orEmpty() }
     val rows = rememberLazyListState()
-    LaunchedEffect(query, filter) { rows.scrollToItem(0) }
+    LaunchedEffect(query, filter) { rows.requestScrollToItem(0) }
     // A list keeps the row at its top in place, wherever that row goes. At the very top it is the top that stays.
     SideEffect { if (rows.firstVisibleItemIndex == 0 && rows.firstVisibleItemScrollOffset == 0) rows.requestScrollToItem(0) }
     fun open(card: AgentCard) {
@@ -131,8 +132,8 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
     }
     val note = board?.takeIf { it.total > 0 }?.let { counts ->
         val ended = counts.ended
-        if (ended > counts.done) "${say(R.string.thread_ended)} · $ended / ${counts.total}"
-        else many(R.plurals.thread_agents_done_of, counts.total, counts.done)
+        if (ended == counts.total && ended == counts.done) many(R.plurals.thread_agents_finished, ended)
+        else "${say(R.string.thread_agents_active)} ${counts.total - ended} · ${say(R.string.thread_agents_history)} $ended"
     }
     Panel(say(R.string.thread_agents_2), note, modifier) {
         val shown = list
@@ -147,12 +148,19 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
                             initial = null
                             host.graph.prefs[DevicePrefs.agentFilter] = AgentFilter.entries[it].name
                         }
-                        if (shown.cards.size > 4 || query.isNotEmpty() || filter == AgentFilter.History) {
+                        if (query.isNotEmpty() || sections.isNotEmpty() && (shown.people.size > 4 || filter == AgentFilter.History)) {
                             SearchField(query, say(R.string.thread_agents_search), { query = it }, Modifier.fillMaxWidth())
                         }
                     }
                 }
-                if (sections.isEmpty()) item("none") { Note(say(if (query.isBlank() && filter == AgentFilter.Active) R.string.thread_nothing_is_running else R.string.thread_no_results)) }
+                if (sections.isEmpty()) item("none") {
+                    Note(say(when {
+                        query.isNotBlank() -> R.string.thread_no_results
+                        filter == AgentFilter.History -> R.string.thread_no_agent_history
+                        filter == AgentFilter.Active -> R.string.thread_nothing_is_running
+                        else -> R.string.thread_no_agents_yet
+                    }))
+                }
                 sections.forEachIndexed { at, section ->
                     item("section/${section.part}", "section") {
                         SectionHead(section, mayStop, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null).padding(top = if (at == 0) 0.dp else 16.dp))
@@ -179,6 +187,7 @@ private fun SectionHead(section: BoardSection, mayRemove: Boolean, modifier: Mod
     val name = when (section.part) {
         BoardPart.Asks -> say(R.string.thread_needs_you)
         BoardPart.Running -> say(R.string.thread_running_2)
+        BoardPart.Waiting -> say(R.string.thread_waiting)
         BoardPart.Ended -> say(R.string.thread_ended)
     }
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)) {
@@ -234,7 +243,7 @@ private fun LazyListScope.workflow(
 private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, mayStop: Boolean, modifier: Modifier, onOpen: ((AgentCard) -> Unit)?) {
     val colors = Vita.colors
     var expanded by remember(card.key) { mutableStateOf(false) }
-    val result = card.result?.takeIf { !card.running && it.isNotBlank() }
+    val result = card.result?.takeIf { !card.running && !card.parked && it.isNotBlank() }
     val opens = onOpen != null && (card.place != null || card.phases != null)
     val hold = card.removal?.takeIf { opens && mayStop && ask == null }?.let { target ->
         { host.askToRemove(target, card.title) }
@@ -251,7 +260,7 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
             .then(if (opens) Modifier.touchRow(
                 label = if (card.phases != null) say(R.string.thread_show_its_phases) else say(R.string.thread_open_this_agents_thread),
                 onLongPress = hold,
-            ) { onOpen?.invoke(card) } else Modifier)
+            ) { onOpen(card) } else Modifier)
             .semantics(mergeDescendants = true) {
                 val description = if (expanded && result != null) card.copy(detail = result).spoken else card.spoken
                 contentDescription = listOfNotNull(description, ask).joinToString(", ")
@@ -261,7 +270,12 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val line = with(LocalDensity.current) { Vita.type.row.lineHeight.toDp() }
-        Pulse(if (ask != null) ThreadStatus.Input else card.status, Modifier.padding(top = 9.dp + ((line - 16.dp) / 2).coerceAtLeast(0.dp)), size = 16.dp)
+        val marker = Modifier.padding(top = 9.dp + ((line - 16.dp) / 2).coerceAtLeast(0.dp))
+        when {
+            ask != null -> Pulse(ThreadStatus.Input, marker, size = 16.dp)
+            card.parked -> Icon(Icons.Pause, marker, size = 16.dp, color = colors.amber)
+            else -> Pulse(card.status, marker, size = 16.dp)
+        }
         Column(Modifier.weight(1f).padding(top = 9.dp, bottom = if (tight && stop != null) 0.dp else 9.dp)) {
             Text(agentHeading(card.title), Vita.type.row, Modifier.clearAndSetSemantics { }, maxLines = 2)
             // Put Stop ahead of wrapping progress and provider details on a short screen.
@@ -271,7 +285,13 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
             }
             Column(Modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val word = card.lead(ask)
-                val tint = if (ask != null) Vita.asks else if (failed) colors.rose else if (card.running) colors.iris else colors.muted
+                val tint = when {
+                    ask != null -> Vita.asks
+                    failed -> colors.rose
+                    card.parked -> colors.amber
+                    card.running -> colors.iris
+                    else -> colors.muted
+                }
                 // What it does changes all the time. The room for it does not, so nothing below it moves.
                 val room = if (steps) (if (large) 2 else 1) else if (failed) 3 else 2
                 BasicText(

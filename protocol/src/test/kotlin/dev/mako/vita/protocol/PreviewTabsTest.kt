@@ -86,4 +86,20 @@ class PreviewTabsTest {
         assertEquals("_.._etc", downloadName("http://x/", "attachment; filename=\"/../etc\""))
         assertEquals("download", downloadName("http://x/", null))
     }
+
+    @Test
+    fun `a long download keeps its ending and whole characters`() {
+        fun named(name: String) = downloadName("http://x/y", "attachment; filename=\"$name\"")
+        val fits = "a".repeat(116) + ".pdf"
+        assertEquals(fits, named(fits))
+        assertEquals(fits, named("a".repeat(117) + ".pdf"))
+        assertEquals("a".repeat(116) + ".PDF", downloadName("http://x/files/${"a".repeat(300)}.PDF?z=1", null))
+        // The picture takes two characters, and the cut would fall between them.
+        assertEquals("a".repeat(115) + ".pdf", named("a".repeat(115) + "😀b.pdf"))
+        assertEquals("a".repeat(114) + "😀.pdf", named("a".repeat(114) + "😀b.pdf"))
+        assertEquals("a".repeat(119), named("a".repeat(119) + "😀b"))
+        assertEquals("資".repeat(116) + ".pdf", downloadName("http://x/y", "attachment; filename*=UTF-8''${"%E8%B3%87".repeat(200)}.pdf"))
+        assertEquals("no space or dot is left before the ending", "a".repeat(114) + ".pdf", named("a".repeat(114) + " .bcd.pdf"))
+        assertEquals("what is too long for an ending is cut", "a." + "b".repeat(118), named("a." + "b".repeat(200)))
+    }
 }

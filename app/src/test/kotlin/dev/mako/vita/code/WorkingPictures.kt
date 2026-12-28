@@ -11,7 +11,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -75,7 +74,7 @@ abstract class WorkingPictures(private val name: String, private val light: Bool
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingTwoPictures : WorkingPictures("two", more = { day ->
@@ -85,7 +84,7 @@ class WorkingTwoPictures : WorkingPictures("two", more = { day ->
     shot("waits")
 }, set = { first(); second(); results() })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingSixPictures : WorkingPictures("six", set = {
@@ -96,27 +95,27 @@ class WorkingSixPictures : WorkingPictures("six", set = {
     works("d", "Emails in dark mode", "w", 0, "Drawing the header again", 1)
 })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingOnePictures : WorkingPictures("one", set = { first(); results() })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingNonePictures : WorkingPictures("none", set = { results(read = false) })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingLightPictures : WorkingPictures("light", light = true, set = { first(); second(); results() })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "de-w320dp-h640dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingLargePictures : WorkingPictures("german-320-200", font = 2f, set = { first(); second(); results() })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingMirroredPictures : WorkingPictures("rtl", more = {
@@ -126,7 +125,7 @@ class WorkingMirroredPictures : WorkingPictures("rtl", more = {
     shot("rtl")
 }, set = { first(); second(); results() })
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w1280dp-h800dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkingTabletPictures : WorkingPictures("tablet", set = { first(); second(); results() })

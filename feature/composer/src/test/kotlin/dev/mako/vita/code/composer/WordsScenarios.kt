@@ -3,6 +3,7 @@ package dev.mako.vita.code.composer
 import android.content.ClipData
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.SavedPrompts
 import dev.mako.vita.code.data.VoiceDestination
 import dev.mako.vita.code.testing.StandInMac
@@ -14,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** A recording the computer could not make into words stays until it is tried again or dismissed. C-256. */
 internal class KeptRecordingTest : StandInTest(PlayedSmart(), { StandInMac("""{"attachmentUploads":true,"voiceTranscription":true,"voicePcm16":true}""") }) {
@@ -72,10 +74,10 @@ internal class KeptRecordingTest : StandInTest(PlayedSmart(), { StandInMac("""{"
 }
 
 /** How a recording that is still here looks, for the eye. */
+@RunWith(PicturesOnRequest::class)
 internal abstract class KeptLook(private val look: String) : CardTest(look) {
     @Test
     fun `it says so over the box`() = with(stage) {
-        org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
         val name = "kept-" + look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }
         offer(Three); open(); type("Please look at the settings page"); turn(600)
         val dictation = Dictation.of(graph)

@@ -30,7 +30,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -39,14 +38,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.motion.Springs
-import dev.mako.vita.code.ui.picture
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.OnPicture
 import dev.mako.vita.code.ui.theme.Vita
@@ -90,7 +86,7 @@ internal fun FilmStill(host: ThreadHost, note: PictureNote, onTap: () -> Unit, m
     // Nothing here could stop it once it is closed, also not over a chat, whose own place for it is covered.
     if (parts.film != null) DisposableEffect(parts) { onDispose { parts.playback.pause() } }
     Box(Modifier.fillMaxSize().pointerInput(note) { detectTapGestures { onTap() } }, contentAlignment = Alignment.Center) {
-        AsyncImage(remember(note) { note.copy.request(context, host.graph) }, note.copy.target.name, modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        PictureImage(remember(note) { note.copy.request(context, host.graph) }, note.copy.target.name, modifier.fillMaxSize())
         val play = say(R.string.thread_play)
         fun begin() {
             val clip = Clip(note.copy.target.key, note.copy.target, video = true)
@@ -177,7 +173,7 @@ private fun Whole(note: PictureNote, modifier: Modifier) {
     val key = asset.key ?: target.key
     val request = remember(model, key) {
         if (model == null) note.copy.request(context, note.host.graph)
-        else ImageRequest.Builder(context).picture(model, key, asset.round > 0).placeholderMemoryCacheKey(note.copy.name).build()
+        else viewerPicture(context, model, key, asset.round > 0, standIn = note.copy.name).build()
     }
-    AsyncImage(request, null, modifier.fillMaxSize(), contentScale = ContentScale.Fit, onSuccess = { if (model != null) asset.loaded() }, onError = { if (model != null) asset.failed() })
+    PictureImage(request, null, modifier.fillMaxSize(), onSuccess = { if (model != null) asset.loaded() }, onError = { if (model != null) asset.failed() })
 }

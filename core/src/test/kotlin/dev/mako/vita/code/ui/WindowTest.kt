@@ -86,8 +86,17 @@ class WindowTest {
 
     /** How far each two points differ, in shades of 255: the most, and in the middle. */
     private fun apart(a: Bitmap, b: Bitmap): Pair<Int, Double> {
-        val all = a.points().zip(b.points()).map { (one, other) -> listOf(16, 8, 0).maxOf { abs((one shr it and 0xff) - (other shr it and 0xff)) } }
-        return all.max() to all.average()
+        val one = a.points()
+        val two = b.points()
+        assertEquals(one.size, two.size)
+        var most = 0
+        var sum = 0L
+        for (i in one.indices) {
+            val far = maxOf(abs((one[i] shr 16 and 0xff) - (two[i] shr 16 and 0xff)), abs((one[i] shr 8 and 0xff) - (two[i] shr 8 and 0xff)), abs((one[i] and 0xff) - (two[i] and 0xff)))
+            most = maxOf(most, far)
+            sum += far
+        }
+        return most to sum.toDouble() / one.size
     }
 
     @Test fun `the renderer draws what the phone's own processor does`() {
@@ -212,7 +221,7 @@ class WindowTest {
         twin = true
         for (now in listOf(Going.Works, Going.Waits, Going.Rests)) {
             going = now
-            repeat(40) { room.frames(); val picture = room.picture(); assertTrue("$now, frame $it: ${apart(picture.tile(60), picture.tile(260))}", apart(picture.tile(60), picture.tile(260)).second < 0.05) }
+            repeat(40) { room.frames(); val picture = room.picture(); val gap = apart(picture.tile(60), picture.tile(260)); assertTrue("$now, frame $it: $gap", gap.second < 0.05) }
         }
         room.end()
     }
@@ -257,7 +266,8 @@ class WindowTest {
         val bitmap = WindowArt.bitmap(context, look, going)
         val lights = ArrayList<Float>()
         // Where the threads begin it is another matter.
-        for (y in 0 until look.px step 2) for (x in 0 until look.px step 2) if (hypot(x - look.px / 2f, y - look.px / 2f) < look.px * Core * 0.45f) lights += Color(bitmap.getPixel(x, y)).luminance()
+        val points = bitmap.points()
+        for (y in 0 until look.px step 2) for (x in 0 until look.px step 2) if (hypot(x - look.px / 2f, y - look.px / 2f) < look.px * Core * 0.45f) lights += Color(points[y * bitmap.width + x]).luminance()
         return lights.min()..lights.max()
     }
 

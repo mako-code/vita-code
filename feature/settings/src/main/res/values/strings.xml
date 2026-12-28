@@ -66,10 +66,6 @@
     <string name="settings_workspace">Workspace</string>
     <string name="settings_workspace_local">Current checkout</string>
     <string name="settings_workspace_worktree">New worktree</string>
-    <string name="settings_permissions">Permissions</string>
-    <string name="settings_mode_asks">Asks first</string>
-    <string name="settings_mode_edits">Edits freely</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s limits threads to %2$s.</string>
     <string name="settings_streaming">Show answers</string>
     <string name="settings_streaming_paragraph">Paragraph by paragraph</string>
@@ -672,7 +668,7 @@
     <string name="settings_swipe_copy">Copy thread</string>
     <string name="settings_swipe_unread">Mark unread</string>
     <string name="settings_swipe_snooze">Snooze</string>
-    <string name="settings_about_what">Vita Code connects this phone to T3 Code on your own computers.</string>
+    <string name="settings_about_what">Vita Code is an alternative Android client for T3 Code. It connects to your computer directly or through T3 Connect.</string>
     <string name="settings_about_unofficial">It is an unofficial, independent app. It is not made, endorsed or supported by T3 Tools, Inc. T3 Code and T3 Connect are names of T3 Tools, Inc.</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_storage">Storage</string>
@@ -1138,8 +1134,18 @@
     <!-- Follows the language of the phone -->
     <string name="settings_language_system">System default</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Writing help</string>
-    <string name="settings_terms_help">polish,rewrite,draft a reply,catch me up,recap,summary,live progress,model,effort,ai,assistant,helper threads</string>
+    <string name="settings_helpers_enable">Enable helpers</string>
+    <string name="settings_helpers_conversations">Conversations</string>
+    <string name="settings_helpers_workspace">Workspace</string>
+    <string name="settings_helpers_personal">Personalization</string>
+    <string name="settings_helpers_app">App</string>
+    <string name="settings_helpers_total">Total</string>
+    <string name="settings_helpers_tokens">Tokens</string>
+    <string name="settings_helpers_cost">API cost</string>
+    <string name="settings_helpers_requests">Requests</string>
+    <string name="settings_helpers_note">Estimates use text size when token counts are missing and recent model prices from each computer. A dash means unavailable. Fractions show requests covered. These are not bills.</string>
+    <string name="settings_page_help">Helpers</string>
+    <string name="settings_terms_help">Writing help,Tokens,API cost,Requests,polish,rewrite,draft a reply,catch me up,recap,summary,live progress,model,effort,ai,assistant,helper threads</string>
     <string name="settings_help_nobody">No computer can help now</string>
     <string name="settings_help_nobody_detail">Connect one on which this phone may start work.</string>
     <string name="settings_help_runs_on">Runs on %1$s, with your account</string>
@@ -1156,7 +1162,7 @@
     <string name="settings_help_pace">How often</string>
     <string name="settings_help_every_minute">Every minute</string>
     <string name="settings_help_polish">Polish</string>
-    <string name="settings_help_polish_detail">Press and hold Send, and your words become clear. You see them before they go.</string>
+    <string name="settings_help_polish_detail">Press and hold Send to review a rewritten prompt before sending.</string>
     <string name="settings_help_polish_sent">What you wrote and your last prompts in that project. For a reply, the end of the thread instead.</string>
     <string name="settings_help_reply">Draft a reply</string>
     <string name="settings_help_reply_detail">Writes your next message. You see it first, and send it yourself.</string>
@@ -1167,7 +1173,7 @@
     <string name="settings_help_recap_detail">Sums up each finished turn in a few lines.</string>
     <string name="settings_help_recap_sent">Your prompt, the agent’s steps and its last reply in that turn.</string>
     <string name="settings_help_progress">Live progress</string>
-    <string name="settings_help_progress_detail">Says in one line what a working agent is about.</string>
+    <string name="settings_help_progress_detail">Summarizes work as it happens. Steps stay available in the chat whenever the agent shares a plan, even with summaries off.</string>
     <string name="settings_help_progress_sent">Your prompt and a short log of the turn so far.</string>
     <string name="settings_help_summary">Notification summaries</string>
     <string name="settings_help_summary_detail">One sentence instead of the agent’s whole reply.</string>

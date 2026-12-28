@@ -8,6 +8,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import dev.mako.vita.code.review.ThingHead
 import dev.mako.vita.protocol.review.ActivityEntry
 import dev.mako.vita.protocol.review.PullActivity
@@ -70,6 +71,10 @@ internal class TalkPlace(private val list: LazyListState) {
     internal suspend fun restore(timeline: Timeline?) {
         val from = held ?: return
         val entries = timeline?.entries ?: return
+        // We need the measured offset just after the jump. Let Compose apply the
+        // replacement rows before asking the list to measure synchronously.
+        withFrameNanos { }
+        if (held !== from) return
         held = null
         val at = placeIn(entries, from.key, from.at) ?: return
         list.scrollToItem(TalkHead + at, -(if (entries[at].key == from.key) from.offset else under))
@@ -88,7 +93,7 @@ internal class TalkPlace(private val list: LazyListState) {
         val key = goal ?: return
         val at = timeline?.entries?.indexOfFirst { it.key == key } ?: -1
         if (at < 0) return
-        list.scrollToItem(TalkHead + at, -under)
+        list.requestScrollToItem(TalkHead + at, -under)
         last = key
         goal = null
     }

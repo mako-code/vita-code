@@ -206,7 +206,7 @@ internal fun recentOf(listed: List<CatalogModel>, used: List<String>): List<Cata
 
 /** Whose account a model runs with, and on which computer. */
 internal fun runsOn(provider: CatalogProvider?, machine: String?): String? =
-    listOfNotNull(provider?.let { it.account ?: it.name }, machine).joinToString(" · ").ifEmpty { null }
+    listOfNotNull(provider?.name, provider?.account, machine).distinct().joinToString(" · ").ifEmpty { null }
 
 @Composable
 private fun Heading(name: String, note: String? = null) = Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp)) {
@@ -330,4 +330,3 @@ private fun PlanRow(provider: CatalogProvider) {
         }
     }
 }
-

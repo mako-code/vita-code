@@ -13,10 +13,12 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** A saved list tells how old it is, whenever it was last looked at. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AnswerCacheTest {
     @get:Rule val folder = TemporaryFolder()
     private val answer = buildJsonObject { put("truncated", JsonPrimitive(true)) }

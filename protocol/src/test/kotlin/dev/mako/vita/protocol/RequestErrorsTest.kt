@@ -151,6 +151,10 @@ class RequestErrorsTest {
         "CloudSpeechError" to """"provider":"xai","reason":"unreadable-key"""" to "The computer’s key vault is locked. The recording was not sent to xAI.",
         "CloudSpeechError" to """"provider":"xai","reason":"key-changed"""" to "The xAI API key changed before the recording was sent. Try again.",
         "CloudSpeechError" to """"provider":"elevenlabs","reason":"unavailable"""" to "ElevenLabs couldn’t turn the recording into text. Try again later.",
+        "CloudSpeechError" to """"provider":"openai","reason":"rejected-key"""" to "OpenAI rejected the API key. Check its permissions and billing.",
+        "CloudSpeechError" to """"provider":"openrouter","reason":"rate-limit"""" to "OpenRouter reached a usage limit. Try again later.",
+        "CloudSpeechError" to """"provider":"elevenlabs","reason":"model-unavailable"""" to "Choose another speech model for ElevenLabs in Settings, Voice.",
+        "CloudSpeechError" to """"provider":"openai","reason":"from-the-future"""" to "OpenAI couldn’t turn the recording into text. Try again later.",
     )
 
     @Test
@@ -171,6 +175,8 @@ class RequestErrorsTest {
             assertFalse(tag, said.isNullOrBlank())
         }
         assertNull(requestError(WireJson.parseToJsonElement("""{"_tag":"SomethingElse"}""").obj()!!))
+        // Without a service it knows by name there is nobody to speak of.
+        for (facts in listOf("", ""","provider":"from-the-future"""")) assertNull(facts, requestError(WireJson.parseToJsonElement("""{"_tag":"CloudSpeechError","reason":"missing-key"$facts}""").obj()!!))
     }
 
     @Test

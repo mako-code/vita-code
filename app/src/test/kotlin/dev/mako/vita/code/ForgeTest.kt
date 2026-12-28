@@ -147,17 +147,17 @@ class ForgeLinksTest {
     }
 }
 
-/** Nothing others can see leaves the phone before it was asked for, and nothing leaves it twice. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ForgeAskTest {
+class ForgeTest {
+    /** Nothing others can see leaves the phone before it was asked for, and nothing leaves it twice. */
     @Test
     fun `what others will see is asked for once`() {
         val forge = StandInForge()
         val mac = forge.mac
         mac.use {
-            with(Phone()) {
+            withTestPhone {
                 join(mac)
                 go("Pull requests"); press("sam/shop number 1")
                 openPull(forge)
@@ -192,23 +192,17 @@ class ForgeAskTest {
                 assertTrue("it says that it is on its way: ${words()}", sees("Posting"))
                 answered.countDown(); turn(800)
                 assertEquals(1, mac.asked("pullRequests.comment").size)
-                end()
             }
         }
     }
-}
 
-/** What the lists and the capsule say about how much there is. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ForgeListTest {
+    /** What the lists and the capsule say about how much there is. */
     @Test
     fun `a list says no more than it knows`() {
         val forge = StandInForge()
         val mac = forge.mac
         mac.use {
-            with(Phone()) {
+            withTestPhone {
                 join(mac)
                 fun count(place: String): String? { places(); return valueOf(place).also { back() } }
                 go("Pull requests"); until("the list") { sees("3 open") }
@@ -245,17 +239,11 @@ class ForgeListTest {
                 forge.issues = forge.issues.take(1)
                 refreshPage(); until("one less") { sees("1 open") }
                 assertEquals("1 open", count("Issues"))
-                end()
             }
         }
     }
-}
 
-/** What is written about a line is not lost, whatever is touched and whatever happens to the code meanwhile. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LineWordsTest {
+    /** What is written about a line is not lost, whatever is touched and whatever happens to the code meanwhile. */
     @Test
     fun `words about a line stay until they are sent or put away`() {
         val forge = StandInForge()
@@ -269,7 +257,7 @@ class LineWordsTest {
         work("class Cart {\n    fun total() = 1\n}")
         mac.thread("done", """{"title":"Round prices","status":"completed"}""", "{${StandInMac.Finished}}")
         mac.use {
-            with(Phone()) {
+            withTestPhone {
                 // As with TalkBack, every line is a stop of its own.
                 org.robolectric.Shadows.shadowOf(app.getSystemService(android.view.accessibility.AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
                 val host = join(mac)
@@ -307,7 +295,127 @@ class LineWordsTest {
                 nodes().last { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { "Added line 1" in it } && node.config.getOrNull(SemanticsActions.OnLongClick)?.action != null }.config[SemanticsActions.OnLongClick].action!!(); turn(300)
                 tap("Quote"); press("Added line 2"); turn(300)
                 assertTrue("and neither does a quote: ${words()}", sees("Why one?"))
-                end()
+            }
+        }
+    }
+
+    /** A computer whose T3 Code is too old for a list is a computer all the same. */
+    @Test
+    fun `nobody is asked for a computer they have`() = StandInMac().use { mac ->
+        withTestPhone {
+            join(mac)
+            for (place in listOf("Pull requests", "Issues")) {
+                go(place); until("what to do about it") { sees("Update T3 Code on it.") }; turn(300); shot("old-$place")
+                assertFalse("$place: ${words()}", sees("Add a computer"))
+            }
+        }
+    }
+
+    /** A list that was read further than its first page, while others go on working. */
+    @Test
+    fun `what was merged leaves the list, however far it was read`() = mergedLeaves("")
+
+    /** The same with a project that nobody can read, which every page tells of anew. */
+    @Test
+    fun `what was merged leaves the list also while another project can't be read`() = mergedLeaves("""{"projectId":"q","projectTitle":"Old","message":"No access"}""", "+")
+
+    /** Trackers write the same label and the same person in their own ways. */
+    @Test
+    fun `a chosen label or person is the one offered now, however it is written`() {
+        val forge = StandInForge()
+        val mac = forge.mac
+        val offered = AtomicReference("Bug" to "Sam")
+        mac.answers["issues.candidates"] = { offered.get().let { (label, person) -> json("""{"labels":[{"name":"$label"},{"name":"docs"}],"assignees":[{"id":"1","login":"$person"},{"id":"2","login":"lena"}]}""") } }
+        // Whatever is filtered by, the trackers have the same two.
+        mac.answers["issues.list"].let { all -> mac.answers["issues.list"] = { asked -> json(all!!(asked).toString().replace("\"updatedAt\"", "\"labels\":[{\"name\":\"bug\"}],\"assignees\":[{\"login\":\"sam\"}],\"updatedAt\"")) } }
+        mac.use {
+            withTestPhone {
+                join(mac)
+                fun close() = repeat(3) { if (sees("Search labels") || sees("Search people") || sees("Order")) back() }
+                go("Issues"); until("the issues") { sees("2 open") }
+                tap("Filter"); tap("Labels"); tap("Bug"); turn(400); close()
+                offered.set("bug" to "sam")
+                tap("Filter"); tap("Labels"); until("what is offered") { sees("docs") }; turn(400); shot("labels-spelling")
+                assertEquals("one row, as for any other: ${words()}", words().count { it == "docs" }, words().count { it == "bug" || it == "Bug" })
+                close()
+                offered.set("bug" to "Sam")
+                tap("Filter"); tap("Assignee"); tap("Sam"); turn(400); close()
+                offered.set("bug" to "sam")
+                tap("Filter"); tap("Assignee"); until("who is offered") { sees("lena") }; turn(400); shot("people-spelling")
+                assertEquals("one row, as for any other: ${words()}", words().count { it == "lena" }, words().count { it.equals("sam", true) })
+            }
+        }
+    }
+
+    /** The changes of a thread that was deleted meanwhile. */
+    @Test
+    fun `a link to the changes of a deleted thread breaks nothing`() = StandInMac().use { mac ->
+        mac.gone += "gone"
+        withTestPhone {
+            val host = join(mac)
+            follow("vitacode://threads/${host.id}/gone/review")
+            until("the page") { sees("Changes show up here once the agent has worked in this thread.") }
+            turn(600)
+            assertEquals("nothing broke unseen", emptyList<String>(), CrashLog.read(app).map { it.message })
+        }
+    }
+
+    /** The changes of a thread stay open while its agent goes on and nobody looks. */
+    @Test
+    fun `changes are read again only for somebody who sees them`() {
+        val mac = StandInMac("""{"attachmentUploads":true}""")
+        val now = java.time.Instant.now()
+        mac.thread("work", """{"title":"Round prices","activeRunId":"r1","latestRunId":"r1","status":"running","activityRunStatus":"running","activityRunStartedAt":"$now","latestRunStartedAt":"$now"}""", "{${StandInMac.Running}}")
+        val state = AtomicInteger(1)
+        fun status() = json("""{"local":{"files":${state.get()}}}""")
+        mac.answers["subscribeVcsStatus"] = { status() }
+        mac.answers["review.getDiffPreview"] = {
+            val patch = "diff --git a/a.kt b/a.kt\nnew file mode 100644\n--- /dev/null\n+++ b/a.kt\n@@ -0,0 +1 @@\n+val state = ${state.get()}\n"
+            json("""{"cwd":"/Users/sam/shop","sources":[{"id":"b","kind":"branch-range","title":"Branch","baseRef":"main","diff":${JsonPrimitive(patch)},"diffHash":"${state.get()}"}]}""")
+        }
+        mac.use {
+            withTestPhone {
+                val host = join(mac)
+                fun edit() { state.incrementAndGet(); mac.push("subscribeVcsStatus", status()) }
+                fun reads() = mac.asked("review.getDiffPreview").size
+                follow("vitacode://threads/${host.id}/work/review")
+                until("the changes") { sees("val state = 1") }; turn(600)
+                edit(); until("what the agent did, at once") { sees("val state = 2") }; turn(600)
+
+                val both = mac.followed("orchestration.subscribeThread/work")
+                leave()
+                val left = reads()
+                edit(); turn(1_500); edit(); turn(1_500)
+                assertEquals("nobody sees it", left, reads())
+                assertTrue("nor is the conversation followed once more than by its chat", mac.followed("orchestration.subscribeThread/work") < both)
+                come(); until("the newest state") { sees("val state = 4") }; turn(600)
+                val seen = reads()
+                leave(); come(); turn(1_500)
+                assertEquals("nothing has changed since", seen, reads())
+            }
+        }
+    }
+
+    /** The page is left while the computer still looks at the working copy. */
+    @Test
+    fun `whoever left before the state was known gets the newest one too`() {
+        val mac = StandInMac("""{"attachmentUploads":true}""")
+        mac.thread("done", """{"title":"Round prices","status":"completed"}""", "{${StandInMac.Finished}}")
+        val state = AtomicInteger(1)
+        var known = "{}"
+        mac.answers["subscribeVcsStatus"] = { json(known) }
+        mac.answers["review.getDiffPreview"] = {
+            val patch = "diff --git a/a.kt b/a.kt\nnew file mode 100644\n--- /dev/null\n+++ b/a.kt\n@@ -0,0 +1 @@\n+val state = ${state.get()}\n"
+            json("""{"cwd":"/Users/sam/shop","sources":[{"id":"b","kind":"branch-range","title":"Branch","baseRef":"main","diff":${JsonPrimitive(patch)},"diffHash":"${state.get()}"}]}""")
+        }
+        mac.use {
+            withTestPhone {
+                val host = join(mac)
+                follow("vitacode://threads/${host.id}/done/review")
+                until("the changes") { sees("val state = 1") }; turn(600)
+                leave()
+                state.set(2); known = """{"local":{"files":2}}"""
+                come(); until("the newest state") { sees("val state = 2") }
             }
         }
     }
@@ -389,42 +497,6 @@ class ForgeWayTest {
     }
 }
 
-/** A computer whose T3 Code is too old for a list is a computer all the same. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class OldComputerTest {
-    @Test
-    fun `nobody is asked for a computer they have`() = StandInMac().use { mac ->
-        with(Phone()) {
-            join(mac)
-            for (place in listOf("Pull requests", "Issues")) {
-                go(place); until("what to do about it") { sees("Update T3 Code on it.") }; turn(300); shot("old-$place")
-                assertFalse("$place: ${words()}", sees("Add a computer"))
-            }
-            end()
-        }
-    }
-}
-
-/** A list that was read further than its first page, while others go on working. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ForgeDeepTest {
-    @Test
-    fun `what was merged leaves the list, however far it was read`() = mergedLeaves("")
-}
-
-/** The same with a project that nobody can read, which every page tells of anew. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ForgeDeepErrorTest {
-    @Test
-    fun `what was merged leaves the list also while another project can't be read`() = mergedLeaves("""{"projectId":"q","projectTitle":"Old","message":"No access"}""", "+")
-}
-
 private fun mergedLeaves(errors: String, more: String = "") {
     val forge = StandInForge()
     val mac = forge.mac
@@ -437,7 +509,7 @@ private fun mergedLeaves(errors: String, more: String = "") {
     mac.streams += "pullRequests.subscribeRefreshes"
     mac.answers["pullRequests.subscribeRefreshes"] = { json("{}") }
     mac.use {
-        with(Phone()) {
+        withTestPhone {
             join(mac)
             go("Pull requests"); until("the first page") { sees("30+ open") }
             nodes().last { node -> node.config.getOrNull(SemanticsActions.ScrollBy)?.action != null && (node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.maxValue?.invoke() ?: 0f) > 0f }.config[SemanticsActions.ScrollBy].action!!(0f, 9_000f)
@@ -448,132 +520,6 @@ private fun mergedLeaves(errors: String, more: String = "") {
             forge.rows = forge.rows.filterIndexed { at, _ -> at != 2 && at != 44 }
             mac.push("pullRequests.subscribeRefreshes", json("{}"))
             until("two less", 8_000) { sees("48$more open") }
-            end()
-        }
-    }
-}
-
-/** Trackers write the same label and the same person in their own ways. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ForgeSpellingTest {
-    @Test
-    fun `a chosen label or person is the one offered now, however it is written`() {
-        val forge = StandInForge()
-        val mac = forge.mac
-        val offered = AtomicReference("Bug" to "Sam")
-        mac.answers["issues.candidates"] = { offered.get().let { (label, person) -> json("""{"labels":[{"name":"$label"},{"name":"docs"}],"assignees":[{"id":"1","login":"$person"},{"id":"2","login":"lena"}]}""") } }
-        // Whatever is filtered by, the trackers have the same two.
-        mac.answers["issues.list"].let { all -> mac.answers["issues.list"] = { asked -> json(all!!(asked).toString().replace("\"updatedAt\"", "\"labels\":[{\"name\":\"bug\"}],\"assignees\":[{\"login\":\"sam\"}],\"updatedAt\"")) } }
-        mac.use {
-            with(Phone()) {
-                join(mac)
-                fun close() = repeat(3) { if (sees("Search labels") || sees("Search people") || sees("Order")) back() }
-                go("Issues"); until("the issues") { sees("2 open") }
-                tap("Filter"); tap("Labels"); tap("Bug"); turn(400); close()
-                offered.set("bug" to "sam")
-                tap("Filter"); tap("Labels"); until("what is offered") { sees("docs") }; turn(400); shot("labels-spelling")
-                assertEquals("one row, as for any other: ${words()}", words().count { it == "docs" }, words().count { it == "bug" || it == "Bug" })
-                close()
-                offered.set("bug" to "Sam")
-                tap("Filter"); tap("Assignee"); tap("Sam"); turn(400); close()
-                offered.set("bug" to "sam")
-                tap("Filter"); tap("Assignee"); until("who is offered") { sees("lena") }; turn(400); shot("people-spelling")
-                assertEquals("one row, as for any other: ${words()}", words().count { it == "lena" }, words().count { it.equals("sam", true) })
-                end()
-            }
-        }
-    }
-}
-
-/** The changes of a thread that was deleted meanwhile. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class GoneThreadTest {
-    @Test
-    fun `a link to the changes of a deleted thread breaks nothing`() = StandInMac().use { mac ->
-        mac.gone += "gone"
-        with(Phone()) {
-            val host = join(mac)
-            follow("vitacode://threads/${host.id}/gone/review")
-            until("the page") { sees("Changes show up here once the agent has worked in this thread.") }
-            turn(600)
-            assertEquals("nothing broke unseen", emptyList<String>(), CrashLog.read(app).map { it.message })
-            end()
-        }
-    }
-}
-
-/** The changes of a thread stay open while its agent goes on and nobody looks. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class UnseenChangesTest {
-    @Test
-    fun `changes are read again only for somebody who sees them`() {
-        val mac = StandInMac("""{"attachmentUploads":true}""")
-        val now = java.time.Instant.now()
-        mac.thread("work", """{"title":"Round prices","activeRunId":"r1","latestRunId":"r1","status":"running","activityRunStatus":"running","activityRunStartedAt":"$now","latestRunStartedAt":"$now"}""", "{${StandInMac.Running}}")
-        val state = AtomicInteger(1)
-        fun status() = json("""{"local":{"files":${state.get()}}}""")
-        mac.answers["subscribeVcsStatus"] = { status() }
-        mac.answers["review.getDiffPreview"] = {
-            val patch = "diff --git a/a.kt b/a.kt\nnew file mode 100644\n--- /dev/null\n+++ b/a.kt\n@@ -0,0 +1 @@\n+val state = ${state.get()}\n"
-            json("""{"cwd":"/Users/sam/shop","sources":[{"id":"b","kind":"branch-range","title":"Branch","baseRef":"main","diff":${JsonPrimitive(patch)},"diffHash":"${state.get()}"}]}""")
-        }
-        mac.use {
-            with(Phone()) {
-                val host = join(mac)
-                fun edit() { state.incrementAndGet(); mac.push("subscribeVcsStatus", status()) }
-                fun reads() = mac.asked("review.getDiffPreview").size
-                follow("vitacode://threads/${host.id}/work/review")
-                until("the changes") { sees("val state = 1") }; turn(600)
-                edit(); until("what the agent did, at once") { sees("val state = 2") }; turn(600)
-
-                val both = mac.followed("orchestration.subscribeThread/work")
-                leave()
-                val left = reads()
-                edit(); turn(1_500); edit(); turn(1_500)
-                assertEquals("nobody sees it", left, reads())
-                assertTrue("nor is the conversation followed once more than by its chat", mac.followed("orchestration.subscribeThread/work") < both)
-                come(); until("the newest state") { sees("val state = 4") }; turn(600)
-                val seen = reads()
-                leave(); come(); turn(1_500)
-                assertEquals("nothing has changed since", seen, reads())
-                end()
-            }
-        }
-    }
-}
-
-/** The page is left while the computer still looks at the working copy. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class LeftEarlyTest {
-    @Test
-    fun `whoever left before the state was known gets the newest one too`() {
-        val mac = StandInMac("""{"attachmentUploads":true}""")
-        mac.thread("done", """{"title":"Round prices","status":"completed"}""", "{${StandInMac.Finished}}")
-        val state = AtomicInteger(1)
-        var known = "{}"
-        mac.answers["subscribeVcsStatus"] = { json(known) }
-        mac.answers["review.getDiffPreview"] = {
-            val patch = "diff --git a/a.kt b/a.kt\nnew file mode 100644\n--- /dev/null\n+++ b/a.kt\n@@ -0,0 +1 @@\n+val state = ${state.get()}\n"
-            json("""{"cwd":"/Users/sam/shop","sources":[{"id":"b","kind":"branch-range","title":"Branch","baseRef":"main","diff":${JsonPrimitive(patch)},"diffHash":"${state.get()}"}]}""")
-        }
-        mac.use {
-            with(Phone()) {
-                val host = join(mac)
-                follow("vitacode://threads/${host.id}/done/review")
-                until("the changes") { sees("val state = 1") }; turn(600)
-                leave()
-                state.set(2); known = """{"local":{"files":2}}"""
-                come(); until("the newest state") { sees("val state = 2") }
-                end()
-            }
         }
     }
 }

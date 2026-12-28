@@ -1,11 +1,13 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.protocol.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 private const val Model = """"modelSelection":{"instanceId":"claude","model":"opus"},"providerInstanceId":"claude""""
 private const val Done = """"latestRunId":"r1","latestRunCompletedAt":"${StandInMac.Then}""""
@@ -39,10 +41,10 @@ internal class RestsTest : CardTest() {
 }
 
 /** Every state of the box in one look, for the eye. */
+@RunWith(PicturesOnRequest::class)
 internal abstract class BoxLook(private val look: String) : CardTest(look) {
     @Test
     fun `every state`() = with(stage) {
-        org.junit.Assume.assumeTrue(System.getenv("VITA_PICTURES") != null)
         val name = "box-" + look.replace(Regex("[^A-Za-z0-9.]+"), "-").trim('-').ifEmpty { "dark" }
         offer(Three); open("{$Model,$Done}", "{${StandInMac.Finished}}"); shot("$name-1-usual")
         mac.thread("t", """{$Model,$Done,"settledOverride":"settled","settledAt":"${StandInMac.Then}"}""", "{${StandInMac.Finished}}"); until("settled") { words().any { "Reopen" in it } }; turn(900); shot("$name-2-settled")

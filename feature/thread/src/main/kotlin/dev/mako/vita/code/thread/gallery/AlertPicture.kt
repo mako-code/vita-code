@@ -5,21 +5,14 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
-import coil3.SingletonImageLoader
-import coil3.request.Options
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.ThreadKey
-import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.SeenPicture
-import dev.mako.vita.protocol.await
-import dev.mako.vita.protocol.isTiny
 import java.io.File
 import java.io.IOException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import okhttp3.Request
 
 /** A picture as a notification shows it: [large] when it is unfolded, [small] at the end of a folded one. [about] says what it is. */
 class AlertPicture(val large: Bitmap, val small: Bitmap, val about: String?)
@@ -35,7 +28,6 @@ internal fun alertCut(width: Int, height: Int): Rect =
     if (width >= height * Shape) Rect(0, 0, width, height) else Rect(0, 0, width, (width / Shape).roundToInt().coerceIn(1, height))
 
 private const val LargeWidth = 1_080
-private const val MostToLoad = 6L * 1024 * 1024
 
 /**
  * The first of [pictures] that can be had, or null. One the phone has a copy of costs nothing. Any other is loaded only
@@ -52,7 +44,9 @@ suspend fun alertPicture(graph: Graph, key: ThreadKey, pictures: List<SeenPictur
         // The first picture of a film costs the start of the film.
         if (!mayLoad || picture.film) return@withContext null
         try {
-            return@withContext load(graph, copy)?.takeIf { copy.current() }?.let { of(it, graph.context, picture) }
+            // A drawing, for example, may only be readable after making the WebP copy.
+            val bitmap = loadPreview(graph, copy) { whole -> cut(whole) ?: cut(copy.file) }
+            return@withContext bitmap?.takeIf { copy.current() }?.let { of(it, graph.context, picture) }
         } catch (_: PictureGone) {
             // The one before it may still be there.
         } catch (_: IOException) {
@@ -60,43 +54,6 @@ suspend fun alertPicture(graph: Graph, key: ThreadKey, pictures: List<SeenPictur
         }
     }
     null
-}
-
-private suspend fun load(graph: Graph, copy: PictureCopy): Bitmap? {
-    val url = try {
-        graph.assets.url(copy.target.asset ?: return null)
-    } catch (error: RpcException) {
-        throw if (error.saysGone) PictureGone() else IOException(error)
-    }
-    if (url.size?.isTiny() == true) throw PictureGone()
-    val whole = File.createTempFile("alert", null, graph.context.cacheDir)
-    try {
-        graph.environments.http.newCall(Request.Builder().url(url.url).build()).await().use { response ->
-            if (response.code == 404 || response.code == 410) throw PictureGone()
-            if (!response.isSuccessful) throw IOException("${response.code}")
-            if (response.body.contentLength() > MostToLoad) throw IOException("Too large")
-            withContext(Dispatchers.IO) {
-                whole.outputStream().use { out ->
-                    val input = response.body.byteStream()
-                    val buffer = ByteArray(32 * 1024)
-                    var all = 0L
-                    while (true) {
-                        ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        all += count
-                        if (all > MostToLoad) throw IOException("Too large")
-                        out.write(buffer, 0, count)
-                    }
-                }
-            }
-        }
-        CopyFetcher(copy, Options(graph.context), SingletonImageLoader.get(graph.context), graph).keep(whole)
-        // What can't be read in parts, such as a drawing, is as good as its copy.
-        return cut(whole) ?: cut(copy.file)
-    } finally {
-        whole.delete()
-    }
 }
 
 /** Reads only the part that is shown, and no larger than a phone is wide. */

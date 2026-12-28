@@ -219,9 +219,10 @@ class Passage(private val scope: CoroutineScope, first: Int = 0, /** Whether pla
         scope.launch { at.snapTo(aim.slot + to) }
     }
 
-    /** Returns when [station] has been left and nothing moves any more. */
+    /** Release the outgoing pages once they are gone. Reversing towards the same station restores
+     * its pages in a new layer, so the outgoing copy can go even if it never made it off screen. */
     suspend fun rest(station: Station) {
-        snapshotFlow { !at.isRunning && abs(away(station)) >= Gone }.first { it }
+        snapshotFlow { aim === station || !at.isRunning && abs(away(station)) >= Gone }.first { it }
     }
 
     internal fun opening(key: Int): Opening = openings.getOrPut(key) { Opening() }

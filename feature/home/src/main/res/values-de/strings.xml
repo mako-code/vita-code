@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">%1$s nicht erreichbar</string>
     <string name="home_headline_unreachable_all">Deine Computer sind nicht erreichbar</string>
     <string name="home_headline_waiting">Wartet auf %1$s</string>
-    <string name="home_headline_waits">%1$s wartet auf dich</string>
+    <string name="home_headline_action">Aktion erforderlich</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Ein Thread braucht dich</item>
         <item quantity="other">%1$d Threads brauchen dich</item>
@@ -27,7 +27,7 @@
     </plurals>
     <string name="home_notice_not_connected">Nicht verbunden</string>
     <string name="home_open_computers">Computer öffnen</string>
-    <string name="home_empty_no_computer">Deine Agenten laufen auf deinem Computer. Füge ihn hinzu, um hier zu sehen, was sie tun, und ihnen zu antworten.</string>
+    <string name="home_empty_no_computer">Verbinde T3 Code, um Änderungen zu prüfen, Befehle freizugeben und vom Handy aus zu antworten.</string>
     <string name="home_empty_off_title">Ausgeschaltet</string>
     <string name="home_empty_off">Schalte in den Einstellungen einen Computer wieder ein, um seine Threads zu sehen.</string>
     <string name="home_empty_unreachable_title">Noch nichts zu sehen</string>

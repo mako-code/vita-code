@@ -14,7 +14,22 @@ class OutsideShard implements Spec<FileTreeElement>, Serializable {
 gradle.projectsEvaluated {
     rootProject.allprojects { module ->
         module.tasks.withType(Test).configureEach { task ->
-            if (module.path != ':protocol') task.maxParallelForks = 2
+            // On a four-worker runner, leave a CPU for Gradle and the tests' loopback servers.
+            if (module.path != ':protocol') task.maxParallelForks = Math.min(3, gradle.startParameter.maxWorkerCount)
+            // Amortize Robolectric startup across the smaller feature tests. Keep the app's
+            // native graphics tests and the terminal tests in their own shorter batches.
+            if (module.path == ':feature:composer') task.forkEvery = 32
+            if (module.path in [':feature:home', ':feature:thread', ':feature:settings', ':feature:review']) task.forkEvery = 18
+            if (module.path == ':core') task.forkEvery = 20
+            if (module.path == ':core') {
+                // --tests alone can start a worker before JUnit discards the other package.
+                // Filter the class files first, including nested classes and inherited tests.
+                def suite = module.providers.gradleProperty('coreSuite').orNull
+                if (suite != null) {
+                    if (!(suite in ['data', 'ui'])) throw new GradleException("Unknown core suite: $suite")
+                    task.include("dev/mako/vita/code/$suite/**")
+                }
+            }
             def shard = module.providers.gradleProperty('testShard').orNull
             if (shard != null) {
                 if (!(shard ==~ /[1-9][0-9]*\/[1-9][0-9]*/)) throw new GradleException("Invalid testShard: $shard")
@@ -30,7 +45,8 @@ gradle.projectsEvaluated {
                     // Filter the class files before Gradle allocates isolated Robolectric workers.
                     // Keep the entire push and update packages, including tests without a Test suffix.
                     for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
-                                        'PreviewLinkTest', 'ImageRecoveryTest', 'PairedAssetsTest', 'PaletteGoTest']) {
+                                        'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
+                                        'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")
                     }
                     task.include("dev/mako/vita/code/push/**")

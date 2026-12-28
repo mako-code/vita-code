@@ -74,10 +74,15 @@ class PetHandTest {
     /** Only the pet, without the page around it. */
     private fun seen(): Bitmap = place.let { at -> Bitmap.createBitmap(page.picture(), at.left.toInt(), at.top.toInt(), at.width.toInt(), at.height.toInt()) }
     private fun differs(a: Bitmap, b: Bitmap): Int {
+        check(b.width >= a.width && b.height >= a.height)
+        val one = a.pixels(); val other = b.pixels()
         var many = 0
-        for (y in 0 until a.height step 3) for (x in 0 until a.width step 3) if (a.getPixel(x, y) != b.getPixel(x, y)) many++
+        for (y in 0 until a.height step 3) for (x in 0 until a.width step 3) if (one[y * a.width + x] != other[y * b.width + x]) many++
         return many * 1000 / ((a.width / 3) * (a.height / 3))
     }
+
+    /** All at once, for each question to a bitmap goes a long way here. */
+    private fun Bitmap.pixels() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
 
     private fun save(name: String, all: List<Bitmap>) {
         val folder = File(System.getenv("VITA_PICTURES") ?: return).apply { mkdirs() }
@@ -192,9 +197,10 @@ class PetHandTest {
         }
         /** Where the middle of what the pet covers in its upper half is, as a share of the width. */
         fun middle(picture: Bitmap): Float {
-            val ground = picture.getPixel(0, 0)
+            val all = picture.pixels()
+            val ground = all[0]
             var sum = 0L; var many = 0
-            for (y in 0 until picture.height / 2 step 2) for (x in 0 until picture.width step 2) if (picture.getPixel(x, y) != ground) { sum += x; many++ }
+            for (y in 0 until picture.height / 2 step 2) for (x in 0 until picture.width step 2) if (all[y * picture.width + x] != ground) { sum += x; many++ }
             return sum.toFloat() / many / picture.width
         }
         val left = held(-0.35f); val right = held(0.35f)

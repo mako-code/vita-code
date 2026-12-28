@@ -185,15 +185,17 @@ class PlayGrownTest : PlayRoom() {
             val places = words(stage.words().filter { words -> words.none(Char::isDigit) })
             val without = stage.seen()
             for (pet in Pet.entries) {
+                // How they have grown is read on another thread when the first one comes. After that the main thread alone changes pets.
+                val first = seen.isEmpty()
                 stage.graph.prefs[PlayPrefs.pet] = pet
-                stage.turn(700)
+                stage.turn(700, others = first)
                 // A clock beside words that gets another digit moves them to the side, but nothing moves them up or down.
                 fun List<Rect>.lines() = map { it.top to it.bottom }
                 assertEquals("$name: it moves nothing", places.lines(), words(stage.words().filter { words -> words.none(Char::isDigit) && words != pet.title }).lines())
                 seen["$name ${pet.title}"] = differs("$name: ${pet.title}", without, stage.seen(), places)
                 if (pet in listOf(Pet.Nook, Pet.Tod, Pet.Dunlin, Pet.Skerry, Pet.Wick)) stage.shot("small-$name-${pet.title}")
                 stage.graph.prefs[PlayPrefs.pet] = null
-                stage.turn(120)
+                stage.turn(120, others = first)
             }
         }
         println("points changed: $seen")

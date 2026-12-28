@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.DraftFile
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.review.file.PasswordPrompt
@@ -96,12 +97,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -109,13 +108,11 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
 
 /** Draws the screens into VITA_PICTURES from saved answers, to look at them without a phone or a host. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ReviewPictures {
     private val folder = System.getenv("VITA_PICTURES")?.let(::File)
-
-    @Before fun wanted() = assumeTrue(folder != null)
 
     private class Stub(val sheets: SheetStack) : Navigator {
         override fun open(route: Route, origin: Rect?, originRadius: Float) = Unit

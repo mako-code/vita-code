@@ -8,6 +8,7 @@ import android.os.SystemClock
 import dev.mako.vita.code.VitaApp
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.Keep
+import dev.mako.vita.code.connect.PushDelivery
 import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.connect.RelayDesk
 import dev.mako.vita.code.connect.RelayNow
@@ -69,6 +70,8 @@ class Push(
     private val now: () -> Long = System::currentTimeMillis,
     /** As long as Android lets a message be worked on, less the time to say what was found. */
     private val lookMs: Long = 18_000,
+    /** Bound each connection separately so a sleeping laptop cannot hold up the others. */
+    private val tendMs: Long = 9_000,
     /** Has [tend] called again as soon as there is a network, also when the app has ended by then. */
     private val tryLater: () -> Unit = { GiveUpWork.start(app) },
     /** Has [look] called where Android gives it the time, after so many milliseconds. */
@@ -90,13 +93,11 @@ class Push(
 
     /** One renewal at a time, so that two never make two sign-ins. */
     private val tending = Mutex()
-    private val looks = MutableStateFlow(0)
+    private var lastRegistration = 0L
+    private val restart = MutableStateFlow<FirebaseProject?>(null)
 
     /** How often each computer's list was read for news it had. Whoever looks sees by it that one was reached, whatever has come since. */
     private val heardOut = MutableStateFlow(emptyMap<String, Int>())
-
-    /** Somebody is asked something right now, for which the connections have to be up. */
-    val looking: Flow<Boolean> = looks.map { it > 0 }.distinctUntilChanged()
 
     /** Why the relay lets this phone in no more. */
     private val trouble = MutableStateFlow<RelayTrouble?>(null)
@@ -112,12 +113,46 @@ class Push(
      * One that is away does not count, since a connection would not reach it either.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val pushed: Flow<Boolean> = combine(on, _book, inUse(), away) { on, book, used, away -> book.takeIf { on } to used - (away - book.reaching(now())) }.transformLatest { (book, used) ->
+    val pushed: Flow<Boolean> = combine(on, _book, inUse(), away) { on, book, used, away ->
+        // Unregister can succeed even when deleting the installation fails. The old
+        // addresses then look valid on disk but cannot wake the phone.
+        Triple(book.takeIf { on && !it.leaving && !it.moves }, used, away)
+    }.transformLatest { (book, used, away) ->
         while (true) {
-            val reaching = book?.reaching(now()).orEmpty()
-            emit(used.isNotEmpty() && reaching.containsAll(used))
+            val time = now()
+            val reaching = book?.reaching(time).orEmpty()
+            emit(used.any { it in reaching } && used.all { it in reaching || it in away })
             // A promise that ran out is noticed when the phone is awake, and by the alarm when it sleeps.
-            delay((book?.nextEnd(now()) ?: return@transformLatest) - now() + 1)
+            delay((book?.nextEnd(time) ?: return@transformLatest) - now() + 1)
+        }
+    }.distinctUntilChanged()
+
+    private data class Coverage(
+        val book: PushBook, val used: Set<String>, val away: Set<String>,
+        val deferred: FirebaseProject?, val failed: Boolean,
+    )
+
+    // Checked only while the status page is visible. A closed laptop will be
+    // asked again when it returns. There is nothing for the user to repair.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val delivery: Flow<PushDelivery> = combine(
+        _book, inUse(), away, restart, messenger.failures, ::Coverage,
+    ).transformLatest { (book, used, away, deferred, failed) ->
+        while (true) {
+            val time = now()
+            val reached = book.reaching(time)
+            val state = when {
+                deferred != null && book.relay?.firebase == deferred -> PushDelivery.Restart
+                book.givingUp > 0L || (failed && book.installation == null && !book.moves) -> PushDelivery.Failed
+                used.isEmpty() -> PushDelivery.NoComputer
+                book.installation == null || book.moves || book.leaving -> PushDelivery.Waiting
+                reached.containsAll(used) -> PushDelivery.Ready
+                used.all { it in reached || it in away } -> PushDelivery.Away
+                used.any { it in reached } -> PushDelivery.Partial
+                else -> PushDelivery.Waiting
+            }
+            emit(state)
+            delay((book.nextEnd(time) ?: return@transformLatest) - time + 1)
         }
     }.distinctUntilChanged()
 
@@ -245,7 +280,11 @@ class Push(
     /** Asks Google for a name, unless an earlier one has to go first, which [tend] sees to. Only within [tending]. */
     private suspend fun register() {
         change { if (it.moves) it else it.copy(named = it.relay) }
-        _book.value.takeIf { !it.moves }?.relay?.firebase?.let(messenger::register)
+        _book.value.takeIf { !it.moves }?.relay?.firebase?.let { project ->
+            lastRegistration = now()
+            messenger.register(project)
+            restart.value = project.takeIf { messenger.needsRestart }
+        }
     }
 
     /** Firebase knows this phone as [installation]. */
@@ -279,8 +318,11 @@ class Push(
      * Google may never let a name go. After [AddressLivesMs] every address that was sealed for it has ended, so nothing
      * is lost by going on without that.
      */
-    private suspend fun giveUpName(on: Boolean) {
+    private suspend fun giveUpName(on: Boolean, renewing: Boolean) {
         val book = _book.value
+        // A relay switch during renewal queues another pass. Let that pass revoke the old
+        // leases before we forget the installation and register with the new relay.
+        if (renewing && book.moves) return
         if (!book.leaving && !book.moves) return
         val project = book.named?.firebase
         // A clock that was set back proves nothing.
@@ -289,6 +331,7 @@ class Push(
             change { it.copy(givingUp = since) }
             return tryLater()
         }
+        restart.value = null
         change { it.left() }
         if (on) register()
     }
@@ -296,28 +339,31 @@ class Push(
     /** Asks every computer to go on telling, where that is due, and sets the alarm for the next time. */
     suspend fun tend() {
         if (!known()) return
-        val on = on.first()
-        if (on) setAlarm() else if (_book.value.idle) return
-        tending.withLock {
+        val enabled = tending.withLock {
+            val on = on.first()
+            if (on) setAlarm() else if (_book.value.idle) return
+            val renewing = on && !_book.value.moves
             coroutineScope {
                 val all = graph.environments.connections.filterNotNull().first()
                 // A list that could not be read lacks computers that are still the user's.
                 if (graph.environments.whole.value) change { it.without(all.mapTo(HashSet()) { one -> one.id }) }
-                // For another relay everything is given back first, and asked for anew once there is a name for it.
-                val goesOn = on && !_book.value.moves
+                // A failed registration gets no Firebase callback. Retry on the next visit
+                // or ordinary renewal without scheduling extra background work.
+                if (renewing && !_book.value.leaving && messenger.registrationFailed && now() - lastRegistration !in 0..<RegisterAgainMs) register()
                 all.forEach { connection -> launch {
-                    val wanted = goesOn && connection.saved.enabled
-                    val done = withTimeoutOrNull(TendMs) { tend(connection, wanted); true }
+                    val wanted = renewing && connection.saved.enabled
+                    val done = withTimeoutOrNull(tendMs) { tend(connection, wanted); true }
                     // One that is switched off often gives no answer at all. One the phone hears is only slow.
                     if (done == null && wanted && !connection.shell.value.live) away.update { it + connection.id }
                 } }
             }
             if (!on) change { it.copy(owed = emptyMap(), leaving = it.leaving || it.named != null) }
-            giveUpName(on)
+            giveUpName(on, renewing)
+            on
         }
         seek()
         // Last, since an alarm gives little time and this can wait.
-        if (on) askRelay()
+        if (enabled) askRelay()
     }
 
     /** Sees to a look at what was heard and not looked for yet. */
@@ -413,7 +459,9 @@ class Push(
             if (!api.baseUrl.isPrivateWay(vpn)) throw DeskRefusal(PushTrouble.OpenWay)
             ask(EventDesk(api), owner)
         } ?: asking(connection) { api, _ ->
-            // Anybody may ask this. One that does not answer is away, and that is something else.
+            // A private route can recover between probes, for example after a captive portal.
+            // It is safe to retry. Do not mark the computer as having only public routes.
+            if (api.baseUrl.isPrivateWay(vpn)) throw IOException("Private route changed during the check")
             api.descriptor()
             throw DeskRefusal(PushTrouble.OpenWay)
         }
@@ -425,13 +473,10 @@ class Push(
      */
     private suspend fun <T> asking(connection: EnvironmentConnection, ask: suspend (EnvironmentApi, Credential) -> T): T {
         if (connection.shell.value.live || connection.saved.routes.size < 2) return connection.request(ask)
-        looks.update { it + 1 }
-        try {
+        return graph.environments.whileListeningTo(setOf(connection.id)) {
             connection.hurry()
             if (!connection.awaitOnline(ConnectMs)) throw IOException("out of reach")
-            return connection.request(ask)
-        } finally {
-            looks.update { it - 1 }
+            connection.request(ask)
         }
     }
 
@@ -524,29 +569,35 @@ class Push(
         val lists = heardOut.value
         fun reached(id: String, now: Map<String, Int> = heardOut.value) = now[id] != lists[id]
         change { it.looking(turn, now()) }
-        looks.update { it + 1 }
-        try {
-            graph.environments.wakeAll()
+        graph.environments.whileListeningTo(turn) {
+            graph.environments.wake(turn)
+            // The timeout is for the connection. A slow vault write must not turn a live
+            // connection into an unreachable-computer alert or cost it another wake.
+            val connected = MutableStateFlow(emptySet<String>())
             withTimeoutOrNull(lookMs) {
-                val listening = before.map { (id, owed) ->
+                val listening = before.keys.map { id ->
                     launch {
-                        if (graph.environments.find(id)?.listens() != true) return@launch
-                        // No connection was made for it, so it is not held against the computer.
-                        change { it.spared(id) }
-                        told(id, owed.since, found = false)
+                        if (graph.environments.find(id)?.listens() == true) connected.update { it + id }
                     }
                 }
-                combine(_book, heardOut) { book, now -> turn.all { it !in book.owed || reached(it, now) } }.first { it }
+                combine(_book, heardOut, connected) { book, now, live ->
+                    turn.all { it !in book.owed || it in live || reached(it, now) }
+                }.first { it }
                 listening.forEach { it.cancel() }
             }
             withTimeoutOrNull(TellMs) { tell() }
-            // What came from one that was reached came after that, and has a look of its own.
-            val silent = before.filterKeys { !reached(it) }
+            // A real delivery owns its acknowledgement until its notification is posted.
+            // Only account for the original push, even if another arrived during tell().
+            val live = connected.value.filterNot { reached(it) }
+            val silent = before.filterKeys { it !in live && !reached(it) }
             val unheard = _book.value.owed.filter { (id, owed) -> id in silent && owed.sure && !owed.said }.keys
             for (id in unheard) graph.environments.find(id)?.let { PushNotice(app).show(it.id, it.saved.label, (it.link.value as? Link.Retrying)?.reason ?: (it.link.value as? Link.Blocked)?.reason, silent = graph.quietNow()) }
-            change { it.lookedFor(silent, unheard) }
-        } finally {
-            looks.update { it - 1 }
+            change { book ->
+                live.fold(book.lookedFor(silent, unheard)) { next, id ->
+                    next.spared(id).toldOf(id, before.getValue(id))
+                }
+            }
+            for (id in live) if (before.getValue(id).said) PushNotice(app).clear(id)
         }
         return true
     }
@@ -579,9 +630,9 @@ class Push(
 
         /** What a relay has said of itself holds so long. */
         private const val RelayGoodMs = 24 * 60 * 60_000L
+        private const val RegisterAgainMs = 60_000L
 
         /** An alarm gives the app about ten seconds. */
-        private const val TendMs = 9_000L
         private const val ConnectMs = 6_000L
 
         /** An alert stands at once. This is for the agent's last words, which can take a moment. */

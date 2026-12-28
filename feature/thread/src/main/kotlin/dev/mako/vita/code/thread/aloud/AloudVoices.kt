@@ -72,6 +72,11 @@ private fun levels(now: () -> Float): Flow<Float> = flow {
 internal class PhoneVoices(private val context: Context) {
     private var engine: TextToSpeech? = null
 
+    fun close() {
+        engine?.shutdown()
+        engine = null
+    }
+
     private suspend fun engine(): TextToSpeech = engine ?: suspendCancellableCoroutine<TextToSpeech?> { continuation ->
         var made: TextToSpeech? = null
         // The answer can come before the constructor has returned.

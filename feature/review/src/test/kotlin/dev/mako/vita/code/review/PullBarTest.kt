@@ -26,6 +26,8 @@ import dev.mako.vita.protocol.review.mergeMethod
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -33,10 +35,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** What the bar of a pull request offers. White is Merge only when it can be merged. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PullBarTest {
     private object Nowhere : Navigator {
         override fun open(route: Route, origin: Rect?, originRadius: Float) = Unit
@@ -54,13 +58,16 @@ class PullBarTest {
         createdAt = 0, updatedAt = 0, checks = listOf(PullCheck("build", "success")), mergeCapabilities = MergeAllowed(true, true, true), viewer = "me",
     )
 
-    private fun model(pull: PullDetail?, writes: Boolean = true): PullModel {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        return PullModel(
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val graph by lazy { Graph(RuntimeEnvironment.getApplication(), scope) }
+
+    @After fun close() = scope.cancel()
+
+    private fun model(pull: PullDetail?, writes: Boolean = true) =
+        PullModel(
             PullTarget("a", PullRef("p", null, "acme/shop", 218)), null, true, writes, true, Answer(), Answer(), Answer(), Answer(), pull, null, false, false, mutableStateListOf(),
-            Graph(RuntimeEnvironment.getApplication(), scope), Nowhere, scope,
+            graph, Nowhere, scope,
         )
-    }
 
     private val bar get() = FromBar(Nowhere, View(RuntimeEnvironment.getApplication()), Menus()) { 0 }
 

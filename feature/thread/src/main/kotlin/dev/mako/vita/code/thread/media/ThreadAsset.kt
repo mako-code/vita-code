@@ -110,6 +110,7 @@ internal fun rememberThreadAsset(host: ThreadHost, ref: AssetRef?): ThreadAsset 
         }
         val asked = round > asset.answered
         val changed = ref in parts.askedUnder && parts.askedUnder[ref] != workspace
+        val session = host.connection.mediaSession.value
         try {
             val next = host.graph.assets.url(ref, renew = asked || changed)
             parts.askedUnder[ref] = workspace
@@ -130,6 +131,10 @@ internal fun rememberThreadAsset(host: ThreadHost, ref: AssetRef?): ThreadAsset 
             if (asset.url == null) {
                 asset.unavailable = true
                 asset.problem = null
+                // A failed call can beat the offline signal. The user can retry in
+                // place, or a fresh socket can try once even if the label stayed Online.
+                host.connection.mediaSession.first { it !== session }
+                asset.retry()
             }
         }
     }

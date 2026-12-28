@@ -1,11 +1,22 @@
 -- FrameTimeline app slices end when the app finishes work. Join each submitted
 -- frame to SurfaceFlinger to measure when its display frame actually ended.
 -- Scope the series to the activity so the wave surface cannot add extra frames.
-WITH activity AS (
-    SELECT a.display_frame_token AS token, a.present_type AS kind
+-- For an isolated trial, set p.name below to 'dev.mako.vita.code.trial'.
+-- Macrobenchmark can spend tens of seconds waiting for trace producers to start.
+-- Limit it to the measured gestures. A standalone trace uses the entire recording.
+WITH gestures AS (
+    SELECT s.id, s.ts AS first_ns, s.ts + s.dur AS end_ns
+    FROM slice s JOIN thread_track tr ON tr.id = s.track_id
+    JOIN thread t USING (utid) JOIN process p USING (upid)
+    WHERE s.name = 'measureBlock' AND p.name = 'dev.mako.vita.code.benchmark' AND s.dur > 0
+), activity AS (
+    SELECT g.id AS block, a.display_frame_token AS token, a.present_type AS kind
     FROM actual_frame_timeline_slice a JOIN process p USING (upid)
+    LEFT JOIN gestures g ON a.ts >= g.first_ns AND a.ts < g.end_ns
     WHERE p.name = 'dev.mako.vita.code'
-      AND a.layer_name GLOB '*dev.mako.vita.code.MainActivity*'
+      AND (g.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM gestures))
+      AND (a.layer_name GLOB '*dev.mako.vita.code.MainActivity*'
+           OR a.layer_name GLOB '*dev.mako.vita.code.trial.Launcher*')
       AND a.dur > 0
 ), display AS (
     SELECT display_frame_token AS token, MAX(ts + dur) AS presented
@@ -13,11 +24,11 @@ WITH activity AS (
     WHERE surface_frame_token IS NULL AND dur > 0 AND present_type != 'Dropped Frame'
     GROUP BY display_frame_token
 ), visible AS (
-    SELECT DISTINCT presented
+    SELECT DISTINCT block, presented
     FROM activity JOIN display USING (token)
     WHERE kind != 'Dropped Frame'
 ), intervals AS (
-    SELECT (presented - LAG(presented) OVER (ORDER BY presented)) / 1e6 AS ms
+    SELECT (presented - LAG(presented) OVER (PARTITION BY block ORDER BY presented)) / 1e6 AS ms
     FROM visible
 )
 SELECT (SELECT COUNT(*) FROM activity) AS activity_frames,

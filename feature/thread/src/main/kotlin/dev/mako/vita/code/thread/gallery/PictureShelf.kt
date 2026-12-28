@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.KnownPictures
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.PictureFiles
 import dev.mako.vita.code.data.ThreadCache
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.ThreadRead
@@ -44,7 +45,7 @@ private const val RecentMs = 14 * 24 * 60 * 60_000L
 private const val SlackMs = 5_000L
 
 /** The computer looked and has no such file. Any other refusal says nothing about the file, also not that it knows no folder to look in. */
-internal val RpcException.saysGone: Boolean get() = errorTag.orEmpty().let { it.endsWith("NotFoundError") && it != "AssetWorkspaceContextNotFoundError" }
+internal val RpcException.saysGone: Boolean get() = errorTag == "AssetWorkspaceAssetNotFoundError" || errorTag == "AssetAttachmentNotFoundError"
 
 /** When something was last said or done in a thread. Its own `updatedAt` also moves when it is only pinned. */
 internal val ThreadShell.lastDone: Long get() = maxOf(latestRunCompletedAt ?: 0, latestVisibleMessage?.updatedAt ?: 0, latestRunStartedAt ?: 0)
@@ -255,10 +256,12 @@ internal class PictureShelf(private val graph: Graph) {
     fun isLost(key: ThreadKey, id: String): Boolean = known.value?.get(key)?.isLost(id) == true
 
     /** Remembers that the computer has no such picture any more, or that it is back. */
-    fun lost(read: ThreadRead, id: String, gone: Boolean) {
+    suspend fun lost(read: ThreadRead, id: String, gone: Boolean) {
         if (!gone && known.value?.get(read.key)?.lost?.containsKey(id) != true) return
-        graph.scope.launch(Dispatchers.Default) {
-            change(read) { it.copy(lost = if (gone) it.lost + (id to System.currentTimeMillis()) else it.lost - id) }
+        // Serialized with finishCopy and manual retry. A late refusal cannot hide a local copy.
+        change(read) {
+            val missing = gone && !PictureFiles.hasHeader(PictureFiles.copy(graph.context, read.key, id))
+            it.copy(lost = if (missing) it.lost + (id to System.currentTimeMillis()) else it.lost - id)
         }
     }
 

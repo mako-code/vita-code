@@ -2,6 +2,12 @@ package dev.mako.vita.code
 
 import android.view.View
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import dev.mako.vita.code.composer.R as ComposerRes
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.theme.AppearancePrefs
@@ -52,12 +58,12 @@ private fun agent(id: Int, title: String, progress: String? = null, status: Stri
     """{"id":"s$id","threadId":"t","runId":"r9","status":"$status","title":"$title","prompt":"$title"${if (progress == null) "" else ""","progress":"$progress""""},"startedAt":"${java.time.Instant.now().minusSeconds(60L * id)}"${if (status == "running") "" else ""","completedAt":"${java.time.Instant.now()}""""}}"""
 
 /** The window about now stands right above the message box, wherever that goes, and the box stays in use below it. */
-private fun now(name: String) = StandInMac().use { mac ->
+private fun now(name: String, hintId: Int = ComposerRes.string.composer_add_something_while_it_works) = StandInMac().use { mac ->
     val talk = busy(mac)
     with(Phone()) {
         fun word(id: Int) = dev.mako.vita.code.data.Language.resources.getString(id)
         val title = word(dev.mako.vita.code.thread.R.string.thread_now)
-        val hint = word(dev.mako.vita.code.composer.R.string.composer_add_something_while_it_works)
+        val hint = word(hintId)
         val host = join(mac); mirrored(name)
         val dp = activity.resources.displayMetrics.density
         chat(host)
@@ -72,9 +78,20 @@ private fun now(name: String) = StandInMac().use { mac ->
             assertTrue("$name $what: over the box, ${places(title).last()} and $dock", places(title).last().bottom < dock)
             assertEquals("$name $what: its edge", 36 * dp, begins(places(title).last()), 2f)
         }
+        // Inspect the text itself, since a semantics label stays complete even when the words are cut off.
+        fun oneLine(label: String) {
+            val node = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
+                .first { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == label }
+            val text = mutableListOf<TextLayoutResult>()
+            assertTrue("Text layout for $label", node.config[SemanticsActions.GetTextLayoutResult].action!!(text))
+            assertEquals("The timer must leave room for $label", 1, text.single().lineCount)
+            assertFalse("$label is complete", text.single().isLineEllipsized(0))
+        }
         val first = words().last { Regex("\\brg\\b").containsMatchIn(it) && "stutter" !in it }
+        oneLine(first)
         val film = Film(this, "now-$name-feed", scale = 0.3f, to = 1f)
         tap(first, wait = 0); film.roll(39, each = 3); film.save(); turn(600); assertTrue(open()); fits("from the feed"); shot("now-$name-plain")
+        oneLine(title)
         val place = places(title).last()
 
         // What each agent does, where that is known.
@@ -82,8 +99,12 @@ private fun now(name: String) = StandInMac().use { mac ->
         until("the agents") { sees("Rounding of totals") }; turn(900); shot("now-$name-agents")
         assertTrue(sees("Runs the tests of the checkout"))
         // The feed behind the panel can also say Working. Inspect just the agent's row.
-        val translations = stops().first { "Translations" in it.says() }.boundsInRoot
-        assertFalse("a redundant status in $translations", places(word(dev.mako.vita.code.thread.R.string.thread_working)).any { it.overlaps(translations) })
+        val label = "Translations"
+        oneLine(label)
+        val translations = stops().first { label in it.says() }
+        val visible = translations.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+        assertTrue("Inspect the agent row: $visible", label in visible)
+        assertFalse("a redundant status in $visible", word(dev.mako.vita.code.thread.R.string.thread_working) in visible)
         fits("with agents")
 
         // The box below it is used while it is open, and the keyboard lifts both.
@@ -103,10 +124,10 @@ private fun now(name: String) = StandInMac().use { mac ->
         holdBack(0.6f); shot("now-$name-held"); cancelBack(); turn(400); assertTrue(open())
         // Another card takes its place without closing in between.
         val swap = Film(this, "now-$name-swap", scale = 0.26f)
-        val chip = words().last { it.contains(word(dev.mako.vita.code.composer.R.string.composer_model).substringBefore("%").trim()) }
+        val chip = words().last { it.contains(word(ComposerRes.string.composer_model).substringBefore("%").trim()) }
         tap(chip, wait = 0); swap.roll(42, each = 3); swap.save(); turn(500)
-        assertFalse(open()); assertTrue(sees(word(dev.mako.vita.code.composer.R.string.composer_all_models))); shot("now-$name-model")
-        back(); turn(500); assertFalse(sees(word(dev.mako.vita.code.composer.R.string.composer_all_models)))
+        assertFalse(open()); assertTrue(sees(word(ComposerRes.string.composer_all_models))); shot("now-$name-model")
+        back(); turn(500); assertFalse(sees(word(ComposerRes.string.composer_all_models)))
         end()
     }
 }
@@ -204,5 +225,26 @@ class NowWindowRtlTest {
 @Config(sdk = [35], qualifiers = "de-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NowWindowGermanTest {
-    @Test fun `in German with large text`() { RuntimeEnvironment.setFontScale(2f); try { now("german") } finally { RuntimeEnvironment.setFontScale(1f) } }
+    @Test fun `in German with large text`() {
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            now("german", ComposerRes.string.composer_reply)
+        } finally {
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "fr-w320dp-h640dp-320dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class NowWindowFrenchTest {
+    @Test fun `in French with large text`() {
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            now("frSmall", ComposerRes.string.composer_reply)
+        } finally {
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
 }

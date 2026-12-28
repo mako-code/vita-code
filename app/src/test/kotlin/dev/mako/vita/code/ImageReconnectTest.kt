@@ -2,21 +2,14 @@ package dev.mako.vita.code
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
-import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.AssetRef
@@ -58,7 +51,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowMediaMetadataRetriever
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.util.DataSource
@@ -71,7 +63,7 @@ class ImageReconnectTest {
     private val path = "/api/assets/key/chart.png"
     private val revision = System.nanoTime()
 
-    private fun drawn() = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.CYAN) }
+    private fun drawn(color: Int = Color.CYAN) = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
     private fun picture() = Buffer().let { body ->
         drawn().compress(Bitmap.CompressFormat.PNG, 100, body.outputStream())
         MockResponse.Builder().setHeader("Content-Type", "image/png").body(body).build()
@@ -106,9 +98,9 @@ class ImageReconnectTest {
 
     private fun Phone.copyOf(host: EnvironmentConnection, picture: SeenPicture) = PictureFiles.copy(app, ThreadKey(host.id, "t"), picture.id)
 
-    private fun File.fill() {
+    private fun File.fill(color: Int = Color.CYAN) {
         parentFile!!.mkdirs()
-        outputStream().use { drawn().compress(Bitmap.CompressFormat.WEBP_LOSSY, 84, it) }
+        outputStream().use { drawn(color).compress(Bitmap.CompressFormat.WEBP_LOSSY, 84, it) }
     }
 
     private fun connected(check: Phone.(StandInMac, EnvironmentConnection) -> Unit) = StandInMac().use { mac ->
@@ -250,26 +242,28 @@ class ImageReconnectTest {
         mac.answers["assets.createUrl"] = { link() }
         mac.pages[path] = { if (fetches.incrementAndGet() <= 2) MockResponse(code = 404) else picture() }
         val chart = seen("chart")
-        copyOf(host, chart).fill()
+        copyOf(host, chart).fill(Color.MAGENTA)
         know(host, chart)
         until("Home") { sees("The orchard") && sees("Gallery") }
         tap("Gallery")
         until("the saved copy") { sees("chart.png, About chart") }
         tap(words().first { it.startsWith("chart.png, About chart") })
-        until("another try") { fetches.get() == 2 && again() != null }
-        again()!!.config[SemanticsActions.OnClick].action!!()
-        until("the whole picture", 8_000) { decoded() && again() == null }
+        // The large image needn't live in the thumbnail cache. Sample what the user sees instead.
+        val root = activity.window.decorView
+        val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(pixel).apply { translate(-root.width / 2f, -root.height / 2f) }
+        fun center(): Int {
+            pixel.eraseColor(Color.TRANSPARENT)
+            root.draw(canvas)
+            return pixel.getPixel(0, 0)
+        }
+        until("another try over the saved preview") {
+            fetches.get() == 2 && hears("Close") && hears("Try again") && center().let { Color.red(it) > 200 && Color.blue(it) > 200 && Color.green(it) < 40 }
+        }
+        tap("Try again")
+        until("the whole picture", 8_000) { hears("Close") && !hears("Try again") && center() == Color.CYAN }
+        assertFalse("a full image must not evict thumbnails", decoded())
         assertEquals(3, fetches.get())
-    }
-
-    /** "Try again" in the window on top, which is not the one [Phone] looks at. */
-    private fun Phone.again(): SemanticsNode? {
-        fun roots(view: View): List<RootForTest> =
-            listOfNotNull(view as? RootForTest) + if (view is ViewGroup) (0 until view.childCount).flatMap { roots(view.getChildAt(it)) } else emptyList()
-        val window = ShadowDialog.getShownDialogs().lastOrNull { it.isShowing }?.window ?: return null
-        val nodes = roots(window.decorView).onEach { it.measureAndLayoutForTest() }.flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
-        val words = nodes.lastOrNull { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == "Try again" } } ?: return null
-        return generateSequence(words) { it.parent }.firstOrNull { it.config.getOrNull(SemanticsActions.OnClick)?.action != null }
     }
 
     @Test fun `a picture that was gone can be asked for again before the day is over`() = connected { mac, host ->
@@ -281,10 +275,10 @@ class ImageReconnectTest {
         know(host, here, gone, lost = mapOf(gone.id to System.currentTimeMillis()))
         until("Home") { sees("The orchard") && sees("Gallery") }
         tap("Gallery")
-        until("the line about it") { sees("1 picture is no longer on the computer") }
+        until("the line about it") { sees("1 picture unavailable") }
         assertFalse(copyOf(host, gone).exists())
         tap("Try again")
-        until("the picture is back", 8_000) { copyOf(host, gone).isFile && !sees("no longer on the computer") }
+        until("the picture is back", 8_000) { copyOf(host, gone).isFile && !sees("1 picture unavailable") }
     }
 
     @Test fun `a damaged small copy is made anew`() = repairCopy("bad data")

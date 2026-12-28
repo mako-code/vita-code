@@ -48,16 +48,41 @@ fun isActiveSubagentStatus(status: String): Boolean = isWorkActive(status)
 
 fun isLiveSubagentTurnItem(item: TurnItem): Boolean = item.type == "subagent" && isWorkActive(item.status)
 
-/** Follow-ups queued to one thread on another machine are separate items but one subagent. */
-fun countLiveSubagentTurnItems(items: Iterable<TurnItem>): Int {
-    var count = 0
-    val remoteThreads = HashSet<Pair<String, String>>()
+/** Count workflow members in place of their coordinator. Repeated assignments on a remote
+ * thread represent a single agent, even when only the later assignment is still running. */
+internal fun countSubagentTurnItems(
+    items: Iterable<TurnItem>,
+    workflows: Map<String, FeedEntry.AgentCount> = emptyMap(),
+): FeedEntry.AgentCount {
+    var active = 0
+    var total = 0
+    var remotes: MutableMap<Pair<String, String>, Boolean>? = null
     for (item in items) {
-        if (!isLiveSubagentTurnItem(item)) continue
+        if (item.type != "subagent") continue
+        val workflow = workflows[item.subagentId]
         val remote = item.remoteChild
-        if (remote == null || remoteThreads.add(remote.environmentId to remote.threadId)) count++
+        when {
+            workflow != null -> {
+                total += workflow.total
+                active += workflow.active
+            }
+            remote != null -> {
+                val key = remote.environmentId to remote.threadId
+                val seen = remotes ?: HashMap<Pair<String, String>, Boolean>().also { remotes = it }
+                val earlier = seen[key]
+                if (earlier == null) total++
+                if (earlier == true) continue
+                val live = isLiveSubagentTurnItem(item)
+                if (live) active++
+                seen[key] = live
+            }
+            else -> {
+                total++
+                if (isLiveSubagentTurnItem(item)) active++
+            }
+        }
     }
-    return count
+    return FeedEntry.AgentCount(active, total)
 }
 
 /** Tells whether a notice that woke the agent comes from a subagent a known turn launched. */

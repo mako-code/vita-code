@@ -85,9 +85,10 @@ abstract class Kept(private val name: String) {
                 assertTrue("${delta / 1_000} KB stayed after $times times", delta < 3_000_000)
             }
             checkSample(most - middle, last)
-            // A whole Home list can survive one extra snapshot, then disappear. Keep the same
-            // process and visit five more distinct chats only if the list grew in both intervals.
-            val suspect = if (none.isNotEmpty() && ours.any { it.endsWith(" dev.mako.vita.code.home.ThreadRow") }) {
+            // Compose can keep an old Home snapshot alive for another draw. Both the board and
+            // regular rows belong to that snapshot. Confirm growth in one more interval, still
+            // checking for zero sessions/hosts and bounded retained memory at every sample.
+            val suspect = if (none.isNotEmpty() && ours.any { it.substringAfterLast(' ') in homeRows }) {
                 val before = Memory.retained()
                 repeat(times) { once(mac, host, 3 + 2 * times + it) }
                 rest()
@@ -205,8 +206,9 @@ private fun told(view: View): List<AccessibilityNodeInfo> {
 
 private val homeRows = setOf(
     "home.ThreadRow", "home.RowSwipe", "home.ProjectMark", "ui.TileThread",
-    "home.HomeItem\$Row", "home.HomeCard",
-).mapTo(mutableSetOf("dev.mako.vita.protocol.BoardEntry")) { "dev.mako.vita.code.$it" }
+    "home.HomeItem\$Row", "home.HomeCard", "home.HomeItem\$Label", "home.HomeItem\$Board",
+    "home.ProjectChoice", "home.RowStatus",
+).mapTo(mutableSetOf("dev.mako.vita.protocol.BoardEntry", "dev.mako.vita.protocol.BoardRow", "dev.mako.vita.protocol.SectionCount")) { "dev.mako.vita.code.$it" }
 
 private const val LayoutNode = "androidx.compose.ui.node.LayoutNode"
 

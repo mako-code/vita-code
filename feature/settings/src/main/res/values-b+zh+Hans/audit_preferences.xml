@@ -40,7 +40,7 @@
     <string name="audit_hops">从电脑到手机</string>
     <string name="audit_hop_phone">此手机</string>
     <string name="audit_hop_waits">随后检查</string>
-    <string name="audit_hop_none">尚未添加电脑。</string>
+    <string name="audit_hop_none">添加或启用电脑后即可接收提醒。</string>
     <string name="audit_hop_without">无法向此手机发送推送：%1$s。</string>
     <string name="audit_hop_relay">原因显示在地址下方。</string>
     <string name="audit_hop_push">推送已关闭。</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">版本 %1$s</string>
     <string name="audit_report_preview">预览报告</string>
     <string name="audit_report_about">这就是将要复制的全部内容。已识别的地址、邮箱和密钥均已隐藏，但可能仍含有文件名。</string>
+    <string name="audit_delivery_waiting">正在设置推送通知。手机保持连接时仍可收到提醒。</string>
+    <string name="audit_delivery_restart">要完成中继切换，请打开下方的 Android 设置，点按“强行停止”，然后重新打开 Vita Code。在此之前，手机保持连接时仍可收到提醒。</string>
+    <string name="audit_delivery_failed">推送暂不可用。Vita Code 会重试。手机保持连接时仍可收到提醒。</string>
+    <string name="audit_delivery_away">离线电脑重新连接后会恢复推送提醒。</string>
 </resources>

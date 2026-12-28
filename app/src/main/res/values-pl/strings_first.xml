@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">Twoi agenci w Twojej kieszeni</string>
-    <string name="first_welcome_about">Pracują na Twoim komputerze. Tutaj widzisz, co robią, odpowiadasz na ich pytania i dajesz im nową pracę.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">Alternatywny klient T3 Code na Androida.\nUruchamiaj zadania, sprawdzaj zmiany w kodzie i zatwierdzaj polecenia.</string>
     <string name="first_connect">Połącz komputer</string>
-    <string name="first_look">Najpierw się rozejrzyj</string>
+    <string name="first_look">Wypróbuj przykładowy projekt</string>
     <string name="first_met">Połączono z %1$s</string>
-    <string name="first_notices">Kiedy ma się odezwać?</string>
-    <string name="first_notices_tell">Daj mi znać</string>
-    <string name="first_notices_needed">Gdy któryś mnie potrzebuje</string>
-    <string name="first_notices_done">Gdy któryś skończy</string>
-    <string name="first_notices_night">W nocy</string>
+    <string name="first_notices">Powiadomienia</string>
+    <string name="first_notices_tell">Powiadamiaj mnie</string>
+    <string name="first_notices_needed">Pytania i prośby o zgodę</string>
+    <string name="first_notices_done">Ukończone zadania</string>
+    <string name="first_notices_night">Zezwalaj na alerty w nocy</string>
     <string name="first_notices_quiet">Noc trwa od %1$s do %2$s</string>
-    <string name="first_notices_on">Włącz</string>
+    <string name="first_notices_on">Włącz powiadomienia</string>
     <string name="first_not_now">Nie teraz</string>
-    <string name="first_tour_offer">Zobacz w sześciu krokach, jak to działa</string>
+    <string name="first_tour_offer">Poznaj obsługę czatu</string>
     <string name="first_tour_take">Pokaż mi</string>
     <string name="first_examples">Przykładowa przestrzeń</string>
     <string name="first_leave">Wróć do moich wątków</string>
-    <string name="first_needs">To wymaga Twojego komputera</string>
-    <string name="first_needs_computer">Przykłady pokazują tylko wątki. Cała reszta pochodzi z komputera, który połączysz.</string>
+    <string name="first_needs">Niedostępne w wersji demo</string>
+    <string name="first_needs_computer">Aby użyć tej funkcji, połącz się z komputerem, na którym działa T3 Code.</string>
     <string name="first_ex_shop">Sklep</string>
     <string name="first_ex_site">Strona</string>
     <string name="first_ex_clean">Posprzątać folder builda</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">Ciemny motyw dla faktur</string>
     <string name="first_ex_dark_ask">Faktury też powinny mieć ciemny motyw.</string>
     <string name="first_ex_dark_done">Faktury są teraz zgodne z ciemnym motywem. Na papierze pozostają białe.</string>
-    <string name="first_ex_reply">To tylko przykład, więc nic się tu nie uruchamia. Gdy połączysz komputer, agent przeczyta Twój projekt, wykona pracę i napisze tutaj, co zrobił.</string>
+    <string name="first_ex_reply">Ten przykładowy czat nie uruchamia zadań. Połącz się z T3 Code, aby pracować nad swoimi projektami.</string>
     <string name="first_ex_rough">suma w koszyku sie nie zgadza jak jest rabat popraw prosze i dodaj test</string>
     <string name="first_ex_polished">Suma w koszyku się nie zgadza, gdy jest rabat. Popraw to, proszę, i dodaj test.</string>
     <string name="first_ex_drafted">Wygląda dobrze. Dodaj jeszcze test dla dwóch rabatów naraz.</string>

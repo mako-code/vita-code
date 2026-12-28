@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.protocol.BoardEntry
@@ -70,7 +71,7 @@ class StepsBarTest {
         var plan by mutableStateOf(PlanProgress(2, 5, null))
         HomeStage { Box(Modifier.padding(top = 100.dp, start = 80.dp, end = 32.dp)) { StepsBar(plan, works = true) } }.use { stage ->
             fun line(): Pair<List<IntRange>, IntArray> {
-                stage.watch(600)
+                stage.rest(600)
                 val pixels = IntArray(stage.root.width).also { stage.root.picture().getPixels(it, 0, it.size, 0, (101.5f * stage.density).toInt(), it.size, 1) }
                 return pixels.blocks(pixels[0]) to pixels
             }
@@ -95,7 +96,7 @@ class OnwardClockTest {
         var time = 100_000L
         var said = -1L
         HomeStage { said = elapsed(since = 90_000, clock = { time }, fine = true) }.use { stage ->
-            fun at(now: Long): Long { time = now; stage.watch(1_100); return said }
+            fun at(now: Long): Long { time = now; stage.rest(1_100); return said }
             assertEquals(10, at(100_000))
             assertEquals("the computer has told its time, which is a second less", 10, at(99_200))
             assertEquals(11, at(101_300))
@@ -128,7 +129,7 @@ abstract class ClockRoomTest {
                 val seen = HashSet<Int>()
                 for (length in 8..words.length) {
                     title = words.take(length).trim()
-                    repeat(2) { stage.frame() }
+                    stage.rest(32)
                     assertEquals("“$title” at $font: ${high.toList()}", 1, high.distinct().size)
                     seen += high[0]
                 }
@@ -187,7 +188,50 @@ class WorkingCardTest {
     }
 
     @Test
-    fun `a row goes from card to card and comes back, and only a card with somebody at work reflects the wave`() = StandInMac("""{"threadSettlement":true}""").use { mac ->
+    fun `the reflection follows the top card when pinned chats fold and reopen`() = Shop().use { shop ->
+        val now = Instant.now()
+        val pin = ""","pinnedAt":"$now""""
+        shop.works("works", "Rounding of totals", "q", pin, now.minusSeconds(4_200))
+        shop.works("asks", "Clean up the build folder", more = pin, since = now.minusSeconds(3_900))
+        HomeStage(shop.mac) { HomePane(it) }.use { stage ->
+            stage.until("both cards") { stage.sees("Receipt as PDF") }
+            fun checkCard(name: String, pinned: Boolean) {
+                stage.watch(600)
+                stage.shot(name)
+                val cards = stage.cards()
+                val lit = cards.single { it.lit }
+                assertEquals("$name: $cards", !pinned, stage.y("Receipt as PDF") in lit)
+                if (pinned) {
+                    assertTrue("$name: $cards", stage.y("Rounding of totals") in lit)
+                    assertTrue("$name: $cards", stage.y("Clean up the build folder") in lit)
+                }
+            }
+            checkCard("card-pinned", pinned = true)
+            stage.fold("Pinned", open = false)
+            checkCard("card-folded", pinned = false)
+            // The first rows have no height at the start of the reveal. A missing row mustn't
+            // let the background stretch behind the heading while the last one slides into view.
+            val strip = Bitmap.createBitmap((20 * stage.density).toInt(), 1, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(strip).apply { translate(0f, -stage.heading("Pinned").boundsInRoot.center.y) }
+            stage.press("Pinned")
+            stage.until("opening") { SemanticsActions.Collapse in stage.heading("Pinned").config }
+            repeat(32) {
+                stage.frame(8_333_333L)
+                stage.root.draw(canvas)
+                assertEquals("light above the card at frame $it", strip.getPixel(0, 0), strip.getPixel(strip.width - 1, 0))
+            }
+            checkCard("card-reopened", pinned = true)
+
+            stage.fold("Pinned", open = false)
+            stage.fold("Finished recently", open = false)
+            stage.watch(600)
+            stage.shot("card-day")
+            assertTrue("the first regular thread below search", stage.y("Colours of the footer") in stage.lit().single())
+        }
+    }
+
+    @Test
+    fun `a row moves between cards and the top card keeps the reflection`() = StandInMac("""{"threadSettlement":true}""").use { mac ->
         val (one, two, old) = listOf("Faster settings page", "New start page", "Receipt as PDF")
         mac.works("one", one); mac.works("two", two); mac.rests("old", old, 900)
         HomeStage(mac) { HomePane(it) }.use { stage ->
@@ -212,19 +256,20 @@ class WorkingCardTest {
             assertEquals("the card is as it was", card.high.toFloat(), stage.lit().single().high.toFloat(), 1f)
 
             // The first ends and goes to the other card.
-            val strip = ArrayList<Bitmap>()
+            // More than a hundred pictures of the whole screen, for whoever wants to look at them.
+            val strip = ArrayList<Bitmap>().takeIf { folder != null }
             mac.rests("one", one)
             stage.until("it says so") { stage.sees("Done") }
             val down = stage.follow(one, 110, strip)
             assertTrue("${stage.cards()}", stage.lit().single().let { stage.y(two) in it && stage.y(one) !in it && it.high < card.high })
             assertTrue("one plain card: ${stage.cards()}", stage.cards().any { !it.lit && stage.y(one) in it && stage.y(old) in it })
-            if (folder != null) way(strip, down)
+            if (strip != null) way(strip, down)
 
             // The last one ends, and its card closes behind it.
             mac.rests("two", two)
             stage.until("it says so") { stage.sees("Done") }
             stage.follow(two, 110, stays = true)
-            assertTrue("no light: ${stage.cards()}", stage.lit().isEmpty())
+            assertTrue("the finished card is now first: ${stage.cards()}", stage.lit().single().let { stage.y(two) in it && stage.y(old) in it })
             assertEquals("one card and the search", 2, stage.cards().size)
             stage.shot("card-none")
 
@@ -233,12 +278,12 @@ class WorkingCardTest {
             stage.follow(two, 150, stays = true)
             assertTrue("it lies on the lit card again: ${stage.cards()}", stage.lit().single().let { stage.y(two) in it && stage.y(old) !in it })
 
-            // Who only waits has a plain card.
+            // The reflection is independent of whether the agent is waiting.
             mac.asks("two", two)
             stage.until("it asks") { stage.sees("Allow two") }
             stage.watch(1_000)
             stage.shot("card-waits-alone")
-            assertTrue("no light: ${stage.cards()}", stage.lit().isEmpty() && stage.cards().any { stage.y(two) in it })
+            assertTrue("the waiting card is now first: ${stage.cards()}", stage.lit().single().let { stage.y(two) in it && stage.y(old) !in it })
         }
     }
 

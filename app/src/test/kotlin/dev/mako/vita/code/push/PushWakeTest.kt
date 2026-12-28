@@ -27,6 +27,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
@@ -67,7 +68,7 @@ class PushWakeTest {
         assertNull(wait { app.push.use("https://relay.example") })
         until("Firebase is asked") { app.push.book.value.named != null }
         app.push.registered("this-phone-at-firebase")
-        until("the computer tells by itself") { app.push.book.value.reaching(System.currentTimeMillis()).isNotEmpty() }
+        until("the computer tells by itself") { mac.id in app.push.book.value.reaching(System.currentTimeMillis()) }
         leave()
         return host
     }
@@ -100,12 +101,26 @@ class PushWakeTest {
     }
 
     @Test
-    fun `asleep, it hears of nothing until a push comes, and then says it as always`() = StandInMac().use { mac ->
+    fun `a push wakes just the computer that sent it`() = StandInMac().use { mac ->
         StandInEvents(mac)
+        StandInMac(id = "other").use { other ->
+            StandInEvents(other)
+            checkSingleWake(mac, other)
+        }
+    }
+
+    private fun checkSingleWake(mac: StandInMac, other: StandInMac) {
         with(Phone()) {
+            val quiet = joinPrivately(other)
             mac.asking("a", null)
             mac.asking("b", null)
             val host = asleep(mac)
+            // The phone marks a shell stale before the server receives the final unsubscribe.
+            until("both computers have finished closing their sockets") {
+                other.id in app.push.book.value.reaching(System.currentTimeMillis()) && !quiet.shell.value.live &&
+                    !mac.hasOpenSockets && !other.hasOpenSockets
+            }
+            val elsewhere = other.heard.get()
             val asked = mac.heard.get()
             mac.asking("a", "q1", mapOf("q1" to "Run npm test?"))
             turn(1_500)
@@ -115,7 +130,11 @@ class PushWakeTest {
             until("the request") { alert("a")?.said == "Run npm test?" }
             assertNull("the other one goes on working", alert("b"))
             until("the look was worth its while, and costs nothing") { app.push.book.value.computers.getValue(mac.id).looks.let { it.full > 0 && it.wait(System.currentTimeMillis()) == 0L && it == it.spared() } }
-            until("it sleeps again") { graph.environments.alertness == Alertness.Asleep && !host.shell.value.live }
+            until("the alert was acknowledged and the target went back to sleep") {
+                app.push.newsSince(mac.id) == null && graph.environments.alertness == Alertness.Asleep && !host.shell.value.live
+            }
+            assertEquals("no socket traffic on the other computer", elsewhere, other.heard.get())
+            assertEquals(Alertness.Asleep, quiet.alertness)
             assertNull(app.push.newsSince(mac.id))
             end()
         }
@@ -331,8 +350,11 @@ class PushWakeTest {
             mac.asking("a", null)
             mac.asking("b", null)
             val host = away(mac, ongoing = true)
-            turn(2_000)
-            assertEquals(Alertness.Listening, graph.environments.alertness)
+            // The notification batches shell changes on a real clock, independently of Compose frames.
+            until("both agents appear on the ongoing notification", 5_000) {
+                app.watch.ongoing.value.card?.active == 2 && graph.environments.alertness == Alertness.Listening
+            }
+            assertTrue(host.shell.value.live)
             assertEquals(2, app.watch.ongoing.value.card?.active)
             val now = System.currentTimeMillis() / 1_000 * 1_000
             mac.turn("a", "completed", now, "Done.")

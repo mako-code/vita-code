@@ -91,13 +91,12 @@ internal class UploadsTest : StandInTest() {
 
         // Sent while it is still going up, the message waits for that same transfer.
         val tries = mac.uploadTries.get()
-        mac.uploadDelayMs = 2_500
+        val up = holdUpload()
         attach("d.txt"); type("Slow ${draft().string}"); until("it runs") { state(draft().files.single()) is Upload.Running }
         tap("Queue"); assertTrue("the box is free", draft().string.isBlank())
-        assertEquals(1, graph.outbox.entries.value.size)
+        assertEquals(1, graph.outbox.entries.value.size); up.countDown()
         until("sent") { mac.asked("message.dispatch").size == 3 }
         assertEquals("one transfer", tries + 1, mac.uploadTries.get())
-        mac.uploadDelayMs = 0
 
         // Trouble that passes keeps the message. A refusal gives it back.
         attach("e.txt"); until("it is up") { state(draft().files.single()) is Upload.Done }
@@ -115,6 +114,21 @@ internal class UploadsTest : StandInTest() {
 
 /** A message whose chat was left before the computer showed it there. */
 internal class PassedMessageTest : StandInTest() {
+    @Test
+    fun `a receipt with the same message ID in another chat is still pending there`() = with(stage) {
+        mac.thread("other", """{"title":"Another conversation"}""")
+        val box = graph.outbox
+        val message = OutgoingMessage(messageId = "shared", text = "Check here", model = ModelSelection("codex", "m"))
+        wait { box.send(host.id, "other", message) }
+        wait { box.send(host.id, "t", message) }
+        until("both messages accepted") { box.entries.value.isEmpty() && box.delivered.value.size == 2 }
+        thread(host, "t")
+        until("the box") { sees("Reply") || sees("Ask anything") }
+        mac.thread("t", parts = """{"messages":[{"id":"shared","role":"user","text":"Check here","createdAt":"$Then","updatedAt":"$Then"}]}""")
+        until("the open chat saw its message") { box.delivered.value.none { it.threadId == "t" } }
+        assertEquals(listOf("other"), box.delivered.value.map { it.threadId })
+    }
+
     @Test
     fun `a message that the thread has long gone on from stands in no chat any more`() = with(stage) {
         wait { graph.outbox.send(host.id, "t", OutgoingMessage(text = "Long ago", model = ModelSelection("codex", "m"))) }
@@ -391,9 +405,10 @@ internal class AccountsTest : StandInTest() {
         closeSheets()
 
         // Feedback goes nowhere but this stand-in.
-        mac.answers["provider.uploadFeedback"] = { Thread.sleep(700); json("""{"feedbackId":"fb-7"}""") }
+        val heard = java.util.concurrent.CountDownLatch(1)
+        mac.answers["provider.uploadFeedback"] = { heard.await(20, java.util.concurrent.TimeUnit.SECONDS); json("""{"feedbackId":"fb-7"}""") }
         type("/feedback It forgot the tests"); tap("Send")
-        until("sending") { sees("Sending feedback to OpenAI") }; until("sent") { sees("fb-7") }
+        until("sending") { sees("Sending feedback to OpenAI") }; heard.countDown(); until("sent") { sees("fb-7") }
         assertEquals("It forgot the tests", mac.asked("provider.uploadFeedback").single()["reason"].str())
         assertTrue("it is no message", mac.asked("message.dispatch").isEmpty()); tap("Dismiss")
         mac.answers["provider.uploadFeedback"] = { throw Refusal("ProviderError", "The service is down") }

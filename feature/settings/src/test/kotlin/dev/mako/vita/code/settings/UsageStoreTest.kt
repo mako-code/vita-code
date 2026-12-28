@@ -2,30 +2,20 @@ package dev.mako.vita.code.settings
 
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
-import dev.mako.vita.code.data.Link
-import dev.mako.vita.code.data.SavedEnvironment
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.SoftKeyStore
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
-import dev.mako.vita.protocol.ClientIdentity
-import dev.mako.vita.protocol.Credential
-import dev.mako.vita.protocol.SavedRoute
-import dev.mako.vita.protocol.SoftwareDpopKey
 import dev.mako.vita.protocol.str
 import java.io.File
 import java.time.Instant
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,20 +57,7 @@ class UsageStoreTest {
         mac.answers["orchestration.getThreadFamily"] = { json("""{"threads":[${StandInMac.row("h", """{"lineage":{"parentThreadId":"t","rootThreadId":"t","relationshipToParent":"subagent"},"latestRunStartedAt":"${iso(50_000)}"}""")}]}""") }
         mac.answers["orchestration.getThreadProjection"] = { asked -> if (asked["threadId"].str() == "h") json("{${turns(7)}}") else json("{${turns(100, 200)}}") }
         graph = Graph(RuntimeEnvironment.getApplication(), scope)
-        until("the saved computers") { graph.environments.connections.value != null }
-        val http = OkHttpClient()
-        fun part(name: String) = graph.environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(graph.environments)
-        val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
-        val yes: () -> Boolean = { true }
-        val saved: () -> Unit = {}
-        host = make.newInstance(
-            SavedEnvironment(mac.id, StandInMac.Label, listOf(SavedRoute.paired(mac.url.toHttpUrl(), Credential.Bearer("stand-in")))), http, http.newBuilder().readTimeout(0, TimeUnit.SECONDS).build(),
-            SoftwareDpopKey.generate(), ClientIdentity("Vita test", "0.0.1", false), graph.connect, yes, part("cache"), scope, saved,
-        ) as EnvironmentConnection
-        @Suppress("UNCHECKED_CAST")
-        (part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>).value = listOf(host)
-        host.start()
-        until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live }
+        host = graph.follows(mac)
         mac.config = JsonObject(mac.config + json("""{"environment":{"capabilities":{"shellThreadFamilies":true}}}"""))
         until("what it can") { host.config.value.can("shellThreadFamilies") }
     }
@@ -156,9 +133,7 @@ class UsageStoreTest {
 
         // Another start of the app, and the computer now refuses.
         val later = Graph(RuntimeEnvironment.getApplication(), scope)
-        until("its saved computers") { later.environments.connections.value != null }
-        @Suppress("UNCHECKED_CAST")
-        (later.environments.javaClass.getDeclaredField("_connections").apply { isAccessible = true }.get(later.environments) as MutableStateFlow<List<EnvironmentConnection>?>).value = listOf(host)
+        later.installTestComputers(listOf(host))
         val next = UsageStore.of(later)
         until("read again") { next.answers.value.isNotEmpty() }
         mac.answers["server.getUsageSummary"] = { throw Refusal("UsageReadError", "no") }

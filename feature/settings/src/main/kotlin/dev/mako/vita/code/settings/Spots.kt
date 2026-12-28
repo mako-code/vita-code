@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HomeTab
+import dev.mako.vita.code.composer.R as ComposerR
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.PictureHosts
 import dev.mako.vita.code.data.Pref
@@ -81,14 +82,14 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     MachinePin(SettingsPages.Computer, "use", R.string.settings_machine_pin),
     MachineVersion(SettingsPages.Computer, "version", R.string.settings_check_version, old = listOf(R.string.settings_update, R.string.settings_updates)),
     MachineAgents(SettingsPages.Computer, "providers", R.string.settings_agent_versions, old = listOf(R.string.settings_page_providers, R.string.settings_updates)),
-    MachineRights(SettingsPages.Computer, "access", R.string.settings_your_permissions, old = listOf(R.string.settings_permissions, R.string.settings_access)),
+    MachineRights(SettingsPages.Computer, "access", R.string.settings_your_permissions, old = listOf(ComposerR.string.composer_permissions, R.string.settings_access)),
     MachineRouting(SettingsPages.Computer, "access", R.string.settings_routing, old = listOf(R.string.settings_routing_read, R.string.settings_routing_act)),
     MachineLinked(SettingsPages.Computer, "linked", R.string.settings_linked, old = listOf(R.string.settings_link_several, R.string.settings_link_title)),
     MachineRemove(SettingsPages.Computer, "remove", R.string.settings_machine_remove),
 
     Permissions(
         SettingsPages.Agents, "may", R.string.settings_agents_may, kind = Kind.ServerOneOf("defaultRuntimeMode") { text, state -> runtimeChoices(state.targets.mapNotNull { it.policy }, text) },
-        old = listOf(R.string.settings_permissions, R.string.settings_mode_asks, R.string.settings_mode_edits, R.string.settings_mode_auto),
+        old = listOf(ComposerR.string.composer_permissions, ComposerR.string.composer_mode_asks, ComposerR.string.composer_mode_edits, ComposerR.string.composer_mode_auto),
     ),
     Workspace(SettingsPages.Agents, "more", R.string.settings_where, kind = Kind.ServerOneOf("defaultThreadEnvMode") { text, _ ->
         listOf(
@@ -169,7 +170,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     ResizeImages(SettingsPages.Chat, Advanced, R.string.settings_resize, R.string.settings_resize_detail, Kind.Toggle(DevicePrefs.resizeImages)),
     PictureHosts(SettingsPages.Chat, Advanced, R.string.settings_picture_hosts),
 
-    Help(SettingsPages.Help, "main", R.string.settings_page_help),
+    Help(SettingsPages.Help, "main", R.string.settings_helpers_enable, old = listOf(R.string.settings_page_help)),
     HelpOtherwise(SettingsPages.Help, "main", R.string.settings_help_otherwise),
     HelpSample(SettingsPages.Help, "sample", R.string.settings_help_sample, old = listOf(R.string.settings_help_writer)),
     HelpPolish(SettingsPages.Help, "asked", R.string.settings_help_polish),
@@ -183,7 +184,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     HelpEffort(SettingsPages.Help, "model", R.string.settings_help_effort),
     HelpCleanup(SettingsPages.Help, "cleanup", R.string.settings_cleanup_model),
     HelpEach(SettingsPages.Help, "model", R.string.settings_help_each_model),
-    HelpUsed(SettingsPages.Help, "used", R.string.settings_help_used),
+    HelpUsed(SettingsPages.Help, "used", R.string.settings_help_used, old = listOf(R.string.settings_helpers_tokens, R.string.settings_helpers_cost, R.string.settings_helpers_requests)),
 
     Dictation(SettingsPages.Voice, "dictation", R.string.settings_dictation, kind = Kind.Toggle(DevicePrefs.dictation)),
     RawAudio(SettingsPages.Voice, "dictation", R.string.settings_audio, R.string.settings_audio_detail, Kind.Toggle(DevicePrefs.rawAudio), listOf(R.string.settings_raw_audio)),
@@ -345,7 +346,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         HelpSample -> help.on && state.available.isNotEmpty()
         HelpCleanup -> help.on && state.available.any { it.offersCleanup() }
         HelpPace -> help.on && help.chosen(SmartFeature.Progress)
-        HelpOtherwise -> state.available.size > 1
+        HelpOtherwise -> help.on && state.available.size > 1
         AgentAdd -> state.available.any { host -> instanceDrivers.any { host.canConfigure(it) } }
         AgentEdit -> state.available.any { it.editableAgents().isNotEmpty() }
         QuotaSource -> state.available.any { it.canEdit(ServiceGroup.Limits) }

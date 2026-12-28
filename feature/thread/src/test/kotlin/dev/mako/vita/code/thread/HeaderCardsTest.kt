@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.seenPictures
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.LimitReport
 import dev.mako.vita.protocol.LimitWindow
+import dev.mako.vita.protocol.Lineage
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.ServerModel
 import dev.mako.vita.protocol.ServerProvider
@@ -21,6 +22,82 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HeaderCardsTest {
+    @Test fun `returning from Steps shows actions for the current run`() {
+        val stage = ThreadStage()
+        try {
+            val list = Script.shell()
+            val chat = list.threads.getValue("t")
+            fun running(id: String) = list.copy(threads = mapOf("t" to chat.copy(latestRunId = id, activeRunId = id, status = "running")))
+            val script = Script().apply {
+                turn("Check the draft")
+                plan("Read" to "completed", "Check" to "running")
+            }
+            stage.show(running("r1"), script.state())
+            stage.tap(chat.title)
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+            assertEquals("1 of 2 done", stage.told("Steps").second)
+            stage.tap("Steps")
+            assertTrue(stage.sees("1 of 2 done"))
+            script.plan("Read" to "completed", "Check" to "completed")
+            script.done()
+            stage.set(list.copy(threads = mapOf("t" to chat.copy(latestRunId = "r1", status = "completed"))))
+            stage.state(script.state())
+            assertTrue(stage.sees("2 of 2 done"))
+            stage.goBack()
+            assertFalse(stage.words().toString(), "Stop the agent" in stage.words())
+            assertEquals("2 of 2 done", stage.told("Steps").second)
+            stage.tap("Steps")
+            script.turn("One more check")
+            stage.set(running("r2"))
+            stage.state(script.state())
+            assertTrue(stage.placeInPane("Earlier steps", "2 of 2 done").height > 0)
+            stage.goBack()
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+            assertEquals("2 of 2 done", stage.told("Earlier steps").second)
+            stage.tap("Earlier steps")
+            assertTrue(stage.sees("2 of 2 done"))
+            script.plan("Review" to "pending")
+            stage.state(script.state())
+            assertTrue(stage.placeInPane("Earlier steps", "2 of 2 done").height > 0)
+            stage.goBack()
+            assertEquals("0 of 1 done", stage.told("Steps").second)
+            stage.tap("Steps")
+            script.plan()
+            stage.state(script.state())
+            assertTrue(stage.placeInPane("Steps", "No steps for this request.").height > 0)
+            stage.goBack()
+            assertFalse("a cleared checklist must leave the title menu", "Steps" in stage.words().dropWhile { it != "Rename" })
+            stage.tap("Stop the agent")
+            assertTrue(stage.words().toString(), "Stop the agent?" in stage.words())
+            script.plan("Review" to "running")
+            stage.state(script.state())
+            assertTrue("a plan update must not dismiss the question", "Stop the agent?" in stage.words())
+            // The same chat started a different run. Its Stop action needs a new confirmation.
+            stage.set(running("r3"))
+            stage.turn(700)
+            assertFalse(stage.words().toString(), "Stop the agent?" in stage.words())
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+        } finally { stage.end() }
+    }
+
+    @Test fun `the header follows changes to the parent even without a new message`() {
+        val stage = ThreadStage()
+        try {
+            val list = Script.shell()
+            val state = Script().apply { turn("Review"); say("Ready") }.state().copy(
+                thread = json("""{"id":"t","launchedFrom":{"threadId":"parent","title":"Design review"}}"""),
+            )
+            stage.show(list, state)
+            fun started() = stage.words().any { "Started by Design review" in it }
+            assertTrue(stage.words().toString(), stage.waitFor(::started))
+            val fork = list.threads.getValue("t").copy(lineage = Lineage(parentThreadId = "origin"))
+            stage.set(list.copy(threads = mapOf("t" to fork)))
+            assertTrue("the launch label survived a fork", stage.waitFor { !started() && stage.words().any { "Pocket" in it } })
+            stage.set(list)
+            assertTrue("restoring the original shell restores its launch label", stage.waitFor(::started))
+        } finally { stage.end() }
+    }
+
     @Test fun `context and recent pictures open in place and Back keeps the conversation`() {
         val stage = ThreadStage()
         try {

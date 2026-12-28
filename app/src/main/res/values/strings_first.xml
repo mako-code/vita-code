@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The first page anyone sees. -->
-    <string name="first_welcome">Your agents, in your pocket</string>
-    <string name="first_welcome_about">They work on your computer. Here you see what they do, answer their questions and give them new work.</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">An alternative Android client for T3 Code.\nStart tasks, review code changes and approve commands.</string>
     <string name="first_connect">Connect a computer</string>
-    <string name="first_look">Look around first</string>
+    <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->
     <string name="first_met">%1$s is connected</string>
     <!-- The app asks which notifications it may send. -->
-    <string name="first_notices">When should it speak up?</string>
+    <string name="first_notices">Notifications</string>
     <!-- The heading over the three choices: Tell me when one needs me, when one is done, at night. -->
-    <string name="first_notices_tell">Tell me</string>
-    <string name="first_notices_needed">When one needs me</string>
-    <string name="first_notices_done">When one is done</string>
-    <string name="first_notices_night">At night</string>
+    <string name="first_notices_tell">Notify me</string>
+    <string name="first_notices_needed">Questions and approvals</string>
+    <string name="first_notices_done">Completed tasks</string>
+    <string name="first_notices_night">Allow alerts at night</string>
     <!-- Two times of day, such as 22:00 and 07:00. -->
     <string name="first_notices_quiet">Night is from %1$s to %2$s</string>
-    <string name="first_notices_on">Turn on</string>
+    <string name="first_notices_on">Enable notifications</string>
     <string name="first_not_now">Not now</string>
     <!-- Offers the tour once, in one line under the headline of Home. -->
-    <string name="first_tour_offer">See how it works in six steps</string>
+    <string name="first_tour_offer">Learn the chat controls</string>
     <string name="first_tour_take">Take the tour</string>
     <!-- Says below every page that these threads are made up and nothing on them is real. Also stands where the name of a computer would. -->
     <string name="first_examples">Sample workspace</string>
     <!-- Leads from the examples back to the user's own threads. -->
     <string name="first_leave">Back to my threads</string>
-    <string name="first_needs">This needs your computer</string>
-    <string name="first_needs_computer">The examples show threads only. Everything else comes from the computer you connect.</string>
+    <string name="first_needs">Unavailable in the demo</string>
+    <string name="first_needs_computer">Connect a computer running T3 Code to use this feature.</string>
     <!-- From here on: made-up threads for looking around without a computer. -->
     <string name="first_ex_shop">Shop</string>
     <string name="first_ex_site">Website</string>
@@ -57,7 +57,7 @@
     <string name="first_ex_dark_ask">The invoices should have a dark mode, too.</string>
     <string name="first_ex_dark_done">Invoices follow the dark mode now. On paper they stay white.</string>
     <!-- What the agent answers to whatever somebody writes to an example. -->
-    <string name="first_ex_reply">This is an example, so nothing runs here. Once your computer is connected, an agent reads your project, does the work and tells you here what it did.</string>
+    <string name="first_ex_reply">This sample chat can’t run tasks. Connect to T3 Code to work on your projects.</string>
     <!-- Hasty words, on purpose without capitals and full stops, which the app then puts in order. -->
     <string name="first_ex_rough">cart total is wrong when theres a discount pls fix and add a test for it</string>
     <string name="first_ex_polished">The total in the cart is wrong when there is a discount. Please fix it and add a test for it.</string>

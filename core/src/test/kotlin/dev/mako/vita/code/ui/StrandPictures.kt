@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.motion.Wave
 import dev.mako.vita.code.ui.motion.waveEnergy
 import dev.mako.vita.code.ui.theme.Vita
@@ -24,21 +25,16 @@ import dev.mako.vita.code.ui.theme.WaveChoice
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.waveLook
 import java.io.File
-import org.junit.Assume.assumeTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Everything the strands draw, side by side, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h260dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StrandPictures {
-    @Before fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
     private fun sheet(name: String, shots: List<Bitmap>, columns: Int, scale: Float = 0.66f) {
         val one = shots[0]
         val wide = (one.width * scale).toInt()

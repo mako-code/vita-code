@@ -119,25 +119,36 @@ class LooksTest {
         }
     }
 
-    /** How far the solid parts of [pet] reach over some seconds in [feelings]: to the left, to the right and up, in dp. What only shines may go a little beyond. */
-    private fun reach(pet: Pet, look: Look, feelings: List<Feeling>, frames: Int): FloatArray {
-        val most = FloatArray(3)
-        for (feeling in feelings) {
+    /**
+     * How far the solid parts of each of [all] reach over some seconds in every feeling: to the left, to the right and up, in dp, and up while it is calm. What only shines may go a little beyond.
+     * A mood without a nature moves alike for every pet and look, and drawing changes nothing about it, so all of them are drawn from the same one.
+     */
+    private fun reach(all: List<Pair<Pet, Look>>, frames: Int): List<FloatArray> {
+        val reached = all.map { FloatArray(4) }
+        // Each pet keeps its own shaders, as if it were drawn alone.
+        val pens = Pet.entries.associateWith { Pen() }
+        for (feeling in Feeling.entries) {
+            val calm = feeling != Feeling.Ask && feeling != Feeling.Glad
             val mood = Mood().apply { repeat(72) { step(1f / 60f) }; feel(feeling, 1f) }
             repeat(frames) {
                 repeat(if (it < 12) 5 else 11) { mood.step(1f / 60f) }
-                room.eraseColor(0)
-                pen.at(paper, dark, 120f, 110f, 1f, 1f, look) { behind(pet, mood) }
-                pen.at(paper, dark, 120f, 110f, 1f, 1f, look) { before(pet, mood) }
-                room.getPixels(pixels, 0, 240, 0, 0, 240, 120)
-                for (y in 0 until 107) for (x in 0 until 240) if (pixels[y * 240 + x] ushr 24 > 150) {
-                    most[0] = maxOf(most[0], 120f - x)
-                    most[1] = maxOf(most[1], x - 119f)
-                    most[2] = maxOf(most[2], 110f - y)
-                }
+                all.forEachIndexed { i, (pet, look) -> measure(pens.getValue(pet), pet, look, mood, calm, reached[i]) }
             }
         }
-        return most
+        return reached
+    }
+
+    private fun measure(pen: Pen, pet: Pet, look: Look, mood: Mood, calm: Boolean, most: FloatArray) {
+        room.eraseColor(0)
+        pen.at(paper, dark, 120f, 110f, 1f, 1f, look) { behind(pet, mood) }
+        pen.at(paper, dark, 120f, 110f, 1f, 1f, look) { before(pet, mood) }
+        room.getPixels(pixels, 0, 240, 0, 0, 240, 120)
+        for (y in 0 until 107) for (x in 0 until 240) if (pixels[y * 240 + x] ushr 24 > 150) {
+            most[0] = maxOf(most[0], 120f - x)
+            most[1] = maxOf(most[1], x - 119f)
+            most[2] = maxOf(most[2], 110f - y)
+            if (calm) most[3] = maxOf(most[3], 110f - y)
+        }
     }
 
     private val room = Bitmap.createBitmap(240, 120, Bitmap.Config.ARGB_8888)
@@ -148,22 +159,24 @@ class LooksTest {
 
     private fun wears(thing: Thing) = setOf(WearId(thing.name))
 
-    private fun wrong(pet: Pet, look: Look, frames: Int): String? {
+    private fun wrong(looks: List<Pair<Pet, Look>>, frames: Int): List<String> =
+        reach(looks, frames).mapIndexedNotNull { i, all -> wrong(looks[i].first, looks[i].second, all) }
+
+    private fun wrong(pet: Pet, look: Look, all: FloatArray): String? {
         val room = pet.room(look)
-        val all = reach(pet, look, Feeling.entries, frames)
-        val calm = reach(pet, look, Feeling.entries - Feeling.Ask - Feeling.Glad, frames)[2]
-        return "${pet.title} $look needs ${all.toList()} $calm and has $room".takeIf { all[0] > room.left + 1f || all[1] > room.right + 1f || all[2] > minOf(room.high + 6f, Highest) || calm > room.calm + 4f }
+        val calm = all[3]
+        return "${pet.title} $look needs ${all.take(3)} $calm and has $room".takeIf { all[0] > room.left + 1f || all[1] > room.right + 1f || all[2] > minOf(room.high + 6f, Highest) || calm > room.calm + 4f }
     }
 
     @Test
     fun `no form leaves the room it asks for`() {
-        assertEquals("", Pet.entries.flatMap { pet -> (0..3).mapNotNull { wrong(pet, Look(it), 40) } }.joinToString("\n"))
+        assertEquals("", wrong(Pet.entries.flatMap { pet -> (0..3).map { pet to Look(it) } }, 40).joinToString("\n"))
     }
 
     @Test
     fun `nothing that is worn leaves the room it asks for`() {
-        val wrong = Pet.entries.flatMap { pet -> pet.fit.things.flatMap { thing -> listOf(0, 3).mapNotNull { wrong(pet, Look(it, wears(thing)), 9) } } }
-        assertEquals("", wrong.joinToString("\n"))
+        val looks = Pet.entries.flatMap { pet -> pet.fit.things.flatMap { thing -> listOf(0, 3).map { pet to Look(it, wears(thing)) } } }
+        assertEquals("", wrong(looks, 9).joinToString("\n"))
     }
 
     @Test
@@ -197,9 +210,9 @@ class LooksTest {
     @Test
     fun `what suits a pet is seen on it in every form, and nothing else`() {
         val mood = mood(Feeling.Idle)
-        for (pet in Pet.entries) for (stage in 0..3) for (thing in Thing.entries) {
-            val changes = seen(pet, Look(stage, wears(thing)), mood) != seen(pet, Look(stage), mood)
-            assertEquals("${pet.title} $stage $thing", pet.suits(WearId(thing.name)), changes)
+        for (pet in Pet.entries) for (stage in 0..3) {
+            val bare = seen(pet, Look(stage), mood)
+            for (thing in Thing.entries) assertEquals("${pet.title} $stage $thing", pet.suits(WearId(thing.name)), seen(pet, Look(stage, wears(thing)), mood) != bare)
         }
     }
 
@@ -241,19 +254,25 @@ class LooksTest {
         val threads = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
         val id = Thread.currentThread().id
         val said = StringBuilder()
+        // Only what the drawing makes on the heap counts here, and that is the same where no point of it has to be filled.
+        val paper = Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
         for (pet in Pet.entries) {
-            fun each(look: Look): Long {
+            /** The least of five samples. More of them can only lower it, so it ends with the first that is [enough]. */
+            fun each(look: Look, enough: Long = -1L): Long {
                 val mood = mood(Feeling.Work)
                 repeat(400) { mood.step(1f / 60f); pen.at(paper, dark, 120f, 90f, 1f, 1f, look) { behind(pet, mood); before(pet, mood) } }
-                return LongArray(5) {
+                var least = Long.MAX_VALUE
+                for (sample in 0 until 5) {
                     val before = threads.getThreadAllocatedBytes(id)
                     repeat(60) { mood.step(1f / 60f); pen.at(paper, dark, 120f, 90f, 1f, 1f, look) { behind(pet, mood); before(pet, mood) } }
-                    (threads.getThreadAllocatedBytes(id) - before) / 60
-                }.min()
+                    least = minOf(least, (threads.getThreadAllocatedBytes(id) - before) / 60)
+                    if (least <= enough) break
+                }
+                return least
             }
             val young = each(Look())
             // One shader that is made anew takes more than 300.
-            for (look in listOf(Look(3), Look(3, pet.fit.things.map { WearId(it.name) }.toSet()))) each(look).let { if (it > young + 150) said.append("${pet.title} $look $it, and young $young\n") }
+            for (look in listOf(Look(3), Look(3, pet.fit.things.map { WearId(it.name) }.toSet()))) each(look, young + 150).let { if (it > young + 150) said.append("${pet.title} $look $it, and young $young\n") }
         }
         assertEquals("", said.toString())
     }

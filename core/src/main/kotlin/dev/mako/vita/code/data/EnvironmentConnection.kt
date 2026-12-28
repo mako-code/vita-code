@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.DpopKey
 import dev.mako.vita.protocol.EnvironmentApi
 import dev.mako.vita.protocol.EnvironmentDescriptor
+import dev.mako.vita.protocol.ExecutionNode
 import dev.mako.vita.protocol.HelperThreads
 import dev.mako.vita.protocol.HostPressure
 import dev.mako.vita.protocol.HttpStatusException
@@ -33,6 +34,7 @@ import dev.mako.vita.protocol.applyPressureEvent
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.isPrivateWay
+import dev.mako.vita.protocol.isTerminalSubagentStatus
 import dev.mako.vita.protocol.kind
 import dev.mako.vita.protocol.learning
 import dev.mako.vita.protocol.obj
@@ -40,7 +42,9 @@ import dev.mako.vita.protocol.originText
 import dev.mako.vita.protocol.placeIn
 import dev.mako.vita.protocol.putPlace
 import dev.mako.vita.protocol.reduce
+import dev.mako.vita.protocol.runlessRoot
 import dev.mako.vita.protocol.str
+import dev.mako.vita.protocol.subagentStatus
 import dev.mako.vita.protocol.usable
 import java.io.IOException
 import java.util.UUID
@@ -57,6 +61,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -182,6 +187,7 @@ class EnvironmentConnection internal constructor(
     private val _link = MutableStateFlow<Link>(if (initial.enabled) Link.Connecting else Link.Off)
     private val _shell = MutableStateFlow(Shell())
     private val _config = MutableStateFlow<ServerConfig?>(null)
+    private val _configReady = MutableStateFlow(false)
     private val _pressure = MutableStateFlow<HostPressure?>(null)
     private val _descriptor = MutableStateFlow<EnvironmentDescriptor?>(null)
     private val _socket = MutableStateFlow<RpcSocket?>(null)
@@ -195,6 +201,9 @@ class EnvironmentConnection internal constructor(
 
     /** What the app uses of the server's configuration. Null until it has said. Its parts stay the same objects while they say the same. */
     val config: StateFlow<ServerConfig?> = _config.asStateFlow()
+
+    /** The picker can display cached accounts offline. Delivery needs this connection’s first snapshot. */
+    internal val configReady: StateFlow<Boolean> = _configReady.asStateFlow()
 
     /** How strained the machine is, or null while it has not told. */
     val pressure: StateFlow<HostPressure?> = _pressure.asStateFlow()
@@ -258,9 +267,34 @@ class EnvironmentConnection internal constructor(
     private val _terminalAccess = MutableStateFlow(TerminalAccess())
     val terminalAccess: StateFlow<TerminalAccess> = _terminalAccess.asStateFlow()
 
+    /** A provider child may return to idle without a run ID. Keep only the last few observed
+     * endings, never prompts or replies. This needs no background subscriptions. */
+    private val _childOutcomes = MutableStateFlow<Map<String, ExecutionNode>>(emptyMap())
+    val childOutcomes = _childOutcomes.asStateFlow()
+
+    internal fun rememberChild(read: ThreadRead, state: ThreadState) {
+        val id = read.threadId
+        val root = if (state.runs.isEmpty()) state.runlessRoot() else null
+        val ended = root?.takeIf { it.completedAt != null && isTerminalSubagentStatus(subagentStatus(it.status)) }
+        if (ended == _childOutcomes.value[id]) return
+        _childOutcomes.update { all ->
+            if (read.connection !== this || !read.current() || !state.live || state.eventLogId != eventLogId) return@update all
+            if (ended == null) return@update all - id
+            LinkedHashMap(all).apply {
+                remove(id)
+                if (size >= 32) remove(keys.first())
+                put(id, ended)
+            }
+        }
+    }
+
     internal val memory = MediaLifetime(initial.mediaKey)
     @Volatile internal var assetLogin = Any()
         private set
+    // Opaque identity of the last ready session. A fast reconnect or route upgrade can
+    // replace the signing socket without ever exposing an offline state to the UI.
+    private val _mediaSession = MutableStateFlow(assetLogin)
+    val mediaSession: StateFlow<Any> = _mediaSession.asStateFlow()
     private val deleted = ConcurrentHashMap.newKeySet<String>()
     private val restored = ConcurrentHashMap<String, MediaLifetime>()
     private val changes = MutableStateFlow(0L)
@@ -287,6 +321,7 @@ class EnvironmentConnection internal constructor(
 
     internal suspend fun forget() {
         forgotten = true
+        _childOutcomes.value = emptyMap()
         _chatAccess.value = null
         Assets.forget(assetLogin, null)
         Spare.forget(this)
@@ -303,7 +338,7 @@ class EnvironmentConnection internal constructor(
         job = scope.launch(Dispatchers.Default) {
             if (reducer.shell.sequence < 0) {
                 // A list that can't be used costs only itself. The computer says it all again.
-                cache.load(id)?.let { runCatching { reducer.replace(it) }.onSuccess { showShell() } }
+                if (cache.load(id, reducer)) showShell()
             }
             supervise()
         }
@@ -324,7 +359,7 @@ class EnvironmentConnection internal constructor(
     }
 
     private val _alertness = MutableStateFlow(Alertness.Awake)
-    internal val alertnesss: StateFlow<Alertness> = _alertness.asStateFlow()
+    internal val alertnessFlow: StateFlow<Alertness> = _alertness.asStateFlow()
 
     /** Saves the radio while nobody looks. [Alertness.Asleep] ends the connection, and anything else brings it back. */
     var alertness: Alertness
@@ -333,6 +368,7 @@ class EnvironmentConnection internal constructor(
             val before = _alertness.getAndUpdate { value }
             if (before == value) return
             live?.socket?.quiet = quiet
+            retiring.forEach { it.socket.quiet = quiet }
             if (before == Alertness.Awake || value == Alertness.Asleep) cache.saveNow(id)
             // What was held back is there before the first look, and what comes from now on waits no longer than usual.
             if (value == Alertness.Awake) {
@@ -346,7 +382,8 @@ class EnvironmentConnection internal constructor(
     /** Says whether Android keeps the app off the local network now. Set where Android can be asked. */
     internal var localBlocked: () -> Boolean = { false }
 
-    internal var recheckMs = BlockedRecheckMs
+    /** Measures the gaps between connections and waits between attempts. Set before [start]. */
+    internal var lineTime: LineTime = LineTime.Real
 
     /** Android lets a forbidden connection run into silence. Without this it would look like the computer's fault. */
     private fun explained(problem: LinkProblem, route: SavedRoute?): LinkProblem {
@@ -356,7 +393,11 @@ class EnvironmentConnection internal constructor(
     }
 
     internal fun save(transform: (SavedEnvironment) -> SavedEnvironment) {
-        _record.update(transform)
+        _record.update { before ->
+            val after = transform(before)
+            if (after == before) return
+            after
+        }
         onSaved()
     }
 
@@ -393,7 +434,11 @@ class EnvironmentConnection internal constructor(
     }
 
     /** One after another, so that an older list never takes the place of a newer one. */
-    private fun showShell() = synchronized(reducer) { _shell.value = reducer.shell }
+    private fun showShell() = synchronized(reducer) {
+        val log = _shell.value.eventLogId
+        if (log != null && reducer.shell.eventLogId != log) _childOutcomes.value = emptyMap()
+        _shell.value = reducer.shell
+    }
 
     @Volatile private var later: Job? = null
 
@@ -413,6 +458,7 @@ class EnvironmentConnection internal constructor(
         live?.socket?.close()
         if (this.live === live) {
             this.live = null
+            _configReady.value = false
             _socket.value = null
             _route.value = null
         }
@@ -421,16 +467,26 @@ class EnvironmentConnection internal constructor(
     /** From here on nothing new goes over [live], which stays open for what is under way. */
     private fun leave(live: Live) {
         this.live = null
+        _configReady.value = false
         _socket.value = null
         _route.value = null
         reducer.markStale()
         showShell()
+        retire(live)
+    }
+
+    /** Stop accepting new work before letting a socket close as soon as its last call finishes. */
+    private fun retire(previous: Live) {
+        retiring += previous
+        previous.socket.quiet = quiet
+        previous.socket.closed.invokeOnCompletion { retiring -= previous }
+        previous.socket.retire()
     }
 
     private suspend fun supervise() {
         var failures = 0
         var approvals = 0
-        var lostAt = System.nanoTime()
+        var lostAt = lineTime.nanos()
         var rechecking = false
         var next: Live? = null
         var last = saved.lastRoute
@@ -451,17 +507,13 @@ class EnvironmentConnection internal constructor(
                     next = null
                     used = opened
                     next = hold(opened) {
-                        connectedAt = System.nanoTime()
+                        connectedAt = lineTime.nanos()
                         rechecking = false
                         last = opened.route.id
                         if (saved.lastRoute != opened.route.id) save { it.copy(lastRoute = opened.route.id) }
                     }
-                    // The better route is already open and answers, so the switch shows nowhere. Without one the phone goes
-                    // to sleep. What was under way here, such as a commit or an answer that is being read, still comes to its end.
+                    // Sleep disconnects here. On an upgrade, hold installs the replacement before retiring this socket.
                     if (next == null) leave(opened)
-                    retiring += opened
-                    opened.socket.closed.invokeOnCompletion { retiring -= opened }
-                    opened.socket.retire()
                     continue
                 } catch (error: TimeoutCancellationException) {
                     error
@@ -474,15 +526,15 @@ class EnvironmentConnection internal constructor(
                 reducer.markStale()
                 showShell()
                 val problem = explained(problemOf(failure, used?.route, saved.label), used?.route)
-                if (connectedAt != 0L) lostAt = System.nanoTime()
+                if (connectedAt != 0L) lostAt = lineTime.nanos()
                 if (problem.lasting) {
                     if (!rechecking || (_link.value as? Link.Blocked)?.problem?.trouble != problem.trouble) _link.value = Link.Blocked(problem)
                     // What is put right at the computer is noticed while somebody looks. Nothing flickers meanwhile.
-                    rechecking = withTimeoutOrNull(if (problem.trouble in MendedElsewhere && !quiet) recheckMs else Long.MAX_VALUE) { wakes.receive() } == null
+                    rechecking = lineTime.pause(if (problem.trouble in MendedElsewhere && !quiet) BlockedRecheckMs else Long.MAX_VALUE, wakes)
                     failures = 0
                     continue
                 }
-                val stable = connectedAt != 0L && System.nanoTime() - connectedAt > StableNanos
+                val stable = connectedAt != 0L && lineTime.nanos() - connectedAt > StableNanos
                 // One that opens and drops right away would otherwise be the first choice again and again.
                 used?.route?.let { if (!stable && connectedAt != 0L && saved.routes.usable().size > 1 && (upgraded || failures >= 1)) coolDown(it) }
                 // Repeated short sessions still cost a handshake and a full resubscription.
@@ -497,10 +549,10 @@ class EnvironmentConnection internal constructor(
                     else -> retryDelay(failures, if (quiet) QuietRetryMs else RetryMs)
                 }
                 // A short gap, such as a restart of the server, is over before anyone needs to hear of it.
-                val passing = problem.trouble in Fleeting && online() && System.nanoTime() - lostAt < PassingNanos
+                val passing = problem.trouble in Fleeting && online() && lineTime.nanos() - lostAt < PassingNanos
                 rechecking = false
                 if (failures > 0 && !(passing && _link.value !is Link.Retrying)) _link.value = Link.Retrying(failures, problem) else if (passing) _link.value = Link.Connecting
-                withTimeoutOrNull(wait) { wakes.receive() }
+                lineTime.pause(wait, wakes)
             }
         } finally {
             next?.socket?.close()
@@ -593,8 +645,14 @@ class EnvironmentConnection internal constructor(
      * when nothing comes back, and for the relay while it is not in use, since its address comes with a session.
      */
     suspend fun delayOver(route: SavedRoute): Int? {
-        live?.takeIf { it.route.id == route.id }?.let { return it.socket.roundTrip(RouteCheckMs) }
-        if (route.url == null || check(route) == null) return null
+        // A settings page can outlive a change of address, disabling or removal.
+        fun current(): Boolean {
+            val computer = saved
+            return !forgotten && computer.enabled && computer.routes.any { it.id == route.id && it.address == route.address }
+        }
+        if (!current()) return null
+        live?.takeIf { it.route.id == route.id && it.route.address == route.address }?.let { return it.socket.roundTrip(RouteCheckMs) }
+        if (route.url == null || check(route) == null || !current()) return null
         val asked = System.nanoTime()
         return if (check(route) == null) null else ((System.nanoTime() - asked) / 1_000_000).toInt().coerceAtLeast(1)
     }
@@ -675,14 +733,16 @@ class EnvironmentConnection internal constructor(
      * Null when the phone may sleep.
      */
     private suspend fun hold(live: Live, onOnline: () -> Unit): Live? = coroutineScope {
+        val previous = this@EnvironmentConnection.live
         this@EnvironmentConnection.live = live
         live.socket.quiet = quiet
         _descriptor.value = live.descriptor
-        _route.value = live.route
         val previousLogin = assetLogin
         assetLogin = Any()
         Assets.forget(previousLogin, null)
+        _configReady.value = false
         _socket.value = live.socket
+        if (previous != null) retire(previous)
         if (live.descriptor.label != saved.label) save { it.copy(label = live.descriptor.label) }
         val work = listOf(
             launch { followShell(live.socket, live.descriptor) },
@@ -693,7 +753,10 @@ class EnvironmentConnection internal constructor(
         val lost = async { throw live.socket.closed.await() }
         _shell.first { it.live }
         onOnline()
+        // Link stays Online across upgrades. Route observers (including awaitDirect) can send immediately.
+        _route.value = live.route
         _link.value = Link.Online
+        _mediaSession.value = assetLogin
         val looking = async { watchRoutes(live) }
         val sleep = async { _alertness.first { it == Alertness.Asleep } }
         val better = select { looking.onAwait { it }; sleep.onAwait { null } }
@@ -826,6 +889,7 @@ class EnvironmentConnection internal constructor(
                     if (outcome == ShellReducer.Outcome.ThreadDeleted) {
                         val threadId = checkNotNull(update["threadId"].str())
                         if (deleted.add(threadId)) changes.update { it + 1 }
+                        _childOutcomes.update { it - threadId }
                         Assets.forget(assetLogin, threadId)
                         Spare.forget(this@EnvironmentConnection, threadId)
                         terminalAccess.value.forget(threadId)
@@ -881,6 +945,12 @@ class EnvironmentConnection internal constructor(
                 // The folder for threads without a project is only named here.
                 reducer.scratch(config?.scratchRoot)
                 showShell()
+                // The saved list names the folder, too, and the computer may have nothing more to say about the list.
+                cache.save(id, reducer, rarely = quiet)
+            }
+            // Even an identical snapshot confirms which accounts this connection can use.
+            if (!_configReady.value && said["type"].str() == "snapshot" && said["config"].obj() != null && this.live === live) {
+                _configReady.value = true
             }
             // Asked again even when nothing is new, since this connection may use another route than the last one.
             if (said["type"].str() == "snapshot" || said["type"].str() == "discoveryUpdated") learnRoutes(live, config)
@@ -1156,6 +1226,9 @@ class EnvironmentConnection internal constructor(
     /** The recent part of a conversation as it is now, for whoever does not show it. Null when it can't be had. */
     suspend fun look(threadId: String): ThreadState? = glances.look(threadId)
 
+    /** Like [look], with the row of the list whose news it holds for certain. */
+    internal suspend fun glance(threadId: String): Glance? = glances.glance(threadId)
+
     /** Whether this computer has no thread with this id, not even one that is put away. */
     suspend fun lacks(threadId: String): Boolean = shell.value.threads[threadId] == null && glances.lacks(threadId)
 
@@ -1206,6 +1279,19 @@ class EnvironmentConnection internal constructor(
             val ceiling = minOf(most, 1_000L shl (failures - 1).coerceIn(0, 9))
             return ceiling / 2 + Random.nextLong(ceiling / 2 + 1)
         }
+    }
+}
+
+/** The time by which [EnvironmentConnection] decides when to try again and when a gap is worth a word. */
+internal interface LineTime {
+    fun nanos(): Long
+
+    /** Waits for [ms], or until [wakes] has something. True when the time ran out. */
+    suspend fun pause(ms: Long, wakes: ReceiveChannel<Unit>): Boolean
+
+    object Real : LineTime {
+        override fun nanos() = System.nanoTime()
+        override suspend fun pause(ms: Long, wakes: ReceiveChannel<Unit>) = withTimeoutOrNull(ms) { wakes.receive() } == null
     }
 }
 

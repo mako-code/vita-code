@@ -101,7 +101,12 @@ class TurnFoldsTest {
         // A turn that nobody asked for is headed by the same words before and after the older ones load.
         val woken = Chat().apply { turn("One").says("Yes."); turn(null).woken("Rows finished").works(); steers("Also run the tests").says("All of it."); turn("Three").says("Yes.") }
         val late = woken.state().let { it.copy(rows = it.rows.drop(2), historyCursor = "older") }
-        assertEquals(woken.turns().first { it.id == "r2" }.asked, woken.turns(late).first { it.folds }.asked)
+        for (turns in listOf(woken.turns(), woken.turns(late))) {
+            val second = turns.first { it.folds && it.id == "r2" }
+            assertEquals("Rows finished", second.woke)
+            assertNull("a later steer must not replace the notification in the heading", second.asked)
+            assertTrue("the steer is still in the folded turn", woken.items.single { it.text == "Also run the tests" }.messageId in second.messages)
+        }
     }
 
     @Test fun `an answer to a question never stands for what was asked`() {
@@ -124,7 +129,7 @@ class TurnFoldsTest {
         assertEquals(listOf("turn:r1"), folded.filterIsInstance<FeedEntry.Turn>().map { it.id })
         assertEquals(feed.filter { it.runId != "r1" }, folded.drop(1))
         val rows = presentThreadFeed(foldTurns(feed, turns, setOf("r1", "r2")), state.feedRun(), null, false, FeedDisplay())
-        assertEquals(listOf("turn:r1", "turn:r2", "mi7", "mi8"), rows.map { it.id }.let { ids -> ids.take(2) + ids.drop(2).map { "mi${it.removePrefix("mi").toLong() - at + 8}" } })
+        assertEquals(listOf("turn:r1", "turn:r2", "mi7", "mi8"), rows.map { it.id })
         // An agent that was resumed keeps its first place, in the middle of the turn before.
         val resumed = feed.toMutableList().also { list -> list.add(1, list.first { it.runId == "r2" && it is FeedEntry.Group }.also(list::remove)) }
         assertEquals(listOf("r1", "r1", "r1", "turn:r2"), foldTurns(resumed, turns, setOf("r2")).take(4).map { if (it is FeedEntry.Turn) it.id else it.runId })
@@ -181,22 +186,62 @@ class TurnFoldsTest {
         fun asked(text: String) = Chat().apply { turn(text).says("Yes."); turn("Two").says("Yes.") }.turns().first().asked
         assertEquals("Make the list smooth. No new libraries.", asked("Make the **list** smooth.\nNo new `libraries`."))
         assertTrue(asked("word ".repeat(9_000))!!.length < 700)
-        assertFalse(three().turns().first().wantsRecap)
+        fun recapped(length: Int) = Chat().apply { turn("One").says("a".repeat(length)); turn("Two").says("Yes.") }.turns().first().wantsRecap
+        assertFalse(recapped(ShortReply))
+        assertTrue(recapped(ShortReply + 1))
     }
 
-    @Test fun `folding a long conversation makes it cheaper`() {
+    @Test fun `folding a long conversation skips the old work and keeps the latest turn intact`() {
         val chat = Chat().apply { repeat(400) { turn("Question $it"); repeat(20) { step -> works("step $step") }; says("Answer $it. " + "It goes on for a while. ".repeat(40)) } }
-        val state = chat.state(); val cache = FeedCache(); val shown = FeedCache()
-        fun median(times: Int = 41, work: () -> Unit): Long { repeat(30) { work() }; return List(times) { System.nanoTime().let { from -> work(); System.nanoTime() - from } }.sorted()[times / 2] / 1_000 }
-        val whole = buildThreadFeed(state, cache)
-        val open = median { presentThreadFeed(whole, state.feedRun(), null, false, FeedDisplay(), shown) }
-        val turns = median { turnsOf(whole, state, state.feedRun()) }
+        val state = chat.state()
+        val latest = state.feedRun()
+        val whole = buildThreadFeed(state)
+        val shown = FeedCache()
         val folder = TurnFolder()
-        val folded = median { val all = turnsOf(whole, state, state.feedRun()); presentThreadFeed(foldTurns(whole, all, folder.on(all)), state.feedRun(), null, false, FeedDisplay(), shown) }
-        println("400 turns, ${state.rows.size} entries: presented in $open µs open, $folded µs folded, of which $turns µs to know the turns")
-        assertTrue("$folded µs folded, $open µs open", folded < open)
-    }
+        fun folded(feed: List<FeedEntry>): List<FeedEntry> {
+            val turns = turnsOf(feed, state, latest)
+            return foldTurns(feed, turns, folder.on(turns))
+        }
+        fun present(feed: List<FeedEntry>) = presentThreadFeed(feed, latest, null, false, FeedDisplay(), shown)
 
+        // Count visits, including the cost of finding the turns. On a shared runner two
+        // short wall-clock measurements can be ordered by compiler work or scheduling.
+        class Counted(private val entries: List<FeedEntry>) : AbstractList<FeedEntry>() {
+            var reads = 0
+            override val size get() = entries.size
+            override fun get(index: Int): FeedEntry {
+                reads++
+                return entries[index]
+            }
+        }
+        val expanded = Counted(whole)
+        val open = present(expanded)
+        val collapsed = Counted(whole)
+        val reduced = folded(collapsed)
+        val compact = Counted(reduced)
+        val after = present(compact)
+        assertEquals((1..399).map { "r$it" }, after.filterIsInstance<FeedEntry.Turn>().map { it.runId })
+        assertEquals(whole.filter { it.runId == "r400" }, reduced.drop(399))
+        assertEquals(open.filter { it.runId == "r400" }, after.filter { it.runId == "r400" })
+        assertTrue(reduced.size * 2 < whole.size)
+        val visits = collapsed.reads + compact.reads
+        assertTrue("$visits visits folded, ${expanded.reads} open", visits < expanded.reads)
+
+        if (System.getenv("VITA_MEASURE_FOLDING") == "1") {
+            val samples = Array(2) { LongArray(41) }
+            repeat(71) { round ->
+                for (offset in 0..1) {
+                    val mode = (round + offset) % 2
+                    val start = System.nanoTime()
+                    present(if (mode == 0) whole else folded(whole))
+                    if (round >= 30) samples[mode][round - 30] = System.nanoTime() - start
+                }
+            }
+            val (normal, less) = samples.map { it.sorted()[it.size / 2] / 1_000 }
+            println("400 turns, ${state.rows.size} entries: $normal µs open, $less µs folded")
+            assertTrue("$less µs folded, $normal µs open", less < normal)
+        }
+    }
     @Test
     fun `new are the answers since the last look, from the last question on, and none that was seen or went wrong`() {
         val chat = Chat().turn("One", ended = 100).says("First").turn("Two", ended = 200).says("Second").turn(null, ended = 300).woken("A test ended").says("It passed")
@@ -208,6 +253,6 @@ class TurnFoldsTest {
         assertEquals("a turn nobody here knows says nothing", 2, new(0, known = "gone").size)
         assertEquals(emptyList<FeedTurn>(), Chat().turn("One", status = "failed", ended = 100).says("Half").turns().answeredSince(0, null))
         assertEquals(emptyList<FeedTurn>(), Chat().turn("One", status = "running").says("Half").turns().answeredSince(0, null))
-        assertEquals("the answer is known by its message", turns[1].messages.last(), turns[1].answer)
+        assertEquals("the answer is known by its message", chat.items.last { it.text == "Second" }.messageId, turns[1].answer)
     }
 }

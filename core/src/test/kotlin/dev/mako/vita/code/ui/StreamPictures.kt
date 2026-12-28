@@ -3,6 +3,7 @@ package dev.mako.vita.code.ui
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.ui.strand.Ribbon
 import dev.mako.vita.code.ui.strand.StrandStage
 import dev.mako.vita.code.ui.strand.WavePose
@@ -12,13 +13,12 @@ import java.io.File
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The stream alone, moment by moment, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StreamPictures {

@@ -6,35 +6,42 @@ import androidx.compose.runtime.key
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import dev.mako.vita.code.ui.Haptics
@@ -45,21 +52,21 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Language
-import dev.mako.vita.code.ui.CardRows
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.dock.OverCard
 import dev.mako.vita.code.ui.dock.OverCardHost
+import dev.mako.vita.code.ui.effort.EffortLayout
 import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
 import dev.mako.vita.code.ui.effort.EffortState
 import dev.mako.vita.code.ui.effort.rememberEffortState
-import dev.mako.vita.code.ui.kit.BarRows
-import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.softEnds
@@ -68,6 +75,7 @@ import dev.mako.vita.protocol.CatalogModel
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelOption
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.modelChipName
 import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.favoriteChanges
@@ -217,7 +225,8 @@ internal fun rememberEffort(catalog: ModelCatalog, selection: ModelSelection?, m
         option?.choices.orEmpty().filter { it.id !in option?.typedOnly.orEmpty() }.map { EffortLevel(it.id, it.label, endless = it.id == "ultracode") }
     }
     val typed = option != null && option.typedOnly.isNotEmpty() && isUltrathink(message)
-    val state = rememberEffortState(levels, option?.chosen?.id) { id ->
+    val modelKey = remember(selection?.instanceId, selection?.model) { selection?.let { "${it.instanceId}:${it.model}" } }
+    val state = rememberEffortState(levels, option?.chosen?.id, modelKey) { id ->
         if (typed) onMessage(withoutUltrathink(message))
         if (selection != null && option != null) onModel(catalog.change(selection, option.id, JsonPrimitive(id)))
     }
@@ -240,12 +249,13 @@ internal fun Modifier.slidesEffort(effort: Effort, onSliding: (Boolean) -> Unit)
                 share = (share + (if (mirrored) -by.x else by.x) / 190.dp.toPx()).coerceIn(-0.08f, 1.08f)
                 state.hold(share)
             },
-            onDragEnd = { state.letGo(); onSliding(false) }, onDragCancel = { state.letGo(); onSliding(false) },
+            onDragEnd = { state.letGo(); onSliding(false) }, onDragCancel = { state.letGo(commit = false); onSliding(false) },
         )
     }
 }
 
 /** The effort, the models to choose from, and what the agent may do. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun RunSettingsCard(
     catalog: ModelCatalog,
@@ -268,58 +278,131 @@ internal fun RunSettingsCard(
     onReset: (ids: List<String>, usual: Map<String, ModelOption>) -> Unit = { _, _ -> },
 ) {
     val colors = Vita.colors
-    val scroll = rememberScrollState()
+    // Start with the account rows in view. A swipe to the other end pins that edge instead,
+    // so the keyboard doesn't push the controls someone is using off screen.
+    var pinBottom by rememberSaveable { mutableStateOf(false) }
+    var scroll by rememberSaveable(stateSaver = ScrollState.Saver) { mutableStateOf(ScrollState(0)) }
+    LaunchedEffect(scroll) {
+        snapshotFlow {
+            !settings.access && !scroll.isScrollInProgress && scroll.value > 0 && scroll.value == scroll.maxValue
+        }.first { it }
+        pinBottom = !pinBottom
+        scroll = ScrollState(0)
+    }
+    fun showAccess(open: Boolean) {
+        if (settings.access == open) return
+        // Permissions unfold upwards. Count from the bottom without moving the tapped row.
+        if (open && !pinBottom) {
+            pinBottom = true
+            val range = scroll.maxValue
+            scroll = ScrollState(if (range == Int.MAX_VALUE) 0 else range - scroll.value)
+        }
+        settings.access = open
+    }
+    // A compact picker can fit exactly until the reset action appears. Hold the controls
+    // at the bottom when the user has just tapped one of them there.
+    fun keepButtonsVisible() {
+        if (!pinBottom && !settings.access && scroll.value == scroll.maxValue) {
+            pinBottom = true
+            scroll = ScrollState(0)
+        }
+    }
     var why by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(why) {
         delay(6_000)
         why = null
     }
-    // Counted from below, because the card stands on the bar: what unfolds pushes up what is above it. It still begins at its top.
-    LaunchedEffect(scroll) { if (!settings.access) scroll.scrollTo(snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }) }
-    val above = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() }
-    Column(Modifier.fillMaxWidth().softEnds(colors.sheet, before = above, after = { scroll.value.toFloat() }).verticalScroll(scroll, reverseScrolling = true)) {
-        EffortOf(effort, awake)
-        if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = colors.muted)
-        if (effort.option != null) Hairline()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Why a model can't be used is said where it was touched.
-            AnimatedContent(why, Modifier.weight(1f).padding(end = 16.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
-                Text(reason ?: listOfNotNull(stringResource(R.string.composer_model_3), runsOn(catalog.provider(selection?.instanceId), machine)).joinToString(" · "), Vita.type.small, Modifier.semantics { if (reason == null) heading() else liveRegion = LiveRegionMode.Polite }, color = colors.muted, maxLines = 2)
-            }
-            Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight())
-        }
+    // Stay within the inset below the thumb when the keyboard leaves just enough room for the slider.
+    val fade = 12.dp
+    val edges = if (pinBottom) {
+        Modifier.softEnds(
+            colors.sheet, size = fade,
+            before = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() },
+            after = { scroll.value.toFloat() },
+        )
+    } else Modifier.softEnds(colors.sheet, scroll, size = fade)
+    Column(Modifier.fillMaxWidth().then(edges).verticalScroll(scroll, reverseScrolling = pinBottom)) {
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
-        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = 12.dp), { why = it }) { why = null; onModel(it) }
+        val chooseAccount = tiles.any { it.account != null }
+        val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
+        val density = LocalDensity.current
+        val inHeader = singleModel && density.fontScale <= 1.2f
+        val ime = WindowInsets.imeAnimationTarget
+        val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+        val compact = chooseAccount && typing
+        val bottom = when {
+            compact -> 4.dp
+            chooseAccount -> 8.dp
+            else -> 12.dp
+        }
+        if (!chooseAccount) EffortControls(effort, awake)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = if (chooseAccount && !compact) 2.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Why a model can't be used is said where it was touched.
+            AnimatedContent(why, Modifier.weight(1f).padding(end = 8.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
+                when {
+                    reason != null -> Text(reason, Vita.type.small, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = colors.muted, maxLines = 3)
+                    inHeader -> Text(modelChipName(models.first()), Vita.type.label, Modifier.semantics { heading() }, maxLines = 1)
+                    chooseAccount -> Text(stringResource(R.string.composer_model_3), Vita.type.small, Modifier.semantics { heading() }, color = colors.muted, maxLines = 1)
+                    else -> {
+                        val provider = catalog.provider(selection?.instanceId)
+                        ModelSource(provider?.name ?: stringResource(R.string.composer_model_3), runsOn(provider, machine))
+                    }
+                }
+            }
+            Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight(), maxLines = 1)
+        }
+        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = bottom),
+            onWhy = { why = it }, accountsOnly = inHeader, compact = compact) { why = null; onModel(it) }
         Hairline()
-        val others = remember(catalog, selection) { catalog.options(selection).filter { it.id != effort.option?.id } }
+        if (chooseAccount) {
+            val layout = when {
+                !compact -> EffortLayout.Full
+                tiles.size > 3 && density.fontScale <= 1.2f -> EffortLayout.Inline
+                else -> EffortLayout.Compact
+            }
+            EffortControls(effort, awake, layout)
+        }
+        val others = remember(catalog, selection, effort.option?.id) {
+            catalog.options(selection).filter { option ->
+                option.id != effort.option?.id && (option.isSwitch || option.choices.orEmpty().any { it.id !in option.typedOnly })
+            }
+        }
         val usual = remember(catalog, selection, defaults?.options) { if (defaults == null) emptyMap() else catalog.usualOptions(selection, defaults.options) }
         val changed = others.filter { it.differs(usual[it.id]) }.map { it.id }
         val modeWas = defaults?.mode?.takeIf { it != mode }?.let { stringResource(R.string.composer_changed_from, RuntimeModeChoice.of(it).label) }
         val planWas = if (defaults != null && defaults.plan != plan) switchedFrom(defaults.plan) else null
         if (defaults != null) AppliesLine(stringResource(defaults.applies.words), if (changed.isEmpty() && modeWas == null && planWas == null) null else ({ onReset(changed, usual) }))
-        // What was changed stands first. The order is that of the moment the card was opened, so that no row leaves the finger that changes it.
-        val order = remember(catalog.model(selection)?.key) {
-            val all = others.map { it.id } + listOf(AccessRow, PlanRow)
-            val set = changed + listOfNotNull(AccessRow.takeIf { modeWas != null }, PlanRow.takeIf { planWas != null })
-            all.sortedBy { it !in set }
-        }
-        BarRows(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp)) { CardRows {
-            order.forEach { id -> key(id) {
-                val other = others.find { it.id == id }
-                when {
-                    id == AccessRow -> AccessRows(modes, mode, settings.access, settings.card, modeWas, { settings.access = it }, onMode)
-                    id == PlanRow -> ToggleRow(stringResource(R.string.composer_plan_first), plan, note = listOfNotNull(stringResource(R.string.composer_the_agent_proposes_a_plan_and_waits), planWas).joinToString("\n")) { onPlan(it) }
-                    other == null -> Unit
-                    other.isSwitch -> ToggleRow(other.label, other.on, note = if (id in changed) switchedFrom(usual[id]?.on == true) else null) { onOption(other, JsonPrimitive(it)) }
-                    else -> OptionRow(other, false, locked = false, was = usual[id]?.chosen?.label?.takeIf { id in changed }?.let { stringResource(R.string.composer_changed_from, it) }) { onOption(other, it) }
+        AccessRows(modes, mode, settings.access, settings.card, scroll, { showAccess(it) }, onMode) { toggle ->
+            RunButtons {
+                others.forEach { option ->
+                    key(option.id) {
+                        val was = when {
+                            option.id !in changed -> null
+                            option.isSwitch -> switchedFrom(usual[option.id]?.on == true)
+                            else -> usual[option.id]?.chosen?.label?.let { stringResource(R.string.composer_changed_from, it) }
+                        }
+                        OptionButton(option, was) { keepButtonsVisible(); onOption(option, it) }
+                    }
                 }
-            } }
-        } }
+                AccessButton(mode, modeWas, settings.access, toggle)
+                PlanButton(plan, planWas) { keepButtonsVisible(); onPlan(!plan) }
+            }
+        }
     }
 }
 
-private const val AccessRow = "access row"
-private const val PlanRow = "plan row"
+/** Leave off the computer and account details if the full label would clip. */
+@Composable
+private fun ModelSource(name: String, full: String?) {
+    Layout(content = {
+        if (full != null && full != name) Text(full, Vita.type.small, color = Vita.colors.muted, maxLines = 1)
+        BasicText(name, style = Vita.type.small.copy(color = Vita.colors.muted), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+    }, modifier = Modifier.semantics { heading() }) { labels, bounds ->
+        val label = labels.first().takeIf { it.maxIntrinsicWidth(Constraints.Infinity) <= bounds.maxWidth } ?: labels.last()
+        val content = label.measure(bounds)
+        layout(content.width, content.height) { content.place(0, 0) }
+    }
+}
 
 @Composable
 private fun switchedFrom(on: Boolean): String = stringResource(R.string.composer_changed_from, stringResource(if (on) CoreR.string.core_on else CoreR.string.core_off))
@@ -327,13 +410,20 @@ private fun switchedFrom(on: Boolean): String = stringResource(R.string.composer
 /** What a change counts for, said before it is made, and the way back from all of them. It has its room also while there is none. */
 @Composable
 private fun AppliesLine(words: String, onReset: (() -> Unit)?) = Beside(Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 48.dp)) {
-    Text(words, Vita.type.small, Modifier.padding(vertical = 10.dp), color = Vita.colors.muted)
-    if (onReset != null) Text(stringResource(R.string.composer_reset_overrides), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onReset).heightIn(min = 48.dp).padding(start = 12.dp).wrapContentHeight(), maxLines = 1)
+    Text(words, Vita.type.small, Modifier.padding(vertical = 6.dp), color = Vita.colors.muted)
+    if (onReset != null) Text(stringResource(R.string.composer_reset_overrides), Vita.type.tiny, Modifier.semantics { role = Role.Button }.press(onClick = onReset).heightIn(min = 48.dp).padding(start = 8.dp).wrapContentHeight(), maxLines = 1)
+}
+
+@Composable
+private fun EffortControls(effort: Effort, awake: Boolean, layout: EffortLayout = EffortLayout.Full) {
+    EffortOf(effort, awake, layout)
+    if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = Vita.colors.muted)
+    if (effort.option != null) Hairline()
 }
 
 /** The effort scene. It goes on from one model to the next, and comes and goes only where one has no effort. The edge of the card goes after it. */
 @Composable
-private fun EffortOf(effort: Effort, awake: Boolean) {
+private fun EffortOf(effort: Effort, awake: Boolean, layout: EffortLayout) {
     val next = effort.takeIf { it.option != null }
     val last = remember { arrayOf(next) }
     if (next != null) last[0] = next
@@ -350,7 +440,11 @@ private fun EffortOf(effort: Effort, awake: Boolean) {
         }
     }
     val shown = next ?: last[0]?.takeIf { here } ?: return
-    Box(Modifier.graphicsLayer { alpha = seen.value.coerceIn(0f, 1f) }) { EffortPanel(shown.state, shown.option?.label.orEmpty(), awake = awake, enabled = next != null && !effort.locked) }
+    val label = shown.option?.label.orEmpty()
+    val enabled = next != null && !effort.locked
+    Box(Modifier.graphicsLayer { alpha = seen.value.coerceIn(0f, 1f) }) {
+        EffortPanel(shown.state, label, awake = awake, enabled = enabled, layout = layout)
+    }
 }
 
 @Composable

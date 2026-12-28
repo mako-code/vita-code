@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -40,6 +41,7 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -105,20 +107,29 @@ internal fun DockTools(stops: Boolean = false, content: @Composable () -> Unit) 
 }
 
 /**
- * The way to everything that works or worked for this chat. The number says how many need the user, or work, or else
- * how many there are, and the sign on the icon tells which of them it is.
+ * Count requests first, then active agents. History keeps the same button without a live badge.
  */
 @Composable
 internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = Vita.colors
     val play = rememberIconPlay()
-    val status = if (agents.asks > 0) ThreadStatus.Input else if (agents.running > 0) ThreadStatus.Working else null
-    val count = if (agents.asks > 0) agents.asks else agents.running
+    val status = when {
+        agents.asks > 0 -> ThreadStatus.Input
+        agents.running > 0 -> ThreadStatus.Working
+        agents.parked > 0 -> ThreadStatus.Waiting
+        else -> null
+    }
+    val count = when (status) {
+        ThreadStatus.Input -> agents.asks
+        ThreadStatus.Working -> agents.running
+        else -> agents.parked
+    }
     val number = remember(count, LocalConfiguration.current.locales) { NumberFormat.getIntegerInstance().format(count) }
-    val state = when {
-        agents.asks > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_need_you, agents.asks, agents.asks)
-        agents.running > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_working, agents.total, agents.total, agents.running)
-        else -> "${agents.total}"
+    val state = when (status) {
+        ThreadStatus.Input -> pluralStringResource(CoreR.plurals.core_thread_agents_need_you, agents.asks, agents.asks)
+        ThreadStatus.Working -> pluralStringResource(CoreR.plurals.core_thread_agents_working, agents.total, agents.total, agents.running)
+        ThreadStatus.Waiting -> stringResource(CoreR.string.core_thread_waiting_named, number)
+        else -> stringResource(CoreR.string.core_thread_agents_in_history, agents.total)
     }
     Box(
         modifier.namedPress("${stringResource(CoreR.string.core_thread_agents)}, $state") { play.play(); onClick() }.widthIn(min = 48.dp).heightIn(min = 48.dp).padding(start = 4.dp, end = 2.dp),
@@ -131,7 +142,10 @@ internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onC
             Box {
                 MovingIcon(Icons.Agents, play, size = 19.dp) { colors.ink }
                 // It lies on the corner, so nothing moves when the work begins or ends.
-                if (status != null) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).background(colors.lifted, CircleShape).padding(1.dp)) { Pulse(status, size = 9.dp) }
+                if (status != null) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-4).dp).background(colors.lifted, CircleShape).padding(1.dp)) {
+                    if (status == ThreadStatus.Waiting) Icon(Icons.Pause, size = 10.dp, color = colors.amber, stroke = 3.2f)
+                    else Pulse(status, size = 9.dp)
+                }
             }
             if (count > 0) Text(number, Vita.type.label.copy(fontFeatureSettings = "tnum"), color = colors.ink, maxLines = 1)
         }
@@ -162,11 +176,11 @@ private fun faded(seen: Float): Float = ((seen - 0.55f) / 0.45f).coerceIn(0f, 1f
  * around them moves on without a jump. With [alone] it is the name that goes there. [rest] knows how far that has come.
  */
 @Composable
-private fun NameAndWord(name: String, word: String, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
+private fun NameAndWord(name: String, word: String, withAccount: Boolean, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
     LaunchedEffect(rest) { rest.follow() }
     Layout({
-        Text(name, Vita.type.label, color = ink, maxLines = 1)
-        Text(word, Vita.type.label, color = quiet, maxLines = 1)
+        BasicText(name, style = Vita.type.label.copy(color = ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+        Text(word, if (withAccount) Vita.type.tiny else Vita.type.label, color = quiet, maxLines = 1)
     }, measurePolicy = remember(rest, alone) { NameAndWordPolicy(rest, alone) })
 }
 
@@ -179,15 +193,16 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val name = measurables[0].maxIntrinsicWidth(Constraints.Infinity)
-        val whole = maxIntrinsicWidth(measurables, Constraints.Infinity) - sides()
+        val effort = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
+        val whole = name + gap(effort) + effort
         val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - sides()).coerceAtLeast(0) else Constraints.Infinity
         // Both are measured whether they are shown or not. Asking one for its width and then leaving it out would ask for another pass, forever.
         val first = measurables[0].measure(Constraints(maxWidth = room))
-        val second = measurables[1].measure(Constraints())
+        val second = measurables[1].measure(if (alone) Constraints(maxWidth = room) else Constraints())
         rest.fits = whole <= room
         rest.over = 0
         // Two letters and dots name nothing. The sign says more.
-        if (room < minOf(if (alone) second.width else name, NameLeast.roundToPx())) return layout(0, first.height) {}
+        if (room < minOf(if (alone) effort else name, (NameLeast * fontScale).roundToPx())) return layout(0, first.height) {}
         if (alone && !rest.fits) return layout(minOf(second.width, room) + sides(), second.height) { second.placeRelative(lead(), 0) }
         val width = lerp(first.width, whole, rest.seen)
         rest.over = (width - room).coerceAtLeast(0)
@@ -201,18 +216,18 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) = measurables.map { it.maxIntrinsicWidth(height) }.let { (name, word) -> name + gap(word) + word } + sides()
 }
 
-/** Less of a name than this is not shown. */
+/** Space for several small glyphs. A single 44sp measurement grows more slowly with large text. */
 private val NameLeast = 44.dp
 
 /** The model that answers and how hard it thinks, which is left out where there is no room for both. */
 @Composable
-internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, onClick: () -> Unit) {
+internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, account: String? = null, plan: Boolean = false, onClick: () -> Unit) {
     val colors = Vita.colors
     val fill by animateColorAsState(if (open) colors.accent else colors.lifted, Springs.settle(), label = "chip")
     val ink by animateColorAsState(if (open) colors.onAccent else colors.ink, Springs.settle(), label = "chip ink")
     Box(modifier.namedPress(spoken, onClick = onClick).widthIn(min = 48.dp).heightIn(min = 48.dp).padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
         // Other words are another matter, and stand there at once.
-        val rest = remember(name, effort) { Fits() }
+        val rest = remember(name, account, effort) { Fits() }
         Row(
             Modifier.drawBehind {
                 val over = rest.over
@@ -221,8 +236,11 @@ internal fun ModelChip(name: String, effort: String, driver: String?, open: Bool
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ModelMark(driver, 17.dp, ink, turned = open)
-            // While the finger changes the effort, its word is what matters.
-            NameAndWord(name, effort, alone = sliding && effort.isNotEmpty(), ink, if (open) ink.copy(alpha = 0.6f) else if (sliding) ink else colors.muted, rest)
+            // Keep the account visible when two routes offer the same model. Sliding still previews the effort.
+            val primary = account ?: name
+            val note = if (account == null || sliding || plan) effort else name
+            val quiet = if (open) ink.copy(alpha = 0.66f) else if (sliding) ink else colors.muted
+            NameAndWord(primary, note, account != null && !sliding, sliding && effort.isNotEmpty(), ink, quiet, rest)
         }
     }
 }

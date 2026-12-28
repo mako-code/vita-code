@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.google.zxing.RGBLuminanceSource
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.connect.RelayDesk
@@ -165,7 +166,7 @@ class RelayPageTest {
 }
 
 /** The same to look at, when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RelayPictures {

@@ -40,7 +40,7 @@
     <string name="audit_hops">コンピューターからスマートフォンまで</string>
     <string name="audit_hop_phone">このスマートフォン</string>
     <string name="audit_hop_waits">その次に確認</string>
-    <string name="audit_hop_none">コンピューターがまだ追加されていません。</string>
+    <string name="audit_hop_none">通知を受け取るには、コンピューターを追加するか有効にしてください。</string>
     <string name="audit_hop_without">このスマートフォンにプッシュを送信できません: %1$s。</string>
     <string name="audit_hop_relay">理由はアドレスの下に表示されています。</string>
     <string name="audit_hop_push">プッシュはオフです。</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">バージョン %1$s</string>
     <string name="audit_report_preview">レポートをプレビュー</string>
     <string name="audit_report_about">この内容がそのままコピーされます。検出されたアドレス、メールアドレス、キーは隠してあります。ファイル名は残る場合があります。</string>
+    <string name="audit_delivery_waiting">プッシュ通知を設定中です。スマートフォンが接続されている間は通知が届きます。</string>
+    <string name="audit_delivery_restart">リレーの切り替えを完了するには、下のボタンで Android の設定を開き、「強制停止」をタップしてから Vita Code を開き直してください。それまでは接続中のみ通知が届きます。</string>
+    <string name="audit_delivery_failed">プッシュ通知を利用できません。Vita Code が再試行します。スマートフォンが接続されている間は通知が届きます。</string>
+    <string name="audit_delivery_away">オフラインのコンピューターは再接続するとプッシュ通知を再開します。</string>
 </resources>

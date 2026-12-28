@@ -247,18 +247,79 @@ class MovedFilesTest {
     fun `a file that comes twice is listed once`() {
         val forge = StandInForge()
         val mac = forge.mac
+        val firsts = AtomicInteger()
+        val hold = CountDownLatch(1)
         mac.pages["/api/pull-requests/diff"] = { asked ->
-            val second = json(asked.body!!.utf8())["cursor"].str() != null
-            val patch = (if (second) 5..6 else 1..5).joinToString("") { added("src/Part$it.kt", "val a = $it") }
-            MockResponse.Builder().code(200).setHeader("Content-Type", "application/json").body("""{"patch":${JsonPrimitive(patch)}${if (second) "" else ",\"nextCursor\":\"2\""}}""").build()
+            val cursor = json(asked.body!!.utf8())["cursor"].str()
+            if (cursor == null && firsts.incrementAndGet() == 2) hold.await(35, TimeUnit.SECONDS)
+            // A push moved Part5 onto the next page. Nothing new is visible until the third.
+            val (numbers, next) = when (cursor) {
+                null -> 1..5 to "2"
+                "2" -> 5..5 to "3"
+                "3" -> 6..6 to null
+                else -> error("Unexpected cursor $cursor")
+            }
+            val patch = numbers.joinToString("") { added("src/Part$it.kt", "val a = $it") }
+            val body = """{"patch":${JsonPrimitive(patch)},"nextCursor":${JsonPrimitive(next)}}"""
+            MockResponse.Builder().code(200).setHeader("Content-Type", "application/json").body(body).build()
         }
         mac.use {
             with(Phone()) {
                 join(mac)
                 go("Pull requests"); press("sam/shop number 1"); until("the pull request") { sees("Rounds once.") }; turn(500)
-                tap("Review"); until("both pages") { sees("Part6.kt") }; turn(600)
+                // The detail page saved the first five files. Review opens from that copy
+                // while it asks for the same page again. The reader never scrolls.
+                until("the first page was saved") { sees("Load more files") }
+                try {
+                    tap("Review")
+                    until("the saved changes") { firsts.get() == 2 && sees("val a = 5") }
+                    tap("Files")
+                    until("the incomplete count") { sees("5+ changed files") }
+                    back()
+                } finally {
+                    hold.countDown()
+                }
+                until("both pages") { sees("Part6.kt") }
+                turn(600)
                 tap("Files"); turn(900); shot("moved-files")
                 assertTrue("${words()}", sees("6 changed files"))
+                end()
+            }
+        }
+    }
+
+    @Test
+    fun `hiding all the files of the first page still shows the rest`() {
+        val mac = StandInForge().mac
+        val last = AtomicInteger()
+        val hold = CountDownLatch(1)
+        mac.pages["/api/pull-requests/diff"] = { asked ->
+            val cursor = json(asked.body!!.utf8())["cursor"].str()
+            if (cursor != null) {
+                last.incrementAndGet()
+                hold.await(35, TimeUnit.SECONDS)
+            }
+            val patch = if (cursor == null) added("src/test/PriceTest.kt", "test()") else added("src/Price.kt", "val price = 3")
+            // A broken server returns the same next cursor on the second page.
+            val body = """{"patch":${JsonPrimitive(patch)},"nextCursor":"after-tests"}"""
+            MockResponse.Builder().code(200).setHeader("Content-Type", "application/json").body(body).build()
+        }
+        mac.use {
+            with(Phone()) {
+                graph.prefs[ReviewPrefs.hideTests] = true
+                join(mac)
+                go("Pull requests"); press("sam/shop number 1"); until("the pull request") { sees("Rounds once.") }; turn(500)
+                try {
+                    tap("Review")
+                    until("more changes are on their way") { last.get() > 0 && sees("Show test files") }
+                    assertFalse(words().toString(), sees("Only test files changed."))
+                } finally {
+                    hold.countDown()
+                }
+                until("the first unfiltered file") { sees("val price = 3") }
+                turn(500)
+                assertFalse(words().toString(), sees("PriceTest.kt"))
+                assertEquals(1, last.get())
                 end()
             }
         }

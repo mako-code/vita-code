@@ -89,6 +89,8 @@ class RestTrafficTest {
             connection.stop()
             scope.cancel()
             mac.close()
+            http.dispatcher.executorService.shutdown()
+            http.connectionPool.evictAll()
             folder.deleteRecursively()
         }
     }
@@ -97,15 +99,18 @@ class RestTrafficTest {
         override fun toString() = "${"%.1f".format(told)} messages a second to the phone, ${"%.1f".format(heard)} back, ${"%.1f".format(lists)} new lists, $looks looks"
     }
 
-    private suspend fun load(connection: EnvironmentConnection, seconds: Int, shown: CoroutineScope.() -> List<Job>): Load {
+    /** Counts for [ms], and by the time that really went by, which on a busy machine is more. */
+    private suspend fun load(connection: EnvironmentConnection, ms: Long, shown: CoroutineScope.() -> List<Job>): Load {
         val writing = scope.launch { var words = 0; while (isActive) { agents.forEach { writes(it, words) }; words++; delay(50) } }
         val lists = AtomicInteger()
         val counting = scope.launch { connection.shell.collect { lists.incrementAndGet() } }
         val screens = scope.shown()
-        delay(1_500)
+        delay(1_000)
         mac.told.set(0); mac.heard.set(0); lists.set(0); looks.set(0)
-        delay(seconds * 1_000L)
-        val load = Load(mac.told.get() / seconds.toDouble(), mac.heard.get() / seconds.toDouble(), lists.get() / seconds.toDouble(), looks.get())
+        val from = System.nanoTime()
+        delay(ms)
+        val seconds = (System.nanoTime() - from) / 1e9
+        val load = Load(mac.told.get() / seconds, mac.heard.get() / seconds, lists.get() / seconds, looks.get())
         (screens + counting + writing).forEach { it.cancel(); it.join() }
         return load
     }
@@ -113,19 +118,24 @@ class RestTrafficTest {
     @Test
     fun `a line about an agent does not cost every word of it`() = world { connection ->
         // As Home did it in 0.3.1: the progress line and the plan of each agent followed its whole conversation.
-        val before = load(connection, 6) { agents.flatMap { id -> List(2) { launch { connection.thread(id).collect { } } } } }
-        val after = load(connection, 6) { agents.map { id -> launch { connection.work(id).collect { } } } }
+        val before = load(connection, 3_000) { agents.flatMap { id -> List(2) { launch { connection.thread(id).collect { } } } } }
+        // Long enough for the next look of each line, which comes after three seconds, on a busy machine too.
+        val after = load(connection, 4_000) { agents.map { id -> launch { connection.work(id).collect { } } } }
         println("~~ before: $before\n~~ after: $after")
+        assertEquals("every line is looked at again within seconds", agents.toSet(), mac.asked("orchestration.getTurnItem").map { it["threadId"].str() }.toSet())
         // What is left is the thread list itself.
         assertTrue("$after, before $before", after.told < before.told * 0.45)
         assertTrue("$after, before $before", after.heard < before.heard * 0.5)
         assertTrue("$after", after.lists <= 1.5)
     }
 
+    /** The line of one agent as [EnvironmentConnection.work] gives it, looked at more often than every three seconds. */
+    private fun EnvironmentConnection.quickly(id: String) = Glances(this, this@RestTrafficTest.scope, every = LookMs).work(id)
+
     @Test
     fun `a step that is done shows within seconds, and a new turn is seen at once`() = world { connection ->
         var seen: Pair<String?, Int?> = null to null
-        val watching = scope.launch { connection.work("a").collect { seen = it.state.activeRun?.id to it.state.taskList()?.done } }
+        val watching = scope.launch { connection.quickly("a").collect { seen = it.state.activeRun?.id to it.state.taskList()?.done } }
         suspend fun until(what: String, ms: Long, ready: () -> Boolean) { val end = System.nanoTime() + ms * 1_000_000; while (!ready()) { assertTrue("$what, but there is $seen", System.nanoTime() < end); delay(20) } }
         until("the plan", 4_000) { seen == "r1" to 1 }
         done = 2
@@ -137,11 +147,24 @@ class RestTrafficTest {
         until("the new turn", 6_000) { seen == "r2" to 0 }
         // Nobody works, so there is nothing to look at.
         patch("a", """"activeRunId":${JsonNull}""")
-        delay(500)
+        withTimeout(5_000) { connection.shell.first { it.threads["a"]?.activeRunId == null } }
+        delay(2 * LookMs)
         val asked = looks.get() + mac.asked("orchestration.getTurnItem").size
-        delay(3_500)
+        delay(5 * LookMs)
         assertEquals(asked, looks.get() + mac.asked("orchestration.getTurnItem").size)
         watching.cancel()
+    }
+
+    @Test
+    fun `a step that was done after a shared look shows although nothing else happens`() = world { connection ->
+        val glances = Glances(connection, scope, every = LookMs)
+        val before = withTimeout(5_000) { connection.shell.first { it.live && it.threads["a"]?.activeRunId != null } }.threads["a"]
+        assertEquals(1, glances.look("a")?.taskList()?.done)
+        done = 2
+        patch("a", """"updatedAt":"${Instant.now()}"""")
+        withTimeout(5_000) { connection.shell.first { it.threads["a"] != before } }
+        withTimeout(5_000) { glances.work("a").first { it.state.taskList()?.done == 2 } }
+        Unit
     }
 
     @Test
@@ -149,12 +172,15 @@ class RestTrafficTest {
         val usual = mac.answers.getValue("orchestration.getTurnItem")
         var seen = 0
         var broken: Throwable? = null
-        val watching = scope.launch { runCatching { connection.work("a").collect { seen = it.state.taskList()!!.done } }.onFailure { broken = it } }
+        val given = AtomicInteger()
+        val watching = scope.launch { runCatching { connection.quickly("a").collect { seen = it.state.taskList()!!.done } }.onFailure { broken = it } }
         withTimeout(5_000) { while (seen != 1) delay(20) }
-        for (answer in listOf<(kotlinx.serialization.json.JsonObject) -> kotlinx.serialization.json.JsonElement>({ throw dev.mako.vita.code.testing.Refusal("Busy", "Not now") }, { json("""{"item":{"id":"a-todo","type":"todo_list"}}""") })) {
-            mac.answers["orchestration.getTurnItem"] = answer
+        for ((round, answer) in listOf<(kotlinx.serialization.json.JsonObject) -> kotlinx.serialization.json.JsonElement>({ throw dev.mako.vita.code.testing.Refusal("Busy", "Not now") }, { json("""{"item":{"id":"a-todo","type":"todo_list"}}""") }).withIndex()) {
+            mac.answers["orchestration.getTurnItem"] = { asked -> given.incrementAndGet(); answer(asked) }
             patch("a", """"updatedAt":"${Instant.now()}"""")
-            delay(3_300)
+            withTimeout(6_000) { while (given.get() <= round) delay(20) }
+            // It has the answer by its next look.
+            delay(2 * LookMs)
         }
         assertEquals(1, seen)
         mac.answers["orchestration.getTurnItem"] = usual
@@ -184,4 +210,6 @@ class RestTrafficTest {
         mac.gone += "a"
         withTimeout(20_000) { assertTrue("nothing is known of it", phone.thread("a").toList().none { it.live }) }
     }
+
+    private companion object { const val LookMs = 250L }
 }

@@ -61,6 +61,11 @@ class ThreadMediaTest {
         assertEquals(1, (joined[5] as Line.Pictures).blocks.size)
         val plain = listOf<Line>(block("a", 0, words))
         assertTrue(joinPictures(plain) === plain)
+        val strip = List(300) { block("b", it + 1, picture("sample-$it")) }
+        val longer = joinPictures(joined + strip).last() as Line.Pictures
+        assertEquals("b#0", longer.key)
+        assertEquals(listOf(picture("other")) + strip.map { it.block }, longer.blocks)
+        assertEquals(1, (joined.last() as Line.Pictures).blocks.size)
     }
 
     private fun target(url: String, kind: MdMediaKind = MdMediaKind.Image, workspace: String? = "/work/shop") = mediaTarget(MdBlock.Media(url, "", kind), "env", "t1", workspace)

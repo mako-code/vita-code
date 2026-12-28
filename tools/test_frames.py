@@ -18,6 +18,9 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(db.close)
         db.executescript("""
             CREATE TABLE process(upid, name);
+            CREATE TABLE thread(utid, upid);
+            CREATE TABLE thread_track(id, utid);
+            CREATE TABLE slice(id, track_id, name, ts, dur);
             INSERT INTO process VALUES (1, 'dev.mako.vita.code');
             CREATE TABLE actual_frame_timeline_slice(
                 upid, layer_name, surface_frame_token, display_frame_token, ts, dur, present_type);
@@ -34,6 +37,33 @@ class FrameChecks(unittest.TestCase):
         """)
         query = Path(__file__).with_name("display_frames.sql").read_text()
         self.assertEqual((5, 1, 1, 1, 1, 0, 0, 8.3), db.execute(query).fetchone())
+        db.executescript("""
+            INSERT INTO process VALUES (3, 'dev.mako.vita.code.trial');
+            INSERT INTO actual_frame_timeline_slice VALUES
+                (3, 'TX - VRI-dev.mako.vita.code.trial/dev.mako.vita.code.trial.Launcher#123',
+                 20, 1, 0, 100, 'On-time Present'),
+                (3, 'TX - Wave#456', 21, 2, 0, 200, 'On-time Present'),
+                (3, 'dev.mako.vita.code.MainActivity', 22, 3, 0, 300, 'On-time Present');
+        """)
+        trial = query.replace("p.name = 'dev.mako.vita.code'", "p.name = 'dev.mako.vita.code.trial'")
+        self.assertEqual((2, 0, 0, 1, 1, 0, 0, 8.3), db.execute(trial).fetchone())
+        # A trace may start long before the first gesture. Intervals never span two runs.
+        db.executescript("""
+            INSERT INTO process VALUES (4, 'dev.mako.vita.code.benchmark');
+            INSERT INTO thread VALUES (80, 4), (90, 1);
+            INSERT INTO thread_track VALUES (8, 80), (9, 90);
+            INSERT INTO slice VALUES (1, 8, 'measureBlock', 100, 5000000),
+                                     (2, 8, 'measureBlock', 30000000000, 30000000),
+                                     (3, 9, 'measureBlock', 0, 10000000);
+            INSERT INTO actual_frame_timeline_slice VALUES
+                (3, 'dev.mako.vita.code.trial.Launcher', 30, 1, 100, 100, 'On-time Present'),
+                (3, 'dev.mako.vita.code.trial.Launcher', 31, 2, 5000100, 100, 'Dropped Frame'),
+                (3, 'dev.mako.vita.code.trial.Launcher', 32, 6, 30000000001, 100, 'On-time Present'),
+                (3, 'dev.mako.vita.code.trial.Launcher', 33, 7, 30008000000, 100, 'On-time Present'),
+                (2, NULL, NULL, 6, 30000000001, 1000000, 'On-time Present'),
+                (2, NULL, NULL, 7, 30008000000, 1000000, 'On-time Present');
+        """)
+        self.assertEqual((3, 0, 0, 1, 1, 0, 0, 8.0), db.execute(trial).fetchone())
 
     def test_both_budgets(self):
         for cpu, late, expected in [(6, 2, False), (6.1, 0, True), (5, 3, True)]:

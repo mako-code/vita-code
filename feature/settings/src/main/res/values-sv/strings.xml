@@ -65,10 +65,6 @@
     <string name="settings_workspace">Arbetsyta</string>
     <string name="settings_workspace_local">Aktuell utcheckning</string>
     <string name="settings_workspace_worktree">Ny worktree</string>
-    <string name="settings_permissions">Behörigheter</string>
-    <string name="settings_mode_asks">Frågar först</string>
-    <string name="settings_mode_edits">Redigerar fritt</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s begränsar trådar till ”%2$s”.</string>
     <string name="settings_streaming">Visa svar</string>
     <string name="settings_streaming_paragraph">Stycke för stycke</string>
@@ -641,7 +637,7 @@
     <string name="settings_swipe_copy">Kopiera tråd</string>
     <string name="settings_swipe_unread">Markera som oläst</string>
     <string name="settings_swipe_snooze">Snooza</string>
-    <string name="settings_about_what">Vita Code ansluter telefonen till T3 Code på dina egna datorer.</string>
+    <string name="settings_about_what">Vita Code är en alternativ Android-klient för T3 Code. Den ansluter till din dator direkt eller via T3 Connect.</string>
     <string name="settings_about_unofficial">Det är en inofficiell, oberoende app. Den är inte gjord, godkänd eller stödd av T3 Tools, Inc. T3 Code och T3 Connect är namn som tillhör T3 Tools, Inc.</string>
     <string name="settings_app_version">Version</string>
     <string name="settings_storage">Lagring</string>
@@ -1084,8 +1080,18 @@
     <string name="settings_language">Språk</string>
     <string name="settings_language_system">Systemstandard</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Skrivhjälp</string>
-    <string name="settings_terms_help">putsa,skriva om,skriv utkast till svar,sätt mig in i läget,återblick,sammanfattning,förlopp i realtid,modell,insats,ai,assistent,hjälptrådar</string>
+    <string name="settings_helpers_enable">Aktivera hjälpare</string>
+    <string name="settings_helpers_conversations">Konversationer</string>
+    <string name="settings_helpers_workspace">Arbetsyta</string>
+    <string name="settings_helpers_personal">Anpassning</string>
+    <string name="settings_helpers_app">App</string>
+    <string name="settings_helpers_total">Totalt</string>
+    <string name="settings_helpers_tokens">Token</string>
+    <string name="settings_helpers_cost">API-kostnad</string>
+    <string name="settings_helpers_requests">Förfrågningar</string>
+    <string name="settings_helpers_note">Saknade tokenantal uppskattas från textstorleken och kostnaden från varje dators senaste modellpriser. Streck betyder att data saknas och bråk visar andelen täckta förfrågningar. Detta är ingen faktura.</string>
+    <string name="settings_page_help">Hjälpare</string>
+    <string name="settings_terms_help">Skrivhjälp,Token,API-kostnad,Förfrågningar,putsa,skriva om,skriv utkast till svar,sätt mig in i läget,återblick,sammanfattning,förlopp i realtid,modell,insats,ai,assistent,hjälptrådar</string>
     <string name="settings_help_nobody">Ingen dator kan hjälpa till just nu</string>
     <string name="settings_help_nobody_detail">Anslut en där den här telefonen får starta arbete.</string>
     <string name="settings_help_runs_on">Körs på %1$s, med ditt konto</string>
@@ -1101,7 +1107,7 @@
     <string name="settings_help_pace">Hur ofta</string>
     <string name="settings_help_every_minute">Varje minut</string>
     <string name="settings_help_polish">Putsa</string>
-    <string name="settings_help_polish_detail">Håll in Skicka så blir dina ord tydliga. Du ser dem innan de går i väg.</string>
+    <string name="settings_help_polish_detail">Håll inne Skicka för att granska den omarbetade prompten innan du skickar den.</string>
     <string name="settings_help_polish_sent">Det du skrivit och dina senaste promptar i projektet. För ett svar skickas slutet av tråden i stället.</string>
     <string name="settings_help_reply">Skriv utkast till svar</string>
     <string name="settings_help_reply_detail">Skriver ditt nästa meddelande. Du ser det först och skickar det själv.</string>
@@ -1112,7 +1118,7 @@
     <string name="settings_help_recap_detail">Sammanfattar varje avslutad tur på några rader.</string>
     <string name="settings_help_recap_sent">Din prompt, agentens steg och dess sista svar i turen.</string>
     <string name="settings_help_progress">Förlopp i realtid</string>
-    <string name="settings_help_progress_detail">Säger på en rad vad en agent håller på med.</string>
+    <string name="settings_help_progress_detail">Visar en löpande sammanfattning i chatten. Om agenten delar en plan kan du se stegen även utan sammanfattningen.</string>
     <string name="settings_help_progress_sent">Din prompt och en kort logg över turen hittills.</string>
     <string name="settings_help_summary">Sammanfattningar i aviseringar</string>
     <string name="settings_help_summary_detail">En mening i stället för agentens hela svar.</string>

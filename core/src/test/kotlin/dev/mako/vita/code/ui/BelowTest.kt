@@ -40,10 +40,11 @@ import dev.mako.vita.code.ui.motion.Drifter
 import dev.mako.vita.code.ui.motion.LocalBelow
 import dev.mako.vita.code.ui.motion.Wave
 import dev.mako.vita.code.ui.motion.WaveBody
-import dev.mako.vita.code.ui.motion.drawBeneath
+import dev.mako.vita.code.ui.motion.drawStrips
 import dev.mako.vita.code.ui.motion.lights
 import dev.mako.vita.code.ui.motion.mirrorsWave
 import dev.mako.vita.code.ui.motion.rememberLoop
+import dev.mako.vita.code.ui.motion.separateWaves
 import dev.mako.vita.code.ui.motion.waveEnergy
 import dev.mako.vita.code.ui.sign.Face
 import dev.mako.vita.code.ui.sign.Going
@@ -76,6 +77,7 @@ import org.robolectric.shadows.ShadowSystemClock
 @Config(sdk = [35], application = Application::class, qualifiers = "w412dp-h400dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BelowTest {
+    private var height = 400
     private var time = 1_000_000_000L
     private var lower by mutableIntStateOf(0)
     private var seen by mutableFloatStateOf(1f)
@@ -90,9 +92,37 @@ class BelowTest {
         var opened = 0
         var closed = 0
         var frames = 0
-        private fun paint(all: List<Drifter>) = CanvasDrawScope().drawBeneath(Canvas(picture), all, 0, 0)
+
+        /** Off where frames are only counted, and nobody looks at what lies under the window. */
+        var paints = true
+        private var packed: Bitmap? = null
+        private fun paint(all: List<Drifter>) {
+            val parts = separateWaves(all, picture.width, picture.height)
+            if (height == 880) assertEquals("separate header and progress", 2, parts.size)
+            var high = 0
+            for (part in parts) {
+                val area = part.bounds
+                val crop = part.buffer
+                assertEquals(area.size, crop.size)
+                assertEquals("horizontal dither phase", 0, (area.left - crop.left) and 7)
+                assertEquals("vertical dither phase", 0, (area.top - crop.top) and 7)
+                assertTrue("the strips cannot overlap or waste the gap", crop.top - high in 0..7)
+                assertTrue(crop.right <= picture.width && crop.bottom <= picture.height)
+                high = crop.bottom
+            }
+            val width = parts.maxOf { it.buffer.right }
+            val pixels = packed?.takeIf { it.width >= width && it.height >= high }
+                ?: Bitmap.createBitmap(width, high, Bitmap.Config.ARGB_8888).also { packed = it }
+            CanvasDrawScope().drawStrips(Canvas(pixels), parts)
+            val canvas = Canvas(picture)
+            for (part in parts) {
+                val area = part.bounds
+                val source = with(part.buffer) { android.graphics.Rect(left, top, right, bottom) }
+                canvas.drawBitmap(pixels, source, android.graphics.Rect(area.left, area.top, area.right, area.bottom), null)
+            }
+        }
         override fun open(all: List<Drifter>): Boolean { opened++; paint(all); return true }
-        override fun show(all: List<Drifter>, at: Long) { frames++; paint(all) }
+        override fun show(all: List<Drifter>, at: Long) { frames++; if (paints) paint(all) }
         override fun close() { closed++ }
         override fun end() = Unit
     }
@@ -104,7 +134,7 @@ class BelowTest {
     private fun room(under: Boolean, dark: Boolean = true, set: WaveSet = WaveSet.Mako, rtl: Boolean = false, waits: Boolean = false): Showroom {
         val hero = Hero()
         val body = WaveBody()
-        if (under) easel = Easel(Bitmap.createBitmap(824, 800, Bitmap.Config.ARGB_8888))
+        if (under) easel = Easel(Bitmap.createBitmap(824, height * 2, Bitmap.Config.ARGB_8888))
         return Showroom {
             Stand(dark) {
                 val here = LocalView.current
@@ -119,7 +149,7 @@ class BelowTest {
                         Figures(clock, Vita.type.value, Modifier.offset(x = 300.dp, y = 14.dp), up = true, clock = true, on = Vita.colors.raised)
                         Text("Faster settings page", Vita.type.row, Modifier.padding(start = 70.dp, top = 14.dp))
                     }
-                    Row(Modifier.offset(y = 364.dp).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.offset(y = (height - 36).dp).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val loop = rememberLoop(2_200)
                         val light = listOf(Color.Transparent, Color.Cyan, Color.White, Color.Transparent)
                         Text("Running the tests of the settings", Vita.type.row, Modifier.lights(Vita.colors.ground, { loop.value.toBits() }) {
@@ -135,7 +165,7 @@ class BelowTest {
 
     private fun Showroom.on(count: Int) = repeat(count) { time += 8_333_333; frames(1) }
 
-    private fun together(room: Showroom): Bitmap = easel.picture.copy(Bitmap.Config.ARGB_8888, true).also { Canvas(it).drawBitmap(room.picture(), 0f, 0f, null) }
+    private fun together(holes: Bitmap): Bitmap = easel.picture.copy(Bitmap.Config.ARGB_8888, true).also { Canvas(it).drawBitmap(holes, 0f, 0f, null) }
 
     private fun differ(a: Bitmap, b: Bitmap): Pair<Int, Int> {
         assertEquals(a.width, b.width)
@@ -143,9 +173,10 @@ class BelowTest {
         val y = IntArray(x.size).also { b.getPixels(it, 0, a.width, 0, 0, a.width, a.height) }
         var most = 0
         var many = 0
+        val channels = intArrayOf(0, 8, 16, 24)
         for (i in x.indices) if (x[i] != y[i]) {
             many++
-            for (shift in intArrayOf(0, 8, 16, 24)) most = maxOf(most, abs((x[i] shr shift and 255) - (y[i] shr shift and 255)))
+            for (shift in channels) most = maxOf(most, abs((x[i] shr shift and 255) - (y[i] shr shift and 255)))
         }
         return most to many
     }
@@ -169,16 +200,24 @@ class BelowTest {
         // The streams of a thread go on from page to page for a second.
         ShadowSystemClock.advanceBy(Duration.ofSeconds(3))
         val room = room(true, dark, set, rtl, waits)
+        // Keep every animation step. Rasterize the surface only near the six
+        // sampled frames, just as the reference window draws only when sampled.
+        easel.paints = false
         // Only what the window has drawn before can go under it.
         room.picture()
         room.on(120)
         assertTrue("$name: it lies under the window", below.shown)
         for ((index, old) in pictures.withIndex()) {
             if (index == 1) clock = "3m 11s"
-            room.on(7)
+            room.on(4)
+            easel.paints = true
+            val before = easel.frames
+            room.on(3)
+            assertTrue("the surface delivered a new frame", easel.frames > before)
+            easel.paints = false
             val holes = room.picture()
             assertEquals("$name: a hole", 0, holes.getPixel(400, 120) ushr 24)
-            val both = together(room)
+            val both = together(holes)
             val (most, many) = differ(old, both)
             if (most > 1) keep("$name-$index", old, both, easel.picture, holes)
             println("~~ $name, $index: at most $most of 255 on $many pixels")
@@ -195,7 +234,9 @@ class BelowTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h880dp-xhdpi")
     fun `also from the right, in other colors, and while somebody waits`() {
+        height = 880
         alike("right to left", rtl = true, set = WaveSet.Prism)
         alike("waits", waits = true, set = WaveSet.Ember)
     }
@@ -203,7 +244,17 @@ class BelowTest {
     /** The window draws, as it does for anything that has changed on it. */
     private fun Showroom.draws(): Bitmap { view.viewTreeObserver.dispatchOnPreDraw(); return picture() }
 
-    private fun under(): Showroom = room(true).apply { picture(); on(120); assertTrue(below.shown); draws() }
+    private fun under(): Showroom = room(true).apply { easel.paints = false; picture(); on(120); assertTrue(below.shown); draws() }
+
+    @Test
+    fun `detaching after activity teardown never touches the released layer`() {
+        val room = under()
+        val before = easel.closed
+        below.end()
+        assertFalse(below.shown)
+        room.end()
+        assertEquals(before, easel.closed)
+    }
 
     private fun open(picture: Bitmap) = picture.getPixel(400, 120) ushr 24 == 0
 

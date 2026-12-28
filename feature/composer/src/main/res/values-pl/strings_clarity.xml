@@ -10,14 +10,14 @@
     <string name="composer_recent_models">Ostatnio używane</string>
     <string name="composer_other_models">Inne modele</string>
     <string name="composer_applies_task">Zmiany dotyczą tego zadania.</string>
-    <string name="composer_applies_next">Zmiany obowiązują od następnej wiadomości, nie dotyczą bieżącego przebiegu.</string>
+    <string name="composer_applies_next">Zmiany obowiązują od następnej wiadomości.</string>
     <string name="composer_applies_queued">Opcje modelu dotyczą tej wiadomości w kolejce. Uprawnienia i planowanie obowiązują od następnej wiadomości.</string>
     <string name="composer_reset_overrides">Resetuj zmiany</string>
     <string name="composer_changed_from">Wcześniej: %1$s</string>
     <string name="composer_show_changes">Pokaż zmiany</string>
     <string name="composer_original">Oryginał</string>
     <string name="composer_suggested">Propozycja</string>
-    <string name="composer_apply">Zastosuj</string>
+    <string name="composer_use_suggestion">Użyj propozycji</string>
     <string name="composer_use_original">Użyj oryginału</string>
     <string name="composer_mode_words">Mowa na tekst</string>
     <string name="composer_mode_sound">Załącznik audio</string>

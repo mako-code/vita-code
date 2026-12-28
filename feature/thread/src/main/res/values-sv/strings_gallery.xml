@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">Inga bilder ännu</string>
     <string name="thread_gallery_none_detail">Här visas skärmbilder och filmer som dina agenter gör, visar eller tittar på.</string>
     <string name="thread_gallery_in_chat">Visa i chatten</string>
-    <string name="thread_gallery_gone">Finns inte kvar på datorn</string>
-    <string name="thread_gallery_copy">Bilden finns inte kvar på %1$s. Det här är den lilla kopian på telefonen.</string>
+    <string name="thread_gallery_copy">Visar en sparad förhandsvisning. Det gick inte att läsa in originalet från %1$s.</string>
     <string name="thread_gallery_away">%1$s är inte ansluten. Du ser det som telefonen redan har sett.</string>
     <string name="thread_gallery_older">Gå igenom äldre chattar</string>
     <string name="thread_gallery_looking">Går igenom chattar</string>
@@ -21,8 +20,8 @@
         <item quantity="other">%1$d bilder som liknar varandra</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="one">%1$d bild finns inte kvar på datorn</item>
-        <item quantity="other">%1$d bilder finns inte kvar på datorn</item>
+        <item quantity="one">%1$d bild är inte tillgänglig</item>
+        <item quantity="other">%1$d bilder är inte tillgängliga</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="one">%1$d bild i chatten</item>

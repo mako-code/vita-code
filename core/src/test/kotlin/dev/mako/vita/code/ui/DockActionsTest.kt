@@ -8,7 +8,6 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.dock.DockAct
 import dev.mako.vita.code.ui.dock.DockForm
 import dev.mako.vita.code.ui.dock.PageDock
@@ -56,7 +56,8 @@ class DockActionsTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
         activity.actionBar?.hide()
         var from: Origin? = null
         var ran = 0
@@ -65,7 +66,7 @@ class DockActionsTest {
             DockForm.Actions(null, DockAct("Quote") { }, DockAct("Comment") { }),
             DockForm.Actions(DockAct("Agenten fragen") { }, DockAct("\u00c4nderungen ansehen") { }, DockAct("Zusammenf\u00fchren, sobald bereit") { }),
         )
-        activity.setContent {
+        activity.setTestContent {
             val density = LocalDensity.current
             VitaTheme(true) {
                 Column(Modifier.fillMaxSize().background(Vita.colors.ground)) {
@@ -100,5 +101,6 @@ class DockActionsTest {
         }.config[SemanticsActions.OnClick].action!!()
         tap("Ask the agent"); assertEquals(1, ran)
         tap("Merge"); assertTrue("the menu knows its button", from?.place?.isAttached == true)
+        controller.pause().stop().destroy()
     }
 }

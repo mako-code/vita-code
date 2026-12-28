@@ -481,7 +481,7 @@
     <string name="composer_not_started">Could not start the task</string>
     <string name="composer_not_started_kept">Your text and files are still here.</string>
     <string name="composer_what_should_happen">What should happen?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Agents work on your computers. Pair one to start.</string>
+    <string name="composer_pair_instructions">Scan the QR code in T3 Code or paste a pairing link.</string>
     <!-- %1$s is a computer's name. -->
     <string name="composer_did_not_answer_in_time">%1$s did not answer in time.</string>
     <!-- %1$s is a reason, already a whole sentence. -->
@@ -504,6 +504,10 @@
     <string name="composer_project">Project</string>
     <string name="composer_computer_2">Computer</string>
     <string name="composer_model_3">Model</string>
+    <string name="composer_permissions">Permissions</string>
+    <string name="composer_mode_asks">Asks first</string>
+    <string name="composer_mode_edits">Edits freely</string>
+    <string name="composer_mode_auto">Auto</string>
     <string name="composer_what_the_agent_may_do">What the agent may do</string>
     <!-- Spoken after the choice in use, for a row that opens in its place. -->
     <string name="composer_unfolded">unfolded</string>
@@ -932,6 +936,7 @@
     <!-- Title. "It" is a new task. -->
     <string name="composer_when_should_it_start">When should it start?</string>
     <!-- A new task starts at once. -->
+    <string name="composer_live_progress">Live progress</string>
     <string name="composer_now">Now</string>
     <!-- A new task waits until a computer is connected again. %1$s is the computer's name. -->
     <string name="composer_when_back">When %1$s is back</string>

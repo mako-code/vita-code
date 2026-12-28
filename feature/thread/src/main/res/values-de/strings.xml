@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">Alle Schritte anzeigen</string>
     <string name="thread_of_done">%1$s von %2$s erledigt</string>
     <string name="thread_steps">Schritte</string>
-    <string name="thread_when_the_agent_writes_itself_a">Wenn der Agent sich eine Liste von Schritten schreibt, erscheint sie hier.</string>
+    <string name="thread_past_steps">Frühere Schritte</string>
+    <string name="thread_no_steps_for_request">Für diese Anfrage gibt es keine Schritte.</string>
     <string name="thread_done">Erledigt</string>
     <string name="thread_in_progress">Läuft</string>
+    <string name="thread_step_last_progress">Bei der letzten Aktualisierung in Arbeit</string>
     <string name="thread_not_started">Nicht begonnen</string>
     <string name="thread_subagent_of">Subagent von %1$s</string>
     <string name="thread_no_project">Kein Projekt</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Wähle in den Einstellungen eine Stimme zum Vorlesen.</string>
     <string name="thread_quote_action">Zitieren</string>
     <string name="thread_read_from_here">Ab hier vorlesen</string>
-    <string name="thread_your_next_message_hands_this_conversation">Deine nächste Nachricht übergibt diese Unterhaltung an %1$s.</string>
+    <string name="thread_next_message_to">Deine nächste Nachricht geht an %1$s.</string>
     <string name="thread_merge_waits">Ein Fork hat berichtet. Der Agent liest den Bericht mit deiner nächsten Nachricht.</string>
     <string name="thread_show_fewer_agents">Weniger Agenten anzeigen</string>
     <string name="thread_jump_to_latest">Zum Neuesten springen</string>
@@ -726,6 +728,7 @@
     <string name="thread_shared_request">Gemeinsame Anfrage</string>
     <string name="thread_agents_active">Aktiv</string>
     <string name="thread_agents_history">Verlauf</string>
+    <string name="thread_no_agent_history">Noch kein Agent hat seine Arbeit beendet.</string>
     <string name="thread_agents_search">Agenten suchen</string>
     <string name="thread_agent_brief">Auftrag</string>
     <string name="thread_navigate">Navigation</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_film">Filme de abertura</string>
-    <string name="settings_film_detail">Os dez segundos do começo</string>
+    <string name="settings_film_detail">Rever a introdução</string>
 </resources>

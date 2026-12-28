@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">Uma barra para tudo</string>
-    <string name="core_tour_bar_line">Toque no nome para ir a outro lugar e no mais para começar algo novo.</string>
-    <string name="core_tour_rail_line">Tudo fica aqui ao lado. O mais começa algo novo.</string>
-    <string name="core_tour_thread">Segure uma thread</string>
-    <string name="core_tour_thread_line">Um menu com tudo: fixar, adiar, concluir.</string>
-    <string name="core_tour_answer">Responda aqui mesmo</string>
-    <string name="core_tour_answer_line">Permita ou recuse, e o agente continua.</string>
-    <string name="core_tour_send">Segure Enviar para aprimorar</string>
-    <string name="core_tour_send_line">Escreva do jeito que vier. Segure Enviar e o texto fica em ordem.</string>
-    <string name="core_tour_push">Deslize o cabeçalho para o lado</string>
-    <string name="core_tour_push_line">Vem a próxima conversa que trabalha ou espera por você.</string>
-    <string name="core_tour_model">Escolha quem faz o trabalho</string>
-    <string name="core_tour_model_line">Toque no modelo para trocar ou mudar o quanto ele pensa.</string>
+    <string name="core_tour_bar">Mudar de seção</string>
+    <string name="core_tour_bar_line">Toque no nome da seção para abrir o menu. Toque em + para iniciar uma tarefa.</string>
+    <string name="core_tour_rail_line">Use a barra lateral para mudar de seção. Toque em + para iniciar uma tarefa.</string>
+    <string name="core_tour_thread">Gerenciar um chat</string>
+    <string name="core_tour_thread_line">Toque e segure um chat para fixar, adiar ou concluir.</string>
+    <string name="core_tour_answer">Revisar um comando</string>
+    <string name="core_tour_answer_line">Autorize ou recuse o comando direto na tela inicial.</string>
+    <string name="core_tour_send">Melhorar um prompt</string>
+    <string name="core_tour_send_line">Toque e segure Enviar para revisar a sugestão de texto antes do envio.</string>
+    <string name="core_tour_push">Mudar de chat</string>
+    <string name="core_tour_push_line">Deslize o dedo sobre o cabeçalho para abrir outro chat ativo ou que aguarda sua resposta.</string>
+    <string name="core_tour_model">Trocar de modelo</string>
+    <string name="core_tour_model_line">Toque no nome do modelo para trocar de modelo ou ajustar o nível de raciocínio.</string>
     <string name="core_tour_count">%1$d de %2$d</string>
     <string name="core_tour_leave">Sair do tour</string>
     <string name="core_tour_next">Avançar</string>

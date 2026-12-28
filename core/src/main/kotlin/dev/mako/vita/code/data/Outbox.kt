@@ -147,6 +147,26 @@ private class VaultOutboxStore(private val vault: Vault) : OutboxStore {
 }
 
 /**
+ * Validate before changing modes or uploading. Read again at each dispatch, including after a
+ * compact command or a reconnect, without rebuilding the catalog when nothing has changed.
+ */
+fun EnvironmentConnection.checkedModel(model: ModelSelection, projectId: String?): () -> ModelSelection {
+    fun current(): ServerConfig {
+        if (!configReady.value) throw IOException()
+        return config.value ?: throw IOException()
+    }
+    fun check(config: ServerConfig): ModelSelection {
+        val catalog = ModelCatalog.of(config, projectId, null)
+        // Keep the precise cause on the receipt. A saved draft outlives this account's sign-in state.
+        catalog.problem(model)?.let { throw UploadRefusedException(it, DraftNote(DraftNote.Kind.MessageReturned)) }
+        return catalog.normalize(model)
+    }
+    val before = current()
+    val chosen = check(before)
+    return { current().let { if (it === before) chosen else check(it) } }
+}
+
+/**
  * Work that must reach a server even if the phone is offline now. It is saved before anything is
  * sent, survives a restart, and keeps its command id on every attempt, which the server uses to
  * recognise a request whose reply was lost.
@@ -211,19 +231,28 @@ class Outbox internal constructor(
         (delivered.value + waiting).filter { it.environmentId == environmentId && it.threadId == threadId && it.message != null }
     }.distinctUntilChanged()
 
-    /** Tells the outbox which of its messages now appear in their thread. */
-    fun seen(messageIds: Collection<String>) {
-        if (_delivered.value.any { it.message?.messageId in messageIds }) _delivered.update { list -> list.filter { it.message?.messageId !in messageIds } }
-    }
-
     /**
-     * Lets go of messages that an open thread has long gone on from. Of a long one the computer sends the newest part
-     * only, and what lies before it is never [seen]. Runs for as long as somebody has the thread open.
+     * A chat can show the message before its dispatch has returned. Check the latest snapshot
+     * when the receipt arrives as well as when the thread changes. In a long conversation a
+     * partial snapshot may already have moved past the message.
      */
-    suspend fun followPassed(environmentId: String, threadId: String, states: Flow<ThreadState>) {
-        delivered.map { list -> list.filter { it.environmentId == environmentId && it.threadId == threadId && it.taken != null } }.distinctUntilChanged().collectLatest { mine ->
-            if (mine.isNotEmpty()) states.collect { state -> seen(mine.filter { state.passed(it.taken!!) }.mapNotNull { it.message?.messageId }) }
-        }
+    suspend fun followPassed(environmentId: String, threadId: String, states: Flow<ThreadState>) = withContext(Dispatchers.Default) {
+        delivered.map { list -> list.filter { it.environmentId == environmentId && it.threadId == threadId } }
+            .distinctUntilChanged().collectLatest { mine ->
+                if (mine.isEmpty()) return@collectLatest
+                // The newest messages usually contain the answer. Index the receipts, not the whole chat.
+                val byMessage = mine.associate { it.message?.messageId to it.id }
+                states.collect { state ->
+                    val shown = HashSet<String>()
+                    for (entry in mine) if (entry.taken?.let { state.passed(it) } == true) shown.add(entry.id)
+                    for (index in state.messages.indices.reversed()) {
+                        if (shown.size == mine.size) break
+                        byMessage[state.messages[index].id]?.let { shown.add(it) }
+                    }
+                    // Match local deliveries. Another thread can have the same server message ID.
+                    if (shown.isNotEmpty()) _delivered.update { all -> all.filterNot { it.id in shown } }
+                }
+            }
     }
 
     /** In a new log everything from the one before was said. */
@@ -305,7 +334,7 @@ class Outbox internal constructor(
     suspend fun forget(environmentId: String) {
         _entries.update { list -> list.filter { it.environmentId != environmentId } }
         _delivered.update { list -> list.filter { it.environmentId != environmentId } }
-        drafts.forget(environmentId)
+        drafts.forgetAndSave(environmentId)
         persist()
     }
 
@@ -331,9 +360,10 @@ class Outbox internal constructor(
      * Waits for a machine that is saved, connected and lets this phone act. A computer that was signed
      * out and comes back is a new connection, so the old one is not waited on.
      */
-    private suspend fun ready(environmentId: String): EnvironmentConnection = current(environmentId).flatMapLatest { machine ->
-        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes) { link, scopes ->
-            machine.takeIf { link == Link.Online && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
+    private suspend fun ready(entry: Outgoing): EnvironmentConnection = current(entry.environmentId).flatMapLatest { machine ->
+        val needsAccount = entry.message?.let { it.model != null || it.place != null } == true
+        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes, machine.configReady) { link, scopes, ready ->
+            machine.takeIf { link == Link.Online && (!needsAccount || ready) && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
         }
     }.filterNotNull().first()
 
@@ -345,7 +375,7 @@ class Outbox internal constructor(
                 entries.first { list -> list.none { it.id == next.id && it.held } }
                 continue
             }
-            val connection = ready(environmentId)
+            val connection = ready(next)
             if (next.seen != null && !confirm(connection, next, next.seen)) continue
             val open = next.message?.takeIf { it.place != null && (it.unsettled || it.model == null) }
             // It can still be taken back until then.
@@ -376,7 +406,7 @@ class Outbox internal constructor(
                 else error.message?.let { DraftNote(DraftNote.Kind.Said, it) } ?: DraftNote(DraftNote.Kind.Refused, connection.saved.label)
                 refuse(connection, next, reason)
             } catch (error: UploadRefusedException) {
-                refuse(connection, next, error.note)
+                refuse(connection, next, error.note, error.message)
             } catch (error: IOException) {
                 if (error is HttpStatusException && error.status == 403) {
                     refuse(connection, next, DraftNote(DraftNote.Kind.Said, error.message.orEmpty()))
@@ -405,6 +435,7 @@ class Outbox internal constructor(
 
     private suspend fun dispatch(connection: EnvironmentConnection, entry: Outgoing, message: OutgoingMessage): JsonElement {
         val thread = connection.shell.value.threads[entry.threadId]
+        val selection = message.model?.let { connection.checkedModel(it, thread?.projectId ?: entry.projectId) }
         suspend fun command(step: String, type: String, fields: JsonObject) = connection.call(
             Dispatch,
             JsonObject(mapOf("type" to JsonPrimitive(type), "commandId" to JsonPrimitive(if (step.isEmpty()) entry.id else "${entry.id}:$step"), "threadId" to JsonPrimitive(entry.threadId)) + fields),
@@ -417,14 +448,13 @@ class Outbox internal constructor(
             command("interaction-mode", "thread.interaction-mode.set", buildJsonObject { put("interactionMode", interaction) })
         }
         val (files, records) = prepare(connection, entry, message)
-        val model = message.model?.let { normalized(connection, it) }
         if (message.compactFirst) {
-            command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), model, SendMode.Queue, idleCompaction = "onReturn"))
+            command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), selection?.invoke(), SendMode.Queue, idleCompaction = "onReturn"))
         }
         return command(
             "", "message.dispatch",
             messageFields(
-                message.messageId, wireText(withAttachmentPrompt(message.text, files.isNotEmpty())), files, records, model,
+                message.messageId, wireText(withAttachmentPrompt(message.text, files.isNotEmpty())), files, records, selection?.invoke(),
                 if (message.compactFirst) SendMode.Queue else message.mode, seed(message), message.freshSession,
             ),
         )
@@ -434,8 +464,9 @@ class Outbox internal constructor(
         // An old list can hide a thread that an earlier attempt already started.
         connection.shell.first { it.live }
         if (entry.threadId in connection.shell.value.threads) return null
-        val (files, records) = prepare(connection, entry, message)
         val model = message.model ?: throw UploadRefusedException(DraftNote.Kind.NoModel)
+        val selection = connection.checkedModel(model, place.projectId)
+        val (files, records) = prepare(connection, entry, message)
         val workspace = resolvePullRequest(connection, switched(connection, place))
         val group = place.group?.takeIf { offered(entry.environmentId).threadGroupsEnabled }
             ?.current(connection.shell.value.threads.values)
@@ -444,7 +475,7 @@ class Outbox internal constructor(
             Launch,
             launchFields(
                 entry.id, entry.threadId, message.messageId, destination, seed(message),
-                wireText(withAttachmentPrompt(trimMessage(message.text), files.isNotEmpty())), files, records, normalized(connection, model),
+                wireText(withAttachmentPrompt(trimMessage(message.text), files.isNotEmpty())), files, records, selection(),
                 message.runtimeMode ?: connection.config.filterNotNull().first().defaultRuntimeMode(place.projectId), if (message.plan) "plan" else "default",
             ),
         )
@@ -528,20 +559,17 @@ class Outbox internal constructor(
         return stored to rebindRecords(message.records, ids)
     }
 
-    private fun normalized(connection: EnvironmentConnection, model: ModelSelection): ModelSelection =
-        connection.config.value?.let { ModelCatalog.of(it, null, null).normalize(model) } ?: model
-
     private fun seed(message: OutgoingMessage) = titleSeed(message.text, message.files.map { Attachment(if (it.image) "image" else "file", it.id, it.name, it.mimeType, it.sizeBytes) })
 
     /** Nothing written is ever lost: a refused message goes back to where it came from, with the reason. */
-    private suspend fun refuse(connection: EnvironmentConnection, entry: Outgoing, reason: DraftNote) {
+    private suspend fun refuse(connection: EnvironmentConnection, entry: Outgoing, reason: DraftNote, receipt: String? = null) {
         val message = entry.message
         if (message == null) {
             _entries.update { list -> list.map { if (it.id == entry.id) it.copy(refusal = reason.text) else it } }
             persist()
             return
         }
-        refused[entry.id] = reason.text
+        refused[entry.id] = receipt ?: reason.text
         var why = reason
         if (message.place == null && connection.shell.value.threads[entry.threadId].let { it == null || it.deletedAt != null }) {
             // Archived threads leave the list too, so the machine is asked before a thread counts as deleted.

@@ -56,7 +56,7 @@ internal class OnePage : Navigator, AutoCloseable {
                 CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides this) { SheetHost(SheetStack()) { content() } }
             }
         }
-        turn()
+        frames()
     }
 
     fun views(view: View = controller.get().window.decorView): List<View> =
@@ -71,11 +71,19 @@ internal class OnePage : Navigator, AutoCloseable {
         generateSequence(found) { it.parent }.firstNotNullOf { it.config.getOrNull(SemanticsActions.OnClick)?.action }()
     }
 
-    fun turn(pictures: Int = 40) = repeat(pictures) {
+    /**
+     * Moves the page and its clock on by as many [pictures], as fast as this computer can. Animations, delays and effects
+     * all go by that clock. For what the disk or another thread brings, wait with [until].
+     */
+    fun frames(pictures: Int = 40) = repeat(pictures) {
         Snapshot.sendApplyNotifications()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
         views().filterIsInstance<RootForTest>().forEach { it.measureAndLayoutForTest() }
-        // The disk and other threads have their turn too.
+    }
+
+    /** As [frames], and the disk and other threads have their turn after each. */
+    fun turn(pictures: Int = 40) = repeat(pictures) {
+        frames(1)
         Thread.sleep(4)
     }
 
@@ -85,8 +93,8 @@ internal class OnePage : Navigator, AutoCloseable {
         while (!met() && System.currentTimeMillis() < end) turn(4)
     }
 
-    fun leave() { controller.pause().stop(); turn() }
-    fun returnToPage() { controller.restart().start().resume().visible(); turn() }
+    fun leave() { controller.pause().stop(); frames() }
+    fun returnToPage() { controller.restart().start().resume().visible(); frames() }
 
     override fun close() {
         scope.cancel()

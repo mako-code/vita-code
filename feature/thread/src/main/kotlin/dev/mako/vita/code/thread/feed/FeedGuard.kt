@@ -157,17 +157,21 @@ private fun buildingEnded() = Recomposer.runningRecomposers.value.any { it.error
 internal fun Rescue(guard: FeedGuard) {
     val activity = LocalActivity.current
     DisposableEffect(guard, activity) {
-        val restart = { if (activity != null) Handler(Looper.getMainLooper()).post { activity.recreate() } }
+        val restart: () -> Unit = {
+            if (activity != null) Handler(Looper.getMainLooper()).post {
+                if (!activity.isDestroyed && !activity.isFinishing) activity.recreate()
+            }
+        }
         val rescue = { error: Throwable -> guard.failed(error) }
         if (activity != null) {
-            guard.begin { restart() }
+            guard.begin(restart)
             CrashLog.rescue = rescue
         }
         onDispose {
-            if (CrashLog.rescue === rescue) {
-                CrashLog.rescue = null
-                guard.restart = null
-            }
+            // The incoming page can own crash recovery before the outgoing one is disposed.
+            // Each registration releases only the callbacks it installed.
+            if (CrashLog.rescue === rescue) CrashLog.rescue = null
+            if (guard.restart === restart) guard.restart = null
         }
     }
 }

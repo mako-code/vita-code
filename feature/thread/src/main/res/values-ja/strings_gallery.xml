@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">画像はまだありません</string>
     <string name="thread_gallery_none_detail">エージェントが撮影、表示、確認したスクリーンショットや動画がここに表示されます。</string>
     <string name="thread_gallery_in_chat">チャットで表示</string>
-    <string name="thread_gallery_gone">コンピューターにもうありません</string>
-    <string name="thread_gallery_copy">この画像は%1$sにもうありません。これはこのスマートフォンにある小さいコピーです。</string>
+    <string name="thread_gallery_copy">保存済みのプレビューを表示しています。%1$s から元の画像を読み込めませんでした。</string>
     <string name="thread_gallery_away">%1$sは接続されていません。このスマートフォンで以前に表示したものを表示しています。</string>
     <string name="thread_gallery_older">以前のチャットも探す</string>
     <string name="thread_gallery_looking">チャットを探しています</string>
@@ -20,7 +19,7 @@
         <item quantity="other">似ている画像%1$d枚</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="other">画像%1$d枚はコンピューターにもうありません</item>
+        <item quantity="other">画像%1$d枚を表示できません</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="other">画像%1$d枚をすべて表示</item>

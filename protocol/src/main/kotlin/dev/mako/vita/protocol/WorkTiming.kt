@@ -31,12 +31,12 @@ fun formatWorkDuration(durationMs: Long): String {
 }
 
 /** A length of time in at most two units: "5s", "3m 5s" or "1h 2m". */
-fun formatDuration(ms: Long): String {
+fun formatDuration(ms: Long, ticking: Boolean = false): String {
     val seconds = (ms / 1000).coerceAtLeast(0)
     return when {
-        seconds < 60 -> threadWords.time(null, null, seconds)
-        seconds < 3600 -> threadWords.time(null, seconds / 60, seconds % 60)
-        else -> threadWords.time(seconds / 3600, seconds % 3600 / 60, null)
+        seconds < 60 -> threadWords.time(null, null, seconds, ticking)
+        seconds < 3600 -> threadWords.time(null, seconds / 60, seconds % 60, ticking)
+        else -> threadWords.time(seconds / 3600, seconds % 3600 / 60, null, ticking)
     }
 }
 

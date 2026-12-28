@@ -352,7 +352,7 @@
     <string name="composer_not_started">タスクを開始できませんでした</string>
     <string name="composer_not_started_kept">テキストとファイルは残っています。</string>
     <string name="composer_what_should_happen">何をしますか？</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">エージェントはコンピューター上で作業します。始めるにはコンピューターをペアリングしてください。</string>
+    <string name="composer_pair_instructions">T3 Code の QR コードを読み取るか、ペアリングリンクを貼り付けてください。</string>
     <string name="composer_did_not_answer_in_time">%1$s が時間内に応答しませんでした。</string>
     <string name="composer_could_not_start_without_a_project">プロジェクトなしで開始できませんでした。%1$s</string>
     <string name="composer_choose_a_project_first">先にプロジェクトを選択してください。</string>
@@ -369,6 +369,10 @@
     <string name="composer_project">プロジェクト</string>
     <string name="composer_computer_2">コンピューター</string>
     <string name="composer_model_3">モデル</string>
+    <string name="composer_permissions">権限</string>
+    <string name="composer_mode_asks">毎回確認</string>
+    <string name="composer_mode_edits">編集を許可</string>
+    <string name="composer_mode_auto">自動</string>
     <string name="composer_what_the_agent_may_do">エージェントに許可すること</string>
     <string name="composer_unfolded">展開中</string>
     <string name="composer_folded">折りたたみ中</string>
@@ -672,6 +676,7 @@
     <string name="composer_left_until">%2$s まで残り %1$s</string>
     <string name="composer_send_later">後で送信</string>
     <string name="composer_when_should_it_start">いつ開始しますか？</string>
+    <string name="composer_live_progress">リアルタイムの進捗</string>
     <string name="composer_now">今すぐ</string>
     <string name="composer_when_back">%1$s が復帰したら</string>
     <string name="composer_choose_a_time">時刻を選ぶ</string>

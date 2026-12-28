@@ -10,14 +10,14 @@
     <string name="composer_recent_models">Recent</string>
     <string name="composer_other_models">Other models</string>
     <string name="composer_applies_task">Changes apply to this task.</string>
-    <string name="composer_applies_next">Changes apply from your next message on, not to the current run.</string>
+    <string name="composer_applies_next">Changes start with your next message.</string>
     <string name="composer_applies_queued">Model options apply to this queued message. Permissions and planning apply from your next message on.</string>
     <string name="composer_reset_overrides">Reset overrides</string>
     <string name="composer_changed_from">Changed from %1$s</string>
     <string name="composer_show_changes">Show changes</string>
     <string name="composer_original">Original</string>
     <string name="composer_suggested">Suggested</string>
-    <string name="composer_apply">Apply</string>
+    <string name="composer_use_suggestion">Use suggestion</string>
     <string name="composer_use_original">Use original</string>
     <string name="composer_mode_words">Speech to text</string>
     <string name="composer_mode_sound">Audio attachment</string>

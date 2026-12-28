@@ -136,9 +136,13 @@ internal class NewThreadSmallTest : WritingTest() {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)) { NewThreadScreen(Route.NewThread(host.id, "p")) }
         }
         until("the choices", 8_000) { sees("Project: ") && sees("Start: Now") }
+        until("the draft has focus") { writesIn() == "" && asksForKeyboard }
         type("Make the settings page scroll as smoothly as the list does, and check it on the phone"); turn(500); shot("new-large"); keyboard(true); turn(500); shot("new-large-keyboard")
         assertTrue("they can be touched", canTap(words().first { it.startsWith("Project: ") }))
         assertEquals("each only once", 1, words().count { it.startsWith("Start: ") })
+        closeKeyboard()
+        keyboard(false)
+        assertFalse("resizing does not ask for the keyboard again", asksForKeyboard)
     }
 }
 

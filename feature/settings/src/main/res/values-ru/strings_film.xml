@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_film">Вступительный фильм</string>
-    <string name="settings_film_detail">Те самые десять секунд в начале</string>
+    <string name="settings_film_detail">Повторить заставку</string>
 </resources>

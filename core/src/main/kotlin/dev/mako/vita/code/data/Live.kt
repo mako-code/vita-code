@@ -14,6 +14,7 @@ import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.decodeDeviceState
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.reduceTerminals
+import dev.mako.vita.protocol.str
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -79,11 +82,16 @@ fun EnvironmentConnection.terminals(): Flow<TerminalList> = flow {
 fun EnvironmentConnection.previewTabs(threadId: String): Flow<PreviewTabs.State> = channelFlow {
     val tabs = PreviewTabs(threadId)
     val refresh = Channel<Unit>(Channel.CONFLATED)
-    suspend fun publish() = send(synchronized(tabs) { tabs.state })
+    val updates = Mutex()
     launch {
         follow("subscribePreviewEvents").catch { if (it !is RpcException) throw it }.collect { event ->
-            val restarted = synchronized(tabs) { event.obj()?.let(tabs::event) } ?: return@collect
-            if (restarted) refresh.trySend(Unit) else publish()
+            val change = event.obj()?.takeIf { it["threadId"].str() == threadId } ?: return@collect
+            updates.withLock {
+                // Until list() replays the early events, publishing a partial set can discard
+                // the viewer that owns an Android file picker result.
+                if (tabs.event(change)) refresh.trySend(Unit)
+                else tabs.state.takeIf { it.loaded }?.let { send(it) }
+            }
         }
     }
     link.map { it == Link.Online }.distinctUntilChanged().collectLatest { online ->
@@ -91,8 +99,10 @@ fun EnvironmentConnection.previewTabs(threadId: String): Flow<PreviewTabs.State>
         while (true) {
             try {
                 val list = call("preview.list", buildJsonObject { put("threadId", threadId) }).obj()
-                if (list != null) synchronized(tabs) { tabs.list(list) }
-                publish()
+                if (list != null) updates.withLock {
+                    tabs.list(list)
+                    send(tabs.state)
+                }
                 refresh.receive()
             } catch (_: IOException) {
                 return@collectLatest

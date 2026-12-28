@@ -20,11 +20,10 @@ class ArchiveBugsTest {
         HomeStage(mac) { ArchiveScreen(Route.Archive("gone")) }.use { stage ->
             stage.watch(600)
             stage.press("Filter and more, on")
-            stage.watch(600)
+            stage.rest(600)
             assertTrue(stage.words().toString(), stage.sees("All computers"))
             stage.press("All computers")
-            stage.watch(300)
-            assertTrue(stage.places(Regex("^Filter and more$")).isNotEmpty())
+            stage.until("the filter is clear") { stage.places(Regex("^Filter and more$")).isNotEmpty() }
         }
     }
 }

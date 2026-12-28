@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">Pokaż wszystkie kroki</string>
     <string name="thread_of_done">Gotowe: %1$s z %2$s</string>
     <string name="thread_steps">Kroki</string>
-    <string name="thread_when_the_agent_writes_itself_a">Gdy agent zapisze sobie listę kroków, pojawi się ona tutaj.</string>
+    <string name="thread_past_steps">Poprzednie kroki</string>
+    <string name="thread_no_steps_for_request">Brak kroków dla tego żądania.</string>
     <string name="thread_done">Gotowe</string>
     <string name="thread_in_progress">W toku</string>
+    <string name="thread_step_last_progress">W toku przy ostatniej aktualizacji</string>
     <string name="thread_not_started">Nierozpoczęte</string>
     <string name="thread_subagent_of">Subagent wątku %1$s</string>
     <string name="thread_no_project">Brak projektu</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Wybierz głos do czytania na głos w ustawieniach.</string>
     <string name="thread_quote_action">Cytuj</string>
     <string name="thread_read_from_here">Czytaj od tego miejsca</string>
-    <string name="thread_your_next_message_hands_this_conversation">Następna wiadomość przekaże tę rozmowę do %1$s.</string>
+    <string name="thread_next_message_to">Następna wiadomość trafi do %1$s.</string>
     <string name="thread_merge_waits">Fork przekazał raport. Agent przeczyta go razem z twoją następną wiadomością.</string>
     <string name="thread_show_fewer_agents">Pokaż mniej agentów</string>
     <string name="thread_jump_to_latest">Przejdź do najnowszych</string>
@@ -780,6 +782,7 @@
     <string name="thread_shared_request">Wspólna prośba</string>
     <string name="thread_agents_active">Aktywne</string>
     <string name="thread_agents_history">Historia</string>
+    <string name="thread_no_agent_history">Żaden agent nie zakończył jeszcze pracy.</string>
     <string name="thread_agents_search">Szukaj agentów</string>
     <string name="thread_agent_brief">Instrukcje zadania</string>
     <string name="thread_navigate">Nawigacja</string>

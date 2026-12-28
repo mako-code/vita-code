@@ -22,22 +22,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.openLink
-import dev.mako.vita.code.data.providers
 import dev.mako.vita.code.ui.Action
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.sign.AgentSign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mako.vita.protocol.ModelSwitch
+import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.ServerProvider
+import dev.mako.vita.protocol.effortChanged
+import dev.mako.vita.protocol.instanceName
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Skeleton
 import dev.mako.vita.code.ui.Text
@@ -48,6 +54,7 @@ import dev.mako.vita.protocol.FeedEntry
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.ThreadReference
 import dev.mako.vita.protocol.ThreadWords
+import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.TurnItem
 import dev.mako.vita.protocol.contextCompactionTokenCounts
@@ -148,21 +155,56 @@ private fun Seam(words: String, much: String?, modifier: Modifier) {
 
 internal data class HandoffSide(val name: String, val sign: AgentSign, val account: String?)
 
-internal fun handoffSide(providers: List<ServerProvider>, instance: String?, model: String?): HandoffSide {
-    val provider = providers.find { it.instanceId == instance }
+/** A configured instance name distinguishes two accounts even if both report the same sign-in type. */
+private fun ServerConfig.accountName(provider: ServerProvider): String {
+    val name = instanceName(provider)
+    val label = provider.auth.label?.takeIf { it.isNotBlank() && '@' !in it }
+    val same = providers.filter { it.instanceId != provider.instanceId && it.driver == provider.driver && instanceName(it) == name }
+    if (same.isEmpty()) return name
+    if (label != null && same.none { it.auth.label == label }) return label
+    return if (same.all { !it.auth.label.isNullOrBlank() && it.auth.label != label }) name else provider.instanceId
+}
+
+internal fun handoffSide(config: ServerConfig?, instance: String?, model: String?): HandoffSide {
+    val provider = config?.providers?.find { it.instanceId == instance }
     val shown = provider?.models?.find { it.slug == model }?.let { it.shortName ?: it.name }
         ?: model?.takeIf { it.isNotBlank() }?.let(::formatModelSlugName)
-    val account = provider?.auth?.label?.takeIf { it.isNotBlank() } ?: provider?.displayName?.takeIf { it.isNotBlank() }
+    val account = provider?.let { config.accountName(it) }
     return HandoffSide(shown ?: account ?: instance ?: say(R.string.thread_another_agent), AgentSign.of(provider?.driver ?: instance), account)
+}
+
+/** Keep the same destination before sending and in the history. Mention an unchanged model only once. */
+internal fun handoffTarget(config: ServerConfig?, change: ModelSwitch): String {
+    val (from, to) = change
+    val side = handoffSide(config, to.instanceId, to.model)
+    return when {
+        side.account == null -> side.name
+        from.model == to.model || side.account == side.name -> side.account
+        else -> "${side.account} · ${side.name}"
+    }
+}
+
+internal fun switchLabel(config: ServerConfig?, change: ModelSwitch): String? {
+    val (from, to) = change
+    if (from.instanceId != to.instanceId) return say(R.string.thread_now_with, handoffTarget(config, change))
+    val provider = config?.providers?.find { it.instanceId == to.instanceId }
+    val model = provider?.models?.find { it.slug == to.model }
+    val name = model?.name ?: formatModelSlugName(to.model)
+    return when {
+        from.model != to.model -> say(R.string.thread_now_with, name)
+        change.effortChanged(model?.options) -> say(R.string.thread_effort_changed_for, name)
+        else -> null
+    }
 }
 
 @Composable
 internal fun Handoff(host: ThreadHost, item: TurnItem, modifier: Modifier) {
     val config by host.connection.config.collectAsStateWithLifecycle()
-    val providers = config.providers()
     val source = item.fromProviderInstanceIds.firstOrNull() ?: item.fromModelSelections.firstOrNull()?.instanceId
-    val from = source?.let { id -> handoffSide(providers, id, item.fromModelSelections.find { it.instanceId == id }?.model) }
-    val to = handoffSide(providers, item.toProviderInstanceId, item.toModel)
+    val from = source?.let { id -> handoffSide(config, id, item.fromModelSelections.find { it.instanceId == id }?.model) }
+    val to = handoffSide(config, item.toProviderInstanceId, item.toModel)
+    val showAccounts = source != item.toProviderInstanceId && from?.account != to.account
+    val sharedModel = showAccounts && from?.name == to.name && from.account != null && to.account != null
     val failed = item.status == "failed"
     val tone = if (failed) Vita.colors.rose else Vita.colors.muted
     val title = when {
@@ -171,30 +213,83 @@ internal fun Handoff(host: ThreadHost, item: TurnItem, modifier: Modifier) {
         else -> ThreadWords.current.contextHandedOff()
     }
     Column(modifier.fillMaxWidth().padding(horizontal = Margin, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, Vita.type.small, color = tone)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            @Composable fun Side(side: HandoffSide) {
-                val account = side.account
-                val show = if (account == null) Modifier else Modifier.press(label = account) { host.navigator.toast(account) }
-                Row(Modifier.weight(1f, fill = false).then(show).heightIn(min = 48.dp).widthIn(min = 48.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(side.sign.path, size = 16.dp, color = if (failed) tone else side.sign.color(Vita.colors.dark) ?: tone)
-                    Text(side.name, Vita.type.small, color = tone, maxLines = 2)
+        val caption = Vita.type.small.copy(textAlign = TextAlign.Center)
+        if (sharedModel && !failed) {
+            HandoffPair(arrow = false) {
+                Text(title, caption, color = tone)
+                Text("·", caption, color = tone)
+                BasicText(to.name, style = caption.copy(color = tone), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            }
+        } else Text(title, caption, color = tone)
+        @Composable fun Side(side: HandoffSide) {
+            val account = side.account
+            val show = if (account == null) Modifier else Modifier.press(label = account) { host.navigator.toast(account) }
+            Row(show.heightIn(min = 48.dp).widthIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(side.sign.path, size = 16.dp, color = if (failed) tone else side.sign.color(Vita.colors.dark) ?: tone)
+                if (sharedModel && account != null) {
+                    BasicText(account, style = Vita.type.label.copy(color = if (failed) tone else Vita.colors.ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                } else Column {
+                    BasicText(side.name, style = Vita.type.small.copy(color = tone), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                    if (showAccounts && account != null && account != side.name) {
+                        BasicText(account, style = Vita.type.tiny.copy(color = Vita.colors.muted), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                    }
                 }
             }
-            if (from != null) {
-                Side(from)
-                Icon(Icons.Next, size = 14.dp, color = tone)
-            }
+        }
+        if (from == null) Side(to) else HandoffPair(arrow = true) {
+            Side(from)
+            Icon(Icons.Next, size = 14.dp, color = tone)
             Side(to)
         }
     }
+}
+
+/** Give both names their natural width. If they cannot share a line, keep the direction of the handoff clear. */
+@Composable
+private fun HandoffPair(arrow: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { parts, constraints ->
+        val (before, separator, after) = parts.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val gap = (if (arrow) 8.dp else 4.dp).roundToPx()
+        val width = before.width + after.width + separator.width + 2 * gap
+        if (width <= constraints.maxWidth) {
+            val height = maxOf(before.height, separator.height, after.height)
+            layout(width, height) {
+                before.placeRelative(0, (height - before.height) / 2)
+                separator.placeRelative(before.width + gap, (height - separator.height) / 2)
+                after.placeRelative(width - after.width, (height - after.height) / 2)
+            }
+        } else {
+            val wide = maxOf(before.width, after.width)
+            val turn = if (layoutDirection == LayoutDirection.Rtl) -90f else 90f
+            layout(wide, before.height + after.height) {
+                before.placeRelative(if (arrow) 0 else (wide - before.width) / 2, 0)
+                if (arrow) separator.placeRelativeWithLayer(1.dp.roundToPx(), before.height - separator.height / 2) { rotationZ = turn }
+                after.placeRelative(if (arrow) 0 else (wide - after.width) / 2, before.height)
+            }
+        }
+    }
+}
+
+/** Attribute a failure to its own run, even after the composer has moved to the next account. */
+internal fun failureAccount(config: ServerConfig?, state: ThreadState, item: TurnItem): String? {
+    if (config == null) return null
+    val id = item.providerInstanceId ?: item.runId?.let { runId ->
+        val run = state.runs.lastOrNull { it.id == runId }
+        run?.providerInstanceId ?: run?.modelSelection?.instanceId
+    } ?: return null
+    val provider = config.providers.find { it.instanceId == id } ?: return null
+    if (config.providers.none { it.driver == provider.driver && it.instanceId != id }) return null
+    return config.accountName(provider)
 }
 
 @Composable
 private fun Failure(host: ThreadHost, step: FeedActivity, modifier: Modifier) {
     val colors = Vita.colors
     val item = step.item
+    val config by host.connection.config.collectAsStateWithLifecycle()
+    val account = remember(host, config, item) { failureAccount(config, host.states.value, item) }
+    fun attributed(label: String) = if (account == null) label else "$account · $label"
     val failure = item.failure.obj()
     val limited = failure?.get("class").str() == "usage_limit"
     val reset = failure?.get("resetAt").str()?.let { runCatching { Instant.parse(it) }.getOrNull() }
@@ -203,10 +298,10 @@ private fun Failure(host: ThreadHost, step: FeedActivity, modifier: Modifier) {
         if (limited) {
             val zone = ZoneId.systemDefault().getDisplayName(TextStyle.SHORT, Locale.getDefault())
             val words = if (reset == null) say(R.string.thread_usage_limit_reached) else say(R.string.thread_usage_limit_reached_retry_after, timeLabel(reset.toEpochMilli()), zone)
-            Text(words, Vita.type.small, color = colors.amber)
+            Text(attributed(words), Vita.type.small, color = colors.amber)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(step.summary, Vita.type.label, Modifier.weight(1f), color = colors.rose)
+                Text(attributed(step.summary), Vita.type.label, Modifier.weight(1f), color = colors.rose)
                 Text(timeLabel(step.createdAt), Vita.type.small, color = colors.faint)
             }
             Text(step.detail.orEmpty(), Vita.type.small, color = colors.muted)
@@ -407,4 +502,3 @@ internal fun timeLabel(at: Long): String {
     val date = if (isToday(at)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
     return DateUtils.formatDateTime(Language.context, at, DateUtils.FORMAT_SHOW_TIME or date)
 }
-

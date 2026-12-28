@@ -202,9 +202,12 @@ class AgentQuestionsTest {
 
     @Test fun `no order of lines is too much for it`() {
         val lines = listOf("", "## Which one?", "**Which one?**", "## Summary", "**Option A**", "- One?", "- Two", "  - under it", "   more of it", "Words. Or not?", "Words:", "> said", "```", "1.", "**?**")
-        for (a in lines) for (b in lines) for (c in lines) for (d in lines) {
-            val answer = listOf(a, b, c, d, "", "Is it? Or not?").joinToString("\n")
-            runCatching { AgentQuestions.find(answer) }.onFailure { throw AssertionError(answer, it) }
+        // Every order there is, some of them on each core.
+        lines.parallelStream().forEach { a ->
+            for (b in lines) for (c in lines) for (d in lines) {
+                val answer = listOf(a, b, c, d, "", "Is it? Or not?").joinToString("\n")
+                runCatching { AgentQuestions.find(answer) }.onFailure { throw AssertionError(answer, it) }
+            }
         }
     }
 

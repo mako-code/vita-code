@@ -4,12 +4,12 @@ import android.app.Application
 import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.PorterDuff
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.testing.setTestContent
 import dev.mako.vita.code.ui.dock.Knob
 import dev.mako.vita.code.ui.dock.Signs
 import dev.mako.vita.code.ui.dock.dockKnob
@@ -48,6 +49,7 @@ import dev.mako.vita.code.ui.motion.StageHost
 import dev.mako.vita.code.ui.motion.rememberStage
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -57,6 +59,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
@@ -69,7 +72,9 @@ import kotlin.math.abs
 @Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DockStageTest {
-    private lateinit var activity: ComponentActivity
+    private lateinit var controller: ActivityController<ComponentActivity>
+    private val activity get() = controller.get()
+    @After fun end() { if (::controller.isInitialized) controller.pause().stop().destroy() }
     private lateinit var stage: Stage<String>
     private var composed = 0
     private var measured = 0
@@ -103,12 +108,15 @@ class DockStageTest {
     @androidx.compose.runtime.Composable
     private fun Send(modifier: Modifier) = Box(modifier.padding(4.dp).dockKnob(remember { Knob(Color.White, Color.Black, Signs.arrow, 40.dp, 20.dp, 9.5.dp) }).size(48.dp), Alignment.Center) { Box(Modifier.size(40.dp).background(Color.White, CircleShape)) }
 
+    private var sheet: Bitmap? = null
+
     /** What the bar shows in its lower 48 dp: how much of it is white, and how much differs from its ground at all. */
     private fun seen(): Pair<Int, Int> {
         val root = activity.window.decorView
-        val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(picture))
         val card = card()
+        val picture = sheet ?: Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { sheet = it }
+        // All of it draws, and only the bar is filled in.
+        root.draw(Canvas(picture).apply { clipRect(card.left, card.top, card.right, card.bottom); drawColor(0, PorterDuff.Mode.CLEAR) })
         var white = 0
         var signs = 0
         val ground = picture.getPixel(card.center.x.toInt(), (card.bottom - 3 * density).toInt())
@@ -127,9 +135,9 @@ class DockStageTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         activity.actionBar?.hide()
-        activity.setContent {
+        activity.setTestContent {
             VitaTheme(true) {
                 stage = rememberStage({ it == "new" })
                 DockHost(stage) {

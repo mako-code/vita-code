@@ -34,8 +34,8 @@ internal class ThreadPages(private val cache: ThreadCache, private val pause: Lo
             val ended = finished.next(shell.threads.values.filter { it.lineage.listed && it.archivedAt == null && it.deletedAt == null }, connection.serverNow())
             if (ended.isEmpty()) return@collect
             // Out of sight there is time, and a thread that ends three times meanwhile is fetched once.
-            withTimeoutOrNull(gather) { connection.alertnesss.first { it == Alertness.Awake } }
-            connection.alertnesss.first { it != Alertness.Asleep }
+            withTimeoutOrNull(gather) { connection.alertnessFlow.first { it == Alertness.Awake } }
+            connection.alertnessFlow.first { it != Alertness.Asleep }
             // What is on screen goes first.
             delay(pause)
             // One that works again is saved when it ends.

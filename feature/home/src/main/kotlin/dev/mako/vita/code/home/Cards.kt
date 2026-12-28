@@ -32,8 +32,8 @@ internal fun Modifier.onCard(place: CardPlace?, tiled: Boolean = true): Modifier
 
 /** The same for a row of one of the [cards] of a list whose rows move. */
 @Composable
-internal fun Modifier.onCard(cards: ListCards, key: String, place: CardPlace?, tiled: Boolean = true): Modifier =
-    if (place == null) this else cardPart(cards, key, if (tiled) CardText + TextInset else CardText, CardText)
+internal fun Modifier.onCard(cards: ListCards, key: String, place: CardPlace?, tiled: Boolean = true, clear: Boolean = false): Modifier =
+    if (place == null) this else cardPart(cards, key, if (tiled) CardText + TextInset else CardText, CardText, clear = clear)
 
 /** The part of a card one row covers, as `listCard` draws it. */
 internal data class CardShape(val place: CardPlace) : Shape {

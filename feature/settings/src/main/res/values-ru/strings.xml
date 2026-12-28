@@ -65,10 +65,6 @@
     <string name="settings_workspace">Рабочая область</string>
     <string name="settings_workspace_local">Текущая копия</string>
     <string name="settings_workspace_worktree">Новое рабочее дерево</string>
-    <string name="settings_permissions">Разрешения</string>
-    <string name="settings_mode_asks">Сначала спрашивает</string>
-    <string name="settings_mode_edits">Правит сам</string>
-    <string name="settings_mode_auto">Авто</string>
     <string name="settings_mode_limited">%1$s ограничивает треды режимом «%2$s».</string>
     <string name="settings_streaming">Показывать ответы</string>
     <string name="settings_streaming_paragraph">По абзацам</string>
@@ -655,7 +651,7 @@
     <string name="settings_swipe_copy">Копировать тред</string>
     <string name="settings_swipe_unread">Отметить непрочитанным</string>
     <string name="settings_swipe_snooze">Отложить</string>
-    <string name="settings_about_what">Vita Code связывает этот телефон с T3 Code на ваших компьютерах.</string>
+    <string name="settings_about_what">Vita Code — альтернативный клиент T3 Code для Android. Подключается к компьютеру напрямую или через T3 Connect.</string>
     <string name="settings_about_unofficial">Это неофициальное независимое приложение. T3 Tools, Inc. его не создавала, не одобряла и не поддерживает. T3 Code и T3 Connect — названия T3 Tools, Inc.</string>
     <string name="settings_app_version">Версия</string>
     <string name="settings_storage">Хранилище</string>
@@ -1120,8 +1116,18 @@
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Как в системе</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Помощь с текстом</string>
-    <string name="settings_terms_help">улучшить текст,переписать,набросать ответ,ввести в курс дела,итоги,сводка,ход работы,модель,усилие,ии,ассистент,вспомогательные треды</string>
+    <string name="settings_helpers_enable">Включить помощников</string>
+    <string name="settings_helpers_conversations">Беседы</string>
+    <string name="settings_helpers_workspace">Рабочая область</string>
+    <string name="settings_helpers_personal">Персонализация</string>
+    <string name="settings_helpers_app">Приложение</string>
+    <string name="settings_helpers_total">Всего</string>
+    <string name="settings_helpers_tokens">Токены</string>
+    <string name="settings_helpers_cost">Стоимость API</string>
+    <string name="settings_helpers_requests">Запросы</string>
+    <string name="settings_helpers_note">Если число токенов неизвестно, оно оценивается по размеру текста. Стоимость рассчитана по недавним ценам моделей на каждом компьютере. Прочерк означает отсутствие данных, дробь — долю учтённых запросов. Это не счёт.</string>
+    <string name="settings_page_help">Помощники</string>
+    <string name="settings_terms_help">Помощь с текстом,Токены,Стоимость API,Запросы,улучшить текст,переписать,набросать ответ,ввести в курс дела,итоги,сводка,ход работы,модель,усилие,ии,ассистент,вспомогательные треды</string>
     <string name="settings_help_nobody">Сейчас ни один компьютер не может помочь</string>
     <string name="settings_help_nobody_detail">Подключите компьютер, на котором этому телефону можно начинать работу.</string>
     <string name="settings_help_runs_on">Работает на %1$s под вашей учётной записью</string>
@@ -1137,7 +1143,7 @@
     <string name="settings_help_pace">Как часто</string>
     <string name="settings_help_every_minute">Каждую минуту</string>
     <string name="settings_help_polish">Улучшить текст</string>
-    <string name="settings_help_polish_detail">Удерживайте «Отправить», и ваши слова станут ясными. Вы увидите их до отправки.</string>
+    <string name="settings_help_polish_detail">Удерживайте кнопку отправки, чтобы проверить отредактированный запрос перед отправкой.</string>
     <string name="settings_help_polish_sent">Ваш текст и последние промпты в этом проекте. Для ответа вместо них отправляется конец треда.</string>
     <string name="settings_help_reply">Набросать ответ</string>
     <string name="settings_help_reply_detail">Пишет ваше следующее сообщение. Сначала вы его видите и отправляете сами.</string>
@@ -1148,7 +1154,7 @@
     <string name="settings_help_recap_detail">Кратко подводит итог каждого завершённого хода.</string>
     <string name="settings_help_recap_sent">Ваш промпт, шаги агента и его последний ответ в этом ходе.</string>
     <string name="settings_help_progress">Ход работы</string>
-    <string name="settings_help_progress_detail">Одной строкой говорит, чем занят работающий агент.</string>
+    <string name="settings_help_progress_detail">Показывает сводку в чате по ходу работы. Если агент поделится планом, шаги будут доступны и без сводки.</string>
     <string name="settings_help_progress_sent">Ваш промпт и краткий журнал текущего хода.</string>
     <string name="settings_help_summary">Сводки в уведомлениях</string>
     <string name="settings_help_summary_detail">Одно предложение вместо всего ответа агента.</string>

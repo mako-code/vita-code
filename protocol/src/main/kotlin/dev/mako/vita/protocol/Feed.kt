@@ -1,14 +1,17 @@
 package dev.mako.vita.protocol
 
+import java.util.IdentityHashMap
+
 /**
- * Remembers what it worked out for rows that did not change, so a growing answer costs the same in a
- * long conversation as in a short one. One per open conversation, used from one thread at a time.
+ * Reuses unchanged rows when an answer grows. Keeps only the latest set of source rows and visible
+ * groups. One per open conversation, used from one thread at a time.
  */
 class FeedCache {
-    internal class Built(val row: TimelineRow, val attemptId: String?, val parts: List<Part>)
+    internal class Built(val attemptId: String?, val parts: List<Part>)
 
-    internal var parts = HashMap<String, Built>()
-    internal var rows = HashMap<String, PresentedGroup>()
+    // Only the very same immutable row can reuse its presentation. An edit keeps its ID.
+    internal var parts = IdentityHashMap<TimelineRow, Built>()
+    internal var rows: Map<String, PresentedGroup> = emptyMap()
 
     internal class PresentedGroup(val key: Any, val rows: List<FeedEntry>)
 }
@@ -37,7 +40,7 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
     }
     val attempts = Attempts(state)
     val before = cache.parts
-    val next = HashMap<String, FeedCache.Built>(state.rows.size * 2)
+    val next = IdentityHashMap<TimelineRow, FeedCache.Built>(state.rows.size)
     val parts = ArrayList<Part>(state.rows.size)
     for (row in state.rows) {
         val item = row.item
@@ -49,12 +52,11 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
             if (item.messageId in answered && answered[item.messageId] == item.runId) continue
         }
         if (item.type == "run_interrupt_result" && item.runId in compactPrompts && item.runId in compacted) continue
-        val key = "${row.sourceThreadId}/${row.sourceItemId}"
         val attempt = attempts.of(item)
-        val known = before[key]?.takeIf { it.row === row && it.attemptId == attempt }
-            ?: FeedCache.Built(row, attempt, partsOf(row, attempt))
-        next[key] = known
-        parts += known.parts
+        val known = before[row]?.takeIf { it.attemptId == attempt }
+            ?: FeedCache.Built(attempt, partsOf(row, attempt))
+        next[row] = known
+        if (known.parts.size == 1) parts += known.parts[0] else parts += known.parts
     }
     cache.parts = next
     val active = state.attempts.lastOrNull { it.status == "running" }?.id
@@ -165,7 +167,10 @@ private fun grouped(parts: List<Part>, delegated: Map<String, Set<String>>, acti
 }
 
 /** The run to present as the latest, and what its agent program is up to. */
-fun ThreadState.feedRun(providerNames: Map<String, Pair<String, String?>> = emptyMap()): FeedRun? {
+fun ThreadState.feedRun(
+    providerNames: Map<String, Pair<String, String?>> = emptyMap(),
+    plans: ThreadPlans? = null,
+): FeedRun? {
     val run = newestRun { it.active } ?: limitedRun() ?: latestRun() ?: return null
     val turn = if (!run.active || run.activeAttemptId == null) null else {
         providerTurns.filter { it["runAttemptId"].str() == run.activeAttemptId }.maxByOrNull { it["ordinal"].long() ?: 0 }?.get("status").str()
@@ -173,10 +178,20 @@ fun ThreadState.feedRun(providerNames: Map<String, Pair<String, String?>> = empt
     val session = providerSessions.lastOrNull { it["providerInstanceId"].str() == run.providerInstanceId }
     val phase = session?.get("startupPhase").str()?.takeIf { session?.get("startupPhaseThreadId").str().let { it == null || it == thread["id"].str() } }
     val live = session?.get("status").str() in setOf("ready", "running", "waiting")
-    val answered = items.any { it.runId == run.id && it.providerTurnId != null && it.type != "user_message" }
     val starts = when (turn) {
-        null -> (run.status == "starting" || run.status == "running") && (phase != null || !live)
-        "pending", "running" -> phase != null && !answered
+        null -> when {
+            run.status != "starting" && run.status != "running" -> false
+            phase != null -> true
+            live -> false
+            // Some computers omit the session. Don't guess "Starting" over work on this turn.
+            run.status == "running" && session == null ->
+                subagents.none { it.runId == run.id && isActiveSubagentStatus(it.status) } &&
+                    (plans ?: ThreadPlans.read(this)).active == null
+            else -> true
+        }
+        "pending", "running" -> phase != null && items.none {
+            it.runId == run.id && it.providerTurnId != null && it.type != "user_message"
+        }
         else -> false
     }
     val (driver, name) = providerNames[run.providerInstanceId] ?: (session?.get("driver").str().orEmpty() to null)
@@ -218,8 +233,10 @@ private fun ThreadState.limitedRun(): Run? {
 fun ThreadState.workingSince(): Long? = newestRun { it.active }?.let { it.workStartedAt ?: it.startedAt ?: it.requestedAt } ?: runlessWorkSince()
 
 /** An agent's own subagent threads have no runs. Their work hangs on one root step. */
+fun ThreadState.runlessRoot(): ExecutionNode? = nodes.lastOrNull { it.kind == "root_turn" && it.runId == null }
+
 fun ThreadState.runlessWorkSince(): Long? {
     if (thread["lineage"].obj()?.get("relationshipToParent").str() != "subagent" || thread["creationSource"].str() != "provider") return null
-    val root = nodes.lastOrNull { it.kind == "root_turn" && it.runId == null } ?: return null
+    val root = runlessRoot() ?: return null
     return root.startedAt.takeIf { root.status == "pending" || root.status == "running" || root.status == "waiting" }
 }

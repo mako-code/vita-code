@@ -6,7 +6,6 @@ import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.TaskPlace
 import dev.mako.vita.protocol.pairingTarget
 import dev.mako.vita.protocol.str
-import java.security.Security
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +40,7 @@ class TaskRightsTest {
 
     @Before
     fun begin() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         graph = Graph(RuntimeEnvironment.getApplication(), scope)
         host = runBlocking { graph.environments.connections.first { it != null }; graph.environments.pair(pairingTarget(mac.url, "ABCDEFGHJKLM")) }
         runBlocking { withTimeout(15_000) { host.link.first { it == Link.Online }; host.scopes.first { it != null } } }

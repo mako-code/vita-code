@@ -133,7 +133,7 @@ internal class Cloth(moment: Float, /** The questions that were asked before it 
         if (pull?.busy == true) pose.runAt = RunFrom else pose.run = 0f
     }
 
-    /** One frame on. It moves for as long as somebody sees it: a wave that stands looks broken, also when nobody works. */
+    /** Advance an active wave by the time supplied by the motion clock. */
     fun go(seconds: Float, leanNow: Float, touch: WaveTouch?, pull: WavePull?) {
         val look = look ?: return
         lean = leanNow
@@ -149,7 +149,7 @@ internal class Cloth(moment: Float, /** The questions that were asked before it 
         pose.dust = pose.dust.toward(look.particles, 6f, seconds)
         pose.wide = pose.wide.toward(look.ribbon, 6f, seconds)
         val held = touch?.held == true
-        if (held && touch != null) {
+        if (held) {
             // It comes up where the finger is, and from then on it goes along with it.
             if (pose.touch == 0f) hold(touch)
             pose.touchAt = pose.touchAt.toward(touch.at, 20f, seconds)
@@ -216,8 +216,8 @@ private const val Moment = 5f
  * The app's wave, which is always a measure: [energy] is how much is going on, from 0, where it swings along calmly,
  * to 1, where it is high, quick and full of particles. While something [waits] for the user it swells in its waiting
  * color at [waitsAt], from 0 at the start to 1. Its colors and its shape are its own, whatever the app looks like, and
- * it glides from one [look] to the next. It never stands while it is seen, except for people who turned animations off
- * and while it is not [running]. It begins at any [moment] of its way. A tall one lies behind a headline: it rests once
+ * it glides from one [look] to the next. An idle header settles in Automatic mode. It wakes for input or work.
+ * It begins at any [moment] of its way. A tall one lies behind a headline: it rests once
  * that has left the screen, and rises under a finger. A [body] is shared with another page, and moved where this one [leads].
  * With the one color it lies [on] and no round corner cut out of it, it can go on while the page stands still (see [Below]), as long as it is [whole]: nothing
  * that it is in is see-through. Where it [lands] the mark of the app becomes it as the app opens.
@@ -245,9 +245,15 @@ fun Wave(
     fun touch() = hero.touch.takeIf { tall }
     fun pull() = hero.pull.takeIf { tall }
     fun place() { cloth.waitsAt = touch()?.overList(waitsNow) ?: waitsNow }
-    val flow = rememberFlow({ runs && !(tall && hero.there(gone) <= 0f) }) {
+    val quiet = on != null && energy == 0f && !waits
+    val flow = rememberFlow({
+        runs && !(tall && hero.there(gone) <= 0f) && !(quiet && Beat.of.wavePaused)
+    }) { seconds ->
+        val finger = touch()
+        val pulling = pull()
+        val speed = if (on == null) 1f else Beat.of.waveSpeed(quiet && finger?.held != true && pulling?.busy != true)
         place()
-        cloth.go(it, leans(), touch(), pull())
+        cloth.go(seconds * speed, leans(), finger, pulling)
         own.goesOn()
         true
     }

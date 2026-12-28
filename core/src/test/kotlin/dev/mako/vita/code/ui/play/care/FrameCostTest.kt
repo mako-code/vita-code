@@ -74,6 +74,8 @@ class FrameCostTest {
                 val used = (threads.getThreadAllocatedBytes(Thread.currentThread().id) - before) / 60
                 if (time > 0) seconds[second] = minOf(seconds[second], used)
             }
+            // More samples can only lower each minimum. Stop once every second has passed.
+            if (seconds.all { it <= MaxBytes }) break
         }
         return seconds.max()
     }
@@ -82,8 +84,11 @@ class FrameCostTest {
     fun `a frame makes nothing anew`() {
         val costs = Pet.entries.associateWith { pet -> all.associate { it.name to cost(pet, it) } }
         println("bytes a frame $costs")
-        assertEquals("", costs.flatMap { (pet, all) -> all.filterValues { it > 8 }.map { "$pet $it" } }.joinToString())
+        assertEquals("", costs.flatMap { (pet, all) -> all.filterValues { it > MaxBytes }.map { "$pet $it" } }.joinToString())
     }
 
-    private companion object { const val Seconds = 5 }
+    private companion object {
+        const val Seconds = 5
+        const val MaxBytes = 8
+    }
 }

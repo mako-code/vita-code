@@ -118,7 +118,7 @@ internal fun ThreadItem(row: ThreadRow, parts: HomeParts, modifier: Modifier = M
                     }
                 }
                 .clearAndSetSemantics {
-                    contentDescription = row.spoken(parts.store.facts.plan(row.key))
+                    contentDescription = row.spoken(parts.store.facts.progress[row.key, row.runId]?.plan)
                     if (selecting) selected = chosen
                     role = Role.Button
                     onClick(tap) { if (selecting) ui.toggle(row.key) else open(); true }

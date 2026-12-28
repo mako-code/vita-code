@@ -2,7 +2,6 @@ package dev.mako.vita.code.thread
 
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -27,7 +26,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +51,6 @@ import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.OnPicture
 import dev.mako.vita.code.ui.theme.Vita
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /** So long the controls stay over a film that plays. */
 private const val ChromeMs = 3_000L
@@ -63,11 +60,8 @@ private const val ChromeMs = 3_000L
 internal fun FilmView(host: ThreadHost, clip: Clip) {
     val parts = host.mediaParts
     val playback = parts.playback
-    val scope = rememberCoroutineScope()
-    val open = remember { Animatable(0f) }
+    val open = rememberCoverMotion { if (parts.film === clip) parts.film = null }
     var chrome by remember { mutableStateOf(true) }
-    var leaving by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { open.animateTo(1f, Springs.spatial()) }
     // One that has ended begins again.
     LaunchedEffect(clip.key) { if (!playback.holds(clip.key) || playback.ended) playback.toggle(clip) }
     val poster = remember(clip.key) { parts.posters[clip.key]?.let { Posters.kept[it] } }
@@ -76,17 +70,8 @@ internal fun FilmView(host: ThreadHost, clip: Clip) {
     /** A service such as Switch Access asked for the controls. It goes through them at its own pace, until a finger comes back. */
     var asked by remember { mutableStateOf(false) }
     FollowPlayback(playback, clip.key)
-    fun leave() {
-        if (leaving) return
-        leaving = true
-        scope.launch {
-            open.animateTo(0f, Springs.settle())
-            if (parts.film === clip) parts.film = null
-        }
-    }
-    Cover(host, darkBars = true, { leave() }) {
+    Cover(host, darkBars = true, { open.leave() }) {
         val view = LocalView.current
-        // The cover is a window of its own, with its own place for menus.
         val menus = LocalMenus.current
         val services = LocalAccessibilityManager.current
         val keyboard = LocalInputModeManager.current.inputMode == InputMode.Keyboard
@@ -128,10 +113,10 @@ internal fun FilmView(host: ThreadHost, clip: Clip) {
             if (problem != null) Text(problem, Vita.type.body, Modifier.padding(32.dp), color = OnPicture.ink)
             else if (playback.busy) Text(say(R.string.thread_loading), Vita.type.small, color = OnPicture.ink)
             if (playback.ended && problem == null) PlaySign(Modifier.press { playback.toggle(clip) }.semantics { contentDescription = say(R.string.thread_play_2, clip.target.name) })
-            val shown = (chrome || !playback.playing) && !leaving
+            val shown = (chrome || !playback.playing) && !open.leaving
             AnimatedVisibility(shown, Modifier.align(Alignment.TopCenter), enter = fadeIn(Springs.settle()), exit = fadeOut(Springs.quick())) {
                 Row(Modifier.fillMaxWidth().bar(top = true).statusBarsPadding().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(Icons.Close, say(R.string.thread_close), tint = OnPicture.ink, onClick = { leave() })
+                    IconButton(Icons.Close, say(R.string.thread_close), tint = OnPicture.ink, onClick = { open.leave() })
                     Text(clip.target.name, Vita.type.label, Modifier.weight(1f).padding(horizontal = 8.dp), color = OnPicture.ink, maxLines = 1)
                     IconButton(Icons.More, say(R.string.thread_save_or_share), tint = OnPicture.ink) { host.openMediaMenu(clip.target, over = menus) }
                 }

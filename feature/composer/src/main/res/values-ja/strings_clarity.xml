@@ -10,14 +10,14 @@
     <string name="composer_recent_models">最近使用</string>
     <string name="composer_other_models">その他のモデル</string>
     <string name="composer_applies_task">変更はこのタスクに適用されます。</string>
-    <string name="composer_applies_next">変更は次のメッセージから適用されます。現在の実行には適用されません。</string>
+    <string name="composer_applies_next">次のメッセージから適用されます。</string>
     <string name="composer_applies_queued">モデルのオプションはこのキュー内のメッセージに適用されます。権限とプランは次のメッセージから適用されます。</string>
     <string name="composer_reset_overrides">変更をリセット</string>
     <string name="composer_changed_from">変更前: %1$s</string>
     <string name="composer_show_changes">変更を表示</string>
     <string name="composer_original">元の文</string>
     <string name="composer_suggested">提案</string>
-    <string name="composer_apply">適用</string>
+    <string name="composer_use_suggestion">提案を使う</string>
     <string name="composer_use_original">元の文を使う</string>
     <string name="composer_mode_words">音声をテキストに</string>
     <string name="composer_mode_sound">音声の添付</string>

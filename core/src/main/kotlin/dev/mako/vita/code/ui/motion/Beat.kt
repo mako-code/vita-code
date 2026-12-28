@@ -2,22 +2,33 @@ package dev.mako.vita.code.ui.motion
 
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import kotlin.coroutines.resume
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * The frames of everything that goes on without an end. While somebody touches the phone, and a moment after, that is
- * every frame of the screen. At rest it is about 60 a second, and all of them draw in the same ones, so that the
+ * every frame of the screen. At rest they settle from 60 to 30 a second, and all draw in the same ones, so that the
  * frames between them are not drawn at all. What has an end, a spring or a scroll, asks for frames as usual.
  */
 class Beat internal constructor(private val now: () -> Long) {
     private var touched = Long.MIN_VALUE / 2
+    private var awake = now()
+    private var lastWork = awake
+    internal var wavePaused by mutableStateOf(false)
+        private set
 
     /** When the frame was that this last drew in. */
     private var last = Long.MIN_VALUE / 2
@@ -29,11 +40,48 @@ class Beat internal constructor(private val now: () -> Long) {
     var most = 0f
 
     /** Frames a second while nobody touches the phone. The nearest that the screen can show evenly, and never fewer. */
-    var rest = Calm
+    private var chosen = 0
+    private var saving = false
+    val rest: Float get() = when {
+        chosen > 0 -> chosen.toFloat()
+        saving || now() - awake >= IdleNanos -> Saving
+        else -> Calm
+    }
+
+    /** A slow decoration doesn't need to slow the first frame of the next gesture. */
+    val displayRest: Float get() = if (chosen > 0 || saving) rest else Calm
 
     /** Has [chosen] frames at rest, or with 0 as many as are good for the phone, which may be [saving] power. */
     fun choose(chosen: Int, saving: Boolean) {
-        rest = if (chosen > 0) chosen.toFloat() else if (saving) Saving else Calm
+        if (this.chosen != chosen || this.saving != saving) resume()
+        this.chosen = chosen
+        this.saving = saving
+    }
+
+    /** A page returning from the background should not start at its slowest pace. */
+    fun resume() {
+        awake = now()
+        wavePaused = false
+    }
+
+    /** The header and reasoning waves can rest. Other animations keep using the frame clock.
+     * Let it coast to a standstill over one second, without a timer to poll for work. */
+    internal fun waveSpeed(quiet: Boolean): Float {
+        if (chosen > 0) return 1f
+        val at = now()
+        if (!quiet) {
+            lastWork = at
+            if (wavePaused) wavePaused = false
+            return 1f
+        }
+        val left = WaveRestNanos - (at - maxOf(awake, lastWork))
+        if (left >= 1_000_000_000L) return 1f
+        if (left <= 0L) {
+            wavePaused = true
+            return 0f
+        }
+        val t = left / 1e9f
+        return t * t * (3f - 2f * t)
     }
 
     /** How often somebody has touched the phone. */
@@ -43,6 +91,8 @@ class Beat internal constructor(private val now: () -> Long) {
     fun touch() {
         touches++
         touched = now()
+        awake = touched
+        if (wavePaused) wavePaused = false
     }
 
     /** So many pages are being built, which needs the frames between more than the wave does. */
@@ -50,8 +100,10 @@ class Beat internal constructor(private val now: () -> Long) {
 
     /** All that moves on one clock goes along with the first of them, so a frame wakes the app once and not once for each. */
     private class Movers {
-        val all = ArrayList<Mover>()
+        // A step can add or cancel another mover. Copy on membership changes, never on a frame.
+        var all = emptyList<Mover>()
         var led = false
+        var resting: Job? = null
     }
 
     private class Mover(val step: (Long) -> Boolean) {
@@ -64,6 +116,17 @@ class Beat internal constructor(private val now: () -> Long) {
     }
 
     private val movers = HashMap<MonotonicFrameClock?, Movers>()
+
+    /** While only the small surface draws, it can ask for its own vsync without waking Compose. */
+    internal class SurfaceFrames(val main: CoroutineDispatcher, val next: suspend (delayMs: Long) -> Long)
+    internal var surface: SurfaceFrames? = null
+        set(value) {
+            if (field === value) return
+            val before = field
+            field = value
+            // Return to the window on its very next frame, even midway through a long idle wait.
+            if (before != null) movers.values.mapNotNull { it.resting }.forEach { it.cancel() }
+        }
 
     /** While [block] runs a touch does not bring every frame back. */
     internal suspend fun <R> calmly(block: suspend () -> R): R {
@@ -84,7 +147,23 @@ class Beat internal constructor(private val now: () -> Long) {
                 else {
                     leads = true
                     group.led = true
-                    frame { move(group, clock, it) }
+                    val idle = surface
+                    if (idle == null || clock == null) frame { move(group, clock, it) }
+                    else coroutineScope {
+                        // One child for the entire rest. Cancelling just this wait keeps the
+                        // leader and every follower alive for the regular window clock.
+                        val resting = launch(idle.main) {
+                            while (own.goes && surface === idle) {
+                                val at = idle.next(pause())
+                                if (surface === idle && !between(at)) {
+                                    last = at
+                                    move(group, clock, at)
+                                }
+                            }
+                        }
+                        group.resting = resting
+                        try { resting.join() } finally { group.resting = null }
+                    }
                 }
             }
         } finally {
@@ -98,10 +177,15 @@ class Beat internal constructor(private val now: () -> Long) {
     }
 
     private fun move(group: Movers, clock: MonotonicFrameClock?, at: Long) {
-        val now = group.all.toTypedArray()
+        val now = group.all
         // What they change is told once, when all of them have moved.
-        Snapshot.withMutableSnapshot { for (one in now) if (one.goes) one.goes = one.step(at) }
-        for (one in now) if (!one.goes) one.wake()
+        Snapshot.withMutableSnapshot {
+            for (i in now.indices) {
+                val one = now[i]
+                if (one.goes) one.goes = one.step(at)
+            }
+        }
+        for (i in now.indices) if (!now[i].goes) now[i].wake()
         if (clock != null) moved?.invoke(at)
     }
 
@@ -160,6 +244,8 @@ class Beat internal constructor(private val now: () -> Long) {
         fun rates(hertz: Float): List<Int> = generateSequence(1) { it + 1 }.map { (hertz / it).roundToInt() }.takeWhile { it >= Saving }.toList().asReversed()
 
         private const val RestNanos = 1_500_000_000L
+        private const val IdleNanos = 8_000_000_000L
+        private const val WaveRestNanos = 30_000_000_000L
 
         /** After so many frames nobody can tell any more which ones were drawn. */
         private const val FarApart = 12.0

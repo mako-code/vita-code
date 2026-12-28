@@ -584,22 +584,48 @@ class OpeningSameTest : OpeningStand() {
             graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
             shadowOf(RuntimeEnvironment.getApplication().getSystemService(PowerManager::class.java)).setIsPowerSaveMode(true)
             join(mac); keyboard(0); until("Home") { sees("Thread a") && sees("Thread b") }; turn(2_500)
-            /** The tile left of a name. */
-            fun tile(of: String): List<Int> {
-                val at = places(of).first(); val all = seen(); val side = (at.left - 20).toInt()
-                return (0 until side step 3).flatMap { x -> (at.top.toInt() - 10 until at.top.toInt() + 110 step 3).map { y -> all.getPixel(20 + x, y) } }
+            // Sample the 36 dp tile and the 12 dp gap before the title. The card's
+            // curved edge reflects the moving header and can change on reconnect.
+            val names = listOf("Thread a", "Thread b")
+            fun icons(): Map<String, IntArray> {
+                val dp = activity.resources.displayMetrics.density
+                val side = (48 * dp).toInt()
+                val image = seen()
+                return try {
+                    names.associateWith { name ->
+                        val title = places(name).first()
+                        IntArray(side * side).also { pixels ->
+                            image.getPixels(pixels, 0, side, title.left.toInt() - side, title.top.toInt() - (4 * dp).toInt(), side, side)
+                        }
+                    }
+                } finally {
+                    image.recycle()
+                }
             }
-            fun List<Int>.differs(other: List<Int>) = zip(other).count { (a, b) -> maxOf(abs(Color.red(a) - Color.red(b)), abs(Color.green(a) - Color.green(b)), abs(Color.blue(a) - Color.blue(b))) > 12 }
-            until("the icon") { "one" in graph.prefs.only(pref("tileGrounds", null as JsonElement?)).toString() }; turn(600)
-            val stood = listOf("Thread a", "Thread b").associateWith(::tile)
-            assertTrue("the icon lies on a light ground", stood.getValue("Thread a").count { Color.luminance(it) > 0.6f } > 40)
+            until("the icon") { "one" in graph.prefs.only(pref("tileGrounds", null as JsonElement?)).toString() }
+            turn(600)
+            val stood = icons()
+            assertTrue("the icon lies on a light ground", stood.getValue("Thread a").count { Color.luminance(it) > 0.6f } > 360)
+            assertTrue("the scratch tile shows the wave", stood.getValue("Thread b").any { Color.luminance(it) > 0.1f })
             mac.away = true; until("the computer is away") { graph.environments.connections.value!!.first().link.value != Link.Online }
             forgotten()
             val began = System.currentTimeMillis()
             opened(); keyboard(0)
             until("the threads") { sees("Thread a") }
             val cover = cover(); handOver(cover)
-            fun look(what: String, always: Boolean = false) = if (!always && System.currentTimeMillis() - began > 4_000) Unit else stood.forEach { (name, before) -> assertTrue("$name, $what: ${tile(name).differs(before)} of ${before.size} points differ", tile(name).differs(before) < before.size / 100) }
+            fun look(what: String, always: Boolean = false) {
+                if (!always && System.currentTimeMillis() - began > 4_000) return
+                val now = icons()
+                for ((name, before) in stood) {
+                    val after = now.getValue(name)
+                    val changed = before.indices.count { i ->
+                        val a = before[i]
+                        val b = after[i]
+                        maxOf(abs(Color.red(a) - Color.red(b)), abs(Color.green(a) - Color.green(b)), abs(Color.blue(a) - Color.blue(b))) > 12
+                    }
+                    assertTrue("$name, $what: $changed of ${before.size} points differ", changed < before.size / 100)
+                }
+            }
             until("the page is seen", 3_000) { cover.parent == null }
             repeat(10) { frame(16); look("connecting $it") }
             mac.away = false; graph.environments.wakeAll()
@@ -627,6 +653,7 @@ class OpeningFadeTest : OpeningStand() {
             var gone = false
             handOver(cover) { gone = true }
             var took = 0
+            var empty = 0
             var before = 1f
             val icon = cover.findViewWithTag<View>(MainActivity.Mark)
             while (!gone) {
@@ -634,9 +661,11 @@ class OpeningFadeTest : OpeningStand() {
                 assertTrue("it only fades: $before, ${cover.alpha}", cover.alpha <= before && cover.translationY == 0f && cover.scaleX == 1f)
                 // Never a mark over words.
                 assertTrue("the mark goes first: ${icon.alpha}, ${cover.alpha}", icon.alpha == 0f || cover.alpha == 1f)
+                if (icon.alpha == 0f && cover.alpha == 1f) empty++
                 before = cover.alpha
                 assertTrue("it comes to an end", took < 600)
             }
+            assertTrue("the empty splash stood for $empty frames", empty <= 1)
             assertTrue("$took ms", took in 200..400)
         }
     }

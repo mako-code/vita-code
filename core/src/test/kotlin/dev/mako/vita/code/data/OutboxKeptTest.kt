@@ -3,12 +3,12 @@ package dev.mako.vita.code.data
 import android.app.Application
 import java.io.IOException
 import java.security.ProviderException
-import java.security.Security
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -31,7 +31,7 @@ class OutboxKeptTest {
     private val scopes = ArrayList<CoroutineScope>()
 
     @Before
-    fun keys() { Security.addProvider(PhoneKeys) }
+    fun keys() { PhoneKeys.install() }
 
     @After
     fun mend() {
@@ -44,6 +44,9 @@ class OutboxKeptTest {
         scopes.forEach { it.cancel() }
         return Graph(RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it }).outbox
     }
+
+    /** A key store that hands out nothing until the latch is open. */
+    private fun slowKeys() = CountDownLatch(1).also { open -> PhoneKeys.trouble = { check(open.await(10, TimeUnit.SECONDS)) { "Nobody opened the key store" } } }
 
     private val Outbox.words get() = entries.value.map { it.message?.text }
     private suspend fun Outbox.write(text: String) = send("mac", "t", OutgoingMessage(text = text))
@@ -77,8 +80,13 @@ class OutboxKeptTest {
     fun `a message that comes before the others are read is on the disk when it is said to be`() = runBlocking {
         start().write("Before")
         // The first use of the key takes its time, as on a phone that has just started the app for a notification.
-        PhoneKeys.trouble = { Thread.sleep(700) }
-        start().write("At once")
+        val answers = slowKeys()
+        val outbox = start()
+        val sending = launch { outbox.write("At once") }
+        until("it is on its way") { outbox.words == listOf("At once") }
+        assertTrue("nothing is said yet", sending.isActive)
+        answers.countDown()
+        sending.join()
         PhoneKeys.trouble = null
         val next = start()
         until("both are there") { next.words == listOf("Before", "At once") }
@@ -87,11 +95,13 @@ class OutboxKeptTest {
     @Test
     fun `a message whose chat is left while it is being saved is sent all the same`() = runBlocking {
         start().write("Before")
-        PhoneKeys.trouble = { Thread.sleep(700) }
+        val answers = slowKeys()
         val outbox = start()
         val chat = launch { outbox.write("On the way out") }
         until("it is on its way") { outbox.words == listOf("On the way out") }
-        chat.cancelAndJoin()
+        chat.cancel()
+        answers.countDown()
+        chat.join()
         PhoneKeys.trouble = null
         assertEquals(listOf("Before", "On the way out"), outbox.words)
         val next = start()

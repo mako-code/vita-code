@@ -18,7 +18,9 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** A picture with the thread it is from. */
 internal data class WallPicture(val thread: ThreadKey, val picture: SeenPicture, /** Its computer no longer has it, and this phone no copy. */ val lost: Boolean = false) {
-    val id: String get() = picture.id
+    val id = picture.id
+    // Identical entry ids and paths can occur in two paired computers or in a child chat.
+    val key = thread to id
 }
 
 /** One place in a row, [width] pixels wide. */
@@ -46,7 +48,7 @@ internal sealed interface WallItem {
     data class Row(override val key: String, val tiles: List<WallTile>, val height: Int, val last: Boolean) : WallItem
 
     data class Said(val of: WallPicture, val words: String) : WallItem {
-        override val key get() = "said ${of.id}"
+        override val key get() = "said ${of.thread} ${of.id}"
     }
 
     /** Those that are not there any more, in place of empty tiles. */
@@ -110,42 +112,74 @@ private const val MostRows = 3
  * looks counts for what they have not reached yet, and for the next visit. So does that one is gone.
  */
 internal class WallLayout(private val look: (WallPicture) -> PictureLook?, private val zone: ZoneId = ZoneId.systemDefault()) {
-    private val sizes = ConcurrentHashMap<String, Optional<MediaSize>>()
-    private val looks = ConcurrentHashMap<String, Optional<PictureLook>>()
+    private val sizes = ConcurrentHashMap<Pair<ThreadKey, String>, Optional<MediaSize>>()
+    private val looks = ConcurrentHashMap<Pair<ThreadKey, String>, Optional<PictureLook>>()
 
     /** Called for what comes on screen. */
-    fun seen(tile: WallTile) = tile.pile.forEach { sizes.putIfAbsent(it.id, Optional.ofNullable(it.picture.size)) }
+    fun seen(tile: WallTile) = tile.pile.forEach { sizes.putIfAbsent(it.key, Optional.ofNullable(it.picture.size)) }
 
-    private val left = HashMap<String, Set<String>>()
+    private val left = HashMap<String, Set<Pair<ThreadKey, String>>>()
 
-    /** Parts what is there from what is gone. Once some of [group] was on screen, it stays as it was until the next visit. */
+    /** Keep a partly loaded row steady. In a chat, a whole missing batch can share one retry
+     * instead of leaving a screenful of dead tiles. A recovered file always gets its place back. */
     @Synchronized
-    private fun there(group: String, all: List<WallPicture>): Pair<List<WallPicture>, List<WallPicture>> {
-        val gone = left[group]?.takeIf { all.any { sizes.containsKey(it.id) } } ?: all.filter { it.lost }.mapTo(HashSet()) { it.id }.also { left[group] = it }
-        return all.partition { it.id !in gone }
+    private fun there(group: String, all: List<WallPicture>, chat: Boolean = false): Pair<List<WallPicture>, List<WallPicture>> {
+        val held = left[group]?.takeIf { all.any { sizes.containsKey(it.key) } }
+        val missing = all.filter { it.lost }
+        val gone = when {
+            held == null || chat && missing.size == all.size -> missing.mapTo(HashSet()) { it.key }
+            missing.isEmpty() -> emptySet()
+            else -> {
+                val hidden = missing.mapNotNullTo(HashSet()) { it.key.takeIf(held::contains) }
+                if (chat && missing.size > 1) {
+                    for (batch in all.groupBy { it.picture.moment }.values) {
+                        if (batch.size > 1 && batch.all { it.lost }) batch.mapTo(hidden) { it.key }
+                    }
+                }
+                hidden
+            }
+        }
+        left[group] = gone
+        return all.partition { it.key !in gone }
     }
 
     /** Somebody asks for [pictures] that were gone, so they get their places back while the wall is looked at. */
     @Synchronized
     fun again(pictures: List<WallPicture>) {
-        val ids = pictures.mapTo(HashSet()) { it.id }
+        val ids = pictures.mapTo(HashSet()) { it.key }
         left.entries.forEach { it.setValue(it.value - ids) }
     }
 
-    private fun settled(picture: SeenPicture): SeenPicture = sizes[picture.id]?.let { if (it.orElse(null) == picture.size) picture else picture.copy(size = it.orElse(null)) } ?: picture
+    private fun settled(item: WallPicture): SeenPicture {
+        val picture = item.picture
+        val pinned = sizes[item.key] ?: return picture
+        val size = pinned.orElse(null)
+        return if (size == picture.size) picture else picture.copy(size = size)
+    }
+
+    private fun remembered(item: WallPicture): PictureLook? =
+        looks.getOrPut(item.key) { Optional.ofNullable(look(item)) }.orElse(null)
 
     private fun moments(all: List<WallPicture>): List<Pair<PictureMoment, Map<String, WallPicture>>> {
         val of = all.associateBy { it.id }
-        fun lookOf(picture: SeenPicture) = looks.getOrPut(picture.id) { Optional.ofNullable(of[picture.id]?.let(look)) }.orElse(null)
-        return pictureMoments(all.map { settled(it.picture) }) { one, next ->
+        fun lookOf(picture: SeenPicture) = of[picture.id]?.let(::remembered)
+        return pictureMoments(all.map(::settled)) { one, next ->
             val first = lookOf(one)
             val second = lookOf(next)
             if (first == null || second == null) null else first.near(second)
         }.map { it to of }
     }
 
+    // A cached copy can predate the gallery index. Its proportions help with layout, but
+    // never replace the original dimensions used for zoom and picture comparisons.
+    private fun shape(picture: SeenPicture, of: Map<String, WallPicture>): Float? {
+        picture.size?.let { return it.width.toFloat() / it.height }
+        val preview = of[picture.id]?.let(::remembered) ?: return null
+        return preview.width.toFloat() / preview.height
+    }
+
     private fun rows(piles: List<Pair<PicturePile, Map<String, WallPicture>>>, room: WallRoom): List<WallItem.Row> =
-        wallRows(piles.map { (pile, _) -> pile.top.size?.let { it.width.toFloat() / it.height } }, room.width.toFloat(), room.gap.toFloat(), room.ideal.toFloat()).let { rows ->
+        wallRows(piles.map { (pile, of) -> shape(pile.top, of) }, room.width.toFloat(), room.gap.toFloat(), room.ideal.toFloat()).let { rows ->
             rows.mapIndexed { at, row ->
                 val tiles = row.widths.mapIndexed { place, width -> WallTile(piles[row.first + place].let { (pile, of) -> pile.pictures.mapNotNull { of[it.id] } }, width.toInt()) }
                 WallItem.Row("row ${tiles.first().top.let { "${it.thread} ${it.id}" }}", tiles, row.height.toInt(), at == rows.lastIndex)
@@ -185,10 +219,13 @@ internal class WallLayout(private val look: (WallPicture) -> PictureLook?, priva
     fun ofChat(all: List<WallPicture>, asked: Map<String, String>, room: WallRoom): Wall {
         val items = ArrayList<WallItem>()
         val pictures = ArrayList<WallPicture>()
-        val turns = all.groupBy { it.picture.run ?: it.picture.moment }.map { (turn, there) -> turn to there.sortedBy { it.picture.at } }.sortedByDescending { it.second.last().picture.at }
-        for ((turn, whole) in turns) {
-            val (there, gone) = there(turn, whole)
-            items += WallItem.Turn(turn, asked[turn], whole.last().picture.at)
+        val turns = all.groupBy { it.thread to (it.picture.run ?: it.picture.moment) }
+            .map { (turn, there) -> turn to there.sortedBy { it.picture.at } }
+            .sortedByDescending { it.second.last().picture.at }
+        for ((origin, whole) in turns) {
+            val turn = "${origin.first} ${origin.second}"
+            val (there, gone) = there(turn, whole, chat = true)
+            items += WallItem.Turn(turn, asked[origin.second], whole.last().picture.at)
             for ((moment, of) in moments(there)) {
                 val rows = rows(moment.piles.map { it to of }, room)
                 items += rows

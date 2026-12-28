@@ -72,7 +72,9 @@ private fun read(html: String, withSeldomSeen: Boolean): Page {
         val name = html.substring(named, at - 1).takeWhile { !blank(it) && it != '/' }.lowercase()
         if (closes) { close(name); continue }
         if (name == "script" || name == "style") {
-            at = Regex("</$name[^>]*>", RegexOption.IGNORE_CASE).find(html, at)?.range?.let { it.last + 1 } ?: html.length
+            // When nothing ends the first closing tag, nothing ends a later one either, so none of those is tried.
+            val end = html.indexOf("</$name", at, ignoreCase = true).let { if (it < 0) it else html.indexOf('>', it) }
+            at = if (end < 0) html.length else end + 1
             continue
         }
         if (name in alone || open.size >= MostNested) continue

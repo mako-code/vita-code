@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
@@ -43,6 +45,7 @@ import dev.mako.vita.code.ui.SheetHost
 import dev.mako.vita.code.ui.SheetStack
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Page
+import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
 import dev.mako.vita.code.ui.thread.groupPage
 import dev.mako.vita.protocol.PairingTarget
@@ -78,7 +81,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -88,7 +90,7 @@ import org.robolectric.annotation.GraphicsMode
  * The thread list as a person uses it, against a real server when VITA_TEST_URL and VITA_TEST_CODE are
  * set. It touches only threads it made, and puts the one setting it needs back.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeScreenLiveTest {
@@ -261,7 +263,7 @@ class HomeScreenLiveTest {
         page.setContent {
             VitaTheme(true) {
                 CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides navigator, LocalHomeFrame provides frame) {
-                    Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
                         SheetHost(sheets) { if (archive.value) ArchiveScreen(Route.Archive()) else HomePane(PaddingValues()) }
                     }
                 }
@@ -388,6 +390,12 @@ class HomeScreenLiveTest {
         }
 
         part("a found message opens at that message (H-29)") {
+            // Recent results and pinned chats can put Search below the viewport.
+            val index = requireNotNull(HomePage.of(store.state.value).placeOf(Tools))
+            val scroll = wait("the Home list") {
+                nodes().firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.ScrollToIndex)?.action }
+            }
+            assertTrue("scroll to Search", scroll(index))
             press("Search threads")
             type("something about $word")
             rest(60)

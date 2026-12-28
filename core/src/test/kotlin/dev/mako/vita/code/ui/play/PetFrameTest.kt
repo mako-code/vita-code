@@ -27,20 +27,27 @@ class PetFrameTest {
     @Test
     fun `an act uses no more memory per frame than working`() = measure(acting = true)
 
+    private class Scene(val pet: Pet, val form: Int, acting: Boolean) {
+        val life = PetLife(false, pet).apply { mood.rise = 1f; mood.feel(Feeling.Work, 1f) }
+        val look = Look(if (acting) 3 else form)
+        val act = Reactions(pet).choices[form]
+        var leastBytes = Long.MAX_VALUE
+    }
+
     private fun measure(acting: Boolean) {
         val shades = RuntimeEnvironment.getApplication().let { Shades(vitaColors(it, Tint.Anthracite, true), waveLook(it, WaveChoice(WaveSet.Mako), dark = true).colors) }
         val canvas = Canvas(Bitmap.createBitmap(420, 220, Bitmap.Config.ARGB_8888))
         val pen = PetPen()
         val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-        val frames = LongArray(Pet.entries.size * 4 * 120)
+        assertTrue(threads.isThreadAllocatedMemoryEnabled && threads.isThreadCpuTimeEnabled)
+        val scenes = Pet.entries.flatMap { pet -> List(4) { form -> Scene(pet, form, acting) } }
+        val frames = LongArray(scenes.size * 120)
         var at = 0
-        var worst = 0L
-        for (pet in Pet.entries) for (form in 0..3) {
-            val life = PetLife(false, pet).apply { mood.rise = 1f; mood.feel(Feeling.Work, 1f) }
-            val look = Look(if (acting) 3 else form)
-            val act = Reactions(pet).choices[form]
-            var least = Long.MAX_VALUE
-            repeat(3) { pass ->
+
+        // Warm every drawing path before measuring any of them. Otherwise the first pet
+        // also pays for lazy initialization of the shared canvas and Robolectric shadows.
+        repeat(3) { pass ->
+            for (scene in scenes) with(scene) {
                 if (acting) life.mood.answer(act, false)
                 val before = threads.currentThreadAllocatedBytes
                 repeat(120) {
@@ -51,12 +58,13 @@ class PetFrameTest {
                     if (pass == 2) frames[at++] = threads.currentThreadCpuTime - start
                 }
                 val bytes = threads.currentThreadAllocatedBytes - before
-                if (pass > 0) least = minOf(least, bytes / 120)
+                if (pass > 0) leastBytes = minOf(leastBytes, bytes)
             }
-            worst = maxOf(worst, least)
         }
         frames.sort()
-        println("${if (acting) "Acts" else "Work"} CPU ns median ${frames[at / 2]} p95 ${frames[at * 95 / 100]} bytes/frame $worst")
-        assertTrue("bytes/frame $worst", worst <= 8)
+        val worst = scenes.maxBy { it.leastBytes }
+        val perFrame = worst.leastBytes / 120.0
+        println("${if (acting) "Acts" else "Work"} CPU ns median ${frames[at / 2]} p95 ${frames[at * 95 / 100]} bytes/frame $perFrame")
+        assertTrue("${worst.pet} form ${worst.form}, bytes/frame $perFrame", perFrame <= 8)
     }
 }

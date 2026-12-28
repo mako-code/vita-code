@@ -352,7 +352,7 @@
     <string name="composer_not_started">无法启动任务</string>
     <string name="composer_not_started_kept">你的文本和文件仍在这里。</string>
     <string name="composer_what_should_happen">要做什么？</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">智能体在你的电脑上工作。配对一台即可开始。</string>
+    <string name="composer_pair_instructions">扫描 T3 Code 中的二维码，或粘贴配对链接。</string>
     <string name="composer_did_not_answer_in_time">%1$s 未及时响应。</string>
     <string name="composer_could_not_start_without_a_project">无法在不关联项目的情况下开始。%1$s</string>
     <string name="composer_choose_a_project_first">请先选择一个项目。</string>
@@ -369,6 +369,10 @@
     <string name="composer_project">项目</string>
     <string name="composer_computer_2">电脑</string>
     <string name="composer_model_3">模型</string>
+    <string name="composer_permissions">权限</string>
+    <string name="composer_mode_asks">先询问</string>
+    <string name="composer_mode_edits">自由编辑</string>
+    <string name="composer_mode_auto">自动</string>
     <string name="composer_what_the_agent_may_do">智能体可以做什么</string>
     <string name="composer_unfolded">已展开</string>
     <string name="composer_folded">已折叠</string>
@@ -672,6 +676,7 @@
     <string name="composer_left_until">%2$s 前剩余 %1$s</string>
     <string name="composer_send_later">稍后发送</string>
     <string name="composer_when_should_it_start">何时开始？</string>
+    <string name="composer_live_progress">实时进展</string>
     <string name="composer_now">现在</string>
     <string name="composer_when_back">%1$s 恢复连接后</string>
     <string name="composer_choose_a_time">选择时间</string>

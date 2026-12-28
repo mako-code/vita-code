@@ -64,6 +64,9 @@ class MenuKeysTest {
         room.key(KeyEvent.KEYCODE_DPAD_DOWN)
         assertEquals("Pull request 27", under())
         go("Copy link")
+        scene.refreshOpenMenu = true
+        room.millis(600)
+        assertEquals("focus after changing without closing", "Copy link", under())
         room.key(KeyEvent.KEYCODE_ENTER); room.millis(900)
         assertEquals(listOf("copy"), scene.done)
         assertFalse(scene.menus.isOpen)

@@ -6,7 +6,7 @@
     <string name="settings_unfolded">已展开</string>
     <string name="settings_about_computers">将这部手机连接到电脑上的 T3 Code</string>
     <string name="settings_about_agents">账户、允许做的事、限制</string>
-    <string name="settings_about_chat">发送、听写、朗读、写作帮助</string>
+    <string name="settings_about_chat">发送、听写、朗读</string>
     <string name="settings_about_threads">滑动操作、搞定、每行显示的内容</string>
     <string name="settings_about_code">代码托管平台、分支、合并</string>
     <string name="settings_about_notifications">当智能体需要你或已完成时</string>
@@ -97,5 +97,5 @@
         <item quantity="other">全部 %1$d 台电脑</item>
     </plurals>
     <string name="settings_tour">导览</string>
-    <string name="settings_tour_detail">用示例介绍各项功能的位置。</string>
+    <string name="settings_tour_detail">体验对话手势、命令审核和模型选择。</string>
 </resources>

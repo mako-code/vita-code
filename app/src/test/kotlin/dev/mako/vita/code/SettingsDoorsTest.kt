@@ -139,11 +139,18 @@ class SettingsRowsTest {
             }
             row("Appearance and language") { graph.prefs[AppearancePrefs.mode] = ThemeMode.Light }
             assertEquals("Light", valueAt("Appearance and language"))
-            for (name in listOf("Computers", "Agents", "Threads", "Projects and Git", "Notifications", "About")) row(name)
+            for (name in listOf("Computers", "Agents", "Threads", "Projects and Git", "Notifications")) row(name)
+            row("Helpers") {
+                assertTrue(hears("Enable helpers"))
+                shot("helpers")
+            }
+            scroll(1_500f); animate(500)
+            row("About")
+            scroll(-1_500f); animate(500)
             // One level further, and back to the page it belongs to.
             tap("Chat", 400)
             scroll(1_500f); animate(500)
-            for ((name, page) in listOf("Writing help" to "Writing help", "Dictation" to "Dictation", "Read aloud" to "Voices from")) {
+            for ((name, page) in listOf("Helpers" to "Helpers", "Dictation" to "Dictation", "Read aloud" to "Voices from")) {
                 tap(name, 400); assertTrue("$name: ${spoken().take(8)}", hears(page)); back(400)
                 assertTrue("Back from $name leads to Chat: ${spoken().take(8)}", hears("Voice and writing"))
             }

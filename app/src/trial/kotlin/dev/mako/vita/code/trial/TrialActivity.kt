@@ -19,6 +19,7 @@ import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.first.ExampleComputer
 import dev.mako.vita.code.links.Incoming
 import dev.mako.vita.code.ui.App
+import dev.mako.vita.code.ui.keepWindowFocus
 import dev.mako.vita.code.ui.motion.Beat
 import dev.mako.vita.code.ui.motion.Below
 import dev.mako.vita.code.ui.motion.LocalBelow
@@ -46,6 +47,7 @@ class TrialActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Whatever was open belonged to examples that are gone.
         super.onCreate(null)
+        keepWindowFocus()
         val below = Below.of(this).also { below = it }
         fast()
         show(intent)

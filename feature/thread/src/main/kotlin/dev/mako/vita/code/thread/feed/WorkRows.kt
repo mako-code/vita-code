@@ -240,16 +240,22 @@ internal fun ThinkingRow(entry: FeedEntry.Thinking, rail: StepRail, modifier: Mo
     val host = LocalThread.current
     val color = if (entry.waitsForUser) Vita.asks else Vita.colors.ink
     val last = LocalLastWords.current
-    Row(
+    val stacks = !entry.waitsForUser && LocalDensity.current.fontScale > 1.3f
+    Column(
         modifier.fillMaxWidth().menuOrigin(host.nowOrigin).lastRow(last).touchRow(label = say(R.string.thread_show_now)) { host.openNow() }
             .rail(rail, if (entry.waitsForUser) Dot.Waiting else Dot.Running).padding(start = StepStart, end = Margin).padding(vertical = stepTop()).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        AnimatedContent(thinkingWords(entry), Modifier.weight(1f).within(last), transitionSpec = { WordsChange }, contentAlignment = Alignment.TopStart, label = "thinking") {
-            BasicText(it, Modifier.shimmer(!entry.waitsForUser, Vita.colors.ground), Vita.type.stepNow.copy(color = color), maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = last?.let { it::read })
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnimatedContent(thinkingWords(entry), Modifier.weight(1f).within(last), transitionSpec = { WordsChange }, contentAlignment = Alignment.TopStart, label = "thinking") {
+                BasicText(it, Modifier.shimmer(!entry.waitsForUser, Vita.colors.ground), Vita.type.stepNow.copy(color = color), maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = last?.let { it::read })
+            }
+            // Time that counts looks like work, and the agent stands still until there is an answer.
+            if (!entry.waitsForUser && !stacks) SinceBegan(host)
         }
-        // Time that counts looks like work, and the agent stands still until there is an answer.
-        if (!entry.waitsForUser) SinceBegan(host)
+        if (stacks) {
+            if (last != null) DisposableEffect(last) { last.below(true); onDispose { last.below(false) } }
+            SinceBegan(host)
+        }
     }
 }
 
@@ -293,12 +299,13 @@ internal fun StepRow(host: ThreadHost, step: FeedActivity, rail: StepRail, open:
     val removed = item.deletions?.takeIf { !leads && it > 0 }
     val took = item.completedAt?.let { end -> item.startedAt?.let { end - it } }?.takeIf { rail.going == Going.Over && it >= 1_000 }
     // In large text they would leave the name of a file no room.
-    val stacks = LocalDensity.current.fontScale > 1.3f && (added != null || removed != null || took != null)
+    val stacks = LocalDensity.current.fontScale > 1.3f && (added != null || removed != null || took != null || now && !waits)
     val stacked by rememberUpdatedState(stacks)
     val facts = @Composable {
         added?.let { Text("+$it", Vita.type.step, color = colors.mint, maxLines = 1) }
         removed?.let { Text("−$it", Vita.type.step, color = colors.rose, maxLines = 1) }
         Took(took)
+        if (now && !waits) SinceBegan(host)
     }
     Column(modifier.fillMaxWidth().menuOrigin(origin).lastRow(last).rail(rail, if (waits) Dot.Waiting else dotOf(rail.going, failed), symbol = step.symbol())) {
         // Holding a step opens its menu, so it must not start a selection too.
@@ -321,7 +328,6 @@ internal fun StepRow(host: ThreadHost, step: FeedActivity, rail: StepRail, open:
                     )
                     ToolMark(step.entry.toolIcon, step.entry.toolSurface, step.entry.toolSource?.get("key").str(), failed)
                     if (!stacks) facts()
-                    if (now && !waits) SinceBegan(host)
                 }
                 if (stacks) {
                     if (last != null) DisposableEffect(last) { last.below(true); onDispose { last.below(false) } }

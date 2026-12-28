@@ -53,7 +53,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WayTest {
-    private fun Bitmap.red(x: Int, y: Int, least: Int = 40) = getPixel(x, y).let { (it shr 16 and 255) - (it shr 8 and 255) > least }
+    private fun Points.red(x: Int, y: Int, least: Int = 40) = this[x, y].let { (it shr 16 and 255) - (it shr 8 and 255) > least }
 
     @Test
     fun `nothing that stands around a headline comes into its strip on the way to another place`() {
@@ -82,7 +82,7 @@ class WayTest {
                 room.frames()
                 if (!passage.moving) return@repeat
                 moving++
-                val now = room.picture()
+                val now = room.points(top = 242, bottom = 358)
                 val strip = (242 until 358 step 2).sumOf { y -> (0 until now.width step 7).count { x -> now.red(x, y, 12) } }
                 assertEquals("to $way, frame $frame", 0, strip)
             }
@@ -101,13 +101,23 @@ class WayTest {
         }
     }
 
-    /** How long the upper edge of what is red is, as a share of all its width. A circle ends in a point, and one that is cut in a line. */
-    private fun Bitmap.flat(): Float? {
-        val rows = (0 until height).associateWith { y -> (0 until 400).filter { x -> red(x, y) } }.filterValues { it.isNotEmpty() }
-        if (rows.isEmpty()) return null
-        val wide = rows.values.maxOf { it.last() } - rows.values.minOf { it.first() } + 1
-        // One row below the first, where the smoothed edge is over.
-        return (rows[rows.keys.min() + 1]?.size ?: 0).toFloat() / wide
+    /** Where what is red begins, and how long its upper edge is as a share of all its width. A circle ends in a point, and one that is cut in a line. */
+    private class Tile(val top: Int, val flat: Float)
+
+    private fun Bitmap.tile(): Tile? {
+        val seen = points(right = 400)
+        var top = -1
+        var edge = 0
+        var from = 400
+        var to = -1
+        for (y in 0 until height) for (x in 0 until 400) if (seen.red(x, y)) {
+            if (top < 0) top = y
+            // One row below the first, where the smoothed edge is over.
+            if (y == top + 1) edge++
+            from = minOf(from, x)
+            to = maxOf(to, x)
+        }
+        return if (top < 0) null else Tile(top, edge.toFloat() / (to - from + 1))
     }
 
     /** The page as Android's own renderer draws it. Only that takes a buffer for what is seen through, and cuts it to its size. */
@@ -139,17 +149,16 @@ class WayTest {
             }
         }
         room.millis(500)
-        val rests = room.rendered().flat()!!
+        val rests = room.rendered().tile()!!.flat
         stage.push("page", Rect(48f, 1_000f, 822f, 1_088f), 40f)
         var seen = 0
         val tops = HashSet<Int>()
         fun watch(way: String) = repeat(60) { frame ->
             room.frames()
-            val now = room.rendered()
-            val flat = now.flat() ?: return@repeat
+            val now = room.rendered().tile() ?: return@repeat
             seen++
-            tops += (0 until now.height).first { y -> (0 until 400).any { x -> now.red(x, y) } }
-            assertTrue("$way, frame $frame: the tile is cut, its upper edge is $flat of its width and $rests at rest", flat < 0.42f)
+            tops += now.top
+            assertTrue("$way, frame $frame: the tile is cut, its upper edge is ${now.flat} of its width and $rests at rest", now.flat < 0.42f)
         }
         watch("opening")
         stage.pop()

@@ -8,7 +8,6 @@ import dev.mako.vita.protocol.homeThreads
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
-import java.security.Security
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +63,7 @@ class SmartScenariosTest(private val sideChats: Boolean) {
     /** Runs [act] and then checks that no helper was ever in a list, wherever a list could come from. */
     private fun world(macs: List<HelperComputer> = listOf(computer()), limits: SmartLimits = SmartLimits(lookMs = 500), act: suspend World.() -> Unit) {
         val mac = macs.first()
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         mac.thread("work", "Fix the crash", ask = "Fix the login crash", reply = "Fixed it in LoginValidator. Shall I commit?")
         val phone = HelperPhone(*macs.toTypedArray())
         try {
@@ -245,7 +244,8 @@ class SmartScenariosTest(private val sideChats: Boolean) {
     @Test
     fun `one that was cancelled while it was being launched is put away`() = world {
         mac.agent = { it.say("Commit") }
-        mac.onLaunch = { Thread.sleep(1_500) }
+        // It arrives between two of the looks for what became of it.
+        mac.onLaunch = { Thread.sleep(600) }
         smart.draftReply("k", work)
         until("launching") { mac.asked(if (sideChats) "message.dispatch" else "orchestration.launchThread").isNotEmpty() }
         smart.cancel("k")
@@ -347,13 +347,14 @@ class SmartScenariosTest(private val sideChats: Boolean) {
 
     @Test
     fun `a progress line of an agent that acts is never shown`() = world {
-        val row = mac.thread("busy", "Build the list", reply = null)
+        val row = mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
         row.turns.last().say("Reading.")
         until("there") { "busy" in host.shell.value.threads }
         mac.agent = { it.say("Currently: Merging your pull requests\nNext: Deleting the branch\n"); Thread.sleep(300); it.tool("Bash"); Thread.sleep(300); it.end() }
         val busy = ThreadKey("mac", "busy")
         val leave = smart.follow(busy)
-        if (!sideChats) { delay(8_000); assertNull(smart.progress(busy)); assertEquals(0, mac.helpers.size); return@world leave() }
+        // Looked at every second, and due from the first look on.
+        if (!sideChats) { delay(2_500); assertNull(smart.progress(busy)); assertEquals(0, mac.helpers.size); return@world leave() }
         until("asked", 20_000) { mac.asked("thread.stop").isNotEmpty() }
         assertNull(smart.progress(busy))
         leave()
@@ -361,7 +362,7 @@ class SmartScenariosTest(private val sideChats: Boolean) {
 
     @Test
     fun `the line ends with the turn, and its helper too`() = world {
-        val row = mac.thread("busy", "Build the list", reply = null)
+        val row = mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
         row.turns.last().say("Reading.")
         until("there") { "busy" in host.shell.value.threads }
         mac.agent = { it.answer("Currently: Reading\nNext: Testing") }

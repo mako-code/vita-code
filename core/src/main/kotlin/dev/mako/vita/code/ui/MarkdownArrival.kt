@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextLayoutResult
@@ -23,9 +24,14 @@ internal class Arrival(previous: String? = null) {
     private class Piece(val start: Int, val end: Int) {
         /** The frame it was first drawn in. */
         var at = Unseen
+
+        /** Range in the current layout's rectangles. Older pieces can finish between draws. */
+        var first = 0
+        var limit = 0
     }
 
     private val pieces = ArrayDeque<Piece>()
+    private var rectangles: ArrayList<Rect>? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var text: String? = previous
     private var now by mutableLongStateOf(0L)
@@ -33,6 +39,8 @@ internal class Arrival(previous: String? = null) {
 
     /** Takes note of a new layout. Words beyond those of the last one are new while [live]. */
     fun laidOut(next: String, live: Boolean) {
+        // A width or font change can reflow the very same text.
+        rectangles = null
         val before = text
         text = next
         if (still || before == next) return
@@ -52,30 +60,48 @@ internal class Arrival(previous: String? = null) {
         still = (currentCoroutineContext()[MotionDurationScale]?.scaleFactor ?: 1f) == 0f
         if (still) {
             pieces.clear()
+            rectangles = null
             now++
         }
         for (signal in wake) {
             while (pieces.isNotEmpty()) {
                 withFrameNanos { time ->
-                    var earliest = time
-                    for (piece in pieces) {
-                        if (piece.at == Unseen) piece.at = minOf(earliest, time + MaxLead)
-                        earliest = maxOf(time, piece.at + Step)
+                    if (pieces.lastOrNull()?.at == Unseen) {
+                        var earliest = time
+                        for (piece in pieces) {
+                            if (piece.at == Unseen) piece.at = minOf(earliest, time + MaxLead)
+                            earliest = maxOf(time, piece.at + Step)
+                        }
                     }
                     now = time
                 }
                 while (pieces.isNotEmpty() && now - pieces.first().at > Length) pieces.removeFirst()
             }
+            rectangles = null
         }
     }
 
     fun DrawScope.veil(layout: TextLayoutResult, ground: Color) {
         // Reading the time here is what makes the next frame draw again.
         val time = now
+        if (pieces.isEmpty()) return
+        // Only opacity changes between layouts. Resolving both ends of a word in
+        // Android's text layout can involve measuring a whole bidirectional run.
+        val boxes = rectangles ?: ArrayList<Rect>(pieces.size).also { result ->
+            for (piece in pieces) {
+                piece.first = result.size
+                layout.boxes(piece.start, piece.end) { result.add(it) }
+                piece.limit = result.size
+            }
+            rectangles = result
+        }
         for (piece in pieces) {
             val left = if (piece.at == Unseen) 1f else 1f - ((time - piece.at).toFloat() / Length).coerceIn(0f, 1f)
             if (left <= 0f) continue
-            layout.boxes(piece.start, piece.end) { drawRect(ground, Offset(it.left - 1f, it.top), it.size.copy(width = it.width + 2f), alpha = left) }
+            for (index in piece.first until piece.limit) {
+                val box = boxes[index]
+                drawRect(ground, Offset(box.left - 1f, box.top), box.size.copy(width = box.width + 2f), alpha = left)
+            }
         }
     }
 

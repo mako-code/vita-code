@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="core_tour_bar">어디든 가는 바</string>
-    <string name="core_tour_bar_line">이름을 누르면 다른 곳으로 가고, 더하기를 누르면 새로 시작합니다.</string>
-    <string name="core_tour_rail_line">갈 수 있는 곳이 모두 옆에 있습니다. 더하기로 새로 시작합니다.</string>
-    <string name="core_tour_thread">스레드를 길게 누르기</string>
-    <string name="core_tour_thread_line">고정, 다시 알림, 정리가 모두 한 메뉴에 있습니다.</string>
-    <string name="core_tour_answer">여기서 바로 답하기</string>
-    <string name="core_tour_answer_line">허용하거나 거부하면 에이전트가 이어서 일합니다.</string>
-    <string name="core_tour_send">보내기를 길게 눌러 다듬기</string>
-    <string name="core_tour_send_line">떠오르는 대로 쓰고 보내기를 길게 누르면 글이 정돈됩니다.</string>
-    <string name="core_tour_push">머리글을 옆으로 밀기</string>
-    <string name="core_tour_push_line">일하고 있거나 답을 기다리는 다음 채팅이 나옵니다.</string>
-    <string name="core_tour_model">누가 일할지 고르기</string>
-    <string name="core_tour_model_line">모델을 누르면 모델과 생각의 깊이를 바꿀 수 있습니다.</string>
+    <string name="core_tour_bar">화면 전환</string>
+    <string name="core_tour_bar_line">화면 이름을 누르면 메뉴가 열립니다. +를 눌러 작업을 시작하세요.</string>
+    <string name="core_tour_rail_line">사이드바에서 화면을 전환하세요. +를 눌러 작업을 시작하세요.</string>
+    <string name="core_tour_thread">채팅 관리</string>
+    <string name="core_tour_thread_line">채팅을 길게 눌러 고정하거나 다시 알림을 설정하거나 정리하세요.</string>
+    <string name="core_tour_answer">명령 검토</string>
+    <string name="core_tour_answer_line">홈에서 바로 명령 실행을 허용하거나 거부하세요.</string>
+    <string name="core_tour_send">프롬프트 다듬기</string>
+    <string name="core_tour_send_line">보내기 버튼을 길게 누르면 전송 전에 수정된 문장을 확인할 수 있습니다.</string>
+    <string name="core_tour_push">채팅 전환</string>
+    <string name="core_tour_push_line">상단 제목을 옆으로 밀면 진행 중이거나 응답을 기다리는 다른 채팅이 열립니다.</string>
+    <string name="core_tour_model">모델 변경</string>
+    <string name="core_tour_model_line">모델 이름을 눌러 다른 모델을 선택하거나 추론 수준을 조절하세요.</string>
     <string name="core_tour_count">%1$d / %2$d</string>
     <string name="core_tour_leave">둘러보기 끝내기</string>
     <string name="core_tour_next">다음</string>

@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">No se puede contactar con %1$s</string>
     <string name="home_headline_unreachable_all">No se puede contactar con tus equipos</string>
     <string name="home_headline_waiting">Esperando a %1$s</string>
-    <string name="home_headline_waits">%1$s te espera</string>
+    <string name="home_headline_action">Acción necesaria</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Un hilo te necesita</item>
         <item quantity="many">%1$d de hilos te necesitan</item>
@@ -30,7 +30,7 @@
     </plurals>
     <string name="home_notice_not_connected">Sin conexión</string>
     <string name="home_open_computers">Abrir equipos</string>
-    <string name="home_empty_no_computer">Tus agentes se ejecutan en tu equipo. Añádelo para ver aquí qué hacen y responderles.</string>
+    <string name="home_empty_no_computer">Conecta T3 Code para revisar cambios, aprobar comandos y responder desde el móvil.</string>
     <string name="home_empty_off_title">Desactivado</string>
     <string name="home_empty_off">Vuelve a activar un equipo en Ajustes para ver sus hilos.</string>
     <string name="home_empty_unreachable_title">Aún no hay nada que mostrar</string>

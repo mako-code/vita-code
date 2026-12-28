@@ -1,6 +1,7 @@
 package dev.mako.vita.code.push
 
 import dev.mako.vita.code.Phone
+import dev.mako.vita.code.withTestPhone
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.Keep
 import dev.mako.vita.code.connect.PushOffer
@@ -14,6 +15,8 @@ import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.relayLink
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -110,16 +113,16 @@ class RelayTest {
 
     @Test
     fun `a link only fills the field, and a second one takes the place of the first`() = with(Phone()) {
-        follow(relayLink(first))
+        follow(relayLink(first, "a-password"))
         until("the page is there") { workspace.main.top == Route.Settings("push-relay/$first") && sees("Use for pushes") }
         turn(500)
+        assertFalse("a password from the link must not be saved with the page", "a-password" in WireJson.encodeToString(Route.serializer(), workspace.main.top!!))
         follow("https://app.t3.codes/settings/push-relay/https://Other.example/")
         until("the other address stands there") { workspace.main.top == Route.Settings("push-relay/$second") }
         turn(500)
         assertEquals("one page and not two", 1, workspace.main.layers.count { !it.leaving && (it.screen as? Route.Settings)?.page?.startsWith("push-relay") == true })
         until("known") { app.push.book.value == PushBook() }
         assertFalse(graph.prefs[AlertPrefs.push])
-        assertFalse("nor is the password written down with the page", "a-password" in WireJson.encodeToString(Route.serializer(), workspace.main.top!!))
         end()
     }
 
@@ -134,6 +137,42 @@ class RelayTest {
         assertEquals(RelayTrouble.NoGoogle, wait { without.use(first) })
         assertTrue(push.book.value.relay == null && !graph.prefs[AlertPrefs.push])
         end()
+    }
+
+    @Test
+    fun `switching relays during registration retires the original leases before registering again`() = StandInMac().use { mac ->
+        val events = StandInEvents(mac)
+        val entered = CountDownLatch(1)
+        val finish = CountDownLatch(1)
+        val endpoint = mac.pages.getValue("/mcp")
+        mac.pages["/mcp"] = { request ->
+            endpoint(request).also {
+                if (events.leases.size == 3 && entered.count != 0L) {
+                    entered.countDown()
+                    check(finish.await(10, TimeUnit.SECONDS))
+                }
+            }
+        }
+        withTestPhone {
+            joinPrivately(mac)
+            graph.prefs[AlertPrefs.alerts] = true
+            val push = push()
+            try {
+                assertNull(wait { push.use(first) })
+                until("first registration") { "register" in firebase.asked }
+                push.registered("first-installation")
+                until("the old relay has received all subscriptions") { entered.count == 0L }
+                assertNull(wait { push.use(second) })
+            } finally {
+                finish.countDown()
+            }
+            until("new registration") { "register another" in firebase.projects }
+            push.registered("second-installation")
+            until("the new relay is ready") { reaches(push) }
+            assertEquals(3, events.leases.size)
+            assertTrue(events.leases.all { it.url.startsWith("$second/v1/") })
+            assertNull("an intentional move is not a missed notification", push.newsSince(mac.id))
+        }
     }
 
     @Test

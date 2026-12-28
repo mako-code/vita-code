@@ -34,6 +34,22 @@ class AgentTreeTest {
     }
 
     @Test
+    fun `a parked worker neither holds the turn open nor becomes removable`() {
+        val task = agent("a", "idle", "child", origin = "provider_native").copy(parked = true)
+        val child = shell("child", "t", "idle", source = "provider")
+        fun tree(row: ThreadShell) = agentTree("t", listOf(run), listOf(task), listOf(row), complete = true)
+        val ready = tree(child)
+        assertEquals(0, ready.running)
+        assertNull(ready.lines.single().stop)
+        assertNull(ready.lines.single().removable)
+        val live = tree(child.copy(activityRunStatus = "running", activityRunStartedAt = 12))
+        assertEquals(1, live.running)
+        val done = tree(child.copy(status = "completed", latestRunStartedAt = 12, latestRunCompletedAt = 24))
+        assertEquals("child", done.lines.single().removable?.id)
+        assertEquals(false, done.lines.single().subagent?.parked)
+    }
+
+    @Test
     fun `drops finished children only once the whole family is known`() {
         val agents = listOf(agent("a", "completed", "gone"), agent("b", "running", "starting"))
         assertEquals(2, agentTree("t", listOf(run), agents, emptyList(), complete = false).lines.size)
@@ -77,6 +93,52 @@ class AgentTreeTest {
     }
 
     @Test
+    fun `a newer ending on the provider child closes its card and clears the stop action`() {
+        val live = agent("a", "running", "c", at = 10, origin = "provider_native").copy(
+            progress = "Testing", driver = "claudeAgent", nativeTaskRef = buildJsonObject { put("nativeId", "n"); put("strength", "strong") },
+        )
+        val ended = shell("c", "t", "completed", at = 1, source = "provider").copy(latestRunId = null, updatedAt = 30)
+        fun tree(child: ThreadShell, task: Subagent = live) = agentTree("t", listOf(run), listOf(task), listOf(child), true)
+        val finished = tree(ended)
+        assertEquals(0, finished.running)
+        with(finished.lines.single()) {
+            assertEquals("completed", status)
+            assertNull(subagent!!.progress)
+            assertNull(stop)
+            assertNull(completedAt) // A thread update is not an exact finish time.
+        }
+        assertEquals("failed", tree(ended.copy(status = "failed")).lines.single().status)
+        for (inconclusive in listOf(
+            ended.copy(updatedAt = 9), ended.copy(updatedAt = 10), ended.copy(status = "idle"),
+            ended.copy(activeRunId = "r"), ended.copy(activityRunStatus = "running"),
+            ended.copy(lineage = Lineage("other", "subagent")), ended.copy(creationSource = "user"),
+        )) {
+            assertEquals(1, tree(inconclusive).running)
+        }
+        assertEquals(1, tree(ended, live.copy(origin = "app_owned")).running)
+        assertEquals(1, tree(ended, live.copy(updatedAt = 31)).running)
+        assertEquals(1, tree(ended, live.copy(remoteChild = RemoteChild("other", "c", "Studio"))).running)
+    }
+
+    @Test
+    fun `idle only means done when we saw this child finish after the latest assignment`() {
+        val task = agent("a", "running", "c", at = 10, origin = "provider_native")
+        val child = shell("c", "t", "idle", at = 25, source = "provider").copy(latestRunId = null)
+        val root = ExecutionNode("root", rootNodeId = "root", kind = "root_turn", status = "completed", completedAt = 20)
+        fun line(row: ThreadShell = child, last: ExecutionNode = root, record: Subagent = task) =
+            agentTree("t", listOf(run), listOf(record), listOf(row), true, childOutcomes = mapOf("c" to last)).lines.single()
+        assertEquals("completed", line().status)
+        assertEquals(20L, line().completedAt)
+        assertEquals("failed", line(last = root.copy(status = "failed")).status)
+        assertEquals("running", line(child.copy(activityRunStatus = "running")).status)
+        assertEquals("running", line(child.copy(latestRunId = "again")).status)
+        assertEquals("running", line(last = root.copy(completedAt = null)).status)
+        assertEquals("running", line(last = root.copy(status = "running")).status)
+        assertEquals("running", line(record = task.copy(updatedAt = 21)).status)
+        assertEquals("running", line(record = task.copy(startedAt = 22)).status)
+    }
+
+    @Test
     fun `native agents nest below their launcher and never offer a stop they cannot keep`() {
         val tree = agentTree("t", listOf(run), listOf(agent("a", "running", origin = "provider_native"), agent("b", "running", origin = "provider_native", parentNode = "a")), emptyList(), complete = true)
         assertEquals(listOf(0, 1), tree.lines.map { it.depth })
@@ -100,13 +162,18 @@ class AgentTreeTest {
     }
 
     @Test
-    fun `counts the agents of the turn`() {
+    fun `a follow-up keeps previous agents in history without counting them as active`() {
         val agents = listOf(agent("a", "running", "ta"), agent("b", "completed", "tb"), agent("c", "completed", "tc"))
-        assertEquals("1 of 3 agents working", turnAgentsLabel(listOf(run), agents))
+        val live = agentTree("t", listOf(run), agents, emptyList(), complete = false)
+        assertEquals(1, live.running)
+        assertEquals(3, live.lines.size)
+
         val done = agents.map { it.copy(status = "completed") }
-        val ended = run.copy(status = "completed")
-        assertEquals("3 agents done", turnAgentsLabel(listOf(ended), done))
-        assertNull(turnAgentsLabel(listOf(ended, Run("next", 2, "running", requestedAt = 9, startedAt = 9)), done))
+        val followUp = listOf(run.copy(status = "completed"), Run("next", 2, "running", requestedAt = 9, startedAt = 9))
+        val history = agentTree("t", followUp, done, emptyList(), complete = false)
+        assertEquals(0, history.running)
+        assertEquals(3, history.lines.size)
+        assertTrue(history.lines.all { it.status == "completed" })
     }
 
     @Test

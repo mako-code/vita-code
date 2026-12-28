@@ -10,11 +10,11 @@ class ShortlistTest {
 
     private val agents = listOf(agent("claude", "claudeAgent", "opus! sonnet haiku"), agent("codex", "codex", "astra! sol terra"), agent("pi", "pi", "neon!"))
 
-    private fun catalog(favorites: String, agents: List<String> = this.agents, settings: String = "") = ModelCatalog.of(
+    private fun catalog(favorites: String, agents: List<String> = this.agents, settings: String = "", projectId: String? = null) = ModelCatalog.of(
         ServerConfig.of(WireJson.parseToJsonElement(
             """{"settings":{"favorites":[${favorites.split(' ').filter { it.isNotEmpty() }.joinToString { """{"provider":"${it.substringBefore(':')}","model":"${it.substringAfter(':')}"}""" }}]$settings},"providers":[${agents.joinToString()}]}""",
         ).obj()!!),
-        null, null,
+        projectId, null,
     )
 
     private fun ModelCatalog.offers(current: String?, boundTo: String? = null, used: Map<String, Int> = emptyMap(), starred: Map<String, Boolean> = emptyMap()) =
@@ -35,7 +35,7 @@ class ShortlistTest {
     }
 
     @Test
-    fun `favorites stand in the user's order, and nothing else does`() {
+    fun `favorites stay in the user's order`() {
         val used = mapOf("codex:terra" to 40, "claude:haiku" to 30)
         assertEquals(listOf("codex:sol", "claude:opus!", "pi:neon!"), catalog("codex:sol claude:opus! pi:neon!").offers("claude:opus!", used = used))
         assertEquals("one is enough", listOf("claude:opus!"), catalog("claude:opus!").offers("claude:opus!", used = used))
@@ -79,5 +79,32 @@ class ShortlistTest {
         assertEquals(listOf("codex:sol", "claude:opus!", "pi:neon!"), catalog.offers("claude:opus!", starred = mapOf("pi:neon!" to true)))
         assertEquals(listOf("claude:opus!"), catalog.offers("claude:opus!", starred = mapOf("codex:sol" to false)))
         assertEquals("once it has, nothing moves", listOf("codex:sol", "claude:opus!"), catalog.offers("claude:opus!", starred = mapOf("codex:sol" to true)))
+    }
+
+    @Test
+    fun `a favorite on managed Codex also offers the same model on the CLI`() {
+        val work = agent("office", "codex", "astra! sol", ""","displayName":"Office"""")
+        val chat = agent("chat", "codex", "astra!", ""","displayName":"ChatGPT - Office"""")
+        val setup = ""","providerInstances":{"office":{"config":{"setupMode":"existing"}},"chat":{"config":{"setupMode":"managed"}}}"""
+        val catalog = catalog("pi:neon! codex:astra! chat:astra!", agents + work + chat, setup)
+        assertEquals(listOf("pi:neon!", "codex:astra!", "chat:astra!", "office:astra!"), catalog.offers("pi:neon!"))
+        assertEquals(listOf("codex:astra!", "chat:astra!", "office:astra!"), catalog.offers("codex:astra!", boundTo = "codex"))
+        assertEquals("Office · CLI", catalog.provider("office")?.name)
+        assertEquals("ChatGPT - Office", catalog.provider("chat")?.name)
+        assertEquals(false, catalog.model(ModelSelection("office", "astra!"))?.favorite)
+    }
+
+    @Test
+    fun `other accounts obey project policy, sign-in, hidden models and continuation groups`() {
+        fun sibling(id: String, group: String = "shared") = agent(id, "codex", "astra!", ""","continuation":{"groupKey":"$group"}""")
+        val accounts = listOf(
+            sibling("own"), sibling("available"), sibling("hidden"), sibling("off"), sibling("other", "different"),
+            sibling("signed-out").replace("\"authenticated\"", "\"unauthenticated\""),
+            agent("elsewhere", "codex", "astra!", ""","continuation":{"groupKey":"shared"},"updateRequiredModels":[{"slug":"astra!","name":"Astra"}]"""),
+        )
+        val settings = ""","providerModelPreferences":{"hidden":{"hiddenModels":["astra!"]}},"projectSettingsOverrides":{"p":{"providerInstances":{"off":{"enabled":false}}}}"""
+        val allowed = catalog("own:astra!", accounts, settings, "p")
+        assertEquals(listOf("own:astra!", "available:astra!"), allowed.offers("own:astra!", "own"))
+        assertEquals(listOf("own:astra!", "available:astra!", "other:astra!"), allowed.offers("own:astra!"))
     }
 }

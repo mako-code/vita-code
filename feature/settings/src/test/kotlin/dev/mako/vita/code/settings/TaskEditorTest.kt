@@ -167,7 +167,7 @@ class TaskEditorTest {
             wait("it listens") { ShadowSpeechRecognizer.getLatestSpeechRecognizer() != null && recognizer().lastRecognizerIntent != null && row("Finish recording") != null }
             recognizer().triggerOnSegmentResults(Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf("and answer it")) })
             // What is shorter than a moment counts as nothing said.
-            repeat(3) { page.ready() }
+            repeat(3) { page.linger() }
             touch("Finish recording")
             wait("the words") { recognizer().triggerOnEndOfSegmentedSession(); "and answer it" in typed(prompt)!! }
             assertTrue("${typed(prompt)}", typed(prompt)!!.startsWith("Handle this webhook:\n{{body}}"))

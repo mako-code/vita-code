@@ -33,11 +33,14 @@ class TaskOnceTest {
         tool.close()
     }
 
-    private fun open(runAt: Instant): ToolStage {
+    private fun open(runAt: Instant): ToolStage = open { runAt }
+
+    /** [runAt] is asked for when the app reads the tasks. */
+    private fun open(runAt: () -> Instant): ToolStage {
         tool.mac.streams += "scheduledTasks.subscribe"
         tool.mac.answers["scheduledTasks.subscribe"] = {
             json("""{"timeZone":"UTC","tasks":[{"id":"t","title":"Look","prompt":"Look at it","enabled":true,"projectId":"p","runtimeMode":"full-access","interactionMode":"default",
-                "modelSelection":{"instanceId":"codex","model":"m"},"workspaceStrategy":{"type":"root"},"schedule":{"type":"once","runAt":"$runAt"}}]}""")
+                "modelSelection":{"instanceId":"codex","model":"m"},"workspaceStrategy":{"type":"root"},"schedule":{"type":"once","runAt":"${runAt()}"}}]}""")
         }
         tool.mac.answers["scheduledTasks.upsert"] = { json("{}") }
         return ToolStage("/${SettingsPages.Tasks}/edit/t", tool).also { stage = it; it.until("the form") { it.dial() != null } }
@@ -61,11 +64,12 @@ class TaskOnceTest {
     }
 
     @Test fun `a time that passes while somebody writes moves on, on the dial as well`() {
-        val at = Instant.now().plusSeconds(20)
-        with(open(at)) {
+        // Counted from when the app reads it, so that the start of the page takes nothing of it.
+        val at by lazy { Instant.now().plusSeconds(8) }
+        with(open { at }) {
             assertEquals(words(at), dial())
             Thread.sleep((at.toEpochMilli() - System.currentTimeMillis() + 50).coerceAtLeast(0))
-            page.turn(1300)
+            page.turn(600)
             val shown = dial()
             page.back()
             assertEquals("nobody changed anything, so leaving asks nothing", 1 to null, Nowhere.backs to Nowhere.raised)

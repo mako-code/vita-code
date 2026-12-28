@@ -31,8 +31,6 @@ import dev.mako.vita.protocol.HelperModels
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.ThreadShell
-import java.text.NumberFormat
-import java.time.LocalDate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -99,9 +97,9 @@ private fun List<Writers>.warnings(resources: Resources): List<String> = flatMap
     else resources.getString(R.string.settings_help_tools_for, agent, features.names(resources))
 }
 
-private data class HelpText(val title: Int, val detail: Int, val sent: Int)
+internal data class HelpText(val title: Int, val detail: Int, val sent: Int)
 
-private val SmartFeature.text: HelpText
+internal val SmartFeature.text: HelpText
     get() = when (this) {
         SmartFeature.Polish -> HelpText(R.string.settings_help_polish, R.string.settings_help_polish_detail, R.string.settings_help_polish_sent)
         SmartFeature.Reply -> HelpText(R.string.settings_help_reply, R.string.settings_help_reply_detail, R.string.settings_help_thread_sent)
@@ -128,10 +126,15 @@ fun WritingHelpPage(onBack: (() -> Unit)?) {
     val helpers = rememberHelpers(state)
     fun set(change: (WritingHelp) -> WritingHelp) { prefs[DevicePrefs.writingHelp] = change(prefs[DevicePrefs.writingHelp]) }
     val open = openSettings()
+    // A link from Notifications can lead here while the master switch is off.
+    val pending = LocalAim.current?.spot?.takeUnless { help.on || it == Spot.Help || it == Spot.HelpUsed }
     SettingPage(stringResource(R.string.settings_page_help), onBack) {
-        section("main") {
-            ToggleRow(stringResource(R.string.settings_page_help), help.on, Modifier.spot(Spot.Help)) { on -> set { it.copy(on = on) } }
-            Where(helpers, state, help) { set(it) }
+        section("main", title = pending?.let { resources.getString(it.title) }) {
+            ToggleRow(stringResource(R.string.settings_helpers_enable), help.on, Modifier.spot(Spot.Help)) { on -> set { it.copy(on = on) } }
+            if (help.on) Where(helpers, state, help) { set(it) }
+        }
+        section("used", resources.getString(R.string.settings_help_used)) {
+            Column(Modifier.spot(Spot.HelpUsed)) { Used(helpers) }
         }
         if (help.on && helpers.isNotEmpty()) section("sample", resources.getString(R.string.settings_help_sample_title)) {
             HelpSampleRows(helpers.map { SamplePlace(it.machine, it.writer(SmartFeature.Polish, help)) }, help.allows(SmartFeature.Polish))
@@ -169,7 +172,7 @@ fun WritingHelpPage(onBack: (() -> Unit)?) {
                 }
             }
         }
-        section("used", resources.getString(R.string.settings_help_used), resources.getString(R.string.settings_help_sent_note)) { Column(Modifier.spot(Spot.HelpUsed)) { Used(helpers) } }
+        if (help.on) item("privacy") { Note(stringResource(R.string.settings_help_sent_note)) }
     }
 }
 
@@ -317,9 +320,7 @@ private fun Used(helpers: List<Helper>) {
         val all = coroutineScope { helpers.map { helper -> async { helper.machine to attempt { helper.machine.connection.oldHelperThreads() } } }.awaitAll() }
         old = all.mapNotNull { (machine, threads) -> threads.getOrNull()?.ifEmpty { null }?.let { machine to it } }.toMap()
     }
-    val counts = uses.recent(LocalDate.now().toEpochDay())
-    counts.forEach { (feature, count) -> ValueRow(stringResource(feature.text.title), NumberFormat.getInstance().format(count)) }
-    if (counts.isEmpty()) ValueRow(stringResource(R.string.settings_help_used_none))
+    HelperUsageRows(uses, helpers.map { it.machine })
     val total = old.values.sumOf { it.size }
     if (total == 0) return
     AskRow(

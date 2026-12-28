@@ -39,7 +39,6 @@ internal data class ThreadFacts(
     val latestRunId: String? = null,
     val latestCompleted: Boolean = false,
     val history: List<String> = emptyList(),
-    val messageIds: Set<String> = emptySet(),
     val canCompact: Boolean = false,
     val compactTokens: Long? = null,
     val limit: UsageLimit? = null,
@@ -55,7 +54,10 @@ internal data class ThreadFacts(
 }
 
 @Immutable
-internal data class UsageLimit(val runId: String, val resetAt: String?, val autoResume: Boolean, val snooze: Boolean)
+internal data class UsageLimit(
+    val runId: String, val resetAt: String?, val autoResume: Boolean, val snooze: Boolean,
+    val instanceId: String? = null,
+)
 
 private val waiting = mapOf("secret_request" to TurnItem::secretStatus, "link_request" to TurnItem::linkStatus, "handoff_request" to TurnItem::handoffStatus, "feedback_request" to TurnItem::feedbackStatus)
 private val order = listOf("approval_request", "user_input_request", "secret_request", "link_request", "handoff_request", "feedback_request")
@@ -70,8 +72,7 @@ internal class ComposerHistory {
     private var questions: Asked? = null
     var history: List<String> = emptyList()
         private set
-    var messageIds: Set<String> = emptySet()
-        private set
+    private var firstRead = 0
     var canCompact = false
         private set
     var changed: List<String> = emptyList()
@@ -80,10 +81,10 @@ internal class ComposerHistory {
     private fun sameHistory(next: List<Message>): Boolean {
         if (previous === next) return true
         if (previous.size != next.size) return false
-        for (index in next.indices) {
+        for (index in firstRead until next.size) {
             val a = previous[index]
             val b = next[index]
-            if (a !== b && (a.id != b.id || a.role == "user" || b.role == "user")) return false
+            if (a !== b && (a.role == "user" || b.role == "user")) return false
         }
         return true
     }
@@ -92,18 +93,21 @@ internal class ComposerHistory {
         val messages = state.messages
         if (!sameHistory(messages)) {
             val recent = linkedSetOf<String>()
-            val ids = HashSet<String>(messages.size)
+            firstRead = 0
             var compact = false
             for (index in messages.indices.reversed()) {
                 val message = messages[index]
-                ids.add(message.id)
                 if (message.role != "user" || message.notification != null || message.delegatedCompletion != null ||
                     message.senderThreadId != null) continue
                 if (recent.size < 30 && message.text.isNotBlank()) recent.add(message.text)
                 if (!compact && (message.attachments.isNotEmpty() || !isCompactCommand(message.text))) compact = true
+                // Earlier messages can no longer affect either result, even if they are edited.
+                if (compact && recent.size == 30) {
+                    firstRead = index
+                    break
+                }
             }
             history = recent.toList()
-            messageIds = ids
             canCompact = compact
         }
         previous = messages
@@ -122,6 +126,20 @@ internal class ComposerHistory {
         }
         return questions
     }
+}
+
+/**
+ * The conversation stream already brings the text, tasks and requests. During a live run
+ * the sidebar's copy of those words doesn't change the composer. Retain the time when a
+ * snooze is set, as the time of a wake can depend on it.
+ */
+internal fun sameWritingState(before: ThreadShell?, after: ThreadShell?): Boolean {
+    if (before === after) return true
+    if (before == null || after == null) return false
+    if (before.activeRunId == null || before.snoozedUntil != null) return before == after
+    return before.copy(
+        latestVisibleMessage = after.latestVisibleMessage, itemCount = after.itemCount, updatedAt = after.updatedAt,
+    ) == after
 }
 
 /** Runs off the main thread for every change of a conversation. */
@@ -147,6 +165,7 @@ internal fun factsOf(
     val limit = if (failure?.get("class").str() == "usage_limit" && latest != null) UsageLimit(
         latest.id, recovery?.get("resetAt").str() ?: shell?.usageLimitResetAt ?: failure?.get("resetAt").str(),
         recovery?.get("autoResume").toString() == "true", recovery?.get("snooze").toString() == "true",
+        latest.providerInstanceId ?: latest.modelSelection?.instanceId ?: shell?.modelSelection?.instanceId,
     ) else null
     val instance = shell?.modelSelection?.instanceId
     return ThreadFacts(
@@ -160,7 +179,6 @@ internal fun factsOf(
         latestRunId = latest?.id,
         latestCompleted = latest?.status == "completed",
         history = history.history,
-        messageIds = history.messageIds,
         canCompact = history.canCompact,
         compactTokens = instance?.let { state.compactFirst(config, it, now, history.tokens) },
         limit = limit,

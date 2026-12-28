@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -188,6 +189,7 @@ internal fun Follow(talk: Talk, list: LazyListState, place: TalkPlace) {
         val at = talk.timeline?.entries?.indexOfFirst { it.key == talk.target } ?: -1
         if (at < 0) return@LaunchedEffect
         // Only a list that is laid out says how high the filters are that stay above the entry.
+        withFrameNanos { }
         list.scrollToItem(TalkHead + at)
         list.scrollToItem(TalkHead + at, -place.under)
         done = true

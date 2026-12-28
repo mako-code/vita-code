@@ -2,10 +2,16 @@ package dev.mako.vita.code
 
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.play.PlayPrefs
+import dev.mako.vita.code.ui.play.grow.GrowthStore
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.protocol.play.Count
+import dev.mako.vita.protocol.play.Deed
+import dev.mako.vita.protocol.play.Growth
+import dev.mako.vita.protocol.play.OneMessageMs
 import dev.mako.vita.protocol.play.get
 import java.time.Instant
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +25,13 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PetGrowthTest {
+    /** As if the last message had been written [ms] earlier. The store goes by the clock on the wall, which no test can move. */
+    @Suppress("UNCHECKED_CAST")
+    private fun Phone.ages(ms: Long) {
+        val kept = GrowthStore::class.java.getDeclaredField("_growth").apply { isAccessible = true }.get(graph.growth) as MutableStateFlow<Growth>
+        kept.update { growth -> growth.copy(today = growth.today!!.let { it.copy(lastMessage = it.lastMessage!! - ms) }) }
+    }
+
     @Test
     fun `answering, reading and writing count, each once`() = workday().use { mac ->
         with(Phone()) {
@@ -45,12 +58,15 @@ class PetGrowthTest {
             type("Now the same for the settings page")
             tap("Send")
             until("the message counts") { count(Count.Messages) == 1 }
-            // The computer's list says now that somebody wrote there.
+            // Within 20 seconds of the last one any message would be one with it, also one that is taken for somebody else's. So that one is made older.
+            ages(OneMessageMs)
+            // The computer's list says now that somebody wrote there. The store looks at the lists every five seconds and keeps what it has seen.
+            fun known() = graph.growth.growth.value.seen[Deed.Message.name].orEmpty().size
+            val before = known()
             mac.thread("sort", """{$row,"latestUserMessageAt":"${Instant.now()}","latestUserAuthoredMessageAt":"${Instant.now()}"}""", said)
-            turn(6_000); Thread.sleep(6_000); turn(500)
-            assertEquals(1, count(Count.Messages))
-            // Another thread, written in at the computer. Within 20 seconds of the last one it would be one with it.
-            Thread.sleep(15_000)
+            until("the list was looked at") { known() > before }
+            assertEquals("it is the one from here", 1, count(Count.Messages))
+            // Another thread, written in at the computer. The one from here is still as old as it was made.
             mac.thread("done2", """{"title":"Round prices","status":"completed","latestUserMessageAt":"${Instant.now()}","latestUserAuthoredMessageAt":"${Instant.now()}"}""")
             until("what was written at the computer counts") { turn(500); count(Count.Messages) == 2 }
             assertTrue(graph.growth.growth.value.pets.getValue("nook").total > 0)

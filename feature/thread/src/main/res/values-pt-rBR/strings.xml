@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">Mostrar todas as etapas</string>
     <string name="thread_of_done">%1$s de %2$s concluídas</string>
     <string name="thread_steps">Etapas</string>
-    <string name="thread_when_the_agent_writes_itself_a">Quando o agente escreve uma lista de etapas para si, ela aparece aqui.</string>
+    <string name="thread_past_steps">Etapas anteriores</string>
+    <string name="thread_no_steps_for_request">Nenhuma etapa para esta solicitação.</string>
     <string name="thread_done">Concluída</string>
     <string name="thread_in_progress">Em andamento</string>
+    <string name="thread_step_last_progress">Em andamento na última atualização</string>
     <string name="thread_not_started">Não iniciada</string>
     <string name="thread_subagent_of">Subagente de %1$s</string>
     <string name="thread_no_project">Nenhum projeto</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Escolha uma voz para leitura em voz alta em Configurações.</string>
     <string name="thread_quote_action">Citar</string>
     <string name="thread_read_from_here">Ler a partir daqui</string>
-    <string name="thread_your_next_message_hands_this_conversation">Sua próxima mensagem transfere esta conversa para %1$s.</string>
+    <string name="thread_next_message_to">Sua próxima mensagem vai para %1$s.</string>
     <string name="thread_merge_waits">Um fork enviou um relato. O agente vai lê-lo com sua próxima mensagem.</string>
     <string name="thread_show_fewer_agents">Mostrar menos agentes</string>
     <string name="thread_jump_to_latest">Ir para o mais recente</string>
@@ -753,6 +755,7 @@
     <string name="thread_shared_request">Pedido em comum</string>
     <string name="thread_agents_active">Ativos</string>
     <string name="thread_agents_history">Histórico</string>
+    <string name="thread_no_agent_history">Nenhum agente terminou ainda.</string>
     <string name="thread_agents_search">Buscar agentes</string>
     <string name="thread_agent_brief">Instruções da tarefa</string>
     <string name="thread_navigate">Navegar</string>

@@ -1,6 +1,5 @@
 package dev.mako.vita.code
 
-import android.graphics.Bitmap
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
@@ -12,7 +11,6 @@ import dev.mako.vita.code.ui.theme.WaveSettings
 import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
@@ -31,11 +29,13 @@ abstract class OpeningFilm : OpeningStand() {
             val opening = activity.opening!!
             opening.clocked = false
             repeat(3) { frame(4) }
-            for (n in 0 until frames) {
-                opening.put(n / 240f)
-                frame(4)
-                if (n % every != 0) continue
-                seen().let { picture -> File(folder, "%03d.png".format(n)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }; picture.recycle() }
+            PngFrames(activity.window.decorView).use { film ->
+                for (n in 0 until frames) {
+                    opening.put(n / 240f)
+                    frame(4)
+                    if (n % every != 0) continue
+                    film.save(File(folder, "%03d.png".format(n)))
+                }
             }
         }
     }
@@ -43,9 +43,11 @@ abstract class OpeningFilm : OpeningStand() {
     /** What is seen from the mark on, picture by picture, [does] with each, for whatever does not go by the clock of the opening alone. */
     protected fun Phone.live(name: String, frames: Int, does: Phone.(Int) -> Unit = {}) {
         val folder = File(System.getenv("VITA_FILMS") ?: return, name).apply { mkdirs() }
-        for (n in 0 until frames) {
-            does(n); frame(8)
-            seen().let { picture -> File(folder, "%03d.png".format(n)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }; picture.recycle() }
+        PngFrames(activity.window.decorView).use { film ->
+            for (n in 0 until frames) {
+                does(n); frame(8)
+                film.save(File(folder, "%03d.png".format(n)))
+            }
         }
     }
 
@@ -79,18 +81,18 @@ abstract class OpeningFilm : OpeningStand() {
     }) { sees("Every row measures") }
 }
 
-@RunWith(RobolectricTestRunner::class) class OpeningFilmHomeDark : OpeningFilm() { @Test fun film() = film("home") }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmHomeLight : OpeningFilm() { @Test fun film() = film("home", mode = ThemeMode.Light) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmChatDark : OpeningFilm() { @Test fun film() = chat(ThemeMode.Dark) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmChatLight : OpeningFilm() { @Test fun film() = chat(ThemeMode.Light) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmSettingsDark : OpeningFilm() { @Test fun film() = film("settings", "vitacode://settings/appearance") { sees("App colors") } }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmSettingsLight : OpeningFilm() { @Test fun film() = film("settings", "vitacode://settings/appearance", ThemeMode.Light) { sees("App colors") } }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmRight : OpeningFilm() { @Test fun film() = film("right", every = 12, mirrored = true) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmColors : OpeningFilm() { @Test fun film() = film("nebula", every = 12, set = { it.graph.prefs[WavePrefs.waves] = WaveSettings(WaveChoice(WaveSet.Nebula, height = 20, ribbon = 20)); it.graph.prefs[AppearancePrefs.darkTint] = Tint.Dusk }) }
-@RunWith(RobolectricTestRunner::class) @Config(sdk = [32], qualifiers = "w1280dp-h800dp-land-mdpi") class OpeningFilmTablet : OpeningFilm() { @Test fun film() = film("tablet", every = 12) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmFirstDark : OpeningFilm() { @Test fun film() = first("first", ThemeMode.Dark, true, 560) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmFirstLight : OpeningFilm() { @Test fun film() = first("first", ThemeMode.Light, true, 560) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmPageDark : OpeningFilm() { @Test fun film() = first("page", ThemeMode.Dark, false, 170) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmTouchDark : OpeningFilm() { @Test fun film() = touched(ThemeMode.Dark) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmTouchLight : OpeningFilm() { @Test fun film() = touched(ThemeMode.Light) }
-@RunWith(RobolectricTestRunner::class) class OpeningFilmSaver : OpeningFilm() { @Test fun film() = saver(ThemeMode.Light) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmHomeDark : OpeningFilm() { @Test fun film() = film("home") }
+@RunWith(FilmsOnRequest::class) class OpeningFilmHomeLight : OpeningFilm() { @Test fun film() = film("home", mode = ThemeMode.Light) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmChatDark : OpeningFilm() { @Test fun film() = chat(ThemeMode.Dark) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmChatLight : OpeningFilm() { @Test fun film() = chat(ThemeMode.Light) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmSettingsDark : OpeningFilm() { @Test fun film() = film("settings", "vitacode://settings/appearance") { sees("App colors") } }
+@RunWith(FilmsOnRequest::class) class OpeningFilmSettingsLight : OpeningFilm() { @Test fun film() = film("settings", "vitacode://settings/appearance", ThemeMode.Light) { sees("App colors") } }
+@RunWith(FilmsOnRequest::class) class OpeningFilmRight : OpeningFilm() { @Test fun film() = film("right", every = 12, mirrored = true) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmColors : OpeningFilm() { @Test fun film() = film("nebula", every = 12, set = { it.graph.prefs[WavePrefs.waves] = WaveSettings(WaveChoice(WaveSet.Nebula, height = 20, ribbon = 20)); it.graph.prefs[AppearancePrefs.darkTint] = Tint.Dusk }) }
+@RunWith(FilmsOnRequest::class) @Config(sdk = [32], qualifiers = "w1280dp-h800dp-land-mdpi") class OpeningFilmTablet : OpeningFilm() { @Test fun film() = film("tablet", every = 12) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmFirstDark : OpeningFilm() { @Test fun film() = first("first", ThemeMode.Dark, true, 560) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmFirstLight : OpeningFilm() { @Test fun film() = first("first", ThemeMode.Light, true, 560) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmPageDark : OpeningFilm() { @Test fun film() = first("page", ThemeMode.Dark, false, 170) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmTouchDark : OpeningFilm() { @Test fun film() = touched(ThemeMode.Dark) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmTouchLight : OpeningFilm() { @Test fun film() = touched(ThemeMode.Light) }
+@RunWith(FilmsOnRequest::class) class OpeningFilmSaver : OpeningFilm() { @Test fun film() = saver(ThemeMode.Light) }

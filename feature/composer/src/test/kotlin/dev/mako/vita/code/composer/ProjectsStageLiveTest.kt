@@ -1,5 +1,6 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.obj
@@ -14,7 +15,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -52,7 +52,7 @@ internal fun Stage.removeProject(host: EnvironmentConnection, id: String) = wait
 }
 
 /** Adding, creating and cloning projects through the real screen. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ProjectsStageLiveTest {

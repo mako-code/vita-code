@@ -10,6 +10,7 @@ import dev.mako.vita.code.ui.motion.LocalOnTop
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,6 +35,32 @@ class HealthAskingTest {
         assertEquals("it said that it can't", 1, mac.askedHealth)
         assertFalse("${page.spoken()}", listOf("Processor", "Memory", "Disk", "Measured").any(page::says))
         page.end()
+    }
+
+    @Test fun `switching off a computer cancels checks and clears its route times`() = StandInMac().use { mac ->
+        val path = "/.well-known/t3/environment"
+        mac.pages[path] = { MockResponse(body = mac.descriptor.toString()) }
+        var front by mutableStateOf(false)
+        val page = healthPage(mac) { CompositionLocalProvider(LocalOnTop provides front) { EnvironmentScreen(Route.Environment(mac.id)) } }
+        fun reads() = mac.visits.count { it.url.encodedPath == path }
+        val milliseconds = Regex("""\d+\s*ms\b""")
+        fun time() = page.spoken().any(milliseconds::containsMatchIn)
+        try {
+            page.pass(3.0)
+            assertFalse("a covered page does not measure latency", time())
+            front = true
+            page.await("the connection time") { time() }
+            val before = reads()
+            page.press("Use this computer")
+            page.await("switching off") { page.says("switched off") }
+            page.pass(13.0)
+            assertEquals("no request to a disabled computer", before, reads())
+            assertFalse("a stale duration is misleading", time())
+            page.press("Use this computer")
+            page.await("fresh times after enabling") { !page.says("switched off") && time() }
+        } finally {
+            page.end()
+        }
     }
 
     @Test fun `without the right to read threads it is not asked at all`() = StandInMac().says(Numbers()).use { mac ->

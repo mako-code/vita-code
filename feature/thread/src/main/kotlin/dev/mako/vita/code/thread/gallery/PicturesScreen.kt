@@ -210,11 +210,14 @@ private val Widest = 1_080.dp
 
 /** Gives [body] the measures of the wall, and has the viewer stand over it. */
 @Composable
-private fun Roomy(scene: Scene, body: @Composable (WallRoom) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+private fun Roomy(scene: Scene, body: @Composable (WallRoom, Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     val density = LocalDensity.current
     val wide = minOf(maxWidth, Widest)
     val room = remember(wide, density) { with(density) { WallRoom((wide - WallSide * 2).roundToPx(), WallGap.roundToPx(), (if (wide > 600.dp) 270.dp else 216.dp).roundToPx()) } }
-    body(room)
+    // A timestamp alongside the project icon can squeeze the title down to a single word.
+    // Use the scaled type size here so both gallery views make the same choice at any zoom.
+    val timeBelow = wide - 48.dp < with(density) { Vita.type.row.fontSize.toDp() } * 15
+    body(room, timeBelow)
     OverWall(scene)
 }
 
@@ -293,7 +296,7 @@ private fun AllPictures() {
     InspectPictures(shelf, connections)
     val away by remember(connections) { if (connections.isEmpty()) flowOf(emptyList()) else combine(connections.map { one -> one.link.map { one to it } }) { all -> all.filter { (_, link) -> link is Link.Retrying || link is Link.Blocked }.map { it.first } } }.collectAsStateWithLifecycle(emptyList())
     val layout = rememberLayout(graph)
-    Roomy(scene) { room ->
+    Roomy(scene) { room, timeBelow ->
         // Drop the previous wall immediately if a computer no longer grants access.
         val wall by key(connections) {
             produceState<Wall?>(null, known, room) {
@@ -313,7 +316,7 @@ private fun AllPictures() {
             when {
                 shown == null || shown.items.isEmpty() && (looking || !looked) -> item(key = "waits") { WallWaits() }
                 shown.items.isEmpty() -> item(key = "none") { Empty(say(R.string.thread_gallery_none), say(R.string.thread_gallery_none_detail)) }
-                else -> wall(shown, scene, layout, graph)
+                else -> wall(shown, scene, layout, graph, timeBelow)
             }
             if (looking) item(key = "looking", contentType = "more") { Quiet(say(R.string.thread_gallery_looking)) }
             else if (left > 0 && looked) item(key = "older", contentType = "more") {
@@ -405,7 +408,7 @@ private fun ChatPictures(key: ThreadKey, title: String) {
     Folded(session, state, link == Link.Online, metered(graph))
     val asked by produceState(emptyMap<String, String>(), session) { session.state.map(::askedOf).distinctUntilChanged().flowOn(Dispatchers.Default).conflate().collect { value = it } }
     val layout = rememberLayout(graph)
-    Roomy(scene) { room ->
+    Roomy(scene) { room, timeBelow ->
         val wall by produceState<Wall?>(null, known, asked, room, examined) {
             val all = known.orEmpty()
             if (!examined && key !in all) return@produceState
@@ -433,7 +436,7 @@ private fun ChatPictures(key: ThreadKey, title: String) {
                 }
                 shown == null -> item(key = "waits") { WallWaits() }
                 shown.items.isEmpty() && (earlier == null || link != Link.Online) -> item(key = "none") { Empty(say(R.string.thread_gallery_none), say(R.string.thread_gallery_none_detail)) }
-                else -> wall(shown, scene, layout, graph)
+                else -> wall(shown, scene, layout, graph, timeBelow)
             }
             if (earlier != null && link == Link.Online) item(key = "earlier", contentType = "more") {
                 val auto = remember { intArrayOf(3) }
@@ -469,11 +472,11 @@ private fun askedOf(state: ThreadState): Map<String, String> = buildMap {
     }
 }
 
-private fun LazyListScope.wall(wall: Wall, scene: Scene, layout: WallLayout, graph: Graph) = items(wall.items, key = { it.key }, contentType = { it.javaClass }) { item ->
+private fun LazyListScope.wall(wall: Wall, scene: Scene, layout: WallLayout, graph: Graph, timeBelow: Boolean) = items(wall.items, key = { it.key }, contentType = { it.javaClass }) { item ->
     when (item) {
         is WallItem.Day -> Text(dayName(item.day), Vita.type.title, Modifier.fillMaxWidth().semantics { heading() }.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 4.dp))
-        is WallItem.Chat -> ChatHead(item, scene, graph)
-        is WallItem.Turn -> TurnHead(item)
+        is WallItem.Chat -> ChatHead(item, scene, graph, timeBelow)
+        is WallItem.Turn -> TurnHead(item, timeBelow)
         is WallItem.Row -> WallRow(item, scene, layout::seen)
         is WallItem.Said -> SaidLine(item, scene)
         is WallItem.Lost -> LostLine(item, scene, layout, graph)
@@ -504,11 +507,12 @@ private fun openChat(scene: Scene, thread: ThreadKey, origin: Rect?) =
 
 /** Whose pictures follow, and what was said with the newest of them. */
 @Composable
-private fun ChatHead(item: WallItem.Chat, scene: Scene, graph: Graph) {
+private fun ChatHead(item: WallItem.Chat, scene: Scene, graph: Graph, timeBelow: Boolean) {
     val connection = remember(item.thread) { graph.environments.find(item.thread.environmentId) } ?: return
     val shell by connection.shell.collectAsStateWithLifecycle()
     val thread = shell.threads[item.thread.threadId]
     val project = thread?.let { shell.projects[it.projectId] }
+    val time = clockTime(item.at)
     val bounds = remember { arrayOf(Rect.Zero) }
     Row(
         Modifier.fillMaxWidth().onGloballyPositioned { bounds[0] = it.boundsInRoot() }.touchRow { openChat(scene, item.thread, bounds[0]) }.heightIn(min = 56.dp).padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 10.dp),
@@ -518,19 +522,34 @@ private fun ChatHead(item: WallItem.Chat, scene: Scene, graph: Graph) {
         Column(Modifier.weight(1f)) {
             Text(thread?.title.orEmpty().ifEmpty { connection.saved.label }, Vita.type.row, maxLines = 2)
             item.said?.let { Text(it, Vita.type.small, color = Vita.colors.muted, maxLines = 1) }
+            if (timeBelow) GalleryTime(time)
         }
-        Text(clockTime(item.at), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = Vita.colors.muted, maxLines = 1)
+        if (!timeBelow) GalleryTime(time)
     }
 }
 
 @Composable
-private fun TurnHead(item: WallItem.Turn) {
+private fun GalleryTime(time: String, modifier: Modifier = Modifier) {
+    Text(time, Vita.type.small.copy(fontFeatureSettings = "tnum"), modifier, color = Vita.colors.muted, maxLines = 1)
+}
+
+@Composable
+private fun TurnHead(item: WallItem.Turn, timeBelow: Boolean) {
     val today = remember { LocalDate.now() }
     val day = remember(item.at) { Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()).toLocalDate() }
     val time = if (day == today) clockTime(item.at) else dayName(day)
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }.padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(item.words ?: time, Vita.type.label, Modifier.weight(1f).alignByBaseline(), maxLines = 3)
-        if (item.words != null) Text(time, Vita.type.small.copy(fontFeatureSettings = "tnum"), Modifier.alignByBaseline(), color = Vita.colors.muted, maxLines = 1)
+    val line = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }.padding(start = 24.dp, end = 24.dp, top = 26.dp, bottom = 10.dp)
+    val words = item.words
+    when {
+        words == null -> Text(time, Vita.type.label, line, maxLines = 3)
+        timeBelow -> Column(line) {
+            Text(words, Vita.type.label, maxLines = 3)
+            GalleryTime(time)
+        }
+        else -> Row(line, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(words, Vita.type.label, Modifier.weight(1f).alignByBaseline(), maxLines = 3)
+            GalleryTime(time, Modifier.alignByBaseline())
+        }
     }
 }
 

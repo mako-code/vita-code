@@ -49,7 +49,7 @@ class PullDiffBugsTest {
         generateSequence(notice) { it.parent }.firstNotNullOfOrNull {
             it.config.getOrNull(SemanticsActions.ScrollBy)?.action
         }?.invoke(0f, 2000f)
-        page.turn()
+        page.frames()
         val bounds = notice.boundsInRoot
         assertTrue("End of notice at $bounds", bounds.height > 0 && bounds.bottom <= 140 * page.app.resources.displayMetrics.density + 1)
     }

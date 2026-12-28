@@ -4,8 +4,7 @@
     <string name="thread_gallery_none">No pictures yet</string>
     <string name="thread_gallery_none_detail">Screenshots and films your agents make, show or look at appear here.</string>
     <string name="thread_gallery_in_chat">Show in chat</string>
-    <string name="thread_gallery_gone">No longer on the computer</string>
-    <string name="thread_gallery_copy">The picture is no longer on %1$s. This is the small copy on this phone.</string>
+    <string name="thread_gallery_copy">Showing a saved preview. Couldn’t load the original from %1$s.</string>
     <string name="thread_gallery_away">%1$s isn’t connected. You see what this phone has seen before.</string>
     <string name="thread_gallery_older">Look through older chats</string>
     <string name="thread_gallery_looking">Looking through chats</string>
@@ -21,8 +20,8 @@
         <item quantity="other">%1$d pictures that look alike</item>
     </plurals>
     <plurals name="thread_gallery_lost">
-        <item quantity="one">%1$d picture is no longer on the computer</item>
-        <item quantity="other">%1$d pictures are no longer on the computer</item>
+        <item quantity="one">%1$d picture unavailable</item>
+        <item quantity="other">%1$d pictures unavailable</item>
     </plurals>
     <plurals name="thread_gallery_all">
         <item quantity="one">%1$d picture in this chat</item>

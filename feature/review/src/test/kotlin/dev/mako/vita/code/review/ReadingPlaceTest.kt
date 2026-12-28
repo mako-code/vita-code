@@ -29,6 +29,7 @@ import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -70,8 +71,10 @@ class ReadingPlaceTest {
     private fun read(then: (state: CodeState, wrap: (Boolean) -> Unit, settle: () -> Unit, shown: () -> IntRange) -> Unit) {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addActivityIfNotPresent(ComponentName(application, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        val work = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val graph = Graph(activity, work)
         val file = sourceFile("a.kt", (1..2_000).joinToString("\n") { "val line$it = " + "word ".repeat(if (it % 3 == 0) 40 else 4) })
         val state = CodeState()
         lateinit var ink: CodeInk
@@ -87,21 +90,40 @@ class ReadingPlaceTest {
             } }
         }
         val root = activity.window.decorView
-        fun settle() = repeat(60) {
+        val canvas = Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888))
+        var frames = 0
+        fun turn() {
             Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            if (it % 4 == 0) root.draw(Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)))
-            Thread.sleep(8)
+            if (frames++ % 4 == 0) root.draw(canvas)
+        }
+        fun settle() = repeat(60) { turn() }
+        /** The file is laid out on another thread. Wrapping it is not. */
+        fun until(what: String, done: () -> Boolean) {
+            val end = System.currentTimeMillis() + 20_000
+            while (!done() && System.currentTimeMillis() < end) { turn(); Thread.sleep(4) }
+            assertTrue(
+                "Waiting for $what after $frames frames: sections=${state.sections.size}, " +
+                    "visible=${state.list.layoutInfo.visibleItemsInfo.size}, colors=${state.paints.size}, broken=${state.broken}",
+                done(),
+            )
+            settle()
         }
         fun shown(): IntRange {
             val pieces = state.sections.single().items.filterIsInstance<CodeItem.Lines>()
             val visible = state.list.layoutInfo.visibleItemsInfo.map { it.index }
             return pieces[visible.first()].left.first()..pieces[visible.last()].left.last()
         }
-        settle()
-        scope.launch { state.jump("a.kt", 1_200, ink) }
-        settle()
-        assertTrue("${shown()}", 1_200 in shown())
-        then(state, { wrap = it }, ::settle, ::shown)
+        try {
+            // Colors come from another thread as well, and with them the lines are measured anew.
+            until("the file") { state.sections.isNotEmpty() && file in state.paints }
+            val jump = scope.launch { state.jump("a.kt", 1_200, ink) }
+            until("the jump") { jump.isCompleted }
+            assertTrue("${shown()}", 1_200 in shown())
+            then(state, { wrap = it }, ::settle, ::shown)
+        } finally {
+            work.cancel()
+            controller.pause().stop().destroy()
+        }
     }
 }

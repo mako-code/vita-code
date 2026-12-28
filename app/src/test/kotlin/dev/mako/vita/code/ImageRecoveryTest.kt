@@ -1,6 +1,9 @@
 package dev.mako.vita.code
 
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkInfo
+import android.graphics.Canvas
 import android.graphics.Color
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -14,8 +17,11 @@ import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Route
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okio.Buffer
@@ -25,8 +31,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowNetworkInfo
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
@@ -69,6 +77,105 @@ class ImageRecoveryTest {
                 old.shutdown()
                 loader.shutdown()
             }
+        }
+    }
+
+    @Test fun `a picture shown inline has a Gallery copy before the original goes away`() = chart(failures = 0) { id, fetches, revision ->
+        until("the picture in chat") { decoded(revision) }
+        until("Gallery saved the inline picture without opening Gallery") { hasCopy(id) }
+        assertEquals("using the bytes already on this phone", 1, fetches.get())
+    }
+
+    @Test fun `a running tool's temporary screenshots survive cleanup before Gallery opens`() = screenshots(live = true)
+
+    @Test fun `one retry brings back an entire missing batch as soon as the files return`() = screenshots(live = false)
+
+    @Suppress("DEPRECATION")
+    private fun screenshots(live: Boolean) = StandInMac(id = "temporary-${java.util.UUID.randomUUID()}").use { mac ->
+        val removed = AtomicBoolean(!live)
+        val fetches = AtomicInteger()
+        val files = mapOf("before" to Color.rgb(115, 70, 180), "after" to Color.rgb(20, 128, 99))
+        mac.answers["assets.createUrl"] = { request ->
+            val file = files.keys.firstOrNull { "/tmp/$it.png" in request.toString() }
+            if (removed.get() || file == null) throw Refusal("AssetWorkspaceAssetNotFoundError", "Not found")
+            json("""{"relativeUrl":"/api/assets/key/$file.png","expiresAt":${System.currentTimeMillis() + 600_000},"fileRevision":"$file","imageDimensions":{"width":320,"height":640}}""")
+        }
+        files.forEach { (file, color) ->
+            val image = sampleOrdersPage(320, 640, color)
+            mac.pages["/api/assets/key/$file.png"] = {
+                fetches.incrementAndGet()
+                if (removed.get()) MockResponse(code = 404)
+                else MockResponse.Builder().setHeader("Content-Type", "image/png").body(Buffer().write(image)).build()
+            }
+        }
+        Talk(mac, "t", "Screenshots", ago = 10_000).apply {
+            starts()
+            said("Compare two screens")
+            files.keys.forEach { file ->
+                add("dynamic_tool", more = mapOf(
+                    "toolName" to JsonPrimitive("view_image"),
+                    "input" to json("""{"path":"/tmp/$file.png"}"""),
+                    "viewedImagePath" to JsonPrimitive("/tmp/$file.png"),
+                    "viewedImageDimensions" to json("""{"width":320,"height":640}"""),
+                ))
+            }
+            answers("Checking the results")
+            if (!live) ends()
+            tell()
+        }
+        withTestPhone {
+            val network = app.getSystemService(ConnectivityManager::class.java)
+            shadowOf(network).setActiveNetworkInfo(ShadowNetworkInfo.newInstance(NetworkInfo.DetailedState.CONNECTED, ConnectivityManager.TYPE_WIFI, 0, true, NetworkInfo.State.CONNECTED))
+            val host = join(mac)
+            follow("vitacode://threads/${host.id}/t")
+            until("the conversation") { sees("Checking the results") }
+            fun saved() = PictureFiles.copies(app, host.id).walk().filter { it.isFile && it.extension == "webp" }.toList()
+            if (live) {
+                until("both private copies", 8_000) { saved().size == files.size }
+                removed.set(true)
+                graph.assets.clear()
+                SingletonImageLoader.get(app).memoryCache?.clear()
+            }
+            tap("Screenshots")
+            until("the chat menu") { "Gallery" in words() }
+            tap("Gallery")
+            if (!live) {
+                until("one retry for the missing screenshots") { sees("2 pictures unavailable") }
+                turn(350)
+                assertEquals(1, words().count { it == "Try again" })
+                shot("gallery-missing")
+                back()
+                until("back in chat") { sees("Checking the results") && !sees("2 pictures unavailable") }
+                tap("Chat gallery")
+                until("the header offers the same retry") { sees("2 pictures unavailable") && sees("Try again") }
+                assertTrue(words().toString(), !sees("No pictures yet"))
+                turn(350)
+                shot("gallery-header-retry")
+                removed.set(false)
+                tap("Try again")
+            }
+            until("the saved screenshots") { files.keys.all { sees("$it.png,") } && saved().size == files.size }
+            // The first draw starts Coil's fade. A cache entry alone cannot prove that the tile rendered.
+            val root = activity.window.decorView
+            val frame = Bitmap.createBitmap(root.width / 3, root.height / 3, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(frame).apply { scale(1f / 3, 1f / 3) }
+            val pixels = IntArray(frame.width * frame.height)
+            try {
+                until("both distinct screenshot colors in Gallery", 5_000) {
+                    root.draw(canvas)
+                    frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+                    files.values.all { color ->
+                        pixels.any { abs(Color.red(it) - Color.red(color)) < 22 && abs(Color.green(it) - Color.green(color)) < 22 && abs(Color.blue(it) - Color.blue(color)) < 22 }
+                    }
+                }
+                turn(500)
+            } finally {
+                shot(if (live) "gallery-after-cleanup" else "gallery-after-retry")
+                frame.recycle()
+            }
+            assertEquals("one download per file", files.size, fetches.get())
+            assertTrue(saved().all { android.graphics.BitmapFactory.decodeFile(it.path) != null })
+            assertTrue(words().toString(), !sees("unavailable") && !sees("no longer on"))
         }
     }
 
@@ -171,9 +278,10 @@ class ImageRecoveryTest {
         }
         withTestPhone {
             val host = join(mac)
-            follow("vitacode://threads/${host.id}/t")
-            until("first attempt") { fetches.get() > 0 }
             try {
+                until("the chat on Home") { sees("The chart") }
+                follow("vitacode://threads/${host.id}/t")
+                until("first attempt") { fetches.get() > 0 }
                 check(host.id, fetches, revision)
             } catch (failure: AssertionError) {
                 shot("failed-chart-$failures")

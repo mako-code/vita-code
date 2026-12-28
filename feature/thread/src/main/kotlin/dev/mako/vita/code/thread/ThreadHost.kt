@@ -83,6 +83,8 @@ class ThreadHost(
     /** The last line of the conversation while something goes on, whichever step has that place. The window about now grows out of it. */
     internal val nowOrigin = Origin(16.dp, 12.dp)
     internal val nowCard = OverCard()
+    internal val stepsCard = OverCard()
+    internal var stepsRun by mutableStateOf<String?>(null)
     internal val agentsCard = OverCard()
     internal var agentsFrom: Origin? = null
     internal var agentsStart: AgentFilter? = null
@@ -100,12 +102,12 @@ class ThreadHost(
     val machine: String get() = connection.saved.label
 
     /** The thread as the thread list knows it. An archived one is in no list, and is known from the conversation. */
-    val shell: ThreadShell? get() = connection.shell.value.threads[threadId] ?: unlisted(states.value)
+    val shell: ThreadShell? get() = connection.shell.value.threads[threadId] ?: unlisted(states.value.thread)
 
-    private var read: Pair<JsonObject, ThreadShell?>? = null
-    internal fun unlisted(state: ThreadState): ThreadShell? {
-        read?.let { (thread, shell) -> if (thread === state.thread) return shell }
-        return state.thread.takeIf { it.isNotEmpty() }?.let { runCatching { WireJson.decodeFromJsonElement(ThreadShell.serializer(), it) }.getOrNull() }.also { read = state.thread to it }
+    @Volatile private var read: Pair<JsonObject, ThreadShell?>? = null
+    internal fun unlisted(thread: JsonObject): ThreadShell? {
+        read?.let { (before, shell) -> if (thread === before) return shell }
+        return thread.takeIf { it.isNotEmpty() }?.let { runCatching { WireJson.decodeFromJsonElement(ThreadShell.serializer(), it) }.getOrNull() }.also { read = thread to it }
     }
 
     /** Where the agent works: its worktree, or the project's folder. */

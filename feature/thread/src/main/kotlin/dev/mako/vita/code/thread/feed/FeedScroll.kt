@@ -128,6 +128,9 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     /** Whether the end is followed once the answer fills the screen. Not when it already did as the thread was opened. */
     private var fills = false
 
+    /** The previous prompt was still at the top when this send began. */
+    private var replacedPrompt = false
+
     /** The last message that flew here. */
     private var caught: String? = null
 
@@ -314,6 +317,13 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
 
     private fun seen(line: String?): LazyListItemInfo? = if (line == null) null else list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == line }
 
+    /** Ignore the parts of the list behind the header and the composer. */
+    fun fullyVisible(line: String): Boolean {
+        val item = seen(line) ?: return false
+        val info = list.layoutInfo
+        return item.size > 0 && item.offset >= 0 && item.offset + item.size <= info.viewportEndOffset - info.afterContentPadding
+    }
+
     /** The empty space is an item too, after all lines. */
     private fun LazyListLayoutInfo.lastLine(): LazyListItemInfo? = visibleItemsInfo.lastOrNull { it.index < totalItemsCount - 1 }
 
@@ -429,8 +439,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
                 // As if all of them were of one height. Some join and take the room of one.
                 val less = if (gone.isEmpty()) 0 else gone.sumOf { it.size } * (gone.size - came) / gone.size
                 val left = aim.offset - less
-                // Where that could pull the line past its place it is put by itself, though what stands above it can come down by what is guessed wrong here.
-                if (left < lowers) offset = left.coerceAtLeast(0) else { held = above; offset = above.offset }
+                // Joining consecutive messages also removes the first message's footer.
+                // If both changes would take the target past the top, pin it there.
+                // Keeping even part of the footer would bring the first message back down.
+                if (left < lowers) offset = 0 else { held = above; offset = above.offset }
             }
         }
         val at = find(held.key.toString()) ?: return
@@ -538,7 +550,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
             val fit = from?.let { fits(it.offset) }
             if (fit == true) fills = true
             // One on its way to the top gets there first, however long it is. The keyboard still closes meanwhile, so what is too much now can have room then.
-            if (fit == false && !(resting && (from!!.offset > 0 || flies))) {
+            if (fit == false && !(resting && (from.offset > 0 || flies))) {
                 if (resting && fills) fill() else { release(); glides = false }
             }
         }
@@ -584,13 +596,18 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
         room = 0
     }
 
-    /** The sent message is gone, back into the message box or into the queue. The page is at the end in the same picture, or nothing but the empty space would be in sight. */
+    /** A sent message has gone back into the composer or into the queue. If the answer
+     * is still visible, let it settle instead of dropping the whole page in one frame.
+     * With only the send spacer left, show the end immediately. */
     fun lost() {
         if (!resting && !(full && following)) return release()
+        val canGlide = replacedPrompt && !full && list.layoutInfo.visibleItemsInfo.any { item ->
+            item.offset < height && item.offset + item.size > 0 && find(item.key.toString()) != null
+        }
         full = false
         waits = anchor.takeIf { find(it!!) == null }
         anchor = null
-        aim(Goal.End, glide = false)
+        aim(Goal.End, glide = canGlide)
     }
 
     /** How far the page still has to go, down when it is more than nothing. Null when that can't be told, or is too far to glide. */
@@ -644,7 +661,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     private fun near(goal: Goal) {
         val info = list.layoutInfo
         val at = (if (goal is Goal.At) find(goal.line) else count - 1) ?: return
-        if (at < 0 || goal == Goal.End && (info.lastLine()?.index ?: 0) >= at) return put(goal)
+        // A restored list can show only the space reserved below a sent message.
+        // Adding a third of a screen to a short exchange would land in that same space again.
+        val last = info.lastLine() ?: return put(goal)
+        if (at < 0 || goal == Goal.End && last.index >= at) return put(goal)
         // Far down in a line that is in sight already.
         if (goal is Goal.At && goal.share > 0f) seen(goal.line)?.let {
             val to = within(goal) - goal.down
@@ -714,6 +734,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
 
     /** Lets the message [key] rest at the top, as soon as there is a line of it. */
     fun rest(key: String, animate: Boolean) {
+        if (anchor != key) replacedPrompt = resting
         room = height * 2
         anchor = key
         full = false

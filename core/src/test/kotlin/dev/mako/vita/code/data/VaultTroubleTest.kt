@@ -5,7 +5,6 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.security.ProviderException
-import java.security.Security
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +37,7 @@ class VaultTroubleTest {
     private val text = String.serializer()
 
     @Before
-    fun keys() { Security.addProvider(PhoneKeys) }
+    fun keys() { PhoneKeys.install() }
 
     @After
     fun mend() {

@@ -4,7 +4,6 @@ import android.app.Application
 import android.util.AtomicFile
 import java.io.File
 import java.nio.file.Files
-import java.security.Security
 import kotlinx.serialization.builtins.serializer
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,7 +31,7 @@ class KeptFileTest {
     /** A sign-in that was just renewed is such a write. */
     @Test
     fun `the vault is read while it is written to, and what was written stays`() {
-        Security.addProvider(PhoneKeys)
+        PhoneKeys.install()
         val folder = Files.createTempDirectory("vault").toFile()
         val vault = Vault(folder)
         vault.write("a", String.serializer(), "one")

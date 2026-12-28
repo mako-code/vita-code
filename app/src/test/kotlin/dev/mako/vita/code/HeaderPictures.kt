@@ -19,7 +19,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -28,7 +27,7 @@ private const val Dp = 2.625f
 private const val Clock = 44
 
 /** The header of a chat and the card of the wave, to be looked at beside their drawing. The clock is drawn in, since no phone is there to show one. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class HeaderPictures {

@@ -79,7 +79,7 @@ function askPassword() {
     }
     writeSync(terminal, "Choose a password for the relay, 12 to 64 letters, digits or signs. Leave it empty to have one made: ");
     const show = (on) => spawnSync("stty", [on ? "echo" : "-echo"], { stdio: [terminal, "ignore", "ignore"] });
-    show(false);
+    if (show(false).status !== 0) stop("Cannot hide the password on this terminal.");
     try {
       const line = Buffer.alloc(1024);
       text = line.toString("utf8", 0, readSync(terminal, line, 0, line.length, null)).trim();
@@ -87,10 +87,11 @@ function askPassword() {
       show(true);
       writeSync(terminal, "\n");
     }
+    // Generated credentials belong only on the terminal that requested them.
+    if (text === "") return { password: randomBytes(18).toString("base64url"), terminal };
   }
-  if (text === "") return { password: randomBytes(18).toString("base64url"), made: true };
   if (!goodPassword(text)) stop("That is no password for a relay: it needs 12 to 64 letters, digits or signs, and no space. Run this again.");
-  return { password: text, made: false };
+  return { password: text };
 }
 
 /** Publishes the code and answers with the address it got. */
@@ -146,4 +147,4 @@ if (Object.keys(secrets).length > 0 && !run(["secret", "bulk"], { input: JSON.st
 await answers(address, secrets.APP && JSON.parse(secrets.APP).project);
 
 console.log(`\nThe relay is up. Enter this address and its password in the app, under Settings > Notifications > Relay:\n\n${address}`);
-if (chosen?.made) console.log(`\nThe password, which is shown only now:\n\n${chosen.password}`);
+if (chosen?.terminal !== undefined) writeSync(chosen.terminal, `\nThe password, which is shown only now:\n\n${chosen.password}\n`);

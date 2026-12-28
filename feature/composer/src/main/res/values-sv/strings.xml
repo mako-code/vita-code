@@ -364,7 +364,7 @@
     <string name="composer_not_started">Kunde inte starta uppgiften</string>
     <string name="composer_not_started_kept">Din text och dina filer finns kvar här.</string>
     <string name="composer_what_should_happen">Vad ska göras?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Agenter arbetar på dina datorer. Parkoppla en för att börja.</string>
+    <string name="composer_pair_instructions">Skanna QR-koden i T3 Code eller klistra in en parkopplingslänk.</string>
     <string name="composer_did_not_answer_in_time">%1$s svarade inte i tid.</string>
     <string name="composer_could_not_start_without_a_project">Kunde inte starta utan projekt. %1$s</string>
     <string name="composer_choose_a_project_first">Välj ett projekt först.</string>
@@ -381,6 +381,10 @@
     <string name="composer_project">Projekt</string>
     <string name="composer_computer_2">Dator</string>
     <string name="composer_model_3">Modell</string>
+    <string name="composer_permissions">Behörigheter</string>
+    <string name="composer_mode_asks">Frågar först</string>
+    <string name="composer_mode_edits">Redigerar fritt</string>
+    <string name="composer_mode_auto">Auto</string>
     <string name="composer_what_the_agent_may_do">Vad agenten får göra</string>
     <string name="composer_unfolded">utfälld</string>
     <string name="composer_folded">ihopfälld</string>
@@ -690,6 +694,7 @@
     <string name="composer_left_until">%1$s kvar till %2$s</string>
     <string name="composer_send_later">Skicka senare</string>
     <string name="composer_when_should_it_start">När ska det börja?</string>
+    <string name="composer_live_progress">Förlopp i realtid</string>
     <string name="composer_now">Nu</string>
     <string name="composer_when_back">När %1$s är tillbaka</string>
     <string name="composer_choose_a_time">Välj en tid</string>

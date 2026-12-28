@@ -20,8 +20,10 @@ class WordsTest {
         assertEquals("I recommend weekly.\n\n$question\n", readDirectives("I recommend weekly.\n$asks\r\n$question\n:::\n\n").text)
         assertEquals("$question\n", readDirectives(":::question_for_user\n$question\n:::").text)
         val shown = parseMarkdown(readDirectives("Done.\n\n$asks\n\n$question\n\n:::").text)
-        assertEquals(listOf("Done.", "How often?", "Weekly\nEvery Friday.", "Monthly"), shown.map { it.plainText.replace(" Every", "\nEvery") })
-        assertEquals("$question\n\n", readDirectives("```ts\nval a = 1\n```\n$asks\n\n$question\n\n:::").text.substringAfter("```\n").trimStart('\n'))
+        // The soft line break remains in the source and becomes a space inside a Markdown list item.
+        assertEquals(listOf("Done.", "How often?", "Weekly Every Friday.", "Monthly"), shown.map { it.plainText })
+        val code = "```ts\nval a = 1\n```\n"
+        assertEquals("$code\n\n$question\n\n", readDirectives("$code$asks\n\n$question\n\n:::").text)
     }
 
     @Test
@@ -39,6 +41,7 @@ class WordsTest {
         for (end in 1..whole.length) {
             val shown = stream.update(readDirectives(whole.substring(0, end), finished = false).text).joinToString("\n") { it.plainText }
             assertFalse("after $end: $shown", "::" in shown || "question_for" in shown)
+            if (end == whole.length) for (words in listOf("I recommend weekly.", "How often?", "Weekly", "Monthly")) assertTrue("$words in $shown", words in shown)
         }
         assertTrue("other blocks do show", ":::note" in readDirectives("Look\n:::note\nMore", finished = false).text)
         assertTrue(asks in readDirectives("```\n$asks\n", finished = false).text)
@@ -79,7 +82,7 @@ class WordsTest {
         same("a < b", """a < b <a href="https://example.com/x"></a>""")
     }
 
-    @Test
+    @Test(timeout = 20_000)
     fun `pasting a long page takes no longer than its length`() {
         val html = StringBuilder("<ul>")
         val plain = StringBuilder()
@@ -90,7 +93,24 @@ class WordsTest {
         assertTrue("• Item 19999 [link 19999](https://example.com/19999)" in pasted)
         val picture = "<img src=\"data:image/png;base64,${"A".repeat(3_000_000)}\">"
         assertEquals("[Docs](https://example.com/docs)", withLinks("Docs", "$picture<a href=\"https://example.com/docs\">Docs</a>"))
-        for (broken in listOf("<a " + "<".repeat(200_000), "<a href='" + "<a ".repeat(100_000), "<a >" + "<b ".repeat(100_000), "<a >" + "<!--".repeat(100_000), "<a >" + "<b>".repeat(100_000) + "</i>".repeat(100_000))) assertEquals("x", withLinks("x", broken))
+        for (broken in listOf("<a " + "<".repeat(200_000), "<a href='" + "<a ".repeat(100_000), "<a >" + "<b ".repeat(100_000), "<a >" + "<!--".repeat(100_000), "<a >" + "<b>".repeat(100_000) + "</i>".repeat(100_000))) {
+            assertEquals("what comes before is still read", "[x](https://example.com/x)", withLinks("x", "<a href=\"https://example.com/x\">x</a>$broken"))
+        }
+    }
+
+    @Test(timeout = 5_000)
+    fun `a script or style ends at its closing tag, and one that never closes is not searched again and again`() {
+        val docs = """<a href="https://example.com/docs">Docs</a>"""
+        val linked = "[Docs](https://example.com/docs)"
+        for (name in listOf("script", "style")) {
+            for (code in listOf(
+                "<$name>if (a < b) '<a>no</a>'</$name>", "<${name.uppercase()}>no</$name\n >", "<$name>no</${name.uppercase()} x>", "<$name>no</b></$name>", "<$name>no</$name</$name>",
+            )) assertEquals(code, "$linked!", withLinks("Docs!", "$code$docs$code!"))
+            assertEquals("the rest belongs to it", linked, withLinks("Docs", "$docs<$name>no"))
+            val many = "</$name".repeat(200_000)
+            assertEquals(linked, withLinks("Docs", "$docs<$name>$many"))
+            assertEquals(linked, withLinks("Docs", "<$name>$many>$docs"))
+        }
     }
 
     @Test

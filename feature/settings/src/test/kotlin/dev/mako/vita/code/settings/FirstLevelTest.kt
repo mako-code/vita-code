@@ -42,17 +42,18 @@ class FirstLevelTest {
 
     private fun allInSight(names: List<String>) {
         val page = open(null)
+        page.shot("settings-index-${names.first()}")
         val rows = names.map { name -> checkNotNull(page.row(name)) { "$name is out of sight" } }
         assertTrue("the last one ends at ${rows.last().boundsInRoot.bottom} of ${page.root.height}", rows.last().boundsInRoot.bottom <= page.root.height)
         for (row in rows) assertEquals("${row.texts()} says what is in it", 2, row.texts().size)
         page.end()
     }
 
-    @Test fun `eight entries on one screen, each with what is in it`() =
-        allInSight(listOf("Computers", "Agents", "Chat", "Threads", "Projects and Git", "Notifications", "Appearance and language", "About"))
+    @Test fun `nine entries on one screen, each with what is in it`() =
+        allInSight(listOf("Computers", "Agents", "Chat", "Threads", "Helpers", "Projects and Git", "Notifications", "Appearance and language", "About"))
 
     @Test @Config(sdk = [35], qualifiers = "de-w360dp-h800dp-420dpi")
-    fun `also on a smaller phone in German`() = allInSight(listOf("Computer", "Agenten", "Chat", "Threads", "Projekte und Git", "Benachrichtigungen", "Aussehen und Sprache"))
+    fun `also on a smaller phone in German`() = allInSight(listOf("Computer", "Agenten", "Chat", "Threads", "Assistenten", "Projekte und Git", "Benachrichtigungen", "Aussehen und Sprache"))
 
     private fun search(page: StrandPage, words: String) {
         page.nodes().first { it.config.getOrNull(SemanticsActions.SetText) != null }.config[SemanticsActions.SetText].action!!(AnnotatedString(words))

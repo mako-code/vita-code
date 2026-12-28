@@ -23,6 +23,9 @@ object PictureFiles {
 
     fun copies(context: Context, environmentId: String): File = File(copies(context), of(environmentId))
 
+    /** A truncated RIFF header cannot contain a WebP thumbnail. The decoder checks the rest. */
+    fun hasHeader(file: File): Boolean = file.length() >= 12L
+
     /** A notification may load the first thumbnail before there is an index for this chat. */
     fun copy(context: Context, key: ThreadKey, pictureId: String): File {
         val name = of("${key.environmentId} $pictureId") + ".webp"

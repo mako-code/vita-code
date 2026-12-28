@@ -26,6 +26,7 @@ import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,8 +48,10 @@ class LongLineTest {
     fun `lines of any length can be wrapped`() {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addActivityIfNotPresent(ComponentName(application, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val graph = Graph(activity, scope)
         val state = CodeState()
         var file by mutableStateOf<DiffFile?>(null)
         activity.setTestContent {
@@ -57,11 +60,17 @@ class LongLineTest {
             } }
         }
         val root = activity.window.decorView
-        fun settle() = repeat(60) {
+        val canvas = Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888))
+        fun turn() {
             Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
-            if (it % 15 == 0) root.draw(Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)))
-            Thread.sleep(8)
+        }
+        /** Another thread lays the file out. Once it has, the list comes to rest. */
+        fun settle() {
+            val end = System.currentTimeMillis() + 20_000
+            while (state.laidOut != listOfNotNull(file) && !state.broken && System.currentTimeMillis() < end) { turn(); Thread.sleep(4) }
+            assertEquals("the file is laid out", listOfNotNull(file), state.laidOut)
+            repeat(60) { turn(); if (it % 15 == 0) root.draw(canvas) }
         }
         fun tall() = state.list.layoutInfo.visibleItemsInfo.first().size
         settle()
@@ -75,5 +84,7 @@ class LongLineTest {
             assertEquals(1, state.list.layoutInfo.totalItemsCount)
             assertTrue("${tall()}", tall() in row..262_142)
         }
+        scope.cancel()
+        controller.pause().stop().destroy()
     }
 }

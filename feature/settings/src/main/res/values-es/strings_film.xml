@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_film">Película inicial</string>
-    <string name="settings_film_detail">Los diez segundos con los que empezó la app</string>
+    <string name="settings_film_detail">Volver a ver la introducción</string>
 </resources>

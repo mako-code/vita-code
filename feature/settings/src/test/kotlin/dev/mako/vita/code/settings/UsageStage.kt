@@ -68,8 +68,7 @@ internal fun Graph.computers(vararg all: Triple<String, String, Link>): List<Env
             it.set("_scopes", Scope.entries.mapTo(HashSet()) { scope -> scope.wire })
         }
     }
-    repeat(200) { if (environments.connections.value == null) Thread.sleep(5) }
-    environments.set("_connections", made)
+    installTestComputers(made)
     return made
 }
 

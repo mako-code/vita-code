@@ -20,6 +20,7 @@ import dev.mako.vita.code.data.SwipeActions
 import dev.mako.vita.code.data.ThreadAlerts
 import dev.mako.vita.code.data.asksForUser
 import dev.mako.vita.code.data.busy
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.code.ui.ago
 import dev.mako.vita.code.ui.strainedAgents
 import dev.mako.vita.protocol.ActiveOrder
@@ -147,7 +148,7 @@ internal data class PressureNote(
 internal data class HomeState(
     val loaded: Boolean = false,
     val needsYou: Int = 0,
-    /** The name of the thread that waits for the user, while it is the only one. */
+    /** What the single pending request needs, including its thread title when a filter hides the card. */
     val waiting: String? = null,
     val working: Int = 0,
     /** What goes on now, and with [cards] all that is said about it. */
@@ -432,6 +433,13 @@ internal class HomeStore private constructor(val graph: Graph) {
     val search: StateFlow<SearchState> = built.map { it.search }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), built.value.search)
 
     init {
+        // A computer paired again can have the same thread and run IDs.
+        scope.launch {
+            val environments = graph.environments
+            combine(environments.connections, environments.whole) { all, whole ->
+                all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing }
+            }.filterNotNull().distinctUntilChanged().collect(facts.progress::retain)
+        }
         // Noted where a connection ends, since the list is not built while nobody sees it.
         scope.launch {
             graph.environments.connections.filterNotNull().collectLatest { all ->
@@ -604,16 +612,22 @@ internal class HomeStore private constructor(val graph: Graph) {
         items += others
 
         var needsYou = 0
-        var waiting: String? = null
+        var request: HomeThread? = null
         var working = 0
         var hidden = 0
         for (thread in all) {
             val status = statusOf(thread)
             if (status.asksForUser) {
                 needsYou++
-                waiting = thread.shell.title
+                request = if (needsYou == 1) thread else null
                 if (narrowed && !matches(thread)) hidden++
             } else if (status.busy) working++
+        }
+        val waiting = request?.let { thread ->
+            val prompt = say(requestHeadline(statusOf(thread), thread))
+            val title = thread.shell.title
+            if (hidden == 0 || title.isBlank()) prompt
+            else "$prompt\n${shortName(title)}"
         }
         val loaded = machines.any { it.shell.sequence >= 0 }
         val does = listOf(choices, world.optimistic.map { it.id }, world.outbox.map { it.id }, unsent.map { it.id }, world.older.mapValues { it.value.rows.size }, loaded)
@@ -638,7 +652,7 @@ internal class HomeStore private constructor(val graph: Graph) {
         val state = HomeState(
             loaded = loaded, trouble = trouble, sections = choices.sections, openThread = choices.openThread,
             members = if (launching.isEmpty()) list.members else list.members.mapValues { (_, keys) -> keys.filterNot { it in launching } },
-            needsYou = needsYou, waiting = waiting?.takeIf { needsYou == 1 && it.isNotBlank() }, working = working,
+            needsYou = needsYou, waiting = waiting, working = working,
             live = board.entries, cards = cards, items = items,
             notice = notice(world, machines, oftenAway(machines), reach, loaded, trouble != null) ?: limitNotice(machines, now) ?: kept, kept = kept,
             // The only project there is needs no second way to begin in it.

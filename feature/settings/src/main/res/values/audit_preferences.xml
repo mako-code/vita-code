@@ -40,7 +40,7 @@
     <string name="audit_hops">From computer to phone</string>
     <string name="audit_hop_phone">This phone</string>
     <string name="audit_hop_waits">Comes after that</string>
-    <string name="audit_hop_none">No computer is added yet.</string>
+    <string name="audit_hop_none">Add or enable a computer to receive alerts.</string>
     <string name="audit_hop_without">Can’t send pushes to this phone: %1$s.</string>
     <string name="audit_hop_relay">The reason stands below its address.</string>
     <string name="audit_hop_push">Push is off.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Version %1$s</string>
     <string name="audit_report_preview">Preview the report</string>
     <string name="audit_report_about">This is exactly what will be copied. Recognized addresses, emails and keys are already hidden. File names can remain.</string>
+    <string name="audit_delivery_waiting">Push setup is still in progress. Alerts work while your phone is connected.</string>
+    <string name="audit_delivery_restart">To finish switching relays, open Android settings below, tap Force stop, then reopen Vita Code. Until then, alerts work while connected.</string>
+    <string name="audit_delivery_failed">Push is unavailable. Vita Code will try again. Alerts work while your phone is connected.</string>
+    <string name="audit_delivery_away">Offline computers will resume push alerts when they reconnect.</string>
 </resources>

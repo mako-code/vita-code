@@ -1,5 +1,6 @@
 package dev.mako.vita.code.data
 
+import android.os.SystemClock
 import dev.mako.vita.code.core.R
 import dev.mako.vita.protocol.HistoryPage
 import dev.mako.vita.protocol.HttpStatusException
@@ -25,6 +26,7 @@ import dev.mako.vita.protocol.withOlder
 import dev.mako.vita.protocol.withPlaced
 import dev.mako.vita.protocol.withWork
 import java.io.IOException
+import java.lang.ref.WeakReference
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +55,61 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+/**
+ * Don't recompress a whole conversation for each pause between tool calls or a
+ * connection flag that isn't used on disk. A weak reference lets old pages go.
+ * Finishing, waiting for input and starting a new turn bypass the longer interval.
+ */
+internal class ThreadSaves {
+    private var last = WeakReference<ThreadState>(null)
+    private var run: String? = null
+    private var after = 0L
+    private var deadline = Long.MAX_VALUE
+
+    fun loaded(state: ThreadState) {
+        last = WeakReference(state)
+        run = null
+        deadline = Long.MAX_VALUE
+    }
+
+    fun written(state: ThreadState, now: Long) {
+        loaded(state)
+        run = state.activeRun?.id
+        after = now + Maximum
+    }
+
+    fun changed(state: ThreadState): Boolean {
+        deadline = Long.MAX_VALUE
+        if (state.sequence < 0) return false
+        val saved = last.get() ?: return true
+        if (saved === state) return false
+        if (saved.sequence != state.sequence) return true
+        // History and deferred work can change without advancing the sequence.
+        if ((if (saved.live == state.live) saved else saved.copy(live = state.live)) != state) return true
+        last = WeakReference(state)
+        return false
+    }
+
+    fun waitMs(state: ThreadState, now: Long, awake: Boolean = true): Long {
+        // A continuous stream must not postpone the save forever. The app can be
+        // killed while the subscription is still lingering in the background.
+        deadline = minOf(deadline, now + if (awake) Maximum else Quiet)
+        if (awake && now < after && run != null) {
+            val active = state.activeRun
+            if (active?.status == "running" && active.id == run && state.requests.none { it.status == "pending" }) {
+                deadline = minOf(deadline, after)
+                return (deadline - now).coerceAtLeast(0L)
+            }
+        }
+        return (deadline - now).coerceIn(0L, Quiet)
+    }
+
+    private companion object {
+        const val Quiet = 2_500L
+        const val Maximum = 30_000L
+    }
+}
 
 /** What is happening to the older part of a conversation. */
 data class HistoryLoad(
@@ -101,6 +158,8 @@ class ThreadSession(
     private val _history = MutableStateFlow(HistoryLoad())
     private val _error = MutableStateFlow<ThreadReadError?>(null)
     private val attempts = MutableStateFlow(0)
+    private val saves = ThreadSaves()
+    private var handledAttempt = 0
     val state: StateFlow<ThreadState> = _state.asStateFlow()
     val phase: StateFlow<ThreadPhase> = _phase.asStateFlow()
     val history: StateFlow<HistoryLoad> = _history.asStateFlow()
@@ -130,7 +189,7 @@ class ThreadSession(
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run() = withContext(Dispatchers.Default) {
         // Every word of an agent comes over the radio. Out of sight nobody reads it, and what was missed is asked for at once.
-        connection.alertnesss.map { it == Alertness.Awake }.distinctUntilChanged()
+        connection.alertnessFlow.map { it == Alertness.Awake }.distinctUntilChanged()
             .transformLatest { looks -> if (!looks) delay(lingerMs); emit(looks) }
             .onStart { emit(true) }
             .combine(connection.removed(source)) { looks, deleted -> looks.takeUnless { deleted } }
@@ -160,12 +219,21 @@ class ThreadSession(
         coroutineScope {
             val held = _state.value.sequence
             // While nobody looked the end of its turn can have been saved, and without a connection that is the newest there is.
-            if (held < 0 || connection.link.value != Link.Online) cache.load(connection.id, threadId)?.takeIf { it.sequence > held }?.let { replace(it) }
+            if (held < 0 || connection.link.value != Link.Online) cache.load(connection.id, threadId)?.takeIf { it.sequence > held }?.let {
+                replace(it)
+                saves.loaded(it)
+            }
             launch { keepSaved() }
-            val online = connection.link.map { it == Link.Online }.distinctUntilChanged()
-            online.combine(attempts) { connected, attempt -> connected to attempt }.collectLatest { (connected, attempt) ->
-                if (connected) {
-                    if (attempt > 0) {
+            // A faster route can replace the socket without the link ever going offline.
+            // Resume this read-only subscription from its last applied sequence so the old
+            // socket can close as soon as its non-replayable requests finish.
+            val online = connection.link.combine(connection.route) { link, route ->
+                route?.id?.takeIf { link == Link.Online }
+            }.distinctUntilChanged()
+            online.combine(attempts) { route, attempt -> route to attempt }.collectLatest { (route, attempt) ->
+                if (route != null) {
+                    if (attempt != handledAttempt) {
+                        handledAttempt = attempt
                         _error.value = null
                         _phase.value = if (_state.value.sequence >= 0) ThreadPhase.Saved else ThreadPhase.Opening
                     }
@@ -262,17 +330,35 @@ class ThreadSession(
         if (_phase.value == ThreadPhase.Opening) _phase.value = ThreadPhase.Saved
     }
 
-    private suspend inline fun change(crossinline block: (ThreadState) -> ThreadState) = writes.withLock { _state.value = block(_state.value) }
+    private suspend inline fun change(crossinline block: (ThreadState) -> ThreadState) =
+        writes.withLock { publish(block(_state.value)) }
+
+    private fun publish(next: ThreadState) {
+        val before = _state.value
+        _state.value = next
+        if (!next.live) return
+        if (!before.live || before.runs.isEmpty() != next.runs.isEmpty() || (next.runs.isEmpty() && next.nodes !== before.nodes)) {
+            connection.rememberChild(source, next)
+        }
+    }
 
     @OptIn(FlowPreview::class)
     private suspend fun keepSaved() {
+        suspend fun store(state: ThreadState, closing: Boolean = false) {
+            if (state.sequence < 0) return
+            if (!saves.changed(state) && (!closing || cache.retain(source))) return
+            if (cache.save(source, state)) saves.written(state, SystemClock.elapsedRealtime())
+        }
         try {
-            _state.filter { it.sequence >= 0 }.debounce(2_500).collect { cache.save(source, it) }
+            _state.filter { it.sequence >= 0 }
+                .combine(connection.alertnessFlow) { state, mode -> state to (mode == Alertness.Awake) }
+                .debounce { (state, awake) -> saves.waitMs(state, SystemClock.elapsedRealtime(), awake) }
+                .collect { (state, _) -> store(state) }
         } finally {
             withContext(NonCancellable) {
                 if (!source.current()) return@withContext
                 if (_phase.value == ThreadPhase.Missing) cache.delete(connection.id, threadId, source::current)
-                else _state.value.takeIf { it.sequence >= 0 }?.let { cache.save(source, it) }
+                else store(_state.value, closing = true)
             }
         }
     }

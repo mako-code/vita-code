@@ -71,6 +71,7 @@ import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.htmlRenderFileName
 import dev.mako.vita.protocol.htmlRenderFrameHeight
 import java.io.IOException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private val WebLink = Regex("^https?:", RegexOption.IGNORE_CASE)
@@ -90,6 +91,8 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
         private set
     private var renewed = false
     private var crashed = false
+    var failedSession by mutableStateOf<Any?>(null)
+        private set
     private var overflow = PageOverflow(x = false, y = false)
     private var full = false
     private var told: PageTheme? = null
@@ -132,6 +135,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
     fun reload(context: Context) {
         renewed = false
         crashed = false
+        failedSession = null
         stage = Stage.Loading
         sleep()
         wake(context)
@@ -152,6 +156,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
     }
 
     private suspend fun open(context: Context, renew: Boolean) {
+        val session = host.connection.mediaSession.value
         val ref = attachmentRef(host.environmentId, reference.attachmentId, htmlRenderFileName(reference.title), "text/html")
         val url = try {
             host.graph.assets.url(ref, renew).url
@@ -159,7 +164,10 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
             stage = Stage.Failed
             return
         } catch (_: IOException) {
-            stage = Stage.Offline
+            // A socket can fail before the link label changes. Allow a manual retry
+            // in that case, and let a new connection recover the page by itself.
+            failedSession = session
+            stage = if (host.connection.link.value == Link.Online) Stage.Failed else Stage.Offline
             return
         }
         if (LocalRoute.held.value) return
@@ -205,20 +213,41 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
             }
         }
         page.webViewClient = object : WebViewClient() {
+            private var shown = false
+            private val initialTheme = theme
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 request.isForMainFrame && pageLeft(address, request.url.toString())
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
                 // A form that posts is never asked about above. A page that got away that way does not stay in this frame.
-                if (this@HtmlSession.view !== page || !pageLeft(address, url)) return
+                if (this@HtmlSession.view !== page) return
+                if (!pageLeft(address, url)) {
+                    shown = false
+                    return
+                }
                 page.end()
                 this@HtmlSession.view = null
                 stage = Stage.Failed
             }
 
+            // A slow image can delay onPageFinished long after the report is usable.
+            override fun onPageCommitVisible(view: WebView, url: String) = show(url)
+
             override fun onPageFinished(view: WebView, url: String) {
-                if (this@HtmlSession.view !== page) return
-                if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) view.evaluateJavascript(OverflowScript + "\n" + ImageScript, null)
+                if (this@HtmlSession.view !== page || pageLeft(address, url)) return
+                // The first visible frame can precede the page's message listener.
+                if (shown && theme != initialTheme) {
+                    told = null
+                    tell()
+                }
+                show(url)
+            }
+
+            private fun show(url: String) {
+                if (shown || this@HtmlSession.view !== page || pageLeft(address, url)) return
+                shown = true
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) page.evaluateJavascript(PageScripts, null)
                 stage = Stage.Shown
                 tell()
             }
@@ -232,7 +261,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-                page.end()
+                page.end(rendererGone = true)
                 if (this@HtmlSession.view !== page) return true
                 this@HtmlSession.view = null
                 if (crashed) {
@@ -315,22 +344,16 @@ internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggl
 @Composable
 fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modifier) {
     val parts = host.mediaParts
-    val context = LocalContext.current
     val session = remember(host, reference.attachmentId) { parts.shelf.of("page:${reference.attachmentId}") { HtmlSession(host, reference) } }
     val colors = Vita.colors
     val theme = remember(colors) { pageTheme(colors) }
-    val link by host.connection.link.collectAsStateWithLifecycle()
     val open by rememberUpdatedState(rememberPageLinks(host))
     SideEffect {
         session.theme = theme
         session.onLink = { open(it) }
     }
     val inFull = parts.page === session
-    val held by LocalRoute.held.collectAsStateWithLifecycle()
     val folded = session.folded
-    LaunchedEffect(session, link == Link.Online, session.stage == HtmlSession.Stage.Failed, session.view == null, held, folded) {
-        if (!folded) session.wake(context)
-    }
     Column(modifier.fillMaxWidth().clip(Shapes.image).border(1.dp, colors.line, Shapes.image)) {
         PreviewHeader(session.title, folded, session.stage == HtmlSession.Stage.Shown && !inFull,
             toggle = { session.folded = !session.folded }, expand = { parts.page = session })
@@ -345,17 +368,36 @@ fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modif
                 val note = inFull || session.stage == HtmlSession.Stage.Failed || session.stage == HtmlSession.Stage.Offline
                 val space = if (note) Modifier.heightIn(min = height) else Modifier.height(height)
                 Box(Modifier.fillMaxWidth().then(space), contentAlignment = Alignment.Center, propagateMinConstraints = note) {
-                    when {
-                        inFull -> PageNote(say(R.string.thread_open_full_screen))
-                        session.stage == HtmlSession.Stage.Failed -> PageNote(say(R.string.thread_page_unavailable_tap_to_load_it), Modifier.touchRow(label = say(R.string.thread_load_again), inset = 0.dp) { session.reload(context) })
-                        session.stage == HtmlSession.Stage.Offline -> PageNote(say(R.string.thread_this_page_loads_once_is_connected, host.machine))
-                        else -> {
-                            PageSlot(session, parts.shelf, Modifier.fillMaxSize().semantics { contentDescription = session.title })
-                            if (session.stage == HtmlSession.Stage.Loading) PageNote(say(R.string.thread_loading_page))
-                        }
-                    }
+                    if (inFull) PageNote(say(R.string.thread_open_full_screen))
+                    else HtmlContent(host, session)
                 }
             }
+        }
+    }
+}
+
+/** A page can lose its renderer or its connection while it is already full screen. */
+@Composable
+internal fun HtmlContent(host: ThreadHost, session: HtmlSession) {
+    val context = LocalContext.current
+    // The inline row can scroll out of composition while the page is full screen.
+    // The visible copy owns recovery after a disconnect or a local preview.
+    val held by LocalRoute.held.collectAsStateWithLifecycle()
+    val failed = session.failedSession
+    LaunchedEffect(session, failed, session.stage == HtmlSession.Stage.Failed, session.view == null, held) {
+        if (held) return@LaunchedEffect
+        if (failed == null) session.wake(context)
+        else {
+            host.connection.mediaSession.first { it !== failed }
+            if (session.failedSession === failed) session.reload(context)
+        }
+    }
+    when (session.stage) {
+        HtmlSession.Stage.Failed -> PageNote(say(R.string.thread_page_unavailable_tap_to_load_it), Modifier.touchRow(label = say(R.string.thread_load_again), inset = 0.dp) { session.reload(context) })
+        HtmlSession.Stage.Offline -> PageNote(say(R.string.thread_this_page_loads_once_is_connected, host.machine))
+        else -> {
+            PageSlot(session, host.mediaParts.shelf, Modifier.fillMaxSize().semantics { contentDescription = session.title })
+            if (session.stage == HtmlSession.Stage.Loading) PageNote(say(R.string.thread_loading_page))
         }
     }
 }

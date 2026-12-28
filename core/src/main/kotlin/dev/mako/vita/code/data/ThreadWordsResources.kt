@@ -8,6 +8,7 @@ import android.icu.text.ListFormatter
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.util.LruCache
 import dev.mako.vita.code.core.R
 import dev.mako.vita.protocol.ThreadWords
 import java.math.BigDecimal
@@ -143,8 +144,6 @@ class ThreadWordsResources(private val resources: () -> Resources) : ThreadWords
     override fun connectingTo(agent: String): String = say(R.string.core_thread_connecting_to, agent)
 
     override fun waitingOnAgents(count: Int): String = many(R.plurals.core_thread_waiting_on_agents, count)
-    override fun agentsWorking(total: Int, live: Int): String = many(R.plurals.core_thread_agents_working, total, live)
-    override fun agentsDone(count: Int): String = many(R.plurals.core_thread_agents_done, count)
     override fun agentCount(count: Int): String = many(R.plurals.core_thread_agent_count, count)
     override fun kickedOffAgents(count: Int): String = many(R.plurals.core_thread_kicked_off_agents, count)
     override fun ranAgents(count: Int): String = many(R.plurals.core_thread_ran_agents, count)
@@ -424,18 +423,42 @@ class ThreadWordsResources(private val resources: () -> Resources) : ThreadWords
         return list(sentences.mapIndexed { index, one -> if (index == 0) one else one.replaceFirstChar { it.lowercase(locale) } })
     }
 
-    private fun measures(vararg parts: Measure): String = MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW).formatMeasures(*parts)
+    // Long chats reuse hundreds of durations for every streamed word. Keep only the rendered
+    // numbers and units, keyed by their actual locale and precision. No message text is retained.
+    private sealed interface Duration
+    private data class Clock(val locale: Locale, val h: Long?, val m: Long?, val s: Long?) : Duration
+    private data class Seconds(val locale: Locale, val value: Double, val digits: Int) : Duration
+    private data class Millis(val locale: Locale, val value: Long) : Duration
+    private val durations = LruCache<Duration, String>(512)
 
-    override fun time(hours: Long?, minutes: Long?, seconds: Long?): String = measures(
-        *listOfNotNull(hours?.let { Measure(it, MeasureUnit.HOUR) }, minutes?.let { Measure(it, MeasureUnit.MINUTE) }, seconds?.let { Measure(it, MeasureUnit.SECOND) }).toTypedArray(),
-    )
+    private inline fun duration(key: Duration, format: () -> String): String =
+        durations[key] ?: format().also { durations.put(key, it) }
+
+    override fun time(hours: Long?, minutes: Long?, seconds: Long?, ticking: Boolean): String {
+        val language = locale
+        fun label(): String {
+            val parts = listOfNotNull(hours?.let { Measure(it, MeasureUnit.HOUR) }, minutes?.let { Measure(it, MeasureUnit.MINUTE) }, seconds?.let { Measure(it, MeasureUnit.SECOND) })
+            return MeasureFormat.getInstance(language, MeasureFormat.FormatWidth.NARROW).formatMeasures(*parts.toTypedArray())
+        }
+        // A running clock would displace useful history entries with every passing second.
+        return if (ticking) label() else duration(Clock(language, hours, minutes, seconds)) { label() }
+    }
 
     // Set by its own formatter, because the one for several units drops a zero after the point.
-    override fun seconds(seconds: Double, digits: Int): String =
-        NumberFormatter.withLocale(locale).unit(MeasureUnit.SECOND).unitWidth(NumberFormatter.UnitWidth.NARROW).precision(Precision.fixedFraction(digits))
-            .format(BigDecimal.valueOf(seconds).setScale(digits, RoundingMode.HALF_UP)).toString()
+    override fun seconds(seconds: Double, digits: Int): String {
+        val key = Seconds(locale, seconds, digits)
+        return duration(key) {
+            NumberFormatter.withLocale(key.locale).unit(MeasureUnit.SECOND).unitWidth(NumberFormatter.UnitWidth.NARROW).precision(Precision.fixedFraction(digits))
+                .format(BigDecimal.valueOf(seconds).setScale(digits, RoundingMode.HALF_UP)).toString()
+        }
+    }
 
-    override fun milliseconds(milliseconds: Long): String = measures(Measure(milliseconds, MeasureUnit.MILLISECOND))
+    override fun milliseconds(milliseconds: Long): String {
+        val key = Millis(locale, milliseconds)
+        return duration(key) {
+            MeasureFormat.getInstance(key.locale, MeasureFormat.FormatWidth.NARROW).formatMeasures(Measure(milliseconds, MeasureUnit.MILLISECOND))
+        }
+    }
 
     override fun tokens(count: Long): String =
         NumberFormatter.withLocale(locale).notation(Notation.compactShort()).precision(Precision.maxSignificantDigits(3)).format(count).toString()

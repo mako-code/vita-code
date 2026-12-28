@@ -28,6 +28,8 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -38,6 +40,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
 
@@ -53,6 +56,14 @@ class PushSettingsTest {
     }
 
     private lateinit var activity: ComponentActivity
+    private val controllers = ArrayList<ActivityController<ComponentActivity>>()
+    private val graphs = ArrayList<Graph>()
+
+    /** The next test may run in the same process. */
+    @After fun end() {
+        controllers.forEach { it.pause().stop().destroy() }
+        graphs.forEach { it.scope.cancel() }
+    }
 
     private fun shown(offered: Boolean): Graph {
         ShadowChoreographer.setPaused(true)
@@ -60,8 +71,8 @@ class PushSettingsTest {
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> }))
+        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().also { controllers += it }.get()
+        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })).also { graphs += it }
         graph.prefs[AlertPrefs.alerts] = true
         graph.prefs[AlertPrefs.push] = true
         PushOffer.of(graph).available.value = offered

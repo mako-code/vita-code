@@ -19,6 +19,7 @@ import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.testing.withTestWindows
 import dev.mako.vita.code.ui.motion.Touched
 import java.time.Duration
 import org.junit.Assert.assertEquals
@@ -41,7 +42,7 @@ class ChangingListTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        Robolectric.buildActivity(ComponentActivity::class.java).setup().use { block(it.get()) }
+        Robolectric.buildActivity(ComponentActivity::class.java).setup().use { controller -> withTestWindows { block(controller.get()) } }
     }
 
     private fun frame() {

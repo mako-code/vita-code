@@ -3,6 +3,7 @@ package dev.mako.vita.protocol
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -10,8 +11,10 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 /** Servers send ISO-8601 text. Rows compare and sort times constantly, so they hold epoch milliseconds. */
 object IsoMillis : KSerializer<Long> {
@@ -343,11 +346,12 @@ fun Shell.markScratch(root: String?): Shell {
 
 /**
  * Applies the thread-list stream. Patches name only the fields that changed, so the reducer keeps each row as it was
- * sent and decodes the merged result. It keeps the bytes and not what they mean: of thousands of rows only the few that
- * change are read again, and a row as JSON objects is ten times as large.
+ * sent. A row as JSON objects is much larger than its bytes. Keep the bytes of even a very large list, and
+ * combine only the small progress patches that would otherwise keep parsing and encoding the same row.
  */
 class ShellReducer {
     private val rows = LinkedHashMap<String, ByteArray>()
+    private val pending = LinkedHashMap<String, MutableMap<String, JsonElement>>(PendingRows, 0.75f, true)
     private var olderSettled: JsonObject? = null
     private var scratchPath: String? = null
 
@@ -355,6 +359,32 @@ class ShellReducer {
         private set
 
     enum class Outcome { Applied, SnapshotRequired, ThreadDeleted }
+
+    /** Stands for what [save] writes, and is another object once that is different. Only good for telling whether it is still the same. */
+    @Volatile var edition = Any()
+        private set
+
+    /** Set where [rows] are changed, until [noting] has seen it. */
+    private var rowsChanged = false
+
+    /** The version as [save] writes it, which is only next to the log it belongs to. */
+    private val savedVersion: String? get() = namedBy.takeIf { shell.eventLogId != null }
+
+    /** Gives a new [edition] when [change] leaves something else to save, also when it fails halfway. */
+    private inline fun <T> noting(change: () -> T): T {
+        val before = shell
+        val version = savedVersion
+        val older = olderSettled
+        try {
+            return change()
+        } finally {
+            val now = shell
+            val same = !rowsChanged && now.sequence == before.sequence && now.eventLogId == before.eventLogId && savedVersion == version && (olderSettled === older || olderSettled == older) &&
+                (now.projects === before.projects || now.projects.values.toList() == before.projects.values.toList())
+            if (!same) edition = Any()
+            rowsChanged = false
+        }
+    }
 
     /** Set when nothing can go on from what is here. It stays until the next snapshot takes its place. */
     private var lost = false
@@ -396,12 +426,12 @@ class ShellReducer {
         val path = root?.let(::comparablePath)
         if (path == scratchPath) return
         scratchPath = path
-        shell = shell.copy(projects = shell.projects.mapValues { (_, project) -> marked(project) })
+        noting { shell = shell.copy(projects = shell.projects.mapValues { (_, project) -> marked(project) }) }
     }
 
     /** After [Outcome.SnapshotRequired] the list has to be asked for again. */
     @Synchronized
-    fun apply(item: JsonObject): Outcome = take(item).also { if (it == Outcome.SnapshotRequired) lost = true }
+    fun apply(item: JsonObject): Outcome = noting { take(item) }.also { if (it == Outcome.SnapshotRequired) lost = true }
 
     private fun take(item: JsonObject): Outcome {
         val kind = item["kind"].str()
@@ -411,7 +441,7 @@ class ShellReducer {
         // Another server goes on from here, and only the end of its answer tells whether in the same log.
         if (sequence != null && from?.log != null && answering != namedBy) lost = true
         when (kind) {
-            "snapshot" -> replace(item["snapshot"].obj() ?: return Outcome.Applied, item)
+            "snapshot" -> takeOver(item["snapshot"].obj() ?: return Outcome.Applied, item)
             "snapshot-required" -> return Outcome.SnapshotRequired
             "synchronized" -> {
                 val said = item["eventLogId"].str()
@@ -439,8 +469,10 @@ class ShellReducer {
                 val id = item["threadId"].str() ?: return Outcome.Applied
                 if (item["location"].str() == "active") {
                     // A patch for a row this client never had cannot be completed locally.
-                    val row = rows[id]?.let(::read) ?: return Outcome.SnapshotRequired
-                    put(id, JsonObject(row + item["patch"].obj().orEmpty()), sequence)
+                    val patch = item["patch"].obj().orEmpty()
+                    if (sequence != null && progress(id, patch, sequence)) return Outcome.Applied
+                    val row = merged(id) ?: return Outcome.SnapshotRequired
+                    put(id, JsonObject(row + patch), sequence)
                 } else {
                     remove(id, sequence)
                 }
@@ -458,7 +490,17 @@ class ShellReducer {
 
     /** Loads a saved or downloaded snapshot. Rows that did not change keep their objects. */
     @Synchronized
-    fun replace(snapshot: JsonObject, item: JsonObject? = null) {
+    fun replace(snapshot: JsonObject, item: JsonObject? = null) = noting { takeOver(snapshot, item) }
+
+    /** Goes on from what was [saved], and gives the [edition] that stands for it. Null when the list is already different from it. */
+    @Synchronized
+    fun restore(saved: JsonObject): Any? {
+        val known = scratchPath
+        replace(saved)
+        return edition.takeIf { known == null || known == saved[ScratchFolder].str()?.let(::comparablePath) }
+    }
+
+    private fun takeOver(snapshot: JsonObject, item: JsonObject?) {
         // Until its computer names the folder again, the one it named last is the right one.
         if (item == null && scratchPath == null) scratchPath = snapshot[ScratchFolder].str()?.let(::comparablePath)
         val resolvedRoots = item?.get("resolvedRepositoryIdentityRoots").arr()
@@ -486,15 +528,17 @@ class ShellReducer {
             val started = threads.values.filter { it.lineage.parentThreadId in helpers }.ifEmpty { break }
             started.forEach { helpers[it.id] = it; threads.remove(it.id) }
         }
+        compact()
+        if (!sameRows(nextRows)) rowsChanged = true
         rows.clear()
         rows.putAll(nextRows)
         olderSettled = snapshot["olderSettled"].obj()
         shell = shell.copy(
             sequence = snapshot["snapshotSequence"].long() ?: 0,
             projects = projects.associate { it.id to keepIdentity(it) },
-            threads = threads,
+            threads = threads.toPersistentMap(),
             olderSettled = olderSettled?.let(OlderSettled::of),
-            helpers = helpers,
+            helpers = helpers.toPersistentMap(),
             eventLogId = snapshot["eventLogId"].str(),
         )
         if (item != null) untold = true
@@ -503,10 +547,22 @@ class ShellReducer {
         namedBy = if (item == null) snapshot["serverVersion"].str() else answering
     }
 
-    /** Writes everything for the next start, as [replace] reads it. */
-    fun save(out: java.io.OutputStream) {
+    private fun sameRows(next: Map<String, ByteArray>): Boolean {
+        if (next.size != rows.size) return false
+        val others = next.entries.iterator()
+        return rows.entries.all { (id, row) -> others.next().let { it.key == id && it.value.contentEquals(row) } }
+    }
+
+    /** Writes everything for the next start, as [replace] reads it, and gives the [edition] that was written. */
+    fun save(out: java.io.OutputStream): Any {
         val version: String?
-        val (shell, older, rows) = synchronized(this) { version = namedBy; Triple(shell, olderSettled, ArrayList(rows.values)) }
+        val written: Any
+        val (shell, older, rows) = synchronized(this) {
+            compact()
+            version = namedBy
+            written = edition
+            Triple(shell, olderSettled, ArrayList(rows.values))
+        }
         val log = shell.eventLogId?.let { mapOf("eventLogId" to JsonPrimitive(it), "serverVersion" to JsonPrimitive(version)) }
         val scratch = shell.projects[shell.scratchProjectId]?.let { mapOf(ScratchFolder to JsonPrimitive(it.workspaceRoot)) }
         val head = JsonObject(
@@ -522,6 +578,7 @@ class ShellReducer {
             out.write(row)
         }
         out.write("]}".toByteArray())
+        return written
     }
 
     @Synchronized
@@ -529,17 +586,71 @@ class ShellReducer {
         shell = shell.copy(live = false)
     }
 
+    // The host can report these fields many times a second. Each has its own decoder,
+    // so a progress update need not decode the title, project, other tasks, PRs and so on.
+    // Anything else, including a reset to a default, goes through the full row decoder.
+    private fun progress(id: String, patch: Map<String, JsonElement>, sequence: Long): Boolean {
+        val before = shell.threads[id] ?: shell.helpers[id] ?: return false
+        if (before.activeRunId == null || patch.isEmpty() || id !in rows) return false
+        var count = before.itemCount
+        var message = before.latestVisibleMessage
+        var updated = before.updatedAt
+        for ((key, value) in patch) when (key) {
+            "itemCount" -> count = (value as? JsonPrimitive)?.intOrNull ?: return false
+            "latestVisibleMessage" -> message = if (value === JsonNull) null else WireJson.decodeFromJsonElement(LatestMessage.serializer(), value)
+            "updatedAt" -> updated = if (value === JsonNull) return false else WireJson.decodeFromJsonElement(IsoMillis, value)
+            else -> return false
+        }
+        if (id !in pending && pending.size >= PendingRows) compact(pending.keys.first())
+        // Keep the wire values (including fields a newer host added) for the offline copy.
+        pending.getOrPut(id) { LinkedHashMap() }.putAll(patch)
+        murmur = true
+        val next = before.copy(itemCount = count, latestVisibleMessage = message, updatedAt = updated)
+        if (next == before) advance(sequence) else publish(id, next, sequence)
+        return true
+    }
+
+    private fun merged(id: String): JsonObject? {
+        val row = rows[id]?.let(::read) ?: return null
+        return pending[id]?.let { JsonObject(row + it) } ?: row
+    }
+
+    private fun compact(id: String) {
+        merged(id)?.let { rows[id] = write(it) }
+        pending.remove(id)
+    }
+
+    private fun compact() {
+        while (pending.isNotEmpty()) compact(pending.keys.first())
+    }
+
     private fun put(id: String, row: JsonObject, sequence: Long?) {
-        rows[id] = write(row)
+        if (id in pending) {
+            if (sequence == null) compact(id) else pending.remove(id)
+        }
+        val bytes = write(row)
+        if (!bytes.contentEquals(rows.put(id, bytes))) rowsChanged = true
         val now = shell
         val thread = decodeThread(row)
         val before = now.threads[id] ?: now.helpers[id]
         murmur = before != null && thread.murmursAfter(before)
         if (thread == before) return advance(sequence)
         if (!murmur && thread.lineage.listed && (before == null || before.choices != thread.choices)) untold = true
-        if (isHelper(thread, now.projects[thread.projectId]) || thread.lineage.parentThreadId in now.helpers) advance(sequence, threads = if (id in now.threads) now.threads - id else now.threads, helpers = now.helpers + (id to thread))
-        else advance(sequence, threads = now.threads + (id to thread), helpers = if (id in now.helpers) now.helpers - id else now.helpers)
+        publish(id, thread, sequence)
     }
+
+    private fun publish(id: String, thread: ThreadShell, sequence: Long?) {
+        val now = shell
+        if (isHelper(thread, now.projects[thread.projectId]) || thread.lineage.parentThreadId in now.helpers) {
+            advance(sequence, threads = now.threads.without(id), helpers = now.helpers.toPersistentMap().putting(id, thread))
+        } else {
+            advance(sequence, threads = now.threads.toPersistentMap().putting(id, thread), helpers = now.helpers.without(id))
+        }
+    }
+
+    // Keep insertion order and share unchanged rows with previously published lists.
+    private fun Map<String, ThreadShell>.without(id: String): Map<String, ThreadShell> =
+        if (id in this) toPersistentMap().removing(id) else this
 
     private fun ThreadShell.murmursAfter(before: ThreadShell): Boolean =
         this == before || activeRunId != null && this == before.copy(latestVisibleMessage = latestVisibleMessage, updatedAt = updatedAt, itemCount = itemCount)
@@ -549,10 +660,11 @@ class ShellReducer {
         get() = listOf(title, projectId, archivedAt, deletedAt, settledOverride, settledAt, snoozedUntil, pinnedAt, pinOrderKey, activeOrderKey, group, tags)
 
     private fun remove(id: String, sequence: Long?) {
-        rows.remove(id)
+        pending.remove(id)
+        if (rows.remove(id) != null) rowsChanged = true
         val now = shell
         if (now.threads[id]?.lineage?.listed == true) untold = true
-        advance(sequence, threads = if (id in now.threads) now.threads - id else now.threads, helpers = if (id in now.helpers) now.helpers - id else now.helpers)
+        advance(sequence, threads = now.threads.without(id), helpers = now.helpers.without(id))
     }
 
     private fun advance(sequence: Long?, projects: Map<String, ProjectShell> = shell.projects, threads: Map<String, ThreadShell> = shell.threads, helpers: Map<String, ThreadShell> = shell.helpers) {
@@ -585,5 +697,9 @@ class ShellReducer {
     private fun decodeThread(row: JsonObject) = WireJson.decodeFromJsonElement(ThreadShell.serializer(), row)
     private fun decodeProject(row: JsonObject) = WireJson.decodeFromJsonElement(ProjectShell.serializer(), row)
 
-    private companion object { const val ScratchFolder = "scratchFolder" }
+    private companion object {
+        const val ScratchFolder = "scratchFolder"
+        // Keep only the most recent rows even if a large number of agents report once each.
+        const val PendingRows = 16
+    }
 }

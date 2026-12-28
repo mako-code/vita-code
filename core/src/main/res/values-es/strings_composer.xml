@@ -105,6 +105,7 @@
     <string name="core_composer_upload_not_finished">No se subió %1$s (error %2$d).</string>
     <string name="core_composer_model_unavailable">El modelo solicitado no está disponible, así que se usa el predeterminado.</string>
     <string name="core_composer_pull_request_not_loaded">No se pudo cargar la pull request #%1$s, así que esta tarea parte de tu rama predeterminada.</string>
+    <string name="core_composer_message_returned">Mensaje sin enviar. Borrador guardado.</string>
     <string name="core_composer_edit_returned">Ese mensaje ya empezó. Tu edición está de nuevo en el cuadro de mensaje.</string>
     <string name="core_composer_edit_discarded">Ese mensaje ya empezó, así que se descartó la edición.</string>
     <string name="core_composer_model_not_saved">El modelo no se guardó en el hilo. Se usará con tu próximo mensaje.</string>

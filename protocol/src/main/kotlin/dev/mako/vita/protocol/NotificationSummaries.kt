@@ -18,7 +18,7 @@ object NotificationSummaries {
     /** The reply as data. The start of a long one says what was done and its end how that went, so the middle goes. */
     fun prompt(reply: String): String {
         val said = reply.replace(fence, "").trim()
-        val body = if (said.length > 4_000) said.take(1_500) + "\n[…]\n" + said.takeLast(2_500) else said
+        val body = said.helperReply()
         return "<agent_reply>\n$body\n</agent_reply>\nWrite the notification's sentence for this reply."
     }
 
@@ -37,7 +37,7 @@ object NotificationSummaries {
             ProgressLines.oneLine(plain, Int.MAX_VALUE).replace(label, "").replace(quoted, "$1").trim().ifEmpty { null }
         } ?: return null
         if (text.length <= Longest) return text
-        val cut = text.take(Longest - 1)
+        val cut = text.helperHead(Longest - 1)
         val space = cut.lastIndexOf(' ')
         return (if (space >= Longest / 2) cut.substring(0, space) else cut).trimEnd(' ', ',', ';', ':', '-', '–', '—') + "…"
     }

@@ -4,7 +4,6 @@ import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
 import java.util.zip.GZIPInputStream
 import kotlinx.serialization.json.JsonObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,8 +22,15 @@ class FeedLanguageTest {
         if (said is String) "⟦${said.reversed()}⟧" else said
     } as ThreadWords
 
-    @After fun back() {
-        ThreadWords.current = english
+    /** The words belong to the whole process, so whatever was set before is put back, also when [read] fails. */
+    private fun <T> speaking(words: ThreadWords, read: () -> T): T {
+        val before = ThreadWords.current
+        ThreadWords.current = words
+        return try {
+            read()
+        } finally {
+            ThreadWords.current = before
+        }
     }
 
     private fun shape(entry: FeedEntry): String = when (entry) {
@@ -41,15 +47,14 @@ class FeedLanguageTest {
         for (line in lines) {
             val case = WireJson.parseToJsonElement(line) as JsonObject
             val state = threadStateOf(JsonObject(mapOf("snapshotSequence" to WireJson.parseToJsonElement("5"), "projection" to case["projection"]!!)))
-            fun rows(words: ThreadWords): Pair<List<String>, List<String>> {
-                ThreadWords.current = words
+            fun rows(words: ThreadWords): Pair<List<String>, List<String>> = speaking(words) {
                 val feed = buildThreadFeed(state)
                 val display = FeedDisplay(
                     ToolCallVisibility.from(case["visibility"].str()), case["open"].arr()!!.map { it.str()!! }.toSet(), case["groups"].arr()!!.map { it.str()!! }.toSet(),
                     hasAgents = case["agents"].bool()!!, environmentId = "env",
                 )
                 val shown = presentThreadFeed(feed, state.feedRun(), state.workingSince(), false, display)
-                return shown.map(::shape) to shown.mapNotNull { (it as? FeedEntry.Fold)?.label ?: (it as? FeedEntry.Toggle)?.summary }
+                shown.map(::shape) to shown.mapNotNull { (it as? FeedEntry.Fold)?.label ?: (it as? FeedEntry.Toggle)?.summary }
             }
             val (own, words) = rows(english)
             val (other, otherWords) = rows(foreign)

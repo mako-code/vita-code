@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mako.vita.code"
         minSdk = 31
         targetSdk = 37
-        versionCode = 44
-        versionName = "0.19.1"
+        versionCode = 45
+        versionName = "0.19.2"
         // Public identifiers of T3's own sign-in service, as their build configuration publishes them.
         buildConfigField("String", "CLERK_FRONTEND_API", "\"https://clerk.t3.codes\"")
         buildConfigField("String", "CLERK_JWT_TEMPLATE", "\"t3-relay\"")
@@ -75,13 +75,18 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // Compose keeps one dispatcher for the process, so each class that draws needs its own.
             all {
-                it.forkEvery = 1
+                // TestVitaApp tears down the old graph and installs a fresh window
+                // recomposer. Keep batches short to bound retained native graphics.
+                it.forkEvery = 4
+                // A shared application context keeps the last activity's AutofillClient,
+                // including its entire chat, alive in the next test's heap.
+                it.systemProperty("robolectric.createActivityContexts", "true")
                 // The webhook round trip runs this relay and a local stand-in for Firebase.
-                it.inputs.files(rootProject.fileTree("relay/src"), rootProject.file("relay/test/android.js"), rootProject.file("relay/test/google.js"))
+                it.inputs.files(rootProject.fileTree("relay/src"), rootProject.file("relay/test/android.js"),
+                    rootProject.file("relay/test/fixture.js"), rootProject.file("relay/test/google.js"), rootProject.file("relay/test/address.json"))
                     .withPropertyName("testRelay").withPathSensitivity(PathSensitivity.RELATIVE)
-                // They share nothing, so a few run side by side.
+                // Each worker has its own test application and loopback servers.
                 it.maxParallelForks = 4
                 // This covers the whole task. Local runs include hundreds of isolated
                 // application processes. CI sets a shorter budget for each shard.
@@ -129,6 +134,7 @@ dependencies {
     // Glance asks for a 2021 version, whose shrinker rules let the release build crash on start.
     implementation(libs.work.runtime)
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.installations)
     implementation(libs.profileinstaller)
     debugImplementation(libs.compose.tooling)
     testImplementation(libs.junit)

@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.ui.menu.LocalMenus
@@ -53,6 +57,38 @@ class LinkTouchTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `a paragraph keeps its accessibility node as it grows and a search hit appears`() {
+        val content = mutableStateOf("Check")
+        val live = mutableStateOf(false)
+        val marks = mutableStateOf(emptyList<MdMark>())
+        val room = Showroom {
+            VitaTheme(dark = true) {
+                CompositionLocalProvider(LocalMarkdown provides host) {
+                    SelectionContainer {
+                        MarkdownWords(listOf(MdSpan(content.value)), Vita.type.body,
+                            access = WordsAccess(marks.value, live.value, onTextLayout = { layout = it }))
+                    }
+                }
+            }
+        }
+        try {
+            fun paragraph() = room.root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).single { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == content.value
+            }.id
+            val start = paragraph()
+            live.value = true
+            content.value = "Check the latest frame"
+            room.millis(64)
+            assertEquals(start, paragraph())
+            assertEquals(content.value, layout?.layoutInput?.text?.text)
+            live.value = false
+            marks.value = listOf(MdMark(10, 16, MdMarkKind.FoundActive))
+            room.millis(64)
+            assertEquals(start, paragraph())
+        } finally { room.end() }
     }
 
     @Test

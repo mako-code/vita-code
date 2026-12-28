@@ -1,12 +1,31 @@
 package dev.mako.vita.code.composer
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
 
 @Config(qualifiers = "w891dp-h411dp-land-420dpi")
 internal class LimitCardBugsTest : StandInTest() {
+    @Test
+    fun `a narrow warning keeps the limit and the account above the draft`() = with(stage) {
+        val account = "Shared application development team CLI"
+        var opened = false
+        show {
+            Box(Modifier.width(260.dp)) {
+                FoldsAway(true, "$account reached its limit", account, { opened = true }) {}
+            }
+        }
+        assertTrue(whole("Usage limit reached"))
+        assertTrue(place(account).top >= place("Usage limit reached").bottom)
+        tap(account)
+        assertTrue(opened)
+    }
+
     @Test
     fun `a long recovery error leaves all the limit buttons reachable`() = with(stage) {
         var snoozed = false

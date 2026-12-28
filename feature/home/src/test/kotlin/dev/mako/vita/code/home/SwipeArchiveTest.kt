@@ -69,7 +69,7 @@ class SwipeArchiveTest {
         mac.thread("works", """{"title":"At work","status":"running","activityRunStatus":"running","activeRunId":"r","latestRunId":"r","activityRunStartedAt":"${StandInMac.Then}"}""")
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("the threads") { stage.sees("All done") && stage.sees("At work") }
-            stage.watch(600)
+            stage.rest(600)
             assertEquals(listOf("Settle", "Snooze", "Archive"), stage.offers("All done").take(3))
             assertTrue("${stage.offers("At work")}", "Archive" !in stage.offers("At work"))
 
@@ -78,8 +78,7 @@ class SwipeArchiveTest {
             assertEquals(0, mac.asked("thread.archive").size)
             assertTrue("it is still there", stage.sees("At work"))
 
-            stage.press("Working")
-            stage.watch(650)
+            stage.fold("Working", open = false)
             assertTrue(!stage.sees("At work"))
             stage.pull("All done", 40f, 390f)
             stage.until("it is archived") { mac.asked("thread.archive").isNotEmpty() }

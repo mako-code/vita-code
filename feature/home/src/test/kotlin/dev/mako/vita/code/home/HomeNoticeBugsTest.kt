@@ -51,7 +51,7 @@ class HomeNoticeBugsTest {
         Notice(LinkNotice(say(R.string.home_notice_approve, "Development computer in the upstairs office", "123456"), LinkNotice.Kind.NeedsYou)) {}
     }.use { stage ->
         stage.font = 2f
-        stage.watch(200)
+        stage.rest(200)
         assertTrue(stage.words().toString(), stage.whole("123456"))
     }
 }

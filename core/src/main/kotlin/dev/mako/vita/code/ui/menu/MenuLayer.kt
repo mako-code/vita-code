@@ -163,7 +163,7 @@ internal fun MenuLayer(open: OpenMenu, onGone: () -> Unit) {
     // What had the focus may go away, such as a figure that was typed.
     var lost by remember { mutableIntStateOf(0) }
     var focused by remember { mutableStateOf(false) }
-    if (open.keys != null) LaunchedEffect(open.aim, open.asking, lost) {
+    if (open.keys != null) LaunchedEffect(open.aim, open.asking, lost, open.menu) {
         repeat(2) { withFrameNanos { } }
         if (open.closing) return@LaunchedEffect
         if (open.asking != null) { open.answers.requestFocus(); return@LaunchedEffect }
@@ -266,8 +266,8 @@ private class Window(private val wide: Float, private val high: Float, private v
 @Composable
 private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Unit, close: () -> Unit) {
     val front = index == open.aim && !open.closing
-    val title = level.entry?.name ?: open.menu.head.title
     val panel = level.entry as? Panel
+    val title = panel?.title?.value ?: level.entry?.name ?: open.menu.head.title
     val density = LocalDensity.current
     LaunchedEffect(level.high, level) { frames { level.tall.step(level.high.toFloat(), 26f, it, 0.3f) } }
     // The icon under a finger that stays moves once. One that only passes leaves them all quiet.
@@ -292,7 +292,7 @@ private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Un
             .focusRequester(level.whole).focusProperties { onEnter = { if (index != open.aim) cancelFocusChange() } }.focusGroup()
             .verticalScroll(level.scroll, enabled = level.scroll.maxValue > 0),
     ) {
-        if (level.entry != null) BackHead(open, level, index, onBack) else if (open.menu.head.silent) Spacer(Modifier.height(6.dp)) else Head(open)
+        if (level.entry != null) BackHead(open, level, title, index, onBack) else if (open.menu.head.silent) Spacer(Modifier.height(6.dp)) else Head(open)
         Column(
             Modifier.focusRequester(level.first).focusGroup().graphicsLayer {
                 alpha = open.presence(index)
@@ -307,20 +307,22 @@ private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Un
                 // Tiles alone keep the distance to the edge that rows have.
                 if (level.groups.all { it.isEmpty() }) Spacer(Modifier.height(8.dp))
             }
-            Groups(open, level, first = index > 0 || open.strip.isNotEmpty() || open.menu.head.silent)
+            key(if (index == 0) open.menu else level) {
+                Groups(open, level, first = index > 0 || open.strip.isNotEmpty() || open.menu.head.silent)
+            }
         }
     }
 }
 
 /** The chosen name, on its way from the row to the top, and the arrow that leads back. */
 @Composable
-private fun BackHead(open: OpenMenu, level: Level, index: Int, onBack: () -> Unit) {
+private fun BackHead(open: OpenMenu, level: Level, title: String, index: Int, onBack: () -> Unit) {
     val colors = Vita.colors
     fun way() = (open.depth.value - (index - 1)).coerceIn(0f, 1f)
     Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 20.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Icons.Back, stringResource(R.string.core_back), Modifier.graphicsLayer { alpha = ((way() - 0.3f) * 2f).coerceIn(0f, 1f) * (1f - (open.depth.value - index) * 3f).coerceIn(0f, 1f) }, tint = colors.muted, onClick = onBack)
         BasicText(
-            level.entry!!.name,
+            title,
             Modifier.semantics { heading() }.padding(start = 2.dp).travel(open, { level.from }, end = LocalLayoutDirection.current == LayoutDirection.Rtl, middle = true, grown = { level.from?.let { from -> from.height / it } ?: 1f }, way = { way() })
                 .graphicsLayer { alpha = (1f - (open.depth.value - index) * 3f).coerceIn(0f, 1f) },
             Vita.type.row, color = { lerp(colors.ink, colors.muted, way()) }, maxLines = 1, overflow = TextOverflow.Ellipsis,

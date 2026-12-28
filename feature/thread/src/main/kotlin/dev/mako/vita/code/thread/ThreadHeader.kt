@@ -1,6 +1,5 @@
 package dev.mako.vita.code.thread
 
-import dev.mako.vita.code.ui.menu.Menu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -20,7 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -64,6 +66,7 @@ import dev.mako.vita.code.ui.chats.key
 import dev.mako.vita.code.ui.chats.pushesChat
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.LocalOrigin
+import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.OriginPart
@@ -81,11 +84,11 @@ import dev.mako.vita.code.ui.tour.LightShape
 import dev.mako.vita.code.ui.tour.TourSpot
 import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.code.ui.tour.tourSpot
-import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadOrigin
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.mergeBack
+import dev.mako.vita.protocol.runtimeStatus
 import dev.mako.vita.protocol.status
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.threadKey
@@ -104,11 +107,18 @@ import kotlinx.serialization.json.put
  * starts it, and the tile is the one it will have, at rest.
  */
 @Composable
-internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadShell?, first: OutgoingMessage?, status: ThreadStatus?, title: String, unlisted: Boolean, quiet: String?, asked: Asked?, onAsked: (Asked) -> Unit, tasks: TaskList?, now: NowState, onBack: (() -> Unit)?, onFind: () -> Unit) {
+internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadShell?, first: OutgoingMessage?, status: ThreadStatus?, title: String, unlisted: Boolean, quiet: String?, asked: Asked?, onAsked: (Asked) -> Unit, feed: State<FeedView>, now: NowState, onBack: (() -> Unit)?, onFind: () -> Unit) {
     val colors = Vita.colors
-    val projects by host.connection.shell.collectAsStateWithLifecycle()
-    val project = (shell?.projectId ?: first?.place?.projectId)?.let { projects.projects[it] }
-    val origin by remember(host) { host.states.map { threadOrigin(host.shell, it.thread) }.distinctUntilChanged() }.collectAsStateWithLifecycle(null)
+    val project = (shell?.projectId ?: first?.place?.projectId)?.let { id ->
+        key(host, id) {
+            remember { host.connection.shell.map { it.projects[id] }.distinctUntilChanged() }
+                .collectAsStateWithLifecycle(host.connection.shell.value.projects[id]).value
+        }
+    }
+    val metadata by host.parts.metadata.collectAsStateWithLifecycle()
+    val origin = remember(shell?.lineage, shell?.forkedFrom, shell?.delegatedFrom, metadata) {
+        threadOrigin(shell, metadata)
+    }
     val launcher = origin?.takeIf { it.kind == ThreadOrigin.Kind.Launched }?.thread
     val from = shell?.delegatedFrom?.let { say(R.string.thread_subagent_of, it.title) } ?: launcher?.let { say(R.string.thread_started_by, rememberName(it)) }
     // Where it is now counts more than the computer it was moved from.
@@ -121,7 +131,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
     val git = rememberGitStatus(host.connection, host.cwd.takeIf { project?.isScratch != true && LocalOnTop.current }, withRemote = false)
     // So is what runs in its terminals.
     if (LocalOnTop.current) host.parts.terminals.collectAsStateWithLifecycle()
-    if (LocalOnTop.current) host.mediaParts.seen.collectAsStateWithLifecycle()
+    if (LocalOnTop.current) ThreadPictures(host, shell?.activeRunId)
     val menus = LocalMenus.current
     val ground = rememberOrigin(26.dp, 12.dp)
     val gallery = rememberOrigin(24.dp, 12.dp)
@@ -129,9 +139,21 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
     val agent = shell?.let { host.connection.driver(it) } ?: first?.model?.instanceId?.let { own -> host.connection.config.value.providers().find { it.instanceId == own }?.driver ?: own }
     val doing = if (shell == null && first == null) null else TileThread(status, agent, threadKey(host.environmentId, host.threadId))
     val bare = LocalGraph.current.tiles.look.show == TileShow.Nothing
-    fun open() {
+    fun menu(): Menu {
         val tile: (@Composable () -> Unit)? = project?.let { { ThreadTile(sign, doing, 36.dp) } }
-        menus.open(host.threadMenu(colors, MenuHead(name.ifEmpty { host.machine }, place.takeIf { name.isNotEmpty() }, host.facts(git, colors), tile = tile), shell, git, tasks, ground, onFind), ground)
+        return host.threadMenu(colors, MenuHead(name.ifEmpty { host.machine }, place.takeIf { name.isNotEmpty() }, host.facts(git, colors), tile = tile), shell, git, feed, ground, onFind)
+    }
+    menus.Follow(ground, confirmationKey = shell?.activeRunId?.takeUnless { shell.latestRunStopRequested }) {
+        val link by host.connection.link.collectAsStateWithLifecycle()
+        val scopes by host.connection.scopes.collectAsStateWithLifecycle()
+        val agents by host.parts.list.collectAsStateWithLifecycle()
+        val earlier by remember(feed) { derivedStateOf { feed.value.earlierSteps } }
+        val tasks by remember(feed) { derivedStateOf { feed.value.tasks } }
+        remember(
+            shell?.activeRunId, shell?.runtimeStatus, shell?.latestRunStopRequested, shell?.archivedAt,
+            name, place, link, scopes, agents?.running, agents?.parked, agents?.people?.size, earlier, tasks?.runId, tasks?.done, tasks?.steps?.size,
+            host.doing?.text, host.holds,
+        ) { menu() }
     }
     val chats = LocalChatsBeside.current
     if (chats != null && LocalOnTop.current) {
@@ -143,7 +165,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
         menus.open(Menu(MenuHead(say(dev.mako.vita.code.core.R.string.core_chat_gallery)), content = { close ->
             HeaderGallery(host, close)
         }), gallery)
-    }, asked?.takeIf { quiet == null }?.let { { onAsked(it) } }, galleryOrigin = gallery, memory = { ContextMeter(now, it) }) { open() }
+    }, asked?.takeIf { quiet == null }?.let { { onAsked(it) } }, galleryOrigin = gallery, memory = { ContextMeter(now, it) }) { menus.open(menu(), ground) }
 }
 
 /** The tile, the name and the line of a chat. All of it goes aside with a finger, and brings the chat beside it. */

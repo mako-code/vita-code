@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -97,9 +98,15 @@ enum class Place(@StringRes val title: Int, val icon: String, val setting: HomeT
 @Composable
 fun rememberPlaces(workspace: Workspace): List<Place> {
     val hidden by LocalGraph.current.prefs.state(DevicePrefs.hiddenTabs)
-    val here = workspace.place
     val rail = workspace.room.rail
-    return remember(hidden, here, rail) { Place.entries.filter { if (it == Place.Settings) !rail else it.setting == null || it.setting !in hidden || it == here } }
+    // A regular tab switch changes the selection, but only visiting a hidden tab changes this list.
+    return remember(workspace, hidden, rail) {
+        derivedStateOf {
+            Place.entries.filter {
+                if (it == Place.Settings) !rail else it.setting == null || it.setting !in hidden || it == workspace.place
+            }
+        }
+    }.value
 }
 
 /** The lists. What the bar holds for them are the places of the app, unless there is a rail beside them. */
@@ -243,8 +250,9 @@ fun Backdrop(here: Place, running: Boolean, modifier: Modifier, whole: () -> Boo
 /** The pages of the places. One stays in memory once it was visited, so returning to it is instant and keeps its place. */
 @Composable
 private fun Panes(passage: Passage, places: List<Place>, current: Place, padding: PaddingValues) {
-    var visited by remember { mutableStateOf(setOf(current)) }
-    LaunchedEffect(current, places) { visited = visited + current }
+    val visited = remember { mutableSetOf<Place>() }
+    // The current page is already in this frame. Only the next selection needs to know we visited it.
+    SideEffect { visited += current }
     // One that is hidden is there for as long as it can be seen.
     Place.entries.filter { it == current || it in visited && it in places || passage.has(it.ordinal) }.forEach { place ->
         key(place) { PlacePage(passage, place.ordinal, stringResource(place.title), place == current) { Pane(place, padding) } }

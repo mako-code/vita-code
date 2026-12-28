@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">Показать все шаги</string>
     <string name="thread_of_done">Выполнено %1$s из %2$s</string>
     <string name="thread_steps">Шаги</string>
-    <string name="thread_when_the_agent_writes_itself_a">Когда агент составит себе список шагов, он появится здесь.</string>
+    <string name="thread_past_steps">Предыдущие шаги</string>
+    <string name="thread_no_steps_for_request">Для этого запроса нет шагов.</string>
     <string name="thread_done">Готово</string>
     <string name="thread_in_progress">Выполняется</string>
+    <string name="thread_step_last_progress">Выполнялось при последнем обновлении</string>
     <string name="thread_not_started">Не начато</string>
     <string name="thread_subagent_of">Субагент %1$s</string>
     <string name="thread_no_project">Без проекта</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Выберите голос для чтения вслух в настройках.</string>
     <string name="thread_quote_action">Цитировать</string>
     <string name="thread_read_from_here">Читать отсюда</string>
-    <string name="thread_your_next_message_hands_this_conversation">Со следующим сообщением беседа перейдёт к %1$s.</string>
+    <string name="thread_next_message_to">Следующее сообщение получит %1$s.</string>
     <string name="thread_merge_waits">Ответвление прислало отчёт. Агент прочтёт его со следующим сообщением.</string>
     <string name="thread_show_fewer_agents">Показать меньше агентов</string>
     <string name="thread_jump_to_latest">К последнему</string>
@@ -780,6 +782,7 @@
     <string name="thread_shared_request">Общий запрос</string>
     <string name="thread_agents_active">Активные</string>
     <string name="thread_agents_history">История</string>
+    <string name="thread_no_agent_history">Пока ни один агент не закончил работу.</string>
     <string name="thread_agents_search">Найти агента</string>
     <string name="thread_agent_brief">Инструкции к задаче</string>
     <string name="thread_navigate">Навигация</string>

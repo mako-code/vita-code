@@ -18,13 +18,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Links, shares, keys and the app icon's menu in the whole app, joined to the real test server. Nothing is sent to it. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(ServerOnRequest::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppLiveTest {
@@ -105,7 +104,14 @@ class AppLiveTest {
         back()
         until("the draft is closed") { graph.drafts.onScreen == null }
         val share = { Intent(Intent.ACTION_SEND).setClass(app, MainActivity::class.java).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Shared once") }
-        fun again() { receive(share()); until("the question where to") { sees("Where should this go?") }; turn(600); tap("Start a new thread"); tap("Add to message") }
+        fun again() {
+            receive(share())
+            until("the question where to") { sees("Where should this go?") }
+            tap("Start a new thread")
+            tap("Add to message")
+            // The new draft can be on screen while the share sheet is still taking Back.
+            until("the share sheet has closed") { !workspace.sheets.covers }
+        }
         again()
         until("its draft") { graph.drafts.onScreen != null }
         val first = graph.drafts.onScreen!!
@@ -125,6 +131,9 @@ class AppLiveTest {
         assertEquals("Shared once, and more", graph.drafts.open(first).string)
         graph.drafts.open(first).clear()
         back()
+        until("the draft returns to the original chat") {
+            graph.drafts.onScreen == null && app.watch.openThread == host.id to thread.id
+        }
 
         // Links that lead nowhere say so.
         follow("vitacode://threads/another-computer/t")
@@ -134,7 +143,7 @@ class AppLiveTest {
         until("the reason") { sees("No connected computer has nobody/nothing-here.") }
         tap("Close")
         assertTrue(ctrl(KeyEvent.KEYCODE_F))
-        println("on screen: ${words().take(30)}")
+        until("search opens in the thread") { hears("Find in this thread") }
         end()
     }
 }

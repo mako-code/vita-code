@@ -69,7 +69,8 @@ object Springs {
     fun <T> spatial() = spring<T>(dampingRatio = 0.86f, stiffness = 420f)
     fun <T> quick() = spring<T>(dampingRatio = 0.9f, stiffness = 900f)
     fun <T> bouncy() = spring<T>(dampingRatio = 0.62f, stiffness = 520f)
-    fun <T> settle() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f)
+    fun <T> settle(visibilityThreshold: T? = null) =
+        spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 500f, visibilityThreshold = visibilityThreshold)
 
     /** From one place of the app to another, about 350 ms. */
     fun <T> passage() = spring<T>(dampingRatio = 0.92f, stiffness = 260f)
@@ -299,7 +300,8 @@ class Stage<S>(
         if (old.isNotEmpty() || new.isNotEmpty()) scope.launch {
             rest()
             old.forEach(::drop)
-            new.forEach { it.away = null }
+            // A second switch may already be carrying this page away.
+            new.forEach { if (it.away === comes) it.away = null }
         }
     }
 
@@ -416,12 +418,14 @@ fun <S> StageHost(stage: Stage<S>, root: @Composable (covered: () -> Boolean) ->
     CompositionLocalProvider(LocalTouched provides stage.touched) { Box((if (overlay) Modifier.fillMaxSize() else Modifier.fillMaxSize().background(ground)).onPlaced { stage.touched.stage = it }) {
         Box(Modifier.fillMaxSize().beneath(stage, 0).behindPlaces(stage.dock)) {
             val outer = LocalCovered.current
-            val covered = remember(stage, outer) { { outer() || stage.layers.any { it.covers } } }
+            // The page below only needs the visibility change. The wave still follows every frame.
+            val hidden by remember(stage) { derivedStateOf { stage.layers.any { it.covers } } }
+            val covered = remember(stage, outer) { { outer() || hidden } }
             val rootWave = remember(stage) {
                 { waveVisibility(1f, stage.layers.firstOrNull { !it.floats }?.cover ?: 0f) }
             }
             CompositionLocalProvider(LocalDockHeight provides stage.dock, LocalCovered provides covered, LocalWaveVisibility provides rootWave) {
-                Solid({ !stage.dock.dims && !stage.yields(0) }) { root { stage.layers.any { it.covers } } }
+                Solid({ !stage.dock.dims && !stage.yields(0) }) { root { hidden } }
                 Silent(stage.dock)
             }
         }

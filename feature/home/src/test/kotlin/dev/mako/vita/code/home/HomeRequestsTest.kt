@@ -40,7 +40,7 @@ class HomeRequestsTest {
         HomeStage(mac) { HomePane(it) }.use { stage ->
             fun open() = listOf("one", "two", "three").filter { stage.sees("Allow $it") }
             stage.until("the first") { open() == listOf("one") }
-            stage.watch(700)
+            stage.rest(700)
             stage.shot("requests-first")
             assertTrue("the others are in sight", stage.sees("Drop the old table") && stage.sees("Publish the site"))
             assertTrue("and counted among those that work", stage.sees("3 waiting"))
@@ -65,9 +65,9 @@ class HomeRequestsTest {
             other.thread("web", """{"title":"Publish the site","projectId":"w","status":"running","activityRunStatus":"running","latestRunId":"r","activeRunId":"r","activityRunStartedAt":"${Instant.now()}","pendingRuntimeRequest":{"id":"q","kind":"command","createdAt":"${Instant.now()}"}}""")
             HomeStage(mac, other) { HomePane(it) }.use { stage ->
                 stage.until("both") { stage.sees("Clean the build") && stage.sees("Publish the site") }
-                stage.watch(600)
+                stage.rest(600)
                 stage.font = 2f
-                stage.watch(600)
+                stage.rest(600)
                 stage.shot("requests-large")
                 for (project in listOf("Shop", "Website")) assertTrue("$project in ${stage.words()}", stage.words().any { (project + Between + StandInMac.Label) in it })
             }
@@ -82,15 +82,15 @@ class HomeRequestsTest {
             guest.thread("theirs", """{"title":"Read the logs"}""")
             HomeStage(mac, guest) { HomePane(it) }.use { stage ->
                 stage.until("both") { stage.sees("Fix the cart") && stage.sees("Read the logs") }
-                stage.press("Filter and more"); stage.watch(600)
+                stage.press("Filter and more"); stage.rest(600)
                 val menu = listOf("Reset filters", "Select threads", "Arrange threads", "Gallery", "Archive").filter { stage.sees(it) }
                 assertEquals("the pages it leads to come last", listOf("Select threads", "Arrange threads", "Gallery", "Archive"), menu)
                 assertTrue("${stage.top("Arrange threads")}", stage.top("Arrange threads") < stage.top("Archive"))
-                stage.press("Select threads"); stage.watch(600)
+                stage.press("Select threads"); stage.rest(600)
                 stage.press("Select visible")
                 stage.until("two") { stage.sees("2 selected") }
-                stage.press("More actions"); stage.watch(600)
-                stage.press("Delete (1)"); stage.watch(500)
+                stage.press("More actions"); stage.rest(600)
+                stage.press("Delete (1)"); stage.rest(500)
                 assertTrue("${stage.words()}", stage.sees("Delete 1 thread for good? 1 can’t be deleted from here and stays."))
                 stage.shot("delete-some")
                 assertTrue("nothing is gone before the yes", mac.asked("thread.delete").isEmpty())
@@ -108,7 +108,7 @@ class HomeLeadsOnTest {
     fun `a connected computer without threads offers to start one, once`() = StandInMac().use { mac ->
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("the offer") { stage.sees("No threads yet") && stage.sees("Start a new thread") }
-            stage.watch(600)
+            stage.rest(600)
             stage.shot("empty-start")
             assertEquals("the only project has no second way", 1, stage.words().count { it == "Start a new thread" })
             stage.press("Start a new thread")

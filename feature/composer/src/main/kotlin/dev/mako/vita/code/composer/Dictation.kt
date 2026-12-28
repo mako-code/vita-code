@@ -430,7 +430,9 @@ internal fun rememberCanDictate(): Boolean {
     LaunchedEffect(chosen, link) {
         if (chosen != null && link == Link.Online) {
             val warmup = graph.kept(Warmup::class.java) { Warmup() }
-            withContext(Dispatchers.IO) { warmup.run(chosen) }
+            // Changing the selected computer must not cancel an in-flight preparation
+            // and clear its cooldown after the server has already received the request.
+            graph.scope.launch(Dispatchers.IO) { warmup.run(chosen) }
         }
     }
     if (destination != null) return true

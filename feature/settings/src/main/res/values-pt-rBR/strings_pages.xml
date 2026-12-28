@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Aberto</string>
     <string name="settings_about_computers">Conecte este telefone ao T3 Code no seu computador</string>
     <string name="settings_about_agents">Contas, o que podem fazer, limites</string>
-    <string name="settings_about_chat">Envio, ditado, leitura, ajuda para escrever</string>
+    <string name="settings_about_chat">Envio, ditado, leitura</string>
     <string name="settings_about_threads">Deslizar, concluir, o que a linha mostra</string>
     <string name="settings_about_code">Hosts de código, branches, merge</string>
     <string name="settings_about_notifications">Quando um agente precisa de você ou termina</string>
@@ -103,5 +103,5 @@
         <item quantity="other">Todos os %1$d computadores</item>
     </plurals>
     <string name="settings_tour">Tour</string>
-    <string name="settings_tour_detail">Mostra com exemplos onde fica cada coisa.</string>
+    <string name="settings_tour_detail">Experimente os gestos do chat, a aprovação de comandos e a seleção de modelos.</string>
 </resources>

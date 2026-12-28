@@ -65,10 +65,6 @@
     <string name="settings_workspace">工作区</string>
     <string name="settings_workspace_local">当前工作副本</string>
     <string name="settings_workspace_worktree">新工作树</string>
-    <string name="settings_permissions">权限</string>
-    <string name="settings_mode_asks">先询问</string>
-    <string name="settings_mode_edits">自由编辑</string>
-    <string name="settings_mode_auto">自动</string>
     <string name="settings_mode_limited">%1$s 将会话权限限制为最高“%2$s”。</string>
     <string name="settings_streaming">显示回答</string>
     <string name="settings_streaming_paragraph">逐段显示</string>
@@ -634,7 +630,7 @@
     <string name="settings_swipe_copy">复制会话</string>
     <string name="settings_swipe_unread">标为未读</string>
     <string name="settings_swipe_snooze">稍后处理</string>
-    <string name="settings_about_what">Vita Code 将此手机连接到你自己电脑上的 T3 Code。</string>
+    <string name="settings_about_what">Vita Code 是一款第三方 T3 Code 安卓客户端，可直接连接电脑，也可通过 T3 Connect 连接。</string>
     <string name="settings_about_unofficial">这是一款非官方的独立应用，并非由 T3 Tools, Inc. 开发、认可或提供支持。T3 Code 和 T3 Connect 是 T3 Tools, Inc. 的名称。</string>
     <string name="settings_app_version">版本</string>
     <string name="settings_storage">存储</string>
@@ -1066,8 +1062,18 @@
     <string name="settings_language">语言</string>
     <string name="settings_language_system">系统默认</string>
     <!-- Writing help -->
-    <string name="settings_page_help">写作帮助</string>
-    <string name="settings_terms_help">润色,改写,起草回复,了解进展,回顾,摘要,实时进展,模型,思考强度,人工智能,AI,助手,辅助会话</string>
+    <string name="settings_helpers_enable">启用智能助手</string>
+    <string name="settings_helpers_conversations">对话</string>
+    <string name="settings_helpers_workspace">工作区</string>
+    <string name="settings_helpers_personal">个性化</string>
+    <string name="settings_helpers_app">应用</string>
+    <string name="settings_helpers_total">合计</string>
+    <string name="settings_helpers_tokens">令牌</string>
+    <string name="settings_helpers_cost">API 费用</string>
+    <string name="settings_helpers_requests">请求</string>
+    <string name="settings_helpers_note">缺少令牌数时，按文本大小估算。费用根据各电脑近期的模型价格估算。横线表示暂无数据，分数表示已统计的请求比例。这不是实际账单。</string>
+    <string name="settings_page_help">智能助手</string>
+    <string name="settings_terms_help">写作帮助,令牌,API 费用,请求,润色,改写,起草回复,了解进展,回顾,摘要,实时进展,模型,思考强度,人工智能,AI,助手,辅助会话</string>
     <string name="settings_help_nobody">目前没有电脑可以帮忙</string>
     <string name="settings_help_nobody_detail">请连接一台允许此手机启动工作的电脑。</string>
     <string name="settings_help_runs_on">在 %1$s 上运行，使用你的账户</string>
@@ -1083,7 +1089,7 @@
     <string name="settings_help_pace">频率</string>
     <string name="settings_help_every_minute">每分钟</string>
     <string name="settings_help_polish">润色</string>
-    <string name="settings_help_polish_detail">按住“发送”，你的文字就会变得清晰。发送前你会先看到。</string>
+    <string name="settings_help_polish_detail">长按发送按钮，在发送前查看润色后的提示词。</string>
     <string name="settings_help_polish_sent">你写的内容，以及你在该项目中最近的提示词。如果是回复，则改为发送会话的结尾部分。</string>
     <string name="settings_help_reply">起草回复</string>
     <string name="settings_help_reply_detail">撰写你的下一条消息。你先查看，再自己发送。</string>
@@ -1094,7 +1100,7 @@
     <string name="settings_help_recap_detail">用几行文字总结每个已完成的轮次。</string>
     <string name="settings_help_recap_sent">你的提示词、智能体的步骤，以及它在该轮次的最后一条回复。</string>
     <string name="settings_help_progress">实时进展</string>
-    <string name="settings_help_progress_detail">用一行话说明正在工作的智能体在做什么。</string>
+    <string name="settings_help_progress_detail">在对话中实时总结工作进展。即使关闭此选项，也能查看智能体所分享计划中的步骤。</string>
     <string name="settings_help_progress_sent">你的提示词，以及该轮次到目前为止的简短记录。</string>
     <string name="settings_help_summary">通知摘要</string>
     <string name="settings_help_summary_detail">用一句话代替智能体的完整回复。</string>

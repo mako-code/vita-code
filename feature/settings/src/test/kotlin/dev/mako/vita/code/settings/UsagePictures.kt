@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Graph
 import java.util.Locale
@@ -14,12 +15,11 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The whole usage page at once, in the forms it can take, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "en-rUS-w411dp-h2500dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class UsagePictures {
@@ -39,19 +39,23 @@ class UsagePictures {
             val theme = if (dark) "dark" else "light"
             val list = LazyListState()
             val page = StrandPage(dark, scale / 100f, prepare = { limitAccounts(count) }) { UsageContent(page(), UsageView.Limits, list) }
-            page.ready()
-            page.turn(90)
-            // A tall window for the whole page, ending just below the last card.
-            val layout = list.layoutInfo
-            check(!list.canScrollForward)
-            val height = layout.beforeContentPadding + layout.visibleItemsInfo.sumOf { it.size } + layout.afterContentPadding
-            page.shot("$count-$theme-$scale", height)
-            page.end()
+            val name = "$count-$theme-$scale"
+            try {
+                page.ready()
+                page.turn(90)
+                // The capture must include the last card, even at double text size.
+                val layout = list.layoutInfo
+                check(!list.canScrollForward) { "$name extends past the ${layout.viewportSize.height}px capture" }
+                val height = layout.beforeContentPadding + layout.visibleItemsInfo.sumOf { it.size } + layout.afterContentPadding
+                page.shot(name, height)
+            } finally {
+                page.end()
+            }
         }
     }
 
     @Test @Config(qualifiers = "en-rUS-w411dp-h2200dp-xhdpi") fun limitsOne() = limits(1)
-    @Test @Config(qualifiers = "en-rUS-w411dp-h2900dp-xhdpi") fun limitsThree() = limits(3)
+    @Test @Config(qualifiers = "en-rUS-w411dp-h3300dp-xhdpi") fun limitsThree() = limits(3)
     @Test @Config(qualifiers = "en-rUS-w411dp-h4600dp-xhdpi") fun limitsEight() = limits(8)
     @Test @Config(qualifiers = "en-rUS-w900dp-h1250dp-xhdpi") fun limitsWide() = shot("wide") { limitAccounts(3) }
 

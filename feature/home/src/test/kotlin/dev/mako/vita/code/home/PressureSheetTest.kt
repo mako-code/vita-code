@@ -40,7 +40,7 @@ class PressureSheetTest {
             fun strained(vararg agents: String) = mac.push("subscribeServerConfig", json("""{"type":"hostPressureUpdated","payload":{"memory":"severe","heaviestAgents":[${agents.joinToString()}]}}"""))
             strained("""{"threadId":null,"agent":"codex","memoryBytes":3000000000}""", """{"threadId":"t","agent":"claude","memoryBytes":2000000000}""", """{"threadId":null,"agent":"codex","memoryBytes":1000000000}""")
             stage.press(pressureTitle(PressureKind.Memory, StandInMac.Label))
-            stage.watch(800)
+            stage.rest(800)
             assertEquals("both of them: ${stage.words()}", 2, stage.words().count { it == "codex (shared)" })
             stage.shot("pressure-shared")
         }
@@ -56,7 +56,7 @@ class PressureSheetTest {
             fun top(words: String) = stage.places(Regex("^" + Regex.escape(words))).values.first()
             strained("severe")
             stage.until("the warning") { stage.sees(title) }
-            stage.watch(600)
+            stage.rest(600)
             assertTrue("where the page begins", top(title) < top("Fix the cart"))
             stage.shot("pressure-row")
             assertTrue("the bar can leave it to Home", stage.frame.warns)

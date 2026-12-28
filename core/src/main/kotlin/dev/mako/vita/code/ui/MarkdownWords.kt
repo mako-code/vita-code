@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
@@ -137,6 +138,7 @@ internal class Words private constructor(
 ) {
     val hasFormula = insets.any { it is Inset.Math }
     val hasLinks get() = links.isNotEmpty()
+    val hasBackdrop get() = hasLinks || insets.isNotEmpty() || code.isNotEmpty()
 
     /** From a place in the plain text to one in the layout. */
     fun toLayout(offset: Int): Int {
@@ -369,20 +371,25 @@ private fun DrawScope.box(rect: Rect, color: Color, radius: Float, wider: Float,
 internal fun MarkdownWords(spans: List<MdSpan>, style: TextStyle, modifier: Modifier = Modifier, access: WordsAccess, from: Int = 0) {
     val colors = Vita.colors
     val host = LocalMarkdown.current
-    val density = LocalDensity.current
-    val widest = LocalWindowInfo.current.containerSize.width - with(density) { 72.dp.toPx() }
-    val mono = Vita.type.code.fontFamily ?: MonoFont
     val runs = Words.runs(spans, host)
-    // Most paragraphs are only words, and pay for nothing else.
     val actions = if (runs.any { it.link != null }) rememberLinkActions() else null
-    val measurer = if (runs.any { run -> run.chip != null || run.spans.any { it.image != null } }) rememberTextMeasurer(4) else null
-    val formulas = rememberFormulas(spans, colors.ink.toArgb())
-    // Chips are equal while their titles are, so the text is made again only when one changes.
-    val chips = runs.map { it.chip }
-    val words = remember(spans, chips, formulas, style, colors, density, widest, host, actions) {
-        // Compose keeps every link an accessibility service was told of as long as the window lives, so none may hold its page.
-        val held = WeakReference(actions)
-        Words.of(runs, formulas, Words.Look(colors, style, mono, density, measurer, widest, host) { held.get()?.open?.invoke(it) })
+    // Build plain words cheaply but keep the same text surface for selection and streaming.
+    val plain = spans.singleOrNull()
+    val words = if (actions == null && plain != null && plain == MdSpan(plain.text)) {
+        remember(plain.text) { Words.of(AnnotatedString(plain.text)) }
+    } else {
+        val density = LocalDensity.current
+        val widest = LocalWindowInfo.current.containerSize.width - with(density) { 72.dp.toPx() }
+        val mono = Vita.type.code.fontFamily ?: MonoFont
+        val measurer = if (runs.any { run -> run.chip != null || run.spans.any { it.image != null } }) rememberTextMeasurer(4) else null
+        val formulas = rememberFormulas(spans, colors.ink.toArgb())
+        // Chips are equal while their titles are, so the text is made again only when one changes.
+        val chips = runs.map { it.chip }
+        remember(spans, chips, formulas, style, colors, density, widest, host, actions) {
+            // Compose keeps every link an accessibility service was told of as long as the window lives, so none may hold its page.
+            val held = WeakReference(actions)
+            Words.of(runs, formulas, Words.Look(colors, style, mono, density, measurer, widest, host) { held.get()?.open?.invoke(it) })
+        }
     }
     val shown = if (words.hasFormula) style.copy(lineHeightStyle = Roomy) else style
     TextSurface(words, shown, modifier, access, from, actions)
@@ -434,9 +441,12 @@ internal fun TextSurface(words: Words, style: TextStyle, modifier: Modifier, acc
     var surface = modifier
     if (words.hasLinks && actions != null || access.onTap != null) surface = surface.answers(current, now, { layout }, from, actions) { pressed = it; if (it >= 0) now.value.claim?.taken = true }
     CompositionLocalProvider(LocalViewConfiguration provides exactTouch()) {
+        // Only the veil changes between arrivals. Reuse the text drawing while it fades in.
+        // Skip table cells, which share a touch claim. A large table can contain hundreds of them.
+        val textLayer = if (access.live && access.claim == null) Modifier.graphicsLayer() else Modifier
         BasicText(
             words.text,
-            surface.drawWithContent {
+            if (!words.hasBackdrop && !access.live && access.marks.isEmpty()) surface else surface.drawWithContent {
                 val result = layout
                 // For a moment after the text changed there is still the layout of the old one.
                 val fits = result != null && result.layoutInput.text.length == words.text.length
@@ -446,7 +456,7 @@ internal fun TextSurface(words: Words, style: TextStyle, modifier: Modifier, acc
                 }
                 drawContent()
                 if (fits && access.live && arrival != null) with(arrival) { veil(result, ground) }
-            },
+            }.then(textLayer),
             style,
             onTextLayout = {
                 layout = it

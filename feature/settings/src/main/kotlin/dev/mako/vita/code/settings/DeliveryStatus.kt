@@ -28,10 +28,12 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.connect.AlertChannel
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.PushDelivery
 import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.connect.RelayNow
 import dev.mako.vita.code.connect.RelayTrouble
 import dev.mako.vita.code.connect.isQuiet
+import dev.mako.vita.code.connect.openAppSettings
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WhileSeen
@@ -42,6 +44,7 @@ import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.theme.Vita
 import java.time.LocalTime
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import dev.mako.vita.code.connect.R as Words
 
 /** What decides whether an alert reaches this phone, all in one place. */
@@ -52,12 +55,15 @@ internal data class Delivery(
     /** The computers that can't wake this phone. */
     val without: List<String> = emptyList(),
     val computers: Int = 1,
+    val delivery: PushDelivery = PushDelivery.Waiting,
 )
 
 /** How far alerts come. The first thing in the way decides. */
 internal enum class Reach(val words: Int) {
     Off(R.string.audit_delivery_off), Blocked(Words.string.connect_held_back), Trouble(R.string.audit_delivery_trouble),
     Partly(R.string.audit_delivery_partly), Pushed(R.string.audit_delivery_push), Connected(R.string.audit_delivery_connected),
+    Waiting(R.string.audit_delivery_waiting), Restart(R.string.audit_delivery_restart), NoComputer(R.string.audit_hop_none),
+    Failed(R.string.audit_delivery_failed), Away(R.string.audit_delivery_away),
 }
 
 internal val Delivery.reach: Reach
@@ -66,7 +72,12 @@ internal val Delivery.reach: Reach
         !allowed -> Reach.Blocked
         !push || relay == null -> Reach.Connected
         relay.trouble != null || !offered -> Reach.Trouble
-        without.isNotEmpty() -> Reach.Partly
+        computers == 0 || delivery == PushDelivery.NoComputer -> Reach.NoComputer
+        delivery == PushDelivery.Restart -> Reach.Restart
+        delivery == PushDelivery.Failed -> Reach.Failed
+        without.isNotEmpty() || delivery == PushDelivery.Partial -> Reach.Partly
+        delivery == PushDelivery.Away -> Reach.Away
+        delivery == PushDelivery.Waiting -> Reach.Waiting
         else -> Reach.Pushed
     }
 
@@ -77,12 +88,13 @@ internal enum class DeliveryHop { Computers, Relay, Phone }
 internal enum class Broken(val hop: DeliveryHop) {
     NoComputer(DeliveryHop.Computers), Without(DeliveryHop.Computers), Relay(DeliveryHop.Relay),
     AlertsOff(DeliveryHop.Phone), Blocked(DeliveryHop.Phone), NoGoogle(DeliveryHop.Phone), PushOff(DeliveryHop.Phone),
+    Waiting(DeliveryHop.Phone), Restart(DeliveryHop.Phone), Failed(DeliveryHop.Phone), Partial(DeliveryHop.Computers),
 }
 
 /** The first hop that fails, on the way from the computers to this phone. */
 internal val Delivery.broken: Broken?
     get() = when {
-        computers == 0 -> Broken.NoComputer
+        computers == 0 || delivery == PushDelivery.NoComputer -> Broken.NoComputer
         // Whether a computer can push is only known while pushes are wanted.
         without.isNotEmpty() -> Broken.Without
         relay == null || (relay.trouble != null && relay.trouble != RelayTrouble.NoGoogle) -> Broken.Relay
@@ -90,6 +102,10 @@ internal val Delivery.broken: Broken?
         !allowed -> Broken.Blocked
         !alerts -> Broken.AlertsOff
         !push -> Broken.PushOff
+        delivery == PushDelivery.Restart -> Broken.Restart
+        delivery == PushDelivery.Failed -> Broken.Failed
+        delivery == PushDelivery.Waiting -> Broken.Waiting
+        delivery == PushDelivery.Partial -> Broken.Partial
         else -> null
     }
 
@@ -107,6 +123,9 @@ internal fun rememberDelivery(): Delivery {
     val push by graph.prefs.state(AlertPrefs.push)
     val relay by offer.relay.collectAsStateWithLifecycle()
     val offered by offer.available.collectAsStateWithLifecycle()
+    val desk by offer.desk.collectAsStateWithLifecycle()
+    val status = remember(desk) { desk?.delivery ?: flowOf(PushDelivery.Waiting) }
+    val delivery by status.collectAsStateWithLifecycle(PushDelivery.Waiting)
     val without by offer.without.collectAsStateWithLifecycle()
     val computers by graph.environments.connections.collectAsStateWithLifecycle()
     var allowed by remember { mutableStateOf(alertsAllowed(context)) }
@@ -114,7 +133,7 @@ internal fun rememberDelivery(): Delivery {
     // The answer of Android's own question changes the switch, and what is allowed with it.
     LaunchedEffect(alerts) { allowed = alertsAllowed(context) }
     // Null until the saved computers are read.
-    return Delivery(alerts, allowed, push, relay, offered, without, computers?.size ?: 1)
+    return Delivery(alerts, allowed, push, relay, offered, without, computers?.size ?: 1, delivery)
 }
 
 @Composable
@@ -144,16 +163,20 @@ internal fun DeliverySummary() {
     var sent by remember { mutableStateOf<Boolean?>(null) }
     val relay = when {
         now.relay == null -> stringResource(Words.string.push_relay_none)
-        !now.push -> stringResource(R.string.settings_off)
-        now.reach == Reach.Trouble || now.reach == Reach.Partly -> stringResource(R.string.audit_attention)
-        else -> stringResource(R.string.audit_ready)
+        !now.push || !now.alerts -> stringResource(R.string.settings_off)
+        now.reach == Reach.Waiting -> stringResource(R.string.settings_link_connecting)
+        now.reach == Reach.Pushed || now.reach == Reach.Away -> stringResource(R.string.audit_ready)
+        else -> stringResource(R.string.audit_attention)
     }
     Column(Modifier.padding(bottom = 16.dp)) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 14.dp)) {
             Text(stringResource(R.string.audit_delivery), Vita.type.label, Modifier.semantics { heading() }, color = Vita.colors.muted)
             Text(
                 stringResource(now.reach.words), Vita.type.body, Modifier.padding(top = 4.dp, bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = if (now.reach == Reach.Blocked || now.reach == Reach.Trouble || now.reach == Reach.Partly) Vita.colors.amber else Vita.colors.ink,
+                color = when (now.reach) {
+                    Reach.Blocked, Reach.Trouble, Reach.Partly, Reach.Restart, Reach.Failed -> Vita.colors.amber
+                    else -> Vita.colors.ink
+                },
             )
             Facts(
                 listOf(
@@ -170,6 +193,7 @@ internal fun DeliverySummary() {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             ) { sent = sendTest(context, silent = quiet == true) }
             else ValueRow(stringResource(Words.string.connect_open_android)) { openAlertSettings(context) }
+            if (now.reach == Reach.Restart) ValueRow(stringResource(Words.string.connect_open_android)) { context.openAppSettings() }
         }
     }
 }
@@ -208,14 +232,21 @@ internal fun PushWay(now: Delivery = rememberDelivery()) {
                 DeliveryHop.Phone -> stringResource(R.string.audit_hop_phone)
             }
             val stop = broken?.takeIf { it.hop == hop }
-            val value = if (stop != null) R.string.audit_attention else if (broken != null && hop > broken.hop) R.string.audit_hop_waits else R.string.audit_ready
-            ValueRow(name, stringResource(value), note = stop?.reason(now))
+            val away = broken == null && hop == DeliveryHop.Computers && now.delivery == PushDelivery.Away
+            val value = when {
+                stop == Broken.Waiting -> R.string.settings_link_connecting
+                stop != null -> R.string.audit_attention
+                broken != null && hop > broken.hop -> R.string.audit_hop_waits
+                else -> R.string.audit_ready
+            }
+            ValueRow(name, stringResource(value), note = if (away) stringResource(R.string.audit_delivery_away) else stop?.reason(now))
             when (stop) {
-                Broken.NoComputer, Broken.Without -> ValueRow(stringResource(R.string.audit_open_computers)) { open(SettingsPages.Computers, null, null) }
+                Broken.NoComputer, Broken.Without, Broken.Partial -> ValueRow(stringResource(R.string.audit_open_computers)) { open(SettingsPages.Computers, null, null) }
                 Broken.AlertsOff, Broken.PushOff -> ValueRow(stringResource(R.string.audit_open_notifications)) { open(SettingsPages.Notifications, null, null) }
                 Broken.Blocked -> ValueRow(stringResource(Words.string.connect_open_android)) { openAlertSettings(context) }
+                Broken.Restart -> ValueRow(stringResource(Words.string.connect_open_android)) { context.openAppSettings() }
                 // The address and its password stand on this page, and nothing here brings Google to a phone.
-                Broken.Relay, Broken.NoGoogle, null -> Unit
+                Broken.Relay, Broken.NoGoogle, Broken.Waiting, Broken.Failed, null -> Unit
             }
         }
     }
@@ -230,4 +261,8 @@ private fun Broken.reason(now: Delivery): String = when (this) {
     Broken.Blocked -> stringResource(Words.string.connect_held_back)
     Broken.NoGoogle -> stringResource(Words.string.push_relay_no_google)
     Broken.PushOff -> stringResource(R.string.audit_hop_push)
+    Broken.Waiting -> stringResource(R.string.audit_delivery_waiting)
+    Broken.Restart -> stringResource(R.string.audit_delivery_restart)
+    Broken.Failed -> stringResource(R.string.audit_delivery_failed)
+    Broken.Partial -> stringResource(R.string.audit_delivery_partly)
 }

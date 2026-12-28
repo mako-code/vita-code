@@ -1,5 +1,6 @@
 package dev.mako.vita.code.thread
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -51,7 +52,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -60,7 +60,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.maxBitmapSize
@@ -80,6 +82,7 @@ import dev.mako.vita.protocol.Scope
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -108,6 +111,19 @@ internal fun previewEdge(heap: Long): Int = when {
     heap < 384L * 1024 * 1024 -> 2048
     else -> 2560
 }
+
+/**
+ * A picture for the viewer, which shows [standIn] from memory until it is there. One picture can take most of the image
+ * cache, and Coil would also hand a whole one to every thumbnail with its [key]. So it takes what memory has when that is
+ * good enough, but is not put there itself: its pixels go with its page, and are read from this phone's disk the next time.
+ */
+internal fun viewerPicture(context: Context, model: Any, key: String, refresh: Boolean, standIn: String = key): ImageRequest.Builder =
+    ImageRequest.Builder(context).picture(model, key, refresh).placeholderMemoryCacheKey(standIn).memoryCachePolicy(CachePolicy.READ_ONLY)
+
+/** The whole picture, with no side longer than [edge]. A drawing made of lines is drawn as large as its place instead. */
+internal fun wholePicture(context: Context, model: Any, key: String, mimeType: String, refresh: Boolean, standIn: String = key, edge: Int = previewEdge(Runtime.getRuntime().maxMemory())): ImageRequest =
+    viewerPicture(context, model, key, refresh, standIn).maxBitmapSize(CoilSize(edge, edge))
+        .apply { if (mimeType != "image/svg+xml") size(CoilSize.ORIGINAL) }.build()
 
 private const val MostZoom = 8f
 private const val TapZoom = 2.6f
@@ -145,25 +161,27 @@ private fun fit(picture: Size, screen: Size): Size {
 @Composable
 internal fun GalleryView(host: ThreadHost, call: GalleryCall, onGone: () -> Unit = { if (host.mediaParts.gallery === call) host.mediaParts.gallery = null }) {
     val scope = rememberCoroutineScope()
-    val open = remember { Animatable(0f) }
+    val open = rememberCoverMotion(onGone)
     var pull by remember { mutableStateOf(Offset.Zero) }
-    var leaving by remember { mutableStateOf(false) }
+    var returning by remember { mutableStateOf<Job?>(null) }
     var chrome by remember { mutableStateOf(true) }
+    fun pullTo(at: Offset) {
+        returning?.cancel()
+        returning = null
+        pull = at
+    }
+    // Android can take over a drag to go Home before the viewer gets the finger up.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        pullTo(Offset.Zero)
+        chrome = true
+    }
     val pages = rememberPagerState(call.start) { call.images.size }
     val zooms = remember { HashMap<Int, Zoom>() }
     fun zoom(page: Int) = zooms.getOrPut(page) { Zoom() }
     // Derived, so that a pinch or a pull composes nothing while it moves.
-    val still by remember { derivedStateOf { !zoom(pages.currentPage).zoomed && pull == Offset.Zero } }
-    val resting by remember { derivedStateOf { pull == Offset.Zero } }
-    LaunchedEffect(Unit) { open.animateTo(1f, Springs.spatial()) }
-    fun leave() {
-        if (leaving) return
-        leaving = true
-        scope.launch {
-            open.animateTo(0f, Springs.settle())
-            onGone()
-        }
-    }
+    // An upward or leftward pull multiplied by zero can end at -0f. Offset compares packed bits.
+    val resting by remember { derivedStateOf { pull.x == 0f && pull.y == 0f } }
+    val still by remember { derivedStateOf { resting && !zoom(pages.currentPage).zoomed } }
     var comparing by remember { mutableStateOf<PictureNote?>(null) }
     var closingComparison by remember { mutableStateOf(false) }
     val shown = call.images[pages.currentPage].note
@@ -171,7 +189,7 @@ internal fun GalleryView(host: ThreadHost, call: GalleryCall, onGone: () -> Unit
         LaunchedEffect(call) { onGone() }
         return
     }
-    Cover(host, darkBars = true, { if (comparing != null) closingComparison = true else leave() }) {
+    Cover(host, darkBars = true, { if (comparing != null) closingComparison = true else open.leave() }) {
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val away = (hypot(pull.x, pull.y) / size.height * 1.8f).coerceIn(0f, 0.85f)
@@ -184,10 +202,13 @@ internal fun GalleryView(host: ThreadHost, call: GalleryCall, onGone: () -> Unit
                 val sizes = (image.note?.host ?: host).mediaParts.sizes
                 Picture(
                     image.note?.host ?: host, target, zoom(page), current = page == pages.currentPage, note = image.note,
-                    onTap = { chrome = !chrome }, onPull = { pull = it },
+                    onTap = { chrome = !chrome }, showControls = { chrome = true }, onPull = { pullTo(it) },
                     onRelease = { velocity, height ->
-                        if (abs(pull.y) > height * 0.13f || velocity > 1_800f) leave()
-                        else scope.launch { val from = pull; Animatable(1f).animateTo(0f, Springs.spatial()) { pull = from * value } }
+                        if (abs(pull.y) > height * 0.13f || velocity > 1_800f) open.leave()
+                        else returning = scope.launch {
+                            val from = pull
+                            Animatable(1f).animateTo(0f, Springs.spatial()) { pull = from * value }
+                        }
                     },
                     Modifier.graphicsLayer {
                         val t = open.value
@@ -220,13 +241,13 @@ internal fun GalleryView(host: ThreadHost, call: GalleryCall, onGone: () -> Unit
             val target = image.target
             val note = image.note
             val owner = note?.host ?: host
-            val shown = chrome && !leaving && resting && comparing == null
+            val shown = chrome && !open.leaving && resting && comparing == null
             AnimatedVisibility(shown, enter = fadeIn(Springs.settle()), exit = fadeOut(Springs.quick())) {
                 Row(
                     Modifier.fillMaxWidth().bar(top = true).statusBarsPadding().padding(horizontal = 6.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(Icons.Close, say(R.string.thread_close), tint = OnPicture.ink, onClick = { leave() })
+                    IconButton(Icons.Close, say(R.string.thread_close), tint = OnPicture.ink, onClick = { open.leave() })
                     Text(note?.title ?: target.name, Vita.type.label, Modifier.weight(1f).padding(horizontal = 8.dp), color = OnPicture.ink, maxLines = 1)
                     if (call.images.size > 1) {
                         Text(
@@ -241,7 +262,7 @@ internal fun GalleryView(host: ThreadHost, call: GalleryCall, onGone: () -> Unit
                 Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 56.dp).bar(top = false).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
                     if (note != null) key(note) {
                         Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                            NoteWords(note) { leave(); note.show() }
+                            NoteWords(note) { open.leave(); note.show() }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -284,7 +305,7 @@ internal fun Labelled(icon: String, label: String, modifier: Modifier = Modifier
 @Composable
 private fun Picture(
     host: ThreadHost, target: MediaTarget, zoom: Zoom, current: Boolean, note: PictureNote? = null,
-    onTap: () -> Unit, onPull: (Offset) -> Unit, onRelease: (velocity: Float, height: Int) -> Unit, modifier: Modifier,
+    onTap: () -> Unit, showControls: () -> Unit, onPull: (Offset) -> Unit, onRelease: (velocity: Float, height: Int) -> Unit, modifier: Modifier,
 ) {
     if (note != null && !note.copy.available()) return
     if (note?.copy?.picture?.film == true) return FilmStill(host, note, onTap, modifier)
@@ -293,12 +314,13 @@ private fun Picture(
     val sizes = host.mediaParts.sizes
     val model = target.file ?: asset.url?.url ?: target.url
     val key = asset.key ?: target.key
+    var decoded by remember(model, key, asset.round) { mutableStateOf(false) }
     LaunchedEffect(current) { if (!current && zoom.zoomed) { zoom.scale = 1f; zoom.offset = Offset.Zero } }
     fun picture(screen: Size): Size = sizes[target.key]?.let { fit(Size(it.width.toFloat(), it.height.toFloat()), screen) } ?: screen
     Box(
         Modifier.fillMaxSize()
-            .pointerInput(zoom) {
-                detectTapGestures(onTap = { onTap() }, onDoubleTap = { point ->
+            .pointerInput(zoom, model, key, asset.round) {
+                detectTapGestures(onTap = { if (decoded) onTap() else showControls() }, onDoubleTap = { point ->
                     val screen = Size(size.width.toFloat(), size.height.toFloat())
                     val to = if (zoom.zoomed) 1f else TapZoom
                     val at = if (to == 1f) Offset.Zero else zoom.held((Offset(screen.width / 2, screen.height / 2) - point) * (to - 1f), to, screen, picture(screen))
@@ -340,30 +362,34 @@ private fun Picture(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val problem = if (!asset.unavailable) null else asset.problem?.let { say(R.string.thread_this_picture_cant_be_shown, it) }
-            ?: say(R.string.thread_this_picture_cant_be_shown_2)
+        val problem = when {
+            asset.unavailable -> asset.problem?.let { say(R.string.thread_this_picture_cant_be_shown, it) }
+                ?: say(R.string.thread_this_picture_cant_be_shown_2)
+            model == null && target.asset == null -> say(R.string.thread_this_picture_cant_be_shown_2)
+            else -> null
+        }
         // With the whole picture out of reach, the small copy of the wall is better than none. It stays until the whole one is there.
         var recovering by remember(target.key) { mutableStateOf(false) }
         LaunchedEffect(problem != null) { if (problem != null) recovering = true }
-        val kept = note?.takeIf { (problem != null || recovering) && it.copy.current() && it.copy.file.exists() }
+        var failedPreview by remember(asset, asset.round) { mutableStateOf(false) }
+        val kept = if (!failedPreview && (problem != null || recovering)) host.savedPreview(target.asset, note?.copy) else null
         if (note != null) LaunchedEffect(problem, kept) { note.trouble = if (kept == null || problem == null) null else asset.problem ?: say(R.string.thread_gallery_copy, host.machine) }
         // Only one of the two says its name, or it would be read twice.
-        if (kept != null) AsyncImage(
-            remember(kept) { kept.copy.request(host.graph.context, host.graph) }, target.name.takeIf { problem != null || model == null },
-            modifier.fillMaxSize().zoomed(zoom), contentScale = ContentScale.Fit,
+        if (kept != null) PictureImage(
+            remember(kept) { ImageRequest.Builder(host.graph.context).data(kept.file).memoryCacheKey(kept.name).build() },
+            target.name.takeIf { problem != null || model == null },
+            modifier.fillMaxSize().zoomed(zoom), onError = { failedPreview = true },
         )
         if (problem != null) {
+            if (current) LaunchedEffect(Unit) { showControls() }
             if (kept == null) Column(Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(problem, Vita.type.body.copy(textAlign = TextAlign.Center), color = OnPicture.ink)
                 if (asset.canRetry) Text(say(R.string.thread_try_again), Vita.type.label, Modifier.press(onClick = asset::retry).padding(16.dp), color = OnPicture.ink)
             }
         } else if (model != null) {
             val context = LocalContext.current
-            val request = remember(model, key, target.mimeType) {
-                val edge = previewEdge(Runtime.getRuntime().maxMemory())
-                ImageRequest.Builder(context).picture(model, key, asset.round > 0).placeholderMemoryCacheKey(note?.copy?.name ?: key)
-                    .maxBitmapSize(CoilSize(edge, edge))
-                    .apply { if (target.mimeType != "image/svg+xml") size(CoilSize.ORIGINAL) }.build()
+            val request = remember(model, key, target.mimeType, asset.round) {
+                wholePicture(context, model, key, target.mimeType, asset.round > 0, standIn = note?.copy?.name ?: key)
             }
             var small by remember(request) { mutableStateOf<SuccessResult?>(null) }
             var room by remember { mutableStateOf(IntSize.Zero) }
@@ -387,15 +413,16 @@ private fun Picture(
                     }
                 }
             }
-            AsyncImage(
+            PictureImage(
                 request, target.name,
                 modifier.fillMaxSize().onSizeChanged { room = it }.zoomed(zoom).drawWithContent {
                     drawContent()
                     sharp?.run { draw() }
                 },
-                contentScale = ContentScale.Fit,
                 onSuccess = {
+                    decoded = true
                     asset.loaded()
+                    if (note == null) host.keepDisplayed(target, asset.url)
                     recovering = false
                     small = it.result.takeIf { result -> result.isSampled }
                     if (target.key !in sizes) sizes[target.key] = MediaSize(it.result.image.width, it.result.image.height)
@@ -404,6 +431,16 @@ private fun Picture(
             )
         }
         if (kept != null) PreviewMark(loading = problem == null, onRetry = if (asset.canRetry) asset::retry else null)
+        else if (current && problem == null && !decoded) {
+            // Signing the URL and decoding the picture can both take time. Avoid a flash on a cache hit.
+            var waiting by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                delay(250)
+                waiting = true
+                showControls()
+            }
+            if (waiting) Text(say(R.string.thread_loading), Vita.type.small, color = OnPicture.ink)
+        }
     }
 }
 

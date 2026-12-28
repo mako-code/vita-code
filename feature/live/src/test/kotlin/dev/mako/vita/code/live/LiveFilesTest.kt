@@ -10,10 +10,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** A name that a page or a computer gave a download never decides where on this phone it is written. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LiveFilesTest {
     @Test fun `a download stays in the folder for shared files`() = runBlocking {
         val context = RuntimeEnvironment.getApplication()

@@ -10,7 +10,9 @@ import coil3.request.ErrorResult
 import dev.mako.vita.code.ui.loadFrom
 import dev.mako.vita.protocol.review.Forge
 import java.io.IOException
+import java.time.Duration
 import java.util.Collections
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -20,13 +22,23 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowChoreographer
 
 /** Pictures and films whose address leads nowhere, without a computer that could sign one. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 class LostPicturesTest {
+    @After fun resetImageLoader() = SingletonImageLoader.reset()
+
     private val place = ForgePlace("e", Forge.GitHub, "https://github.com/acme/shop/pull/7", "/Users/sam/shop", "acme/shop")
     private val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+    /** Otherwise each frame that is asked for comes at once, and whatever goes on moving never lets the page rest. */
+    @Before
+    fun steadyClock() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    }
 
     @Before
     fun nothingLoads() = SingletonImageLoader.setUnsafe(
@@ -47,7 +59,7 @@ class LostPicturesTest {
 
     private fun OnePage.fail() {
         shadowOf(player()).onErrorListener.onError(null, 1, 0)
-        turn()
+        frames()
     }
 
     private fun OnePage.player(): VideoView {
@@ -108,8 +120,8 @@ class LostPicturesTest {
         tap(say(R.string.review_play_video))
         player().begin()
         player().seekTo(12_000)
-        // Where it is gets noted twice a second, by the real clock.
-        repeat(8) { turn() }
+        // Where it is gets noted twice a second, by the clock of the page.
+        frames(80)
         fail()
         // Its address was asked for once more, and came out the same. It goes on from where it was.
         player().begin()

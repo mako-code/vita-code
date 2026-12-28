@@ -58,6 +58,14 @@ fun rememberArrival(key: Any?): Arrival {
     return arrival
 }
 
+/** First visits build lists while the page is still hidden. A restored or already visible tab needs no entrance. */
+@Composable
+fun Modifier.prepareFirstRows(): Modifier {
+    val opening = LocalOpening.current ?: return this
+    if (!remember(opening) { opening.held }) return this
+    return arriving(rememberArrival(opening))
+}
+
 /** A lazy list composes what fits, so it starts low and grows to its full height, unseen. It fades in if its page is already on the move. */
 fun Modifier.arriving(arrival: Arrival): Modifier = this
     .graphicsLayer { alpha = arrival.shown.value }

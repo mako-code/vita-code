@@ -236,20 +236,31 @@ class WaveTest {
         val full = pose().apply { call = 1f; touch = 1f; repeat(6) { surge(1f) } }
         val canvas = Canvas(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888))
         ribbon.draw(canvas, full, stage)
-        fun once(at: Int): Double { full.flow(1 / 120f); if (at % 60 == 0) full.surge(1f); val from = System.nanoTime(); ribbon.build(full, stage); return (System.nanoTime() - from) / 1e6 }
-        repeat(2_500) { once(it) }
-        val times = List(400) { once(it) }.sorted()
-        println("~~ ribbon: ${"%.3f".format(times[200])} ms a frame, slowest of 20 ${"%.3f".format(times[380])} ms, ${ribbon.size} vertices")
-        val bare = pose(0.69f).apply { dust = 0f }
-        val course = Course(Ribbon.Columns)
-        fun mean(what: () -> Unit): Double { repeat(1_000) { what() }; val from = System.nanoTime(); repeat(1_000) { what() }; return (System.nanoTime() - from) / 1e9 }
-        println("~~ of that at two agents without dust ${"%.3f".format(mean { bare.flow(1 / 60f); ribbon.build(bare, stage) })} ms, the course alone ${"%.3f".format(mean { course.lay(bare, stage) })} ms, and all of two agents ${"%.3f".format(mean { bare.dust = 1f; bare.flow(1 / 60f); ribbon.build(bare, stage) })} ms")
-        assertTrue("${times[200]} ms", times[200] < 0.6)
         val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-        val self = Thread.currentThread().id
-        val before = threads.getThreadAllocatedBytes(self)
+        assertTrue(threads.isThreadAllocatedMemoryEnabled && threads.isThreadCpuTimeEnabled)
+
+        fun advance(at: Int) {
+            full.flow(1 / 120f)
+            if (at % 60 == 0) full.surge(1f)
+        }
+
+        // Budget the mesh builder's CPU work. Wall time on a shared worker also includes
+        // time the JVM spends waiting for other test processes to give up a core.
+        repeat(2_500) { advance(it); ribbon.build(full, stage) }
+        val times = LongArray(400) {
+            advance(it)
+            val start = threads.currentThreadCpuTime
+            ribbon.build(full, stage)
+            threads.currentThreadCpuTime - start
+        }
+        times.sort()
+        val median = times[times.size / 2]
+        val p95 = times[times.size * 95 / 100]
+        val before = threads.currentThreadAllocatedBytes
         repeat(500) { full.flow(1 / 60f); ribbon.build(full, stage) }
-        val each = (threads.getThreadAllocatedBytes(self) - before) / 500
+        val each = (threads.currentThreadAllocatedBytes - before) / 500
+        println("Ribbon CPU ns median $median p95 $p95, $each bytes/frame, ${ribbon.size} vertices")
+        assertTrue("median $median ns of CPU per mesh", median in 1L until 600_000L)
         assertTrue("$each bytes a frame", each < 64)
     }
 

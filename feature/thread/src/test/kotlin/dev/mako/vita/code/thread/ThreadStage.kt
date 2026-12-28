@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.AssetRef
 import dev.mako.vita.code.data.AssetUrl
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -46,6 +49,7 @@ import dev.mako.vita.code.data.ThreadSession
 import dev.mako.vita.code.data.media
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
+import dev.mako.vita.code.ui.MediaHost
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.SheetHost
@@ -56,6 +60,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaColors
 import dev.mako.vita.code.ui.theme.VitaTheme
 import dev.mako.vita.protocol.ClientIdentity
+import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.Shell
@@ -74,6 +79,7 @@ import java.time.Duration
 import java.util.Collections
 import java.util.Date
 import java.util.Enumeration
+import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -81,6 +87,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -93,6 +100,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
+
+/** Counts the computers of all stages in this process. What the app keeps by the name of a computer is then never another test's. */
+private val Computers = AtomicInteger()
+
+/** What the next computer that [ThreadStage.begin] makes is called. */
+internal val nextComputer: String get() = "mac${Computers.get() + 1}"
 
 /** A whole conversation on the JVM, drawn from a state that the test writes. No computer is asked for anything. */
 internal class ThreadStage(private val dark: Boolean = true, private val font: Float = 1f) : Navigator {
@@ -143,7 +156,19 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         activity.setContent(recomposer) {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalBelow provides below, LocalGraph provides graph, LocalNavigator provides this, LocalDensity provides Density(density.density, font), LocalLayoutDirection provides if (mirrored) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                VitaTheme(dark) { colors = Vita.colors; Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { key(shown) { shown?.let { SheetHost(sheets) { Barred { Conversation(it, Route.Thread(it.environmentId, "t")) }; over?.let { page -> Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { page() } } } } } } }
+                VitaTheme(dark) {
+                    colors = Vita.colors
+                    MediaHost(Modifier.background(Vita.colors.ground)) {
+                        key(shown) {
+                            shown?.let {
+                                SheetHost(sheets) {
+                                    Barred { Conversation(it, Route.Thread(it.environmentId, "t")) }
+                                    over?.let { page -> Box(Modifier.fillMaxSize().background(Vita.colors.ground)) { page() } }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -169,18 +194,24 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     }
 
     /** The same up to the moment it opens. */
-    fun begin(shell: Shell, state: ThreadState, phase: ThreadPhase, computerId: String = "mac${++scenes}") {
+    fun begin(shell: Shell, state: ThreadState, phase: ThreadPhase, computerId: String = "mac${Computers.incrementAndGet()}") {
         fun part(name: String) = graph.environments.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(graph.environments)
         val make = EnvironmentConnection::class.java.declaredConstructors.first { it.parameterCount == 10 }.apply { isAccessible = true }
         val http = OkHttpClient()
         val yes: () -> Boolean = { true }
         val saved: () -> Unit = {}
         files = null
-        val computer = SavedEnvironment(computerId, "Tower Mac")
+        // The socket is supplied by PlayedLine. Its fixture URLs already point at
+        // local files, so the route must not prepend a network address to them.
+        val route = SavedRoute("stage")
+        val computer = SavedEnvironment(computerId, "Tower Mac", routes = listOf(route))
         val connection = make.newInstance(computer, http, http, SoftwareDpopKey.generate(), ClientIdentity("Vita stage", "0.0.1", false), graph.connect, yes, part("cache"), scope, saved) as EnvironmentConnection
         @Suppress("UNCHECKED_CAST")
         (part("_connections") as MutableStateFlow<List<EnvironmentConnection>?>).value = listOf(connection)
         set(connection, "_shell", shell)
+        // A live subscription follows the selected route. Without one it correctly
+        // treats even a fully built conversation as an offline copy.
+        set(connection, "_route", route)
         set(connection, "_link", Link.Online)
         set(connection, "_scopes", Scope.entries.mapTo(HashSet()) { it.wire })
         val session = ThreadSession(connection, "t", ThreadCache.of(activity))
@@ -193,9 +224,6 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         shown = host
     }
 
-    var scenes = 0
-        private set
-
     /** What the computer's list says from now on. */
     fun set(shell: Shell) = set(host.connection, "_shell", shell)
 
@@ -205,6 +233,8 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun failSync(error: ThreadReadError? = ThreadReadError.Sync) = set(host.session, "_error", error)
 
     fun phase(next: ThreadPhase) = set(host.session, "_phase", next)
+
+    fun link(next: Link) = set(host.connection, "_link", next)
 
     fun state(next: ThreadState, wait: Long = 700) = set(host.session, "_state", next).also { if (wait > 0) turn(wait) }
 
@@ -232,35 +262,38 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
                 putJsonObject("imageDimensions") { put("width", size.width); put("height", size.height) }
             }
         }
-        runBlocking { withTimeout(3_000) { graph.assets.url(ref, renew = true) } }
+        val issued = runBlocking { withTimeout(3_000) { graph.assets.url(ref, renew = true) } }
+        check(issued.url == url.url) { "The fixture URL was rewritten while signing" }
     }
 
     /** Lets the screen go on until it says [words]. What it shows is worked out on other threads, which can be slow. */
     fun sees(words: String) = sees { it == words }
 
-    fun sees(matching: (String) -> Boolean): Boolean {
+    fun sees(matching: (String) -> Boolean): Boolean = waitFor { words().any(matching) }
+
+    fun waitFor(ready: () -> Boolean): Boolean {
         val end = System.nanoTime() + 15_000_000_000L
-        while (words().none(matching)) {
+        while (!ready()) {
             if (System.nanoTime() > end) return false
             turn(30)
         }
         return true
     }
 
-    /** Android time drives Compose. Give background work time to run without sleeping through animations. */
-    fun turn(ms: Long) {
+    /** Android time drives Compose. Give background work time to run without sleeping through animations. Without [others] none is given, for what only the main thread does. */
+    fun turn(ms: Long, others: Boolean = true) {
         val frames = ((ms + 15) / 16).coerceAtLeast(1).toInt()
         repeat(frames) { i ->
             render(16)
-            if (i % 3 == 0) Thread.sleep(4)
+            if (others && i % 3 == 0) Thread.sleep(4)
         }
     }
 
-    /** Exactly one picture, a hundred and twentieth of a second later. */
-    fun frame() {
+    /** Exactly one picture, a hundred and twentieth of a second later. Without [others] no time is left for work on other threads, for what only the frame clock moves. */
+    fun frame(others: Boolean = true) {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(8))
         render(8)
-        Thread.sleep(3)
+        if (others) Thread.sleep(3)
     }
 
     private fun render(ms: Long) {
@@ -272,6 +305,16 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         main.idle()
         roots().forEach { it.measureAndLayoutForTest() }
     }
+
+    /** The same words can also occur in the conversation or the message field. */
+    fun placesInPane(title: String, text: String): List<Rect> = nodes().filter { node ->
+        node.layoutInfo.isPlaced && text in said(node) && node.inPane(title)
+    }.map { it.boundsInRoot }
+
+    fun placeInPane(title: String, text: String): Rect = placesInPane(title, text).single()
+
+    private fun SemanticsNode.inPane(title: String) =
+        generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }
 
     /** Where everything that says [text] stands now. */
     fun places(text: String): List<Rect> = nodes().filter { it.layoutInfo.isPlaced && text in said(it) }.map { it.boundsInRoot }
@@ -288,6 +331,17 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun seen(scale: Float = 1f): Bitmap {
         val root = activity.window.decorView
         return Bitmap.createBitmap((root.width * scale).toInt(), (root.height * scale).toInt(), Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it).apply { scale(scale, scale) }) }
+    }
+
+    /** The points of one part of [seen]. Nothing else is drawn, which is much of the time of a test that looks at every picture. Nor is what lies in [unread], a part of the window that the test never looks at. */
+    fun pixels(left: Int, top: Int, wide: Int, high: Int, unread: android.graphics.Rect? = null): IntArray {
+        val points = IntArray(wide * high)
+        if (points.isEmpty()) return points
+        val part = Bitmap.createBitmap(wide, high, Bitmap.Config.ARGB_8888)
+        activity.window.decorView.draw(Canvas(part).apply { translate(-left.toFloat(), -top.toFloat()); if (unread != null) clipOutRect(unread) })
+        part.getPixels(points, 0, wide, 0, 0, wide, high)
+        part.recycle()
+        return points
     }
 
     private val strip = ArrayList<Bitmap>()
@@ -311,7 +365,7 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         strip.clear()
     }
 
-    /** The page, and above it what is a window of its own, such as the viewer of pictures. */
+    /** The page and any platform dialogs it opened. */
     private fun windows(): List<View> = listOf(activity.window.decorView) + ShadowDialog.getShownDialogs().filter { it.isShowing }.mapNotNull { it.window?.decorView }
 
     private fun roots(): List<RootForTest> = windows().flatMap { roots(it) }
@@ -320,6 +374,9 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         (if (view is RootForTest) listOf(view) else emptyList()) + if (view is ViewGroup) (0 until view.childCount).flatMap { roots(view.getChildAt(it)) } else emptyList()
 
     private fun nodes(): List<SemanticsNode> = roots().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
+
+    fun announcements() = nodes().filter { SemanticsProperties.LiveRegion in it.config }
+        .flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
 
     private fun said(node: SemanticsNode): List<String> = with(node.config) { getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
 
@@ -330,11 +387,19 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     fun words(): List<String> = nodes().flatMap(::said).filter { it.isNotBlank() }
 
     /** Taps the last thing with these words, or whatever around it can be tapped. */
-    fun tap(text: String, long: Boolean = false, wait: Long = 900) {
+    fun tap(text: String, long: Boolean = false, wait: Long = 900, pane: String? = null) {
         val act = if (long) SemanticsActions.OnLongClick else SemanticsActions.OnClick
-        val node = nodes().filter { text in said(it) }.asReversed().firstNotNullOfOrNull { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(act)?.action != null } } ?: error("Nothing to tap says “$text”: ${words()}")
+        val node = nodes().filter { text in said(it) && (pane == null || it.inPane(pane)) }.asReversed().firstNotNullOfOrNull { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(act)?.action != null } } ?: error("Nothing to tap says “$text”: ${words()}")
         node.config[act].action!!()
         if (wait > 0) turn(wait)
+    }
+
+    private var pressed = 0L
+
+    fun finger(action: Int, x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        if (action == MotionEvent.ACTION_DOWN) pressed = now
+        MotionEvent.obtain(pressed, now, action, x, y, 0).let { root.dispatchTouchEvent(it); it.recycle() }
     }
 
     fun goBack(wait: Long = 900) {
@@ -345,8 +410,14 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
     }
 
     /** Moves the conversation, or the page over it, as a screen reader would. */
-    fun scroll(by: Float) {
-        (if (over == null) nodes() else nodes().asReversed()).first { it.config.getOrNull(SemanticsActions.ScrollBy) != null && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }.config[SemanticsActions.ScrollBy].action!!(0f, by)
+    fun scroll(by: Float, inside: String? = null) {
+        val candidates = when {
+            inside != null -> generateSequence(nodes().last { it.layoutInfo.isPlaced && inside in said(it) }) { it.parent }
+            over == null -> nodes().asSequence()
+            else -> nodes().asReversed().asSequence()
+        }
+        val list = candidates.first { SemanticsActions.ScrollBy in it.config && SemanticsProperties.VerticalScrollAxisRange in it.config }
+        check(list.config[SemanticsActions.ScrollBy].action!!(0f, by))
         turn(900)
     }
 
@@ -370,6 +441,22 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         ui.cancel()
         controller.pause().stop().destroy()
         scope.cancel()
+        letGo()
+    }
+
+    /**
+     * What belongs to a conversation is closed on the main thread once its scope has come to an end, and parts of that end on other threads.
+     * Robolectric throws away what still waits there after a test, and the next one in this process would meet players and pages of this one.
+     */
+    private fun letGo() {
+        val main = shadowOf(Looper.getMainLooper())
+        val job = ui.coroutineContext.job
+        val end = System.nanoTime() + 2_000_000_000L
+        main.idle()
+        while (!job.isCompleted && System.nanoTime() < end) { Thread.sleep(1); main.idle() }
+        main.idle()
+        // It is made with the application of the first test that shows a picture, whose files are gone with that test.
+        SingletonImageLoader.reset()
     }
 }
 

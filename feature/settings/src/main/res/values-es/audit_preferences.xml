@@ -40,7 +40,7 @@
     <string name="audit_hops">Del equipo al teléfono</string>
     <string name="audit_hop_phone">Este teléfono</string>
     <string name="audit_hop_waits">Viene después</string>
-    <string name="audit_hop_none">Aún no has añadido ningún equipo.</string>
+    <string name="audit_hop_none">Añade o activa un equipo para recibir alertas.</string>
     <string name="audit_hop_without">No pueden enviar push a este teléfono: %1$s.</string>
     <string name="audit_hop_relay">El motivo aparece debajo de su dirección.</string>
     <string name="audit_hop_push">Push está desactivado.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Versión %1$s</string>
     <string name="audit_report_preview">Ver el informe</string>
     <string name="audit_report_about">Esto es exactamente lo que se copiará. Las direcciones, correos y claves reconocidos ya están ocultos. Puede haber nombres de archivos.</string>
+    <string name="audit_delivery_waiting">Se está configurando el envío de notificaciones push. Recibirás avisos mientras el teléfono esté conectado.</string>
+    <string name="audit_delivery_restart">Para terminar de cambiar de relay, abre los ajustes de Android desde aquí, toca «Forzar detención» y vuelve a abrir Vita Code. Mientras tanto, recibirás alertas si tienes conexión.</string>
+    <string name="audit_delivery_failed">Las notificaciones push no están disponibles. Vita Code volverá a intentarlo. Recibirás alertas mientras el teléfono esté conectado.</string>
+    <string name="audit_delivery_away">Los equipos sin conexión volverán a enviar notificaciones push cuando se conecten.</string>
 </resources>

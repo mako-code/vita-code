@@ -1,24 +1,98 @@
 package dev.mako.vita.protocol
 
+/** The exact work behind a live summary. A retry can reuse both the label and completed count. */
+data class StepPosition(val done: Int, val text: String?, val updatedAt: Long, val ordinal: Long)
 
 /** The agent's own list of what it is doing, from its latest update. */
-data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanation: String?, val updatedAt: Long) {
-    val done: Int get() = steps.count { it.status == "completed" }
-    val current: PlanStep? get() = steps.firstOrNull { it.status == "running" } ?: steps.firstOrNull { it.status != "completed" }
+data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanation: String?, val updatedAt: Long, val ordinal: Long = 0) {
+    val done = steps.count { it.status == "completed" }
+    val current = steps.currentStep()
+    val position = StepPosition(done, current?.text, updatedAt, ordinal)
     val finished: Boolean get() = done == steps.size
+
+    /** A later turn can update an earlier list. An old list left open is not evidence that the new turn is working on it. */
+    fun belongsTo(run: Run): Boolean = belongsToRun(runId, updatedAt, run)
 }
+
+private fun belongsToRun(source: String?, updatedAt: Long, run: Run): Boolean {
+    if (source == run.id) return true
+    val start = run.startedAt ?: run.requestedAt
+    // A queued follow-up can start in the very millisecond its predecessor ended.
+    // Only a later update can move an explicitly older plan into the new run.
+    return updatedAt > start || source == null && updatedAt == start
+}
+
+val PlanStep.running: Boolean get() = status == "running" || status == "in_progress"
+val PlanStep.failed: Boolean get() = status == "failed" || status == "error"
+val PlanStep.endedEarly: Boolean get() = failed || status == "cancelled" || status == "canceled" || status == "interrupted" || status == "stopped"
+
+fun List<PlanStep>.currentStep(): PlanStep? =
+    firstOrNull { it.running } ?: firstOrNull { it.status != "completed" && !it.endedEarly }
 
 /** Only what tells how far an agent is with its list. A conversation can be megabytes, and Home asks for ten of them. */
 fun ThreadState.onlyPlans() = ThreadState(sequence = sequence, eventLogId = eventLogId, resumes = resumes, live = live, runs = runs, items = items.filter { it.type == TodoList })
 
 private const val TodoList = "todo_list"
 
-/** The newest list with steps in it. A later turn can go on with a list an earlier one wrote. */
-fun ThreadState.taskList(): TaskList? {
-    val undone = runs.filter { it.status == "rolled_back" }.mapTo(HashSet()) { it.id }
-    val item = items.filter { it.type == TodoList && it.runId !in undone }.maxByOrNull { it.updatedAt } ?: return null
-    if (item.steps.isEmpty()) return null
-    return TaskList(item.runId, item.steps.map { it.copy(text = plainLine(it.text)) }, item.explanation, item.updatedAt)
+/** An empty update clears the list. Two updates in the same millisecond keep their order on the wire. */
+fun ThreadState.taskList(): TaskList? = lastUpdate()?.asTasks()
+
+private fun TurnItem.asTasks(): TaskList? = if (steps.isEmpty()) null else
+    TaskList(runId, steps.map { it.copy(text = plainLine(it.text)) }, explanation, updatedAt, ordinal)
+
+private fun TurnItem.after(old: TurnItem?): Boolean =
+    old == null || updatedAt > old.updatedAt || updatedAt == old.updatedAt && ordinal >= old.ordinal
+
+private fun ThreadState.lastUpdate(byRun: MutableMap<String, TurnItem>? = null): TurnItem? {
+    var undone: MutableSet<String>? = null
+    for (run in runs) if (run.status == "rolled_back") {
+        if (undone == null) undone = HashSet()
+        undone.add(run.id)
+    }
+    var latest: TurnItem? = null
+    for (item in items) {
+        if (item.type != TodoList || undone?.contains(item.runId) == true) continue
+        if (item.after(latest)) latest = item
+        val run = item.runId ?: continue
+        if (byRun != null && item.after(byRun[run])) byRun[run] = item
+    }
+    return latest
+}
+
+/** One row per request, even if a provider sends the entire list again after each step.
+ * The feed reuses the already formatted steps while the answer streams. */
+class ThreadPlans private constructor(
+    private val sources: Map<String, TurnItem>,
+    private val last: TurnItem?,
+    private val working: Boolean,
+    previous: ThreadPlans?,
+) {
+    private val lists: Map<String, TaskList?> = sources.mapValues { (run, item) ->
+        if (previous != null && previous.sources[run] === item) previous.lists[run] else item.asTasks()
+    }
+    val latest = if (last?.runId == null) last?.asTasks() else lists[last.runId]
+    val active = latest?.takeIf { working }
+
+    operator fun get(runId: String?): TaskList? = if (runId == null) null else lists[runId]
+
+    companion object {
+        private val Empty = ThreadPlans(emptyMap(), null, false, null)
+
+        fun read(state: ThreadState, previous: ThreadPlans? = null): ThreadPlans {
+            val sources = HashMap<String, TurnItem>()
+            val last = state.lastUpdate(sources) ?: return Empty
+            val run = state.newestRun { it.active }
+            val working = when {
+                run != null -> belongsToRun(last.runId, last.updatedAt, run)
+                last.runId != null || state.runs.isNotEmpty() -> false
+                else -> state.runlessWorkSince()?.let { last.updatedAt >= it } == true
+            }
+            if (previous != null && last === previous.last && working == previous.working &&
+                sources.size == previous.sources.size && sources.all { (id, item) -> previous.sources[id] === item }
+            ) return previous
+            return ThreadPlans(sources, last, working, previous)
+        }
+    }
 }
 
 /** A place the conversation can go back to: the moment before one of the user's messages. */

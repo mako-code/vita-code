@@ -162,8 +162,14 @@ internal class GitHub(http: OkHttpClient = OkHttpClient()) {
 
     private fun Response.validator() = header("ETag")?.takeIf { it.length <= 512 && it.all { c -> c in ' '..'~' } }
 
-    /** As for T3, ask the public page first. A current phone normally uses none of the shared API quota. */
-    suspend fun find(installed: String, apk: Apk, previous: Found?, refused: (String) -> Boolean = { false }): Found {
+    /** Background checks can usually avoid GitHub's shared API quota altogether. */
+    suspend fun find(
+        installed: String,
+        apk: Apk,
+        previous: Found?,
+        manual: Boolean = false,
+        refused: (String) -> Boolean = { false },
+    ): Found {
         val page = get("$Page/latest", previous?.pageTag).use { response ->
             if (response.code == 304) previous?.tag to previous?.pageTag
             else {
@@ -172,7 +178,10 @@ internal class GitHub(http: OkHttpClient = OkHttpClient()) {
             }
         }
         val version = page.first
-        if (version != null && compareVersions(version, installed) <= 0) return Found(version, page.second, null, null)
+        // The public redirect can still point at yesterday's release just after publication.
+        // Check the release list on demand and before withdrawing a previously verified offer.
+        val current = version != null && compareVersions(version, installed) <= 0
+        if (current && !manual && previous?.release == null) return Found(version, page.second, null, null)
         // A release can be published before the APKs. Never let that tag set a lower bound.
         // Reuse a validator only for the same list, ABI and still eligible selection.
         val old = previous?.takeIf {
@@ -210,8 +219,8 @@ internal class GitHub(http: OkHttpClient = OkHttpClient()) {
         }
         if (rejected != null) return Found(rejected, null, null, null)
         if (invalid != null) throw invalid
-        if (version != null) throw Refused(UpdateProblem.Asset)
-        return Found(installed, null, null, null)
+        if (version != null && !current) throw Refused(UpdateProblem.Asset)
+        return Found(version ?: installed, page.second, null, null)
     }
 
     /** A cut connection leaves a prefix. A server ignoring Range sends a fresh copy, never a suffix. */

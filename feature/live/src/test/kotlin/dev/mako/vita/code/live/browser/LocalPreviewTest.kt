@@ -20,10 +20,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** When a page of a computer's localhost ends while the app is out of sight. The page itself needs Android's own web view. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LocalPreviewTest {
     private val app = object : LifecycleOwner { override val lifecycle = LifecycleRegistry(this) }
     private var fetches by mutableStateOf(false)

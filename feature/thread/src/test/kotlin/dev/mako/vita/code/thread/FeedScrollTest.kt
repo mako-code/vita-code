@@ -210,7 +210,12 @@ class FeedScrollTest {
         var before = emptyMap<Any, Int>()
         var at = 0
         frames(count) {
-            val now = list.layoutInfo.visibleItemsInfo.filter { it.key.toString().let { key -> key.startsWith("old") || key == "sent" } }.associate { it.key to it.offset }
+            val now = list.layoutInfo.visibleItemsInfo.filter { row ->
+                // The preceding bubble can come back into view when its footer disappears.
+                // A row entirely above the content can still be in the list's top padding.
+                val key = row.key.toString()
+                key.startsWith("old") || key == "sent" || (key == "first" && row.offset + row.size > 0)
+            }.associate { it.key to it.offset }
             val moves = now.filterKeys { it in before }.mapValues { (key, offset) -> offset - before.getValue(key) }
             assertTrue("$what, picture $at: $moves", moves.values.all { it in -high / 3..1 })
             assertTrue("$what, picture $at: the message is gone, $now", "sent" !in before || "sent" in now || rows.none { it.key == "sent" })
@@ -410,6 +415,19 @@ class FeedScrollTest {
         assertTrue("the reply is still followed", scroll.following && ends())
     }
 
+    @Test fun `returning after Send cannot leave the list parked in the space below a short reply`() {
+        high = 900
+        rows = listOf(Row("sent", 70), Row("answer", 60))
+        show()
+        scroll.rest("sent", animate = true)
+        frames(4)
+        // The restored index can point at the trailing spacer before the answer is remeasured.
+        list.requestScrollToItem(rows.size, 80)
+        frames(12)
+        rests("the prompt is at the top again")
+        assertEquals(70, top("answer"))
+    }
+
     @Test fun `an answer that has no room while the keyboard closes does not push the sent message out`() {
         show()
         rows = listOf(Row("sent", 300)); flying = "sent"
@@ -517,6 +535,41 @@ class FeedScrollTest {
             scroll.toEnd()
             frames(80) { if (rows.size < 60 && it == at) rows = rows.take(1) + List(200) { n -> Row("older $n", 60) } + rows.drop(1) }
             assertTrue(scroll.following); assertFalse("after $at pictures", list.canScrollForward)
+        }
+    }
+
+    @Test fun `a follow-up queued during send leaves the previous answer in view`() {
+        show()
+        for (immediate in listOf(true, false)) {
+            scroll.release()
+            rows = List(5) { Row("old $it", 90) }
+            frames(3)
+            send()
+            answer(100)
+            frames(3)
+            rests("before the follow-up")
+            rows += Row("next", 70)
+            scroll.rest("next", animate = true)
+            frames(2)
+            // Sometimes the previous prompt has already scrolled off the top, but
+            // the answer is still in view when the computer queues the message.
+            if (!immediate) {
+                repeat(15) { if (top("sent") != null) frames() }
+                assertEquals(null, top("sent"))
+            }
+            var previous = requireNotNull(top("answer"))
+            rows = rows.dropLast(1)
+            frames(60) { frame ->
+                val y = requireNotNull(top("answer"))
+                assertTrue("frame $frame: $previous to $y", kotlin.math.abs(y - previous) < high / 3)
+                previous = y
+            }
+            assertTrue(scroll.following)
+            assertTrue(ends())
+            assertEquals(0, scroll.room)
+            rows += Row("next", 70)
+            frames(60)
+            assertEquals(0, top("next"))
         }
     }
 

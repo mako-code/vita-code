@@ -81,7 +81,10 @@ class DiffTest {
         val moved = parsePatch("--- a/x\n+++ b/x\n@@ -1,1 +1,3 @@\n+new\n+new\n a\n@@ -9,1 +11,1 @@\n-const name = \"before\";\n+const name = \"after\";\n").files[0].lines
         assertEquals(3..4, findExcerpt(moved, quote, 1, 2))
         assertNull(findExcerpt(moved, "@@ -1,1 +1,1 @@\n gone", 0, 1))
-        assertEquals("2 lines", LineSelection("git:working-tree", "", "a", lines, 1, 2).label.let { if (it == "2 to 2" || it == "2") "2 lines" else it })
+        assertEquals("a deletion and its replacement count as two lines", "2 lines", LineSelection("git:working-tree", "", "a", lines, 1, 2).label)
+        assertEquals("-2", LineSelection("git:working-tree", "", "a", lines, 1, 1).label)
+        val backwards = parsePatch("--- a/x\n+++ b/x\n@@ -9,1 +2,1 @@\n-old\n+new\n").files[0].lines
+        assertEquals("numbers that run backwards are no range", "2 lines", LineSelection("git:working-tree", "", "a", backwards, 0, 1).label)
         assertEquals("+2 to +3", LineSelection("git:working-tree", "", "a", lines, 2, 3).label)
         assertEquals("L1 to L2", LineSelection("file:a", "", "a", lines.filter { it.new != null }, 0, 1).label)
     }

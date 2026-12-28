@@ -318,10 +318,8 @@ internal class McpSession(private val host: ThreadHost, val app: McpAppReference
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) = failed(request)
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-                if (!current()) {
-                    page.end()
-                    return true
-                }
+                page.end(rendererGone = true)
+                if (!current()) return true
                 val again = !crashed
                 stop(if (again) Stage.Loading else Stage.Failed)
                 crashed = true

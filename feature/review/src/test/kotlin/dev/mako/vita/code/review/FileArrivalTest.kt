@@ -30,6 +30,7 @@ import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,8 +61,10 @@ class FileArrivalTest {
     fun `a touched file is the one on screen when the changes open`() {
         val application = RuntimeEnvironment.getApplication()
         shadowOf(application.packageManager).addActivityIfNotPresent(ComponentName(application, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val graph = Graph(activity, scope)
         val ref = PullRef("p", null, "acme/shop", 218)
         runBlocking { ReviewStore.of(graph).cache.write("a\ndiff\n${ref.json()}\nnull\nnull", WireJson.encodeToJsonElement(DiffPage.serializer(), DiffPage(patch))) }
         activity.setTestContent {
@@ -71,15 +74,22 @@ class FileArrivalTest {
                 }
             }
         }
-        repeat(80) { step ->
+        fun turn() {
             Snapshot.sendApplyNotifications()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
             activity.window.decorView.composed().forEach { it.measureAndLayoutForTest() }
-            if (step < 40) Thread.sleep(8)
         }
-        val words = activity.window.decorView.composed().flatMap { it.semanticsOwner.unmergedRootSemanticsNode.words() }
+        fun words() = activity.window.decorView.composed().flatMap { it.semanticsOwner.unmergedRootSemanticsNode.words() }
+        // The saved change comes from the disk and is read on another thread.
+        val end = System.currentTimeMillis() + 10_000
+        while (words().none { "File4.kt" in it } && System.currentTimeMillis() < end) { turn(); Thread.sleep(4) }
+        // And the page stays there once it has come to rest.
+        repeat(80) { turn() }
+        val words = words()
         assertTrue("on screen: ${words.filter { "File" in it }}", words.any { "File4.kt" in it })
         assertTrue("on screen: ${words.filter { "File" in it }}", words.none { "File1.kt" in it })
+        scope.cancel()
+        controller.pause().stop().destroy()
     }
 
     private fun View.composed(): List<ViewRootForTest> = when (this) {

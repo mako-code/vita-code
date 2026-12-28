@@ -29,9 +29,9 @@ class PagesTest {
         room.millis(500)
         /** How many points show both, and still do two pixels below. The edge of a page is smoothed and does so in a single row. */
         fun mixed(): Int {
-            val picture = room.picture()
+            val picture = room.points()
             var both = 0
-            fun shows(x: Int, y: Int) = picture.getPixel(x, y).let { Pixel.red(it) > 60 && Pixel.blue(it) > 60 }
+            fun shows(x: Int, y: Int) = picture[x, y].let { Pixel.red(it) > 60 && Pixel.blue(it) > 60 }
             for (y in 0 until picture.height - 2 step 9) for (x in 0 until picture.width step 9) if (shows(x, y) && shows(x, y + 2)) both++
             return both
         }

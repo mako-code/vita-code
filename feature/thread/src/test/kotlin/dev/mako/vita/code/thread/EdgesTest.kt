@@ -3,7 +3,7 @@ package dev.mako.vita.code.thread
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.view.WindowManager
+import android.view.MotionEvent
 import androidx.compose.ui.geometry.Rect
 import androidx.media3.common.Player
 import dev.mako.vita.protocol.MdBlock
@@ -93,14 +93,10 @@ class EdgesTest {
             playback.onPlaybackStateChanged(Player.STATE_ENDED)
             stage.turn(900)
             stage.shot("edges-film-ended")
-            assertTrue("its picture is there", stage.colors(ShadowDialog.getLatestDialog().window!!.decorView).contains(Color.MAGENTA))
+            assertTrue("its picture is there", stage.colors(stage.root).contains(Color.MAGENTA))
 
-            // What covers the screen does so behind the bars, too.
-            val window = ShadowDialog.getLatestDialog().window!!
-            assertEquals(0, window.attributes.fitInsetsTypes)
-            assertEquals(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS, window.attributes.layoutInDisplayCutoutMode)
-            @Suppress("DEPRECATION")
-            assertEquals(Color.TRANSPARENT to Color.TRANSPARENT, window.statusBarColor to window.navigationBarColor)
+            assertFalse("the movie stays in the activity window", ShadowDialog.getShownDialogs().any { it.isShowing })
+            assertTrue(stage.place("Close").height > 0f)
             parts.film = null
             stage.turn(900)
             assertTrue("and in the conversation", stage.colors(stage.root).contains(Color.MAGENTA))
@@ -111,13 +107,35 @@ class EdgesTest {
             stage.host.openGallery(listOf(GalleryImage("tall.png", file = green)), 0, null)
             stage.turn(2_500)
             stage.shot("edges-gallery")
-            val cover = ShadowDialog.getLatestDialog().window!!.decorView
+            assertFalse("the picture stays in the activity window", ShadowDialog.getShownDialogs().any { it.isShowing })
+            assertTrue(stage.place("Close").height > 0f)
+            val cover = stage.root
             val drawn = Bitmap.createBitmap(cover.width, cover.height, Bitmap.Config.ARGB_8888).also { cover.draw(android.graphics.Canvas(it)) }
             val column = (6 until drawn.height - 6).map { Color.green(drawn.getPixel(3, it)) }
             assertTrue("the picture lies behind the bars: ${column.min()} to ${column.max()}", column.max() > 190 && column.min() < 120)
             assertTrue("no step from one line of points to the next", column.zipWithNext().all { (one, next) -> kotlin.math.abs(one - next) <= 6 })
-            stage.host.mediaParts.gallery = null
-            stage.turn(600)
+            // A short upward pull returns to the centre. The controls must come back with it.
+            val x = cover.width / 2f
+            val y = cover.height / 2f
+            stage.finger(MotionEvent.ACTION_DOWN, x, y)
+            for (step in 1..8) {
+                stage.turn(50)
+                stage.finger(MotionEvent.ACTION_MOVE, x, y - step * 18f)
+            }
+            stage.turn(100)
+            stage.finger(MotionEvent.ACTION_UP, x, y - 144f)
+            stage.turn(900)
+            assertTrue("Close returns after an upward pull", "Close" in stage.words())
+            stage.finger(MotionEvent.ACTION_DOWN, x, y)
+            stage.finger(MotionEvent.ACTION_UP, x, y)
+            stage.turn(900)
+            assertFalse("a tap can still hide the controls", "Close" in stage.words())
+            stage.leave()
+            stage.comeBack()
+            stage.turn(900)
+            assertTrue("Close is available on return to the app", "Close" in stage.words())
+            stage.goBack()
+            assertTrue(parts.gallery == null)
 
             // Output: the way from one line to the next is the same after a break and where a line wraps.
             val long = "a long line that goes on for a while so that it does not fit into one line of a phone"

@@ -65,10 +65,6 @@
     <string name="settings_workspace">Espacio de trabajo</string>
     <string name="settings_workspace_local">Checkout actual</string>
     <string name="settings_workspace_worktree">Nuevo worktree</string>
-    <string name="settings_permissions">Permisos</string>
-    <string name="settings_mode_asks">Pregunta primero</string>
-    <string name="settings_mode_edits">Edita libremente</string>
-    <string name="settings_mode_auto">Automático</string>
     <string name="settings_mode_limited">%1$s limita los hilos a %2$s.</string>
     <string name="settings_streaming">Mostrar respuestas</string>
     <string name="settings_streaming_paragraph">Párrafo a párrafo</string>
@@ -648,7 +644,7 @@
     <string name="settings_swipe_copy">Copiar hilo</string>
     <string name="settings_swipe_unread">Marcar como no leído</string>
     <string name="settings_swipe_snooze">Posponer</string>
-    <string name="settings_about_what">Vita Code conecta este teléfono con T3 Code en tus propios equipos.</string>
+    <string name="settings_about_what">Vita Code es un cliente alternativo de T3 Code para Android. Se conecta a tu ordenador directamente o a través de T3 Connect.</string>
     <string name="settings_about_unofficial">Es una app independiente y no oficial. No está creada, respaldada ni mantenida por T3 Tools, Inc. T3 Code y T3 Connect son nombres de T3 Tools, Inc.</string>
     <string name="settings_app_version">Versión</string>
     <string name="settings_storage">Almacenamiento</string>
@@ -1102,8 +1098,18 @@
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Del sistema</string>
     <!-- Writing help -->
-    <string name="settings_page_help">Ayuda para escribir</string>
-    <string name="settings_terms_help">pulir,reescribir,redactar una respuesta,ponerme al día,resumen,progreso en vivo,modelo,esfuerzo,ia,asistente,hilos auxiliares</string>
+    <string name="settings_helpers_enable">Activar asistentes</string>
+    <string name="settings_helpers_conversations">Conversaciones</string>
+    <string name="settings_helpers_workspace">Espacio de trabajo</string>
+    <string name="settings_helpers_personal">Personalización</string>
+    <string name="settings_helpers_app">Aplicación</string>
+    <string name="settings_helpers_total">Total</string>
+    <string name="settings_helpers_tokens">Tokens</string>
+    <string name="settings_helpers_cost">Coste de API</string>
+    <string name="settings_helpers_requests">Solicitudes</string>
+    <string name="settings_helpers_note">Si faltan tokens, se estiman por tamaño del texto. Costes según precios recientes de cada equipo. Un guion indica datos ausentes y las fracciones, solicitudes cubiertas. No es una factura.</string>
+    <string name="settings_page_help">Asistentes</string>
+    <string name="settings_terms_help">Ayuda para escribir,Tokens,Coste de API,Solicitudes,pulir,reescribir,redactar una respuesta,ponerme al día,resumen,progreso en vivo,modelo,esfuerzo,ia,asistente,hilos auxiliares</string>
     <string name="settings_help_nobody">Ningún equipo puede ayudar ahora</string>
     <string name="settings_help_nobody_detail">Conecta uno en el que este teléfono pueda iniciar trabajo.</string>
     <string name="settings_help_runs_on">Funciona en %1$s, con tu cuenta</string>
@@ -1119,7 +1125,7 @@
     <string name="settings_help_pace">Frecuencia</string>
     <string name="settings_help_every_minute">Cada minuto</string>
     <string name="settings_help_polish">Pulir</string>
-    <string name="settings_help_polish_detail">Mantén pulsado Enviar y tus palabras quedan claras. Las ves antes de que salgan.</string>
+    <string name="settings_help_polish_detail">Mantén pulsado Enviar para revisar el mensaje reformulado antes de enviarlo.</string>
     <string name="settings_help_polish_sent">Lo que has escrito y tus últimos prompts en ese proyecto. Para una respuesta, el final del hilo en su lugar.</string>
     <string name="settings_help_reply">Redactar una respuesta</string>
     <string name="settings_help_reply_detail">Escribe tu próximo mensaje. Lo ves antes y lo envías tú.</string>
@@ -1130,7 +1136,7 @@
     <string name="settings_help_recap_detail">Resume cada turno terminado en unas líneas.</string>
     <string name="settings_help_recap_sent">Tu prompt, los pasos del agente y su última respuesta en ese turno.</string>
     <string name="settings_help_progress">Progreso en vivo</string>
-    <string name="settings_help_progress_detail">Dice en una línea en qué está un agente que trabaja.</string>
+    <string name="settings_help_progress_detail">Añade un resumen en directo al chat. Si el agente comparte un plan, puedes ver los pasos incluso sin el resumen.</string>
     <string name="settings_help_progress_sent">Tu prompt y un registro breve del turno hasta el momento.</string>
     <string name="settings_help_summary">Resúmenes en notificaciones</string>
     <string name="settings_help_summary_detail">Una frase en lugar de toda la respuesta del agente.</string>

@@ -50,6 +50,7 @@ import dev.mako.vita.code.review.ask
 import dev.mako.vita.code.review.attempt
 import dev.mako.vita.code.review.connection
 import dev.mako.vita.code.review.grouped
+import dev.mako.vita.code.review.headline
 import dev.mako.vita.code.review.online
 import dev.mako.vita.code.review.placeOf
 import dev.mako.vita.code.review.rememberAnswer
@@ -177,7 +178,11 @@ class PullFiles(
         internal set
 
     val loaded: Boolean get() = pages.isNotEmpty()
-    val more: Boolean by derivedStateOf { pages.lastOrNull()?.raw?.nextCursor != null }
+    private val nextCursor: String? by derivedStateOf { pages.lastOrNull()?.raw?.nextCursor }
+    val more: Boolean get() = nextCursor != null
+
+    /** Do not continue from a saved copy while its first page is still being checked. */
+    internal val readyCursor: String? get() = if (live && !loading && error == null) nextCursor else null
     val partial: Boolean by derivedStateOf { pages.any { it.partial } }
     val all: List<DiffFile> by derivedStateOf { ordered.map { singles[it.path] ?: it } }
     val hiddenTests: Int by derivedStateOf { if (hideTests) all.count { isTestFile(it.path) && it.path !in kept } else 0 }
@@ -233,7 +238,7 @@ class PullFiles(
     internal suspend fun restore() {
         val saved = cache.read(key(null)) ?: return
         val page = withContext(Dispatchers.Default) { runCatching { read(null, WireJson.decodeFromJsonElement(DiffPage.serializer(), saved)) }.getOrNull() } ?: return
-        if (pages.isEmpty()) take(null, page)
+        if (pages.isEmpty()) take(null, page, restoring = true)
     }
 
     private fun key(cursor: String?) = "$environmentId\ndiff\n${ref.json()}\n$commit\n$cursor"
@@ -253,15 +258,23 @@ class PullFiles(
         return Page(cursor, page, files, page.truncated || patch.raw != null || patch.notice != null)
     }
 
-    private suspend fun take(cursor: String?, page: Page) {
+    private suspend fun take(cursor: String?, page: Page, restoring: Boolean = false) {
         val at = pages.indexOfFirst { it.cursor == cursor }
         if (at >= 0 && pages[at].raw == page.raw) return
         // A page that changed ends the ones after it. They belong to an older state of the branch.
-        val next = (if (at >= 0) pages.take(at) else pages) + page
+        val before = if (at >= 0) pages.take(at) else pages
+        // Stop at a repeated cursor. Otherwise a short or filtered page could ask for itself forever.
+        val after = page.raw.nextCursor
+        val last = if (after != null && (after == cursor || before.any { it.cursor == after }))
+            Page(cursor, page.raw.copy(nextCursor = null), page.files, partial = true) else page
+        val updated = before + last
         // A push between two pages moves files from one to the next. The one that is being read stays.
-        ordered = withContext(Dispatchers.Default) { reviewOrder(next.flatMap { it.files }.distinctBy { it.path to it.change }) }
+        val files = withContext(Dispatchers.Default) { reviewOrder(updated.flatMap { it.files }.distinctBy { it.path to it.change }) }
+        // A fresh answer may have arrived while the saved changes were being sorted.
+        if (restoring && pages.isNotEmpty()) return
+        ordered = files
         if (at >= 0) singles.clear()
-        pages = next
+        pages = updated
     }
 
     /** Reads the page at [cursor], the first one when null, and on request [all] that are there after it as well. */
@@ -303,10 +316,10 @@ class PullFiles(
     }
 
     fun loadMore() {
-        if (error == null) pages.lastOrNull()?.raw?.nextCursor?.let(::load)
+        readyCursor?.let(::load)
     }
 
-    fun retry() = load(if (!live) null else pages.last().raw.nextCursor)
+    fun retry() = load(if (!live) null else nextCursor)
 
     /** Reads everything again, and says whether that has begun. */
     fun reload(): Boolean {
@@ -439,7 +452,7 @@ private fun LazyListScope.fileRows(model: PullModel, files: PullFiles) {
         files.error != null -> item(key = "files-error") { Trouble(files.error!!) { files.retry() } }
         !files.loaded && model.online -> item(key = "files-loading") { PullSkeletons(4) }
         !files.loaded -> item(key = "files-offline") { Text(say(R.string.review_changes_not_saved), Vita.type.small, Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = Vita.colors.muted) }
-        files.more -> item(key = "files-more") { QuietAction(if (files.loading) say(R.string.review_loading) else say(R.string.review_more_files), Modifier.padding(start = 12.dp), enabled = !files.loading) { files.loadMore() } }
+        files.more -> item(key = "files-more") { QuietAction(if (files.loading) say(R.string.review_loading) else say(R.string.review_more_files), Modifier.padding(start = 12.dp), enabled = model.online && files.readyCursor != null) { files.loadMore() } }
     }
 }
 
@@ -518,7 +531,7 @@ internal fun FilesSheet(model: PullModel, files: PullFiles, close: () -> Unit, o
     val navigator = LocalNavigator.current
     var folded by remember { mutableStateOf(emptySet<String>()) }
     val groups = files.shown.groupBy { it.path.substringBeforeLast('/', "") }
-    SheetBody(sayCount(R.plurals.review_changed_files, files.all.size)) {
+    SheetBody(headline(R.plurals.review_changed_files, files.all.size, files.more)) {
         FileFilters(files.all.any { isTestFile(it.path) }, files.hideViewed || files.all.any { files.viewed(it.path) }, files.hideTests, files.hideViewed, { files.setHideTests(it) }) { files.setHideViewed(it) }
         LazyColumn(Modifier.weight(1f, fill = false)) {
             groups.forEach { (folder, inside) ->
@@ -538,7 +551,14 @@ internal fun FilesSheet(model: PullModel, files: PullFiles, close: () -> Unit, o
                     }
                 }
             }
-            if (files.more || files.error != null) item(key = "more") { QuietAction(if (files.error != null) say(R.string.review_more_files_again) else if (files.loading) say(R.string.review_loading) else say(R.string.review_more_files), enabled = !files.loading) { files.retry() } }
+            if (files.more || files.error != null) item(key = "more") {
+                val label = when {
+                    files.error != null -> R.string.review_more_files_again
+                    files.loading -> R.string.review_loading
+                    else -> R.string.review_more_files
+                }
+                QuietAction(say(label), enabled = model.online && !files.loading) { files.retry() }
+            }
         }
     }
 }

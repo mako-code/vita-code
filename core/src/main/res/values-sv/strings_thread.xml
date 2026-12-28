@@ -163,6 +163,7 @@
     <string name="core_thread_earlier_work">Tidigare arbete</string>
     <string name="core_thread_working">Arbetar</string>
     <string name="core_thread_agents">Agenter</string>
+    <string name="core_thread_agents_in_history">%1$d i historiken</string>
     <string name="core_thread_waiting_for_you">Väntar på dig</string>
     <string name="core_thread_none_selected">Inget valt</string>
     <string name="core_thread_starting">Startar</string>
@@ -180,10 +181,6 @@
     <plurals name="core_thread_agents_working">
         <item quantity="one">%2$d av %1$d agent arbetar</item>
         <item quantity="other">%2$d av %1$d agenter arbetar</item>
-    </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d agent klar</item>
-        <item quantity="other">%1$d agenter klara</item>
     </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d agent</item>

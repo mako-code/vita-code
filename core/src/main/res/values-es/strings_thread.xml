@@ -182,6 +182,7 @@
     <string name="core_thread_earlier_work">Trabajo anterior</string>
     <string name="core_thread_working">En curso</string>
     <string name="core_thread_agents">Agentes</string>
+    <string name="core_thread_agents_in_history">%1$d en el historial</string>
     <string name="core_thread_waiting_for_you">Esperándote</string>
     <string name="core_thread_none_selected">Ninguna selección</string>
     <string name="core_thread_starting">Iniciando</string>
@@ -201,11 +202,6 @@
         <item quantity="one">%2$d de %1$d agente en curso</item>
         <item quantity="many">%2$d de %1$d de agentes en curso</item>
         <item quantity="other">%2$d de %1$d agentes en curso</item>
-    </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d agente terminó</item>
-        <item quantity="many">%1$d de agentes terminaron</item>
-        <item quantity="other">%1$d agentes terminaron</item>
     </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d agente</item>

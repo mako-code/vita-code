@@ -52,6 +52,7 @@ import dev.mako.vita.code.ui.motion.rememberStage
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
 import kotlin.math.abs
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -86,7 +87,11 @@ class PlacesTest {
     private val tall get() = card.height / density
     private val wide get() = card.width / density
 
+    @After fun end() { if (::room.isInitialized) room.end() }
+
     private fun start(still: Boolean = false, dark: Boolean = true, font: Float = 1f, rtl: Boolean = false, rows: Int = 60) {
+        // One after the other: a room that is left behind goes on listening to every change.
+        end()
         room = Showroom(still) {
             val base = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(base.density, font), LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -182,7 +187,7 @@ class PlacesTest {
         now = Day.copy(trouble = Trouble(Overloaded, fresh = true)); room.millis(700); room.shot("places-trouble-rest")
         near("the capsule is no larger", 52f, tall)
         // The point is the only thing on the capsule that has a color.
-        fun point(picture: Bitmap): Int { val card = card; return (card.top.toInt() until card.bottom.toInt()).sumOf { y -> (card.left.toInt() until card.right.toInt()).count { x -> picture.getPixel(x, y).let { android.graphics.Color.red(it) - android.graphics.Color.blue(it) > 60 } } } }
+        fun point(picture: Bitmap): Int { val card = card; val seen = picture.points(card.left.toInt(), card.top.toInt(), card.right.toInt(), card.bottom.toInt()); return (card.top.toInt() until card.bottom.toInt()).sumOf { y -> (card.left.toInt() until card.right.toInt()).count { x -> seen[x, y].let { android.graphics.Color.red(it) - android.graphics.Color.blue(it) > 60 } } } }
         assertEquals("nothing to tell", 0, point(plain)); assertTrue("a point", point(room.picture()) > 40)
 
         tap("Home"); room.millis(800); room.shot("places-trouble")
@@ -242,7 +247,7 @@ class PlacesTest {
         here = 5
         start()
         // What there is of the capsule's name while a page comes in over it: never less than on the way before.
-        fun ink(): Int { val card = card; val picture = room.picture(); return (card.top.toInt() until card.bottom.toInt()).sumOf { y -> (card.left.toInt() until card.right.toInt()).count { x -> android.graphics.Color.green(picture.getPixel(x, y)) > 200 } } }
+        fun ink(): Int { val card = card; val picture = room.points(card.left.toInt(), card.top.toInt(), card.right.toInt(), card.bottom.toInt()); return (card.top.toInt() until card.bottom.toInt()).sumOf { y -> (card.left.toInt() until card.right.toInt()).count { x -> android.graphics.Color.green(picture[x, y]) > 200 } } }
         val whole = ink(); val small = wide
         stage.push("page")
         val way = (0 until 60).map { room.frames(); Triple(ink(), tall, wide) }

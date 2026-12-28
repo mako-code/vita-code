@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Нет связи с %1$s</string>
     <string name="home_headline_unreachable_all">Нет связи с вашими компьютерами</string>
     <string name="home_headline_waiting">Ожидание ответа от %1$s</string>
-    <string name="home_headline_waits">%1$s ждёт вас</string>
+    <string name="home_headline_action">Требуется действие</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">%1$d тред ждёт вас</item>
         <item quantity="few">%1$d треда ждут вас</item>
@@ -33,7 +33,7 @@
     </plurals>
     <string name="home_notice_not_connected">Не подключено</string>
     <string name="home_open_computers">Открыть компьютеры</string>
-    <string name="home_empty_no_computer">Ваши агенты работают на вашем компьютере. Добавьте его, чтобы видеть здесь, что они делают, и отвечать им.</string>
+    <string name="home_empty_no_computer">Подключитесь к T3 Code, чтобы проверять изменения, одобрять команды и отвечать с телефона.</string>
     <string name="home_empty_off_title">Отключено</string>
     <string name="home_empty_off">Включите компьютер в настройках, чтобы видеть его треды.</string>
     <string name="home_empty_unreachable_title">Пока нечего показать</string>

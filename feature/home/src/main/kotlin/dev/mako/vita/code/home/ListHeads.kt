@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,9 +22,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -45,6 +48,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -59,6 +63,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
@@ -100,8 +105,7 @@ internal class Place {
 internal fun Modifier.placed(place: Place) = onGloballyPositioned { place.at = it }
 
 /**
- * The headline says what matters now, so opening the app already answers the question: which thread waits, or how
- * many wait and work, each a sentence on a line of its own. It counts all of them, also those a filter hides. It takes
+ * The headline names a single pending action or counts all threads, including those a filter hides. It takes
  * a new height at once: only the list moves what is below, or two springs would pull the lines apart. While somebody
  * looks it gives no height back, or the list would go up and down with every agent that begins or ends.
  */
@@ -114,7 +118,7 @@ internal fun Head(state: HomeState, parts: HomeParts) {
     val headline = state.trouble ?: when {
         !state.loaded -> if (slow) stringResource(R.string.home_headline_connecting) else ""
         state.needsYou + state.working == 0 -> stringResource(R.string.home_headline_quiet)
-        state.waiting != null -> stringResource(R.string.home_headline_waits, shortName(state.waiting))
+        state.waiting != null -> state.waiting
         else -> listOfNotNull(
             if (state.working > 0) pluralStringResource(R.plurals.home_headline_working, state.working, state.working) else null,
             if (state.needsYou > 0) pluralStringResource(R.plurals.home_headline_needs_you, state.needsYou, state.needsYou) else null,
@@ -350,13 +354,17 @@ private fun Modifier.disclosure(open: Boolean, choice: GroupChoice?, toggle: () 
 }
 
 @Composable
-private fun Turn(open: Boolean, choice: GroupChoice?) {
+private fun Turn(open: Boolean, choice: GroupChoice?, section: Boolean = false) {
     if (choice != null) {
         SelectMark(choice.all, Modifier.padding(start = 4.dp), partial = choice.chosen > 0 && !choice.all)
         return
     }
-    val turn by animateFloatAsState(if (open) 0f else -90f, Springs.bouncy(), label = "chevron")
-    Icon(Icons.Chevron, Modifier.padding(start = 6.dp).graphicsLayer { rotationZ = turn }, 16.dp, Vita.colors.faint)
+    val closed = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
+    val turn by animateFloatAsState(if (open) 0f else closed, Springs.bouncy(), label = "chevron")
+    Icon(
+        Icons.Chevron, Modifier.padding(start = 6.dp).graphicsLayer { rotationZ = turn },
+        if (section) 20.dp else 16.dp, if (section) Vita.colors.muted else Vita.colors.faint,
+    )
 }
 
 @Composable
@@ -372,23 +380,37 @@ private fun News(count: SectionCount) {
 @Composable
 internal fun SectionHead(text: String, count: SectionCount, open: Boolean, modifier: Modifier, choice: GroupChoice?, toggle: () -> Unit) {
     val row = modifier.disclosure(open, choice, toggle).heightIn(min = 48.dp).padding(horizontal = Margin, vertical = 10.dp)
-    SectionTitle(count, open, choice, row) { Text(text, Vita.type.label, it, color = Vita.colors.muted) }
+    SectionTitle(count, open, choice, row) { Text(text, Vita.type.row, it) }
+}
+
+@Composable
+private fun SectionCountBadge(total: Int) {
+    val type = Vita.type.tiny.copy(fontFeatureSettings = "tnum")
+    val side = with(LocalDensity.current) { (type.lineHeight.toDp() + 4.dp).coerceAtLeast(22.dp) }
+    Box(
+        Modifier.padding(start = 8.dp).sizeIn(minWidth = side, minHeight = side)
+            .background(Vita.colors.lifted, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Figures(sayNumber(total), type, color = Vita.colors.muted)
+    }
 }
 
 @Composable
 private fun SectionTitle(count: SectionCount, open: Boolean, choice: GroupChoice?, modifier: Modifier = Modifier, title: @Composable (Modifier) -> Unit) {
-    FlowRow(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            title(Modifier.weight(1f, fill = false))
-            Count(count.total, Vita.type.label, Modifier.padding(start = 8.dp))
-            Turn(open, choice)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                title(Modifier.weight(1f, fill = false))
+                if (count.total > 0) SectionCountBadge(count.total)
+            }
+            // Only one question opens at a time. Show how many others need an answer.
+            if (!open) News(count) else if (count.waiting in 2..<count.total) Waiting(count.waiting)
         }
-        // Only one question stands open at a time, so an open section says how many there are among those that work.
-        if (!open) News(count) else if (count.waiting in 2..<count.total) Waiting(count.waiting)
+        Turn(open, choice, section = true)
     }
 }
 

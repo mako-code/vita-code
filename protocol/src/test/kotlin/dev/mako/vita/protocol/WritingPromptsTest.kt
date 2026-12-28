@@ -97,4 +97,20 @@ class WritingPromptsTest {
         for (prompt in listOf(WritingPrompts.nextMessage("a", "b", "c"), WritingPrompts.polish("x", null, emptyList()), WritingPrompts.polishReply("x", "", "", ""))) assertTrue(Regex("[Nn]ever make (one|an answer)\\s+up").containsMatchIn(prompt.instructions))
         assertTrue("No more than two such places" in WritingPrompts.nextMessage("a", "b", "c").instructions)
     }
+
+    @Test fun helpersKeepWholeCharactersAtBothEndsOfAnAbbreviatedReply() {
+        val first = "a".repeat(1_499)
+        val last = "z".repeat(2_499)
+        val reply = "${first}👋 middle 👋$last"
+        val recap = WritingPrompts.recap(reply, emptyList(), reply, "completed")
+        val summary = WritingPrompts.summary(reply)
+        for (prompt in listOf(recap, summary)) {
+            assertTrue(prompt.whole.contains("$first\n[…]\n$last"))
+            assertTrue(prompt.whole.toByteArray().decodeToString() == prompt.whole)
+        }
+        val recent = UserPrompt("Shop", "Review", "x".repeat(899) + "📄", null)
+        val polish = WritingPrompts.polish("Please check", "Shop", listOf(recent)).whole
+        assertTrue(polish.contains("x".repeat(899)))
+        assertTrue(polish.toByteArray().decodeToString() == polish)
+    }
 }

@@ -108,17 +108,49 @@ class Environments(
     /** Whether what this app sends goes through a VPN. An address of a tailnet leads into it only then. */
     val vpn: Boolean get() = connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
 
-    /** How awake all connections are, as [dev.mako.vita.code.data.alertness] says. Above [init], which already makes connections. */
+    // A push check and a relay renewal can overlap for the same computer. Neither
+    // should wake the others or put the line to sleep before the last request ends.
+    private val listening = mutableMapOf<String, Int>()
+
+    /** How awake the app needs every connection to be, before individual requests. */
     @Volatile var alertness = Alertness.Awake
         set(value) {
-            field = value
-            _connections.value.orEmpty().forEach { it.alertness = value }
+            synchronized(listening) {
+                field = value
+                _connections.value.orEmpty().forEach { it.alertness = level(it.id) }
+            }
         }
+
+    private fun level(id: String) =
+        if (alertness == Alertness.Asleep && id in listening) Alertness.Listening else alertness
+
+    private fun hold(ids: Set<String>, change: Int) = synchronized(listening) {
+        for (id in ids) {
+            val count = (listening[id] ?: 0) + change
+            if (count == 0) listening.remove(id) else listening[id] = count
+            find(id)?.alertness = level(id)
+        }
+    }
+
+    /** Keep just the named connections available, including ones still being restored. */
+    suspend fun <T> whileListeningTo(ids: Set<String>, work: suspend () -> T): T {
+        hold(ids, 1)
+        try { return work() } finally { hold(ids, -1) }
+    }
+
+    private fun add(new: List<EnvironmentConnection>, first: Boolean) {
+        synchronized(listening) {
+            new.forEach { it.alertness = level(it.id) }
+            val known = _connections.value.orEmpty()
+            _connections.value = if (first) new + known else known + new
+        }
+        new.forEach { it.start() }
+    }
 
     init {
         if (example != null) {
             _online.value = true
-            _connections.value = listOf(connection(example.saved))
+            add(listOf(connection(example.saved)), first = true)
         } else begin()
     }
 
@@ -137,7 +169,7 @@ class Environments(
             object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     _online.value = true
-                    wakeAll()
+                    wakeAll(refreshAccount = alertness == Alertness.Awake)
                 }
 
                 override fun onLost(network: Network) {
@@ -154,10 +186,15 @@ class Environments(
         // The list is there before it is called whole, so it is looked at only once that is known.
         ?: combine(connections, whole) { _, whole -> find(id) to whole }.first { (found, whole) -> found != null || whole }.first
 
-    fun wakeAll() {
+    fun wakeAll(refreshAccount: Boolean = true) {
         vault.retry()
         _connections.value.orEmpty().forEach { it.rouse() }
-        connect.wake()
+        if (refreshAccount) connect.wake()
+    }
+
+    fun wake(ids: Set<String>) {
+        vault.retry()
+        ids.forEach { find(it)?.rouse() }
     }
 
     /**
@@ -285,38 +322,49 @@ class Environments(
     }
 
     /** One that was paired with a code can be reached from anywhere as well. Its own addresses stay before the relay. */
-    private fun EnvironmentConnection.reachOverConnect() {
-        if (saved.routes.none { it.isRelay }) setRoutes(saved.routes.inserting(SavedRoute.Relay))
+    private fun EnvironmentConnection.reachOverConnect(): Boolean {
+        val routes = saved.routes
+        if (routes.any { it.isRelay }) return false
+        setRoutes(routes.inserting(SavedRoute.Relay))
+        return true
     }
 
     /** A signed-in phone reaches every machine on the account through it, those it has already too, except what it was told to leave out. */
     private suspend fun adopt(machines: List<ConnectMachine>, current: () -> Boolean) = writes.withLock {
         if (!current()) return@withLock
+        var changed = false
         for (machine in machines) {
             val known = find(machine.id)
             if (known != null) {
-                if (!machine.record.publishesOnly && !connect.isRemoved(machine.id)) known.reachOverConnect()
+                if (!machine.record.publishesOnly && !connect.isRemoved(machine.id) && known.reachOverConnect()) changed = true
                 if (machine.status?.online == true && known.link.value is Link.Retrying) known.wake()
                 continue
             }
             val version = machine.status?.descriptor?.orchestrationProtocolVersion
             if (machine.record.publishesOnly || connect.isRemoved(machine.id) || (version != null && version != OrchestrationProtocolVersion)) continue
             install(SavedEnvironment(machine.id, machine.label, listOf(SavedRoute.Relay)))
+            changed = true
         }
-        persist()
+        if (changed) persist()
     }
 
     /** What came from the account goes with it. Addresses paired by hand stay. */
     private suspend fun leaveConnect() = writes.withLock {
+        var changed = false
         for (connection in _connections.value.orEmpty()) {
-            val left = connection.saved.routes.withoutConnect()
-            when {
-                left.size == connection.saved.routes.size -> Unit
-                left.isEmpty() -> forget(connection.id, byUser = false)
-                else -> connection.setRoutes(left)
+            val routes = connection.saved.routes
+            val left = routes.withoutConnect()
+            if (left.size == routes.size) continue
+            if (left.isEmpty()) {
+                forget(connection.id, byUser = false)
+                // Removing a computer also saves any routes changed so far.
+                changed = false
+            } else {
+                connection.setRoutes(left)
+                changed = true
             }
         }
-        persist()
+        if (changed) persist()
     }
 
     /**
@@ -330,7 +378,7 @@ class Environments(
             known.setRoutes(mine.fold(old.routes) { routes, route -> if (route.credential != null) routes.pairing(route) else if (route.isRelay && routes.none { it.isRelay }) routes.inserting(route) else routes })
             if (old.pinned) known.save { it.copy(pinned = true) }
         }
-        _connections.value = saved.filter { old -> now.none { it.id == old.id } }.map(::connection) + now
+        add(saved.filter { old -> now.none { it.id == old.id } }.map(::connection), first = true)
         _whole.value = whole
         if (!whole) return@withLock
         if (late) persist()
@@ -364,12 +412,12 @@ class Environments(
     }
 
     private fun install(saved: SavedEnvironment): EnvironmentConnection =
-        connection(saved.copy(mediaKey = UUID.randomUUID().toString())).also { _connections.value = _connections.value.orEmpty() + it }
+        connection(saved.copy(mediaKey = UUID.randomUUID().toString())).also { add(listOf(it), first = false) }
 
     private fun connection(saved: SavedEnvironment) =
         EnvironmentConnection(saved, http, socketHttp, key, client, connect, _online::value, cache, scope) {
             scope.launch(Dispatchers.IO) { persist() }
-        }.also { it.alertness = alertness; it.localBlocked = localNetwork::blocks; it.start() }
+        }.also { it.localBlocked = localNetwork::blocks }
 
     /**
      * Saves the list as it is when it is written. False when the phone did not take it: it stays in memory, and the

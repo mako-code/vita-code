@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,6 +65,21 @@ class ConversationTest {
         fun opened(first: String) = shown(state(asked("u", 1), command("a", 2, "ls", first), command("b", 3, "npm test"), command("c", 4, "vp check")), display = hides).filterIsInstance<FeedEntry.Toggle>().single().expanded
         assertTrue(opened("running"))
         assertTrue(opened("completed"))
+    }
+
+    @Test
+    fun `a replay reuses unchanged rows but releases removed work and replaces edited replies`() {
+        val cache = FeedCache()
+        val initial = state(asked("u", 1), command("check", 2, "npm test", "completed"), said("a", 3, "Old reply"))
+        val display = FeedDisplay(ToolCallVisibility.showAll, openRuns = setOf("r1"))
+        val before = shown(initial, status = "completed", display = display, cache = cache)
+        assertTrue(cache.rows.isNotEmpty())
+        val edited = initial.rows.last().copy(item = said("a", 3, "New reply"))
+        val replay = initial.copy(rows = listOf(initial.rows.first(), edited), items = listOf(initial.items.first(), edited.item))
+        val after = shown(replay, status = "completed", display = display, cache = cache)
+        assertSame(before.first(), after.first())
+        assertEquals("New reply", (after.last() as FeedEntry.Message).text)
+        assertTrue(cache.rows.isEmpty())
     }
 
     @Test
@@ -167,6 +183,25 @@ class ConversationTest {
         assertEquals("the agent is done, only its files are being saved", "b", from(run("a", "completed", 1), run("b", "waiting", 2)))
         assertEquals("it has not begun", "a", from(run("a", "completed", 1), run("b", "queued", 2, null)))
         assertEquals("it never began", "a", from(run("a", "completed", 1), run("b", "cancelled", 2, null)))
+    }
+
+    @Test
+    fun `a missing provider session cannot put a working checklist back at startup`() {
+        val run = Run("r1", 1, "running", requestedAt = 1, startedAt = 2)
+        val plan = item("plan", 2, "todo_list", status = "running").copy(
+            steps = listOf(PlanStep("a", "Check phones", "running")), updatedAt = 3,
+        )
+        val empty = state(asked("u", 1)).copy(runs = listOf(run))
+        val working = empty.copy(items = empty.items + plan)
+        val agent = Subagent("child", "running", runId = "r1")
+        assertEquals("Starting", empty.feedRun()?.starting)
+        assertEquals("Starting", empty.copy(items = listOf(plan.copy(runId = "older", updatedAt = 2))).feedRun()?.starting)
+        assertEquals("Starting", working.copy(runs = listOf(run.copy(status = "starting"))).feedRun()?.starting)
+        assertEquals("Starting", empty.copy(subagents = listOf(agent.copy(runId = "older"))).feedRun()?.starting)
+        assertNull(working.feedRun()?.starting)
+        assertNull(empty.copy(subagents = listOf(agent)).feedRun()?.starting)
+        val resuming = working.copy(providerSessions = listOf(json("""{"startupPhase":"resume","driver":"codex"}""")))
+        assertEquals("Resuming Codex session", resuming.feedRun()?.starting)
     }
 
     @Test

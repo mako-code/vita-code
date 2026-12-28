@@ -3,6 +3,8 @@ package dev.mako.vita.code.composer
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.TaskList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,7 +47,7 @@ internal abstract class Told(private val look: String) : WritingTest(look = look
     }
 
     /** Waits until the summary stands there, and no longer. */
-    protected fun tells() = with(stage) { smart.tells(Now); until("the summary") { sees(Now) }; repeat(30) { turn(1) } }
+    protected fun tells() = with(stage) { smart.tells(Now, position = film.now.steps?.plan?.position); until("the summary") { sees(Now) }; repeat(30) { turn(1) } }
 }
 
 /** Frames enough for a line to come. */
@@ -84,7 +86,31 @@ internal class ToldTest : ToldLook("+w412dp-h892dp")
 internal class ToldSmallTest : ToldLook("+w320dp-h640dp")
 internal class ToldWideTest : ToldLook("+w448dp-h997dp-480dpi")
 internal class ToldLargeTest : ToldLook("2.0")
-internal class ToldSmallLargeTest : ToldLook("+w320dp-h640dp,2.0,light")
+internal class ToldSmallLargeTest : ToldLook("+w320dp-h640dp,2.0,light") {
+    @Test
+    fun `the steps button never cuts off the denominator at double text size`() = with(stage) {
+        starts()
+        for (total in listOf(4, 37, 125)) {
+            val steps = List(total) { i -> PlanStep("$i", "Check the latest changes", if (i == total - 1) "running" else "completed") }
+            film.now.steps = DockSteps(TaskList(null, steps, null, Long.MAX_VALUE), "Current step", "Steps", "${total - 1} of $total done")
+            turn(500)
+            shot("steps-count-$total")
+            val count = "${total - 1}/$total"
+            assertTrue("The whole count $count must fit in the button", entireTextVisible(count))
+        }
+
+        mac.thread("t", parts = line(Waiting("r2", "Check the APK"), Waiting("r3", "Count the warnings")))
+        until("the two queued messages are shown") { film.now.queued == 2 }
+        turn(500)
+        shot("steps-queued")
+        assertTrue("Show the queue count without an ellipsis", "2" in words())
+        assertTrue("Speak what it counts", spoken().any { "2 queued" in it })
+        assertTrue("The progress count stays intact", entireTextVisible("124/125"))
+        assertTrue("The field has a short prompt", sees("Reply"))
+        assertTrue("The model is named for accessibility", spoken().any { "Model: Model One" in it })
+        assertFalse("The name would fit only one letter", "Model One" in words())
+    }
+}
 
 /** It is there to be glanced at: it does not move, and it does not hurry. */
 internal class ToldStandsTest : Told("+w320dp-h640dp") {
@@ -103,5 +129,44 @@ internal class ToldTouchTest : Told("+w320dp-h640dp") {
     @Test
     fun `a touch opens the window about now`() = with(stage) {
         starts(); tells(); finger(Now.take(20), 3f, 2f); assertEquals(1, nowOpened)
+    }
+    @Test
+    fun `a local plan offers a separate button with and without a live summary`() = with(stage) {
+        starts()
+        var stepsOpened = 0
+        val plan = TaskList(null, listOf(PlanStep("a", "Prepare", "completed"), PlanStep("b", "Validate the screenshots", "running")), null, Long.MAX_VALUE)
+        film.now.openSteps = { stepsOpened++ }
+        film.now.steps = DockSteps(plan, "Current step", "Steps", "1 of 2 done")
+        turn(800)
+        assertTrue("${words()}", sees("Validate the screenshots"))
+        assertFalse(sees("Live progress"))
+        shot("progress-local")
+        finger("Steps", 1f, 1f)
+        assertEquals(1, stepsOpened)
+        assertEquals(0, nowOpened)
+        tells()
+        assertTrue("${words()}", sees("Live progress"))
+        shot("progress-with-plan")
+        finger(Now.take(20), 1f, 1f)
+        assertEquals(1, nowOpened)
+        finger("Steps", 1f, 1f)
+        assertEquals(2, stepsOpened)
+        // Reading time belongs to this step. The checklist can move on before the next summary.
+        val next = plan.copy(steps = listOf(PlanStep("b", "Validate the screenshots", "completed"), PlanStep("c", "Check screen reader labels", "running")))
+        film.now.steps = DockSteps(next, "Current step", "Steps", "1 of 2 done")
+        turn(800)
+        assertTrue("current step: ${words()}", sees("Check screen reader labels"))
+        assertFalse("The previous summary is now history", sees(Now))
+        assertFalse(sees("Live progress"))
+        shot("progress-step-changed")
+        smart.tells(Next, position = next.position)
+        turn(800)
+        assertTrue("The new step has its own update: ${words()}", sees(Next))
+        smart.tells(null)
+        turn(800)
+        assertTrue("${words()}", sees("Check screen reader labels"))
+        film.now.steps = null
+        turn(800)
+        assertFalse(sees("Check screen reader labels"))
     }
 }

@@ -100,6 +100,7 @@
     <string name="core_composer_upload_not_finished">%1$s laddades inte upp (fel %2$d).</string>
     <string name="core_composer_model_unavailable">Den begärda modellen är inte tillgänglig, så din standardmodell används.</string>
     <string name="core_composer_pull_request_not_loaded">Pull request #%1$s kunde inte läsas in, så uppgiften startar från din standardgren.</string>
+    <string name="core_composer_message_returned">Meddelandet skickades inte. Utkastet sparades.</string>
     <string name="core_composer_edit_returned">Meddelandet har redan startat. Din redigering är tillbaka i meddelandefältet.</string>
     <string name="core_composer_edit_discarded">Meddelandet har redan startat, så redigeringen kastades.</string>
     <string name="core_composer_model_not_saved">Modellen sparades inte för tråden. Den används med ditt nästa meddelande.</string>

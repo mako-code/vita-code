@@ -20,8 +20,6 @@ import dev.mako.vita.code.data.Alertness
 import dev.mako.vita.code.data.alertness
 import dev.mako.vita.code.thread.AloudService
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.onStart
 import dev.mako.vita.code.connect.activityCard
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -52,6 +50,7 @@ import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import dev.mako.vita.code.data.Link
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Job
@@ -85,7 +84,20 @@ data class OngoingState(
     private val spoken: LocaleList? = null,
     /** What the only working agent does right now, when the app writes such lines. */
     val progress: String? = null,
-)
+) {
+    internal fun progressSource(): ProgressSource? {
+        val row = card?.rows?.singleOrNull()?.takeIf { it.phase == Phase.Running } ?: return null
+        return ProgressSource(ThreadKey(row.environmentId, row.threadId), row.runId, row.since)
+    }
+
+    /** Source and text can change on separate turns of the event loop. Never attach the last
+     * line from one chat to another chat or to a request for approval. */
+    internal fun withProgress(line: OngoingLine?): OngoingState =
+        if (line == null || line.source != progressSource()) this else copy(progress = line.text)
+}
+
+internal data class ProgressSource(val thread: ThreadKey, val runId: String?, val since: Long?)
+internal data class OngoingLine(val source: ProgressSource, val text: String)
 
 /**
  * Listens to every machine for as long as the process lives, posts what the user should know, and
@@ -97,14 +109,15 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     private val notices = Notices(app, graph)
     private val rules = AlertRules(prefs[AlertPrefs.shown], prefs[AlertPrefs.untold])
 
-    // Alert rules remember what came before, so their input stays in order.
+    // Alert rules remember what came before, so their input stays in order. Held alerts are told and alerts of seen threads are
+    // taken away here too, or an older one could follow a newer one or a look at its thread.
     private val lane = Dispatchers.Default.limitedParallelism(1)
 
     /** The thread on screen. It needs no alert, whatever happens in it. */
     @Volatile var openThread: Pair<String, String>? = null
         set(value) {
             field = value
-            if (value != null && inFront) scope.launch { settle(value) }
+            if (value != null && inFront) scope.launch(lane) { settle(value) }
         }
 
     /** Every coming and going is one of its own, also one that is over before anybody has seen it. */
@@ -116,16 +129,13 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
         get() = front.value.there
         set(value) {
             front.value = Front(value)
+            held.inFront(value)
             if (value) keepAlive(needed.value)
-            else if (held.isNotEmpty()) scope.launch {
-                delay(LeftMs)
-                if (!inFront) held.keys.forEach { thread -> held.remove(thread)?.let { (connection, alert) -> tell(connection, alert) } }
-            }
         }
 
     /** The screen is back and shows what it showed before, so whoever is there has seen that thread. */
     fun seen() {
-        openThread?.let { scope.launch { settle(it) } }
+        openThread?.let { scope.launch(lane) { settle(it) } }
     }
 
     /** Long enough to hear at the start what the agents do, and for a glance at another app. */
@@ -135,7 +145,7 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     internal var listKeptMs = ShellKeptMs
 
     /** What an agent asked while its thread was on screen. Whoever leaves the app without an answer still has to hear of it. */
-    private val held = ConcurrentHashMap<Pair<String, String>, Pair<EnvironmentConnection, Alert>>()
+    private val held = HeldAlerts<Pair<EnvironmentConnection, Alert>>(scope + lane, LeftMs) { (connection, alert) -> tell(connection, alert) }
 
     /** Alerts whose words are still being read or shortened, by their thread. */
     private val telling = ConcurrentHashMap<Pair<String, String>, Telling>()
@@ -179,25 +189,32 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     /** Set by the service while its notification is up. Nobody reads a line before, and each costs the user something. */
     val serving = MutableStateFlow(false)
 
-    private val progress: Flow<String?> = combine(serving, prefs.flow(AlertPrefs.ongoing), card) { serving, wanted, card ->
-        card?.rows?.singleOrNull()?.takeIf { serving && wanted && it.phase == Phase.Running }?.let { ThreadKey(it.environmentId, it.threadId) }
-    }.distinctUntilChanged().flatMapLatest { thread ->
-        if (thread == null) flowOf<String?>(null) else channelFlow<String?> {
-            val stop = graph.smart.follow(thread, background = true)
-            launch { snapshotFlow { graph.smart.progress(thread)?.current }.collect { send(it) } }
-            awaitClose(stop)
-        }
-    }.distinctUntilChanged()
-
-    private val state: Flow<OngoingState> = combine(overview, hidden, prefs.flow(AlertPrefs.ongoing), machines, Language.locales) { now, hidden, wanted, machines, locales ->
+    private val state = combine(overview, hidden, prefs.flow(AlertPrefs.ongoing), machines, Language.locales) { now, hidden, wanted, machines, locales ->
         val shown = now.card?.takeIf { wanted && !hidden.containsAll(it.runs()) }?.few()
         val (here, away) = machines.partition { it.reach == Reach.Here }
         OngoingState(shown, here.map { it.label }, away.map { it.label }, locales)
+    }.stateIn(scope, SharingStarted.Eagerly, OngoingState())
+
+    // Follow only the run actually shown in a notification. Swiping the card away releases
+    // the background writer, even if the foreground service stays up for the connection.
+    private val progress = combine(serving, state) { serving, state ->
+        if (serving) state.progressSource() else null
+    }.distinctUntilChanged().flatMapLatest { source ->
+        if (source == null) flowOf<OngoingLine?>(null) else flow {
+            val stop = graph.smart.follow(source.thread, background = true)
+            try {
+                snapshotFlow { graph.smart.progress(source.thread, source.runId)?.current }.collect { text ->
+                    emit(text?.let { OngoingLine(source, it) })
+                }
+            } finally {
+                stop()
+            }
+        }
     }
 
     val ongoing: StateFlow<OngoingState> = combine(state, progress.onStart { emit(null) }) { state, line ->
-        if (state.card == null) state else state.copy(progress = line)
-    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, OngoingState())
+        state.withProgress(line)
+    }.stateIn(scope, SharingStarted.Eagerly, OngoingState())
 
     private val working: Flow<Boolean> = graph.environments.connections.filterNotNull().flatMapLatest { all ->
         if (all.isEmpty()) flowOf(false) else combine(all.map { it.working() }) { working -> true in working }
@@ -238,9 +255,9 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
 
     private val sending: Flow<Boolean> = combine(graph.outbox.entries, used) { entries, used -> entries.canLeave(used) }.distinctUntilChanged()
 
-    /** What [alertness] has to know, as if the app were out of sight. A look after a push, or an answer, needs the connections although pushes work. */
-    private val around: Flow<Around> = combine(untilPushed(), push.pushed, push.looking, answers.map { it > 0 }, followed) { around, pushed, looking, answering, followed ->
-        around.copy(pushed = pushed && !followed, owed = around.owed || looking || answering)
+    /** Shared reasons to stay connected. A push holds only the computers it names. */
+    private val around: Flow<Around> = combine(untilPushed(), push.pushed, answers.map { it > 0 }, followed) { around, pushed, answering, followed ->
+        around.copy(pushed = pushed && !followed, owed = around.owed || answering)
     }.distinctUntilChanged()
 
     private fun untilPushed(): Flow<Around> = combine(prefs.flow(AlertPrefs.alerts), prefs.flow(AlertPrefs.keep), busy, sending, AloudService.running) { alerts, keep, busy, sending, reading ->
@@ -298,9 +315,10 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
                 val alert = change.alert
                 val thread = alert.environmentId to alert.threadId
                 val reading = inFront && openThread == thread
-                val older = if (reading && alert.phase.needsUser) held.put(thread, connection to alert) else held.remove(thread)
-                if (older != null) told(older.second)
-                if (!reading) tell(connection, alert) else if (!alert.phase.needsUser) told(alert)
+                held.remove(thread)?.let { told(it.second) }
+                if (reading && !alert.phase.needsUser) told(alert)
+                // Whoever left since [reading] was asked does not see it any more.
+                else if (!reading || !held.hold(thread, connection to alert)) tell(connection, alert)
             }
         }
         if (shell.live) push.told(connection.id, news, rules.moved(connection.id), telling.values.filter { it.alert.environmentId == connection.id && it.stands.isActive }.map { it.stands })

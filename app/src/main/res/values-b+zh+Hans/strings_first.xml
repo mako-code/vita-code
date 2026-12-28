@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="first_welcome">你的智能体，装进口袋</string>
-    <string name="first_welcome_about">它们在你的电脑上工作。在这里可以看到进展、回答问题、安排新的任务。</string>
+    <string name="first_welcome">Vita Code</string>
+    <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。\n你可以发起任务、审查代码变更并批准命令。</string>
     <string name="first_connect">连接电脑</string>
-    <string name="first_look">先随便看看</string>
+    <string name="first_look">试用示例工作区</string>
     <string name="first_met">已连接 %1$s</string>
-    <string name="first_notices">什么时候提醒你？</string>
-    <string name="first_notices_tell">提醒我</string>
-    <string name="first_notices_needed">需要我的时候</string>
-    <string name="first_notices_done">完成的时候</string>
-    <string name="first_notices_night">夜里</string>
+    <string name="first_notices">通知</string>
+    <string name="first_notices_tell">通知内容</string>
+    <string name="first_notices_needed">问题和审批请求</string>
+    <string name="first_notices_done">任务完成</string>
+    <string name="first_notices_night">允许夜间通知</string>
     <string name="first_notices_quiet">夜里指 %1$s 到 %2$s</string>
-    <string name="first_notices_on">开启</string>
+    <string name="first_notices_on">开启通知</string>
     <string name="first_not_now">暂不</string>
-    <string name="first_tour_offer">六步了解怎么用</string>
+    <string name="first_tour_offer">了解聊天操作</string>
     <string name="first_tour_take">开始导览</string>
     <string name="first_examples">示例工作区</string>
     <string name="first_leave">回到我的会话</string>
-    <string name="first_needs">这里需要你的电脑</string>
-    <string name="first_needs_computer">示例里只有会话。其他内容都来自你连接的电脑。</string>
+    <string name="first_needs">演示模式下不可用</string>
+    <string name="first_needs_computer">请连接运行 T3 Code 的电脑以使用此功能。</string>
     <string name="first_ex_shop">商店</string>
     <string name="first_ex_site">网站</string>
     <string name="first_ex_clean">清理构建文件夹</string>
@@ -47,7 +47,7 @@
     <string name="first_ex_dark">发票的深色模式</string>
     <string name="first_ex_dark_ask">发票也应该有深色模式。</string>
     <string name="first_ex_dark_done">发票现在会跟随深色模式，打印时仍是白底。</string>
-    <string name="first_ex_reply">这只是示例，所以什么都不会运行。连接电脑后，智能体会阅读你的项目、完成工作，并在这里告诉你做了什么。</string>
+    <string name="first_ex_reply">示例对话不会执行任务。连接 T3 Code 后，即可处理自己的项目。</string>
     <string name="first_ex_rough">购物车总价有折扣就不对 帮忙修下 再加个测试</string>
     <string name="first_ex_polished">有折扣时，购物车的总价不正确。请修复，并为此添加一个测试。</string>
     <string name="first_ex_drafted">看起来不错。请再加一个同时有两个折扣的测试。</string>

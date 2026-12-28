@@ -376,7 +376,7 @@
     <string name="composer_not_started">Não foi possível iniciar a tarefa</string>
     <string name="composer_not_started_kept">Seu texto e seus arquivos ainda estão aqui.</string>
     <string name="composer_what_should_happen">O que deve ser feito?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Os agentes trabalham nos seus computadores. Pareie um para começar.</string>
+    <string name="composer_pair_instructions">Escaneie o código QR no T3 Code ou cole um link de pareamento.</string>
     <string name="composer_did_not_answer_in_time">%1$s não respondeu a tempo.</string>
     <string name="composer_could_not_start_without_a_project">Não foi possível começar sem um projeto. %1$s</string>
     <string name="composer_choose_a_project_first">Escolha um projeto primeiro.</string>
@@ -393,6 +393,10 @@
     <string name="composer_project">Projeto</string>
     <string name="composer_computer_2">Computador</string>
     <string name="composer_model_3">Modelo</string>
+    <string name="composer_permissions">Permissões</string>
+    <string name="composer_mode_asks">Pergunta antes</string>
+    <string name="composer_mode_edits">Edita livremente</string>
+    <string name="composer_mode_auto">Automático</string>
     <string name="composer_what_the_agent_may_do">O que o agente pode fazer</string>
     <string name="composer_unfolded">aberto</string>
     <string name="composer_folded">fechado</string>
@@ -708,6 +712,7 @@
     <string name="composer_left_until">%1$s restante até %2$s</string>
     <string name="composer_send_later">Enviar mais tarde</string>
     <string name="composer_when_should_it_start">Quando deve começar?</string>
+    <string name="composer_live_progress">Progresso ao vivo</string>
     <string name="composer_now">Agora</string>
     <string name="composer_when_back">Quando %1$s voltar</string>
     <string name="composer_choose_a_time">Escolher um horário</string>

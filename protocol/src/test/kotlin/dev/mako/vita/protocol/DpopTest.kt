@@ -39,6 +39,9 @@ class DpopTest {
     @Test
     fun `htu keeps a port that is not the default`() {
         assertEquals("http://127.0.0.1:4773/ws", dpopHtu("http://127.0.0.1:4773/ws?wsTicket=a"))
-        assertEquals("http://[::1]:80/".replace(":80", ""), dpopHtu("http://[::1]:80"))
+        assertEquals("http://[::1]/", dpopHtu("http://[::1]:80"))
+        assertEquals("http://dev_box:4773/a%2Fb", dpopHtu("http://DEV_box:4773/a%2Fb?q=1#part"))
+        assertEquals("wss://my_box.local/ws", dpopHtu("wss://MY_box.local:443/ws?ticket=redacted"))
+        assertEquals("ws://[::1]:4773/", dpopHtu("ws://[::1]:4773"))
     }
 }

@@ -2,5 +2,5 @@
 <resources>
     <!-- Shows the film of the first start once more. -->
     <string name="settings_film">Opening film</string>
-    <string name="settings_film_detail">The ten seconds the app began with</string>
+    <string name="settings_film_detail">Replay the intro</string>
 </resources>

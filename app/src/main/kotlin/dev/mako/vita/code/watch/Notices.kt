@@ -36,6 +36,7 @@ import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.thread.AlertPicture
 import dev.mako.vita.code.thread.alertPicture
+import dev.mako.vita.code.thread.mayLoadUnasked
 import dev.mako.vita.code.widget.night
 import dev.mako.vita.code.widget.stillSign
 import dev.mako.vita.code.data.Language

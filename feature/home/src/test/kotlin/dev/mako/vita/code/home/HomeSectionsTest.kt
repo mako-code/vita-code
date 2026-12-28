@@ -30,9 +30,20 @@ private fun HomeStage.checkHead(name: String, open: Boolean) {
 
 private fun HomeStage.all(open: Boolean) {
     press("Filter and more")
-    watch(550)
+    rest(550)
     press(if (open) "Expand all" else "Collapse all")
     watch(950)
+}
+
+/** Touches a heading. The store has to hear of it first, and what then moves is only frames. */
+internal fun HomeStage.fold(name: String, open: Boolean) {
+    press(name)
+    folds(name, open)
+}
+
+internal fun HomeStage.folds(name: String, open: Boolean) {
+    until("$name ${if (open) "opens" else "closes"}") { (if (open) SemanticsActions.Collapse else SemanticsActions.Expand) in heading(name).config }
+    rest(650)
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -46,7 +57,7 @@ class HomeSectionsTest {
         work("one")
         HomeStage(mac) { HomePane(it) }.use { stage ->
             stage.until("work") { stage.sees("Build one") }
-            stage.watch(600)
+            stage.rest(600)
             stage.checkHead("Working", true)
             stage.tap(Offset(397f, stage.heading("Working").boundsInRoot.center.y / stage.density))
             stage.until("closed") { !stage.sees("Build one") }
@@ -74,9 +85,8 @@ class HomeSectionsTest {
         val hidden = "Move payments to the new API"
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.until("the list") { stage.sees(hidden) }
-            stage.watch(700)
-            stage.press("Earlier")
-            stage.watch(600)
+            stage.rest(700)
+            stage.fold("Earlier", open = false)
             stage.checkHead("Yesterday", true)
             stage.checkHead("Earlier", false)
             stage.frame.wish = HomeWish.Only(shop.mac.id, "q")
@@ -86,19 +96,19 @@ class HomeSectionsTest {
             stage.watch(600)
             assertFalse(stage.sees(hidden))
             stage.press("Filter and more")
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Select threads")
-            stage.watch(500)
+            stage.rest(500)
             stage.press("Select visible")
             stage.until("five") { stage.sees("5 selected") }
             stage.press("Pinned")
             stage.until("the two pinned ones leave the choice") { stage.sees("3 selected") }
             stage.back.onBackPressed()
-            stage.watch(600)
+            stage.rest(600)
             stage.press("Search threads")
             stage.type("payments")
             stage.until("search ignores collapse") { stage.sees(hidden) }
-            stage.watch(500)
+            stage.rest(500)
             stage.press(hidden)
             assertEquals("week", stage.opened.last())
             stage.press("Cancel")
@@ -154,23 +164,20 @@ class HomeSectionsTest {
         HomeStage(shop.mac) { HomePane(it) }.use { stage ->
             stage.graph.prefs[DevicePrefs.workingSection] = false
             stage.until("Recent") { stage.sees("Recent") && stage.sees("Design 1") }
-            stage.press("Designs")
-            stage.watch(650)
+            stage.fold("Designs", open = false)
             stage.checkHead("Designs", false)
-            stage.press("Recent")
-            stage.watch(650)
+            stage.fold("Recent", open = false)
             stage.frame.openThread = "${shop.mac.id}:group1"
             stage.until("beside it") { stage.sees("Design 1") }
             assertFalse(stage.sees("Design 2"))
             stage.frame.openThread = null
-            stage.press("Recent")
-            stage.watch(650)
+            stage.fold("Recent", open = true)
             stage.checkHead("Designs", false)
             stage.graph.prefs[DevicePrefs.groupByProject] = true
             stage.until("two folders") { stage.sees("Design 2") && stage.sees("Website") }
-            stage.watch(550)
+            stage.rest(550)
             assertTrue(stage.heading("Shop").config[SemanticsActions.Collapse].action!!())
-            stage.watch(650)
+            stage.folds("Shop", open = false)
             stage.checkHead("Shop", false)
             stage.checkHead("Website", true)
             shop.rests("late", "New design", week.plusSeconds(60))
@@ -186,7 +193,7 @@ class HomeSectionsTest {
             stage.until("filter restored") { stage.sees("Only Website") }
             stage.press("Show all")
             stage.until("both") { stage.sees("Shop") && stage.sees("Website") }
-            stage.watch(600)
+            stage.rest(600)
             stage.all(true)
             assertTrue(stage.sees("Design 1"))
             stage.all(false)
@@ -218,12 +225,12 @@ class HomeSectionPictures {
             stage.graph.prefs[DevicePrefs.groupByProject] = true
             stage.graph.drafts.open(Drafts.task()).setText("Write release notes")
             stage.until("draft and shelves") { stage.sees("Write release notes") && stage.sees("Snoozed") && stage.sees("Earlier").not() }
-            stage.watch(600)
+            stage.rest(600)
             val heads = listOf("Pinned", "Working", "Finished recently", "Not sent", "Shop", "Website", "Snoozed", "Settled")
             fun picture(name: String, closed: Set<String>) {
                 for (font in listOf(1f, 1.3f, 2f)) {
                     stage.font = font
-                    stage.watch(650)
+                    stage.rest(650)
                     for (title in heads) stage.checkHead(title, title !in closed)
                     if ("Settled" !in closed) assertTrue(stage.whole("Old errand 2"))
                     if ("Working" in closed) assertTrue(stage.whole("1 waiting"))
@@ -235,23 +242,22 @@ class HomeSectionPictures {
                     }
                 }
                 stage.font = 1f
-                stage.watch(600)
+                stage.rest(600)
             }
             stage.all(true)
             picture("open", emptySet())
-            stage.press("Working")
-            stage.watch(600)
+            stage.fold("Working", open = false)
             shop.asks()
             stage.until("an agent asks") { stage.sees("1 waiting") }
             picture("waiting", setOf("Working"))
             shop.works("asks", "Clean up the build folder", since = Instant.now().minusSeconds(3_900))
-            stage.watch(700)
-            stage.press("Working")
-            stage.watch(600)
+            stage.until("nobody asks") { !stage.sees("1 waiting") }
+            stage.rest(700)
+            stage.fold("Working", open = true)
             val some = setOf("Pinned", "Finished recently", "Not sent", "Website", "Settled")
             for (name in some) {
                 assertTrue(stage.heading(name).config[SemanticsActions.Collapse].action!!())
-                stage.watch(550)
+                stage.folds(name, open = false)
             }
             picture("some", some)
             stage.all(false)

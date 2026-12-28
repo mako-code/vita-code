@@ -96,6 +96,21 @@ data class CatalogProvider(
 /** The share of a limit that is left, and when it starts anew. */
 data class UsageLeft(val left: Float, val resetsAt: String?)
 
+/** A Codex instance can use T3's ChatGPT sign-in or an existing CLI. Both may report ChatGPT as the account type. */
+fun ServerConfig.instanceName(provider: ServerProvider): String {
+    val entry = settings["providerInstances"].obj()?.get(provider.instanceId).obj()
+    val name = provider.displayName?.takeIf { it.isNotBlank() } ?: entry?.get("displayName").str()?.takeIf { it.isNotBlank() }
+        ?: knownProviderName(provider.driver) ?: provider.instanceId
+    if (provider.driver != "codex") return name
+    val kind = when (entry?.get("config").obj()?.get("setupMode").str()) {
+        "managed" -> "ChatGPT"
+        "existing" -> "CLI"
+        else -> return name
+    }
+    if (name.split(' ', '-', '·', '(', ')').any { it.equals(kind, ignoreCase = true) }) return name
+    return if (name == "Codex") "Codex $kind" else "$name · $kind"
+}
+
 /** What one machine's agents offer to one project. Built once per configuration and read everywhere. */
 class ModelCatalog(
     val providers: List<CatalogProvider>,
@@ -188,13 +203,13 @@ class ModelCatalog(
         return selection.copy(options = if (values.isEmpty()) null else JsonArray(values))
     }
 
-    /** "High · 1M · Fast": the options in the words the picker uses. */
-    fun summary(selection: ModelSelection?, message: String = ""): String {
+    /** Read the draft only for models whose effective effort can depend on the words typed. */
+    fun summary(selection: ModelSelection?, message: () -> String = { "" }): String {
         val shown = options(selection)
         val first = shown.firstOrNull { !it.isSwitch }
         return shown.mapNotNull { option ->
             when {
-                option === first && option.typedOnly.isNotEmpty() && isUltrathink(message) -> "Ultrathink"
+                option === first && option.typedOnly.isNotEmpty() && isUltrathink(message()) -> "Ultrathink"
                 option.isSwitch -> option.label.takeIf { option.on }?.let { if (option.id == "fastMode") ComposerWords.current.fastOption() else it }
                 option.reasoning || option.chosen?.default == false -> option.chosen?.label
                 else -> null
@@ -211,9 +226,8 @@ class ModelCatalog(
     }
 
     /**
-     * The models to offer first: the favorites in the user's order, and nothing else. The one in use stands before
-     * them if it is none, because the choice must be seen. Only without any favorite these are the ones [used] most
-     * and then the defaults, three at most. [starred] are favorites the computer has not confirmed yet.
+     * Keep favorites in their chosen order, with the current model always visible. Without favorites, start
+     * with the three most used or default models. [starred] includes changes awaiting confirmation.
      */
     fun shortlist(selection: ModelSelection?, boundTo: String?, used: Map<String, Int>, starred: Map<String, Boolean> = emptyMap()): List<CatalogModel> {
         val all = providers.filter { !it.off }.flatMap { it.models }.filter { !it.hidden }.associateBy { it.key }
@@ -222,12 +236,27 @@ class ModelCatalog(
         val stars = (favorites.filter { starred[it] != false } + starred.filterValues { it }.keys).distinct().mapNotNull(all::get)
         if (stars.isNotEmpty()) {
             val offered = stars.filter { it.instanceId in within }
-            return if (current == null || offered.any { it.key == current.key }) offered else listOf(current) + offered
+            val shown = if (current == null || offered.any { it.key == current.key }) offered else listOf(current) + offered
+            return withCodexAccounts(shown, current, within)
         }
         val offered = all.values.filter { it.instanceId in within }
         val ready = offered.filter { it.unavailable == null && !it.legacy && provider(it.instanceId)?.problem == null }
         val often = offered.filter { (used[it.key] ?: 0) > 0 }.sortedByDescending { used[it.key] }
-        return (listOfNotNull(current) + often + ready.filter { it.default }).ifEmpty { ready }.distinctBy { it.key }.take(3)
+        val shown = (listOfNotNull(current) + often + ready.filter { it.default }).ifEmpty { ready }.distinctBy { it.key }.take(3)
+        return withCodexAccounts(shown, current, within)
+    }
+
+    /** A favorite names just one instance. Offer the same model on the other accounts without changing favorites. */
+    private fun withCodexAccounts(shown: List<CatalogModel>, current: CatalogModel?, within: Set<String>): List<CatalogModel> {
+        val focus = current?.takeIf { it.driver == "codex" } ?: shown.firstOrNull { it.driver == "codex" } ?: return shown
+        val extra = providers.mapNotNull { account ->
+            if (account.driver != "codex" || account.instanceId !in within || account.off || account.problem != null) return@mapNotNull null
+            val match = account.models.find { it.slug == focus.slug } ?: account.models.find { focus.slug in it.aliases }
+            match?.takeIf { !it.hidden && !it.legacy && it.unavailable == null && shown.none { other -> other.key == it.key } }
+        }
+        if (extra.isEmpty()) return shown
+        val after = shown.indexOfLast { it.driver == "codex" && it.slug == focus.slug } + 1
+        return shown.toMutableList().apply { addAll(after, extra) }
     }
 
     fun modes(instanceId: String?, limits: List<JsonObject> = emptyList()): List<RuntimeModeChoice> {
@@ -254,18 +283,19 @@ class ModelCatalog(
         val Empty = ModelCatalog(emptyList(), null)
 
         fun of(config: ServerConfig?, projectId: String?, cwd: String?): ModelCatalog {
-            val settings = config?.settings
-            val policy = config?.policy
-            val favorites = modelFavorites(config?.providers.orEmpty(), settings).map { "${it.instance}:${it.model}" }.distinct()
+            if (config == null) return Empty
+            val settings = config.settings
+            val policy = config.policy
+            val favorites = modelFavorites(config.providers, settings).map { "${it.instance}:${it.model}" }.distinct()
             val starred = favorites.toHashSet()
-            val overrides = settings?.get("projectSettingsOverrides").obj()?.get(projectId.orEmpty()).obj()?.get("providerInstances").obj()
+            val overrides = settings["projectSettingsOverrides"].obj()?.get(projectId.orEmpty()).obj()?.get("providerInstances").obj()
             val allowed = policy?.limits?.get("providers").obj()?.get("allowedDrivers").arr()?.mapNotNull { it.str() }
-            val providers = config?.providers.orEmpty().map { row ->
+            val providers = config.providers.map { row ->
                 val instance = row.instanceId
                 val driver = row.driver
-                val name = row.displayName ?: knownProviderName(driver) ?: instance
+                val name = config.instanceName(row)
                 val folder = if (cwd == null) null else row.folders.find { it.cwd == cwd }
-                val preferences = settings?.get("providerModelPreferences").obj()?.get(instance).obj()
+                val preferences = settings["providerModelPreferences"].obj()?.get(instance).obj()
                 val hidden = preferences?.get("hiddenModels").arr().orEmpty().mapNotNullTo(HashSet()) { it.str() }
                 val order = preferences?.get("modelOrder").arr().orEmpty().mapNotNull { it.str() }.withIndex().associate { it.value to it.index }
                 val offHere = overrides?.get(instance).obj()?.get("enabled").bool() == false
@@ -298,7 +328,7 @@ class ModelCatalog(
                     commands = folder?.commands ?: row.commands, skills = folder?.skills ?: row.skills,
                     off = (allowed != null && driver !in allowed) || offHere || !row.enabled || !row.installed, sharesPlan = row.signedIn && row.auth.sharesPlan,
                     account = row.auth.email, usage = row.limits,
-                    hubs = row.auth.endpoint?.let { endpoint -> config?.hubs.orEmpty().filter { it.origin == endpoint } }.orEmpty(),
+                    hubs = row.auth.endpoint?.let { endpoint -> config.hubs.filter { it.origin == endpoint } }.orEmpty(),
                 )
             }
             return ModelCatalog(providers, policy, favorites)
@@ -330,6 +360,17 @@ data class RuntimeModeChoice(val mode: String, val blocked: String? = null) {
 fun modelChipName(model: CatalogModel): String {
     val short = model.shortName?.ifBlank { null }?.takeIf { !model.name.startsWith("GPT") || it.startsWith("GPT") } ?: model.name
     return short.removePrefix("Claude ")
+}
+
+/** A switch may include unrelated options, such as a stored preference for fast mode. */
+fun ModelSwitch.effortChanged(options: List<OptionDescriptor>?): Boolean {
+    val before = optionValues(from.options)
+    val after = optionValues(to.options)
+    fun changed(id: String): Boolean {
+        fun value(choices: Map<String, JsonPrimitive>) = choices[id].str()?.takeUnless { it.isBlank() || it == "default" }
+        return value(before) != value(after)
+    }
+    return reasoningIds.any(::changed) || options.orEmpty().any { it.reasoning && changed(it.id) }
 }
 
 /** Saved options come as a list, or as an object from older servers. */

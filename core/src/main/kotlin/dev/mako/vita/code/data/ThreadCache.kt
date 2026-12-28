@@ -60,21 +60,32 @@ class ThreadCache(context: Context) {
     internal suspend fun save(read: ThreadRead, state: ThreadState) =
         save(read.connection.id, read.threadId, state, read::current)
 
-    suspend fun save(environmentId: String, threadId: String, state: ThreadState) =
-        save(environmentId, threadId, state) { true }
+    /** Keep a recently opened chat near the front of the offline archive without
+     * encoding the whole conversation again. A missing copy needs a real save. */
+    internal suspend fun retain(read: ThreadRead): Boolean = writing.withLock { withContext(Dispatchers.IO) {
+        if (!read.current()) return@withContext false
+        val saved = file(read.connection.id, read.threadId).baseFile
+        saved.isFile && saved.setLastModified(System.currentTimeMillis())
+    } }
 
-    private suspend fun save(environmentId: String, threadId: String, state: ThreadState, current: () -> Boolean) = writing.withLock { withContext(Dispatchers.IO) {
-        if (environmentId == ExampleWorld.Id || !current()) return@withContext
+    suspend fun save(environmentId: String, threadId: String, state: ThreadState) {
+        save(environmentId, threadId, state) { true }
+    }
+
+    private suspend fun save(environmentId: String, threadId: String, state: ThreadState, current: () -> Boolean): Boolean = writing.withLock { withContext(Dispatchers.IO) {
+        if (environmentId == ExampleWorld.Id || !current()) return@withContext false
         val target = file(environmentId, threadId)
         // A phone without space keeps no copy, and goes on without.
-        val stream = runCatching { target.startWrite() }.getOrNull() ?: return@withContext
+        val stream = runCatching { target.startWrite() }.getOrNull() ?: return@withContext false
         try {
             state.forNextTime().saveTo(stream)
-            target.finishWrite(stream)
+            if (!target.finishChecked(stream)) return@withContext false
         } catch (error: Exception) {
             target.failWrite(stream)
+            return@withContext false
         }
         prune()
+        true
     } }
 
     private val open = HashMap<Pair<String, String>, Int>()
@@ -145,8 +156,10 @@ class ThreadCache(context: Context) {
         // One filesystem lookup per file. Comparing repeatedly by lastModified used to read
         // the same timestamps hundreds of times at every save, even well below the limit.
         val over = files.size - MaxThreads
-        if (over == 1) files.minByOrNull { it.lastModified() }?.delete()
-        else files.map { it to it.lastModified() }.sortedBy { it.second }.take(over).forEach { it.first.delete() }
+        val reading = synchronized(open) { open.keys.mapTo(HashSet()) { (host, id) -> file(host, id).baseFile.name } }
+        val candidates = files.asSequence().filterNot { it.name in reading }
+        if (over == 1) candidates.minByOrNull { it.lastModified() }?.delete()
+        else candidates.map { it to it.lastModified() }.sortedBy { it.second }.take(over).forEach { it.first.delete() }
     }
 
     private fun plain(c: Char) = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c == '_' || c == '-'

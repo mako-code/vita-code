@@ -22,10 +22,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Runs real shells the way the screen does, when VITA_TEST_URL and VITA_TEST_CODES are set. It also needs VITA_TERMINAL_LIB, the emulator built for this computer. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TerminalSessionLiveTest {
     @Test
     fun `a script gets its project, and an ended shell starts again as it was`() = LiveMachine().use { machine ->

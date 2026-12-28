@@ -30,6 +30,7 @@ import dev.mako.vita.code.ui.kit.sideways
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
 import kotlin.math.abs
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,6 +50,7 @@ class MeantTest {
     private var slid by mutableStateOf(0f)
     private val places = HashMap<String, Rect>()
     private lateinit var room: Showroom
+    @After fun end() { if (::room.isInitialized) room.end() }
     private val view get() = room.root as View
     private val density get() = view.resources.displayMetrics.density
 

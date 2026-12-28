@@ -194,7 +194,7 @@ private enum class ToolSet { Tools, Voice }
 private const val ReadFirstMs = 400L
 
 /** What the help with writing has beside the model just now. */
-private enum class HelpTool { None, Offers, Undo, UndoAndAgain }
+private enum class HelpTool { None, Offers, Polish, Undo, UndoAndAgain }
 
 /**
  * Writing a message, whatever it is for. It owns the text, the chips, files, menus, pastes and
@@ -384,7 +384,9 @@ internal fun MessageComposer(
     val density = LocalDensity.current
     val coming = WindowInsets.imeAnimationTarget
     val keyboardOpen = remember(coming, density) { derivedStateOf { coming.getBottom(density) > 0 } }
-    SideEffect { dock.keyboard = { keyboardOpen.value } }
+    // The parent reads dock.typing while focused. Publishing a new callback after every
+    // composition would invalidate the parent again, even with no change in the IME.
+    SideEffect { dock.keyboard = keyboardOpen }
     val typing = dock.focused && keyboardOpen.value
     val settings = dock.settings
     // A thread that is settled or sleeps needs no box yet. One line says how it stands, and a touch makes it the box.
@@ -764,7 +766,14 @@ internal fun MessageComposer(
             return say(Language.resources.getString(R.string.composer_remove_attachments_until_there_are_at_most, MaxAttachments))
         }
         if (what != Primary.Stop && filling.asksFirst()) return
-        if (what != Primary.Stop) { about?.close(); filling.sent(); help.dismissError() }
+        if (what != Primary.Stop) {
+            settings.close()
+            plus.close()
+            helps.close()
+            about?.close()
+            filling.sent()
+            help.dismissError()
+        }
         if ((what == Primary.Send || what == Primary.Queue || what == Primary.Steer) && Command.Wrapped in commands &&
             draft.string.trim() == "/wrapped" && draft.files.isEmpty() && draft.liveRecords().isEmpty()
         ) {
@@ -842,6 +851,7 @@ internal fun MessageComposer(
         task?.lines?.invoke()
         if (about != null) CatchUpCard(about, toTell ?: catchUp, last = shownTools == ToolSet.Tools) { step -> draft.setText(about.with(step.message, draft.string)) }
     }
+    val offerPolish = canPolish && !listening && !importing && !help.turn.moving
     val shelf: (@Composable () -> Unit)? = if (strip.isEmpty() && draft.importing == 0 && extraFiles == null) null else ({
         Column {
             extraFiles?.invoke()
@@ -859,7 +869,7 @@ internal fun MessageComposer(
     })
     fun openHistory() = sheet { close -> HistorySheet(history, catalog, { draft.setText(it) }, close) }
     val effort = rememberEffort(catalog, selection, draft.string, draft::setText, onModel)
-    var sliding by remember { mutableStateOf(false) }
+    var sliding by remember(effort.state) { mutableStateOf(false) }
     DisposableEffect(dock) { onDispose { settings.close(); plus.close(); helps.close(); answers.card.close(); dock.focused = false } }
     RunSettingsHost(settings, place, catalog, selection, boundTo, effort, mode, plan, defaults, onModel, onMode, onPlan)
     // Begins a word that opens a menu, such as `@`.
@@ -884,7 +894,7 @@ internal fun MessageComposer(
                     if (secretsAllowed) PlusItem(stringResource(R.string.composer_secret), ComposerIcons.Key) { addSecret() } else null,
                 ),
                 rows = task?.starts.orEmpty().map { start -> PlusItem(start.label, start.icon) { start.sign?.let(::begin) ?: start.onClick() } } + listOfNotNull(
-                    if (!canPolish || listening || importing || help.turn.moving) null else PlusItem(stringResource(R.string.composer_polish), ComposerIcons.Polish) { polish() },
+                    if (!offerPolish) null else PlusItem(stringResource(R.string.composer_polish), ComposerIcons.Polish) { polish() },
                     // Switched on, it does at once what it says. The project remembers it.
                     if (!canPolish || !otherLanguage) null else PlusItem(stringResource(R.string.composer_polish_in_english), ComposerIcons.Polish, stringResource(if (inEnglish) CoreR.string.core_on else CoreR.string.core_off)) { setEnglish(!inEnglish); if (!inEnglish) polish(english = true) },
                     if (!worded || readOnly) null else PlusItem(stringResource(CoreR.string.core_prompt_save), Icons.SaveView) { say(Language.resources.getString(if (SavedPrompts.save(graph.prefs, draft.string)) CoreR.string.core_prompt_saved else CoreR.string.core_prompt_there)) },
@@ -929,18 +939,30 @@ internal fun MessageComposer(
                     ToolSet.Tools -> DockTools(stops = idle == Primary.Stop) {
                         PlusButton(plus.shown, Modifier.layoutId(Tool.Add).tourAccess(TourSpot.Send).onGloballyPositioned { plus.plus = it.boundsInRoot() }.slidesInto(plus, !readOnly), enabled = !readOnly) { plus.toggle() }
                         val model = catalog.model(selection)
-                        val options = remember(catalog, selection, draft.text.text, LocalConfiguration.current.locales) { catalog.summary(selection, draft.string) }
+                        val account = remember(catalog, model) {
+                            model?.let { catalog.provider(it.instanceId) }?.let { accountWord(it, catalog.providers.filterNot { other -> other.off }) }
+                        }
+                        val options by remember(catalog, selection, draft, LocalConfiguration.current.locales) {
+                            derivedStateOf { catalog.summary(selection) { draft.string } }
+                        }
                         val name = remember(model, selection, LocalConfiguration.current.locales) { model?.let(::modelChipName) ?: selection?.model?.let { formatModelSlugName(it).removePrefix("Claude ") } ?: Language.resources.getString(R.string.composer_choose_a_model) }
+                        val details = if (sliding) effort.state.level?.name.orEmpty() else options
+                        val spoken = if (details.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name)
+                        else stringResource(R.string.composer_model_2, model?.name ?: name, details)
+                        val level = if (plan && !sliding) stringResource(R.string.composer_plans_first) else details.substringBefore(" · ")
                         ModelChip(
-                            name, if (plan) stringResource(R.string.composer_plans_first) else options.substringBefore(" · "), model?.driver, settings.shown,
-                            if (options.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name) else stringResource(R.string.composer_model_2, model?.name ?: name, options),
-                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding,
+                            name, level, model?.driver, settings.shown,
+                            if (account == null) spoken else "$spoken · $account",
+                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding, account, plan,
                         ) { if (settings.shown) settings.close() else settings.open() }
                         dock.now.agents?.let { AgentsButton(it, Modifier.layoutId(Tool.Agents).menuOrigin(dock.now.agentsOrigin).tourAccess(TourSpot.Send)) { dock.now.openAgents() } }
                         val helpTool = when {
                             !helpReady -> HelpTool.None
                             help.canUndo -> if (help.replied) HelpTool.UndoAndAgain else HelpTool.Undo
                             blank && !help.busy && offers.isNotEmpty() -> HelpTool.Offers
+                            // Keep the pen within reach as the user writes. Agents and Stop take precedence
+                            // on busy threads, where Polish is also in Add and on a long press of Send.
+                            offerPolish && !help.offered && idle != Primary.Stop && dock.now.agents == null -> HelpTool.Polish
                             else -> HelpTool.None
                         }
                         // It takes its room at once and is seen a moment later, and the model's button has given way by then.
@@ -948,6 +970,7 @@ internal fun MessageComposer(
                             helpTool, Modifier.layoutId(Tool.Help).tourAccess(TourSpot.Send), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterEnd, label = "help",
                         ) { shown -> when (shown) {
                             HelpTool.None -> Unit
+                            HelpTool.Polish -> DockGlyph(ComposerIcons.Polish, stringResource(R.string.composer_polish)) { if (offerPolish) polish() }
                             HelpTool.Undo, HelpTool.UndoAndAgain -> AfterHelp(shown == HelpTool.UndoAndAgain, { undoHelp() }, help.original?.let { mine -> { showChanges(mine) } }) { scope.launch { help.again() } }
                             HelpTool.Offers -> offers.singleOrNull()?.takeIf { it.blocked == null }?.let { DockGlyph(it.icon, it.name) { it.run() } } ?: DockGlyph(
                                 ComposerIcons.Help, stringResource(R.string.composer_help_with_writing), Modifier.onGloballyPositioned { helps.plus = it.boundsInRoot() }.slidesInto(helps, true),
@@ -968,6 +991,8 @@ internal fun MessageComposer(
             else Text(action, Vita.type.label, Modifier.press { rest?.run?.invoke() }.heightIn(min = 48.dp).padding(horizontal = 12.dp).wrapContentHeight(), maxLines = 1)
         }
     }
+    // In a short window the compact project row is already above the message.
+    val setup = task?.takeUnless { it.compact }
     val field: @Composable (androidx.compose.ui.text.TextStyle, Int) -> Unit = { style, lines ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
@@ -982,7 +1007,7 @@ internal fun MessageComposer(
                     }
                 }.focusRequester(focus).onFocusChanged { dock.focused = it.isFocused },
                 readOnly = readOnly || importing || (listening && dictation.state is Dictation.State.Transcribing),
-                maxLines = if (collapsed) 2 else lines, style = style, scroll = editorScroll, returnKey = returnKey, placeholderLines = if (suggestion != null && open) 4 else 1, asks = task == null,
+                maxLines = if (collapsed) 2 else lines, style = style, scroll = editorScroll, returnKey = returnKey, placeholderLines = if (suggestion != null && open) 4 else 1, asks = setup == null,
                 onPaste = { paste(it) }, onSubmit = { if (!blank || listening) press(it) },
                 onChip = { token -> if (!focused && task == null) runCatching { focus.requestFocus() } else chip(token, draft, place, catalog, navigator, attacher) { sheet(content = it) } },
                 onAcceptSuggestion = suggestion?.let { text -> { scope.launch { draft.setText(text) }; true } },
@@ -1011,10 +1036,10 @@ internal fun MessageComposer(
                 else if (rests == null) Box(Modifier.size(40.dp, 48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) { ModelMark(catalog.model(selection)?.driver, 17.dp, colors.muted) }
             },
             tools = tools, primary = button,
-            head = task?.let { { Text(placeholder, Vita.type.small, Modifier.clearAndSetSemantics {}.padding(bottom = 6.dp), color = colors.muted, maxLines = 1) } },
-            rows = task?.let { { SetupRows(it.rows, it.enabled, it.destination) } }, brief = { task?.let { SetupLine(it.rows, it.enabled) } },
+            head = setup?.let { { Text(placeholder, Vita.type.small, Modifier.clearAndSetSemantics {}.padding(bottom = 6.dp), color = colors.muted, maxLines = 1) } },
+            rows = setup?.let { { SetupRows(it.rows, it.enabled, it.destination) } }, brief = { setup?.let { SetupLine(it.rows, it.enabled) } },
             written = dock.words, forms = { help.turn.moving },
-        ) { field(if (task != null) Vita.type.ask else Vita.type.body, Int.MAX_VALUE) }
+        ) { field(if (setup != null) Vita.type.ask else Vita.type.body, Int.MAX_VALUE) }
     }
     if (camera) CameraScreen(
         video = filesAllowed, limit = place.connection.fileLimit()?.bytes,
@@ -1041,6 +1066,7 @@ internal class TaskBox(
     val rows: List<SetupRow>,
     /** Something to begin with, among what the plus offers. */
     val starts: List<Start>,
+    val compact: Boolean,
     val enabled: Boolean,
     /** Where all the choices together lead, on one line above the start. */
     val destination: String?,

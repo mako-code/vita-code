@@ -19,6 +19,7 @@ import dev.mako.vita.protocol.subagentCardPreview
 import dev.mako.vita.protocol.subagentStatusLabel
 import dev.mako.vita.protocol.subagentTitle
 import dev.mako.vita.protocol.threadKey
+import dev.mako.vita.protocol.waitingForWork
 import dev.mako.vita.protocol.workflowMemberModelSelection
 import dev.mako.vita.protocol.workflowPhases
 
@@ -46,12 +47,13 @@ internal data class AgentCard(
     val stop: AgentStop? = null,
     val phases: List<PhaseCard>? = null,
     val removal: AgentRemoval? = null,
-    /** It works, or an agent below it does. */
-    val active: Boolean = running,
     val completed: Boolean = false,
     val result: String? = null,
     val brief: String? = null,
 ) {
+    // A worker waiting to be woken stays in Active without a running timer.
+    val parked: Boolean get() = status == ThreadStatus.Waiting && !running
+
     /** What a screen reader says in one go. */
     val spoken: String get() = listOfNotNull(title, word, facts.ifEmpty { null }, detail).joinToString(", ")
 }
@@ -60,7 +62,7 @@ internal data class AgentCard(
 internal data class PhaseCard(val key: String, val title: String, val count: String?, val tone: WorkflowPhase.Tone, val members: List<AgentCard>, val phase: WorkflowPhase)
 
 /** What the sheet of agents parts its rows by, in the order they stand there. */
-internal enum class BoardPart { Asks, Running, Ended }
+internal enum class BoardPart { Asks, Running, Waiting, Ended }
 
 @Immutable
 internal data class BoardSection(val part: BoardPart, val cards: List<AgentCard>, /** How many are in this state. One that ended can stand above another that still works. */ val count: Int) {
@@ -79,24 +81,26 @@ internal enum class AgentFilter { Active, History, All }
 
 private class AgentFamily(val card: AgentCard, var part: BoardPart, val below: MutableList<AgentFamily> = ArrayList())
 
+private fun AgentCard.part(asking: Set<String>) = when {
+    asks(asking) -> BoardPart.Asks
+    running -> BoardPart.Running
+    parked -> BoardPart.Waiting
+    else -> BoardPart.Ended
+}
+
 /** Search and status filters show matching individuals, even inside a previously closed workflow. */
 internal fun AgentBoard.visible(filter: AgentFilter, query: String, asking: Set<String>): List<BoardSection> {
     val term = query.trim()
     if (filter == AgentFilter.All && term.isEmpty()) return sections
     val groups = linkedMapOf<BoardPart, MutableList<AgentCard>>()
     fun add(card: AgentCard) {
-        val needs = card.asks(asking)
-        val part = when {
-            needs -> BoardPart.Asks
-            card.running -> BoardPart.Running
-            else -> BoardPart.Ended
-        }
+        val part = card.part(asking)
         if (filter == AgentFilter.Active && part == BoardPart.Ended || filter == AgentFilter.History && part != BoardPart.Ended) return
         if (term.isNotEmpty() && !card.matches(term)) return
         groups.getOrPut(part) { ArrayList() }.add(if (card.depth == 0) card else card.copy(depth = 0))
     }
     for (section in sections) for (card in section.cards) {
-        if (card.phases == null) add(card) else card.phases.forEach { phase -> phase.members.forEach(::add) }
+        card.eachAgent(::add)
     }
     return groups.toSortedMap().map { (part, cards) ->
         if (part == BoardPart.Ended) cards.sortByDescending { it.completedAt ?: it.startedAt ?: 0L }
@@ -120,28 +124,43 @@ internal fun BoardSection.folded(closed: Set<String>): List<AgentCard> {
     }
 }
 
+/** Before the first member is announced, a workflow is still visible as one active agent. */
+internal inline fun AgentCard.eachAgent(visit: (AgentCard) -> Unit) {
+    if (phases == null || phases.all { it.members.isEmpty() }) visit(this)
+    else for (phase in phases) phase.members.forEach(visit)
+}
+
 /** The threads of an agent, or of everyone in its workflow. */
 internal fun AgentCard.asks(asking: Set<String>): Boolean =
-    place?.key in asking || phases?.any { phase -> phase.members.any { it.asks(asking) } } == true
+    asking.isNotEmpty() && (place?.key in asking || phases?.any { phase -> phase.members.any { it.asks(asking) } } == true)
 
 /**
  * Parts agents by what they need, and keeps whoever started another right above it. Those at work stand by when they
  * started and not by their last news, so a step that one of them takes moves no row.
  */
 internal fun activeAgents(cards: List<AgentCard>, asking: Set<String>): List<AgentCard> =
-    cards.filter { it.running || it.asks(asking) }.sortedBy { !it.asks(asking) }
+    cards.filter { it.part(asking) != BoardPart.Ended }.sortedBy { it.part(asking) }
 
 internal fun agentBoard(cards: List<AgentCard>, asking: Set<String>): AgentBoard {
     val roots = ArrayList<AgentFamily>()
     val path = ArrayList<AgentFamily>()
-    fun own(card: AgentCard) = if (card.asks(asking)) BoardPart.Asks else if (card.active) BoardPart.Running else BoardPart.Ended
+    var total = 0
+    var completed = 0
+    var history = 0
     fun finish() {
         val child = path.removeAt(path.lastIndex)
         path.lastOrNull()?.let { it.part = minOf(it.part, child.part) }
     }
     for (card in cards) {
         while (path.isNotEmpty() && path.last().card.depth >= card.depth) finish()
-        val family = AgentFamily(card, own(card))
+        val family = AgentFamily(card, BoardPart.Ended)
+        card.eachAgent { person ->
+            val part = person.part(asking)
+            family.part = minOf(family.part, part)
+            total++
+            if (person.completed) completed++
+            if (part == BoardPart.Ended) history++
+        }
         (path.lastOrNull()?.below ?: roots) += family
         path += family
     }
@@ -151,28 +170,17 @@ internal fun agentBoard(cards: List<AgentCard>, asking: Set<String>): AgentBoard
     }.thenBy { it.card.key }
     val sections = roots.groupBy { it.part }.toSortedMap().map { (part, families) ->
         val rows = ArrayList<AgentCard>()
+        var count = 0
         val pending = ArrayDeque(families.sortedWith(order))
         while (pending.isNotEmpty()) {
             val family = pending.removeFirst()
             rows.add(family.card)
+            family.card.eachAgent { if (it.part(asking) == part) count++ }
             val children = family.below
             if (children.size > 1) children.sortWith(order)
             for (index in children.indices.reversed()) pending.addFirst(children[index])
         }
-        BoardSection(part, rows, rows.count { if (part == BoardPart.Running) it.running || (it.phases != null && it.active) else own(it) == part })
-    }
-    // A workflow is as many agents as work in it.
-    var total = 0
-    var completed = 0
-    var history = 0
-    fun count(card: AgentCard) {
-        total++
-        if (card.completed) completed++
-        if (!card.running && !card.asks(asking)) history++
-    }
-    for (card in cards) {
-        if (card.phases == null) count(card)
-        else for (phase in card.phases) for (member in phase.members) count(member)
+        BoardSection(part, rows, count)
     }
     return AgentBoard(sections, completed, total, history)
 }
@@ -233,9 +241,9 @@ internal class AgentWriter(private val environmentId: String, private val projec
             listOfNotNull(provider?.name, about.modelLabel.takeIf { it != ThreadWords.current.modelNotReported() }, catalog?.effortLabel(selection)) + about.workspace.map { it.value }
         }
         return AgentCard(
-            line.key, line.depth, agentHeading(title), pulseOf(line.status),
+            line.key, line.depth, agentHeading(title), if (agent?.waitingForWork == true) ThreadStatus.Waiting else pulseOf(line.status),
             subagentStatusLabel(line.status, agent?.parked == true).let { state -> agent?.remoteChild?.label?.ifEmpty { null }?.let { say(R.string.thread_on_2, state, it) } ?: state },
-            facts.joinToString(" · "), agent?.takeIf { group == null }?.let { subagentCardPreview(it.status, it.result, it.progress)?.let { words -> if (it.status == "running") spokenProgress(words) else words } },
+            facts.joinToString(" · "), agent?.takeIf { group == null && !it.waitingForWork }?.let { subagentCardPreview(it.status, it.result, it.progress)?.let { words -> if (it.status == "running") spokenProgress(words) else words } },
             line.startedAt, line.completedAt, isRunning(line.status), placeOf(environmentId, line.childThreadId, agent?.remoteChild).takeIf { group == null }, line.stop,
             phases?.map { phase ->
                 PhaseCard(
@@ -246,7 +254,7 @@ internal class AgentWriter(private val environmentId: String, private val projec
                     phase,
                 )
             },
-            removal = line.removable?.let(::AgentRemoval), active = line.subtreeActive, completed = line.status == "completed", result = agent?.result,
+            removal = line.removable?.let(::AgentRemoval), completed = line.status == "completed", result = agent?.result,
             brief = agent?.prompt?.takeIf { it.isNotBlank() && it != agentHeading(title) }
                 ?: title.takeIf { it != agentHeading(it) },
         )

@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -203,6 +204,27 @@ class LinkedThreadTest {
     }
 
     @Test
+    fun `streaming into a long history leaves earlier snapshots and neighboring messages intact`() {
+        val rows = List(132) { row("i$it", it + 1, "Text $it", it == 95) }
+        val messages = List(132) { message("m-i$it", "Text $it", it == 95) }
+        val first = threadStateOf(snapshot(10, rows = rows, messages = messages))
+        fun append(before: ThreadState, step: Int) = before.reduce(json(
+            """{"kind":"text-delta","sequence":${10 + step},"target":"message","id":"m-i95","mirrorItemId":"i95",
+               "offset":${6 + step},"chunk":"!","done":${step == 12},"occurredAt":"2026-06-20T00:00:02.321Z"}""",
+        ))
+        val second = append(first, 1)
+        val last = (2..12).fold(second, ::append)
+        assertEquals("Text 95", first.messages[95].text)
+        assertEquals("Text 95!", second.rows[95].item.text)
+        assertEquals("Text 95" + "!".repeat(12), last.messages[95].text)
+        assertSame(last.messages[95].text, last.items[95].text)
+        assertSame(last.items[95], last.rows[95].item)
+        assertEquals(java.time.Instant.parse("2026-06-20T00:00:02.321Z").toEpochMilli(), last.items[95].updatedAt)
+        assertEquals(false, last.messages[95].streaming)
+        assertEquals(first.rows.filterIndexed { i, _ -> i != 95 }, last.rows.filterIndexed { i, _ -> i != 95 })
+    }
+
+    @Test
     fun `reads again when streamed text doesn't line up, and then without deltas`() = runTest {
         fun text(sequence: Int, text: String) = snapshot(sequence, rows = listOf(row("i", 1, text, true)), messages = listOf(message("m-i", text, true)))
         fun delta(sequence: Int, offset: Int, chunk: String) =
@@ -212,6 +234,7 @@ class LinkedThreadTest {
         fun shown() = watch.last.state!!.rows[0].item.text
         send(source.asks[0], text(10, "Hel"), delta(11, 3, "lo"))
         assertEquals("Hello", shown())
+        assertSame(watch.last.state!!.messages.single().text, shown())
         send(source.asks[0], delta(12, 99, "BAD"), retitled(13, "Stale"))
         advanceTimeBy(1)
         assertTrue(source.asks[0].closed.isCompleted)

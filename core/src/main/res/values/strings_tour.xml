@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The tour: six cards, each with a title, one line and what to try. -->
-    <string name="core_tour_bar">One bar for every place</string>
-    <string name="core_tour_bar_line">Touch the name to go somewhere else, the plus to start something new.</string>
-    <string name="core_tour_rail_line">Every place is here at the side. The plus starts something new.</string>
-    <string name="core_tour_thread">Hold a thread</string>
-    <string name="core_tour_thread_line">One menu has all you can do with it: pin, snooze, settle.</string>
-    <string name="core_tour_answer">Answer right here</string>
-    <string name="core_tour_answer_line">Allow it or decline it, and the agent goes on.</string>
-    <string name="core_tour_send">Hold Send to polish</string>
-    <string name="core_tour_send_line">Write as it comes. Held, Send puts your words in order.</string>
-    <string name="core_tour_push">Push the header aside</string>
-    <string name="core_tour_push_line">The next chat that works or waits comes along.</string>
-    <string name="core_tour_model">Choose who does the work</string>
-    <string name="core_tour_model_line">Touch the model to change it, and how hard it thinks.</string>
+    <string name="core_tour_bar">Switch sections</string>
+    <string name="core_tour_bar_line">Tap Home to open the menu. Tap + to start a task.</string>
+    <string name="core_tour_rail_line">Use the sidebar to switch sections. Tap + to start a task.</string>
+    <string name="core_tour_thread">Manage a chat</string>
+    <string name="core_tour_thread_line">Press and hold a chat to pin, snooze or settle it.</string>
+    <string name="core_tour_answer">Review a command</string>
+    <string name="core_tour_answer_line">Allow or decline the command directly from Home.</string>
+    <string name="core_tour_send">Polish a prompt</string>
+    <string name="core_tour_send_line">Press and hold Send to preview a rewrite before sending.</string>
+    <string name="core_tour_push">Switch chats</string>
+    <string name="core_tour_push_line">Swipe across the header to open another active chat or one waiting for you.</string>
+    <string name="core_tour_model">Change models</string>
+    <string name="core_tour_model_line">Tap the model name to switch models or adjust reasoning effort.</string>
     <!-- Which of the cards this is, such as 2 of 6. -->
     <string name="core_tour_count">%1$d of %2$d</string>
     <string name="core_tour_leave">Leave the tour</string>

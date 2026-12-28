@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
@@ -37,6 +36,7 @@ import dev.mako.vita.protocol.str
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -119,7 +120,7 @@ data class SavedDraft(
 data class DraftNote(val kind: Kind, val detail: String = "", val code: Int = 0) {
     enum class Kind {
         /** [detail] is the text itself, as a server or an agent wrote it. */
-        Said, PromptFromLink, PromptWasHidden, ModelUnavailable,
+        Said, PromptFromLink, PromptWasHidden, ModelUnavailable, MessageReturned,
 
         /** [detail] is the number. */
         PullRequestNotLoaded, EditReturned, EditDiscarded, ModelNotSaved, TaskNotStarted, SideChatNotStarted, ThreadArchived, ThreadDeleted, WorktreeChanged, NoModel, MachineGone,
@@ -145,6 +146,7 @@ data class DraftNote(val kind: Kind, val detail: String = "", val code: Int = 0)
                 Kind.PromptWasHidden -> ConnectWords.current.promptWasHidden()
                 Kind.ModelUnavailable -> modelUnavailable()
                 Kind.PullRequestNotLoaded -> pullRequestNotLoaded(detail)
+                Kind.MessageReturned -> messageReturned()
                 Kind.EditReturned -> editReturned()
                 Kind.EditDiscarded -> editDiscarded()
                 Kind.ModelNotSaved -> modelNotSaved()
@@ -452,6 +454,8 @@ class Drafts(
     private val scope: CoroutineScope,
     /** Ids of the saved machines, or null while they are not read yet. */
     private val machines: StateFlow<Set<String>?> = MutableStateFlow(null),
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val observe: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /** The drafts opened last. Every chat that is opened has one, so the others stay only while something shows them. */
     private val live = LinkedHashMap<String, Draft>(16, 0.75f, true)
@@ -467,6 +471,7 @@ class Drafts(
         live.remove(key) ?: before?.draft?.get()
     }
     private val saved = MutableStateFlow<Map<String, SavedDraft>>(emptyMap())
+    private val submitted = MutableStateFlow(saved.value)
     private val loaded = CompletableDeferred<Unit>()
     private val removedBeforeLoad = mutableListOf<Removal>()
 
@@ -504,22 +509,29 @@ class Drafts(
         private set
 
     init {
-        scope.launch(Dispatchers.IO) {
+        scope.launch(io) {
             val first = vault.look(FileName, unread)
             val stored = readable((first as? Kept.Some)?.value.orEmpty())
+            submitted.value = stored
             take(stored, complete = first !is Kept.Unread)
             loaded.complete(Unit)
             // What is written from now on is kept, and the saved drafts join it when they can be read.
             if (first is Kept.Unread) launch {
                 take(readable((vault.await(FileName, unread) as? Kept.Some)?.value.orEmpty()), complete = true)
             }
-            // Also while somebody goes on writing or speaking without a pause.
-            saved.since(stored).conflate().collect {
-                delay(200)
-                // A full disk does not end saving. The vault keeps trying, with what is written by then.
-                vault.save(FileName, serializer) { saved.value }
+            // A forced save and a discard can happen between two reads of the editor.
+            // Observe both sides, even if the draft list goes from empty back to empty.
+            combine(saved, submitted) { drafts, sent -> drafts != sent }.collect { changed ->
+                if (!changed) return@collect
+                delay(200) // Keep saving even when typing continues without a pause.
+                if (saved.value != submitted.value) save()
             }
         }
+    }
+
+    // The vault reads the latest snapshot under its write lock, including on retries.
+    private fun save() = vault.save(FileName, serializer) {
+        saved.value.also { submitted.value = it }
     }
 
     /** What is written since is newer than what was saved. */
@@ -570,7 +582,7 @@ class Drafts(
         val kept = WeakReference(draft)
         // Observe the initial text before open() hands the draft to its editor. If the first
         // change races the observer's first read, an entire one-edit reply can otherwise be lost.
-        watched += Watched(key, kept, scope.launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+        watched += Watched(key, kept, scope.launch(observe, start = CoroutineStart.UNDISPATCHED) {
             snapshotFlow { kept.get()?.takeIf { !it.ended }?.snapshot() }.drop(1).takeWhile { it != null }.filterNotNull().collect { next ->
                 kept.get()?.touched = true
                 // What was only read from the disk is no news, and keeps its time.
@@ -599,7 +611,7 @@ class Drafts(
                 saved.update { it.withDraft(draft.key, next) }
             }
         }
-        return vault.save(FileName, serializer) { saved.value }
+        return save()
     }
 
     private fun key(name: String) = name.substringBefore(':')
@@ -678,6 +690,15 @@ class Drafts(
     }
 
     fun forget(environmentId: String) = forget(Removal(environmentId))
+
+    /** Computer removal must survive a restart even inside the normal edit debounce. */
+    internal suspend fun forgetAndSave(environmentId: String) {
+        awaitLoaded()
+        forget(environmentId)
+        if (whole) withContext(io) {
+            save()
+        }
+    }
 
     /** Move unsent tasks once the final set of successful removals is known. A checkout on
      * the same computer can still use the chosen base branch and the existing uploaded files. */

@@ -74,7 +74,11 @@ class TurnRecapsTest {
         assertEquals(listOf("ran: gradle test (exit 1)", "edited: App.kt (+3 -1)"), span.steps())
         assertEquals("Do r1", span.prompt)
         assertEquals("Done.", span.reply)
-        assertEquals(listOf("ran: gradle test (exit 1)", "…and 1 more steps"), span.steps(2).let { listOf(it[0], "…and 1 more steps") })
+        assertEquals("all of them fit", span.steps(), span.steps(2))
+        val longer = TurnRecaps.turns(ThreadState(items = span.items + item("g", "file_change", "r1", ""","fileName":"B.kt"""") + item("s", "web_search", "r1"))).single()
+        assertEquals(listOf("ran: gradle test (exit 1)", "edited: App.kt (+3 -1)", "edited: B.kt", "searched the web"), longer.steps(4))
+        assertEquals(listOf("ran: gradle test (exit 1)", "edited: App.kt (+3 -1)", "…and 2 more steps"), longer.steps(3))
+        assertEquals(listOf("ran: gradle test (exit 1)", "…and 3 more steps"), longer.steps(2))
     }
 
     @Test fun `T3's own preparation is no step`() {
@@ -106,5 +110,16 @@ class TurnRecapsTest {
         assertNull(TurnRecaps.newest(emptyList(), null))
         assertEquals("newer", TurnRecaps.newest(listOf(older, newer.copy(until = 118_000)), 120_000)?.text)
         assertNull(TurnRecaps.newest(listOf(newer.copy(until = 118_000)), 300_000))
+    }
+
+    @Test fun recapLimitsKeepWholeCharactersAndCountOnlyDisplayedKinds() {
+        val file = item("a", "file_change", "r").copy(fileName = "a".repeat(131) + "📄.txt")
+        val unrelated = item("u", "user_message", "r")
+        val span = TurnSpan("r", List(200) { if (it % 2 == 0) file else unrelated })
+        assertEquals(listOf("edited: " + "a".repeat(131), "…and 99 more steps"), span.steps(2))
+        assertEquals(listOf("…and 100 more steps"), span.steps(1))
+        assertTrue(span.steps(0).isEmpty())
+        val text = "字".repeat(419)
+        assertEquals("$text…", TurnRecaps.clean("$text📄。"))
     }
 }

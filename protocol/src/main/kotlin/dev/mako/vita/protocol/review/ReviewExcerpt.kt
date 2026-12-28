@@ -30,7 +30,11 @@ class LineSelection(
         val picked = picked
         val first = picked.first().number
         val last = picked.last().number
-        if (first == null || last == null || first > last) return if (picked.size == 1) "line" else "${picked.size} lines"
+        // A deletion and its replacement can have the same number on opposite sides.
+        // Calling that selection "2" would imply only one of the two lines was picked.
+        if (first == null || last == null || (first >= last && picked.size > 1)) {
+            return if (picked.size == 1) "line" else "${picked.size} lines"
+        }
         if (isFile) return if (first == last) "L$first" else "L$first to L$last"
         val mark = picked.first().change.takeIf { change -> change != Change.Context && picked.all { it.change == change } }?.marker?.toString().orEmpty()
         return if (first == last) "$mark$first" else "$mark$first to $mark$last"

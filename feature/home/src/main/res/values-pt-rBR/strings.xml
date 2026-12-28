@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Não é possível acessar %1$s</string>
     <string name="home_headline_unreachable_all">Não é possível acessar seus computadores</string>
     <string name="home_headline_waiting">Aguardando %1$s</string>
-    <string name="home_headline_waits">%1$s espera por você</string>
+    <string name="home_headline_action">Ação necessária</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Uma thread precisa de você</item>
         <item quantity="many">%1$d threads precisam de você</item>
@@ -30,7 +30,7 @@
     </plurals>
     <string name="home_notice_not_connected">Não conectado</string>
     <string name="home_open_computers">Abrir computadores</string>
-    <string name="home_empty_no_computer">Seus agentes trabalham no seu computador. Adicione-o para ver aqui o que eles fazem e responder a eles.</string>
+    <string name="home_empty_no_computer">Conecte-se ao T3 Code para revisar alterações, aprovar comandos e responder pelo celular.</string>
     <string name="home_empty_off_title">Desativado</string>
     <string name="home_empty_off">Reative um computador em Configurações para ver as threads dele.</string>
     <string name="home_empty_unreachable_title">Nada para mostrar ainda</string>

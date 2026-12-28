@@ -2,6 +2,7 @@ package dev.mako.vita.code.ui.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.ui.unit.Dp
 import dev.mako.vita.code.ui.kit.Fact
 
@@ -64,7 +65,10 @@ class Page(
 /** A page that is an instrument and no list. */
 class Panel(
     override val name: String, override val value: CharSequence? = null, override val icon: String? = null, override val enabled: Boolean = true,
-    override val note: String? = null, val content: @Composable (close: () -> Unit) -> Unit,
+    override val note: String? = null,
+    /** When the panel outlives the row that opened it, keep its visible and spoken title in sync. */
+    val title: State<String>? = null,
+    val content: @Composable (close: () -> Unit) -> Unit,
 ) : Entry
 
 /**

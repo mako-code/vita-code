@@ -16,13 +16,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 class AgentBoardTest {
-    private fun card(key: String, started: Long?, ended: Long? = null, depth: Int = 0, active: Boolean = ended == null, phases: List<PhaseCard>? = null) = AgentCard(
+    private fun card(key: String, started: Long?, ended: Long? = null, depth: Int = 0, phases: List<PhaseCard>? = null) = AgentCard(
         key, depth, key, if (ended == null) ThreadStatus.Working else ThreadStatus.Ready, "", "", null, started, ended, ended == null,
-        AgentPlace("m", key), phases = phases, active = active, completed = ended != null,
+        AgentPlace("m", key), phases = phases, completed = ended != null,
     )
 
     @Test fun `filters match people and results even inside folded families`() {
-        val root = card("review", 1, 4, active = true).copy(result = "Verified checkout")
+        val root = card("review", 1, 4).copy(result = "Verified checkout")
         val child = card("cart", 2, depth = 1)
         val board = agentBoard(listOf(root, child), emptySet())
         assertEquals(listOf(root), board.sections.single().folded(setOf("review")))
@@ -41,7 +41,14 @@ class AgentBoardTest {
         assertTrue(activeAgents(history, emptySet()).isEmpty())
         val running = card("running", 3)
         val blocked = card("blocked", 4, 5)
-        assertEquals(listOf(blocked, running), activeAgents(history + running + blocked, setOf("m:blocked")))
+        val parked = card("standby", 1).copy(status = ThreadStatus.Waiting, running = false)
+        val all = history + parked + running + blocked
+        val asking = setOf("m:blocked")
+        assertEquals(listOf(blocked, running, parked), activeAgents(all, asking))
+        val board = agentBoard(all, asking)
+        assertEquals(history.size, board.ended)
+        assertEquals(listOf(BoardPart.Asks, BoardPart.Running, BoardPart.Waiting),
+            board.visible(AgentFilter.Active, "", asking).map { it.part })
     }
 
     @Test fun `a thousand nested agents stay searchable and respect folded ancestors`() {
@@ -77,7 +84,7 @@ class AgentBoardTest {
 
     @Test
     fun `a family stays together under what its busiest member does`() {
-        val board = agentBoard(listOf(card("parent", 1, 4, active = true), card("over", 2, 3, depth = 1), card("busy", 2, depth = 1), card("alone", 5, 6)), emptySet())
+        val board = agentBoard(listOf(card("parent", 1, 4), card("over", 2, 3, depth = 1), card("busy", 2, depth = 1), card("alone", 5, 6)), emptySet())
         assertEquals(mapOf(BoardPart.Running to listOf("parent", "busy", "over"), BoardPart.Ended to listOf("alone")), board.keys())
         assertEquals("only one of the family works", 1, board.sections[0].count)
     }
@@ -86,9 +93,27 @@ class AgentBoardTest {
     fun `a workflow asks for its members and counts as many as it has`() {
         val members = listOf(card("one", 1, 2, depth = 1), card("two", 1, depth = 1))
         val phase = PhaseCard("0", "Build", "1/2", WorkflowPhase.Tone.Working, members, WorkflowPhase("0", "Build", emptyList(), 1, WorkflowPhase.Tone.Working))
-        val board = agentBoard(listOf(card("flow", 1, phases = listOf(phase))), setOf("m:two"))
+        val first = card("flow", 1, phases = emptyList())
+        val waiting = agentBoard(listOf(first), emptySet())
+        assertEquals(1, waiting.total)
+        assertEquals(listOf(first), waiting.visible(AgentFilter.Active, "", emptySet()).single().cards)
+        val board = agentBoard(listOf(first.copy(phases = listOf(phase))), setOf("m:two"))
         assertEquals(mapOf(BoardPart.Asks to listOf("flow")), board.keys())
         assertEquals(1 to 2, board.done to board.total)
+        assertEquals(1, board.sections.single().count)
+
+        val active = phase.copy(members = members + card("three", 2, depth = 1))
+        val batch = first.copy(phases = listOf(active))
+        val live = agentBoard(listOf(batch), emptySet())
+        assertEquals(2, live.sections.single().count)
+        assertEquals(2, live.visible(AgentFilter.Active, "", emptySet()).single().count)
+        val blocked = agentBoard(listOf(batch), setOf("m:two", "m:three"))
+        assertEquals(2, blocked.sections.single().count)
+
+        // The workflow itself may still be marked as running after all its members finish.
+        val done = agentBoard(listOf(first.copy(phases = listOf(phase.copy(members = members.take(1))))), emptySet())
+        assertEquals(BoardPart.Ended, done.sections.single().part)
+        assertEquals(1, done.sections.single().count)
     }
 }
 
@@ -118,7 +143,7 @@ class AgentsSheetTest {
             assertEquals(stage.words().toString(), 1, stage.words().count { it == "Receipt review" })
             stage.host.openAgents()
             stage.turn(900)
-            assertTrue(stage.words().toString(), stage.sees("1 of 2 agents done"))
+            assertTrue(stage.words().toString(), stage.sees("Active 1 · History 1"))
             stage.shot(name)
             check(stage)
         } finally {

@@ -78,6 +78,39 @@ class BeatTest {
     }
 
     @Test
+    fun `the resting surface shares one callback then hands every frame back to the window`() {
+        val screen = Screen(120.0)
+        val beat = Beat { screen.now }.apply { hertz = 120f; choose(0, saving = true) }
+        var calls = 0
+        var draws = 0
+        val steps = IntArray(3)
+        beat.surface = Beat.SurfaceFrames(screen) { wait ->
+            delay(wait)
+            androidx.compose.runtime.withFrameNanos { calls++; it }
+        }
+        beat.moved = { draws++ }
+        for (i in steps.indices) screen.scope.launch { beat.go { steps[i]++; true } }
+        screen.run(1_000)
+        assertTrue("surface asked for $calls frames", calls in 29..31)
+        assertTrue(steps.all { it == draws })
+        assertEquals(calls, draws)
+        val rested = draws
+        beat.touch()
+        beat.surface = null
+        screen.run(9)
+        assertTrue("the first vsync after a touch belongs to the window", draws > rested)
+        screen.run(991)
+        assertTrue("the window drew ${draws - rested}", draws - rested in 119..121)
+        assertEquals("no late callback", rested, calls)
+        assertTrue(steps.all { it == draws })
+        screen.scope.cancel()
+        screen.run(200)
+        val stopped = draws
+        screen.run(500)
+        assertEquals(stopped, draws)
+    }
+
+    @Test
     fun `at rest everything draws in the same sixty frames`() {
         val (frames, steps) = rest(120.0)
         assertTrue("$frames frames", frames in 59..61)
@@ -88,6 +121,30 @@ class BeatTest {
     fun `a touch brings every frame back, and one and a half seconds later they rest again`() {
         assertTrue(rest(120.0) { it.touch() }.first in 119..121)
         assertTrue(rest(120.0) { it.touch(); run(1_600) }.first in 59..61)
+    }
+
+    @Test
+    fun `only automatic motion slows down after a long pause and responds to the next touch`() {
+        val screen = Screen(120.0)
+        val beat = Beat { screen.now }.apply { hertz = 120f }
+        var frames = 0
+        screen.scope.launch { beat.go { frames++; true } }
+        fun oneSecond() = run { frames = 0; screen.run(1_000); frames }
+        try {
+            screen.run(8_500)
+            assertTrue("the page is still", oneSecond() in 29..31)
+            assertEquals(60f, beat.displayRest, 0f)
+            beat.touch()
+            assertTrue("the next gesture gets every frame", oneSecond() in 116..121)
+            screen.run(8_500)
+            beat.resume()
+            assertTrue("coming back", oneSecond() in 58..61)
+            beat.choose(60, saving = false)
+            screen.run(8_500)
+            assertTrue("an explicit choice lasts", oneSecond() in 59..61)
+        } finally {
+            screen.scope.cancel()
+        }
     }
 
     @Test
@@ -131,6 +188,39 @@ class BeatTest {
         screen.run(1_000)
         screen.scope.cancel()
         assertTrue("$steps", steps in 58..61)
+    }
+
+    @Test
+    fun `a quiet wave settles until a touch, new work or a return while manual rates stay on`() {
+        var time = 0L
+        val beat = Beat { time }
+        fun quiet(after: Long): Float {
+            time += after * 1_000_000
+            return beat.waveSpeed(quiet = true)
+        }
+        assertEquals(1f, quiet(29_000), 0f)
+        assertEquals(0.5f, quiet(500), 0.001f)
+        assertEquals(0f, quiet(500), 0f)
+        assertTrue(beat.wavePaused)
+        beat.choose(0, saving = false)
+        assertTrue(beat.wavePaused)
+        beat.touch()
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(10_000), 0f)
+        assertEquals(0f, quiet(20_000), 0f)
+        assertEquals(1f, beat.waveSpeed(quiet = false), 0f)
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(15_000), 0f)
+        assertEquals(0f, quiet(15_000), 0f)
+        beat.resume()
+        assertTrue(!beat.wavePaused)
+        assertEquals(0f, quiet(30_000), 0f)
+        beat.choose(30, saving = true)
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(120_000), 0f)
+        beat.choose(0, saving = true)
+        assertEquals(1f, quiet(1_000), 0f)
+        assertEquals(0f, quiet(29_000), 0f)
     }
 
     @Test

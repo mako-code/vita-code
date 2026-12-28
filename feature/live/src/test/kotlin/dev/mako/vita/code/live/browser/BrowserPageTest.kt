@@ -103,13 +103,16 @@ class BrowserPageTest {
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) { json(text).let { if (it["type"].str() != "ack") said += it } }
-                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { asked = null; webSocket.close(1000, null) }
-                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { asked = null }
+                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { left(webSocket); webSocket.close(1000, null) }
+                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = left(webSocket)
+
+                /** Word of an old viewer can come after the next one was asked. */
+                private fun left(webSocket: WebSocket) { if (webSocket === viewer) asked = null }
             }).build()
         }
         stage = LiveStage(mac, dark, font, rtl)
         stage.show { BrowserScreen(Route.Browser(mac.id, "t")) }
-        if (wait) stage.until("a picture") { !stage.sees("Connecting") && viewer != null && stage.sees("Checkout").or(true) && picture() != null }
+        if (wait) stage.until("a picture") { !stage.sees("Connecting") && viewer != null && picture() != null }
     }
 
     private fun picture() = PageView::class.java.getDeclaredField("frame").apply { isAccessible = true }.get(stage.view<PageView>()) as Bitmap?
@@ -149,7 +152,7 @@ class BrowserPageTest {
         val before = viewers
         viewer!!.close(1011, "gone")
         stage.until("it is asked again") { viewers > before }
-        stage.turn(300)
+        stage.pass(600)
         stage.shot("b-reconnecting")
         assertFalse("the last picture is still there: ${stage.words()}", stage.sees("Connecting"))
         draw()
@@ -172,7 +175,9 @@ class BrowserPageTest {
         val before = viewers
         viewer!!.close(1011, "gone")
         stage.until("it says so") { stage.sees("Input is paused until the page is back.") }
-        stage.turn(3_000)
+        // The new stream has nothing to show yet, however long that goes on.
+        stage.until("it is asked again") { viewers > before }
+        stage.pass(3_000)
         stage.shot("b-paused")
         assertTrue("whose page it is: ${stage.words()}", stage.sees("shop.example.com"))
         assertFalse("nothing covers the page: ${stage.words()}", stage.sees("Connecting to the browser"))
@@ -182,7 +187,6 @@ class BrowserPageTest {
         stage.turn(100)
         assertEquals("input is paused indeed", emptyList<JsonObject>(), of("mouse"))
         assertEquals(place, view.width to view.height)
-        stage.until("it is asked again") { viewers > before }
         draw()
         stage.until("the page listens again") { !stage.sees("Input is paused") }
         stage.turn(400)
@@ -249,6 +253,9 @@ class BrowserPageTest {
     fun `a page that never draws says so, and a new try shows it`() {
         draws = false
         open(wait = false)
+        stage.until("the stream") { viewer != null }
+        // It gives up after 15 seconds, by the page's clock.
+        stage.pass(15_000)
         stage.until("it says so", 20_000) { stage.sees("Reconnect") }
         stage.shot("b-slow")
         draws = true
@@ -262,17 +269,17 @@ class BrowserPageTest {
         control("agent")
         viewer!!.send("""{"type":"pointer","phase":"click","x":200,"y":300,"sequence":1}""")
         stage.until("who acts") { stage.sees("Take control") }
-        stage.turn(200)
+        stage.pass(400)
         stage.shot("b-agent")
         control("you", ""","dialog":{"type":"prompt","message":"What should the new list be called?","defaultValue":"Groceries","dialogId":"d"}""")
         stage.until("the question") { stage.sees("What should the new list") }
-        stage.turn(300)
+        stage.pass(600)
         stage.shot("b-prompt")
         control("you")
         stage.until("it is gone") { !stage.sees("What should the new list") }
         viewer!!.send("""{"type":"selectMenu","id":"s","selectedIndex":1,"options":[{"label":"Express"},{"label":"Standard"},{"label":"Pickup","disabled":true}]}""")
         stage.until("the choice") { stage.sees("Standard") }
-        stage.turn(400)
+        stage.pass(800)
         stage.shot("b-select")
         stage.tap("Express")
         stage.until("the answer") { of("selectMenu").isNotEmpty() }
@@ -280,7 +287,7 @@ class BrowserPageTest {
         viewer!!.send("""{"type":"hostSetup","need":"libraries","command":"sudo npx t3 browser setup"}""")
         viewer!!.close(4503, "")
         stage.until("what is missing") { stage.sees("sudo npx t3 browser setup") }
-        stage.turn(300)
+        stage.pass(600)
         stage.shot("b-setup")
     }
 
@@ -303,7 +310,8 @@ class BrowserPageTest {
         val picker = phone.nextStartedActivityForResult.intent
         // The picker is a page of another app, so this one is out of sight until it is done.
         stage.leave()
-        stage.turn(1_000)
+        stage.until("the stream lets go") { asked == null }
+        stage.pass(1_000)
         meanwhile()
         val file = Uri.parse("content://files/list.csv")
         shadowOf(stage.activity.contentResolver).registerInputStream(file, "milk, eggs".byteInputStream())
@@ -314,8 +322,25 @@ class BrowserPageTest {
 
     @Test
     fun `a file chosen in Android's own picker reaches the page`() {
-        val sent = chooseFile()
-        stage.until("the file") { sent.isNotEmpty() }
+        // On resume another tab's close event can beat the list of open tabs.
+        val list = CountDownLatch(1)
+        val sent = try {
+            lateinit var page: PageView
+            val files = chooseFile {
+                page = stage.view<PageView>()
+                val answer = mac.answers.getValue("preview.list")
+                mac.answers["preview.list"] = { payload ->
+                    list.await(12, TimeUnit.SECONDS)
+                    answer(payload)
+                }
+                mac.answers["subscribePreviewEvents"] = { json("""{"type":"closed","threadId":"t","tabId":"2","revision":2,"serverEpoch":"e"}""") }
+            }
+            stage.until("the picker result reaches the original tab") { files.isNotEmpty() || !page.isAttachedToWindow }
+            assertTrue("Closing another tab discarded the original browser tab", page.isAttachedToWindow)
+            files
+        } finally {
+            list.countDown()
+        }
         assertTrue(sent.single(), "milk, eggs" in sent.single())
         stage.until("the question is gone") { !stage.sees("The page asks for a file.") && !stage.sees("Sending") }
         assertEquals(emptyList<String>(), stage.toasts)
@@ -325,10 +350,12 @@ class BrowserPageTest {
     fun `a file does not go to a later question of the page`() {
         val sent = chooseFile { asks = false }
         stage.until("the page is back") { viewers == 2 }
-        stage.turn(2_500)
+        stage.until("nobody asks for the file any more") { stage.toasts.isNotEmpty() }
         askForFile()
         stage.until("it asks") { stage.sees("The page asks for a file.") }
-        stage.turn(1_000)
+        stage.pass(1_000)
+        // Whatever was sent would have come by now.
+        stage.turn(200)
         assertEquals(emptyList<String>(), sent)
         assertEquals(listOf("Couldn’t send the files."), stage.toasts)
     }
@@ -364,14 +391,14 @@ class BrowserPageTest {
         assertFalse("one that was open before stays quiet: ${stage.words()}", stage.sees("Orders"))
         event(2, raised("2", "Orders"))
         stage.until("the first") { stage.sees("Orders") && asked.lastOrNull() == "2" }
-        stage.turn(400)
+        stage.pass(800)
         event(3, raised("3", "Basket"))
         stage.until("the next") { stage.sees("Basket") && asked.last() == "3" }
         assertFalse("${stage.words()}", stage.sees("Orders"))
-        stage.turn(400)
+        stage.pass(800)
         stage.tap(stage.words().first { "Basket" in it })
         assertEquals("3", (stage.opened.last() as Route.Browser).tabId)
-        stage.turn(600)
+        stage.pass(1_200)
         assertFalse("it goes when it was opened", stage.sees("Basket"))
     }
 
@@ -381,7 +408,7 @@ class BrowserPageTest {
         stage.shot("b-large-light-rtl")
         control("another-viewer")
         stage.until("who acts") { stage.sees("Take control") }
-        stage.turn(300)
+        stage.pass(600)
         stage.shot("b-other-large-light-rtl")
     }
 

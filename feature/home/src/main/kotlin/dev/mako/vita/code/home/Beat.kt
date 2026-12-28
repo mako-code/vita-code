@@ -3,7 +3,6 @@ package dev.mako.vita.code.home
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -35,9 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalConfiguration
@@ -53,7 +48,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -66,6 +60,7 @@ import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.onward
+import dev.mako.vita.code.ui.tickingTime
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.menu.OriginPart
 import dev.mako.vita.code.ui.menu.menuPart
@@ -74,6 +69,7 @@ import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.uncovered
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.strand.of
+import dev.mako.vita.code.ui.StepTrack
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.formatDuration
@@ -287,38 +283,14 @@ private fun Running(since: Long, color: Color, clock: () -> Long, fine: Boolean)
     // The longest it says before and after the first hour. The name beside it keeps its lines while it counts. With large text none is beside it.
     val beside = fine && LocalDensity.current.fontScale < LargeText
     val room = remember(beside, LocalConfiguration.current) { if (beside) listOf(3_599_000L, 86_340_000L).map(::formatDuration) else emptyList() }
-    Figures(if (fine) formatDuration(seconds * 1000) else sayElapsed(seconds), Vita.type.value.copy(fontWeight = FontWeight(500)), up = true, color = color, clock = true, room = room, on = Vita.colors.raised)
+    Figures(if (fine) tickingTime(seconds * 1000) else sayElapsed(seconds), Vita.type.value.copy(fontWeight = FontWeight(500)), up = true, color = color, clock = true, room = room, on = Vita.colors.raised)
 }
 
-/** So many steps are told apart. More would be splinters, so they become one line with a share. */
-internal const val MostSteps = 8
-
-/** The agent's own list: what is done, the step it is at, and what is still to come. */
+/** The agent's own list, using the same scale as the conversation. */
 @Composable
 internal fun StepsBar(plan: PlanProgress, works: Boolean, modifier: Modifier = Modifier) {
     val words = stringResource(R.string.home_spoken_steps, plan.done, plan.total)
-    val color = if (works) Vita.of(ThreadStatus.Working) else Vita.colors.faint
-    val quiet = Vita.colors.ink.copy(alpha = 0.12f)
-    val done = animateFloatAsState(plan.done / plan.total.toFloat(), Springs.settle(), label = "steps")
-    Spacer(
-        modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = words }.drawBehind {
-            val pieces = if (plan.total > MostSteps) 1 else plan.total
-            val gap = 4.dp.toPx()
-            val wide = (size.width - gap * (pieces - 1)) / pieces
-            val round = CornerRadius(size.height / 2)
-            fun piece(from: Float, share: Float, ink: Color, alpha: Float = 1f) {
-                val long = wide * share
-                drawRoundRect(ink, Offset(if (layoutDirection == LayoutDirection.Ltr) from else size.width - from - long, 0f), Size(long, size.height), round, alpha = alpha)
-            }
-            for (index in 0..<pieces) {
-                val from = index * (wide + gap)
-                val here = (done.value * pieces - index).coerceIn(0f, 1f)
-                piece(from, 1f, quiet)
-                if (pieces == plan.total && index == plan.done) piece(from, 1f, color, 0.36f)
-                if (here > 0f) piece(from, here, color)
-            }
-        },
-    )
+    StepTrack(plan.done, plan.total, works, modifier.semantics { contentDescription = words })
 }
 
 /** Seconds since then, looked at again whenever the words for them would change. */
@@ -365,32 +337,29 @@ internal class Doing(val now: String?, val plan: PlanProgress?)
 @Composable
 internal fun doing(row: ThreadRow, parts: HomeParts, ends: Boolean = false): Doing? {
     if (row.status?.kind != ThreadStatus.Working && !ends) return null
+    val runId = row.runId ?: return null
     val smart = parts.store.graph.smart
     val facts = parts.store.facts
     val thread = remember(row.key) { ThreadKey(row.environmentId, row.threadId) }
     val owner = LocalLifecycleOwner.current
-    val since = row.status?.since
-    val last = remember { arrayOf<String?>(null) }
-    if (parts.ui.awake && !ends) LaunchedEffect(thread, since, owner) {
+    if (parts.ui.awake && !ends) LaunchedEffect(thread, runId, owner) {
         // Every word of every agent comes through here, so nobody listens while the app is out of sight.
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             // Rows that only pass by while the list is scrolled ask nothing.
             delay(250)
             val stop = smart.follow(thread)
-            val job = facts.follow(thread.environmentId, thread.threadId, row.key, row.status?.since)
+            val job = facts.follow(thread.environmentId, thread.threadId, row.key, runId)
             try {
                 awaitCancellation()
             } finally {
-                last[0]?.let { facts.keep(row.key, since, it) }
                 stop()
                 job.cancel()
             }
         }
     }
-    val plan = facts.plan(row.key)
-    // The step of its list says it best. Without one the agent's own words do.
-    val now = smart.progress(thread)?.current ?: plan?.current ?: facts.says(row.key, since.takeIf { !ends })
-    if (now != null) SideEffect { last[0] = now }
-    val kept = if (now == null || plan == null) facts.kept(row.key, since) else null
-    return Doing(now ?: kept?.said, plan ?: kept?.takeIf { it.total > 0 }?.let { PlanProgress(it.done, it.total, null) })
+    val work = facts.progress[row.key, runId]
+    val plan = work?.plan
+    val line = smart.progress(thread, runId)
+    val summary = if (work == null) line else line?.at(plan?.position)
+    return Doing(summary?.current ?: plan?.current ?: work?.said, plan)
 }

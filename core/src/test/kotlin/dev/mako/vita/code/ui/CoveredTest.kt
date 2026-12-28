@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,10 +47,17 @@ class CoveredTest {
     private var under = { false }
     private lateinit var room: Showroom
 
-    private fun room(first: @Composable () -> Unit) = Showroom {
+    private fun room(first: @Composable (() -> Boolean) -> Unit) = Showroom {
         Stand(true) {
             stage = rememberStage()
-            StageHost(stage, root = { CompositionLocalProvider(LocalTabShown provides shown) { Box(Modifier.fillMaxSize()) { first() } } }) { page -> if (page == "low") under = LocalCovered.current; Box(Modifier.fillMaxSize()) { if (page == "chat") FaceTile(null, 40.dp, going = Going.Works, key = "somebody at work") } }
+            StageHost(stage, root = { isCovered ->
+                CompositionLocalProvider(LocalTabShown provides shown) { Box(Modifier.fillMaxSize()) { first(isCovered) } }
+            }) { page ->
+                if (page == "low") under = LocalCovered.current
+                Box(Modifier.fillMaxSize()) {
+                    if (page == "chat") FaceTile(null, 40.dp, going = Going.Works, key = "somebody at work")
+                }
+            }
         }
     }.also { room = it }
 
@@ -59,18 +67,18 @@ class CoveredTest {
     fun `the same thread at work on the page above does not have the first page drawn`() {
         room { FaceTile(null, 40.dp, Modifier.drawBehind { drawn++ }, Going.Works, "somebody at work") }
         room.millis(200)
-        room.picture()
+        room.draw()
         stage.push("chat")
         room.millis(1_500)
-        room.picture()
+        room.draw()
         assertTrue("the thread goes on up there", room.moves)
         val before = drawn
-        repeat(20) { room.frames(2); room.picture() }
+        repeat(20) { room.frames(2); room.draw() }
         assertTrue("drawn ${drawn - before} times", drawn - before <= 1)
         stage.pop()
         room.millis(1_500)
         val after = drawn
-        repeat(20) { room.frames(2); room.picture() }
+        repeat(20) { room.frames(2); room.draw() }
         assertTrue("and goes on once it is seen: ${drawn - after}", drawn - after > 15)
     }
 
@@ -98,10 +106,19 @@ class CoveredTest {
 
     @Test
     fun `a page that lies under another one knows it, too`() {
-        room { }
+        val covered = mutableListOf<Boolean>()
+        room { isCovered ->
+            val hidden = isCovered()
+            SideEffect { covered.add(hidden) }
+        }
+        room.frames(4)
+        assertFalse(covered.last())
+        covered.clear()
         stage.push("low")
         room.millis(1_500)
         assertFalse("it is in front", under())
+        assertTrue("the first page is covered", covered.last())
+        assertTrue("opening recomposed the page ${covered.size} times", covered.size <= 4)
         stage.push("page")
         room.frames(4)
         assertFalse("it is still seen", under())
@@ -110,6 +127,13 @@ class CoveredTest {
         stage.pop()
         room.frames(4)
         assertFalse("some of it is seen again", under())
+        assertTrue("the first page is still covered", covered.last())
+        room.millis(1_500)
+        covered.clear()
+        stage.pop()
+        room.millis(1_500)
+        assertFalse(covered.last())
+        assertTrue("closing recomposed the page ${covered.size} times", covered.size <= 4)
     }
 
     /** Only its life, which is what asks for frames. */

@@ -173,7 +173,9 @@ fun HomePane(padding: PaddingValues) {
         val at = snapshotFlow { latest.value.takeIf { it.state.openThread == returning }?.placeOf(returning) }.first { it != null } ?: return@LaunchedEffect
         val shown = list.layoutInfo.visibleItemsInfo.find { it.key == returning }
         if (shown == null || shown.offset < ui.toolsHeight || shown.offset + shown.size > list.layoutInfo.viewportEndOffset) {
-            list.scrollToItem(at, if (at > (latest.value.placeOf(Tools) ?: at)) -ui.toolsHeight else 0)
+            // Opening a link can also replace the board in this composition. Forcing a measure
+            // from this effect re-enters a row before Compose applies it. Anchor the next layout.
+            list.requestScrollToItem(at, if (at > (latest.value.placeOf(Tools) ?: at)) -ui.toolsHeight else 0)
         }
     }
     LaunchedEffect(frame.wish, front) {
@@ -247,13 +249,13 @@ private suspend fun grant(wish: HomeWish, store: HomeStore, ui: HomeUi, list: La
             store.filter { HomeFilter(wish.environmentId.takeIf { project == null }, project) }
         }
         HomeWish.Threads -> withTimeoutOrNull(4_000) {
-            snapshotFlow { page().placeOf(Tools) }.first { it != null }?.let { list.scrollToItem(it) }
+            snapshotFlow { page().placeOf(Tools) }.first { it != null }?.let { list.requestScrollToItem(it) }
         }
         HomeWish.Settled -> withTimeoutOrNull(4_000) {
             store.sections { it.copy(shelves = it.shelves + ThreadSection.Settled) }
             val shelf = snapshotFlow { page().items.find { it is HomeItem.Shelf && it.section == ThreadSection.Settled && it.open } }.first { it != null }
             // Below the field, which stays at the upper edge.
-            shelf?.let { page().placeOf(it.key) }?.let { list.scrollToItem(it, -ui.toolsHeight) }
+            shelf?.let { page().placeOf(it.key) }?.let { list.requestScrollToItem(it, -ui.toolsHeight) }
         }
     }
 }
@@ -300,13 +302,11 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
     }
     val question = opened?.takeIf { it in asks } ?: asks.firstOrNull()
     SideEffect { opened = question }
-    // Cards in flight stand alone. The others close ranks as if those had already gone.
-    val now = remember(items, flying) { items.mapNotNull { (it as? HomeItem.Board)?.row }.filter { it.section == BoardSection.Now && it.key !in flying } }
-    val shines = now.any { it.entry.works || it.leaves }
     ForgottenFlights(flights)
     val tinted by prefs.state(DevicePrefs.groupTint)
     val tints = remember(items, tinted) { if (tinted) groupTints(items) else emptyMap() }
     val keys = remember(items) { items.map { it.key } }
+    // Cards in flight stand alone. The others close ranks as if those had already gone.
     val all = remember(items, flying) {
         val places = cardPlaces(items) { it.inCard }.toMutableList()
         if (flying.isNotEmpty()) for (section in BoardSection.entries) {
@@ -315,6 +315,18 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
             for (at in own) places[at] = if (items[at].key in flying) CardPlace(true, true) else CardPlace(at == landed.first(), at == landed.last())
         }
         places
+    }
+    // The light belongs to the first card below the wave, whatever the section. A row in flight
+    // draws its own background until it lands. Use the same membership for drawing and fading.
+    val reflected = remember(keys, all, flying) {
+        buildSet {
+            for ((index, key) in keys.withIndex()) {
+                val place = all[index] ?: continue
+                if (key in flying) continue
+                add(key)
+                if (place.last) break
+            }
+        }
     }
     val cards = rememberListCards(keys, all, CardRound, animated = !fold.moving)
     val selecting = ui.selected != null
@@ -345,7 +357,7 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
     TourReaches(TourSpot.Answer, list) { items.indexOfFirst { it is HomeItem.Board && it.row.asks }.let { if (it < 0) it else it + page.begins } }
     // What comes in fades where nothing solid uncovers it, except on the first look.
     val last = remember { arrayOfNulls<Set<String>>(1) }
-    val fades = remember(keys, all) { fading(last[0], keys, all, now.mapTo(HashSet()) { it.key }) }
+    val fades = remember(keys, all, reflected) { fading(last[0], keys, all, reflected) }
     SideEffect { if (items.isNotEmpty()) last[0] = keys.toHashSet() }
     val density = LocalDensity.current
     // Asked for while the list measures. So the last action is clear of the bar in the same pass in which that gets its height.
@@ -366,18 +378,23 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
             if (page.separateFilter) item(key = "narrowed", contentType = "narrowed") { Narrowed(state, dimmed.settling(this), showAll) }
             fun rows(from: Int, end: Int) = itemsIndexed(items.subList(from, end), key = { _, item -> item.key }, contentType = { _, item -> item::class }) { index, item ->
                 val at = all[from + index]
+                val reflects = item.key in reflected
+                val body = fold.body(item.key)
                 val card = if (item.isPinned || item is HomeItem.Board) page.cards[item.key] else null
                 val access = if (card == null || spotlight != null && item.key != spotlight) dimmed else Modifier
                 val modifier = access.then(fold.modifier(this, item.key in fades))
                 if (card != null && at != null) {
                     val row = (item as? HomeItem.Board)?.row ?: BoardRow(card.entry, card.entry.section)
                     val folded = row.asks && item.key != question
-                    BoardCard(card, row, at, parts, flights, cards, modifier, folded, pinned = item.isPinned, body = fold.body(item.key)) { opened = item.key }
+                    BoardCard(card, row, at, parts, flights, cards, modifier, folded, reflects, body) { opened = item.key }
                 } else {
                     val choice = if (selecting) page.members[item.key]?.let { GroupChoice.of(it, ui.selected.orEmpty()) } else null
                     if (item is HomeItem.Label && item.sharesFilter) {
-                        Narrowed(state, modifier.then(fold.body(item.key)), showAll, item, choice) { toggle(item) }
-                    } else Item(item, fold.place(item.key, at), cards, parts, modifier, tints[item.key], item is HomeItem.Row && item.row.tiled(parts.layout, selecting, bare), state, fold.body(item.key), choice) { toggle(item) }
+                        Narrowed(state, modifier.then(body), showAll, item, choice) { toggle(item) }
+                    } else {
+                        val tiled = item is HomeItem.Row && item.row.tiled(parts.layout, selecting, bare)
+                        Item(item, fold.place(item.key, at), cards, parts, modifier, tints[item.key], tiled, state, body, choice, reflects) { toggle(item) }
+                    }
                 }
             }
             val tools = keys.indexOf(Tools)
@@ -390,14 +407,17 @@ internal fun HomeList(parts: HomeParts, page: HomePage, flights: Flights, list: 
             }
         }
         // Until there is something to see nothing fades in.
-        if (items.isNotEmpty()) CardSurface(cards, list, now.firstOrNull()?.key, shines)
+        if (items.isNotEmpty()) CardSurface(cards, list, reflected.firstOrNull(), shine = reflected.isNotEmpty())
     }
 }
 
 /** One thing of the list below the search. */
 @Composable
-private fun Item(item: HomeItem, at: CardPlace?, cards: ListCards, parts: HomeParts, settling: Modifier, tint: String?, tiled: Boolean, state: HomeState, body: Modifier, choice: GroupChoice?, toggle: () -> Unit) {
-    val card = settling.onCard(cards, item.key, at, item !is HomeItem.Row || tiled).then(body).groupTint(tint)
+private fun Item(
+    item: HomeItem, at: CardPlace?, cards: ListCards, parts: HomeParts, settling: Modifier, tint: String?, tiled: Boolean,
+    state: HomeState, body: Modifier, choice: GroupChoice?, reflects: Boolean, toggle: () -> Unit,
+) {
+    val card = settling.onCard(cards, item.key, at, item !is HomeItem.Row || tiled, clear = reflects).then(body).groupTint(tint)
     when (item) {
         is HomeItem.Label -> SectionHead(item.text, item.count, item.open, settling.then(body), choice, toggle)
         HomeItem.Room -> Spacer(settling.height(16.dp))

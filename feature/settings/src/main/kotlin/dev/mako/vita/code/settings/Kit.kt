@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -90,6 +91,7 @@ import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.theme.Vita
+import kotlinx.coroutines.flow.first
 
 /** Where the words of a row begin, from the edge of its card. */
 internal val RowEdge = 20.dp
@@ -114,13 +116,19 @@ internal fun SettingPage(
 /** [content] for a [list], which comes to rest with the row the page was opened for in sight. [above] items stand before the first part. */
 @Composable
 internal fun aimed(list: LazyListState, above: Int, content: LazyListScope.() -> Unit): LazyListScope.() -> Unit {
-    val keys = remember { ArrayList<Any?>() }
-    val aim = LocalAim.current
-    if (aim != null) LaunchedEffect(aim) {
-        // A computer may still have to say what there is to set. A part that each computer has its own of ends with the id of one.
-        val at = framesUntil { keys.indexOfFirst { it == aim.spot.section || it is String && it.startsWith("${aim.spot.section}:") }.takeIf { it >= 0 } } ?: return@LaunchedEffect
+    val aim = LocalAim.current ?: return content
+    val keys = remember(aim) { ArrayList<Any?>() }
+    LaunchedEffect(aim) {
+        // A setting can appear much later, after a switch or a reply from a computer.
+        // Wait for a layout that contains it without requesting frames in the meantime.
+        val section = aim.spot.section
+        val at = snapshotFlow {
+            if (list.layoutInfo.totalItemsCount == 0) -1 else keys.indexOfFirst {
+                it == section || it is String && it.startsWith("$section:")
+            }
+        }.first { it >= 0 }
         // The first part is in sight with what stands above it.
-        if (at > 0) list.scrollToItem(at + above)
+        if (at > 0) list.requestScrollToItem(at + above)
     }
     return {
         keys.clear()

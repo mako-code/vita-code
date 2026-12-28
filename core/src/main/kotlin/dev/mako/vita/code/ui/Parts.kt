@@ -151,16 +151,26 @@ fun Button(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.Primar
     }
 }
 
+/** Only the currently visible value belongs to a running clock. */
+@Composable
+fun tickingTime(elapsedMs: Long): String {
+    val seconds = elapsedMs.coerceAtLeast(0) / 1_000
+    return remember(seconds, LocalConfiguration.current) {
+        dev.mako.vita.protocol.formatDuration(seconds * 1_000, ticking = true)
+    }
+}
+
 @Composable
 fun Ticking(since: Long, color: Color = Vita.colors.iris, clock: () -> Long = System::currentTimeMillis) {
-    var now by remember { androidx.compose.runtime.mutableLongStateOf(clock()) }
+    var now by remember(since) { androidx.compose.runtime.mutableLongStateOf(clock()) }
     WhileSeen(since) {
         while (true) {
             now = onward(now, clock())
-            kotlinx.coroutines.delay(1_000 - (now - since).mod(1_000L))
+            val interval = if (now - since < 3_600_000) 1_000L else 60_000L
+            kotlinx.coroutines.delay(interval - (now - since).mod(interval))
         }
     }
-    Text(dev.mako.vita.protocol.formatDuration((now - since).coerceAtLeast(0)), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = color)
+    Text(tickingTime(now - since), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = color, maxLines = 1)
 }
 
 /** Lists ask for the same few spans again with every update, and Android builds a whole formatter for each. */

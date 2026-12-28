@@ -13,6 +13,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -61,6 +63,7 @@ import dev.mako.vita.code.data.QueuedChange
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.UploadRefusedException
 import dev.mako.vita.code.data.Uploads
+import dev.mako.vita.code.data.checkedModel
 import dev.mako.vita.code.data.followAsked
 import dev.mako.vita.code.data.followQuestions
 import dev.mako.vita.code.ui.Button
@@ -163,7 +166,8 @@ internal fun ThreadComposer(environmentId: String, threadId: String, states: Flo
     val scope = rememberCoroutineScope()
     val facts = remember(connection, threadId, states) {
         val history = ComposerHistory()
-        combine(states, connection.shell.map { it.threads[threadId] }.distinctUntilChanged(), connection.config) { state, shell, config -> Triple(state, shell, config) }
+        val row = connection.shell.map { it.threads[threadId] }.distinctUntilChanged(::sameWritingState)
+        combine(states, row, connection.config) { state, shell, config -> Triple(state, shell, config) }
             .conflate().map { (state, shell, config) -> factsOf(state, shell, config, System.currentTimeMillis(), history) }
             .distinctUntilChanged().flowOn(Dispatchers.Default)
             // Nobody types while the app is out of sight.
@@ -204,7 +208,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val starts = unseen.firstOrNull { it.startsThread }?.message ?: opening.value
     SideEffect { opening.value = starts }
     val projectId = shell?.projectId ?: starts?.place?.projectId
-    val project = remember(projectId, connection.shell.collectAsStateWithLifecycle().value.projects) { projectId?.let { connection.shell.value.projects[it] } }
+    // A word in any other conversation changes the shared shell. Only changes to this project
+    // and the title of a side chat's parent affect the field.
+    val workspace = connection.shell.collectAsStateWithLifecycle()
+    val project by remember(workspace, projectId) { derivedStateOf { projectId?.let { workspace.value.projects[it] } } }
     val cwd = shell?.worktreePath ?: project?.workspaceRoot
     val catalog = remember(config, projectId, cwd) { ModelCatalog.of(config, projectId, cwd) }
     val focus = remember { FocusRequester() }
@@ -220,10 +227,6 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     var pastedForCard by remember { mutableStateOf<PastedSecret?>(null) }
     var feedback by remember(threadId) { mutableStateOf<Feedback?>(null) }
 
-    // The thread can show a message before the answer to it is here.
-    val taken by graph.outbox.delivered.collectAsStateWithLifecycle()
-    LaunchedEffect(facts.messageIds, taken) { graph.outbox.seen(facts.messageIds) }
-
     val saved = shell?.modelSelection
     // Once the thread itself has the chosen model, later changes from other devices should show again.
     LaunchedEffect(saved, own.model) { if (own.model != null && own.model == saved) own.model = null }
@@ -233,10 +236,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val mode = knownMode ?: "full-access"
     val plan = own.plan ?: if (shell != null) shell.interactionMode == "plan" else starts?.plan == true
     val provider = catalog.provider(selection?.instanceId)
-    val boundTo = if (control.canSwitchProvider || !facts.hasRuns) null else shell?.providerInstanceId
+    val boundTo = if (control.canSwitchProvider || !facts.hasRuns) null else saved?.instanceId
     val problem = if (config == null) null else catalog.problem(selection)
-    val leaving by graph.outbox.entries.collectAsStateWithLifecycle()
-    val waiting = unseen.any { entry -> leaving.any { it.id == entry.id } }
+    // Acknowledged messages stay visible until the thread catches up. Only unsent ones are queued.
+    val waiting = remember(unseen) { unseen.count { it.taken == null } }
 
     // A message that comes back because it could not go out is felt, once.
     val known = remember(own) { arrayOf(own.notes) }
@@ -641,8 +644,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         val stopped = control.resumableRunId
         attempt {
             if (stopped != null) {
+                val selected = own.model?.let { connection.checkedModel(it, projectId) }
                 if (own.runtimeMode != null && own.runtimeMode != shell?.runtimeMode) connection.dispatch("thread.runtime-mode.set") { put("threadId", threadId); put("runtimeMode", mode) }
-                val fields = messageFields(UUID.randomUUID().toString(), "Continue where you left off.", emptyList(), emptyList(), own.model, null, continuationOf = stopped)
+                val fields = messageFields(UUID.randomUUID().toString(), "Continue where you left off.", emptyList(), emptyList(), selected?.invoke(), null, continuationOf = stopped)
                 connection.dispatch("message.dispatch") { put("threadId", threadId); fields.forEach { (name, value) -> put(name, value) } }
             }
             if (stopped == null || control.held) connection.dispatch("queue.resume") { put("threadId", threadId) }
@@ -653,11 +657,13 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     fun model(next: ModelSelection) {
         // It is meant for this chat. What new tasks begin with is decided where one is sent.
         draft.model = next
-        // Another account waits for the next message, because taking over a conversation is a step of its own.
+        // Compare with the saved choice. The last session may still belong to a different account.
         saving?.cancel()
-        if (edit == null && next.instanceId == shell?.providerInstanceId && next != saved) saving = graph.scope.launch(Dispatchers.Main) {
+        if (edit == null && next.instanceId == saved?.instanceId && next != saved) saving = graph.scope.launch(Dispatchers.Main) {
             // A slider passes many levels, and only the last one is meant.
             delay(350)
+            // Another device may already have selected a different account while the slider settled.
+            if (source.value.shell?.modelSelection != saved || own.model != next) return@launch
             val done = attempt { connection.dispatch("thread.model-selection.set") { put("threadId", threadId); put("modelSelection", WireJson.encodeToJsonElement(ModelSelection.serializer(), next)) } }
             if (!done) own.note(DraftNote.Kind.ModelNotSaved)
         }
@@ -667,18 +673,24 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val uploading = draft.files.any { uploads["${connection.id}/${it.id}"] is dev.mako.vita.code.data.Upload.Running }
     val primary = when {
         edit != null -> Primary.Save
-        !online || uploading || waiting -> Primary.Queue
+        !online || uploading || waiting > 0 -> Primary.Queue
         facts.approvals.isNotEmpty() -> Primary.Send
         control.running -> if (!control.canSteer || control.starting || followUp == FollowUp.Queue) Primary.Queue else Primary.Steer
         else -> Primary.Send
     }
     val idle = if (edit != null) null else if (control.running) Primary.Stop else if (control.canResume) Primary.Resume else null
 
-    val suggestion by produceState<Pair<String, String>?>(null, connection, threadId, config?.settings?.get("promptSuggestionsEnabled").bool(), facts.hasRuns) {
+    val life = LocalLifecycleOwner.current
+    val suggestion by produceState<Pair<String, String>?>(null, connection, threadId, config?.settings?.get("promptSuggestionsEnabled").bool(), facts.hasRuns, life) {
         value = null
-        if (config?.settings?.get("promptSuggestionsEnabled").bool() == true && facts.hasRuns) {
-            connection.follow("orchestration.subscribePromptSuggestion", buildJsonObject { put("threadId", threadId) }).collect { next ->
-                value = next.obj()?.let { row -> row["runId"].str()?.let { run -> row["text"].str()?.let { run to it } } }
+        if (config?.settings?.get("promptSuggestionsEnabled").bool() == true && facts.hasRuns) life.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                connection.follow("orchestration.subscribePromptSuggestion", buildJsonObject { put("threadId", threadId) }).collect { next ->
+                    value = next.obj()?.let { row -> row["runId"].str()?.let { run -> row["text"].str()?.let { run to it } } }
+                }
+            } catch (_: RpcException) {
+                // It is asked for again on every return, and by then the computer may refuse it.
+                value = null
             }
         }
     }
@@ -712,7 +724,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     // A side chat that asked something is where the user was sent. Once it has its answer, the way back is at hand.
     var answered by remember(threadId) { mutableStateOf(false) }
     LaunchedEffect(answering, answering.done) { if (answering.here && answering.done != null) answered = true }
-    val parent = shell?.lineage?.parentThreadId?.takeIf { shell.lineage.sideChat }?.let { connection.shell.collectAsStateWithLifecycle().value.threads[it] }
+    val parentId = shell?.lineage?.parentThreadId?.takeIf { shell.lineage.sideChat }
+    val parent by remember(workspace, parentId) { derivedStateOf { parentId?.let { workspace.value.threads[it]?.title } } }
     val requestChat = rememberWaiting(connection, threadId, facts, answering.done != null, shape.typing || own.focusAsked != 0).takeUnless { missing.value }
     // Swiping between chats while writing transfers focus to the message, never to an answer.
     if (requestChat != null && own.focusAsked != 0) SideEffect { requestChat.folded = true }
@@ -756,13 +769,19 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     }
     val key = remember(connection.id, threadId) { ThreadKey(connection.id, threadId) }
     // Whoever has begun to read a line can finish it, however quickly the work moves on.
-    val telling by produceState(graph.smart.progress(key), key) {
-        var since = 0L
-        snapshotFlow { graph.smart.progress(key) }.collectLatest { next ->
-            if (next == value) return@collectLatest
-            if (next != null && value != null) delay(since + StandsMs - SystemClock.uptimeMillis())
-            value = next
-            since = SystemClock.uptimeMillis()
+    val activeRun = control.activeRun
+    val telling by androidx.compose.runtime.key(key, activeRun?.id) {
+        produceState(activeRun?.let { graph.smart.progress(key, it.id) }) {
+            if (activeRun == null) return@produceState
+            var since = if (value == null) 0L else SystemClock.uptimeMillis()
+            snapshotFlow { graph.smart.progress(key, activeRun.id) }.collectLatest { next ->
+                if (next == value) return@collectLatest
+                if (next != null && value != null && next.position == value?.position) {
+                    delay(since + StandsMs - SystemClock.uptimeMillis())
+                }
+                value = next
+                since = SystemClock.uptimeMillis()
+            }
         }
     }
     val asks = missing.value || first != null || (facts.limit != null && !control.running)
@@ -817,8 +836,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         now.openQueue = { showQueue() }
         shape.free = !asks && offer == null && edit == null && own.notice == null && blocked == null && feedback == null && control.stop == null && may
     }
-    val summary = telling?.takeIf { !asks && control.running }?.let { NowLine(NowLine.Kind.Told, it.current) }
-    SideEffect { now.tells = summary != null }
+    val steps = now.steps?.takeIf { !asks && activeRun != null && it.plan.belongsTo(activeRun) }
+    // A step change takes effect even during the minimum reading time for a helper line.
+    val summary = if (asks || !control.running) null else telling?.at(steps?.plan?.position)?.let { NowLine(NowLine.Kind.Told, it.current) }
+        ?: steps?.plan?.current?.text?.takeIf { it.isNotBlank() }?.let { NowLine(NowLine.Kind.Working, it) }
     // What is asked of the user has the place of these lines.
     val line = now.line.takeIf { !asks }
     val queue = if (asks || queued == 0 || control.held) null else NowLine(NowLine.Kind.Queued, pluralStringResource(R.plurals.composer_queued, queued, queued))
@@ -835,56 +856,65 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         // An approval of a child stands where this thread's own requests do.
         CompositionLocalProvider(LocalRequestPlace provides requests) { above() }
         if (offer != null) MoveOffer(offer, moving, online && may)
-        AnimatedVisibility(
-            answered && parent != null && first == null && !shape.slim,
-            enter = fadeIn(Springs.quick()) + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
-        ) {
-            if (parent != null) StatusLine(stringResource(R.string.composer_side_chat_of, parent.title.ifBlank { stringResource(R.string.composer_thread) }), stringResource(R.string.composer_return), color = colors.ink, onDismiss = { answered = false }) {
+        DockNotices(shape, answered && parent != null && first == null, returnToChat = {
+            val title = parent
+            if (parentId != null && title != null) StatusLine(stringResource(R.string.composer_side_chat_of, title.ifBlank { stringResource(R.string.composer_thread) }), stringResource(R.string.composer_return), color = colors.ink, onDismiss = { answered = false }) {
                 answered = false
-                navigator.open(Route.Thread(connection.id, parent.id, parent.title))
+                navigator.open(Route.Thread(connection.id, parentId, title))
             }
+        }) {
+            StatusLines(
+                facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
+                catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
+                keepsAll, shape.typing || !draft.blank, waiting to online, connection.saved.label, feedback,
+                onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
+                onForceStop = {
+                    navigator.confirm(Language.resources.getString(R.string.composer_force_stop_the_agent), Language.resources.getString(R.string.composer_this_ends_its_processes_on_a_command, connection.saved.label), Language.resources.getString(R.string.composer_force_stop_2)) {
+                        scope.launch { attempt { connection.call("orchestration.forceStopThread", buildJsonObject { put("threadId", threadId); control.stopTarget?.let { put("runId", it) } }) } }
+                    }
+                },
+                onQueue = { openQueue() },
+                onEndEdit = { askToEndEdit() },
+                onMode = { own.runtimeMode = it },
+                onModel = { shape.settings.open(all = true) },
+                onGoal = { goal -> navigator.sheet { close -> GoalSheet(goal, provider?.driver, control.running, may, { scope.launch { command(it) } }, close) } },
+                onFeedbackDone = { feedback = null },
+                refused = refusedRun != null && !dismissed,
+                onBackgroundStop = if (canStopBackground && blocked != null) ({ askToStopBackground(blocked) }) else null,
+                onDismissRefusal = { dismissed = true },
+            )
         }
-        AnimatedVisibility(!shape.slim, enter = fadeIn() + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom)) { StatusLines(
-            facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
-            catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
-            keepsAll, shape.typing || !draft.blank, unseen.count { it.id in leaving.map { entry -> entry.id } } to online, connection.saved.label, feedback,
-            onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
-            onForceStop = {
-                navigator.confirm(Language.resources.getString(R.string.composer_force_stop_the_agent), Language.resources.getString(R.string.composer_this_ends_its_processes_on_a_command, connection.saved.label), Language.resources.getString(R.string.composer_force_stop_2)) {
-                    scope.launch { attempt { connection.call("orchestration.forceStopThread", buildJsonObject { put("threadId", threadId); control.stopTarget?.let { put("runId", it) } }) } }
-                }
-            },
-            onQueue = { openQueue() },
-            onEndEdit = { askToEndEdit() },
-            onMode = { own.runtimeMode = it },
-            onModel = { shape.settings.open(all = true) },
-            onGoal = { goal -> navigator.sheet { close -> GoalSheet(goal, provider?.driver, control.running, may, { scope.launch { command(it) } }, close) } },
-            onFeedbackDone = { feedback = null },
-            refused = refusedRun != null && !dismissed,
-            onBackgroundStop = if (canStopBackground && blocked != null) ({ askToStopBackground(blocked) }) else null,
-            onDismissRefusal = { dismissed = true },
-        ) }
 
+        // Changing the next message's account does not move the previous run's limit or its recovery actions.
+        val limited = facts.limit?.let { catalog.provider(it.instanceId) }
+        // Make room for account balances while picking. Restore recovery controls on dismissal.
+        val showLimit = facts.limit != null && !control.running && !shape.settings.shown
         AnimatedContent(
-            if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (facts.limit != null && !control.running) "limit" else null,
+            if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (showLimit) "limit" else null,
             transitionSpec = {
                 (HandedOver.come + expandVertically(Springs.spatial(), Alignment.Bottom)).togetherWith(HandedOver.leave + shrinkVertically(Springs.spatial(), Alignment.Bottom)).using(SizeTransform(clip = false) { _, _ -> Springs.spatial() })
             },
             label = "request",
         ) { key ->
             val shown = remember(key) { facts.pending.find { it.item.id == key } }
+            val limitAccount = if (key == "limit") limited?.name ?: stringResource(R.string.composer_this_account) else null
             val line = when {
                 key == "missing" -> stringResource(R.string.composer_this_threads_folder_is_gone)
-                key == "limit" -> stringResource(R.string.composer_reached_its_limit, provider?.name ?: stringResource(R.string.composer_this_account))
+                limitAccount != null -> stringResource(R.string.composer_reached_its_limit, limitAccount)
                 else -> null
             }
-            FoldsAway(line != null && (shape.typing || help.catchUp?.shape == CatchingUp.Shape.Open), line.orEmpty(), { keyboard?.hide(); help.catchUp?.fold() }) { when {
+            FoldsAway(
+                folded = line != null && (shape.typing || help.catchUp?.shape == CatchingUp.Shape.Open),
+                line = line.orEmpty(),
+                limitAccount = limitAccount,
+                onOpen = { keyboard?.hide(); help.catchUp?.fold() },
+            ) { when {
                 key == "missing" -> MissingFolderCard(connection, threadId, cwd.orEmpty(), may, missing::check)
-                key == "limit" -> facts.limit?.let { limit ->
+                limitAccount != null -> facts.limit?.let { limit ->
                     fun recover(build: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) = answering.run("limit") {
                         connection.dispatch("thread.metadata.update") { put("threadId", threadId); putJsonObject("limitRecovery") { put("runId", limit.runId); put("resetAt", limit.resetAt); build() } }
                     }
-                    LimitCard(limit, provider?.name ?: stringResource(R.string.composer_this_account), may, answering, { recover { put("autoResume", it) } }, { recover { put("snooze", it) } }) { navigator.sheet { UsageSheet(connection, provider) } }
+                    LimitCard(limit, limitAccount, may, answering, { recover { put("autoResume", it) } }, { recover { put("snooze", it) } }) { navigator.sheet { UsageSheet(connection, limited) } }
                 }
                 shown != null -> PendingRequest(
                     connection, threadId, shown, facts.approvals.size, may, answering, selection?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),
@@ -902,15 +932,19 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             MessageComposer(
                 draft, place, catalog, selection, boundTo, mode, plan, primary, idle, dock = shape, line = line, summary = summary, queue = queue, rest = rest,
                 now = { shown ->
-                    NowRow(shown, queued, shape.slim, tall = summary != null && !shape.slim, if (shape.slim || shown === rest?.line) null else ({ if (shown.kind == NowLine.Kind.Queued) openQueue() else onNow(it) }))
+                    if (!shape.slim && summary != null && shown !== rest?.line && shown.kind != NowLine.Kind.Queued) {
+                        LiveProgress(shown, steps, queued, onNow, now.openSteps)
+                    } else NowRow(shown, queued, shape.slim, if (shape.slim || shown === rest?.line) null else ({
+                        if (shown.kind == NowLine.Kind.Queued) openQueue() else onNow(it)
+                    }))
                 },
                 canSend = may && !leavingNow && !missing.value && (problem == null || !online || edit != null),
                 placeholder = when {
                     facts.approvals.any { it.request?.responseCapability?.get("supportsFeedback").bool() == true } -> stringResource(R.string.composer_say_why_not)
                     facts.approvals.isNotEmpty() -> stringResource(R.string.composer_decline_and_say_what_to_do_instead)
                     edit != null -> stringResource(R.string.composer_queued_message)
-                    control.running -> stringResource(R.string.composer_add_something_while_it_works)
-                    facts.hasRuns -> stringResource(R.string.composer_reply)
+                    control.running && LocalDensity.current.fontScale < 1.5f -> stringResource(R.string.composer_add_something_while_it_works)
+                    control.running || facts.hasRuns -> stringResource(R.string.composer_reply)
                     else -> stringResource(R.string.composer_ask_anything)
                 },
                 commands = commands,
@@ -981,6 +1015,28 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     }
 }
 
+/** Shrinking the editor changes which notices fit. Observe that here so the
+ * editor itself does not have to compose a second time on the next frame. */
+@Composable
+private fun ColumnScope.DockNotices(
+    shape: DockShape,
+    showReturn: Boolean,
+    returnToChat: @Composable () -> Unit,
+    notices: @Composable () -> Unit,
+) {
+    val expanded = !shape.slim
+    AnimatedVisibility(
+        showReturn && expanded,
+        enter = fadeIn(Springs.quick()) + expandVertically(Springs.spatial(), Alignment.Bottom),
+        exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
+    ) { returnToChat() }
+    AnimatedVisibility(
+        expanded,
+        enter = fadeIn() + expandVertically(Springs.spatial(), Alignment.Bottom),
+        exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
+    ) { notices() }
+}
+
 /** What happened to feedback about the agent itself. Both empty means it is on its way. */
 internal class Feedback(val id: String?, val error: String?)
 
@@ -999,8 +1055,8 @@ private fun SubagentBar(connection: EnvironmentConnection, facts: ThreadFacts, c
     val shell = facts.shell ?: return
     val name = catalog.model(shell.modelSelection)?.name ?: shell.modelSelection.model
     val parent = shell.lineage.parentThreadId
-    val threads by connection.shell.collectAsStateWithLifecycle()
-    val title = threads.threads[parent]?.title?.ifBlank { null }
+    val workspace = connection.shell.collectAsStateWithLifecycle()
+    val title = remember(workspace, parent) { derivedStateOf { workspace.value.threads[parent]?.title?.ifBlank { null } } }.value
     val running = facts.control.running
     Row(modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 24.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

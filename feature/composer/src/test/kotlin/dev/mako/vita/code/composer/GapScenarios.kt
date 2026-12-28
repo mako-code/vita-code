@@ -338,10 +338,11 @@ internal abstract class RewordingTest(private val name: String, look: String = "
                 last = seen
             }
             for ((index, answer) in move.answers.withIndex()) {
-                val rested = seams()
+                // Only a change that has the time to come to rest is compared with how it began.
+                val rested = if (move.every > 30) seams() else null
                 marks!!.rewording.begin(0, typed = move.typed && index > 0); draft.fill(0, answer)
                 turn(1); look("$index.0")
-                if (move.every > 30) same(rested, seams()).let { if (it < 0.985f) wrong += "${move.name} $index begins otherwise than it was: $it" }
+                if (rested != null) same(rested, seams()).let { if (it < 0.985f) wrong += "${move.name} $index begins otherwise than it was: $it" }
                 repeat(move.every) { turn(1); look("$index.${it + 1}") }
                 if (!move.typed) assertEquals("${move.name} $index", move.every < 30, marks!!.rewording.moves)
             }

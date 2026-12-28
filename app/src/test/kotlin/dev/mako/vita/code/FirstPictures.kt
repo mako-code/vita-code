@@ -38,7 +38,6 @@ import mockwebserver3.MockResponse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -52,7 +51,7 @@ import java.util.Locale
  * tour in one piece. VITA_FILM says how many pictures a second. Every picture is one frame of the app, so the film is as
  * smooth as the app is drawn and not as fast as this computer is.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class FirstPictures {
     protected val rate = System.getenv("VITA_FILM")?.toFloatOrNull()
@@ -190,7 +189,7 @@ class FirstFilms : FirstPictures() {
 }
 
 /** The two lines of the film in every language, on a usual phone and on a narrow one. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FilmTitlePictures {
     private fun titles(name: String) {

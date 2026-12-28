@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_film">시작 영상</string>
-    <string name="settings_film_detail">앱을 처음 열었을 때의 10초</string>
+    <string name="settings_film_detail">소개 영상 다시 보기</string>
 </resources>

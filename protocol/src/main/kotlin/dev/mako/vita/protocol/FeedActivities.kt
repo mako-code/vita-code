@@ -316,22 +316,22 @@ internal fun liveCallLabel(activity: FeedActivity, windowsHost: Boolean): String
     return commandlessCommandLabel(entry, status) ?: shortLabel(entry.lineOf(activity.detail) ?: activity.summary)
 }
 
-/**
- * Whether the next message, sent to [selection], starts an agent that has to be told what happened
- * so far. Agents that share their sessions carry on by themselves.
- */
-fun ThreadState.handsOverTo(selection: ModelSelection, providers: List<ServerProvider>): Boolean {
-    if (items.isEmpty()) return false
-    val kept = runs.filter { it.status != "rolled_back" }
-    val latest = kept.lastOrNull()
+/** The next message will transfer context to [selection] unless the two agents share sessions. */
+fun ThreadState.handoffTo(selection: ModelSelection, providers: List<ServerProvider>): ModelSwitch? {
+    if (items.isEmpty()) return null
+    val latest = runs.lastOrNull { it.status != "rolled_back" }
     // A session that starts from nothing gets nothing handed over. A scheduled one leaves the thread's own in place.
     if (latest != null && latest.freshContext && latest.startedAt == null && latest.status in setOf("preparing", "queued", "starting") &&
         items.none { it.type == "user_message" && it.runId == latest.id && it.scheduledTaskId != null }
-    ) return false
-    val from = kept.lastOrNull { it.startedAt != null || it.status == "starting" && it.contextHandoffId != null }?.modelSelection ?: return false
-    if (from.instanceId == selection.instanceId) return false
-    fun provider(id: String) = providers.find { it.instanceId == id }
-    val source = provider(from.instanceId)
-    val target = provider(selection.instanceId)
-    return source?.continuation == null || source.driver != target?.driver || source.continuation != target.continuation
+    ) return null
+    val from = runs.lastOrNull {
+        it.status != "rolled_back" && (it.startedAt != null || it.status == "starting" && it.contextHandoffId != null)
+    }?.modelSelection ?: return null
+    if (from.instanceId == selection.instanceId) return null
+    val source = providers.find { it.instanceId == from.instanceId }
+    val target = providers.find { it.instanceId == selection.instanceId } ?: return null
+    // The composer offers recovery instead of a handoff while this account can't receive messages.
+    if (!target.enabled || !target.installed || target.auth.status == "unauthenticated") return null
+    if (source?.continuation != null && source.driver == target.driver && source.continuation == target.continuation) return null
+    return ModelSwitch(from, selection)
 }

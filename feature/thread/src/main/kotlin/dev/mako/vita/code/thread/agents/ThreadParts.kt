@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -77,21 +78,43 @@ internal data class ThreadCore(
         val sent = if (sameTimes(state)) sent else buildMap {
             for (message in state.messages) if (message.role == "user") put(message.id, message.createdAt)
         }
-        // Some hosts send a completion with a link but no subagent record.
-        // Keep only the latest result for each child, never the surrounding messages.
+        val notices = completions(state.items)
+        if (this.loaded == loaded && runs === state.runs && subagents === state.subagents && this.sent === sent && notices == this.notices) return this
+        return ThreadCore(loaded, state.runs, state.subagents, sent, notices)
+    }
+
+    // Some hosts send a completion with a link but no subagent record.
+    private fun TurnItem.child(): String? {
+        if (type != "notification" || outcome !in terminalOutcomes) return null
+        val link = source.obj() ?: return null
+        val kind = link["kind"].str()
+        if (kind != "delegated_task" && kind != "subagent") return null
+        return link["childThreadId"].str()?.takeIf { it.isNotBlank() }
+    }
+
+    /** Streaming edits leave completed agent notices alone. Compare their identities in order
+     * so we can reuse the index without keeping the rest of the conversation. */
+    private fun completions(items: List<TurnItem>): Map<String, TurnItem> {
+        if (sameNotices(items)) return notices
         var linked: MutableMap<String, TurnItem>? = null
-        for (item in state.items) {
-            if (item.type != "notification" || item.outcome !in terminalOutcomes) continue
-            val source = item.source.obj() ?: continue
-            val kind = source["kind"].str()
-            if (kind != "delegated_task" && kind != "subagent") continue
-            val child = source["childThreadId"].str()?.takeIf { it.isNotBlank() } ?: continue
+        for (item in items) {
+            val child = item.child() ?: continue
             if (linked == null) linked = LinkedHashMap()
             linked[child] = item
         }
-        val notices = linked.orEmpty()
-        if (this.loaded == loaded && runs === state.runs && subagents === state.subagents && this.sent === sent && notices == this.notices) return this
-        return ThreadCore(loaded, state.runs, state.subagents, sent, notices)
+        return linked.orEmpty()
+    }
+
+    private fun sameNotices(items: List<TurnItem>): Boolean {
+        if (notices.isEmpty()) return false
+        val previous = notices.values.iterator()
+        var next: TurnItem? = previous.next()
+        for (item in items) {
+            if (item.type != "notification") continue
+            if (item === next) next = if (previous.hasNext()) previous.next() else null
+            else if (item.child() != null) return false
+        }
+        return next == null
     }
 
     private companion object {
@@ -116,7 +139,12 @@ internal class Family(val threads: List<ThreadShell> = emptyList(), val complete
 internal data class AgentsNow(val loaded: Boolean, val tree: AgentTree, val threads: Map<String, ThreadShell>, val core: ThreadCore, val gone: Set<String>)
 
 @Immutable
-internal data class AgentList(val loaded: Boolean, val cards: List<AgentCard>, val running: Int)
+internal data class AgentList(val loaded: Boolean, val cards: List<AgentCard>, val running: Int) {
+    val people = if (cards.none { it.phases != null }) cards else buildList {
+        for (card in cards) card.eachAgent { add(it) }
+    }
+    val parked = people.count { it.parked }
+}
 
 /** What several parts of the open conversation read, worked out once and only while something shows it. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -147,6 +175,11 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
     /** The rows of this thread, as the thread list knows them. */
     val shell: StateFlow<ThreadShell?> = connection.shell.map { it.threads[host.threadId] }.shared(host.shell)
 
+    // Text deltas replace the state but retain the same thread metadata. Only forward a change
+    // to the header and archived-thread lookup, and keep the latest conversation out of both.
+    val metadata: StateFlow<JsonObject> = host.states.map { it.thread }
+        .distinctUntilChanged { a, b -> a === b }.shared(host.states.value.thread)
+
     private val family: Flow<Family> = connection.link.map { it == Link.Online }.distinctUntilChanged().transformLatest { online ->
         if (!online) return@transformLatest
         // Servers without families list every child, so absent already means gone.
@@ -171,7 +204,7 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
         var from: Family? = null
         val seen = HashSet<String>()
         val listed = connection.shell.map { shell -> shell.threads.filterValues { it.lineage.relationshipToParent == "subagent" && !it.lineage.sideChat } }.distinctUntilChanged()
-        combine(core, listed, read, removed) { core, listed, family, deleted ->
+        combine(core, listed, read, removed, connection.childOutcomes) { core, listed, family, deleted, outcomes ->
             if (family !== from) {
                 from = family
                 seen.clear()
@@ -186,7 +219,7 @@ internal class ThreadParts private constructor(private val host: ThreadHost) {
                     agent.childThreadId?.takeIf { it !in rows }?.let(::add)
                 }
             }
-            val tree = agentTree(host.threadId, core.runs, core.subagents, rows.values, family.complete, deleted)
+            val tree = agentTree(host.threadId, core.runs, core.subagents, rows.values, family.complete, deleted, outcomes)
             val threads = if (gone.isEmpty()) rows else rows.filterKeys { it !in gone }
             AgentsNow(core.loaded, tree, threads, core, gone)
         }.collect { send(it) }
@@ -260,4 +293,3 @@ internal suspend fun EnvironmentConnection.threadFamily(threadId: String): Famil
 
 /** Whether [id] is a machine this phone can talk to right now. */
 internal fun ThreadHost.reaches(id: String): Boolean = graph.environments.find(id)?.link?.value == Link.Online
-

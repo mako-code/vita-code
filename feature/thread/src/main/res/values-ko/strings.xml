@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">모든 단계 표시</string>
     <string name="thread_of_done">%2$s개 중 %1$s개 완료</string>
     <string name="thread_steps">단계</string>
-    <string name="thread_when_the_agent_writes_itself_a">에이전트가 단계 목록을 작성하면 여기에 표시됩니다.</string>
+    <string name="thread_past_steps">이전 단계</string>
+    <string name="thread_no_steps_for_request">이 요청에는 단계가 없습니다.</string>
     <string name="thread_done">완료</string>
     <string name="thread_in_progress">진행 중</string>
+    <string name="thread_step_last_progress">마지막 업데이트 당시 진행 중</string>
     <string name="thread_not_started">시작되지 않음</string>
     <string name="thread_subagent_of">%1$s의 서브에이전트</string>
     <string name="thread_no_project">프로젝트 없음</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">설정에서 소리 내어 읽기용 음성을 선택하세요.</string>
     <string name="thread_quote_action">인용</string>
     <string name="thread_read_from_here">여기부터 읽기</string>
-    <string name="thread_your_next_message_hands_this_conversation">다음 메시지를 보내면 이 대화가 %1$s(으)로 넘어갑니다.</string>
+    <string name="thread_next_message_to">다음 메시지는 %1$s에 전송됩니다.</string>
     <string name="thread_merge_waits">포크에서 보고가 왔습니다. 에이전트가 다음 메시지와 함께 읽습니다.</string>
     <string name="thread_show_fewer_agents">에이전트 간략히 보기</string>
     <string name="thread_jump_to_latest">최신으로 이동</string>
@@ -699,6 +701,7 @@
     <string name="thread_shared_request">공통 요청</string>
     <string name="thread_agents_active">진행 중</string>
     <string name="thread_agents_history">기록</string>
+    <string name="thread_no_agent_history">아직 작업을 마친 에이전트가 없습니다.</string>
     <string name="thread_agents_search">에이전트 검색</string>
     <string name="thread_agent_brief">작업 지침</string>
     <string name="thread_navigate">이동</string>

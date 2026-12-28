@@ -9,6 +9,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.testing.StandInMac
+import java.nio.ByteOrder
+import java.nio.IntBuffer
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -40,14 +42,26 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
     private val dp = phone.activity.resources.displayMetrics.density
     val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
     private val pixels = IntArray(root.width * root.height)
+    // Only green on the opaque page is measured. With tightly packed RGBA on
+    // little-endian hosts it is already in bits 8..15, even before conversion.
+    private val packed = if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN && picture.rowBytes == 4 * root.width) IntBuffer.wrap(pixels) else null
+    private var scratch = ByteArray(0)
+    private val lastInk = HashMap<String, ByteArray>()
 
+    // Keep every sample and its position, but share the immutable pixels of still text.
+    // Even when a line moves, its contents can be identical for all 120 frames.
     private fun sample(text: String, left: Int, top: Int, width: Int, height: Int): Words {
-        val samples = ByteArray(width * height)
+        val count = width * height
+        if (scratch.size < count) scratch = ByteArray(count)
+        val buffer = scratch
+        val stride = picture.width
         var at = 0
         for (y in top until top + height) {
-            val start = y * picture.width + left
-            for (i in start until start + width) samples[at++] = (pixels[i] ushr 8).toByte()
+            val start = y * stride + left
+            for (i in start until start + width) buffer[at++] = (pixels[i] ushr 8).toByte()
         }
+        val samples = lastInk[text]?.takeIf { it.size == count && java.util.Arrays.equals(it, 0, count, buffer, 0, count) }
+            ?: buffer.copyOf(count).also { lastInk[text] = it }
         return Words(text, top, width, height, samples)
     }
     private var ground = 0
@@ -68,7 +82,11 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
         val wide = root.width
         upper = from
         high = list.size.height
-        picture.getPixels(pixels, wide * from, wide, 0, from, wide, until - from)
+        if (packed == null) picture.getPixels(pixels, wide * from, wide, 0, from, wide, until - from)
+        else {
+            packed.rewind()
+            picture.copyPixelsToBuffer(packed)
+        }
         ground = pixels[wide * from + 2] ushr 8 and 255
         val inked = (from until until).count { y ->
             var marks = 0
@@ -103,9 +121,14 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
         if (bare.isNotEmpty()) out += "next to nothing on the page in ${bare.size} pictures (${bare.first().index} to ${bare.last().index}), ${bare.minOf { it.value.inked }} lines of $least"
         // Each text looks as at rest, more or less there, with nothing else in it.
         val over = ArrayList<Pair<Int, String>>()
+        // The first with its words and its size, as in the order they were drawn.
+        val rests = HashMap<Triple<String, Int, Int>, Words>()
+        rest.words.forEach { rests.putIfAbsent(Triple(it.says, it.wide, it.tall), it) }
         shots.forEachIndexed { at, shot ->
             for (one in shot.words) {
-                val still = rest.words.firstOrNull { it.says == one.says && it.wide == one.wide && it.tall == one.tall } ?: continue
+                val still = rests[Triple(one.says, one.wide, one.tall)] ?: continue
+                // All of it is there and nothing else, point by point. That is most pictures, and measuring them again would find no difference.
+                if (one.points.contentEquals(still.points)) continue
                 val there = there(one, still)
                 // What waits for its turn is not seen, and at its place there can still be what goes.
                 if (there < Seen) continue
@@ -213,15 +236,19 @@ abstract class TurnEnds {
                 if (way.up > 0) { eye.led = true; scroll(-way.up.toFloat()); eye.frames(70); eye.led = false }
                 val ending = Ending(this, way.up > 0)
                 val sheet = System.getenv("VITA_PICTURES")?.let { Sheet(ending.picture, "ends-${way.name}${if (still) "-still" else ""}") }
-                ending.look(answer); sheet?.add("before")
-                eye.doing = way.name; talk.ends()
-                if (way.held) Thread.sleep(300)
-                repeat(120) { at -> if (at == way.hangs) Thread.sleep(1_100); eye.frame(); ending.look(answer); if (at < 80 && at % 2 == 0) sheet?.add("$at") }
-                sheet?.save()
+                try {
+                    ending.look(answer); sheet?.add("before")
+                    eye.doing = way.name; talk.ends()
+                    if (way.held) Thread.sleep(300)
+                    repeat(120) { at -> if (at == way.hangs) Thread.sleep(1_100); eye.frame(); ending.look(answer); if (at < 80 && at % 2 == 0) sheet?.add("$at") }
+                    sheet?.save()
+                } finally {
+                    ending.picture.recycle()
+                    eye.close()
+                }
                 val found = ending.wrong()
                 println("ENDS ${way.name}${if (still) " still" else ""}: ${if (found.isEmpty()) "right" else found.joinToString("; ")} | ${ending.tells()}")
                 found.forEach { wrong += "${way.name}: $it" }
-                eye.close()
                 keyboard(0)
                 back(0)
                 animate(1_100)

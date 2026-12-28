@@ -106,13 +106,13 @@ internal class LeftSavingTest : StandInTest() {
         mac.thread("t", parts = queue("Old words"))
         thread(host, "t"); until("the queue") { sees("1 queued") }
         tap("1 queued"); until("the message") { sees("Old words") }; tap("Old words"); until("the box") { canTap(Save) }; turn(700)
-        mac.uploadDelayMs = 4_000
+        val up = holdUpload()
         val edit = graph.drafts.open(Drafts.edit(host.id, "t", "r2"))
         attach("note.txt", edit); edit.insert("New words"); turn(300)
         tap(Save); leave()
         assertTrue("it is still going up", mac.asked("queued-run.edit").isEmpty())
         // Whoever comes back meanwhile sees it as it was left.
-        thread(host, "t"); until("the edit") { sees(Save) }; assertFalse("it is on its way", canTap(Save))
+        thread(host, "t"); until("the edit") { sees(Save) }; assertFalse("it is on its way", canTap(Save)); up.countDown()
         until("it is saved") { mac.asked("queued-run.edit").size == 1 }
         val saved = mac.asked("queued-run.edit").single()
         assertTrue("New words" in saved["text"].str()!!); assertEquals("note.txt", attachmentsOf(saved).single()["name"].str())
@@ -189,19 +189,18 @@ internal class LeftAnswerTest : StandInTest() {
         tap("Next"); until("the third") { sees("Anything else?") }; turn(500); leave()
         thread(host, "t"); until("the last page") { sees("Anything else?") }
         val notes = graph.drafts.open(Drafts.question(host.id, "t", "a", "q3"))
-        mac.uploadDelayMs = 4_000
+        val up = holdUpload()
         notes.setText("See "); attach("note.txt", notes); turn(300)
         tap("Send answer"); leave()
         assertTrue("the file is still going up", mac.asked("runtime-request.respond").isEmpty())
         // Whoever comes back meanwhile can't send it twice.
-        thread(host, "t"); until("it is on its way") { sees("Sending") }; leave()
+        thread(host, "t"); until("it is on its way") { sees("Sending") }; leave(); up.countDown()
         until("it is answered") { mac.asked("runtime-request.respond").isNotEmpty() }
         val said = mac.asked("runtime-request.respond").single()["answers"].obj()!!
         assertEquals("Loud", said["q1"].str()); assertEquals(listOf("Head", "Side"), said["q2"].arr()!!.map { it.str() })
         until("nothing is kept") { Drafts.question(host.id, "t", "a", "q1").let { graph.drafts.open(it).chosen.isEmpty() } }
 
         // Refused with nobody there: it is said where they are, and what was ticked stays.
-        mac.uploadDelayMs = 0
         val left = CountDownLatch(1)
         mac.answers["runtime-request.respond"] = { left.await(); throw Refusal("OrchestrationDispatchError", "Not now") }
         mac.thread("t", parts = ask("b")); thread(host, "t"); until("the next question") { sees("Which design?") }; turn(700)

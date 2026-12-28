@@ -89,8 +89,17 @@ class DeviceFramesTest {
 
     @Test
     fun `splits text by its size in bytes`() {
-        val pieces = AndroidDeviceInput.text("€".repeat(101))
-        assertEquals(2, pieces.size)
+        fun pieces(text: String) = AndroidDeviceInput.text(text).map { message ->
+            val json = WireJson.parseToJsonElement(message).obj()!!
+            assertEquals(setOf("type", "text"), json.keys)
+            assertEquals("text", json["type"].str())
+            json["text"].str()!!
+        }
+        assertEquals(listOf("€".repeat(100), "€"), pieces("€".repeat(101)))
+        assertEquals("exactly full", listOf("a".repeat(300)), pieces("a".repeat(300)))
+        assertEquals("two bytes each", listOf("é".repeat(150), "é"), pieces("é".repeat(151)))
+        assertEquals("a pair of surrogates stays whole", listOf("a" + "😀".repeat(74), "😀b"), pieces("a" + "😀".repeat(75) + "b"))
+        assertEquals(emptyList<String>(), pieces(""))
         assertEquals(0x1f to true, SimulatorInput.usage('@'))
         assertEquals(0x38 to true, SimulatorInput.usage('?'))
         assertEquals(null, SimulatorInput.usage('é'))

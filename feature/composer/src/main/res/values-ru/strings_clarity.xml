@@ -10,14 +10,14 @@
     <string name="composer_recent_models">Недавние</string>
     <string name="composer_other_models">Другие модели</string>
     <string name="composer_applies_task">Изменения действуют для этой задачи.</string>
-    <string name="composer_applies_next">Изменения действуют со следующего сообщения, а не для текущего запуска.</string>
+    <string name="composer_applies_next">Изменения вступят в силу со следующего сообщения.</string>
     <string name="composer_applies_queued">Параметры модели действуют для этого сообщения в очереди. Разрешения и планирование действуют со следующего сообщения.</string>
     <string name="composer_reset_overrides">Сбросить</string>
     <string name="composer_changed_from">Было: %1$s</string>
     <string name="composer_show_changes">Показать изменения</string>
     <string name="composer_original">Исходный</string>
     <string name="composer_suggested">Предложенный</string>
-    <string name="composer_apply">Применить</string>
+    <string name="composer_use_suggestion">Принять правку</string>
     <string name="composer_use_original">Вернуть исходный</string>
     <string name="composer_mode_words">Речь в текст</string>
     <string name="composer_mode_sound">Аудиовложение</string>

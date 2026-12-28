@@ -166,14 +166,17 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     HoldsOpening(!ready && readError == null)
     val loaded by remember(host) { derivedStateOf { view.value.loaded } }
     val live by remember(host) { derivedStateOf { view.value.live } }
-    val tasks by remember(host) { derivedStateOf { view.value.tasks } }
     val now = remember(host) { NowState() }
     val words = rememberLinkWords(host, loaded, here)
     val phase by host.session.phase.collectAsStateWithLifecycle()
     val link by host.connection.link.collectAsStateWithLifecycle()
-    val shell by remember(host) { host.connection.shell.map { it.threads[host.threadId] }.distinctUntilChanged() }.collectAsStateWithLifecycle(host.shell)
+    val shell by host.parts.shell.collectAsStateWithLifecycle()
     // What is archived is in no list. Before the list is there this would be older than it.
-    val unlisted by remember(host) { combine(host.states, host.connection.shell) { state, list -> if (list.live && host.threadId !in list.threads) host.unlisted(state) else null }.distinctUntilChanged().flowOn(Dispatchers.Default) }.collectAsStateWithLifecycle(null)
+    val unlisted by remember(host) {
+        val missing = host.connection.shell.map { it.live && host.threadId !in it.threads }.distinctUntilChanged()
+        combine(host.parts.metadata, missing) { thread, absent -> if (absent) host.unlisted(thread) else null }
+            .distinctUntilChanged().flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(null)
     val unsent by remember(host) { graph.outbox.unseen(host.environmentId, host.threadId) }.collectAsStateWithLifecycle(emptyList())
     var lit by remember(host) { mutableStateOf<String?>(null) }
 
@@ -210,15 +213,15 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
             navigator.toast(say(R.string.thread_that_message_isnt_in_this_thread))
         } else {
             show(key)
-            lit = entryId
+            lit = model.view.value.ownerOf(key)
             delay(1_600)
             lit = null
         }
     }
     fun jumpTo(line: String) = scope.launch {
-        val at = view.value.run { indexOf(line)?.let(lines::get) } ?: return@launch
+        val owner = view.value.ownerOf(line) ?: return@launch
         show(line)
-        lit = keyOwner(at)
+        lit = owner
         delay(1_600)
         lit = null
     }
@@ -293,7 +296,7 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
             Column(Modifier.fillMaxSize().statusBarsPadding().clipToBounds(), horizontalAlignment = Alignment.CenterHorizontally) {
                 AnimatedContent(find.open, Modifier.besideHead(aside), transitionSpec = { fadeIn(Springs.settle()) togetherWith fadeOut(Springs.quick()) }, label = "header") { finding ->
                     if (finding) FindBar(find, view.value) { show(it, find.share) }
-                    else ThreadHeader(host, screen, shell ?: unlisted, first[0], status, (shell ?: unlisted)?.title ?: screen.title, shell == null && !starting, words.quiet, asked, { scroll.letGo(); jumpTo(it.line) }, tasks, now, if (requests.canReturn) ({ requests.restore() }) else (navigator::back).takeIf { !beside }) { find.start() }
+                    else ThreadHeader(host, screen, shell ?: unlisted, first[0], status, (shell ?: unlisted)?.title ?: screen.title, shell == null && !starting, words.quiet, asked, { scroll.letGo(); jumpTo(it.line) }, view, now, if (requests.canReturn) ({ requests.restore() }) else (navigator::back).takeIf { !beside }) { find.start() }
                 }
                 OverDock(
                     Modifier.weight(1f).fillMaxWidth().tourAccess().besideWords(aside),
@@ -319,14 +322,20 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
                         ReadAloudBar(host)
                         ThreadNotices(host)
                     }
-                    if (gone || shell?.isProviderSubagent == true) Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
-                        above()
-                        if (!gone) ProviderSubagentBar(host)
-                    } else Column {
-                        // Its place is the upper edge of the message box.
+                    // OverCardHost uses its own position when there's no shared bar. Keep all
+                    // three origins on the upper edge of the composer, including in read-only chats.
+                    Column {
                         NowCard(host, view, now)
-                        AgentsCard(host, now.agentsOrigin)
-                        ChatDock(host.environmentId, host.threadId, host.paced, now, onNow = { host.openNow(it) }, above = above)
+                        StepsCard(host, view)
+                        if (gone || shell?.isProviderSubagent == true) {
+                            Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
+                                above()
+                                if (!gone) ProviderSubagentBar(host)
+                            }
+                        } else {
+                            AgentsCard(host, now.agentsOrigin)
+                            ChatDock(host.environmentId, host.threadId, host.paced, now, onNow = { host.openNow(it) }, above = above)
+                        }
                     }
                 }
             }

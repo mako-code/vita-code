@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.PicturesOnRequest
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.live.browser.Asked
 import dev.mako.vita.code.live.browser.BrowserBar
@@ -41,21 +42,16 @@ import dev.mako.vita.protocol.PreviewTab
 import dev.mako.vita.protocol.TerminalModifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import org.junit.Assume.assumeTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The bar as terminal, browser and device have it, to look at when VITA_PICTURES names a folder. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(PicturesOnRequest::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BarPictures {
-    @Before fun wanted() = assumeTrue(System.getenv("VITA_PICTURES") != null)
-
     private object Nowhere : Navigator {
         override fun open(route: dev.mako.vita.code.ui.Route, origin: androidx.compose.ui.geometry.Rect?, originRadius: Float) = Unit
         override fun back() = Unit

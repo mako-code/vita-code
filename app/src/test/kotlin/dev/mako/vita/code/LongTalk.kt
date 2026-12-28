@@ -1,6 +1,7 @@
 package dev.mako.vita.code
 
 import android.view.Choreographer
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -203,6 +204,9 @@ internal class LongTalk(private val mac: StandInMac, turns: Int, private val win
     }
 }
 
+/** The bottom of the list extends this far behind the composer (OverDock in ThreadScreen). */
+internal const val DockOverlapDp = 44
+
 /** What a reader would call a jump, found by looking at every picture: where each marked text is, and where it was in the one before. */
 internal class Still(private val phone: Phone) {
     class Look(val top: Float, val height: Float, val marks: Map<String, Float>, /** Where each of them ends. */ val lower: Map<String, Float>, /** Nothing more is below, not even empty space. */ val ends: Boolean)
@@ -243,23 +247,34 @@ internal class Still(private val phone: Phone) {
         private set
     var doing = ""
 
+    private val covered = DockOverlapDp * phone.activity.resources.displayMetrics.density
+
     private fun list(): SemanticsNode? = phone.views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
         .lastOrNull { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsActions.ScrollBy) != null && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null && it.size.height > 500 }
 
     private fun look(): Look? {
         val list = list() ?: return null
-        val top = list.positionInRoot.y
+        val root = list.layoutInfo.coordinates.findRootCoordinates()
+        val top = root.localBoundingBoxOf(list.layoutInfo.coordinates, clipBounds = false).top
+        // A reply laid out behind the composer has not been seen yet. Start tracking it when it comes into view.
+        val height = (list.size.height - covered).coerceAtLeast(0f)
         val marks = HashMap<String, Float>()
         val lower = HashMap<String, Float>()
         fun into(node: SemanticsNode) {
             for (text in node.config.getOrNull(SemanticsProperties.Text).orEmpty()) Mark.find(text.text)?.let { mark ->
-                val y = node.positionInRoot.y
-                if (node.layoutInfo.isPlaced && y < top + list.size.height && y + node.size.height > top) { if (marks.putIfAbsent(mark.value, y) == null) lower[mark.value] = y + node.size.height }
+                // A just-placed paragraph can still report the slot's old origin. Measure the actual
+                // transformed box, including the part past the clip, to compare the same edges.
+                if (node.layoutInfo.isPlaced) {
+                    val bounds = root.localBoundingBoxOf(node.layoutInfo.coordinates, clipBounds = false)
+                    if (bounds.top < top + height && bounds.bottom > top && marks.putIfAbsent(mark.value, bounds.top) == null) {
+                        lower[mark.value] = bounds.bottom
+                    }
+                }
             }
             node.children.forEach(::into)
         }
         into(list)
-        return Look(top, list.size.height.toFloat(), marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() })
+        return Look(top, height, marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() })
     }
 
     /**
@@ -268,6 +283,8 @@ internal class Still(private val phone: Phone) {
      */
     private val drawn = ArrayList<Look?>()
     private val eye = object : Runnable {
+        private val post = Choreographer::class.java.getMethod("postCallback", Int::class.java, Runnable::class.java, Any::class.java)
+
         override fun run() {
             phone.views().forEach { it.measureAndLayoutForTest() }
             drawn += look()
@@ -276,7 +293,7 @@ internal class Still(private val phone: Phone) {
         }
 
         // The stage of a picture in which Android measures and draws, which apps can't ask for.
-        fun again() { Choreographer::class.java.getMethod("postCallback", Int::class.java, Runnable::class.java, Any::class.java).invoke(Choreographer.getInstance(), 3, this, null) }
+        fun again() { post.invoke(Choreographer.getInstance(), 3, this, null) }
     }
 
     init { eye.again() }
@@ -287,7 +304,8 @@ internal class Still(private val phone: Phone) {
     fun frame(ms: Long = 8) {
         phone.frame(ms)
         // With those that passed while something else was waited for.
-        drawn.toList().also { drawn.clear() }.forEach { it?.let(::compare) }
+        drawn.forEach { it?.let(::compare) }
+        drawn.clear()
     }
 
     private fun compare(next: Look) {

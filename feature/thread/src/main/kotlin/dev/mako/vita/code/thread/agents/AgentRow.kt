@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,13 +36,16 @@ import dev.mako.vita.protocol.ChildAsk
 import dev.mako.vita.protocol.Subagent
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.TurnItem
+import dev.mako.vita.protocol.isTerminalSubagentStatus
 import dev.mako.vita.protocol.providerName
 import dev.mako.vita.protocol.spokenProgress
 import dev.mako.vita.protocol.subagentCardPreview
 import dev.mako.vita.protocol.subagentStatusLabel
 import dev.mako.vita.protocol.subagentTitle
+import dev.mako.vita.protocol.waitingForWork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -65,11 +69,14 @@ internal data class AgentSentence(val title: String, /** The whole sentence, wit
 internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent?): AgentSentence {
     val status = live?.status ?: item.status
     val remote = live?.remoteChild ?: item.remoteChild
-    val preview = subagentCardPreview(status, live?.result ?: item.result, live?.progress ?: item.progress)?.let { if (status == "running") spokenProgress(it) else it }
+    // The launch item can still have an old progress update after the child has replied.
+    val progress = live?.progress ?: item.progress?.takeUnless { isTerminalSubagentStatus(status) && status != item.status }
+    val preview = subagentCardPreview(status, live?.result ?: item.result, progress)?.let { if (status == "running") spokenProgress(it) else it }
     val title = agentHeading(live?.title ?: item.title ?: subagentTitle(null, item.prompt.orEmpty()))
     val machine = remote?.label?.ifEmpty { null }
     fun said(plain: Int, there: Int) = if (machine == null) say(plain, title) else say(there, title, machine)
-    val waits = status == "waiting" || live?.parked == true
+    val parked = live?.waitingForWork == true
+    val waits = status == "waiting" || parked
     val says = when (status) {
         "pending" -> said(R.string.thread_agent_starts, R.string.thread_agent_starts_on)
         "running" -> when {
@@ -89,10 +96,10 @@ internal fun agentSentence(environmentId: String, item: TurnItem, live: Subagent
     return AgentSentence(
         title, says, preview?.takeIf { status == "running" } ?: subagentStatusLabel(status, live?.parked == true), when (status) {
             "completed" -> ThreadStatus.Done
-            "cancelled", "stopped" -> ThreadStatus.Offline
-            else -> pulseOf(status)
+            "cancelled", "interrupted" -> ThreadStatus.Offline
+            else -> if (parked) ThreadStatus.Waiting else pulseOf(status)
         }, isRunning(status), live?.startedAt ?: item.startedAt,
-        live?.completedAt ?: item.completedAt, placeOf(environmentId, live?.childThreadId ?: item.childThreadId, remote),
+        if (parked) null else live?.completedAt ?: item.completedAt, placeOf(environmentId, live?.childThreadId ?: item.childThreadId, remote),
         live?.driver?.takeIf { it.isNotBlank() } ?: item.driver?.takeIf { it.isNotBlank() },
         preview?.takeIf { status == "completed" || status == "failed" },
     )
@@ -103,14 +110,24 @@ private fun AgentSentence.asking(asks: List<ChildAsk>): AgentSentence {
     return copy(word = say(if (ask.approval) R.string.thread_needs_your_approval else R.string.thread_has_a_question_for_you), says = say(if (ask.approval) R.string.thread_agent_needs_approval else R.string.thread_agent_has_question, title), pulse = ThreadStatus.Input)
 }
 
+/** Use the same task as the agents card. Older turns can have a previous assignment to the same child. */
+private fun AgentsNow.forItem(item: TurnItem): Subagent? {
+    val id = item.subagentId ?: return null
+    return tree.lines.firstOrNull { it.subagent?.id == id }?.subagent ?: core.subagents.find { it.id == id }
+}
+
 /** Keep the title and touch target still while progress changes. */
 @Composable
 internal fun AgentRow(host: ThreadHost, item: TurnItem, rail: StepRail, modifier: Modifier = Modifier) {
     val locales = LocalConfiguration.current.locales
+    val agents = host.parts.agents
     val now by remember(host, item, locales) {
-        host.states.map { it.subagents }.distinctUntilChanged { a, b -> a === b }.map { all -> agentSentence(host.environmentId, item, all.find { it.id == item.subagentId }) }
-            .distinctUntilChanged().flowOn(Dispatchers.Default)
-    }.collectAsStateWithLifecycle(remember(item, locales) { agentSentence(host.environmentId, item, host.states.value.subagents.find { it.id == item.subagentId }) })
+        agents.filterNotNull().map { it.forItem(item) }.distinctUntilChanged()
+            .map { agentSentence(host.environmentId, item, it) }.flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(remember(host, item, locales) {
+        val last = agents.value?.forItem(item) ?: host.states.value.subagents.find { it.id == item.subagentId }
+        agentSentence(host.environmentId, item, last)
+    })
     val asks by host.parts.asks.collectAsStateWithLifecycle()
     val agent = remember(now, asks) { now.asking(asks) }
     val place = agent.place
@@ -154,6 +171,8 @@ internal fun AgentTile(
     val summary = remember(preview, short) {
         preview?.take(320)?.trim()?.replace(whitespace, " ")?.takeUnless { it.isBlank() || it == short }
     }
+    // The spoken sentence already includes the name and current activity. Keep timing and results separate.
+    val described = if (spoken == null) Modifier else Modifier.clearAndSetSemantics { }
     Row(
         modifier.fillMaxWidth().railBeside(rail).padding(start = inset, end = 16.dp, top = 4.dp, bottom = 4.dp)
             .clip(Shapes.tile).then(if (compact) Modifier else Modifier.background(colors.raised))
@@ -164,16 +183,17 @@ internal fun AgentTile(
     ) {
         val icon = when (status) {
             ThreadStatus.Failed, ThreadStatus.Input -> Icons.Warning
-            ThreadStatus.Waiting, ThreadStatus.Offline -> Icons.Stop
+            ThreadStatus.Waiting -> Icons.Pause
+            ThreadStatus.Offline -> Icons.Stop
             ThreadStatus.Done -> Icons.Check
             else -> Icons.Agent
         }
         if (compact) {
             Icon(icon, size = 16.dp, color = accent)
-            Text(short, Vita.type.label, Modifier.weight(1f), color = colors.muted, maxLines = 1)
+            Text(short, Vita.type.label, Modifier.weight(1f).then(described), color = colors.muted, maxLines = 1)
         } else {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(described, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(sign?.path ?: Icons.Agents, size = 18.dp, color = sign?.color(colors.dark) ?: colors.muted)
                     Text(short, Vita.type.label, Modifier.weight(1f), color = colors.ink, maxLines = 2)
                 }
@@ -182,12 +202,15 @@ internal fun AgentTile(
                         val breath = rememberBreath(true)
                         Box(Modifier.size(7.dp).graphicsLayer { alpha = 0.55f + 0.45f * breath.value }.background(accent, CircleShape))
                     } else Icon(icon, size = 14.dp, color = accent)
-                    AnimatedContent(detail, Modifier.weight(1f, fill = false), transitionSpec = { WordsChange }, label = "agent progress") {
+                    AnimatedContent(detail, Modifier.weight(1f, fill = false).then(described), transitionSpec = { WordsChange }, label = "agent progress") {
                         Text(it, Vita.type.small, color = if (active) colors.muted else accent, maxLines = 2)
                     }
                     trailing()
                 }
-                if (summary != null) Text(summary, Vita.type.small, color = colors.muted, maxLines = 2)
+                if (summary != null) Text(
+                    summary, Vita.type.small, if (status == ThreadStatus.Failed) described else Modifier,
+                    color = colors.muted, maxLines = 2,
+                )
             }
         }
         if (onClick != null) Icon(Icons.Next, size = 16.dp, color = colors.faint)

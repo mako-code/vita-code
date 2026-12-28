@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">无法连接 %1$s</string>
     <string name="home_headline_unreachable_all">无法连接你的电脑</string>
     <string name="home_headline_waiting">正在等待 %1$s</string>
-    <string name="home_headline_waits">%1$s 等你处理</string>
+    <string name="home_headline_action">需要操作</string>
     <plurals name="home_headline_needs_you">
         <item quantity="other">%1$d 个会话等你处理</item>
     </plurals>
@@ -24,7 +24,7 @@
     </plurals>
     <string name="home_notice_not_connected">未连接</string>
     <string name="home_open_computers">打开电脑列表</string>
-    <string name="home_empty_no_computer">智能体在你的电脑上运行。添加电脑后，可以在这里查看它们的工作并回复。</string>
+    <string name="home_empty_no_computer">连接 T3 Code 后，即可在手机上查看更改、批准命令并回复消息。</string>
     <string name="home_empty_off_title">已关闭</string>
     <string name="home_empty_off">在设置中重新开启一台电脑，即可查看它的会话。</string>
     <string name="home_empty_unreachable_title">暂无可显示的内容</string>

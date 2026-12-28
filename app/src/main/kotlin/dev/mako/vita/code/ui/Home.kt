@@ -110,8 +110,6 @@ private fun Rooms(workspace: Workspace, hinge: Dp?) {
         }
     }
     LaunchedEffect(workspace) { snapshotFlow { workspace.main.top is Route.Thread }.collect { if (!it) workspace.chats.leave() } }
-    val here = workspace.place
-    val current = places.indexOf(here).coerceAtLeast(0)
     // The panes sit inside the window, so growing screens need to know where their own corner is.
     @Composable fun Modifier.mainPane() = keyPart(mainPart).onGloballyPositioned { workspace.mainAt = it.positionInRoot() }.clipToBounds()
 
@@ -119,6 +117,8 @@ private fun Rooms(workspace: Workspace, hinge: Dp?) {
         Box(Modifier.fillMaxSize().mainPane()) { detail() }
         return
     }
+    val here = workspace.place
+    val current = places.indexOf(here).coerceAtLeast(0)
     val rail = @Composable {
         val graph = LocalGraph.current
         // Only beside one page. Beside panes they lie over all of it.
@@ -229,7 +229,7 @@ private fun ListOver(workspace: Workspace, maxWidth: Dp, free: Boolean, part: Ke
     }
 }
 
-private val Workspace.listReturns get() = place != Place.Home || !frame.busy
+private val Workspace.listReturns get() = !frame.busy || place != Place.Home
 
 /** With the rail, a list that fills or covers the page has no other bar. */
 @Composable

@@ -67,10 +67,10 @@ class StrandsTest {
             var worst = 21f
             repeat(12) {
                 room.millis(700)
-                val picture = room.picture()
+                val picture = room.points(48, 274, 736, 418)
                 // Two lines of a headline, 24 dp from the side and from 137 dp down, at two pixels to a dp.
                 for (y in 274 until 418 step 2) for (x in 48 until 736 step 3) {
-                    val (light, low) = listOf(ink.luminance(), Color(picture.getPixel(x, y)).luminance()).sortedDescending()
+                    val (light, low) = listOf(ink.luminance(), Color(picture[x, y]).luminance()).sortedDescending()
                     worst = minOf(worst, (light + 0.05f) / (low + 0.05f))
                 }
             }

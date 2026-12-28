@@ -15,8 +15,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // Compose keeps one dispatcher for the process, so each class that draws needs its own.
-            all { it.forkEvery = 1 }
+            // Fixtures release their clocks and test providers. Bound native drawing allocations
+            // without paying for a new JVM and Android sandbox for every class.
+            all { it.forkEvery = 8 }
         }
     }
     sourceSets["test"].kotlin.directories.add(rootProject.layout.projectDirectory.dir("testing").asFile.path)
@@ -46,6 +47,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.okhttp.mockwebserver)
 }

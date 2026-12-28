@@ -168,3 +168,15 @@ internal val ImageScript = """
   },true);
 })();
 """.trimIndent()
+
+/** The first visible frame may arrive before the browser has finished parsing the body. */
+internal val PageScripts = """
+(function(){
+  function install(){
+    $OverflowScript
+    $ImageScript
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});
+  else install();
+})();
+""".trimIndent()

@@ -144,6 +144,7 @@
     <string name="core_thread_earlier_work">이전 작업</string>
     <string name="core_thread_working">작업 중</string>
     <string name="core_thread_agents">에이전트</string>
+    <string name="core_thread_agents_in_history">기록 %1$d개</string>
     <string name="core_thread_waiting_for_you">내 확인을 기다리는 중</string>
     <string name="core_thread_none_selected">선택한 항목 없음</string>
     <string name="core_thread_starting">시작 중</string>
@@ -159,9 +160,6 @@
     </plurals>
     <plurals name="core_thread_agents_working">
         <item quantity="other">에이전트 %1$d개 중 %2$d개 작업 중</item>
-    </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="other">에이전트 %1$d개 완료</item>
     </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="other">에이전트 %1$d개</item>

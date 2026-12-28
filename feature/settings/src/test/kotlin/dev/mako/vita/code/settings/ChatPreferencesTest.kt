@@ -146,6 +146,53 @@ class ChatPreferencesTest {
             touch("Polish a sample")
             until("the result") { says("Fix the cut-off login button.") }
             assertEquals(1, tool.mac.texts.asked.size)
+            val usage = page.graph.prefs[DevicePrefs.helpUses].details(java.time.LocalDate.now().toEpochDay(), SmartFeature.Polish).single()
+            assertTrue(usage.estimated && usage.tokens.total > 0)
+        }
+    }
+
+    @Test fun `the price comes only from the computer that ran the helper`() {
+        tool.mac.answers["server.getUsageSummary"] = {
+            kotlinx.serialization.json.Json.parseToJsonElement("""
+                {"contractVersion":6,"readAt":"${java.time.Instant.now()}",
+                 "sources":[{"fingerprint":{"hostId":"h","provider":"codex","resolvedHomePath":"/c","volumeId":"1"},"status":"ok","distinctSessions":1}],
+                 "buckets":[{"day":"${java.time.LocalDate.now()}","provider":"codex","model":"m","sourcePath":"/c",
+                 "totals":{"outputTokens":100},"costUsd":1,"costSource":"modelPriced","records":1}]}
+            """)
+        }
+        with(open(SettingsPages.Help) {
+            val today = java.time.LocalDate.now().toEpochDay()
+            val run = dev.mako.vita.code.data.HelperUsage(StandInMac.Id, "m", dev.mako.vita.protocol.TokenCounts(outputTokens = 20), false)
+            prefs[DevicePrefs.helpUses] = dev.mako.vita.code.data.HelpUses()
+                .plus(SmartFeature.Polish, today, run)
+                .plus(SmartFeature.Reply, today, run.copy(machine = "offline"))
+        }) {
+            until("partial price") { says("Tokens 40") && says(dollars(0.20) + " (1/2)") }
+            touch("Details")
+            until("unpriced model") { says("API cost —") && says("Show less") }
+            if (System.getenv("VITA_PICTURES") != null) page.shot("helper-usage")
+        }
+    }
+
+    @Test fun `turning helpers off keeps their usage visible and preserves feature choices`() {
+        with(open(SettingsPages.Help) {
+            prefs[DevicePrefs.helpUses] = dev.mako.vita.code.data.HelpUses().plus(
+                SmartFeature.Polish, java.time.LocalDate.now().toEpochDay(),
+                dev.mako.vita.code.data.HelperUsage("offline", "model", dev.mako.vita.protocol.TokenCounts(12, outputTokens = 5), true),
+            )
+        }) {
+            val prefs = page.graph.prefs
+            val before = prefs[DevicePrefs.writingHelp]
+            until("estimated usage") { says("≈17") && says("API cost —") }
+            touch("Details")
+            until("per-helper usage") { says("Show less") && says("Polish") }
+            touch("Show less")
+            touch("Enable helpers")
+            until("disabled") { !prefs[DevicePrefs.writingHelp].on && row("Polish a sample") == null }
+            assertTrue(says("≈17"))
+            assertTrue(SmartFeature.entries.none { prefs[DevicePrefs.writingHelp].allows(it) })
+            touch("Enable helpers")
+            until("choices restored") { prefs[DevicePrefs.writingHelp] == before }
         }
     }
 

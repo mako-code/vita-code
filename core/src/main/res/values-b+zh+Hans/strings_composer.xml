@@ -95,6 +95,7 @@
     <string name="core_composer_upload_not_finished">%1$s 未能上传（错误 %2$d）。</string>
     <string name="core_composer_model_unavailable">请求的模型不可用，因此使用你的默认模型。</string>
     <string name="core_composer_pull_request_not_loaded">无法加载 PR #%1$s，因此此任务从你的默认分支开始。</string>
+    <string name="core_composer_message_returned">消息未发送，已保存为草稿。</string>
     <string name="core_composer_edit_returned">该消息已开始处理。你的编辑已放回输入框。</string>
     <string name="core_composer_edit_discarded">该消息已开始处理，因此编辑已被丢弃。</string>
     <string name="core_composer_model_not_saved">模型未保存到会话。它会用于你的下一条消息。</string>

@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Kan inte nå %1$s</string>
     <string name="home_headline_unreachable_all">Kan inte nå dina datorer</string>
     <string name="home_headline_waiting">Väntar på %1$s</string>
-    <string name="home_headline_waits">%1$s väntar på dig</string>
+    <string name="home_headline_action">Åtgärd krävs</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">En tråd behöver dig</item>
         <item quantity="other">%1$d trådar behöver dig</item>
@@ -27,7 +27,7 @@
     </plurals>
     <string name="home_notice_not_connected">Inte ansluten</string>
     <string name="home_open_computers">Öppna datorer</string>
-    <string name="home_empty_no_computer">Dina agenter körs på din dator. Lägg till den för att se vad de gör här och svara dem.</string>
+    <string name="home_empty_no_computer">Anslut till T3 Code för att granska ändringar, godkänna kommandon och svara från mobilen.</string>
     <string name="home_empty_off_title">Avstängt</string>
     <string name="home_empty_off">Slå på en dator igen i Inställningar för att se dess trådar.</string>
     <string name="home_empty_unreachable_title">Inget att visa än</string>

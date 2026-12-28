@@ -25,7 +25,7 @@ class SelectedMarkdownTest {
         val selection = SelectionState()
         page.show { MarkdownText(parseMarkdown("# Notes\n\nWhat we **found** out."), selection = selection) }
         selection.selectAll()
-        page.turn()
+        page.frames()
         assertEquals(listOf("Notes", "What we found out."), selection.selectedTexts.map { it.text })
     }
 }

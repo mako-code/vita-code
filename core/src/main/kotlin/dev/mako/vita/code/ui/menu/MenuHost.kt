@@ -1,6 +1,7 @@
 package dev.mako.vita.code.ui.menu
 
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -23,9 +25,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,9 @@ class Menus {
     /** Whether a menu is there, also while it closes. What moves behind it may rest. */
     val isOpen: Boolean get() = shown != null
 
+    @get:VisibleForTesting
+    val currentMenu: Menu? get() = shown?.menu
+
     /**
      * [menu] grows out of [from]. Opened by a long press, the finger may go on: it slides over the choices
      * and takes the one where it lets go. What has no place of its own, such as a link in a text, opens beside the finger.
@@ -53,6 +60,19 @@ class Menus {
     fun open(menu: Menu, from: Origin? = null) {
         shown?.origin?.taken = false
         shown = OpenMenu(menu, from, finger.takeIf { from == null && SystemClock.uptimeMillis() - fingerAt < FingerMs }, keys ?: shown?.keys)
+    }
+
+    /** Refresh the rows in place. A pending question stays put only while it would act on the same target. */
+    @Composable
+    fun Follow(from: Origin, confirmationKey: Any?, read: @Composable () -> Menu) {
+        val open = shown ?: return
+        if (open.origin !== from || open.closing || open.confirmed != null) return
+        val current = read()
+        if (open.asking != null && open.confirmationKey == confirmationKey) return
+        val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
+        if (open.levels.size <= 1 && open.hand == null && (!touch || open.levels.firstOrNull()?.glide?.under == null)) {
+            SideEffect { open.refresh(current, confirmationKey) }
+        }
     }
 
     /** Folds it away, whichever of its pages is open. */

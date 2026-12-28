@@ -19,7 +19,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import dev.mako.vita.code.data.Language
 import androidx.compose.ui.res.stringResource
 import dev.mako.vita.protocol.WireJson
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import dev.mako.vita.code.ui.PolishState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import dev.mako.vita.code.ui.softEnds
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -37,10 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Draft
 import dev.mako.vita.code.data.Drafts
@@ -59,8 +70,6 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.confirm
 import dev.mako.vita.code.ui.theme.Vita
-import dev.mako.vita.protocol.GitStatus
-import dev.mako.vita.protocol.GitStatusReducer
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectShell
@@ -105,7 +114,13 @@ fun NewThreadScreen(route: Route.NewThread) {
         val all = connections
         when {
             all == null -> Unit
-            all.isEmpty() -> DockCard { Empty(stringResource(R.string.composer_no_computer_yet), stringResource(R.string.composer_agents_work_on_your_computers_pair_one), action = stringResource(R.string.composer_pair_a_computer)) { navigator.open(Route.Pair()) } }
+            all.isEmpty() -> DockCard {
+                Empty(
+                    stringResource(R.string.composer_no_computer_yet),
+                    stringResource(R.string.composer_pair_instructions),
+                    action = stringResource(R.string.composer_pair_a_computer),
+                ) { navigator.open(Route.Pair()) }
+            }
             else -> Task(route, key, graph, all)
         }
     }
@@ -167,8 +182,6 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             draft.place = firstPlace(graph, route, draft, all)
             if (draft.place == null) asking = true else if (draft.place != kept) unsettled = draft.place
         }
-        // It was opened to write.
-        if (draft.place != null) runCatching { focus.requestFocus() }
     }
 
     val place = draft.place
@@ -190,15 +203,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
     val catalog by produceState(ModelCatalog.Empty, config, project?.id, cwd) { value = withContext(Dispatchers.Default) { ModelCatalog.of(config, project?.id, cwd) } }
     val file by produceState<JsonObject?>(null, connection.id, project?.workspaceRoot, online) { value = if (online && project != null) projectFile(connection, project.workspaceRoot) else null }
     val defaults = remember(config, project, file, shell.threads.size) { taskDefaults(config, project, file, shell.threads.values.any { it.projectId == project?.id }) }
-    val status by produceState<GitStatus?>(null, connection.id, cwd) {
-        value = null
-        val reducer = GitStatusReducer()
-        if (cwd != null) try {
-            connection.follow("subscribeVcsStatus", buildJsonObject { put("cwd", cwd) }).collect { event -> event.obj()?.let(reducer::apply)?.let { value = it } }
-        } catch (_: RpcException) {
-            value = null
-        }
-    }
+    val status = rememberGitStatus(connection, cwd)
     val repositories by produceState<List<Repository>>(emptyList(), connection.id, project?.id, online) { value = if (online && project != null) trackedRepositories(connection, project.id) else emptyList() }
     val isGit = status?.isRepository == true || project?.repositoryIdentity != null
     val branches = isGit || repositories.isNotEmpty()
@@ -378,7 +383,9 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
 
     // Read apart, so that a key pressed in the field does not draw the whole page again.
     val carries by remember(draft) { derivedStateOf { draft.liveFiles().isNotEmpty() || draft.liveRecords().isNotEmpty() } }
-    val tuning by remember(draft, catalog, selection) { derivedStateOf { catalog.summary(selection, draft.string) } }
+    val tuning by remember(draft, catalog, selection, LocalConfiguration.current.locales) {
+        derivedStateOf { catalog.summary(selection) { draft.string } }
+    }
     val laterProblem = when {
         // A plan names what the agent may do, which is the computer's to say first.
         !online || config == null -> stringResource(R.string.composer_later_needs, connection.saved.label)
@@ -534,18 +541,31 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
         if (cwd != null && online) Start(stringResource(R.string.composer_browse_files), Icons.Folder) { navigator.open(Route.Files(connection.id, cwd)) } else null,
         if (cwd != null && online && status?.isRepository == true) Start("Git", Icons.Branch) { navigator.sheet { close -> GitSheet(GitTarget(connection, cwd, null, project?.id), close) } } else null,
     )
-    DockCard(Help.of(draft, graph.smart, null).turn) {
+    val ready = !starting && switching == null
+    TaskCard(Help.of(draft, graph.smart, null).turn) { compact ->
+        // The card composes its field during measurement. Request focus from the same
+        // composition once the draft is ready, without reopening the keyboard on resize.
+        if (begun) LaunchedEffect(key) {
+            graph.drafts.awaitLoaded()
+            if (draft.place != null) focus.requestFocus()
+        }
         MessageComposer(
             draft, git, catalog, selection, null, mode, draft.plan == true,
-            primary = if (draft.later != null) Primary.Later else if (online && draft.importing == 0) Primary.Send else Primary.Queue, idle = null, canSend = !starting && switching == null,
+            primary = if (draft.later != null) Primary.Later else if (online && draft.importing == 0) Primary.Send else Primary.Queue, idle = null, canSend = ready,
             placeholder = stringResource(R.string.composer_what_should_happen),
             commands = setOf(Command.Model, Command.Plan, Command.Wrapped), readOnly = starting, focus = focus, dock = dock,
             onPrimary = { _, _ -> scope.launch { start() } }, onCommand = {},
             defaults = RunDefaults(defaults.runtimeMode ?: "full-access", false, usual, Applies.Task) { draft.runtimeMode = null; draft.plan = null },
             onModel = { draft.model = it }, onMode = { draft.runtimeMode = it }, onPlan = { draft.plan = it }, onLater = { later() },
             primaryName = began?.let { stringResource(R.string.composer_plan_for, it) },
-            task = TaskBox(rows, starts, !starting && switching == null, destinationOf(project, place, isGit, status?.branch, defaultBranch, connection.saved.label)) {
-                Column(Modifier.padding(top = 6.dp)) {
+            task = TaskBox(rows, starts, compact, ready, destinationOf(project, place, isGit, status?.branch, defaultBranch, connection.saved.label)) {
+                Column(Modifier.noticeArea(reserveSetup = !compact).padding(top = 6.dp)) {
+                    val (failures, hints) = draft.notes.partition { it.failure }
+                    if (failures.isNotEmpty() && !starting) NotStarted(failures.joinToString("\n\n") { it.text }) {
+                        draft.notes = hints
+                        runCatching { focus.requestFocus() }
+                    }
+                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, maxLines = Int.MAX_VALUE, onDismiss = { draft.notes = failures })
                     clone?.let { CloneLine(it, connection) { navigator.confirm(Language.resources.getString(R.string.composer_remove_2, project?.title.orEmpty()), Language.resources.getString(R.string.composer_it_leaves_the_project_list_files_that, connection.saved.label), Language.resources.getString(R.string.composer_remove_3)) { scope.launch { removeProject(connection, it.projectId); draft.place = null } } } }
                     if (group != null) {
                         val label = if (config?.threadGroupsEnabled == false) R.string.composer_group_off else R.string.composer_group_in
@@ -554,17 +574,29 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
                         }
                     }
                     if (lost && place == null) StatusLine(stringResource(R.string.composer_project_is_gone), color = Vita.colors.ink)
-                    val (failures, hints) = draft.notes.partition { it.failure }
-                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, onDismiss = { draft.notes = failures })
-                    if (failures.isNotEmpty() && !starting) NotStarted(failures.joinToString("\n\n") { it.text }) {
-                        draft.notes = hints
-                        runCatching { focus.requestFocus() }
-                    }
                     if (!online) StatusLine(stringResource(R.string.composer_isnt_connected_the_task_is_sent_once, connection.saved.label))
                     else if (block != null && !starting && place != null && (must || catalog.providers.isNotEmpty())) StatusLine(block, color = Vita.colors.ink)
+                    if (compact) SetupLine(rows, ready)
                 }
             },
         )
+    }
+}
+
+/**
+ * On short screens the project picker scrolls with the notices. If even one line and
+ * the controls won't fit, start at Send and let the whole form scroll into view.
+ */
+@Composable
+private fun TaskCard(turn: PolishState?, content: @Composable (Boolean) -> Unit) = DockCard(turn) {
+    BoxWithConstraints {
+        val scroll = rememberScrollState()
+        val compact = maxHeight < 280.dp
+        val frame = if (maxHeight >= 180.dp) Modifier else Modifier
+            .softEnds(Vita.colors.sheet, size = 14.dp, before = { (scroll.maxValue - scroll.value).toFloat() }, after = { scroll.value.toFloat() })
+            .verticalScroll(scroll, reverseScrolling = true)
+            .heightIn(max = 196.dp)
+        Box(frame) { content(compact) }
     }
 }
 
@@ -572,26 +604,30 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
 @Composable
 private fun NotStarted(reason: String, onDismiss: () -> Unit) = Column(Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) {
     StatusLine(stringResource(R.string.composer_not_started), color = Vita.colors.ink, onDismiss = onDismiss)
-    StatusLine("$reason\n${stringResource(R.string.composer_not_started_kept)}", color = Vita.colors.rose)
+    StatusLine("$reason\n${stringResource(R.string.composer_not_started_kept)}", color = Vita.colors.rose, maxLines = Int.MAX_VALUE)
 }
 
 internal class Clone(val projectId: String, val phase: String, val stage: String?, val percent: Long?, val stalled: Boolean, val error: String?)
 
 @Composable
 internal fun rememberClone(connection: EnvironmentConnection, projectId: String?): Clone? {
-    val clone by produceState<Clone?>(null, connection.id, projectId) {
+    val owner = LocalLifecycleOwner.current
+    val clone by produceState<Clone?>(null, connection.id, projectId, owner) {
         value = null
         if (projectId == null || connection.descriptor.value?.has("projectCloneTracking") != true) return@produceState
-        try {
-            connection.follow("subscribeProjectClones").collect { list ->
-                value = list.arr().orEmpty().mapNotNull { it.obj() }.find { it["projectId"].str() == projectId }?.let {
-                    Clone(projectId, it["phase"].str() ?: "running", it["stage"].str(), it["percent"].long(), it["stalled"].toString() == "true", it["error"].str())
-                }?.takeIf { it.phase != "done" }
+        // Each time it begins with all clones there are, so whoever comes back sees how far it is.
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                connection.follow("subscribeProjectClones").collect { list ->
+                    value = list.arr().orEmpty().mapNotNull { it.obj() }.find { it["projectId"].str() == projectId }?.let {
+                        Clone(projectId, it["phase"].str() ?: "running", it["stage"].str(), it["percent"].long(), it["stalled"].toString() == "true", it["error"].str())
+                    }?.takeIf { it.phase != "done" }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: RpcException) {
+                value = null
             }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: RpcException) {
-            value = null
         }
     }
     return clone

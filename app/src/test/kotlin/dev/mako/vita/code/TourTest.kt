@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.first.FirstPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,23 +25,31 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TourTest {
-    private val titles = listOf("One bar for every place", "Hold a thread", "Answer right here", "Hold Send to polish", "Push the header aside", "Choose who does the work")
+    private val titleIds = intArrayOf(
+        CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer,
+        CoreR.string.core_tour_send, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
+    )
+
+    private fun Phone.title(at: Int) = activity.getString(titleIds[at])
 
     private fun Phone.begins() {
-        until("the offer") { on("Home") && hears("See how it works") }
+        until("the offer") { on("Home") && hears(activity.getString(R.string.first_tour_offer)) }
         turn(500)
-        tap("Take the tour", wait = 900)
+        tap(activity.getString(R.string.first_tour_take), wait = 900)
         card(0)
     }
 
-    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(titles[at]) && hears("${at + 1} of 6") }
+    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears("${at + 1} of 6") }
 
     /** Somebody with a computer, right after an update. */
     private fun with(phone: Phone, steps: Phone.() -> Unit) = workday().use { mac ->
-        phone.join(mac)
-        phone.graph.prefs[FirstPrefs.tourGone] = false
-        phone.steps()
-        phone.end()
+        try {
+            phone.join(mac)
+            phone.graph.prefs[FirstPrefs.tourGone] = false
+            phone.steps()
+        } finally {
+            phone.end()
+        }
     }
 
     @Test
@@ -58,17 +67,17 @@ class TourTest {
         tap("Next", wait = 900); card(5)
         tap("Done", wait = 1_200)
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
-        assertFalse("offered once", hears("See how it works"))
+        assertFalse("offered once", hears(activity.getString(R.string.first_tour_offer)))
     }
 
     @Test @Config(sdk = [33])
     fun `everything can be tried, and Next goes on whatever stands open`() = with(Phone()) {
         begins()
         assertEquals("one's own bar is out of reach below: ${spoken()}", 1, spoken().count { it == "New thread" })
-        shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(titles[0])); shot("tour-places")
+        shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
         tap("Next", wait = 900); card(1); assertFalse("the places are folded away", hears("Pull requests"))
 
-        hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(titles[1])); shot("tour-menu")
+        hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
         back(900); card(1); turn(1_500); card(1)
         hold("Rounding of totals"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
 
@@ -131,7 +140,7 @@ class TourTest {
             tap("Next", wait = 900); card(at)
             if (at == 2) until("the approval choices") { places("Allow once").isNotEmpty() && places("Decline").isNotEmpty() }
             turn(1_500); shot("tour-low-${at + 1}")
-            val card = places(titles[at]).last()
+            val card = places(title(at)).last()
             if (at == 2) for (button in listOf("Decline", "Allow once")) assertTrue("$button at ${places(button)}, the card at $card", places(button).any { it.top > 74f && it.bottom < card.top })
         }
         tap("Done", wait = 1_200)

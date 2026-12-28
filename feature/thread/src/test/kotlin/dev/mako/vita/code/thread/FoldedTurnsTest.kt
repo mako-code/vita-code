@@ -7,7 +7,10 @@ import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HistoryLoad
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.FoldTurns
+import dev.mako.vita.protocol.MediaSize
+import dev.mako.vita.protocol.MessageAttribution
 import dev.mako.vita.protocol.ThreadState
+import java.lang.management.ManagementFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -265,32 +269,99 @@ private fun FeedModel.buildForTest(): (ThreadState) -> FeedView = kotlinx.corout
     { state -> build.invoke(this@buildForTest, state, opened.value, emptyMap<String, Boolean>(), now, HistoryLoad(), ThreadPhase.Live) as FeedView }
 }
 
-/** What a long chat costs before it is on the screen. */
+/** Build the same feed again as the computer supplies updates. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 class FoldedTurnsCostTest {
-    @Test fun `a long chat opens sooner and grows cheaper with its turns folded`() {
+    @Test fun `a prompt gets its task attribution even if the words do not change`() {
+        val stage = ThreadStage()
+        try {
+            val state = Script().apply { turn("Check the build") }.state()
+            stage.begin(Script.shell(), state, ThreadPhase.Live)
+            val build = FeedModel(stage.host).buildForTest()
+            fun prompt(input: ThreadState) = build(input).lines.filterIsInstance<Line.Sent>().single()
+            val original = prompt(state)
+            val item = state.items.single().copy(scheduledTaskId = "nightly")
+            val updated = prompt(state.copy(items = listOf(item), rows = listOf(state.rows.single().copy(item = item))))
+            assertEquals(original.key, updated.key)
+            assertEquals(MessageAttribution.Automation, updated.attribution)
+            assertEquals("nightly", updated.taskId)
+            assertEquals(original, prompt(state))
+        } finally { stage.end() }
+    }
+
+    @Test fun `unchanged words pick up final status, image sizes and actions for an older reply`() {
+        val stage = ThreadStage()
+        try {
+            val start = System.currentTimeMillis() - 60_000
+            val sizes = mapOf("a.png" to MediaSize(300, 240))
+            fun chat(streaming: Boolean, more: Boolean = false) = Script(start).apply {
+                turn("Preview")
+                say("The picture\n\n![Sample](a.png)", streaming, if (streaming) null else sizes)
+                if (!streaming) done()
+                if (more) { turn("Describe it"); say("A blue square"); done() }
+            }.state()
+            val active = chat(streaming = true)
+            stage.begin(Script.shell(), active, ThreadPhase.Live)
+            val build = FeedModel(stage.host).buildForTest()
+            val first = build(active)
+            val done = build(chat(streaming = false))
+            assertEquals(false, first.reply?.done)
+            assertEquals(true, done.reply?.done)
+            assertNull(first.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            assertEquals(sizes, done.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            assertFalse(done.lines.filterIsInstance<Line.Block>().first().offers)
+            val more = build(chat(streaming = false, more = true))
+            val blocks = more.lines.filterIsInstance<Line.Block>()
+            assertTrue(blocks.first().offers)
+            assertFalse(blocks.last().offers)
+            assertEquals(sizes, more.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            // Look up old snapshots after the second turn arrived and then disappeared again.
+            val back = build(chat(streaming = false))
+            for (view in listOf(first, done, more, back)) {
+                view.lines.forEachIndexed { index, line -> assertEquals(index, view.indexOf(line.key)) }
+            }
+            assertNull(back.indexOf(blocks.last().key))
+        } finally { stage.end() }
+    }
+
+    @Test fun `folding history keeps old replies out of layout and reduces allocations as new text arrives`() {
         val stage = ThreadStage()
         try {
             val answer = (1..12).joinToString("\n\n") { "## Part $it\n\nThe list **keeps** its place while `rows` above it [change](https://example.com) their height, and nobody waits for it.\n\n- One\n- Two" }
             val script = Script(System.currentTimeMillis() - 9 * Day).apply { repeat(300) { at -> turn("Question **$at**"); repeat(6) { ran("step $at $it") }; say("Answer $at. $answer"); done() }; turn("The newest"); say("It begins", streaming = true) }
             val state = script.state()
-            fun next(at: Int) = state.items.last().copy(text = "It begins" + " and goes on".repeat(at)).let { last -> state.copy(items = state.items.dropLast(1) + last, rows = state.rows.dropLast(1) + state.rows.last().copy(item = last)) }
+            val last = state.items.last().copy(text = "It begins and goes on")
+            val next = state.copy(items = state.items.dropLast(1) + last, rows = state.rows.dropLast(1) + state.rows.last().copy(item = last))
+            // The test runner can be paused for another worker at any point. Count only this thread's work.
+            val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+            fun bytes() = threads.currentThreadAllocatedBytes
             fun costs(after: FoldTurns): Pair<Long, Long> {
                 stage.graph.prefs[DevicePrefs.foldTurns] = after
                 stage.begin(Script.shell(), state.copy(sequence = -1, rows = emptyList(), items = emptyList(), runs = emptyList()), ThreadPhase.Live)
                 val build = FeedModel(stage.host).buildForTest()
-                val cold = System.nanoTime().let { from -> build(state); System.nanoTime() - from } / 1_000_000
-                repeat(20) { build(next(it)) }
-                val warm = List(41) { at -> System.nanoTime().let { from -> build(next(20 + at)); System.nanoTime() - from } / 1_000 }.sorted()[20]
-                return cold to warm
+                val start = bytes()
+                val first = build(state)
+                val opened = bytes()
+                val updated = build(next)
+                val end = bytes()
+                val folded = after == FoldTurns.Hour
+                for (view in listOf(first, updated)) {
+                    assertEquals(if (folded) 300 else 0, view.lines.count { it is Line.Turn && !it.open })
+                    val replies = view.lines.filterIsInstance<Line.Block>().map { it.messageId }.toSet()
+                    assertEquals(if (folded) 1 else 301, replies.size)
+                    assertEquals(view.lines.lastIndex, view.indexOf(view.lines.last().key))
+                }
+                assertEquals("It begins", first.reply?.text)
+                assertEquals(last.text, updated.reply?.text)
+                return (opened - start) to (end - opened)
             }
-            costs(FoldTurns.Never); costs(FoldTurns.Hour)
+            costs(FoldTurns.Never)
+            costs(FoldTurns.Hour)
             val (coldOpen, warmOpen) = costs(FoldTurns.Never)
             val (coldFolded, warmFolded) = costs(FoldTurns.Hour)
-            println("300 turns, ${state.rows.size} entries: first lines $coldOpen ms open, $coldFolded ms folded; one more word $warmOpen µs open, $warmFolded µs folded")
-            assertTrue("$coldFolded ms folded, $coldOpen ms open", coldFolded * 2 < coldOpen)
-            assertTrue("$warmFolded µs folded, $warmOpen µs open", warmFolded < warmOpen)
+            assertTrue("$coldFolded bytes folded, $coldOpen open", coldFolded in 1 until coldOpen / 2)
+            assertTrue("$warmFolded bytes folded, $warmOpen open", warmFolded in 1 until warmOpen)
         } finally { stage.end() }
     }
 }

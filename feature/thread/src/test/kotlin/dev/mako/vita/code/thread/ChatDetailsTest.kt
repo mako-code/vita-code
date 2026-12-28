@@ -11,16 +11,25 @@ import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Page
 import dev.mako.vita.protocol.FeedEntry
+import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.ModelSwitch
 import dev.mako.vita.protocol.PlanStep
+import dev.mako.vita.protocol.Run
+import dev.mako.vita.protocol.ServerConfig
+import dev.mako.vita.protocol.ServerModel
 import dev.mako.vita.protocol.ServerProvider
+import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.TurnItem
 import dev.mako.vita.code.ui.sign.AgentSign
 import dev.mako.vita.protocol.WorkflowRun
 import dev.mako.vita.protocol.WorkflowSnapshot
 import dev.mako.vita.protocol.WorkflowSummary
 import dev.mako.vita.protocol.buildThreadFeed
+import dev.mako.vita.protocol.handoffTo
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -43,7 +52,7 @@ class ChatDetailsTest {
     @Test fun `handoffs identify the selected instance even when two accounts use the same model`() {
         val work = ServerProvider("work", driver = "codex", displayName = "Work")
         val own = work.copy(instanceId = "own", auth = ServerProvider.Auth(label = "Personal"))
-        val providers = listOf(work, own)
+        val providers = ServerConfig(listOf(work, own))
         val from = handoffSide(providers, "own", "gpt-5")
         val to = handoffSide(providers, "work", "gpt-5")
         assertEquals(from.name, to.name)
@@ -51,6 +60,54 @@ class ChatDetailsTest {
         assertEquals("Personal", from.account)
         assertEquals("Work", to.account)
         assertNull(handoffSide(providers, "gone", "gpt-5").account)
+    }
+
+    @Test fun `a switch to the same model names the account even when both sign-ins say ChatGPT`() {
+        val auth = ServerProvider.Auth(label = "ChatGPT")
+        val own = ServerProvider("codex", driver = "codex", displayName = "Codex", auth = auth, models = listOf(ServerModel("astra", "GPT-6.3-Astra")))
+        val work = own.copy(instanceId = "work", displayName = "Work CLI")
+        val config = ServerConfig(listOf(own, work))
+        val before = ModelSelection("codex", "astra")
+        val after = before.copy(instanceId = "work", options = Json.parseToJsonElement("""[{"id":"reasoningEffort","value":"high"}]"""))
+        assertEquals("Now with Work CLI", switchLabel(config, ModelSwitch(before, after)))
+        assertEquals("Codex", handoffSide(config, before.instanceId, before.model).account)
+        assertEquals("Work CLI", handoffSide(config, after.instanceId, after.model).account)
+        assertEquals("Effort changed for GPT-6.3-Astra", switchLabel(config, ModelSwitch(before, after.copy(instanceId = "codex"))))
+        val other = after.copy(options = Json.parseToJsonElement("""{"fastMode":false,"reasoningEffort":"high"}"""))
+        assertNull(switchLabel(config, ModelSwitch(after, other)))
+    }
+
+    @Test fun `the next message names the destination before sending and skips rolled back switches`() {
+        val own = ServerProvider("codex", driver = "codex", displayName = "Codex")
+        val work = own.copy(instanceId = "work", displayName = "Work CLI", models = listOf(ServerModel("astra", "GPT-6.3-Astra")))
+        val config = ServerConfig(listOf(own, work))
+        val failed = Run("r1", 1, "failed", requestedAt = 1, startedAt = 2, modelSelection = ModelSelection("codex", "astra"))
+        val target = ModelSelection("work", "astra")
+        val undone = failed.copy(id = "r2", status = "rolled_back", modelSelection = target)
+        val error = TurnItem("e", "error", "t", "r1", ordinal = 2, status = "failed", updatedAt = 3)
+        val state = ThreadState(runs = listOf(failed, undone), items = listOf(error))
+        val switch = checkNotNull(state.handoffTo(target, config.providers))
+        assertEquals("Work CLI", handoffTarget(config, switch))
+        assertEquals("Work CLI · GPT-6.3-Astra", handoffTarget(config, switch.copy(from = ModelSelection("codex", "other"))))
+        assertNull(state.handoffTo(checkNotNull(failed.modelSelection), config.providers))
+        assertNull(state.copy(items = emptyList()).handoffTo(target, config.providers))
+        assertNull(state.handoffTo(target, config.providers.map { it.copy(continuation = "shared") }))
+        assertNull(state.handoffTo(target, listOf(own, work.copy(auth = ServerProvider.Auth(status = "unauthenticated")))))
+        assertNull(state.handoffTo(target, listOf(own)))
+    }
+
+    @Test fun `a failure belongs to the account that ran the turn even after switching`() {
+        val own = ServerProvider("codex", driver = "codex", displayName = "Codex")
+        val work = own.copy(instanceId = "work", displayName = "Work CLI")
+        val config = ServerConfig(listOf(own, work))
+        val failed = Run("r1", 1, "failed", requestedAt = 1, modelSelection = ModelSelection("codex", "astra"))
+        val next = Run("r2", 2, "completed", requestedAt = 2, providerInstanceId = "work")
+        val state = ThreadState(runs = listOf(failed, next))
+        val error = TurnItem("e", "error", "t", "r1", ordinal = 2, status = "failed", updatedAt = 2)
+        assertEquals("Codex", failureAccount(config, state, error))
+        assertEquals("Work CLI", failureAccount(config, state, error.copy(providerInstanceId = "work")))
+        assertNull(failureAccount(config, state, error.copy(runId = "gone")))
+        assertNull(failureAccount(ServerConfig(listOf(own)), state, error))
     }
 
     @Test fun `a check that passes again shares one row and keeps every whole command`() {
@@ -118,13 +175,18 @@ class ChatDetailsTest {
     }
 
     @Test fun `the current step stands out and a failed one is never folded away`() {
-        fun list(vararg status: String) = taskParts(status.mapIndexed { at, one -> PlanStep("$at", "Step $at", one) })
+        fun list(vararg status: String) = taskParts(status.mapIndexed { at, one -> PlanStep("$at", "Step $at", one) }, live = true)
         val parts = list("completed", "failed", "completed", "running", "pending")
         assertEquals("3", parts.current?.id)
         assertEquals(listOf("0", "2"), parts.done.map { it.id })
         assertEquals(listOf("1", "4"), parts.rest.map { it.id })
         assertEquals("what comes next, not what failed", "1", list("failed", "pending").current?.id)
         assertNull(list("completed", "failed").current)
+        val stopped = taskParts(listOf(
+            PlanStep("1", "Build", "completed"), PlanStep("2", "Test", "cancelled"), PlanStep("3", "Publish", "pending"),
+        ), live = false)
+        assertNull(stopped.current)
+        assertEquals(listOf("2", "3"), stopped.rest.map { it.id })
     }
 
     @Test fun `a run counts its own steps and leads to the first that failed`() {

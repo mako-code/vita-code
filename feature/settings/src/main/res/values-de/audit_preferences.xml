@@ -40,7 +40,7 @@
     <string name="audit_hops">Vom Computer zum Handy</string>
     <string name="audit_hop_phone">Dieses Handy</string>
     <string name="audit_hop_waits">Kommt danach</string>
-    <string name="audit_hop_none">Noch kein Computer hinzugefügt.</string>
+    <string name="audit_hop_none">Füge einen Computer hinzu oder aktiviere ihn, um Meldungen zu erhalten.</string>
     <string name="audit_hop_without">Kein Push an dieses Handy möglich: %1$s.</string>
     <string name="audit_hop_relay">Der Grund steht unter der Adresse.</string>
     <string name="audit_hop_push">Push ist aus.</string>
@@ -73,4 +73,8 @@
     <string name="audit_crash_version">Version %1$s</string>
     <string name="audit_report_preview">Bericht ansehen</string>
     <string name="audit_report_about">Genau das wird kopiert. Erkannte Adressen, E-Mails und Schlüssel sind schon ausgeblendet. Dateinamen können noch darin stehen.</string>
+    <string name="audit_delivery_waiting">Push wird eingerichtet. Solange dein Handy verbunden ist, erhältst du Meldungen.</string>
+    <string name="audit_delivery_restart">Öffne unten die Android-Einstellungen, tippe auf „Beenden erzwingen“ und öffne Vita Code erneut, um den Relay-Wechsel abzuschließen. Bis dahin erhältst du Meldungen bei bestehender Verbindung.</string>
+    <string name="audit_delivery_failed">Push ist nicht verfügbar. Vita Code versucht es erneut. Solange dein Handy verbunden ist, erhältst du Meldungen.</string>
+    <string name="audit_delivery_away">Computer, die offline sind, senden wieder Push-Meldungen, sobald sie verbunden sind.</string>
 </resources>

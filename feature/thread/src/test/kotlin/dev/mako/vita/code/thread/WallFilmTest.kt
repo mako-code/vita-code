@@ -66,10 +66,8 @@ class WallFilmTest : GalleryScene() {
         app.resume()
         Unit
     }
-}
 
-/** One from the viewer over a chat, which covers the place where the chat itself shows it. */
-class ChatFilmTest : GalleryScene() {
+    /** One from the viewer over a chat, which covers the place where the chat itself shows it. */
     @Test
     fun `a film that plays in the chat goes on in the viewer over it, and falls silent there when it is closed`() = with(stage()) {
         val script = Script().apply { turn("Show me"); say("Here it runs.\n\n![The list runs](/tmp/run.mp4)"); done() }

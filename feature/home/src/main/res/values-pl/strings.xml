@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Brak połączenia z %1$s</string>
     <string name="home_headline_unreachable_all">Brak połączenia z Twoimi komputerami</string>
     <string name="home_headline_waiting">Czeka na %1$s</string>
-    <string name="home_headline_waits">%1$s czeka na Ciebie</string>
+    <string name="home_headline_action">Wymagane działanie</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Jeden wątek Cię potrzebuje</item>
         <item quantity="few">%1$d wątki Cię potrzebują</item>
@@ -33,7 +33,7 @@
     </plurals>
     <string name="home_notice_not_connected">Nie połączono</string>
     <string name="home_open_computers">Otwórz komputery</string>
-    <string name="home_empty_no_computer">Twoi agenci działają na Twoim komputerze. Dodaj go, aby widzieć tu, co robią, i im odpowiadać.</string>
+    <string name="home_empty_no_computer">Połącz się z T3 Code, aby przeglądać zmiany, zatwierdzać polecenia i odpowiadać z telefonu.</string>
     <string name="home_empty_off_title">Wyłączone</string>
     <string name="home_empty_off">Włącz komputer w ustawieniach, aby zobaczyć jego wątki.</string>
     <string name="home_empty_unreachable_title">Nie ma jeszcze czego pokazać</string>

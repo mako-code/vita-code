@@ -89,7 +89,7 @@ class PrivatePreviewTest {
             page.until { page.files().isNotEmpty() }
             assertTrue(page.files().isNotEmpty())
             page.tap(say(R.string.review_zip_all_files))
-            page.turn()
+            page.until { page.files().isEmpty() }
             assertTrue("a file from inside the archive was retained", page.files().isEmpty())
             assertTrue(bytes.contentEquals(source.readBytes()))
         }

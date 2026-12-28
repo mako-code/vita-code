@@ -29,6 +29,7 @@ import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,6 +46,7 @@ class MenuFollowTest {
     private val menus = Menus()
     private lateinit var line: Origin
     private lateinit var room: Showroom
+    @After fun end() { if (::room.isInitialized) room.end() }
 
     private fun keyboard(tall: Int) = ViewCompat.dispatchApplyWindowInsets(room.root as View, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, tall)).setVisible(WindowInsetsCompat.Type.ime(), tall > 0).build())
 

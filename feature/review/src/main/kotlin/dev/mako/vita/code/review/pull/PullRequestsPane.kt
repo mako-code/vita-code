@@ -128,6 +128,7 @@ import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.Handover
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.placeHeadline
+import dev.mako.vita.code.ui.motion.prepareFirstRows
 import dev.mako.vita.code.ui.rememberListCards
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
@@ -224,7 +225,7 @@ fun PullRequestsPane(padding: PaddingValues) {
     val motion = rowMotion(listOf(note, synced != null, searching, model.errors.size, model.signInNeeded.size))
     val cards = rememberListCards(remember(rows) { rows.map { it.key } }, remember(rows.size) { rows.indices.map { placeOf(it, rows.size) } }, animated = motion != null)
     Refreshing(model.refreshing, model::refresh, wave = true) {
-        LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize().cardGround(cards), state = list, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize().cardGround(cards).prepareFirstRows(), state = list, contentPadding = padding) {
             item(key = "head", contentType = "head") { PaneHead(headline(rows, controls, model, all != null && serving.isEmpty()), note, synced) }
             item(key = "tools", contentType = "tools") {
                 val whose = involvements.indexOfFirst { it.first == controls.involvement }

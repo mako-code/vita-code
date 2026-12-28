@@ -16,6 +16,7 @@ import dev.mako.vita.code.data.providers
 import dev.mako.vita.code.thread.withWakes
 import dev.mako.vita.code.ui.prepareMarkdown
 import dev.mako.vita.code.ui.theme.VitaColors
+import dev.mako.vita.protocol.DirectiveStream
 import dev.mako.vita.protocol.DirectiveText
 import dev.mako.vita.protocol.FeedActivity
 import dev.mako.vita.protocol.FeedCache
@@ -30,14 +31,18 @@ import dev.mako.vita.protocol.LiveActivityRowId
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ServerProvider
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.TaskList
+import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.ToolCallVisibility
 import dev.mako.vita.protocol.TurnFolder
+import dev.mako.vita.protocol.Twice
 import dev.mako.vita.protocol.UserMessageSource
 import dev.mako.vita.protocol.WorkStatus
 import dev.mako.vita.protocol.arr
@@ -50,27 +55,26 @@ import dev.mako.vita.protocol.feedRun
 import dev.mako.vita.protocol.foldHiding
 import dev.mako.vita.protocol.foldTurns
 import dev.mako.vita.protocol.folds
-import dev.mako.vita.protocol.formatModelSlugName
 import dev.mako.vita.protocol.goingWords
-import dev.mako.vita.protocol.handsOverTo
+import dev.mako.vita.protocol.handoffTo
 import dev.mako.vita.protocol.mergeWaits
 import dev.mako.vita.protocol.obj
-import dev.mako.vita.protocol.once
 import dev.mako.vita.protocol.presentThreadFeed
 import dev.mako.vita.protocol.programLabel
 import dev.mako.vita.protocol.readDirectives
 import dev.mako.vita.protocol.resolveUserMessageGrouping
 import dev.mako.vita.protocol.resolveUserMessagePresentation
 import dev.mako.vita.protocol.rowLabel
+import dev.mako.vita.protocol.isProviderSubagent
 import dev.mako.vita.protocol.runlessWorkSince
 import dev.mako.vita.protocol.saysNothing
 import dev.mako.vita.protocol.splitReviewComments
 import dev.mako.vita.protocol.splitUserMessageFileQuotes
 import dev.mako.vita.protocol.str
-import dev.mako.vita.protocol.taskList
 import dev.mako.vita.protocol.turnsOf
 import dev.mako.vita.protocol.withoutFolders
 import dev.mako.vita.protocol.withoutVoiceReferences
+import dev.mako.vita.protocol.runlessRoot
 import dev.mako.vita.protocol.workingSince
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -110,12 +114,7 @@ internal data class Opened(
     val allUnfolded: Boolean = false,
 )
 
-private data class NextAgent(val model: ModelSelection, val providers: List<ServerProvider>) {
-    val name: String get() {
-        val provider = providers.find { it.instanceId == model.instanceId }
-        return provider?.models?.find { it.slug == model.model }?.let { it.shortName ?: it.name } ?: formatModelSlugName(model.model)
-    }
-}
+private data class NextAgent(val model: ModelSelection, val providers: List<ServerProvider>)
 
 /** What the lines depend on besides the conversation itself. */
 private data class Around(
@@ -127,6 +126,7 @@ private data class Around(
     val thread: ThreadShell?,
     val waiting: Set<FeedChild>,
     val hasAgents: Boolean,
+    val workflows: Map<String, FeedEntry.AgentCount>,
     val online: Boolean,
     val unsent: List<Outgoing>,
     val sending: Set<String>,
@@ -151,6 +151,25 @@ private const val ReadyTurns = 24
 
 /** Whether a message goes to the queue, which the message box shows. It would stand here only until the computer has it. */
 internal fun waitsItsTurn(message: OutgoingMessage, online: Boolean): Boolean = online && message.mode == SendMode.Queue
+
+/** Match only messages that can add a pending row. Most receipts are at the end of the chat. */
+internal fun ThreadState.knownReplies(unsent: List<Outgoing>, online: Boolean): Set<String> {
+    if (unsent.isEmpty() || messages.isEmpty()) return emptySet()
+    val waiting = unsent.mapNotNullTo(HashSet()) { entry ->
+        entry.message?.takeUnless { waitsItsTurn(it, online) }?.messageId
+    }
+    if (waiting.isEmpty()) return emptySet()
+    val found = HashSet<String>()
+    val history = messages.listIterator(messages.size)
+    while (history.hasPrevious()) {
+        val id = history.previous().id
+        if (waiting.remove(id)) {
+            found.add(id)
+            if (waiting.isEmpty()) break
+        }
+    }
+    return found
+}
 
 /** Turns the conversation into lines, away from the main thread, touching only what changed. */
 @Stable
@@ -177,13 +196,14 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     val ready = MutableStateFlow(0)
 
     private var cache = FeedCache()
+    private var resultsCache = TurnResultsCache()
 
-    /** What the words in [cache] are written in. */
+    /** What the words in [cache] and the steps in [resultsCache] are written in. */
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
-    private val texts = HashMap<String, Reply>()
-    private val typed = HashMap<String, Typed>()
-    private var before = HashMap<String, Line>()
+    private var texts: Map<String, Reply> = emptyMap()
+    private var before = IndexedLines()
+    private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
     /** [feed] is there. What a chat showed the last time stands before it. */
     private val read = CompletableDeferred<Unit>()
@@ -191,33 +211,48 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     /** The same with the folded turns as they are shown. */
     @Volatile private var shownFeed: List<FeedEntry> = emptyList()
 
-    private class Reply(options: MdOptions) {
-        val math = options.math
-        private var stream: MarkdownStream? = MarkdownStream(options)
+    /** Keep parsed blocks and their ready-to-display lines together while a reply is visible. */
+    private class Reply(val options: MdOptions) {
+        private var stream: MarkdownStream? = null
+        private var directives: DirectiveStream? = null
         private var text: String? = null
         private var done = false
-        var blocks: List<MdBlock> = emptyList()
-            private set
+        private var blocks: List<MdBlock> = emptyList()
+        private var lines: List<Line> = emptyList()
+        private var leading = false
+        private var offering = false
+        private var media: Map<String, MediaSize>? = null
         var shown = DirectiveText("", emptyMap())
             private set
 
-        fun read(next: String, finished: Boolean, options: MdOptions): List<MdBlock> {
-            if (next == text && finished == done) return blocks
-            val reader = stream ?: MarkdownStream(options).also { stream = it }
-            shown = readDirectives(next, finished)
-            blocks = reader.update(shown.text, finished)
-            text = next
-            done = finished
-            // A finished text is kept as its blocks alone.
-            if (finished) stream = null
-            return blocks
+        fun lines(id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
+            if (next != text || finished != done) {
+                val reader = stream ?: MarkdownStream(options).also { stream = it }
+                shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
+                blocks = reader.update(shown.text, finished)
+                text = next
+                done = finished
+                if (finished) {
+                    stream = null
+                    directives = null
+                }
+            } else if (leads == leading && offers == offering && sizes == media) return lines
+
+            leading = leads
+            offering = offers
+            media = sizes
+            val lead = leads && blocks.size >= LongAnswer && (blocks[0] as? MdBlock.Paragraph)?.let { it.place.containers.isEmpty() && it.plainText.length <= LongestLead } == true
+            lines = blocks.mapIndexed { at, block ->
+                val template = shown.templates[block.source.start]
+                if (template != null) Line.Template("$id#$at", id, template)
+                else Line.Block("$id#$at", id, block, at == 0, at == blocks.lastIndex, !finished && at == blocks.lastIndex, sizes, lead && at == 0, offers)
+            }
+            return lines
         }
     }
 
     /** Context the user's messages carry, by the id their text refers to it with. */
     val records = java.util.concurrent.ConcurrentHashMap<String, JsonObject>()
-
-    private class Typed(val text: String, val context: JsonObject?, val line: Line.Sent)
 
     private fun around(): Flow<Around> {
         val prefs = host.graph.prefs
@@ -236,13 +271,22 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             shell.threads[host.threadId] to waiting
         }.distinctUntilChanged()
         val threads = rows.map { it.first }.distinctUntilChanged().withWakes { host.connection.serverNow() }.let { woken -> combine(rows, woken) { row, (_, now) -> row to now } }
-        val unsent = combine(host.graph.outbox.unseen(host.environmentId, host.threadId), host.graph.outbox.sending) { list, sending -> list to sending }
-        val agents = host.parts.agents.map { it?.tree?.lines?.isNotEmpty() == true }.distinctUntilChanged()
-        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), (row, now), (list, sending), hasAgents ->
+        // Sending another chat's message does not change any pending row here.
+        val outbox = host.graph.outbox
+        val unsent = combine(outbox.unseen(host.environmentId, host.threadId), outbox.sending) { list, sending ->
+            val active = if (list.isEmpty() || sending.isEmpty()) emptySet() else
+                list.mapNotNullTo(HashSet()) { entry -> entry.id.takeIf(sending::contains) }
+            list to active
+        }.distinctUntilChanged()
+        val agents = host.parts.agents.map {
+            val tree = it?.tree
+            (tree?.lines?.isNotEmpty() == true) to tree?.workflowCounts.orEmpty()
+        }.distinctUntilChanged()
+        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), (row, now), (list, sending), (hasAgents, workflows) ->
             val (thread, waiting) = row
             Around(
                 visibility, math, names, descriptor?.platform?.os == "windows", descriptor?.capability("windowsDrivePaths")?.let { it.toString() == "true" },
-                thread, waiting, hasAgents, online, list, sending, now, null, fold,
+                thread, waiting, hasAgents, workflows, online, list, sending, now, null, fold,
             )
         }.combine(next) { around, next -> around.copy(next = next) }.combine(Language.locales) { around, locales -> around.copy(locales = locales) }
     }
@@ -349,9 +393,11 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     private fun build(state: ThreadState, opened: Opened, held: Map<String, Boolean>, around: Around, history: dev.mako.vita.code.data.HistoryLoad, phase: ThreadPhase): FeedView {
         if (state.sequence < 0 && around.unsent.isEmpty()) return FeedView()
-        val latest = state.feedRun(around.names)
+        val progress = ThreadPlans.read(state, plans).also { plans = it }
+        val latest = state.feedRun(around.names, progress)
+        val providerRoot = if (latest == null && around.thread?.isProviderSubagent == true) state.runlessRoot() else null
         val since = if (around.online) state.workingSince() else null
-        if (around.locales != language) { language = around.locales; cache = FeedCache() }
+        if (around.locales != language) { language = around.locales; cache = FeedCache(); resultsCache = TurnResultsCache() }
         val whole = buildThreadFeed(state, cache)
         feed = whole
         read.complete(Unit)
@@ -360,6 +406,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val runs = latest?.takeIf { since != null && it.unsettled }?.let { opened.runs + it.runId } ?: opened.runs
         var display = FeedDisplay(
             around.visibility, runs, opened.groups, opened.steps, opened.revealed, around.windowsHost, hasAgents, host.environmentId, around.waiting,
+            workflowCounts = around.workflows,
             waitsForUser = state.requests.any { it.status == "pending" && it.kind != "auth_refresh" },
         )
         val ended = going.takeIf { it != state.activeRun?.id }
@@ -383,11 +430,12 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val rows = presentThreadFeed(shows, latest, since, runless, display, cache).filterNot { it is FeedEntry.Fold && it.agentsOnly }
         val agentEvents = HashSet<AgentEvent>()
         val lines = ArrayList<Line>(rows.size * 3)
+        val replies = HashMap<String, Reply>()
         val options = MdOptions(math = around.math, windowsDrivePaths = around.windowsPaths)
         val reasons = compactionReasons(shows)
         val failed = failedRuns(whole, latest)
         val active = latest?.takeIf { since != null && it.unsettled }?.runId
-        val results = turnResults(state, shows, around.visibility)
+        val results = turnResults(state, shows, around.visibility, resultsCache)
         val tallies = tallies(state, results)
         val answers = HashMap<String, String>()
         for (entry in shows) if (entry is FeedEntry.Message && !entry.fromUser && entry.item?.delivery != "async") entry.runId?.let { answers[it] = entry.id }
@@ -399,9 +447,24 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val opening = workflowOpeningOf(state)
         // A workspace is prepared for one turn, and its card belongs under that turn's message.
         val preparing = state.runs.lastOrNull { it.workspacePreparation != null }?.id
+        // Keep a previous checklist reachable without presenting it as part of a follow-up.
+        // A provider can still update that same checklist during the newer request.
+        val earlierSteps = progress.latest?.let { plan ->
+            latest != null && latest.runId != plan.runId && progress.active == null &&
+                state.runs.lastOrNull { it.id == latest.runId }?.let(plan::belongsTo) == false
+        } == true
+        fun checklist(key: String, plan: TaskList) = Line.Steps(key, plan,
+            state.live && since != null && !display.waitsForUser && plan === progress.active)
+        // Provider-managed children have one root node and no run IDs. Some also omit the opening prompt.
+        val childSteps = progress.latest?.takeIf {
+            it.runId == null && state.runs.isEmpty() && around.thread?.isProviderSubagent == true
+        }?.let { checklist("child:steps", it) }
+        val withSteps = HashSet<String>()
         val prepared = rows.firstOrNull { it is FeedEntry.Message && it.fromUser && it.runId == preparing && preparing != null }?.id ?: rows.firstOrNull { it is FeedEntry.Turn || it is FeedEntry.Message && it.fromUser }?.id
 
         if (state.historyCursor != null) lines += Line.Earlier("earlier", null)
+        val childRequest = childSteps?.let { rows.firstOrNull { it is FeedEntry.Message && it.fromUser } }
+        if (childSteps != null && childRequest == null) lines += childSteps
         val gaps = ArrayDeque(state.gaps.sortedBy { it.ordinal })
         val lastSaid = rows.lastOrNull { it is FeedEntry.Message && it.fromUser && resolveUserMessagePresentation(it).attribution == null }
         rows.forEachIndexed { index, entry ->
@@ -416,19 +479,24 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 entry is FeedEntry.Message && entry.fromUser -> {
                     lines += sent(entry, rows.getOrNull(index - 1), rows.getOrNull(index + 1), entry.id == opening, entry === lastSaid)
                     if (entry.id == prepared) lines += Line.Setup("setup")
+                    // A follow-up sent while the agent works does not start a second list.
+                    val run = entry.runId
+                    val plan = progress[run]
+                    if (entry === childRequest) lines += childSteps
+                    else if (run != null && plan != null && withSteps.add(run)) lines += checklist("steps:$run", plan)
                 }
                 entry is FeedEntry.Message -> {
                     val item = entry.item
                     val answer = item != null && !entry.streaming && entry.runId != active && (entry.runId == null || answers[entry.runId] == entry.id)
                     val offered = entry.id == newest || everyAction || entry.id in opened.answers || entry.runId in failed
-                    reply(lines, entry.id, entry.text, !entry.streaming, options, entry.item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
+                    lines += reply(replies, entry.id, entry.text, !entry.streaming, options, entry.item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
                     if (entry.attachments.isNotEmpty()) lines += Line.Files("${entry.id}:files", entry.attachments)
                     if (item != null && answer && offered) {
                         lines += Line.Actions("${entry.id}:actions", entry.id, item.id, entry.runId, entry.updatedAt, false, state.canForkFrom(item), entry.runId in failed, results[entry.runId]?.takeIf { it.visible })
                     }
                 }
                 entry is FeedEntry.Sent -> {
-                    reply(lines, entry.id, entry.text, true, options, null)
+                    lines += reply(replies, entry.id, entry.text, true, options, null)
                     lines += Line.Actions("${entry.id}:actions", entry.id, entry.itemId, entry.runId, entry.createdAt, true, canFork = false, failed = false)
                 }
                 entry is FeedEntry.Fold -> {
@@ -445,7 +513,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 }
                 entry is FeedEntry.Group && entry.single?.item?.type == "proposed_plan" -> {
                     val item = entry.first.item
-                    reply(lines, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
+                    lines += reply(replies, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
                     if (!item.streaming) lines += Line.PlanActions("${item.id}:plan", item.id)
                 }
                 entry is FeedEntry.Group && entry.isAgents -> {
@@ -462,13 +530,15 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 else -> lines += Line.Entry(entry.id, entry, reasons[entry.id])
             }
         }
+        // Folding or removing a turn releases its Markdown and any partial stream.
+        texts = replies
         gaps.forEach { lines += Line.Earlier("gap:${it.seamItemId}", it.seamItemId) }
         // One that goes out again takes its place.
         if (since == null && around.unsent.isEmpty()) lastAsked(turns)?.takeIf { it.outcome == FeedTurn.Outcome.Failed && it.prompt != null }?.let { lines += Line.Again("again", it.id) }
         // A message on its way takes it along already.
         if (state.mergeWaits && around.unsent.isEmpty()) lines += Line.Merged("merged")
 
-        val known = state.messages.mapTo(HashSet()) { it.id }
+        val known = state.knownReplies(around.unsent, around.online)
         for (entry in around.unsent) {
             val message = entry.message ?: continue
             if (waitsItsTurn(message, around.online)) continue
@@ -480,17 +550,30 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         state.thread["guestShare"].obj()?.get("messages").arr()?.mapNotNull { it.obj() }?.filter { it["status"].str() == "pending" }
             ?.forEach { lines += Line.Guest("guest:${it["id"].str()}", it) }
         around.next?.let { next ->
-            if (state.handsOverTo(next.model, next.providers)) lines += Line.Handover("handover", next.name)
+            state.handoffTo(next.model, next.providers)?.let { lines += Line.Handover("handover", it) }
         }
 
-        // Whatever a computer says, no line of a chat is there twice. A list ends over the second, and the page with it.
-        val shown = placed(groupInspections(joinAgents(joinWakes(joinPictures(lines)), opened.steps), opened)).once("lines of a chat") { it.key }.toMutableList()
+        // Lazy lists require unique keys. Use the same index to detect duplicates and carry
+        // unchanged rows into the next update. Deduplicate before looking for adjacent tools.
+        val arranged = placed(groupInspections(joinAgents(joinWakes(joinPictures(lines)), opened.steps), opened))
+        val sameOrder = before.sameOrder(arranged)
+        val shown = ArrayList<Line>(arranged.size)
+        val positions = if (sameOrder) {
+            shown.addAll(arranged)
+            before.positions
+        } else {
+            val indices = HashMap<String, Int>(arranged.size * 2)
+            for (line in arranged) if (indices.putIfAbsent(line.key, shown.size) == null) shown += line
+            if (shown.size != arranged.size) Twice.heard?.invoke("lines of a chat")
+            indices
+        }
         // What the agent said or was told since then ends the work before it, whatever the wire still says.
         val from = shown.indexOfLast { it is Line.Block || it is Line.Sent } + 1
         val lastAt = if (since == null) -1 else shown.indexOfLast { it.goesOn(active) || (it as? Line.Entry)?.entry is FeedEntry.Thinking }
         // In opened work a step can wait behind the one that runs.
         val newestAt = if ((shown.getOrNull(lastAt) as? Line.Step)?.activity?.live != false) lastAt else shown.indexOfLast { it is Line.Step && it.activity.live && it.goesOn(active) }.takeIf { it >= 0 } ?: lastAt
         for (index in shown.indices) {
+            if (shown[index] is Line.Block) continue
             fun onRail(at: Int) = at in shown.indices && (shown[at].onRail || shown[at].besideRail && at < shown.lastIndex && shown[at + 1].onRail)
             if (!onRail(index)) continue
             val rail = StepRail(onRail(index - 1), onRail(index + 1), if (index < from || since == null) Going.Over else if (index == newestAt) Going.Now else if (shown[index].goesOn(active)) Going.Beside else Going.Over)
@@ -502,15 +585,13 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 else -> line
             }
         }
-        val next = HashMap<String, Line>(shown.size * 2)
         for (index in shown.indices) {
             val line = shown[index]
-            // The same instance lets the list skip what did not change.
-            val same = before[line.key]?.takeIf { it == line } ?: line
-            shown[index] = same
-            next[line.key] = same
+            val known = if (sameOrder) before[index] else before[line.key]
+            if (known != null && known == line) shown[index] = known
         }
-        before = next
+        val indexed = IndexedLines(shown, positions)
+        before = indexed
         for (line in shown.takeLast(ReadyTurns)) if (line is Line.Turn && !line.open) line.turn.run { asked; said }
         // The server can finish a reply between two UI samples. Keep the final text in
         // the same snapshot as its blocks, including the case with no streaming sample.
@@ -518,16 +599,21 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // turn and opening it again must not change which answer is the newest.
         val newestText = whole.lastOrNull { it is FeedEntry.Sent || it is FeedEntry.Message && !it.fromUser }
         val streaming = (newestText as? FeedEntry.Message)?.takeIf { it.streaming }?.id
-        val reply = newestText?.takeIf { streaming != null || latest == null || it.runId == null || it.runId == latest.runId }?.let { entry ->
+        val childStartedAt = providerRoot?.startedAt
+        val reply = newestText?.takeIf {
+            if (childStartedAt != null) it.runId == null && it.createdAt >= childStartedAt
+            else streaming != null || latest == null || it.runId == null || it.runId == latest.runId
+        }?.let { entry ->
             val said = texts[entry.id]?.shown?.text ?: if (entry is FeedEntry.Sent) entry.text else (entry as FeedEntry.Message).text
             IncomingReply(entry.id, said, streaming == null)
         }
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
-            shown, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, tasks = state.taskList(),
+            indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, providerRoot = providerRoot, plans = progress,
+            earlierSteps = earlierSteps,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
-            doing = if (since == null) null else doing(rows), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
+            doing = if (since == null) null else doing(rows, progress.active?.current?.text), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
         )
     }
 
@@ -536,17 +622,22 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         state.messages.lastOrNull { it.role == "user" }?.id == message && state.items.none { it.messageId == message } && state.rows.none { it.item.messageId == message } && state.runs.none { it.userMessageId == message && it.status == "queued" }
 
     /** The words of the newest step that goes on. */
-    private fun doing(rows: List<FeedEntry>): String? = rows.asReversed().firstNotNullOfOrNull { entry ->
+    private fun doing(rows: List<FeedEntry>, current: String?): String? = rows.asReversed().firstNotNullOfOrNull { entry ->
         when (entry) {
-            is FeedEntry.Toggle -> ((entry.tail.lastOrNull { it.live } ?: entry.tail.lastOrNull())?.let(::doing) ?: entry.summary).takeIf { entry.live }
-            is FeedEntry.Group -> entry.activities.lastOrNull { it.live }?.let(::doing)
-            is FeedEntry.Thinking -> thinkingWords(entry)
+            is FeedEntry.Toggle -> if (entry.live) {
+                val last = entry.tail.lastOrNull { it.live } ?: entry.tail.lastOrNull()
+                last?.let { doing(it, current) } ?: entry.summary
+            } else null
+            is FeedEntry.Group -> entry.activities.lastOrNull { it.live }?.let { doing(it, current) }
+            is FeedEntry.Thinking -> if (current != null && !entry.waitsForUser && entry.starting == null && entry.label == null) current else thinkingWords(entry)
             else -> null
         }
     }
 
     /** One step for a narrow line: files by their name, and a command by its program where its own words are long. */
-    private fun doing(step: FeedActivity): String {
+    private fun doing(step: FeedActivity, current: String?): String {
+        // The last finished tool can still be marked live while the next event is in flight.
+        if (current != null && (step.lifecycle == WorkStatus.Completed || step.lifecycle == WorkStatus.Idle)) return current
         val going = step.lifecycle == WorkStatus.InProgress
         val said = withoutFolders(goingWords(step, step.standIn?.label ?: rowLabel(step, false), going))
         return if (said.length <= LineFits || !going) said else programLabel(step)?.takeIf { it.length < said.length } ?: said
@@ -571,21 +662,17 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }
     }
 
-    private fun reply(lines: ArrayList<Line>, id: String, text: String, finished: Boolean, options: MdOptions, sizes: Map<String, dev.mako.vita.protocol.MediaSize>?, leads: Boolean = false, offers: Boolean = false) {
+    private fun reply(replies: MutableMap<String, Reply>, id: String, text: String, finished: Boolean, options: MdOptions, sizes: Map<String, MediaSize>?, leads: Boolean = false, offers: Boolean = false): List<Line> {
         val own = options.copy(document = id)
-        val reply = texts[id].let { if (it == null || it.math != options.math) Reply(own).also { made -> texts[id] = made } else it }
-        val blocks = reply.read(text, finished, own)
-        val lead = leads && blocks.size >= LongAnswer && (blocks[0] as? MdBlock.Paragraph)?.let { it.place.containers.isEmpty() && it.plainText.length <= LongestLead } == true
-        blocks.forEachIndexed { at, block ->
-            val template = reply.shown.templates[block.source.start]
-            lines += if (template != null) Line.Template("$id#$at", id, template) else Line.Block("$id#$at", id, block, at == 0, at == blocks.lastIndex, !finished && at == blocks.lastIndex, sizes, lead && at == 0, offers)
-        }
+        val reply = texts[id]?.takeIf { it.options == own } ?: Reply(own)
+        replies[id] = reply
+        return reply.lines(id, text, finished, sizes, leads, offers)
     }
 
     private fun sent(entry: FeedEntry.Message, previous: FeedEntry?, next: FeedEntry?, opening: Boolean, newest: Boolean): Line.Sent {
         val grouping = resolveUserMessageGrouping(entry, previous as? UserMessageSource, next as? UserMessageSource)
-        val known = typed[entry.id]?.takeIf { it.text == entry.text && it.context == entry.context }?.line
-        val base = known ?: words(entry).also { typed[entry.id] = Typed(entry.text, entry.context, it) }
+        // Attribution and voice attachments can arrive after the text. Reuse only the same message.
+        val base = (before[entry.id] as? Line.Sent)?.takeIf { it.pending == null && it.message == entry } ?: words(entry)
         return base.copy(message = entry, joinsPrevious = grouping.groupedWithPrevious, joinsNext = grouping.groupedWithNext, continuesSteer = grouping.continuesSteer, opening = opening, newest = newest)
     }
 
@@ -663,13 +750,20 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         view.first { it.loaded }
         withTimeoutOrNull(8_000) { host.session.phase.first { it == ThreadPhase.Live || it == ThreadPhase.Missing } }
         if (!host.session.reveal(entryId, runId)) return null
-        opened.update { it.copy(revealed = entryId) }
         return opens(entryId)
     }
 
     /** Opens whatever hides an entry that is on this phone. Returns the key of its line. */
     suspend fun opens(entryId: String): String? = withTimeoutOrNull(4_000) {
-        view.map { view -> lineOf(view, entryId) ?: run { unfold(entryId, view); null } }.first { it != null }
+        // Gallery and older links keep the timeline item's id. The fold, the lines and
+        // the search highlight all use its message id, which can be different.
+        val item = host.states.value.rows.firstOrNull { it.sourceItemId == entryId || it.item.id == entryId }?.item
+        val owner = when (item?.type) {
+            "user_message", "assistant_message" -> item.messageId ?: item.id
+            else -> entryId
+        }
+        opened.update { it.copy(revealed = owner) }
+        view.map { view -> lineOf(view, owner) ?: run { unfold(owner, view); null } }.first { it != null }
     }
 
     /** What would be read in a folded turn, each text with the id of its message. */
@@ -689,8 +783,9 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         when (line) {
             is Line.Block -> line.messageId == entryId
             is Line.Pictures -> line.messageId == entryId
+            is Line.Template -> line.messageId == entryId
             is Line.Sent -> line.message.id == entryId || line.message.item?.id == entryId
-            is Line.Actions -> line.itemId == entryId
+            is Line.Actions -> line.itemId == entryId || line.messageId == entryId
             is Line.Step -> line.activity.item.id == entryId
             is Line.Entry -> (line.entry as? FeedEntry.Group)?.activities?.any { it.item.id == entryId || it.item.requestId == entryId } == true
             else -> false
@@ -790,6 +885,7 @@ private fun joinWakes(lines: List<Line>): List<Line> {
 
 /** Agents that came back one after the other say it together. One that failed speaks for itself. */
 internal fun joinAgents(lines: List<Line>, opened: Set<String>): List<Line> {
+    if (lines.none { it.wake != null }) return lines
     val out = ArrayList<Line>(lines.size)
     var at = 0
     while (at < lines.size) {

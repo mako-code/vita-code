@@ -4,7 +4,11 @@ import dev.mako.vita.code.Phone
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.testing.StandInMac
 import java.io.File
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.plus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -20,10 +24,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class PushKeptTest {
     private val firebase = StandInMessenger()
+    private var running: Job? = null
+
+    /** The app ends, and with it all that its [Push] was doing. */
+    private fun Phone.ends() { running?.let { old -> wait { old.cancelAndJoin() } }; running = null }
+
+    /** What was agreed on is in the file, and not only on its way there. */
+    private fun Phone.hasWritten(push: Push) = graph.vault.trouble.value.unsaved.isEmpty() && graph.vault.read("push", PushBook.serializer())?.computers == push.book.value.computers
 
     private fun Phone.push(startLook: (Long) -> Unit = {}): Push {
+        check(running == null) { "An app has one of these at a time" }
         entered(relayAt())
-        return Push(app, graph, app.scope, firebase, { address, _ -> RelayAnswer.Good(relayAt(address)) }, lookMs = 1_500, tryLater = { }, startLook = startLook).also { it.start() }
+        val life = SupervisorJob(app.scope.coroutineContext[Job]).also { running = it }
+        return Push(app, graph, app.scope + life, firebase, { address, _ -> RelayAnswer.Good(relayAt(address)) }, lookMs = 1_500, tryLater = { }, startLook = startLook).also { it.start() }
     }
 
     @Test
@@ -38,10 +51,11 @@ class PushKeptTest {
             first.registered("this-phone-at-firebase")
             until("it tells") { wait { first.pushed.first() } }
             val saved = File(app.filesDir, "vault/push")
-            until("the book is saved") { saved.exists() && graph.vault.trouble.value.unsaved.isEmpty() }
+            until("the book is saved") { hasWritten(first) }
             val agreed = assertNotNull(first.book.value.computers[mac.id]?.token).let { first.book.value.computers.getValue(mac.id) }
 
             // The app starts again, and the file is there and not to be read.
+            ends()
             saved.setReadable(false)
             val second = try {
                 push().also { next ->
@@ -77,11 +91,12 @@ class PushKeptTest {
             first.registered("this-phone-at-firebase")
             until("it tells") { wait { first.pushed.first() } }
             val saved = File(app.filesDir, "vault/push")
-            until("the book is saved") { saved.exists() && graph.vault.trouble.value.unsaved.isEmpty() }
+            until("the book is saved") { hasWritten(first) }
             val word = first.book.value.computers.getValue(mac.id).word
             val sent = System.currentTimeMillis()
             val looks = java.util.concurrent.atomic.AtomicInteger()
 
+            ends()
             saved.setReadable(false)
             val second = try {
                 push { looks.incrementAndGet() }.also { next ->

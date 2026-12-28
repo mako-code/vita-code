@@ -6,7 +6,7 @@
     <string name="settings_unfolded">Öppet</string>
     <string name="settings_about_computers">Anslut telefonen till T3 Code på din dator</string>
     <string name="settings_about_agents">Konton, vad de får göra, gränser</string>
-    <string name="settings_about_chat">Skicka, diktering, uppläsning, skrivhjälp</string>
+    <string name="settings_about_chat">Skicka, diktering, uppläsning</string>
     <string name="settings_about_threads">Svep, klarmarkering, vad en rad visar</string>
     <string name="settings_about_code">Kodvärdar, grenar, merge</string>
     <string name="settings_about_notifications">När en agent behöver dig eller är klar</string>
@@ -100,5 +100,5 @@
         <item quantity="other">Alla %1$d datorer</item>
     </plurals>
     <string name="settings_tour">Rundtur</string>
-    <string name="settings_tour_detail">Visar med exempel var allt finns.</string>
+    <string name="settings_tour_detail">Prova chattgester, godkänn kommandon och välj modell.</string>
 </resources>

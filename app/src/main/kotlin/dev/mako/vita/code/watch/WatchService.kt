@@ -75,7 +75,7 @@ class WatchService : Service() {
     companion object {
         /** True from the moment the notification is up, and the app knows that it wants it. */
         @Volatile var running = false
-            private set
+            internal set
 
         /** True from the moment it is told to stop until it is gone. Whoever needs it by then has to ask for a new one. */
         @Volatile var stopping = false

@@ -341,10 +341,18 @@ fun PullRequestDiffScreen(route: Route.PullRequestDiff) {
         find = if (shown.isEmpty()) null else find, findLabel = say(R.string.review_find_in_changes),
         findLeft = remember(shown, files.more, files.partial, hidden) { leftOut(shown, files.more || files.partial, hidden) },
     ) {
-        if (shown.isEmpty()) return@CodePage DiffEmpty(model, files)
+        // The visible range can be identical after a refresh, or after a page full of
+        // duplicates. Observe it again as soon as the next cursor becomes usable.
+        val next = if (model.online) files.readyCursor else null
+        if (shown.isEmpty()) {
+            if (next != null) LaunchedEffect(files, next) { files.loadMore() }
+            return@CodePage DiffEmpty(model, files)
+        }
         CodeSurface(
             shown, state, actions, folded = folded, notes = notes, padding = look, contents = files::contents,
-            onVisible = { if (it.last >= shown.size - 3) files.loadMore() },
+            onVisible = if (next == null) null else { range ->
+                if (range.last >= shown.size - 3 && files.readyCursor == next) files.loadMore()
+            },
             topCount = 1,
             top = {
                 item(key = "notices", contentType = "notices") {
@@ -362,7 +370,7 @@ fun PullRequestDiffScreen(route: Route.PullRequestDiff) {
             },
             bottom = {
                 if (files.error != null) item(key = "error") { Trouble(files.error!!) { files.retry() } }
-                else if (files.more) item(key = "more") { PullSkeletons(2) }
+                else if (files.more && model.online) item(key = "more") { PullSkeletons(2) }
             },
         ) { section ->
             val path = section.file.path
@@ -375,19 +383,25 @@ fun PullRequestDiffScreen(route: Route.PullRequestDiff) {
 
 @Composable
 internal fun DiffEmpty(model: PullModel, files: PullFiles) = Column(Modifier.verticalScroll(rememberScrollState()).padding(dockPadding(32.dp)).padding(top = 24.dp)) {
+    val filtered = files.all.isNotEmpty()
+    val onlyTests = files.hiddenViewed == 0
+    val error = files.error
+    val inset = Modifier.padding(horizontal = 24.dp)
     when {
-        files.all.isNotEmpty() && files.hiddenViewed == 0 -> {
-            Text(say(R.string.review_only_tests), Vita.type.body, Modifier.padding(horizontal = 24.dp))
-            QuietAction(say(R.string.review_show_test_files), Modifier.padding(start = 12.dp)) { files.setHideTests(false) }
+        error != null -> Trouble(error) { files.retry() }
+        files.more && !model.online -> Text(say(R.string.review_connection_lost), Vita.type.body, inset, color = Vita.colors.muted)
+        files.more -> PullSkeletons()
+        files.partial -> Text(say(R.string.review_changes_partial, model.forge.label), Vita.type.body, inset, color = Vita.colors.muted)
+        filtered -> Text(say(if (onlyTests) R.string.review_only_tests else R.string.review_all_read), Vita.type.body, inset)
+        !model.online -> Text(sayNamed(R.string.review_changes_wait, R.string.review_changes_wait_unnamed, model.connection?.saved?.label), Vita.type.body, inset, color = Vita.colors.muted)
+        !files.loaded -> PullSkeletons()
+        else -> Text(say(R.string.review_nothing_changed), Vita.type.body, inset, color = Vita.colors.muted)
+    }
+    if (filtered) {
+        QuietAction(say(if (onlyTests) R.string.review_show_test_files else R.string.review_show_again), Modifier.padding(start = 12.dp)) {
+            files.setHideTests(false)
+            if (!onlyTests) files.setHideViewed(false)
         }
-        files.all.isNotEmpty() -> {
-            Text(say(R.string.review_all_read), Vita.type.body, Modifier.padding(horizontal = 24.dp))
-            QuietAction(say(R.string.review_show_again), Modifier.padding(start = 12.dp)) { files.setHideTests(false); files.setHideViewed(false) }
-        }
-        files.error != null -> Trouble(files.error!!) { files.retry() }
-        !model.online -> Text(sayNamed(R.string.review_changes_wait, R.string.review_changes_wait_unnamed, model.connection?.saved?.label), Vita.type.body, Modifier.padding(horizontal = 24.dp), color = Vita.colors.muted)
-        !files.loaded || files.more -> PullSkeletons()
-        else -> Text(say(R.string.review_nothing_changed), Vita.type.body, Modifier.padding(horizontal = 24.dp), color = Vita.colors.muted)
     }
 }
 

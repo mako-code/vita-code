@@ -20,9 +20,11 @@
     <string name="thread_show_all_steps">すべてのステップを表示</string>
     <string name="thread_of_done">%2$s 件中 %1$s 件完了</string>
     <string name="thread_steps">ステップ</string>
-    <string name="thread_when_the_agent_writes_itself_a">エージェントがステップの一覧を作成すると、ここに表示されます。</string>
+    <string name="thread_past_steps">以前のステップ</string>
+    <string name="thread_no_steps_for_request">このリクエストには手順がありません。</string>
     <string name="thread_done">完了</string>
     <string name="thread_in_progress">進行中</string>
+    <string name="thread_step_last_progress">最終更新時は進行中</string>
     <string name="thread_not_started">未開始</string>
     <string name="thread_subagent_of">%1$s のサブエージェント</string>
     <string name="thread_no_project">プロジェクトなし</string>
@@ -207,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">設定で読み上げ用の音声を選択してください。</string>
     <string name="thread_quote_action">引用</string>
     <string name="thread_read_from_here">ここから読み上げ</string>
-    <string name="thread_your_next_message_hands_this_conversation">次のメッセージで、この会話を %1$s に引き継ぎます。</string>
+    <string name="thread_next_message_to">次のメッセージは %1$s に送信されます。</string>
     <string name="thread_merge_waits">フォークから報告がありました。エージェントは次のメッセージと一緒に読みます。</string>
     <string name="thread_show_fewer_agents">エージェントの表示を減らす</string>
     <string name="thread_jump_to_latest">最新へ移動</string>
@@ -699,6 +701,7 @@
     <string name="thread_shared_request">共通のリクエスト</string>
     <string name="thread_agents_active">実行中</string>
     <string name="thread_agents_history">履歴</string>
+    <string name="thread_no_agent_history">まだ終了したエージェントはありません。</string>
     <string name="thread_agents_search">エージェントを検索</string>
     <string name="thread_agent_brief">タスクの指示</string>
     <string name="thread_navigate">移動</string>
