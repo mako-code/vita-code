@@ -16,72 +16,82 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
-    name: Repository and relay
+  select:
+    name: Select checks
+    if: github.event_name != 'schedule' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.select.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: select
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/github/ci-jobs.cjs >> "$GITHUB_OUTPUT"
+
+  android:
+    name: ${{ matrix.job == 'tools' && 'Repository and relay' || format('Android / {0}', matrix.job) }}
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.job == 'tools' && 10 || startsWith(matrix.job, 'full-') && 55 || 35 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select.outputs.jobs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.job == 'tools' || matrix.job == 'app' || startsWith(matrix.job, 'full-')
         with:
           node-version: 22
           package-manager-cache: false
       - name: Check workflow and shell syntax
+        if: matrix.job == 'tools'
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint"
           shellcheck tools/github/*.sh tools/gw tools/readme/*.sh
-      - run: tools/github/ci.sh tools
-
-  android:
-    if: github.event_name != 'schedule' || github.event.repository.visibility == 'public'
-    name: Android / ${{ matrix.job }}
-    runs-on: ubuntu-latest
-    timeout-minutes: ${{ startsWith(matrix.job, 'full-') && 55 || 35 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        job: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-            && '["full-1/12","full-2/12","full-3/12","full-4/12","full-5/12","full-6/12","full-7/12","full-8/12","full-9/12","full-10/12","full-11/12","full-12/12"]'
-            || '["app","release","data","ui-1/2","ui-2/2","home","thread-1/2","thread-2/2","composer-1/2","composer-2/2","settings-1/2","settings-2/2","review"]') }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: matrix.job == 'app' || startsWith(matrix.job, 'full-')
-        with:
-          node-version: 22
-          package-manager-cache: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.job != 'tools'
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: matrix.job != 'tools'
         with:
           # Each job can save almost 1 GB. Twelve nightly shards would evict the caches pull requests use.
           cache-read-only: ${{ github.event_name != 'push' }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: matrix.job != 'release'
+        if: matrix.job != 'tools' && matrix.job != 'release'
         with:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Install Android SDK packages
+        if: matrix.job != 'tools'
         run: |
           ndk=$(awk -F'"' '/^ndk = / {print $2}' gradle/libs.versions.toml)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" "ndk;$ndk" "cmake;3.22.1"
-      - run: tools/github/ci.sh "${{ matrix.job }}"
+      - run: tools/github/ci.sh "$JOB"
+        env:
+          JOB: ${{ matrix.job }}
 
   result:
     name: CI passed
     if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
-    needs: [checks, android]
+    needs: [select, android]
     runs-on: ubuntu-latest
     permissions: {}
     timeout-minutes: 2
     steps:
-      - run: test "${{ needs.checks.result }}" = success && test "${{ needs.android.result }}" = success
+      - run: test "${{ needs.select.result }}" = success && test "${{ needs.android.result }}" = success

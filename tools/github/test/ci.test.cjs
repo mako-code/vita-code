@@ -3,11 +3,12 @@ const assert = require('node:assert/strict')
 const { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
-const { spawnSync } = require('node:child_process')
+const { execFileSync, spawnSync } = require('node:child_process')
 
 const workflow = readFileSync('.github/workflows/ci.yml', 'utf8')
-const matrices = [...workflow.matchAll(/'(\["[^']+"\])'/g)].map(match => JSON.parse(match[1]))
-const [full, changes] = matrices
+const { jobsFor } = require('../ci-jobs.cjs')
+const full = jobsFor('schedule')
+const changes = jobsFor('push').filter(job => job !== 'tools')
 
 // Run the real script in an empty checkout whose Gradle only prints its arguments.
 function run(t, job, { cpus = 4, memory = 16e9, exit = 0 } = {}) {
@@ -34,7 +35,8 @@ esac
 
 // The two events run different matrices. A job in one cannot cover a gap in the other.
 test('CI runs each suite once, with complete partitions for every sharded suite', () => {
-  assert.equal(matrices.length, 2)
+  assert.deepEqual(jobsFor('workflow_dispatch'), full)
+  assert.deepEqual(jobsFor('push'), ['tools', ...changes])
   const partitions = (jobs, suite) => {
     const count = jobs.filter(job => job.startsWith(suite + '-')).length
     assert.ok(count > 1, suite)
@@ -98,9 +100,63 @@ test('the required check needs every job, and only pushes to main write the Grad
   const result = workflow.slice(workflow.indexOf('\n  result:'))
   assert.match(result, /name: CI passed\n/)
   assert.match(result, /if: always\(\)/)
-  assert.match(result, /needs: \[checks, android\]/)
-  assert.match(result, /needs\.checks\.result \}\}" = success && test "\$\{\{ needs\.android\.result \}\}" = success/)
+  assert.match(result, /needs: \[select, android\]/)
+  assert.match(result, /needs\.select\.result \}\}" = success && test "\$\{\{ needs\.android\.result \}\}" = success/)
+  assert.ok(workflow.includes('fromJSON(needs.select.outputs.jobs)'))
   assert.match(workflow, /fail-fast: false/)
   assert.doesNotMatch(workflow, /continue-on-error/)
   assert.match(workflow, /cache-read-only: \$\{\{ github\.event_name != 'push' \}\}/)
+})
+
+test('only documentation and tests local to a module narrow a pull request', () => {
+  const pr = files => jobsFor('pull_request', files)
+  assert.deepEqual(pr(['README.md', 'docs/demo.png']), ['tools'])
+  assert.deepEqual(pr(['feature/thread/src/test/kotlin/ReplyTest.kt', 'docs/DESIGN.md']),
+    ['tools', 'thread-1/2', 'thread-2/2'])
+  assert.deepEqual(pr(['protocol/src/test/kotlin/A.kt', 'core/src/test/kotlin/B.kt']),
+    ['tools', 'data', 'ui-1/2', 'ui-2/2'])
+  assert.deepEqual(pr(['feature/connect/src/test/kotlin/C.kt', 'feature/live/src/test/kotlin/D.kt']),
+    ['tools', 'home', 'review'])
+  const all = jobsFor('push')
+  for (const file of ['app/src/main/Main.kt', 'feature/thread/build.gradle.kts', 'licenses/README.md',
+    'testing/ui/Shared.kt', 'relay/test/address.json', 'future/src/test/One.kt', 'docs/demo.md\nx', '.github/workflows/ci.yml']) {
+    assert.deepEqual(pr(['README.md', file]), all, file)
+  }
+  assert.deepEqual(pr([]), all)
+  assert.deepEqual(pr(undefined), all)
+  assert.deepEqual(jobsFor('push', ['README.md']), all)
+})
+
+test('a move from production into a test directory still runs every job', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'ci-diff-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const sandbox = { PATH: process.env.PATH, HOME: dir, GIT_CONFIG_NOSYSTEM: '1' }
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=CI', '-c', 'user.email=ci@example.invalid',
+    ...args], { cwd: dir, env: sandbox, encoding: 'utf8' }).trim()
+  git('init', '-q')
+  mkdirSync(join(dir, 'core/src/main'), { recursive: true })
+  mkdirSync(join(dir, 'core/src/test'), { recursive: true })
+  writeFileSync(join(dir, 'core/src/main/A.kt'), 'class A')
+  git('add', '.')
+  git('commit', '-qm', 'base')
+  const base = git('rev-parse', 'HEAD')
+  const select = (head, expectedBase = base) => {
+    const env = { ...sandbox, GITHUB_EVENT_NAME: 'pull_request', PR_BASE: expectedBase, PR_HEAD: head }
+    const result = execFileSync(process.execPath, [join(__dirname, '../ci-jobs.cjs')], { cwd: dir, env, encoding: 'utf8' })
+    assert.match(result, /^jobs=/)
+    return JSON.parse(result.slice('jobs='.length))
+  }
+  writeFileSync(join(dir, 'README.md'), 'Intro')
+  git('add', '.')
+  git('commit', '-qm', 'docs')
+  const docs = git('rev-parse', 'HEAD')
+  const merge = head => git('update-ref', 'HEAD', git('commit-tree', head + '^{tree}', '-p', base, '-p', head, '-m', 'test merge'))
+  merge(docs)
+  assert.deepEqual(select(docs), ['tools'])
+  assert.deepEqual(select(docs, docs), jobsFor('push'))
+  git('mv', 'core/src/main/A.kt', 'core/src/test/A.kt')
+  git('commit', '-qm', 'move')
+  const moved = git('rev-parse', 'HEAD')
+  merge(moved)
+  assert.deepEqual(select(moved), jobsFor('push'))
 })
