@@ -2,6 +2,9 @@ package dev.mako.vita.code.ui.motion
 
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import kotlin.coroutines.resume
 import kotlin.math.floor
@@ -23,6 +26,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class Beat internal constructor(private val now: () -> Long) {
     private var touched = Long.MIN_VALUE / 2
     private var awake = now()
+    private var lastWork = awake
+    internal var wavePaused by mutableStateOf(false)
+        private set
 
     /** When the frame was that this last drew in. */
     private var last = Long.MIN_VALUE / 2
@@ -47,12 +53,36 @@ class Beat internal constructor(private val now: () -> Long) {
 
     /** Has [chosen] frames at rest, or with 0 as many as are good for the phone, which may be [saving] power. */
     fun choose(chosen: Int, saving: Boolean) {
+        if (this.chosen != chosen || this.saving != saving) resume()
         this.chosen = chosen
         this.saving = saving
     }
 
     /** A page returning from the background should not start at its slowest pace. */
-    fun resume() { awake = now() }
+    fun resume() {
+        awake = now()
+        wavePaused = false
+    }
+
+    /** Only the idle header can stop. Other animations keep using the frame clock.
+     * Let it coast to a standstill over one second, without a timer to poll for work. */
+    internal fun waveSpeed(quiet: Boolean): Float {
+        if (chosen > 0) return 1f
+        val at = now()
+        if (!quiet) {
+            lastWork = at
+            if (wavePaused) wavePaused = false
+            return 1f
+        }
+        val left = WaveRestNanos - (at - maxOf(awake, lastWork))
+        if (left >= 1_000_000_000L) return 1f
+        if (left <= 0L) {
+            wavePaused = true
+            return 0f
+        }
+        val t = left / 1e9f
+        return t * t * (3f - 2f * t)
+    }
 
     /** How often somebody has touched the phone. */
     var touches = 0
@@ -62,6 +92,7 @@ class Beat internal constructor(private val now: () -> Long) {
         touches++
         touched = now()
         awake = touched
+        if (wavePaused) wavePaused = false
     }
 
     /** So many pages are being built, which needs the frames between more than the wave does. */
@@ -214,6 +245,7 @@ class Beat internal constructor(private val now: () -> Long) {
 
         private const val RestNanos = 1_500_000_000L
         private const val IdleNanos = 8_000_000_000L
+        private const val WaveRestNanos = 30_000_000_000L
 
         /** After so many frames nobody can tell any more which ones were drawn. */
         private const val FarApart = 12.0

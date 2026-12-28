@@ -1,8 +1,8 @@
 <resources>
     <string name="settings_wave_rate">웨이브의 프레임 속도</string>
     <string name="settings_wave_rate_auto">자동</string>
-    <string name="settings_wave_rate_auto_detail">조작 중에는 화면 주사율에 맞춥니다. 조작을 멈추면 초당 %1$d프레임으로, 8초가 지나거나 절전 모드를 켜면 초당 %2$d프레임으로 낮아집니다.</string>
+    <string name="settings_wave_rate_auto_detail">조작 중에는 화면 주사율에 맞춥니다. 조작을 멈추면 초당 %1$d프레임으로, 8초 후나 절전 모드에서는 초당 %2$d프레임으로 낮아집니다. 30초 동안 활동이 없으면 일시 정지합니다.</string>
     <string name="settings_wave_rate_of">초당 %1$d</string>
-    <string name="settings_wave_rate_least">배터리를 가장 적게 씁니다.</string>
+    <string name="settings_wave_rate_least">계속 움직이는 가장 낮은 프레임 속도입니다.</string>
     <string name="settings_wave_rate_most">가장 부드럽습니다. 배터리를 가장 많이 씁니다.</string>
 </resources>

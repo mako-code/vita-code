@@ -191,6 +191,39 @@ class BeatTest {
     }
 
     @Test
+    fun `a quiet wave settles until a touch, new work or a return while manual rates stay on`() {
+        var time = 0L
+        val beat = Beat { time }
+        fun quiet(after: Long): Float {
+            time += after * 1_000_000
+            return beat.waveSpeed(quiet = true)
+        }
+        assertEquals(1f, quiet(29_000), 0f)
+        assertEquals(0.5f, quiet(500), 0.001f)
+        assertEquals(0f, quiet(500), 0f)
+        assertTrue(beat.wavePaused)
+        beat.choose(0, saving = false)
+        assertTrue(beat.wavePaused)
+        beat.touch()
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(10_000), 0f)
+        assertEquals(0f, quiet(20_000), 0f)
+        assertEquals(1f, beat.waveSpeed(quiet = false), 0f)
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(15_000), 0f)
+        assertEquals(0f, quiet(15_000), 0f)
+        beat.resume()
+        assertTrue(!beat.wavePaused)
+        assertEquals(0f, quiet(30_000), 0f)
+        beat.choose(30, saving = true)
+        assertTrue(!beat.wavePaused)
+        assertEquals(1f, quiet(120_000), 0f)
+        beat.choose(0, saving = true)
+        assertEquals(1f, quiet(1_000), 0f)
+        assertEquals(0f, quiet(29_000), 0f)
+    }
+
+    @Test
     fun `while a page is built a touch does not bring every frame back`() {
         val screen = Screen(120.0)
         val beat = Beat { screen.now }.apply { hertz = 120f }

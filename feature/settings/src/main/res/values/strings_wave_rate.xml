@@ -1,8 +1,8 @@
 <resources>
     <string name="settings_wave_rate">Frame rate of the wave</string>
     <string name="settings_wave_rate_auto">Automatic</string>
-    <string name="settings_wave_rate_auto_detail">The wave follows your display during interaction. At rest it runs at %1$d fps, then %2$d after 8 seconds or in Battery Saver.</string>
+    <string name="settings_wave_rate_auto_detail">The wave follows your display during use. At rest it drops to %1$d fps, then %2$d after 8 seconds or in Battery Saver. It pauses after 30 seconds with no activity.</string>
     <string name="settings_wave_rate_of">%1$d a second</string>
-    <string name="settings_wave_rate_least">Uses the least battery.</string>
+    <string name="settings_wave_rate_least">Lowest continuous frame rate.</string>
     <string name="settings_wave_rate_most">The smoothest. Uses the most battery.</string>
 </resources>
