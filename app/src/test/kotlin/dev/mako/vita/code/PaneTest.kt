@@ -24,6 +24,29 @@ class PaneTest {
     private fun workspace(room: Room) = Workspace(Stage(idle), Stage(idle), Stage(idle), SheetStack(), ToastState()).also { it.room = room }
 
     @Test
+    fun `opening the parent from its agent returns to the same conversation`() {
+        val child = Route.Thread("e", "agent")
+        val parent = thread.copy(title = "Before", itemId = "m2")
+        for (room in Room.entries) {
+            val space = workspace(room)
+            space.main.show(parent)
+            val agent = space.ofPage(space.main, child, space.fromMain)
+            repeat(3) {
+                space.fromMain.open(child)
+                agent.openParent(thread.copy(title = "Renamed"))
+                assertEquals("Return in $room", parent, space.main.top)
+                assertEquals(1, space.main.layers.count { !it.leaving })
+            }
+            space.fromMain.open(child)
+            val other = thread.copy(environmentId = "other")
+            agent.openParent(other)
+            assertEquals(other, space.main.top)
+            assertTrue(space.back())
+            assertEquals(child, space.main.top)
+        }
+    }
+
+    @Test
     fun `a screen beside a conversation can fill the window and go back`() {
         val space = workspace(Room.Three)
         space.main.show(thread)

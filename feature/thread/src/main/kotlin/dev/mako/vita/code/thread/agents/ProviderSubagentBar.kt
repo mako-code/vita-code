@@ -87,7 +87,9 @@ fun ProviderSubagentBar(host: ThreadHost, modifier: Modifier = Modifier) {
             }
         }
         if (catalog.provider(selection.instanceId)?.driver == "antigravity") Word(say(R.string.thread_work), onClick = host::openNativeWork)
-        if (parent != null) Word(say(R.string.thread_open_parent)) { host.navigator.open(Route.Thread(host.environmentId, parent, host.connection.shell.value.threads[parent]?.title.orEmpty())) }
+        if (parent != null) Word(say(R.string.thread_open_parent)) {
+            host.navigator.openParent(Route.Thread(host.environmentId, parent, host.connection.shell.value.threads[parent]?.title.orEmpty()))
+        }
     }
 }
 

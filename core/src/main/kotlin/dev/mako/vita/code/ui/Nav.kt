@@ -107,6 +107,9 @@ interface Navigator {
     fun open(route: Route, origin: Rect? = null, originRadius: Float = 0f)
     fun back()
 
+    /** Return to an agent’s parent when it is underneath, keeping the reader’s place. */
+    fun openParent(parent: Route.Thread) = open(parent)
+
     /** Turns the screen in front into [route], in one movement. Back then leads where it led before. */
     fun replace(route: Route) {
         back()

@@ -324,6 +324,13 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
         private fun inFront() = (stage.top == route).also { if (!it) stage.layers.removeAll { layer -> !layer.leaving && layer.screen == route } }
         private fun <T> asked(act: () -> T): T = PageTrail.because("the page itself", act)
         override fun back() = asked { if (inFront()) around.back() }
+        override fun openParent(parent: Route.Thread) = asked {
+            if (stage.top != route) return@asked
+            val pages = stage.open()
+            val below = pages.getOrNull(pages.lastIndex - 1) as? Route.Thread
+            if (below?.threadId == parent.threadId && below.environmentId == parent.environmentId) around.back()
+            else around.open(parent)
+        }
         override fun replace(route: Route) = asked { if (inFront()) around.replace(route) else around.open(route) }
     }
 
