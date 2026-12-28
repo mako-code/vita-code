@@ -299,7 +299,8 @@ class Stage<S>(
         if (old.isNotEmpty() || new.isNotEmpty()) scope.launch {
             rest()
             old.forEach(::drop)
-            new.forEach { it.away = null }
+            // A second switch may already be carrying this page away.
+            new.forEach { if (it.away === comes) it.away = null }
         }
     }
 

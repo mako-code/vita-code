@@ -196,7 +196,19 @@ class SwitchingWideTest {
             film("wide-issues-to-home") { tap("Home", wait = 0) }
             turn(400)
             assertTrue("the chat is beside it again", workspace.main.top is dev.mako.vita.code.ui.Route.Thread)
-            assertTrue("nothing is left over", workspace.main.layers.size == 1)
+            assertEquals("nothing is left over", 1, workspace.main.layers.size)
+
+            // Reverse before the chat has left the screen. Its old layer must not wait forever
+            // for the active tab to disappear.
+            val chat = workspace.main.top
+            workspace.choose(Place.Issues)
+            frame(16)
+            assertEquals(Place.Home.ordinal, workspace.passage.front)
+            workspace.choose(Place.Home)
+            turn(1_200)
+            assertFalse(workspace.passage.moving)
+            assertEquals(chat, workspace.main.top)
+            assertEquals("the departing copy was released", 1, workspace.main.layers.size)
             end()
         }
     }
