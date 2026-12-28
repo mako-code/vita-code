@@ -318,8 +318,11 @@ class Push(
      * Google may never let a name go. After [AddressLivesMs] every address that was sealed for it has ended, so nothing
      * is lost by going on without that.
      */
-    private suspend fun giveUpName(on: Boolean) {
+    private suspend fun giveUpName(on: Boolean, renewing: Boolean) {
         val book = _book.value
+        // A relay switch during renewal queues another pass. Let that pass revoke the old
+        // leases before we forget the installation and register with the new relay.
+        if (renewing && book.moves) return
         if (!book.leaving && !book.moves) return
         val project = book.named?.firebase
         // A clock that was set back proves nothing.
@@ -336,31 +339,31 @@ class Push(
     /** Asks every computer to go on telling, where that is due, and sets the alarm for the next time. */
     suspend fun tend() {
         if (!known()) return
-        val on = on.first()
-        if (on) setAlarm() else if (_book.value.idle) return
-        tending.withLock {
+        val enabled = tending.withLock {
+            val on = on.first()
+            if (on) setAlarm() else if (_book.value.idle) return
+            val renewing = on && !_book.value.moves
             coroutineScope {
                 val all = graph.environments.connections.filterNotNull().first()
                 // A list that could not be read lacks computers that are still the user's.
                 if (graph.environments.whole.value) change { it.without(all.mapTo(HashSet()) { one -> one.id }) }
-                // For another relay everything is given back first, and asked for anew once there is a name for it.
-                val goesOn = on && !_book.value.moves
                 // A failed registration gets no Firebase callback. Retry on the next visit
                 // or ordinary renewal without scheduling extra background work.
-                if (goesOn && !_book.value.leaving && messenger.registrationFailed && now() - lastRegistration !in 0..<RegisterAgainMs) register()
+                if (renewing && !_book.value.leaving && messenger.registrationFailed && now() - lastRegistration !in 0..<RegisterAgainMs) register()
                 all.forEach { connection -> launch {
-                    val wanted = goesOn && connection.saved.enabled
+                    val wanted = renewing && connection.saved.enabled
                     val done = withTimeoutOrNull(tendMs) { tend(connection, wanted); true }
                     // One that is switched off often gives no answer at all. One the phone hears is only slow.
                     if (done == null && wanted && !connection.shell.value.live) away.update { it + connection.id }
                 } }
             }
             if (!on) change { it.copy(owed = emptyMap(), leaving = it.leaving || it.named != null) }
-            giveUpName(on)
+            giveUpName(on, renewing)
+            on
         }
         seek()
         // Last, since an alarm gives little time and this can wait.
-        if (on) askRelay()
+        if (enabled) askRelay()
     }
 
     /** Sees to a look at what was heard and not looked for yet. */
@@ -456,7 +459,9 @@ class Push(
             if (!api.baseUrl.isPrivateWay(vpn)) throw DeskRefusal(PushTrouble.OpenWay)
             ask(EventDesk(api), owner)
         } ?: asking(connection) { api, _ ->
-            // Anybody may ask this. One that does not answer is away, and that is something else.
+            // A private route can recover between probes, for example after a captive portal.
+            // It is safe to retry. Do not mark the computer as having only public routes.
+            if (api.baseUrl.isPrivateWay(vpn)) throw IOException("Private route changed during the check")
             api.descriptor()
             throw DeskRefusal(PushTrouble.OpenWay)
         }

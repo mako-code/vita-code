@@ -71,6 +71,7 @@ class StandInMac(capabilities: String = """{"attachmentUploads":true,"fileAttach
     val uploadTries = AtomicInteger()
 
     private val sockets = CopyOnWriteArrayList<WebSocket>()
+    val hasOpenSockets: Boolean get() = sockets.isNotEmpty()
 
     /** Out of reach, as with the lid closed: nobody answers, and whoever was connected is cut off. */
     @Volatile var away = false

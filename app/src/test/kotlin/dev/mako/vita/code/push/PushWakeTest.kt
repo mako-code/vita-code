@@ -115,8 +115,10 @@ class PushWakeTest {
             mac.asking("a", null)
             mac.asking("b", null)
             val host = asleep(mac)
-            until("the second computer can sleep") {
-                other.id in app.push.book.value.reaching(System.currentTimeMillis()) && !quiet.shell.value.live
+            // The phone marks a shell stale before the server receives the final unsubscribe.
+            until("both computers have finished closing their sockets") {
+                other.id in app.push.book.value.reaching(System.currentTimeMillis()) && !quiet.shell.value.live &&
+                    !mac.hasOpenSockets && !other.hasOpenSockets
             }
             val elsewhere = other.heard.get()
             val asked = mac.heard.get()

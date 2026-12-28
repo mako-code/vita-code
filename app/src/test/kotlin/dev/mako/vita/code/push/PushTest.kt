@@ -300,6 +300,26 @@ class PushTest {
     }
 
     @Test
+    fun `the private route can recover between the two checks of a captive portal`() = StandInMac().use { mac ->
+        val events = StandInEvents(mac)
+        withTestPhone {
+            // Keep the socket out of the way. Only the first descriptor request sees the portal.
+            joinPrivately(mac).stop()
+            mac.pages[descriptor] = {
+                mac.pages.remove(descriptor)
+                MockResponse.Builder().code(200).setHeader("Content-Type", "text/html").body("<html>Sign in</html>").build()
+            }
+            val push = push()
+            turnOn(push)
+            until("the portal answered once") { descriptor !in mac.pages.keys }
+            wait { push.tend() }
+            assertNull("the private route must remain eligible for retry", push.book.value.computers[mac.id]?.trouble)
+            until("notifications resume") { reaches(push) }
+            assertEquals(1, events.clients.size)
+        }
+    }
+
+    @Test
     fun `a web page at the address of a computer is no answer, and ends nothing`() = StandInMac().use { mac ->
         val events = StandInEvents(mac)
         with(Phone()) {
