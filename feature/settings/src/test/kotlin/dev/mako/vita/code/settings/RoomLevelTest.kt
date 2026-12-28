@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.play.care.CarePrefs
@@ -30,6 +31,10 @@ import dev.mako.vita.protocol.play.stageOf
 import java.io.File
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,16 +60,21 @@ class RoomLevelTest {
         val today = LocalDate.now().toEpochDay()
         // The wishes of a day bring something too, and each day has others. This one always has the same.
         val wishes = Today(today, System.currentTimeMillis(), wishes = listOf("stroke", "hello", "read").map(::WishId))
+        val saved = Growth(pets = mapOf("soot" to Kept(total, today - 9, 9)),
+            earned = mapOf(BadgeId("firstwords") to listOf(today - 1)), today = wishes, from = 1L)
+        File(RuntimeEnvironment.getApplication().filesDir, "growth.json").writeText(WireJson.encodeToString(Growth.serializer(), saved))
         page = StrandPage(dark = dark, rtl = rtl, prepare = {
-            File(context.filesDir, "growth.json").writeText(WireJson.encodeToString(Growth.serializer(), Growth(pets = mapOf("soot" to Kept(total, today - 9, 9)), earned = mapOf(BadgeId("firstwords") to listOf(today - 1)), today = wishes, from = 1L)))
             if (seen != null) prefs[SeenTotals] = mapOf("soot" to seen)
             prefs[SeenForms] = mapOf("soot" to stageOf(levelOf(seen ?: total)))
             if (told != null) { prefs[CarePrefs.told] = mapOf("soot" to told, "soot/stage" to stageOf(told)); prefs[CarePrefs.forms] = mapOf("soot" to stageOf(told)) }
             prefs[PlayPrefs.pet] = Pet.Soot
-            val end = System.currentTimeMillis() + 10_000
-            while (growth.growth.value.of(Pet.Soot).total != total && System.currentTimeMillis() < end) Thread.sleep(5)
+            awaitGrowth(total)
         }) { Settings(route) }
         if (rests) { page.ready(); page.turn(60) }
+    }
+
+    private fun Graph.awaitGrowth(total: Long) = runBlocking {
+        withTimeout(10_000) { growth.growth.first { it.of(Pet.Soot).total == total } }
     }
 
     private fun nodes(): List<SemanticsNode> = page.semantics.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
@@ -207,9 +217,16 @@ class RoomLevelTest {
         assertEquals("the message box says none of it again", listOf(12, 1), listOf("soot", "soot/stage").map { page.graph.prefs[CarePrefs.told][it] })
         assertEquals("and does not let it grow again", 1, page.graph.prefs[CarePrefs.forms]["soot"])
         assertTrue("and then the page rests", way.line.takeLast(30).all { it < 0.02f })
+        // A saved pet starts loading as soon as the graph exists. Reopen what the page
+        // actually saved, without rewriting the growth file while that read is in flight.
+        val expected = page.graph.prefs.only(PlayPrefs.pet, SeenTotals, SeenForms, CarePrefs.told, CarePrefs.forms)
+        val file = File(page.graph.context.filesDir, "prefs.json")
+        until("the previous visit was saved") {
+            file.isFile && WireJson.parseToJsonElement(file.readText()).jsonObject.entries.containsAll(expected.entries)
+        }
         page.end()
 
-        room(experienceOf(12) + 90, rests = false)
+        page = StrandPage(prepare = { awaitGrowth(experienceOf(12) + 90) }) { Settings(SettingsPages.Play) }
         page.turn(20)
         assertTrue("${words()}", "Soot · Level 12" in words())
         assertTrue("the next time it simply is so", way(80).run { line.all { it < 0.02f } && figures.all { it < 0.01f } })
