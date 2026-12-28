@@ -30,7 +30,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class SmartEngineTest {
-    private fun engine(mac: HelperComputer, limits: SmartLimits = SmartLimits(), folder: File = RuntimeEnvironment.getApplication().filesDir, initial: Alertness = Alertness.Awake, act: suspend Prefs.(SmartEngine, EnvironmentConnection) -> Unit): Unit = HelperPhone(mac).use { phone ->
+    private fun engine(
+        mac: HelperComputer,
+        limits: SmartLimits = SmartLimits(),
+        folder: File = RuntimeEnvironment.getApplication().filesDir,
+        initial: Alertness = Alertness.Awake,
+        connections: MutableStateFlow<List<EnvironmentConnection>?> = MutableStateFlow(null),
+        act: suspend Prefs.(SmartEngine, EnvironmentConnection) -> Unit,
+    ): Unit = HelperPhone(mac).use { phone ->
         val context = RuntimeEnvironment.getApplication()
         PhoneKeys.install()
         val prefs = Prefs(File(context.filesDir, "prefs-${System.nanoTime()}.json"), phone.scope)
@@ -38,7 +45,8 @@ class SmartEngineTest {
         runBlocking(Dispatchers.Default) {
             phone.connect()
             phone.connections.single().alertness = initial
-            val smart = SmartEngine(context, SmartComputers(MutableStateFlow(phone.connections)) { false }, prefs, phone.scope, limits, folder)
+            connections.value = phone.connections
+            val smart = SmartEngine(context, SmartComputers(connections) { false }, prefs, phone.scope, limits, folder)
             prefs.act(smart, phone.connections.single())
         }
     }
@@ -445,6 +453,59 @@ class SmartEngineTest {
                 reply.countDown()
                 leaveChat()
             }
+        }
+    }
+
+    @Test
+    fun aChatOutsideTheViewportKeepsItsUpdateWithoutKeepingAHelperOpen() = HelperComputer().use { mac ->
+        val row = mac.thread("work", "Check the fix", reply = null, ageMs = HelperComputer.UnderWayMs)
+        row.turns.last().say("Running tests.")
+        mac.agent = { it.answer("Currently: Running tests") }
+        val connections = MutableStateFlow<List<EnvironmentConnection>?>(null)
+        engine(mac, connections = connections) { smart, host ->
+            val key = ThreadKey("mac", "work")
+            val line = ProgressLine("Running tests")
+            val leave = smart.follow(key)
+            until("first update", 20_000) { smart.progress(key) == line }
+            leave()
+            until("idle helper retired") { mac.leftBehind().isEmpty() }
+            assertNull(smart.progress(key))
+            repeat(2) {
+                val close = smart.follow(key)
+                assertEquals("Home can show the previous update immediately", line, smart.progress(key))
+                close()
+                assertNull(smart.progress(key))
+            }
+            assertEquals(1, mac.asked("message.dispatch").size)
+            assertTrue(mac.leftBehind().isEmpty())
+
+            // No screen is observing this conversation now. Both switches must forget
+            // the stored line too. A fresh request will return different words.
+            until("helpers ready") { smart.ready.value }
+            val settings = this[DevicePrefs.writingHelp]
+            this[DevicePrefs.writingHelp] = settings.copy(on = false)
+            until("helpers off") { !smart.ready.value }
+            this[DevicePrefs.writingHelp] = settings
+            until("helpers on") { smart.ready.value }
+            mac.agent = { it.answer("Currently: Reading the report") }
+            val back = smart.follow(key)
+            assertTrue("switching helpers off clears hidden summaries", smart.progress(key) != line)
+            until("new summary") { smart.progress(key) == ProgressLine("Reading the report") }
+            back()
+            until("retired again") { mac.leftBehind().isEmpty() }
+
+            connections.value = emptyList()
+            until("computer removed") { !smart.ready.value }
+            connections.value = listOf(host)
+            until("computer reconnected") { smart.ready.value }
+            mac.agent = { it.answer("Currently: Checking coverage") }
+            val leaveAgain = smart.follow(key)
+            assertTrue("forgetting the computer clears hidden summaries", smart.progress(key) != ProgressLine("Reading the report"))
+            until("summary after reconnect") { smart.progress(key) == ProgressLine("Checking coverage") }
+            connections.value = emptyList()
+            until("summary removed while still on screen", 3_000) { smart.progress(key) == null }
+            leaveAgain()
+            assertEquals(3, mac.asked("message.dispatch").size)
         }
     }
 

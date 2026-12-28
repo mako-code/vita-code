@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.WritingPrompt
 import dev.mako.vita.protocol.WritingPrompts
+import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -36,9 +38,17 @@ internal class SmartProgress(
 ) {
     /** Home waits until a row settles before following it. Preserve an answer across that short
      * gap, including one already on its way, without starting more work while nobody is looking. */
-    private class Handoff(val computer: EnvironmentConnection, var updates: ProgressUpdates?)
+    private class Handoff(var updates: ProgressUpdates?)
 
-    private class Follow(val thread: ThreadKey) {
+    // Retain a bounded prompt log and the displayed lines, never a helper session or
+    // a screen. A different connection, even with the same ID, starts fresh.
+    private class Recent(computer: EnvironmentConnection, val updates: ProgressUpdates, val pacer: ProgressPacer) {
+        val source = WeakReference(computer)
+    }
+
+    private val recent = LinkedHashMap<ThreadKey, Recent>()
+
+    private class Follow(val thread: ThreadKey, var computer: EnvironmentConnection?, val pacer: ProgressPacer) {
         var handoff: Handoff? = null
         var screens = 0
         var background = 0
@@ -51,7 +61,6 @@ internal class SmartProgress(
         var lookAgain = 0L
         var asking: Job? = null
         var slot: ProgressSlot? = null
-        val pacer = ProgressPacer()
 
         /** The turn whose agent keeps reaching for tools. It gets no more lines. */
         @Volatile var given: String? = null
@@ -72,17 +81,29 @@ internal class SmartProgress(
 
     @Synchronized
     fun follow(thread: ThreadKey, background: Boolean, state: StateFlow<ThreadState>?): () -> Unit {
+        val first = follows.isEmpty()
         val follow = attach(thread, state)
         if (background) follow.background++ else follow.screens++
-        if (!background) seen.trySend(Unit)
+        if (!background || first) seen.trySend(Unit)
         if (state != null) follow.fed += state
         if (loop?.isActive != true) loop = scope.launch(Dispatchers.Default) {
-            // While helpers are off, a chat on screen costs no periodic wakeups here.
-            prefs.flow(DevicePrefs.writingHelp).map { it.allows(SmartFeature.Progress) }.distinctUntilChanged().collectLatest { enabled ->
-                if (enabled) pace() else {
-                    val context = currentCoroutineContext()
-                    synchronized(this@SmartProgress) { if (context.isActive) follows.values.forEach(::stop) }
+            val enabled = prefs.flow(DevicePrefs.writingHelp).map { it.allows(SmartFeature.Progress) }.distinctUntilChanged()
+            enabled.combine(computers.all) { on, all -> on to all }.collectLatest { (on, all) ->
+                val context = currentCoroutineContext()
+                synchronized(this@SmartProgress) {
+                    if (!context.isActive) return@collectLatest
+                    // A removed computer's visible rows can outlive it during an exit animation.
+                    follows.values.removeAll { follow ->
+                        val gone = follow.computer != null && all.orEmpty().none { it === follow.computer }
+                        if (gone) stop(follow)
+                        gone
+                    }
+                    if (!on) {
+                        recent.clear()
+                        follows.values.forEach(::stop)
+                    } else recent.values.removeAll { saved -> all.orEmpty().none { it === saved.source.get() } }
                 }
+                if (on) pace()
             }
         }
         val open = AtomicBoolean(true)
@@ -90,30 +111,37 @@ internal class SmartProgress(
     }
 
     private fun attach(thread: ThreadKey, state: StateFlow<ThreadState>?): Follow {
-        val existing = follows.getOrPut(thread) { Follow(thread) }
-        val gap = existing.handoff ?: return existing
-        existing.handoff = null
-        val runId = if (state == null) runNow(existing) else state.value.activeRun?.id
-        if (runId != null && existing.slot?.runId == runId && computers.find(thread.environmentId) === gap.computer &&
-            help.allows(SmartFeature.Progress)) {
-            gap.updates?.forRun(runId)?.let { lines[thread] = it }
-            return existing
+        val computer = computers.find(thread.environmentId)
+        val existing = follows[thread]
+        if (existing != null && existing.handoff == null && existing.computer === computer) return existing
+        val runId = if (state != null) state.value.activeRun?.id else computer?.shell?.value?.threads?.get(thread.threadId)?.activeRunId
+        val canResume = runId != null && computer != null && help.allows(SmartFeature.Progress)
+        if (existing != null) {
+            val gap = existing.handoff
+            existing.handoff = null
+            if (gap != null && canResume && existing.slot?.runId == runId && computer === existing.computer) {
+                gap.updates?.forRun(runId)?.let { lines[thread] = it }
+                return existing
+            }
+            stop(existing)
         }
-        stop(existing)
-        return Follow(thread).also { follows[thread] = it }
+        val saved = recent.remove(thread)?.takeIf { canResume && it.source.get() === computer && it.updates.runId == runId }
+        if (saved != null) lines[thread] = saved.updates
+        return Follow(thread, computer, saved?.pacer ?: ProgressPacer()).also { follows[thread] = it }
     }
 
     @Synchronized
     private fun leave(follow: Follow, background: Boolean, state: StateFlow<ThreadState>?) {
+        if (follows[follow.thread] !== follow) return
         if (background) follow.background-- else follow.screens--
         if (state != null) follow.fed.remove(state)
         if (follow.screens + follow.background > 0) return
         val slot = follow.slot
         val computer = computers.find(follow.thread.environmentId)
-        if (!background && slot != null && computer != null && !computers.away() && help.allows(SmartFeature.Progress) &&
+        if (!background && slot != null && computer != null && computer === follow.computer && !computers.away() && help.allows(SmartFeature.Progress) &&
             computer.shell.value.threads[follow.thread.threadId]?.activeRunId == slot.runId &&
             (follow.asking?.isActive == true || lines.containsKey(follow.thread))) {
-            val gap = Handoff(computer, lines.remove(follow.thread))
+            val gap = Handoff(lines.remove(follow.thread))
             follow.handoff = gap
             scope.launch(Dispatchers.Default) {
                 delay(HandoffMs)
@@ -123,9 +151,20 @@ internal class SmartProgress(
     }
 
     private fun remove(follow: Follow) {
+        val thread = follow.thread
+        if (follows[thread] !== follow) return
+        val updates = follow.handoff?.updates ?: lines[thread]
+        if (updates != null && help.allows(SmartFeature.Progress)) {
+            val computer = computers.find(thread.environmentId)
+            if (computer != null && follow.computer === computer &&
+                computer.shell.value.threads[thread.threadId]?.activeRunId == updates.runId) {
+                recent[thread] = Recent(computer, updates, follow.pacer)
+                if (recent.size > MostRecent) recent.remove(recent.keys.first())
+            }
+        }
         stop(follow)
-        follows.remove(follow.thread, follow)
-        if (follows.isEmpty()) {
+        follows.remove(thread, follow)
+        if (follows.isEmpty() && recent.isEmpty()) {
             loop?.cancel()
             loop = null
         }
@@ -141,11 +180,14 @@ internal class SmartProgress(
     private suspend fun pace() {
         val context = currentCoroutineContext()
         while (context.isActive) {
-            synchronized(this) {
-                if (!context.isActive || follows.isEmpty()) return
-                follows.values.toList().forEach(::tick)
+            val idle = synchronized(this) {
+                if (!context.isActive) return
+                if (follows.isNotEmpty()) follows.values.toList().forEach(::tick)
+                follows.isEmpty()
             }
-            if (computers.away()) withTimeoutOrNull(AwayPaceMs) { seen.receive() } else delay(PaceMs)
+            // Off-screen summaries are only memory. No timer, subscription or helper work.
+            if (idle) seen.receive()
+            else if (computers.away()) withTimeoutOrNull(AwayPaceMs) { seen.receive() } else delay(PaceMs)
         }
     }
 
@@ -155,6 +197,8 @@ internal class SmartProgress(
     private fun tick(follow: Follow) {
         if (follow.handoff != null) return
         val computer = computers.find(follow.thread.environmentId) ?: return
+        if (follow.computer == null) follow.computer = computer
+        if (follow.computer !== computer) return
         val inFront = follow.screens > 0 && !computers.away()
         val writer = helper.computer(computer.id, SmartFeature.Progress)
         val on = (inFront || follow.background > 0 && awake()) && writer != null
@@ -206,7 +250,8 @@ internal class SmartProgress(
 
     /** The turn that runs now, as whoever knows it best has it. */
     private fun runNow(follow: Follow): String? {
-        val fed = fed(follow) ?: return computers.find(follow.thread.environmentId)?.shell?.value?.threads?.get(follow.thread.threadId)?.activeRunId
+        if (follow.computer !== computers.find(follow.thread.environmentId)) return null
+        val fed = fed(follow) ?: return follow.computer?.shell?.value?.threads?.get(follow.thread.threadId)?.activeRunId
         return fed.activeRun?.id
     }
 
@@ -256,6 +301,7 @@ internal class SmartProgress(
     }
 
     private companion object {
+        const val MostRecent = 16
         const val HandoffMs = 1_500L
         const val LineMs = 90_000L
         const val PaceMs = 1_000L
