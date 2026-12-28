@@ -128,6 +128,9 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     /** Whether the end is followed once the answer fills the screen. Not when it already did as the thread was opened. */
     private var fills = false
 
+    /** The previous prompt was still at the top when this send began. */
+    private var replacedPrompt = false
+
     /** The last message that flew here. */
     private var caught: String? = null
 
@@ -591,13 +594,18 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
         room = 0
     }
 
-    /** The sent message is gone, back into the message box or into the queue. The page is at the end in the same picture, or nothing but the empty space would be in sight. */
+    /** A sent message has gone back into the composer or into the queue. If the answer
+     * is still visible, let it settle instead of dropping the whole page in one frame.
+     * With only the send spacer left, show the end immediately. */
     fun lost() {
         if (!resting && !(full && following)) return release()
+        val canGlide = replacedPrompt && !full && list.layoutInfo.visibleItemsInfo.any { item ->
+            item.offset < height && item.offset + item.size > 0 && find(item.key.toString()) != null
+        }
         full = false
         waits = anchor.takeIf { find(it!!) == null }
         anchor = null
-        aim(Goal.End, glide = false)
+        aim(Goal.End, glide = canGlide)
     }
 
     /** How far the page still has to go, down when it is more than nothing. Null when that can't be told, or is too far to glide. */
@@ -724,6 +732,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
 
     /** Lets the message [key] rest at the top, as soon as there is a line of it. */
     fun rest(key: String, animate: Boolean) {
+        if (anchor != key) replacedPrompt = resting
         room = height * 2
         anchor = key
         full = false

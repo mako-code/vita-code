@@ -533,6 +533,41 @@ class FeedScrollTest {
         }
     }
 
+    @Test fun `a follow-up queued during send leaves the previous answer in view`() {
+        show()
+        for (immediate in listOf(true, false)) {
+            scroll.release()
+            rows = List(5) { Row("old $it", 90) }
+            frames(3)
+            send()
+            answer(100)
+            frames(3)
+            rests("before the follow-up")
+            rows += Row("next", 70)
+            scroll.rest("next", animate = true)
+            frames(2)
+            // Sometimes the previous prompt has already scrolled off the top, but
+            // the answer is still in view when the computer queues the message.
+            if (!immediate) {
+                repeat(15) { if (top("sent") != null) frames() }
+                assertEquals(null, top("sent"))
+            }
+            var previous = requireNotNull(top("answer"))
+            rows = rows.dropLast(1)
+            frames(60) { frame ->
+                val y = requireNotNull(top("answer"))
+                assertTrue("frame $frame: $previous to $y", kotlin.math.abs(y - previous) < high / 3)
+                previous = y
+            }
+            assertTrue(scroll.following)
+            assertTrue(ends())
+            assertEquals(0, scroll.room)
+            rows += Row("next", 70)
+            frames(60)
+            assertEquals(0, top("next"))
+        }
+    }
+
     @Test fun `a message that goes away leaves the end in sight in the same picture, and comes to the top once it is back`() {
         for (at in listOf(3, 12, 60)) for (old in listOf(12, 2)) {
             scroll.release()
