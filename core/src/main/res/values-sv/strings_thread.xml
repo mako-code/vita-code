@@ -163,6 +163,7 @@
     <string name="core_thread_earlier_work">Tidigare arbete</string>
     <string name="core_thread_working">Arbetar</string>
     <string name="core_thread_agents">Agenter</string>
+    <string name="core_thread_agents_in_history">%1$d i historiken</string>
     <string name="core_thread_waiting_for_you">Väntar på dig</string>
     <string name="core_thread_none_selected">Inget valt</string>
     <string name="core_thread_starting">Startar</string>

@@ -105,8 +105,7 @@ internal fun DockTools(stops: Boolean = false, content: @Composable () -> Unit) 
 }
 
 /**
- * The way to everything that works or worked for this chat. The number says how many need the user, or work, or else
- * how many there are, and the sign on the icon tells which of them it is.
+ * Count requests first, then active agents. History keeps the same button without a live badge.
  */
 @Composable
 internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -118,7 +117,7 @@ internal fun AgentsButton(agents: DockAgents, modifier: Modifier = Modifier, onC
     val state = when {
         agents.asks > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_need_you, agents.asks, agents.asks)
         agents.running > 0 -> pluralStringResource(CoreR.plurals.core_thread_agents_working, agents.total, agents.total, agents.running)
-        else -> "${agents.total}"
+        else -> stringResource(CoreR.string.core_thread_agents_in_history, agents.total)
     }
     Box(
         modifier.namedPress("${stringResource(CoreR.string.core_thread_agents)}, $state") { play.play(); onClick() }.widthIn(min = 48.dp).heightIn(min = 48.dp).padding(start = 4.dp, end = 2.dp),

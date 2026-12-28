@@ -201,6 +201,7 @@
     <string name="core_thread_earlier_work">Предыдущая работа</string>
     <string name="core_thread_working">Работает</string>
     <string name="core_thread_agents">Агенты</string>
+    <string name="core_thread_agents_in_history">В истории %1$d</string>
     <string name="core_thread_waiting_for_you">Ждёт вас</string>
     <string name="core_thread_none_selected">Ничего не выбрано</string>
     <string name="core_thread_starting">Запускается</string>

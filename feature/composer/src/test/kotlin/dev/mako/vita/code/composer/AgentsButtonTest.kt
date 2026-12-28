@@ -49,10 +49,10 @@ internal class AgentsButtonTest : WritingTest() {
 
         now.agents = DockAgents(125); turn(500)
         assertFalse(sees("99+"))
-        tap("Agents, 125"); assertEquals("done, and still there", 3, opened)
+        tap("Agents, 125 in history"); assertEquals("done, and still there", 3, opened)
         now.reading = false; turn(1_200); shot("agents-done")
-        assertEquals(listOf("Agents, 125"), ways())
-        tap("Agents, 125"); assertEquals(4, opened)
+        assertEquals(listOf("Agents, 125 in history"), ways())
+        tap("Agents, 125 in history"); assertEquals(4, opened)
     }
 
     @Test

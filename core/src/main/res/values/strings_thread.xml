@@ -210,6 +210,7 @@
     <string name="core_thread_earlier_work">Earlier work</string>
     <string name="core_thread_working">Working</string>
     <string name="core_thread_agents">Agents</string>
+    <string name="core_thread_agents_in_history">%1$d in history</string>
     <string name="core_thread_waiting_for_you">Waiting for you</string>
     <!-- The answer to a question with several choices when none was picked. -->
     <string name="core_thread_none_selected">None selected</string>

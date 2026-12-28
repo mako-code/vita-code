@@ -182,6 +182,7 @@
     <string name="core_thread_earlier_work">Travail antérieur</string>
     <string name="core_thread_working">Au travail</string>
     <string name="core_thread_agents">Agents</string>
+    <string name="core_thread_agents_in_history">%1$d dans l’historique</string>
     <string name="core_thread_waiting_for_you">Vous attend</string>
     <string name="core_thread_none_selected">Aucune sélection</string>
     <string name="core_thread_starting">Démarrage</string>

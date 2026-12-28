@@ -163,6 +163,7 @@
     <string name="core_thread_earlier_work">Frühere Arbeit</string>
     <string name="core_thread_working">Arbeitet</string>
     <string name="core_thread_agents">Agenten</string>
+    <string name="core_thread_agents_in_history">%1$d im Verlauf</string>
     <string name="core_thread_waiting_for_you">Wartet auf dich</string>
     <string name="core_thread_none_selected">Nichts ausgewählt</string>
     <string name="core_thread_starting">Startet</string>

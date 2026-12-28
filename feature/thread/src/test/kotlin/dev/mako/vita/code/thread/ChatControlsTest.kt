@@ -58,8 +58,8 @@ class ChatControlsTest {
         script.agents[0] = script.agents[0].copy(status = "completed", completedAt = System.currentTimeMillis())
         script.done()
         state(wire())
-        assertTrue("${words()}", sees("Agents, 1"))
-        tap("Agents, 1")
+        assertTrue("${words()}", sees("Agents, 1 in history"))
+        tap("Agents, 1 in history")
         assertTrue("${words()}", sees("Agents"))
     }
 
@@ -86,7 +86,7 @@ class ChatControlsTest {
         script.agents[0] = script.agents[0].copy(status = "completed", completedAt = System.currentTimeMillis())
         script.done()
         state(script.state())
-        assertTrue(words().toString(), sees("Agents, 3"))
+        assertTrue(words().toString(), sees("Agents, 3 in history"))
         tap(shell.threads.getValue("t").title)
         assertEquals("3", told("Agents").second)
     }
