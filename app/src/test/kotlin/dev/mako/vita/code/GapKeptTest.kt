@@ -44,7 +44,13 @@ class GapKeptTest {
             // Turned on its side with the card open, and back.
             fold("w891dp-h411dp-land-420dpi"); turn(1_200); shot("kept-2-turned"); sameWidth(); assertEquals(listOf("CSV" to false, "which customer?" to false), stands())
             fold("w411dp-h891dp-port-420dpi"); turn(1_200)
-            if (!sees("1 of 2")) tap("Which format? CSV"); until("the card") { sees("1 of 2") }; tap("JSON"); until("on") { sees("2 of 2") }; turn(1_500)
+            if (!sees("1 of 2")) tap("Which format? CSV")
+            until("the card") { sees("1 of 2") && sees("JSON") }
+            // A touch can publish the draft change synchronously inside the click.
+            Hand(this).tap(stops().last { it.says() == "JSON" }.boundsInRoot.center)
+            turn(1_500)
+            assertTrue("the next question stays open", sees("2 of 2") && sees("Novak"))
+            assertEquals(listOf("JSON" to true, "which customer?" to false), stands())
 
             // The app ends in the middle of it, before the second one is answered.
             kill(); until("the words are there again", 12_000) { draft().string == "Go with JSON and send it to which customer?." }

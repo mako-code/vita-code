@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -168,11 +169,14 @@ internal class Filling(private val draft: Draft, private val graph: Graph, priva
         val before = help.canUndo
         draft.gaps.getOrNull(index)?.let { help.answered(it, words) }
         if (words != stands(index)) marks.rewording.begin(index, on)
-        draft.fill(index, words, taken = half)
-        begun = if (half) index else -1
-        wrote = draft.string
-        // It is still what the help wrote, so the way back stays.
-        if (before) help.wrote()
+        // watch() can run as soon as the text is published. Record our edit first
+        // so choosing an answer keeps the next question open and preserves Undo.
+        Snapshot.withMutableSnapshot {
+            draft.fill(index, words, taken = half)
+            begun = if (half) index else -1
+            wrote = draft.string
+            if (before) help.wrote()
+        }
     }
 
     fun typed(index: Int) {
