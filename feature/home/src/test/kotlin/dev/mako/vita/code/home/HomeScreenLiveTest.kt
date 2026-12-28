@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +45,7 @@ import dev.mako.vita.code.ui.SheetHost
 import dev.mako.vita.code.ui.SheetStack
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Page
+import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaTheme
 import dev.mako.vita.code.ui.thread.groupPage
 import dev.mako.vita.protocol.PairingTarget
@@ -261,7 +263,7 @@ class HomeScreenLiveTest {
         page.setContent {
             VitaTheme(true) {
                 CompositionLocalProvider(LocalGraph provides graph, LocalNavigator provides navigator, LocalHomeFrame provides frame) {
-                    Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
                         SheetHost(sheets) { if (archive.value) ArchiveScreen(Route.Archive()) else HomePane(PaddingValues()) }
                     }
                 }
@@ -388,6 +390,12 @@ class HomeScreenLiveTest {
         }
 
         part("a found message opens at that message (H-29)") {
+            // Recent results and pinned chats can put Search below the viewport.
+            val index = requireNotNull(HomePage.of(store.state.value).placeOf(Tools))
+            val scroll = wait("the Home list") {
+                nodes().firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.ScrollToIndex)?.action }
+            }
+            assertTrue("scroll to Search", scroll(index))
             press("Search threads")
             type("something about $word")
             rest(60)
