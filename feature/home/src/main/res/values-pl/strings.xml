@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Brak połączenia z %1$s</string>
     <string name="home_headline_unreachable_all">Brak połączenia z Twoimi komputerami</string>
     <string name="home_headline_waiting">Czeka na %1$s</string>
-    <string name="home_headline_waits">%1$s czeka na Ciebie</string>
+    <string name="home_headline_action">Wymagane działanie</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Jeden wątek Cię potrzebuje</item>
         <item quantity="few">%1$d wątki Cię potrzebują</item>

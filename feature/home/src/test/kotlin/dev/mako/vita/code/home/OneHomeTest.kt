@@ -89,13 +89,13 @@ class OneHomeTest {
             assertFalse(stage.sees("Yesterday"))
 
             // Narrowed to a project, the page is about that project. The headline is about everything.
-            val headline = "Clean up the build folder waits for you"
+            val headline = "Approval requested"
             assertTrue(stage.sees(headline))
             stage.press("Filter and more"); stage.rest(500); stage.press("Project"); stage.rest(500); stage.press("Website")
             stage.until("the page says what it shows") { stage.sees("Only Website") }
             stage.watch(1_200)
             stage.shot("one-home-filtered")
-            assertTrue("still true", stage.sees(headline))
+            assertTrue("the heading identifies the hidden request", stage.sees("$headline\n${titles.first()}"))
             assertTrue("who needs the user is not hidden without a word", stage.sees("One hidden thread needs you"))
             assertFalse(stage.words().any { it.startsWith("Receipt") || it == "For you" })
             assertTrue("the headline is about all, so the card says what it is", stage.sees("Working"))

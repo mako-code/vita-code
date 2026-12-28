@@ -105,8 +105,7 @@ internal class Place {
 internal fun Modifier.placed(place: Place) = onGloballyPositioned { place.at = it }
 
 /**
- * The headline says what matters now, so opening the app already answers the question: which thread waits, or how
- * many wait and work, each a sentence on a line of its own. It counts all of them, also those a filter hides. It takes
+ * The headline names a single pending action or counts all threads, including those a filter hides. It takes
  * a new height at once: only the list moves what is below, or two springs would pull the lines apart. While somebody
  * looks it gives no height back, or the list would go up and down with every agent that begins or ends.
  */
@@ -119,7 +118,7 @@ internal fun Head(state: HomeState, parts: HomeParts) {
     val headline = state.trouble ?: when {
         !state.loaded -> if (slow) stringResource(R.string.home_headline_connecting) else ""
         state.needsYou + state.working == 0 -> stringResource(R.string.home_headline_quiet)
-        state.waiting != null -> stringResource(R.string.home_headline_waits, shortName(state.waiting))
+        state.waiting != null -> state.waiting
         else -> listOfNotNull(
             if (state.working > 0) pluralStringResource(R.plurals.home_headline_working, state.working, state.working) else null,
             if (state.needsYou > 0) pluralStringResource(R.plurals.home_headline_needs_you, state.needsYou, state.needsYou) else null,

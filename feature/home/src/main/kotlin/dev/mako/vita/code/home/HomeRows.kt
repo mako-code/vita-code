@@ -316,6 +316,17 @@ internal fun providerName(driver: String): String = when (driver.lowercase()) {
     else -> driver.replaceFirstChar { it.uppercase() }
 }
 
+/** The action goes in the heading. The card below it gives the details. */
+@StringRes
+internal fun requestHeadline(kind: ThreadStatus, thread: HomeThread): Int = when (kind) {
+    ThreadStatus.Approval -> if (thread.shell.pendingRuntimeRequest?.kind == "mcp-elicitation") {
+        CoreR.string.core_thread_input_requested
+    } else CoreR.string.core_thread_approval_requested
+    ThreadStatus.Input -> CoreR.string.core_thread_input_requested
+    ThreadStatus.Request -> CoreR.string.core_chat_asks_guest
+    else -> R.string.home_headline_action
+}
+
 private fun statusOf(kind: ThreadStatus, thread: HomeThread, machine: Machine): RowStatus? = when (kind) {
     ThreadStatus.Approval, ThreadStatus.Input, ThreadStatus.Action, ThreadStatus.Request -> RowStatus(say(asked(kind, thread) ?: CoreR.string.core_chat_asks_guest), kind)
     ThreadStatus.Connecting -> RowStatus(say(if (machine.shell.sequence >= 0) R.string.home_status_reconnecting else R.string.home_status_connecting), kind)

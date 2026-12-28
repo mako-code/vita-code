@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">Impossible d’atteindre %1$s</string>
     <string name="home_headline_unreachable_all">Impossible de joindre vos ordinateurs</string>
     <string name="home_headline_waiting">En attente de %1$s</string>
-    <string name="home_headline_waits">%1$s vous attend</string>
+    <string name="home_headline_action">Action requise</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Un fil vous attend</item>
         <item quantity="many">%1$d de fils vous attendent</item>

@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">No se puede contactar con %1$s</string>
     <string name="home_headline_unreachable_all">No se puede contactar con tus equipos</string>
     <string name="home_headline_waiting">Esperando a %1$s</string>
-    <string name="home_headline_waits">%1$s te espera</string>
+    <string name="home_headline_action">Acción necesaria</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Un hilo te necesita</item>
         <item quantity="many">%1$d de hilos te necesitan</item>

@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">%1$s nicht erreichbar</string>
     <string name="home_headline_unreachable_all">Deine Computer sind nicht erreichbar</string>
     <string name="home_headline_waiting">Wartet auf %1$s</string>
-    <string name="home_headline_waits">%1$s wartet auf dich</string>
+    <string name="home_headline_action">Aktion erforderlich</string>
     <plurals name="home_headline_needs_you">
         <item quantity="one">Ein Thread braucht dich</item>
         <item quantity="other">%1$d Threads brauchen dich</item>

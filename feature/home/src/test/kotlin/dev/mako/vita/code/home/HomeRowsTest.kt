@@ -189,7 +189,16 @@ class HomeRowsTest {
 
     @Test
     fun `requests are told in plain words`() {
-        fun ask(kind: ThreadStatus, request: String?, child: ChildRequest? = null) = RuntimeEnvironment.getApplication().getString(asked(kind, HomeThread("a", archived("1", "t", 1).copy(pendingRuntimeRequest = request?.let { PendingRequest("q", it, 1) }), child))!!)
+        val app = RuntimeEnvironment.getApplication()
+        fun thread(request: String?, child: ChildRequest? = null) =
+            HomeThread("a", archived("1", "t", 1).copy(pendingRuntimeRequest = request?.let { PendingRequest("q", it, 1) }), child)
+        fun ask(kind: ThreadStatus, request: String?, child: ChildRequest? = null) = app.getString(asked(kind, thread(request, child))!!)
+        fun heading(kind: ThreadStatus, request: String? = null) = app.getString(requestHeadline(kind, thread(request)))
+        assertEquals("Approval requested", heading(ThreadStatus.Approval, "command"))
+        assertEquals("Input requested", heading(ThreadStatus.Approval, "mcp-elicitation"))
+        assertEquals("Input requested", heading(ThreadStatus.Input, "user_input"))
+        assertEquals("Action needed", heading(ThreadStatus.Action))
+        assertEquals("A guest wrote a message", heading(ThreadStatus.Request))
         assertEquals("Asks to run a command", ask(ThreadStatus.Approval, "command"))
         assertEquals("Asks for your approval", ask(ThreadStatus.Approval, "something-new"))
         assertEquals("A subagent asks for approval", ask(ThreadStatus.Approval, null, ChildRequest.Approval))

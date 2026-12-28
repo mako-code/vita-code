@@ -10,8 +10,7 @@
     <string name="home_headline_unreachable_all">Can’t reach your computers</string>
     <!-- %1$s is a computer whose owner has to let this phone in. -->
     <string name="home_headline_waiting">Waiting for %1$s</string>
-    <!-- The headline while a single thread waits for the user. %1$s is the name of the thread. -->
-    <string name="home_headline_waits">%1$s waits for you</string>
+    <string name="home_headline_action">Action needed</string>
     <!-- An action TalkBack offers on the headline, one for every agent on the wave above it. %1$s is the name of a thread. -->
     <!-- Where "one" also stands for 21 or 101, write %1$d in it. This goes for every plural in this file. -->
     <plurals name="home_headline_needs_you">

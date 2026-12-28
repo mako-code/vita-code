@@ -7,7 +7,7 @@
     <string name="home_headline_unreachable">无法连接 %1$s</string>
     <string name="home_headline_unreachable_all">无法连接你的电脑</string>
     <string name="home_headline_waiting">正在等待 %1$s</string>
-    <string name="home_headline_waits">%1$s 等你处理</string>
+    <string name="home_headline_action">需要操作</string>
     <plurals name="home_headline_needs_you">
         <item quantity="other">%1$d 个会话等你处理</item>
     </plurals>

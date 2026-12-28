@@ -148,7 +148,7 @@ internal data class PressureNote(
 internal data class HomeState(
     val loaded: Boolean = false,
     val needsYou: Int = 0,
-    /** The name of the thread that waits for the user, while it is the only one. */
+    /** What the single pending request needs, including its thread title if the card is hidden. */
     val waiting: String? = null,
     val working: Int = 0,
     /** What goes on now, and with [cards] all that is said about it. */
@@ -612,16 +612,22 @@ internal class HomeStore private constructor(val graph: Graph) {
         items += others
 
         var needsYou = 0
-        var waiting: String? = null
+        var request: HomeThread? = null
         var working = 0
         var hidden = 0
         for (thread in all) {
             val status = statusOf(thread)
             if (status.asksForUser) {
                 needsYou++
-                waiting = thread.shell.title
+                request = if (needsYou == 1) thread else null
                 if (narrowed && !matches(thread)) hidden++
             } else if (status.busy) working++
+        }
+        val waiting = request?.let { thread ->
+            val prompt = say(requestHeadline(statusOf(thread), thread))
+            val title = thread.shell.title
+            if (title.isBlank() || items.any { it.key == thread.key }) prompt
+            else "$prompt\n${shortName(title)}"
         }
         val loaded = machines.any { it.shell.sequence >= 0 }
         val does = listOf(choices, world.optimistic.map { it.id }, world.outbox.map { it.id }, unsent.map { it.id }, world.older.mapValues { it.value.rows.size }, loaded)
@@ -646,7 +652,7 @@ internal class HomeStore private constructor(val graph: Graph) {
         val state = HomeState(
             loaded = loaded, trouble = trouble, sections = choices.sections, openThread = choices.openThread,
             members = if (launching.isEmpty()) list.members else list.members.mapValues { (_, keys) -> keys.filterNot { it in launching } },
-            needsYou = needsYou, waiting = waiting?.takeIf { needsYou == 1 && it.isNotBlank() }, working = working,
+            needsYou = needsYou, waiting = waiting, working = working,
             live = board.entries, cards = cards, items = items,
             notice = notice(world, machines, oftenAway(machines), reach, loaded, trouble != null) ?: limitNotice(machines, now) ?: kept, kept = kept,
             // The only project there is needs no second way to begin in it.
