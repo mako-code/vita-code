@@ -75,7 +75,12 @@ internal class SmartProgress(
 
     private val help get() = prefs[DevicePrefs.writingHelp]
 
-    fun line(thread: ThreadKey, runId: String?): ProgressLine? = lines[thread]?.forRun(runId)?.line
+    // An overview only knows the chat. The run can change before the next writer tick.
+    fun line(thread: ThreadKey, runId: String?): ProgressLine? {
+        val updates = lines[thread] ?: return null
+        val active = runId ?: computers.find(thread.environmentId)?.shell?.value?.threads?.get(thread.threadId)?.activeRunId
+        return updates.forRun(active)?.line
+    }
 
     fun earlier(thread: ThreadKey, runId: String): List<String> = lines[thread]?.forRun(runId)?.earlier.orEmpty()
 
@@ -315,7 +320,7 @@ internal class SmartProgress(
 
 /** Keep only what the Now card can display. No links back to a helper, a thread or older snapshots. */
 internal class ProgressUpdates(val runId: String, val line: ProgressLine, val earlier: List<String> = emptyList()) {
-    fun forRun(id: String?) = takeIf { id == null || id == runId }
+    fun forRun(id: String?) = takeIf { id == runId }
 
     fun next(update: ProgressLine): ProgressUpdates {
         val history = if (line.current == update.current) earlier else

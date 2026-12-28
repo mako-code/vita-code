@@ -66,11 +66,11 @@ class AgentWordsTest {
     @Test
     fun `now says what an agent does and not that it works`() {
         fun card(status: ThreadStatus, word: String, detail: String? = null) = AgentCard("k", 0, "Rounding of totals", status, word, "", detail, 1, null, status == ThreadStatus.Working, null)
-        assertEquals("Runs the tests", agentDoes(card(ThreadStatus.Working, "Working", "Runs the tests"), null))
-        assertNull(agentDoes(card(ThreadStatus.Working, "Working"), null))
-        assertEquals("what the phone has written about its thread", "Compares receipts", agentDoes(card(ThreadStatus.Working, "Working"), ProgressLine("Compares two receipts line by line", "Compares receipts")))
-        assertEquals("a state that says something", "Waiting", agentDoes(card(ThreadStatus.Waiting, "Waiting"), null))
-        assertEquals("Completed", agentDoes(card(ThreadStatus.Ready, "Completed"), null))
+        assertEquals("Runs the tests", agentDoes(card(ThreadStatus.Working, "Working", "Runs the tests")) { error("already has a detail") })
+        assertNull(agentDoes(card(ThreadStatus.Working, "Working")) { null })
+        assertEquals("what the phone has written about its thread", "Compares receipts", agentDoes(card(ThreadStatus.Working, "Working")) { ProgressLine("Compares two receipts line by line", "Compares receipts") })
+        assertEquals("Completed", agentDoes(card(ThreadStatus.Ready, "Completed")) { error("must not follow a finished agent") })
+        assertEquals("Waiting", agentDoes(card(ThreadStatus.Waiting, "Waiting")) { ProgressLine("Still adding up") })
     }
 
     @Test

@@ -16,6 +16,6 @@ class ProgressUpdatesTest {
         assertEquals(listOf("Fix", "Write"), updates.earlier)
         assertSame(updates, updates.forRun("first"))
         assertNull(updates.forRun("second"))
-        assertSame(updates, updates.forRun(null))
+        assertNull("a finished chat has no active turn", updates.forRun(null))
     }
 }

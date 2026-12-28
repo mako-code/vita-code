@@ -502,8 +502,10 @@ class SmartEngineTest {
             val leaveAgain = smart.follow(key)
             assertTrue("forgetting the computer clears hidden summaries", smart.progress(key) != ProgressLine("Reading the report"))
             until("summary after reconnect") { smart.progress(key) == ProgressLine("Checking coverage") }
+            val runId = checkNotNull(host.shell.value.threads["work"]?.activeRunId)
             connections.value = emptyList()
-            until("summary removed while still on screen", 3_000) { smart.progress(key) == null }
+            assertNull("an overview must not show work for a removed computer", smart.progress(key))
+            until("summary removed while still on screen", 3_000) { smart.progress(key, runId) == null }
             leaveAgain()
             assertEquals(3, mac.asked("message.dispatch").size)
         }

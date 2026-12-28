@@ -329,13 +329,15 @@ private fun Kind(title: String, detail: String? = null, rows: @Composable () -> 
 }
 
 /** What an agent does at this moment, or how it ended. That it works needs no words, because the clock beside it runs. */
-internal fun agentDoes(card: AgentCard, progress: ProgressLine?): String? =
-    card.detail ?: progress?.let { it.short ?: it.current } ?: card.word.takeIf { card.status != ThreadStatus.Working }
+internal inline fun agentDoes(card: AgentCard, progress: () -> ProgressLine?): String? =
+    card.detail ?: if (card.status == ThreadStatus.Working) progress()?.let { it.short ?: it.current } else card.word
 
 @Composable
 private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: () -> Unit) {
     val colors = Vita.colors
-    val doing = ask ?: agentDoes(card, card.place?.let { host.graph.smart.progress(ThreadKey(it.environmentId, it.threadId)) })
+    val doing = ask ?: agentDoes(card) {
+        card.place?.let { host.graph.smart.progress(ThreadKey(it.environmentId, it.threadId)) }
+    }
     Row(
         Modifier.cardRow(Edge).fillMaxWidth().touchRow(label = say(R.string.thread_open_this_agents_thread), inset = 8.dp, onClick = onOpen)
             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, doing ?: card.word, card.facts.ifEmpty { null }).joinToString(", ") }.heightIn(min = 56.dp).padding(horizontal = Edge, vertical = 9.dp),
