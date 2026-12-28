@@ -240,8 +240,11 @@ class FirstWalkTest {
         workday().takesCode().use { mac ->
             with(Phone(fresh = true, film = true)) {
                 fun order(vararg words: String) {
-                    val at = words.map { word -> spoken().indexOfFirst { it.replace('\n', ' ') == word }.also { assertTrue("$word in ${spoken()}", it >= 0) } }
-                    assertEquals("${spoken()}", at.sorted(), at)
+                    val labels = spoken().map { it.replace('\n', ' ') }
+                    val at = words.map { word ->
+                        labels.indexOf(word.replace('\n', ' ')).also { assertTrue("$word in $labels", it >= 0) }
+                    }
+                    assertEquals(labels.toString(), at.sorted(), at)
                 }
                 turn(100); welcomed()
                 order(word(R.string.first_welcome), word(R.string.first_welcome_about), word(R.string.first_connect), word(R.string.first_look))
