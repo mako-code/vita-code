@@ -133,7 +133,7 @@ internal class Cloth(moment: Float, /** The questions that were asked before it 
         if (pull?.busy == true) pose.runAt = RunFrom else pose.run = 0f
     }
 
-    /** One frame on. It moves for as long as somebody sees it: a wave that stands looks broken, also when nobody works. */
+    /** Advance an active wave by the time supplied by the motion clock. */
     fun go(seconds: Float, leanNow: Float, touch: WaveTouch?, pull: WavePull?) {
         val look = look ?: return
         lean = leanNow
@@ -149,7 +149,7 @@ internal class Cloth(moment: Float, /** The questions that were asked before it 
         pose.dust = pose.dust.toward(look.particles, 6f, seconds)
         pose.wide = pose.wide.toward(look.ribbon, 6f, seconds)
         val held = touch?.held == true
-        if (held && touch != null) {
+        if (held) {
             // It comes up where the finger is, and from then on it goes along with it.
             if (pose.touch == 0f) hold(touch)
             pose.touchAt = pose.touchAt.toward(touch.at, 20f, seconds)
