@@ -112,7 +112,7 @@ class BrowserPageTest {
         }
         stage = LiveStage(mac, dark, font, rtl)
         stage.show { BrowserScreen(Route.Browser(mac.id, "t")) }
-        if (wait) stage.until("a picture") { !stage.sees("Connecting") && viewer != null && stage.sees("Checkout").or(true) && picture() != null }
+        if (wait) stage.until("a picture") { !stage.sees("Connecting") && viewer != null && picture() != null }
     }
 
     private fun picture() = PageView::class.java.getDeclaredField("frame").apply { isAccessible = true }.get(stage.view<PageView>()) as Bitmap?
@@ -322,8 +322,25 @@ class BrowserPageTest {
 
     @Test
     fun `a file chosen in Android's own picker reaches the page`() {
-        val sent = chooseFile()
-        stage.until("the file") { sent.isNotEmpty() }
+        // On resume another tab's close event can beat the list of open tabs.
+        val list = CountDownLatch(1)
+        val sent = try {
+            lateinit var page: PageView
+            val files = chooseFile {
+                page = stage.view<PageView>()
+                val answer = mac.answers.getValue("preview.list")
+                mac.answers["preview.list"] = { payload ->
+                    list.await(12, TimeUnit.SECONDS)
+                    answer(payload)
+                }
+                mac.answers["subscribePreviewEvents"] = { json("""{"type":"closed","threadId":"t","tabId":"2","revision":2,"serverEpoch":"e"}""") }
+            }
+            stage.until("the picker result reaches the original tab") { files.isNotEmpty() || !page.isAttachedToWindow }
+            assertTrue("Closing another tab discarded the original browser tab", page.isAttachedToWindow)
+            files
+        } finally {
+            list.countDown()
+        }
         assertTrue(sent.single(), "milk, eggs" in sent.single())
         stage.until("the question is gone") { !stage.sees("The page asks for a file.") && !stage.sees("Sending") }
         assertEquals(emptyList<String>(), stage.toasts)
