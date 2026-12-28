@@ -627,6 +627,7 @@ class OpeningFadeTest : OpeningStand() {
             var gone = false
             handOver(cover) { gone = true }
             var took = 0
+            var empty = 0
             var before = 1f
             val icon = cover.findViewWithTag<View>(MainActivity.Mark)
             while (!gone) {
@@ -634,9 +635,11 @@ class OpeningFadeTest : OpeningStand() {
                 assertTrue("it only fades: $before, ${cover.alpha}", cover.alpha <= before && cover.translationY == 0f && cover.scaleX == 1f)
                 // Never a mark over words.
                 assertTrue("the mark goes first: ${icon.alpha}, ${cover.alpha}", icon.alpha == 0f || cover.alpha == 1f)
+                if (icon.alpha == 0f && cover.alpha == 1f) empty++
                 before = cover.alpha
                 assertTrue("it comes to an end", took < 600)
             }
+            assertTrue("the empty splash stood for $empty frames", empty <= 1)
             assertTrue("$took ms", took in 200..400)
         }
     }
