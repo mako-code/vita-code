@@ -124,6 +124,62 @@ class NowCardTest {
     }
 
     @Test
+    fun `Now shows the reply to work that just ended and takes the reader there`() = with(stage) {
+        val script = Script().apply { turn("Check the changelog"); read("/project/Notes.md", "running") }
+        show(Script.shell(), script.state())
+        val now = say(R.string.thread_now)
+        val reply = "The keyboard fix is in the changelog."
+        tap("Reading Notes.md")
+        assertTrue(host.nowCard.shown)
+        val answer = reply + (1..48).joinToString("") { "\n\nCheck $it also passed." }
+        script.say(answer)
+        script.done()
+        state(script.state())
+        val map = requireNotNull(host.requestMap)
+        map.scroll.toEnd()
+        turn(1_200)
+        val start = map.model.view.value.lines.first { it is Line.Block }.key
+        fun firstLineVisible() = map.scroll.list.layoutInfo.visibleItemsInfo.any { it.key == start }
+        assertFalse("The reader is at the end of the long reply", firstLineVisible())
+        assertTrue("${words()}", placesInPane(now, say(R.string.thread_completed_2)).any { it.height > 0 })
+        assertTrue(placeInPane(now, reply).height > 0)
+        shot("now-reply-ready")
+        assertTrue(placesInPane(now, say(R.string.thread_nothing_goes_on)).isEmpty())
+        tap(reply, pane = now)
+        assertFalse(host.nowCard.shown)
+        assertTrue("The beginning of the reply is visible", firstLineVisible())
+        assertTrue(places(reply).any { it.height > 0 })
+
+        host.openNow()
+        turn(900)
+        assertTrue("A new visit must not replay old work", placesInPane(now, reply).isEmpty())
+        assertTrue(placesInPane(now, say(R.string.thread_completed_2)).isEmpty())
+    }
+
+    @Test
+    fun `Now distinguishes a lost connection, stopped work and a failed follow up`() = with(stage) {
+        val script = Script().apply { turn("Inspect"); read("/project/Notes.md", "running") }
+        show(Script.shell(), script.state())
+        val now = say(R.string.thread_now)
+        tap("Reading Notes.md")
+        state(script.state().copy(live = false))
+        assertTrue(placesInPane(now, say(R.string.thread_completed_2)).isEmpty())
+        state(script.state())
+        script.done(status = "interrupted")
+        state(script.state())
+        assertTrue("${words()}", placesInPane(now, say(R.string.thread_stopped)).any { it.height > 0 })
+        script.turn("Another check")
+        script.read("/project/Build.kt", "running")
+        state(script.state())
+        assertTrue(placesInPane(now, say(R.string.thread_stopped)).isEmpty())
+        assertTrue(placeInPane(now, "Reading Build.kt").height > 0)
+        script.done(status = "failed")
+        state(script.state())
+        assertTrue("${words()}", placesInPane(now, say(R.string.thread_failed)).any { it.height > 0 })
+        assertTrue(placesInPane(now, say(R.string.thread_completed_2)).isEmpty())
+    }
+
+    @Test
     fun `progress follows only live work and leaves the saved checklist accessible`() = with(stage) {
         var active = 0
         val probe = object : Smart by NoSmart {

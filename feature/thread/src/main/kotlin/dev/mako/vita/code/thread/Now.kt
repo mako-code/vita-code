@@ -17,7 +17,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,7 @@ import dev.mako.vita.code.ui.strand.asks
 import dev.mako.vita.code.ui.strand.of
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
+import dev.mako.vita.protocol.FeedTurn
 import dev.mako.vita.protocol.ProgressLine
 import dev.mako.vita.protocol.SetupMode
 import dev.mako.vita.protocol.ThreadStatus
@@ -183,26 +186,36 @@ internal const val LineFits = 32
 internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     DisposableEffect(host) { onDispose { host.nowCard.close() } }
     if (!host.nowCard.there) return
+    // Only show a result for the run this card was following. Opening Now
+    // later for a device, picture or agent should not replay an old answer.
+    val latest by remember(view) { derivedStateOf { view.value.latest } }
+    val since by remember(view) { derivedStateOf { view.value.since } }
+    val live by remember(view) { derivedStateOf { view.value.live } }
+    val run = latest
+    var began by remember(view, run?.runId) { mutableStateOf<Long?>(null) }
+    if (live) since?.let { active -> SideEffect { began = active } }
+    val ended = if (live && since == null && began != null && run?.completedAt != null && !run.unsettled) {
+        view.value.turns.lastOrNull { it.id == run.runId && it.over }
+    } else null
     val title = say(R.string.thread_now)
     val steps by remember(view) { view.stepsTitle(null) }
     OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 228.dp, second = {
         StepsPanel(view, title = steps, back = host.nowCard::back, close = host.nowCard::close)
     }) {
-        val since by remember(view) { derivedStateOf { view.value.since } }
         val scroll = rememberScrollState()
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Vita.type.title, Modifier.weight(1f).semantics { heading() })
-                Elapsed(host, since, null, running = true)
+                Elapsed(host, if (ended == null) since else began, ended?.endedAt, running = since != null)
                 IconButton(Icons.Close, say(R.string.thread_close), tint = Vita.colors.muted, onClick = host.nowCard::close)
             }
-            Box(Modifier.weight(1f, fill = false).softEnds(Vita.colors.sheet, scroll).verticalScroll(scroll).padding(horizontal = 4.dp)) { NowRows(host, view, now, host.nowCard::close) }
+            Box(Modifier.weight(1f, fill = false).softEnds(Vita.colors.sheet, scroll).verticalScroll(scroll).padding(horizontal = 4.dp)) { NowRows(host, view, now, ended, host.nowCard::close) }
         }
     }
 }
 
 @Composable
-internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, close: () -> Unit) {
+private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ended: FeedTurn?, close: () -> Unit) {
     val colors = Vita.colors
     val doing by remember { derivedStateOf { view.value.doing } }
     val since by remember { derivedStateOf { view.value.since } }
@@ -249,7 +262,8 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
             else -> progress?.current ?: doing ?: step ?: main?.text ?: ThreadWords.current.thinking()
         }
         if (current != null) ProgressStory(current, earlier, waits)
-        val nothing = since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
+        if (ended != null && trouble == null) TurnResult(host, view, ended, close)
+        val nothing = ended == null && since == null && list == null && people.isEmpty() && tasks.isEmpty() && chats.isEmpty() && live.empty && setup?.mode != SetupMode.Chip && now.queued == 0
         if (nothing && trouble == null) Text(say(R.string.thread_nothing_goes_on), Vita.type.body, Modifier.padding(horizontal = Edge, vertical = 8.dp), color = colors.muted)
         if (list != null) PlanSummary(list, activeSteps, Modifier.padding(4.dp), detail = step?.takeUnless { it == current }) {
             host.nowCard.deeper()
@@ -286,6 +300,53 @@ internal fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, clo
 
 /** Where text starts in a row of the card. */
 private val Edge = 20.dp
+
+/** A completed answer opens at its first line, with the same way back as a request. */
+@Composable
+private fun TurnResult(host: ThreadHost, view: State<FeedView>, turn: FeedTurn, close: () -> Unit) {
+    val colors = Vita.colors
+    val answer = turn.answer?.takeIf { turn.outcome == FeedTurn.Outcome.Done }
+    val first by remember(view, answer) {
+        derivedStateOf { if (answer == null) null else view.value.lines.firstOrNull { keyOwner(it) == answer } }
+    }
+    val line = first
+    val map = host.requestMap
+    val row = Modifier.fillMaxWidth()
+    val click = if (map != null && line != null) {
+        row.touchRow(label = say(R.string.thread_show_the_message), inset = 8.dp) {
+            close()
+            map.visit(line)
+        }
+    } else row
+    Row(
+        click.semantics(mergeDescendants = true) {}.heightIn(min = 48.dp)
+            .padding(horizontal = Edge, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                when (turn.outcome) {
+                    FeedTurn.Outcome.Done -> {
+                        Icon(Icons.Check, size = 18.dp, color = colors.teal)
+                        Text(say(R.string.thread_completed_2), Vita.type.row)
+                    }
+                    FeedTurn.Outcome.Failed -> {
+                        Icon(Icons.Warning, size = 18.dp, color = colors.rose)
+                        Text(say(R.string.thread_failed), Vita.type.row)
+                    }
+                    FeedTurn.Outcome.Stopped -> {
+                        Icon(Icons.Stop, size = 18.dp, color = colors.muted)
+                        Text(say(R.string.thread_stopped), Vita.type.row)
+                    }
+                }
+            }
+            if (answer != null) turn.said?.takeIf { it.isNotBlank() }?.let {
+                Text(it, Vita.type.body, Modifier.padding(start = 28.dp), color = colors.muted, maxLines = 3)
+            }
+        }
+        if (map != null && line != null) Icon(Icons.Next, size = 14.dp, color = colors.faint)
+    }
+}
 
 /** The latest line is readable in full. Earlier descriptions are context, not completed tasks. */
 @Composable
