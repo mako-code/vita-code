@@ -72,6 +72,7 @@ class EffortPanelTest {
         var height = -1
         var composed = 0
         val calls = mutableListOf<String>()
+        val previews = mutableListOf<String>()
         lateinit var state: EffortState
         val room = Showroom {
             Stand(dark = true) {
@@ -93,18 +94,28 @@ class EffortPanelTest {
             val down = SystemClock.uptimeMillis()
             fun send(action: Int, x: Float) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0).let { view.dispatchTouchEvent(it); it.recycle(); room.frames() }
             send(MotionEvent.ACTION_DOWN, x(from))
-            repeat(steps) { send(MotionEvent.ACTION_MOVE, x(from + (to - from) * (it + 1) / steps)) }
+            repeat(steps) {
+                send(MotionEvent.ACTION_MOVE, x(from + (to - from) * (it + 1) / steps))
+                state.level?.name?.let { if (it != previews.lastOrNull()) previews += it }
+            }
             send(MotionEvent.ACTION_UP, x(to))
         }
 
         assertEquals("Low", node()!!.config[SemanticsProperties.StateDescription])
         drag(0f, 1f)
-        assertEquals("each step once", listOf("Medium", "High", "Extra high", "Max"), calls)
+        assertEquals("each step appears", listOf("Low", "Medium", "High", "Extra high", "Max"), previews)
+        assertEquals("only the chosen level is saved", listOf("Max"), calls)
         room.millis(900)
         drag(1f, 0.52f)
         assertEquals("High", chosen)
         calls.clear()
 
+        state.hold(0f); room.millis(600)
+        assertEquals("preview during a pause", "Low", node()!!.config[SemanticsProperties.StateDescription])
+        state.letGo(commit = false); room.millis(500)
+        assertEquals("a cancelled drag restores the level", "High", state.level!!.name)
+        state.hold(0f); state.hold(0.5f); state.letGo(); room.millis(500)
+        assertTrue("leaving the thumb in place makes no change", calls.isEmpty())
         drag(0.25f, 0.25f, steps = 0)
         assertEquals("a tap goes there", listOf("Medium"), calls)
         node()!!.config[SemanticsActions.SetProgress].action!!(3f)

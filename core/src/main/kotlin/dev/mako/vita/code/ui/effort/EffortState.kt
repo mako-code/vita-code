@@ -32,6 +32,7 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
     /** How far the bar still is from a finger that took hold somewhere else on the track. */
     private var gap by mutableFloatStateOf(0f)
     private var walled = false
+    private var startIndex = first
 
     /** How far the finger has gone past an end, in shares of the track. To be read while drawing. */
     internal var past by mutableFloatStateOf(0f)
@@ -53,8 +54,11 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
         val from = place
         val inside = share.coerceIn(0f, 1f)
         finger = giveWay(inside * levels.lastIndex)
-        if (!held) gap = if (still) 0f else from - finger
-        held = true
+        if (!held) {
+            startIndex = index
+            gap = if (still) 0f else from - finger
+            held = true
+        }
         past = share - inside
         take(levels.nearest(share))
         // The end is felt once each time the finger runs into it.
@@ -64,9 +68,13 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
         }
     }
 
-    fun letGo() {
+    /** A slow drag can pause at several levels. Only the one released is a model change. */
+    fun letGo(commit: Boolean = true) {
+        if (!held) return
         held = false
         walled = false
+        if (!commit) index = startIndex
+        else if (index != startIndex) choose(levels[index].id)
     }
 
     fun step(by: Int) {
@@ -78,7 +86,7 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
         index = next
         steps++
         Haptics.level(view, levels.shareOf(next), levels[next].endless)
-        choose(levels[next].id)
+        if (!held) choose(levels[next].id)
         return true
     }
 
@@ -98,17 +106,18 @@ class EffortState internal constructor(val levels: List<EffortLevel>, first: Int
 }
 
 /**
- * [chosen] is the id of the level in use. One that is not among [levels] shows the lowest. [onChoose]
- * is called once for each step, also while the finger is still down.
+ * [chosen] is the id of the level in use. One that is not among [levels] shows the lowest.
+ * The label, haptics and wave follow every step. [onChoose] gets a single choice at release,
+ * or immediately for a tap, keyboard or accessibility action. A new [modelKey] ends the old drag.
  */
 @Composable
-fun rememberEffortState(levels: List<EffortLevel>, chosen: String?, onChoose: (id: String) -> Unit): EffortState {
+fun rememberEffortState(levels: List<EffortLevel>, chosen: String?, modelKey: String? = null, onChoose: (id: String) -> Unit): EffortState {
     val view = LocalView.current
     val context = LocalContext.current
     val now by rememberUpdatedState(onChoose)
     val at = levels.indexOfFirst { it.id == chosen }.coerceAtLeast(0)
     val before = remember { arrayOfNulls<EffortState>(1) }
-    val state = remember(levels) {
+    val state = remember(levels, modelKey) {
         val still = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         // With the levels of another model the bar glides on from where it stands.
         val from = before[0]?.takeIf { it.levels.size > 1 && levels.size > 1 }?.let { it.place / it.levels.lastIndex * levels.lastIndex }

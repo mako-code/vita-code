@@ -178,6 +178,54 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
         }
     }
 
+    @Test fun `a slow drag only saves the reasoning level where it ends`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val bar = place("Reasoning")
+        fun point(action: Int, x: Float) = finger(action, bar.left + x * bar.width, bar.center.y)
+        point(MotionEvent.ACTION_DOWN, 0.63f)
+        point(MotionEvent.ACTION_MOVE, 0.13f)
+        turn(100)
+        point(MotionEvent.ACTION_CANCEL, 0.13f)
+        turn(550)
+        assertTrue("an interrupted slide saves nothing", saved().isEmpty())
+        point(MotionEvent.ACTION_DOWN, 0.63f)
+        point(MotionEvent.ACTION_MOVE, 0.4f)
+        turn(600)
+        assertTrue("a pause in the middle must not change the chat", saved().isEmpty())
+        point(MotionEvent.ACTION_MOVE, 0.13f)
+        turn(600)
+        assertTrue("the choice waits for release", saved().isEmpty())
+        point(MotionEvent.ACTION_UP, 0.13f)
+        until("the final choice") { saved().isNotEmpty() }
+        val model = mac.asked("thread.model-selection.set").single()["modelSelection"].obj()!!
+        assertEquals("codex", model["instanceId"].str())
+        assertEquals("low", model["options"].arr()!!.first { it.obj()!!["id"].str() == "effort" }.obj()!!["value"].str())
+    }
+
+    @Test fun `the model chip previews effort and a cancelled slide changes nothing`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val chip = place("Model:").center
+        fun drag(end: Int) {
+            finger(MotionEvent.ACTION_DOWN, chip.x, chip.y)
+            turn(750)
+            finger(MotionEvent.ACTION_MOVE, chip.x + 185f, chip.y)
+            turn(600)
+            assertTrue("the chip follows the finger: ${spoken()}", sees("Model: GPT-6.3-Astra, Max"))
+            assertTrue("no update while held", saved().isEmpty())
+            finger(end, chip.x + 185f, chip.y)
+            turn(650)
+        }
+        drag(MotionEvent.ACTION_CANCEL)
+        assertTrue("cancelled", saved().isEmpty() && sees("Model: GPT-6.3-Astra, High"))
+        drag(MotionEvent.ACTION_UP)
+        until("the released value is saved") { saved().isNotEmpty() }
+        assertEquals(listOf("astra"), saved())
+        assertTrue(sees("Model: GPT-6.3-Astra, Max"))
+    }
+
     @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
         val failed = """{
             "runs":[{"id":"r","ordinal":1,"status":"failed","providerInstanceId":"codex","requestedAt":"${StandInMac.Then}"}],

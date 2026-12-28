@@ -94,6 +94,7 @@ fun EffortSlider(state: EffortState, label: String, modifier: Modifier = Modifie
                 val down = awaitFirstDown()
                 fun share(x: Float) = shareAt(x, size.width.toFloat(), margin, rtl)
                 var dragging = false
+                var released = false
                 try {
                     // A finger that only scrolls the card on its way changes nothing, not even how it looks.
                     when (awaitMeant(down) { pressed = true }) {
@@ -105,13 +106,13 @@ fun EffortSlider(state: EffortState, label: String, modifier: Modifier = Modifie
                         Meant.Slide -> {
                             pressed = true
                             dragging = true
-                            slideOn(down) { if (it.pressed) state.hold(share(it.position.x)) }
+                            released = slideOn(down) { if (it.pressed) state.hold(share(it.position.x)) } != null
                         }
                         Meant.Nothing -> Unit
                     }
                 } finally {
                     pressed = false
-                    if (dragging) state.letGo()
+                    if (dragging) state.letGo(commit = released)
                 }
             }
         }.drawWithCache {

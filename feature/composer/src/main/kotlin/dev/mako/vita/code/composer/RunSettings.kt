@@ -225,7 +225,8 @@ internal fun rememberEffort(catalog: ModelCatalog, selection: ModelSelection?, m
         option?.choices.orEmpty().filter { it.id !in option?.typedOnly.orEmpty() }.map { EffortLevel(it.id, it.label, endless = it.id == "ultracode") }
     }
     val typed = option != null && option.typedOnly.isNotEmpty() && isUltrathink(message)
-    val state = rememberEffortState(levels, option?.chosen?.id) { id ->
+    val modelKey = remember(selection?.instanceId, selection?.model) { selection?.let { "${it.instanceId}:${it.model}" } }
+    val state = rememberEffortState(levels, option?.chosen?.id, modelKey) { id ->
         if (typed) onMessage(withoutUltrathink(message))
         if (selection != null && option != null) onModel(catalog.change(selection, option.id, JsonPrimitive(id)))
     }
@@ -248,7 +249,7 @@ internal fun Modifier.slidesEffort(effort: Effort, onSliding: (Boolean) -> Unit)
                 share = (share + (if (mirrored) -by.x else by.x) / 190.dp.toPx()).coerceIn(-0.08f, 1.08f)
                 state.hold(share)
             },
-            onDragEnd = { state.letGo(); onSliding(false) }, onDragCancel = { state.letGo(); onSliding(false) },
+            onDragEnd = { state.letGo(); onSliding(false) }, onDragCancel = { state.letGo(commit = false); onSliding(false) },
         )
     }
 }

@@ -869,7 +869,7 @@ internal fun MessageComposer(
     })
     fun openHistory() = sheet { close -> HistorySheet(history, catalog, { draft.setText(it) }, close) }
     val effort = rememberEffort(catalog, selection, draft.string, draft::setText, onModel)
-    var sliding by remember { mutableStateOf(false) }
+    var sliding by remember(effort.state) { mutableStateOf(false) }
     DisposableEffect(dock) { onDispose { settings.close(); plus.close(); helps.close(); answers.card.close(); dock.focused = false } }
     RunSettingsHost(settings, place, catalog, selection, boundTo, effort, mode, plan, defaults, onModel, onMode, onPlan)
     // Begins a word that opens a menu, such as `@`.
@@ -946,10 +946,12 @@ internal fun MessageComposer(
                             derivedStateOf { catalog.summary(selection) { draft.string } }
                         }
                         val name = remember(model, selection, LocalConfiguration.current.locales) { model?.let(::modelChipName) ?: selection?.model?.let { formatModelSlugName(it).removePrefix("Claude ") } ?: Language.resources.getString(R.string.composer_choose_a_model) }
-                        val spoken = if (options.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name)
-                        else stringResource(R.string.composer_model_2, model?.name ?: name, options)
+                        val details = if (sliding) effort.state.level?.name.orEmpty() else options
+                        val spoken = if (details.isEmpty()) stringResource(R.string.composer_model, model?.name ?: name)
+                        else stringResource(R.string.composer_model_2, model?.name ?: name, details)
+                        val level = if (plan && !sliding) stringResource(R.string.composer_plans_first) else details.substringBefore(" · ")
                         ModelChip(
-                            name, if (plan) stringResource(R.string.composer_plans_first) else options.substringBefore(" · "), model?.driver, settings.shown,
+                            name, level, model?.driver, settings.shown,
                             if (account == null) spoken else "$spoken · $account",
                             Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding, account, plan,
                         ) { if (settings.shown) settings.close() else settings.open() }
