@@ -228,17 +228,29 @@ class GalleryTest : GalleryScene() {
 
     @Test
     fun `a chat shows its pictures turn by turn with the words to them`() = with(stage()) {
-        shop(); chat(); shot("chat")
+        shop(); chat()
+        val key = ThreadKey(host.environmentId, "t")
+        val pictures = PictureShelf.of(graph).known.value!!.getValue(key).pictures
+        // Scrolling can cancel off-screen loads. Check this chat's previews while each row is visible.
+        fun checkPreviews(vararg names: String) {
+            val files = names.associateWith { name ->
+                PictureFiles.copy(graph.context, key, pictures.single { it.name == name }.id)
+            }
+            val saved = waitFor { files.values.all(PictureFiles::hasHeader) }
+            assertTrue("Preview sizes in bytes: ${files.mapValues { it.value.length() }}", saved)
+        }
+        checkPreviews("laptop.png", "whole-page.png", "orders-dark.png")
+        shot("chat")
         val words = words()
         assertTrue("$words", words.any { it.startsWith("The page on a laptop") })
         assertTrue("$words", "And on a large screen?" in words)
-        scroll(1_500f); shot("chat-below")
+        scroll(1_500f)
+        checkPreviews("before.png", "after.png")
+        shot("chat-below")
         assertEquals("ten equal steps lie on one pile: ${words()}", 1, words().count { it.startsWith("10 pictures that look alike") })
         assertTrue("with the words said before them: ${words()}", words().any { it.startsWith("The last field lies under the button.") })
-        // Everything that was loaded left a small copy, and nothing in Android's own gallery.
-        val copies = PictureFiles.copies(RuntimeEnvironment.getApplication()).walk().filter { it.extension == "webp" }.toList()
-        assertTrue("${copies.size}", copies.size >= 4)
-        assertTrue(copies.all { it.length() in 1..400_000 })
+        val copies = PictureFiles.copies(graph.context, host.environmentId).walk().filter { it.extension == "webp" }
+        copies.forEach { assertTrue("Preview size: ${it.length()}", it.length() in 12..400_000) }
     }
 
     @Test
