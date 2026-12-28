@@ -60,29 +60,33 @@ private fun ThreadState.lastUpdate(byRun: MutableMap<String, TurnItem>? = null):
 class ThreadPlans private constructor(
     private val sources: Map<String, TurnItem>,
     private val last: TurnItem?,
-    private val activeId: String?,
+    private val working: Boolean,
     previous: ThreadPlans?,
 ) {
     private val lists: Map<String, TaskList?> = sources.mapValues { (run, item) ->
         if (previous != null && previous.sources[run] === item) previous.lists[run] else item.asTasks()
     }
     val latest = if (last?.runId == null) last?.asTasks() else lists[last.runId]
-    val active = latest?.takeIf { activeId != null }
+    val active = latest?.takeIf { working }
 
     operator fun get(runId: String?): TaskList? = if (runId == null) null else lists[runId]
 
     companion object {
-        private val Empty = ThreadPlans(emptyMap(), null, null, null)
+        private val Empty = ThreadPlans(emptyMap(), null, false, null)
 
         fun read(state: ThreadState, previous: ThreadPlans? = null): ThreadPlans {
             val sources = HashMap<String, TurnItem>()
             val last = state.lastUpdate(sources) ?: return Empty
             val run = state.newestRun { it.active }
-            val active = run?.takeIf { belongsToRun(last.runId, last.updatedAt, it) }?.id
-            if (previous != null && last === previous.last && active == previous.activeId &&
+            val working = when {
+                run != null -> belongsToRun(last.runId, last.updatedAt, run)
+                last.runId != null || state.runs.isNotEmpty() -> false
+                else -> state.runlessWorkSince()?.let { last.updatedAt >= it } == true
+            }
+            if (previous != null && last === previous.last && working == previous.working &&
                 sources.size == previous.sources.size && sources.all { (id, item) -> previous.sources[id] === item }
             ) return previous
-            return ThreadPlans(sources, last, active, previous)
+            return ThreadPlans(sources, last, working, previous)
         }
     }
 }

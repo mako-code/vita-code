@@ -170,7 +170,7 @@ fun Ticking(since: Long, color: Color = Vita.colors.iris, clock: () -> Long = Sy
             kotlinx.coroutines.delay(interval - (now - since).mod(interval))
         }
     }
-    Text(tickingTime(now - since), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = color)
+    Text(tickingTime(now - since), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = color, maxLines = 1)
 }
 
 /** Lists ask for the same few spans again with every update, and Android builds a whole formatter for each. */

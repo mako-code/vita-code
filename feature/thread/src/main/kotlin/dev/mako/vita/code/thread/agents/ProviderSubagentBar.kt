@@ -3,6 +3,7 @@ package dev.mako.vita.code.thread
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,17 +70,18 @@ fun ProviderSubagentBar(host: ThreadHost, modifier: Modifier = Modifier) {
     val about = listOfNotNull(model, catalog.effortLabel(selection)).joinToString(" · ")
     val word = root?.let { subagentStatusLabel(if (it.status == "rolled_back") "cancelled" else it.status) } ?: ThreadWords.current.starting()
     val parent = thread.lineage.parentThreadId
-    Row(
+    // Keep the status and elapsed time readable before fitting the parent and work actions.
+    FlowRow(
         modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).background(Vita.colors.raised, Shapes.card)
             .heightIn(min = 64.dp).padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = say(R.string.thread_subagent_it_runs_on_its_own, about, word) },
+            Modifier.semantics(mergeDescendants = true) { contentDescription = say(R.string.thread_subagent_it_runs_on_its_own, about, word) },
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(about, Vita.type.label, maxLines = 2)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(word, Vita.type.small, color = Vita.colors.muted, maxLines = 1)
                 root?.let { node: ExecutionNode -> if (isRunning(node.status) || node.status == "completed") Elapsed(host, node.startedAt, node.completedAt, isRunning(node.status)) }
             }

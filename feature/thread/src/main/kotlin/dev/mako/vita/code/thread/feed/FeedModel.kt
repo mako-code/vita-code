@@ -37,6 +37,7 @@ import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ServerProvider
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.ToolCallVisibility
@@ -65,6 +66,7 @@ import dev.mako.vita.protocol.readDirectives
 import dev.mako.vita.protocol.resolveUserMessageGrouping
 import dev.mako.vita.protocol.resolveUserMessagePresentation
 import dev.mako.vita.protocol.rowLabel
+import dev.mako.vita.protocol.isProviderSubagent
 import dev.mako.vita.protocol.runlessWorkSince
 import dev.mako.vita.protocol.saysNothing
 import dev.mako.vita.protocol.splitReviewComments
@@ -425,10 +427,18 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             latest != null && latest.runId != plan.runId && progress.active == null &&
                 state.runs.lastOrNull { it.id == latest.runId }?.let(plan::belongsTo) == false
         } == true
+        fun checklist(key: String, plan: TaskList) = Line.Steps(key, plan,
+            state.live && since != null && !display.waitsForUser && plan === progress.active)
+        // Provider-managed children have one root node and no run IDs. Some also omit the opening prompt.
+        val childSteps = progress.latest?.takeIf {
+            it.runId == null && state.runs.isEmpty() && around.thread?.isProviderSubagent == true
+        }?.let { checklist("child:steps", it) }
         val withSteps = HashSet<String>()
         val prepared = rows.firstOrNull { it is FeedEntry.Message && it.fromUser && it.runId == preparing && preparing != null }?.id ?: rows.firstOrNull { it is FeedEntry.Turn || it is FeedEntry.Message && it.fromUser }?.id
 
         if (state.historyCursor != null) lines += Line.Earlier("earlier", null)
+        val childRequest = childSteps?.let { rows.firstOrNull { it is FeedEntry.Message && it.fromUser } }
+        if (childSteps != null && childRequest == null) lines += childSteps
         val gaps = ArrayDeque(state.gaps.sortedBy { it.ordinal })
         val lastSaid = rows.lastOrNull { it is FeedEntry.Message && it.fromUser && resolveUserMessagePresentation(it).attribution == null }
         rows.forEachIndexed { index, entry ->
@@ -446,9 +456,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                     // A follow-up sent while the agent works does not start a second list.
                     val run = entry.runId
                     val plan = progress[run]
-                    if (run != null && plan != null && withSteps.add(run)) {
-                        lines += Line.Steps("steps:$run", plan, state.live && since != null && !display.waitsForUser && plan === progress.active)
-                    }
+                    if (entry === childRequest) lines += childSteps
+                    else if (run != null && plan != null && withSteps.add(run)) lines += checklist("steps:$run", plan)
                 }
                 entry is FeedEntry.Message -> {
                     val item = entry.item
