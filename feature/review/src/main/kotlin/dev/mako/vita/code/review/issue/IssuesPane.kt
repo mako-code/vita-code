@@ -113,6 +113,7 @@ import dev.mako.vita.code.ui.menu.Panel
 import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.menuPart
 import dev.mako.vita.code.ui.menu.rememberOrigin
+import dev.mako.vita.code.ui.motion.prepareFirstRows
 import dev.mako.vita.code.ui.rememberListCards
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
@@ -468,7 +469,7 @@ fun IssuesPane(padding: PaddingValues) {
     val motion = rowMotion(listOf(note, searching, model.errors.size, model.unreadable.size))
     val cards = rememberListCards(remember(rows) { rows.map { it.key } }, remember(rows.size) { rows.indices.map { placeOf(it, rows.size) } }, animated = motion != null)
     Refreshing(model.refreshing, model::refresh, wave = true) {
-        LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize().cardGround(cards), state = list, contentPadding = padding) {
+        LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize().cardGround(cards).prepareFirstRows(), state = list, contentPadding = padding) {
             item(key = "head", contentType = "head") { PaneHead(headline, note) }
             item(key = "tools", contentType = "tools") {
                 val chosen = whose.indexOfFirst { it.first == filters.involvement }

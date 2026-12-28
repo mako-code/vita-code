@@ -83,6 +83,7 @@ import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.placeHeadline
+import dev.mako.vita.code.ui.motion.prepareFirstRows
 import dev.mako.vita.code.ui.name
 import dev.mako.vita.code.ui.strand.PullRefresh
 import dev.mako.vita.code.ui.theme.Vita
@@ -301,7 +302,7 @@ internal fun UsageContent(padding: PaddingValues, first: UsageView, list: LazyLi
                 framesUntil { list.layoutInfo.totalItemsCount.takeIf { it > used } }
                 list.requestScrollToItem(used)
             }
-            LazyColumn(Modifier.fillMaxSize().aboveDock(list, padding), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(Modifier.fillMaxSize().aboveDock(list, padding).prepareFirstRows(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
                 item(key = "head", contentType = "head") {
                     Head(read, accounts, front, limit, asked, { filter() })
                 }

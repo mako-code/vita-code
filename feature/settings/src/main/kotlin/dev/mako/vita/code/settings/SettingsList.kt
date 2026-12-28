@@ -59,6 +59,7 @@ import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.SearchField
 import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.motion.placeHeadline
+import dev.mako.vita.code.ui.motion.prepareFirstRows
 import dev.mako.vita.code.ui.strand.PullRefresh
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.foldText
@@ -236,7 +237,7 @@ fun SettingsList(open: String?, onBack: (() -> Unit)?, place: PaddingValues? = n
         }
         LazyColumn(
             Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize()
-                .aboveDock(list, place),
+                .aboveDock(list, place).prepareFirstRows(),
             state = list,
             contentPadding = PaddingValues(bottom = 12.dp),
         ) {
