@@ -5,8 +5,8 @@ import dev.mako.vita.code.data.Smart
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.protocol.BackgroundTask
 import dev.mako.vita.protocol.ProgressLine
-import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.taskList
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -217,17 +217,18 @@ class NowCardTest {
 
     @Test
     fun `a step change moves the previous summary into history without waiting for another one`() = with(stage) {
-        val probe = object : Smart by NoSmart {
-            override fun progress(thread: ThreadKey, runId: String?) =
-                ProgressLine("Checking the signature", "Signing", StepPosition(0, "Verify release"))
-            override fun earlierProgress(thread: ThreadKey, runId: String) = listOf("Built the app", "Read the changes")
-        }
-        graph.javaClass.getDeclaredField("smart").apply { isAccessible = true }.set(graph, probe)
         val script = Script().apply {
             turn("Check the release")
             plan("Verify release" to "running", "Check TalkBack" to "pending")
             read("/project/App.kt", "running")
         }
+        val original = script.state().taskList()!!.position
+        val probe = object : Smart by NoSmart {
+            override fun progress(thread: ThreadKey, runId: String?) =
+                ProgressLine("Checking the signature", "Signing", original)
+            override fun earlierProgress(thread: ThreadKey, runId: String) = listOf("Built the app", "Read the changes")
+        }
+        graph.javaClass.getDeclaredField("smart").apply { isAccessible = true }.set(graph, probe)
         show(Script.shell(), script.state())
         assertEquals("Signing", host.doing?.text)
         tap("Reading App.kt")
@@ -240,6 +241,9 @@ class NowCardTest {
         assertTrue(placeInPane(now, "Checking the signature").top < placeInPane(now, "Built the app").top)
         assertTrue(placesInPane(now, "Read the changes").isEmpty())
         shot("progress-current-and-history")
+        script.plan("Verify release" to "running", "Check TalkBack" to "pending")
+        state(script.state())
+        assertEquals("a second attempt has no summary yet", "Verify release", host.doing?.text)
     }
 
     @Test

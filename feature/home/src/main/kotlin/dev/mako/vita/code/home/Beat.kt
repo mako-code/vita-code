@@ -359,9 +359,7 @@ internal fun doing(row: ThreadRow, parts: HomeParts, ends: Boolean = false): Doi
     }
     val work = facts.progress[row.key, runId]
     val plan = work?.plan
-    val summary = smart.progress(thread, runId)?.takeIf {
-        val step = it.position
-        plan == null || step != null && step.done == plan.done && step.text == plan.current
-    }
+    val line = smart.progress(thread, runId)
+    val summary = if (work == null) line else line?.at(plan?.position)
     return Doing(summary?.current ?: plan?.current ?: work?.said, plan)
 }

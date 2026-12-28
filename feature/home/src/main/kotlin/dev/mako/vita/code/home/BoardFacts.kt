@@ -9,6 +9,7 @@ import dev.mako.vita.code.data.ThreadSession
 import dev.mako.vita.code.data.pairing
 import dev.mako.vita.protocol.FileTotals
 import dev.mako.vita.protocol.HomeThread
+import dev.mako.vita.protocol.StepPosition
 import dev.mako.vita.protocol.lastChanges
 import dev.mako.vita.protocol.taskList
 import kotlinx.coroutines.Job
@@ -22,10 +23,13 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 /** How far an agent is with its own list. */
 @Serializable
-internal data class PlanProgress(val done: Int, val total: Int, val current: String?)
+internal data class PlanProgress(val done: Int, val total: Int, val current: String?, val updatedAt: Long = 0, val ordinal: Long = 0) {
+    @Transient val position = StepPosition(done, current, updatedAt, ordinal)
+}
 
 /** Keep the last known agent update while a card is off screen. A new observation
  * replaces both the words and the checklist, even when the agent cleared them. */
@@ -128,7 +132,7 @@ internal class BoardFacts(private val store: HomeStore) {
 internal fun Glimpse.forRun(runId: String, pairing: String): KeptDoing? {
     val run = state.activeRun?.takeIf { it.id == runId } ?: return null
     val plan = state.taskList()?.takeIf { it.belongsTo(run) && !it.finished }?.let {
-        PlanProgress(it.done, it.steps.size, it.current?.text)
+        PlanProgress(it.done, it.steps.size, it.current?.text, it.updatedAt, it.ordinal)
     }
     return KeptDoing(runId, words, plan, pairing)
 }

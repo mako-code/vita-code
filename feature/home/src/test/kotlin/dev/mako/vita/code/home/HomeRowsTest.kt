@@ -28,6 +28,7 @@ import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.TurnItem
+import dev.mako.vita.protocol.taskList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,7 +83,8 @@ class HomeRowsTest {
         val item = TurnItem("plan", "todo_list", "t", run.id, ordinal = 2, status = "running", updatedAt = 5, steps = steps)
         val state = ThreadState(runs = listOf(run), items = listOf(item))
         val first = Glimpse(state, "Reading reports")
-        assertEquals(KeptDoing(run.id, "Reading reports", PlanProgress(1, 2, "Compare results"), "pair"), first.forRun(run.id, "pair"))
+        assertEquals(KeptDoing(run.id, "Reading reports", PlanProgress(1, 2, "Compare results", item.updatedAt, item.ordinal), "pair"), first.forRun(run.id, "pair"))
+        assertEquals(state.taskList()!!.position, first.forRun(run.id, "pair")?.plan?.position)
         assertEquals(null, first.forRun("next", "pair"))
         val cleared = state.copy(items = listOf(item.copy(steps = emptyList())))
         assertEquals(KeptDoing(run.id, null, pairing = "pair"), Glimpse(cleared, null).forRun(run.id, "pair"))

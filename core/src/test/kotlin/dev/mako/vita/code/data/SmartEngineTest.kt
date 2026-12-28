@@ -440,7 +440,7 @@ class SmartEngineTest {
                 updatedAt = 1, steps = listOf(PlanStep(text = label, status = "running")),
             ))
             val state = MutableStateFlow(onStep("Run tests"))
-            val line = ProgressLine("Running tests", position = StepPosition(0, "Run tests"))
+            val line = ProgressLine("Running tests", position = StepPosition(0, "Run tests", 1, 100))
             val leaveChat = smart.follow(key, state = state)
             try {
                 until("helper started", 20_000) { sent.count == 0L }
@@ -449,7 +449,7 @@ class SmartEngineTest {
                 val leaveHome = smart.follow(key)
                 reply.countDown()
                 until("the reply still describes the step that prompted it") { smart.progress(key) == line }
-                assertNull(smart.progress(key)?.at(StepPosition(0, "Read logs")))
+                assertNull(smart.progress(key)?.at(StepPosition(0, "Read logs", 1, 100)))
                 assertEquals(1, mac.asked("message.dispatch").size)
                 leaveHome()
                 assertNull(smart.progress(key))

@@ -212,11 +212,14 @@ class ProgressLinesTest {
         val pacer = ProgressPacer()
         val offer = pacer.reserve(now, working, 30)!!
         val line = ProgressLine("Checking the login", position = offer.position)
-        fun plan(vararg steps: PlanStep) = TaskList("r1", steps.toList(), null, now).position
+        fun plan(vararg steps: PlanStep) = TaskList("r1", steps.toList(), null, item.updatedAt, item.ordinal).position
         assertEquals(line, line.at(plan(task.copy(durationMs = 900))))
         assertNull("the first plan replaced the guess", ProgressLine("Reading").at(plan(task)))
         assertNull("same count but new work", line.at(plan(task.copy(text = "Read logs"))))
         assertNull("same name but the next task", line.at(plan(task.copy(status = "completed"), task)))
+        val retry = working.copy(items = working.items + item.copy(id = "retry", ordinal = item.ordinal + 1))
+        assertNull("another attempt in the same millisecond", line.at(retry.taskList()?.position))
+        assertNull("a later attempt in the same item", line.at(plan(task).copy(updatedAt = item.updatedAt + 1)))
         assertNull("the plan was cleared", line.at(null))
         val next = working.copy(items = state.items + item.copy(steps = listOf(task.copy(text = "Read logs"))))
         assertNull("changing steps does not spend another request", pacer.reserve(now + 1_000, next, 30))

@@ -1,13 +1,13 @@
 package dev.mako.vita.protocol
 
-/** Where a live summary was written. Servers can omit or reuse step ids, or replace a plan in place. */
-data class StepPosition(val done: Int, val text: String?)
+/** The exact work behind a live summary. A retry can reuse both the label and completed count. */
+data class StepPosition(val done: Int, val text: String?, val updatedAt: Long, val ordinal: Long)
 
 /** The agent's own list of what it is doing, from its latest update. */
-data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanation: String?, val updatedAt: Long) {
+data class TaskList(val runId: String?, val steps: List<PlanStep>, val explanation: String?, val updatedAt: Long, val ordinal: Long = 0) {
     val done = steps.count { it.status == "completed" }
     val current = steps.currentStep()
-    val position = StepPosition(done, current?.text)
+    val position = StepPosition(done, current?.text, updatedAt, ordinal)
     val finished: Boolean get() = done == steps.size
 
     /** A later turn can update an earlier list. An old list left open is not evidence that the new turn is working on it. */
@@ -38,7 +38,7 @@ private const val TodoList = "todo_list"
 fun ThreadState.taskList(): TaskList? = lastUpdate()?.asTasks()
 
 private fun TurnItem.asTasks(): TaskList? = if (steps.isEmpty()) null else
-    TaskList(runId, steps.map { it.copy(text = plainLine(it.text)) }, explanation, updatedAt)
+    TaskList(runId, steps.map { it.copy(text = plainLine(it.text)) }, explanation, updatedAt, ordinal)
 
 private fun TurnItem.after(old: TurnItem?): Boolean =
     old == null || updatedAt > old.updatedAt || updatedAt == old.updatedAt && ordinal >= old.ordinal
