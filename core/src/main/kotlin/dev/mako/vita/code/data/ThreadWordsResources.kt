@@ -144,8 +144,6 @@ class ThreadWordsResources(private val resources: () -> Resources) : ThreadWords
     override fun connectingTo(agent: String): String = say(R.string.core_thread_connecting_to, agent)
 
     override fun waitingOnAgents(count: Int): String = many(R.plurals.core_thread_waiting_on_agents, count)
-    override fun agentsWorking(total: Int, live: Int): String = many(R.plurals.core_thread_agents_working, total, live)
-    override fun agentsDone(count: Int): String = many(R.plurals.core_thread_agents_done, count)
     override fun agentCount(count: Int): String = many(R.plurals.core_thread_agent_count, count)
     override fun kickedOffAgents(count: Int): String = many(R.plurals.core_thread_kicked_off_agents, count)
     override fun ranAgents(count: Int): String = many(R.plurals.core_thread_ran_agents, count)

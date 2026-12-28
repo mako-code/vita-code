@@ -146,13 +146,18 @@ class AgentTreeTest {
     }
 
     @Test
-    fun `counts the agents of the turn`() {
+    fun `a follow-up keeps previous agents in history without counting them as active`() {
         val agents = listOf(agent("a", "running", "ta"), agent("b", "completed", "tb"), agent("c", "completed", "tc"))
-        assertEquals("1 of 3 agents working", turnAgentsLabel(listOf(run), agents))
+        val live = agentTree("t", listOf(run), agents, emptyList(), complete = false)
+        assertEquals(1, live.running)
+        assertEquals(3, live.lines.size)
+
         val done = agents.map { it.copy(status = "completed") }
-        val ended = run.copy(status = "completed")
-        assertEquals("3 agents done", turnAgentsLabel(listOf(ended), done))
-        assertNull(turnAgentsLabel(listOf(ended, Run("next", 2, "running", requestedAt = 9, startedAt = 9)), done))
+        val followUp = listOf(run.copy(status = "completed"), Run("next", 2, "running", requestedAt = 9, startedAt = 9))
+        val history = agentTree("t", followUp, done, emptyList(), complete = false)
+        assertEquals(0, history.running)
+        assertEquals(3, history.lines.size)
+        assertTrue(history.lines.all { it.status == "completed" })
     }
 
     @Test

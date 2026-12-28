@@ -252,24 +252,6 @@ fun agentTree(
     return AgentTree(lines, below, running)
 }
 
-/** How the agents of the turn at hand stand, or null when there is nothing to say about them. */
-fun turnAgentsLabel(runs: List<Run>, subagents: List<Subagent>, gone: Set<String> = emptySet()): String? {
-    val undone = runs.filter { it.status == "rolled_back" }.mapTo(HashSet()) { it.id }
-    val eligible = subagents.filter { it.runId !in undone && !(it.childThreadId in gone && !isWorkActive(subagentStatus(it.status))) }
-    if (eligible.isEmpty()) return null
-    val active = runs.lastOrNull { it.active }
-    val started = runs.filter { it.startedAt != null && it.id !in undone }.maxByOrNull { it.ordinal }
-    val runId = active?.id ?: started?.id?.takeIf { id -> eligible.any { it.runId == id } } ?: eligible.maxBy { it.updatedAt ?: 0 }.runId
-    val mine = eligible.filter { it.runId == runId || isWorkActive(it.status) || it.workflow != null }
-    val shown = latestByChildThread(mine).values + latestByRemoteThread(mine).values + mine.filter { it.childThreadId == null && it.remoteChild == null }
-    if (shown.isEmpty()) return null
-    val live = shown.count { isWorkActive(it.status) }
-    val latestTurn = runId == null || started == null || runId == started.id
-    if (active == null && !latestTurn && live == 0 && shown.none { it.workflow != null }) return null
-    if (live > 0) return threadWords.agentsWorking(shown.size, live)
-    return threadWords.agentsDone(shown.count { isTerminalSubagentStatus(it.status) })
-}
-
 /** The word a row shows for its agent's state. */
 fun subagentStatusLabel(status: String, parked: Boolean = false): String = when (status) {
     "pending", "running" -> threadWords.statusWorking()

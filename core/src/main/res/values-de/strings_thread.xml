@@ -182,10 +182,6 @@
         <item quantity="one">%2$d von %1$d Agent arbeitet</item>
         <item quantity="other">%2$d von %1$d Agenten arbeiten</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d Agent fertig</item>
-        <item quantity="other">%1$d Agenten fertig</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d Agent</item>
         <item quantity="other">%1$d Agenten</item>

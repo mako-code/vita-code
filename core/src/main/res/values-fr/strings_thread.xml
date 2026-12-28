@@ -203,11 +203,6 @@
         <item quantity="many">%2$d agents sur %1$d au travail</item>
         <item quantity="other">%2$d agents sur %1$d au travail</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d agent a terminé</item>
-        <item quantity="many">%1$d d’agents ont terminé</item>
-        <item quantity="other">%1$d agents ont terminé</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d agent</item>
         <item quantity="many">%1$d d’agents</item>

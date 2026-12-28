@@ -133,8 +133,6 @@ interface ThreadWords {
 
     // Agents
     fun waitingOnAgents(count: Int): String = if (count == 1) "Waiting on $count subagent" else "Waiting on $count subagents"
-    fun agentsWorking(total: Int, live: Int): String = if (total == 1) "$live of $total agent working" else "$live of $total agents working"
-    fun agentsDone(count: Int): String = if (count == 1) "$count agent done" else "$count agents done"
     fun agentCount(count: Int): String = if (count == 1) "$count agent" else "$count agents"
     fun kickedOffAgents(count: Int): String = if (count == 1) "Kicked off $count subagent" else "Kicked off $count subagents"
     fun ranAgents(count: Int): String = if (count == 1) "Ran $count subagent" else "Ran $count subagents"

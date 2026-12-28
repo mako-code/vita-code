@@ -182,10 +182,6 @@
         <item quantity="one">%2$d av %1$d agent arbetar</item>
         <item quantity="other">%2$d av %1$d agenter arbetar</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d agent klar</item>
-        <item quantity="other">%1$d agenter klara</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d agent</item>
         <item quantity="other">%1$d agenter</item>

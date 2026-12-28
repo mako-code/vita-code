@@ -161,9 +161,6 @@
     <plurals name="core_thread_agents_working">
         <item quantity="other">%1$d 个智能体中有 %2$d 个工作中</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="other">%1$d 个智能体已完成</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="other">%1$d 个智能体</item>
     </plurals>

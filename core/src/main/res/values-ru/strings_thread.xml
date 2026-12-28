@@ -224,12 +224,6 @@
         <item quantity="many">Работают агенты: %2$d из %1$d</item>
         <item quantity="other">Работают агенты: %2$d из %1$d</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="one">%1$d агент закончил</item>
-        <item quantity="few">%1$d агента закончили</item>
-        <item quantity="many">%1$d агентов закончили</item>
-        <item quantity="other">%1$d агента закончили</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="one">%1$d агент</item>
         <item quantity="few">%1$d агента</item>

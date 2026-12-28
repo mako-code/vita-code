@@ -161,9 +161,6 @@
     <plurals name="core_thread_agents_working">
         <item quantity="other">에이전트 %1$d개 중 %2$d개 작업 중</item>
     </plurals>
-    <plurals name="core_thread_agents_done">
-        <item quantity="other">에이전트 %1$d개 완료</item>
-    </plurals>
     <plurals name="core_thread_agent_count">
         <item quantity="other">에이전트 %1$d개</item>
     </plurals>
