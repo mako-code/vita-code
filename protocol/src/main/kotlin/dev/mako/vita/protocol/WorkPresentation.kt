@@ -35,18 +35,19 @@ fun toolItemForDisplay(item: TurnItem): TurnItem = when (item.type) {
 
 data class CompactionTokenCounts(val before: String, val after: String)
 
+fun TurnItem.isCompactionActive(): Boolean = type == "compaction" && isWorkActive(status)
+
 fun contextCompactionTokenCounts(item: TurnItem): CompactionTokenCounts? {
-    if (item.status == "running") return null
-    return CompactionTokenCounts(
-        formatWorkTokens(item.beforeTokenCount ?: return null),
-        formatWorkTokens(item.afterTokenCount ?: return null),
-    )
+    if (item.type != "compaction" || item.status != "completed") return null
+    val before = item.beforeTokenCount?.takeIf { it >= 0 } ?: return null
+    val after = item.afterTokenCount?.takeIf { it >= 0 } ?: return null
+    return CompactionTokenCounts(formatWorkTokens(before), formatWorkTokens(after))
 }
 
 fun contextCompactionLabel(item: TurnItem): String = when {
     item.status == "failed" -> threadWords.compactionFailed()
     item.status == "cancelled" || item.status == "interrupted" -> threadWords.compactionStopped()
-    isWorkActive(item.status) -> threadWords.compacting()
+    item.isCompactionActive() -> threadWords.compacting()
     else -> contextCompactionTokenCounts(item)?.let { threadWords.compactedTokens(it.before, it.after) } ?: threadWords.compacted()
 }
 

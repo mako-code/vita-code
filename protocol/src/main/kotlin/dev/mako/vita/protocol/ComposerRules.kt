@@ -238,18 +238,30 @@ data class ContextWindow(val used: Long, val max: Long?) {
     val fraction: Float? get() = max?.takeIf { it > 0 }?.let { (used.toFloat() / it).coerceIn(0f, 1f) }
 }
 
+private fun ThreadState.isCompacting(active: Run, manual: Boolean): Boolean {
+    var seen = false
+    var owners: Attempts? = null
+    for (item in items) {
+        if (item.type != "compaction" || item.runId != active.id) continue
+        if (!manual && !item.isCompactionActive()) continue
+        if (active.activeAttemptId != null) {
+            val attempt = (owners ?: Attempts(this).also { owners = it }).of(item)
+            if (attempt != null && attempt != active.activeAttemptId) continue
+        }
+        seen = true
+        if (item.isCompactionActive()) return true
+    }
+    // A manual command is busy even before its first summary item arrives.
+    return manual && !seen
+}
+
 fun ThreadState.control(history: TokenHistory? = null): ThreadControl {
     val active = activeRun
     val turns = provider(active).turns()
     val activeMessage = active?.userMessageId?.let { id -> messages.lastOrNull { it.id == id } }
     val compactCommand = activeMessage != null && activeMessage.attachments.isEmpty() && isCompactCommand(activeMessage.text)
-    val compactionRunning = active != null && items.any { it.runId == active.id && it.type == "compaction" && it.status == "running" }
-    val compactionDone = active != null && items.any { it.runId == active.id && it.type == "compaction" && it.status != "running" && it.status != "pending" }
-    val blocked = when {
-        compactCommand && !compactionDone -> true
-        !compactionRunning -> false
-        else -> turns?.get("activeSteeringDuringCompaction").bool() != true
-    }
+    val compacting = active != null && isCompacting(active, compactCommand)
+    val blocked = compacting && (compactCommand || turns?.get("activeSteeringDuringCompaction").bool() != true)
     val starting = active?.status == "preparing" || active?.status == "starting"
     val turnRunning = active?.status == "running" && active.activeAttemptId != null &&
         providerTurns.any { it["runAttemptId"].str() == active.activeAttemptId && it["status"].str() == "running" }
@@ -278,7 +290,7 @@ fun ThreadState.control(history: TokenHistory? = null): ThreadControl {
         activeRun = active,
         starting = starting,
         canSteer = canSteer,
-        compacting = compactionRunning || (compactCommand && !compactionDone),
+        compacting = compacting,
         queue = queue,
         held = held,
         resumableRunId = resumable,
@@ -322,19 +334,22 @@ private fun ThreadState.canSwitchProvider(active: Run?): Boolean {
     return providerThreads.any { it["id"].str() == thread["activeProviderThreadId"].str() && it["appThreadId"].str() == thread["id"].str() }
 }
 
-/** How full the agent's memory of this conversation is, from the newest report that still counts. */
 /** One collector owns this cache. A text delta does not change usage reports, but a rollback,
  * restored attempt or switch of provider conversation can invalidate the most recent report. */
 class TokenHistory {
     private var conversation: String? = null
     private var turns: List<JsonObject>? = null
+    private var turnsById: Map<String?, JsonObject>? = null
     private var runs: List<Run>? = null
+    private var runsById: Map<String, Run>? = null
     private var attempts: List<RunAttempt>? = null
     private var latest: JsonObject? = null
 
     internal fun read(state: ThreadState): JsonObject? {
         val active = state.thread["activeProviderThreadId"].str()
         if (turns !== state.providerTurns || runs !== state.runs || attempts !== state.attempts || conversation != active) {
+            if (turns !== state.providerTurns) turnsById = null
+            if (runs !== state.runs) runsById = null
             latest = state.latestTokenUsage(active)
             conversation = active
             runs = state.runs
@@ -343,21 +358,63 @@ class TokenHistory {
         }
         return latest
     }
+
+    internal fun window(state: ThreadState): ContextWindow? {
+        val usage = read(state)
+        val providerThread = if (usage != null) null else state.providerThreads.firstOrNull { it["id"].str() == conversation }
+        val reported = usage ?: providerThread?.get("contextUsage").obj()
+        val reportedAt = if (reported == null) null else (usage ?: providerThread)?.updatedMillis() ?: 0
+        val used = compactedTokens(state.items, reportedAt) ?: reported?.get("usedTokens").long()?.coerceAtLeast(0) ?: return null
+        return ContextWindow(used, reported?.get("maxTokens").long())
+    }
+
+    // Older pages append to items. Only look up runs and turns for summaries that could beat the report.
+    private fun compactedTokens(items: List<TurnItem>, reportedAt: Long?): Long? {
+        var best = reportedAt ?: Long.MIN_VALUE
+        var latest: TurnItem? = null
+        for (item in items) {
+            val after = item.afterTokenCount ?: continue
+            if (item.type != "compaction" || item.status != "completed" || after < 0 || (item.beforeTokenCount ?: 0) < 0) continue
+            val at = item.completedAt ?: item.updatedAt
+            if (at < best || (at == best && (latest == null || item.ordinal <= latest.ordinal))) continue
+            val run = item.runId?.let { id ->
+                val index = runsById ?: runs.orEmpty().associateBy { it.id }.also { runsById = it }
+                index[id]
+            }
+            if (run?.status == "rolled_back") continue
+            if (conversation != null) {
+                val owner = item.providerThreadId ?: item.providerTurnId?.let { id ->
+                    val index = turnsById ?: turns.orEmpty().associateBy { it["id"].str() }.also { turnsById = it }
+                    index[id]?.get("providerThreadId").str()
+                } ?: run?.providerThreadId
+                if (owner != null && owner != conversation) continue
+            }
+            best = at
+            latest = item
+        }
+        return latest?.afterTokenCount
+    }
 }
 
 private fun JsonObject.updatedMillis(): Long? = this["updatedAt"].str()?.let { runCatching { isoMillis(it) }.getOrNull() }
 
 private fun ThreadState.latestTokenUsage(conversation: String?): JsonObject? {
     if (providerTurns.isEmpty()) return null
-    val discarded = if (attempts.isEmpty() || runs.none { it.status == "rolled_back" }) emptySet() else {
+    var discardedAttempts = emptySet<String>()
+    var discardedTurns = emptySet<String>()
+    if (attempts.isNotEmpty() && runs.any { it.status == "rolled_back" }) {
         val rewound = runs.filter { it.status == "rolled_back" }.mapTo(HashSet()) { it.id }
-        attempts.filter { it.runId in rewound }.mapTo(HashSet()) { it.id }
+        val discarded = attempts.filter { it.runId in rewound }
+        // Either side of the attempt-turn link can arrive on its own.
+        discardedAttempts = discarded.mapTo(HashSet()) { it.id }
+        discardedTurns = discarded.mapNotNullTo(HashSet()) { it.providerTurnId }
     }
     var latest: JsonObject? = null
     var best = Long.MIN_VALUE
     for (turn in providerTurns) {
         if (conversation != null && turn["providerThreadId"].str() != conversation) continue
-        if (discarded.isNotEmpty() && turn["runAttemptId"].str() in discarded) continue
+        if (discardedAttempts.isNotEmpty() && turn["runAttemptId"].str() in discardedAttempts) continue
+        if (discardedTurns.isNotEmpty() && turn["id"].str() in discardedTurns) continue
         val usage = turn["tokenUsage"].obj() ?: continue
         val at = usage.updatedMillis() ?: 0
         if (latest == null || at > best) {
@@ -368,17 +425,8 @@ private fun ThreadState.latestTokenUsage(conversation: String?): JsonObject? {
     return latest
 }
 
-fun ThreadState.contextWindow(history: TokenHistory? = null): ContextWindow? {
-    val conversation = thread["activeProviderThreadId"].str()
-    val usage = if (history == null) latestTokenUsage(conversation) else history.read(this)
-    val providerThread = if (usage != null) null else providerThreads.firstOrNull { it["id"].str() == conversation }
-    val reported = usage ?: providerThread?.get("contextUsage").obj()
-    val reportedAt = if (reported == null) null else (usage ?: providerThread)?.updatedMillis() ?: 0
-    val compacted = items.lastOrNull { it.type == "compaction" && it.status == "completed" && it.afterTokenCount != null }
-    val max = reported?.get("maxTokens").long()
-    if (compacted != null && (reportedAt == null || (compacted.completedAt ?: compacted.updatedAt) > reportedAt)) return ContextWindow(compacted.afterTokenCount!!, max)
-    return reported?.get("usedTokens").long()?.let { ContextWindow(it.coerceAtLeast(0), max) }
-}
+/** How full the agent's memory of this conversation is, from the newest report that still counts. */
+fun ThreadState.contextWindow(history: TokenHistory? = null): ContextWindow? = (history ?: TokenHistory()).window(this)
 
 fun formatTokens(tokens: Long): String {
     if (tokens < 1_000) return tokens.toString()
