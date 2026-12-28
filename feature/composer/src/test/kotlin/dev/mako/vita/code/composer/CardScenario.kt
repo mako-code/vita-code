@@ -149,12 +149,12 @@ internal class ModelCardTest : CardTest() {
 }
 
 /** Only the next message can switch the account, even where the model stays the same. */
-internal class AccountSelectionTest : CardTest() {
+internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
+    private val chat = StandInMac.provider("managed", "codex", "ChatGPT - Work", """"models":[${model("astra", "GPT-6.3-Astra")}]""")
     private val work = StandInMac.provider("work", "codex", "Work CLI", """"models":[${model("astra", "GPT-6.3-Astra")}],${limits(36, 3)}""")
     private val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"work"}"""
 
     @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
-        val chat = StandInMac.provider("managed", "codex", "ChatGPT - Work", """"models":[${model("astra", "GPT-6.3-Astra")}]""")
         val failed = """{
             "runs":[{"id":"r","ordinal":1,"status":"failed","providerInstanceId":"codex","requestedAt":"${StandInMac.Then}"}],
             "turnItems":[{"id":"e","type":"error","threadId":"t","runId":"r","ordinal":2,"status":"failed",
@@ -193,6 +193,51 @@ internal class AccountSelectionTest : CardTest() {
         assertEquals("work", model["instanceId"].str())
         assertEquals("astra", model["model"].str())
         assertEquals("max", model["options"].arr()!!.first { it.obj()!!["id"].str() == "effort" }.obj()!!["value"].str())
+    }
+
+    @Test fun `choosing an account before typing keeps the picker in view until send`() = with(stage) {
+        offer("codex:astra managed:astra", codex, chat, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val account = "GPT-6.3-Astra, Work CLI"
+        touched("$account, 64% left")
+        turn(350)
+        val heading = place("All models").height
+        val height = place(account).height
+        assertTrue("the account is visible before typing", height > 0 && heading > 0)
+        type("Continue")
+        keyboard(true)
+        turn(600)
+        assertEquals("All models stays above the account rows", heading, place("All models").height, 1f)
+        assertEquals("the first choice stays on screen", height, place("GPT-6.3-Astra, Codex").height, 1f)
+        assertEquals("the whole selected row stays on screen", height, place(account).height, 1f)
+        assertEquals("work", draft().model?.instanceId)
+        tap("Send")
+        until("the message leaves and the picker closes") { mac.asked("message.dispatch").isNotEmpty() && !sees("All models") }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("Continue", sent["text"].str())
+        assertEquals("work", sent["modelSelection"].obj()!!["instanceId"].str())
+    }
+
+    @Test fun `typing keeps the lower controls visible after scrolling to them`() = with(stage) {
+        offer("neon:neon codex:astra managed:astra", neon, codex, chat, work)
+        val active = row.dropLast(1) + ""","activeProviderThreadId":"pt"}"""
+        val linked = """{"id":"pt","appThreadId":"t","instanceId":"codex","supportsProviderSwitchingViaHandoff":true}"""
+        open(active, """{${StandInMac.Finished},"providerThreads":[$linked]}""", "GPT-6.3-Astra")
+        card()
+        val account = "GPT-6.3-Astra, Work CLI"
+        val end = "Plan first"
+        drag(account, -290f)
+        turn(350)
+        val height = place(end).height
+        assertTrue("scrolled to the bottom", height > 0 && place("All models").height == 0f)
+        type("Continue")
+        keyboard(true)
+        turn(600)
+        assertEquals("the bottom stays visible", height, place(end).height, 1f)
+        drag(end, 420f)
+        turn(400)
+        assertTrue("can scroll back to the model list", place("All models").height > 0)
     }
 
     @Test fun `a sign out while waiting returns the message without trying either account`() = with(stage) {
@@ -428,6 +473,13 @@ internal class PlusCardTest : CardTest() {
         finger(MotionEvent.ACTION_UP, aim.x, aim.y); turn(600); assertEquals("@", draft().string); assertFalse("Camera" in words()); draft().clear(); turn(300)
         finger(MotionEvent.ACTION_DOWN, from.x, from.y); turn(30); finger(MotionEvent.ACTION_UP, from.x, from.y); turn(600); assertTrue("a touch opens it", "Camera" in words())
         touch(60f, 60f); assertFalse("a touch beside it closes it", "Camera" in words())
+
+        type("No attachment")
+        plus()
+        until("the attachment menu") { sees("Camera") }
+        tap("Send")
+        until("the message leaves and the menu closes") { mac.asked("message.dispatch").isNotEmpty() && !sees("Camera") }
+        assertEquals("No attachment", mac.asked("message.dispatch").single()["text"].str())
     }
 }
 
@@ -466,6 +518,7 @@ internal abstract class CardLook(private val name: String, look: String) : CardT
         shot("look-$name-0-box")
         tap(ids(R.string.composer_add_photos_or_files)); turn(800); shot("look-$name-1-plus")
         tap(words().last { "Opus 5.6" in it }); until("the card") { sees(ids(R.string.composer_all_models)) }; turn(800); shot("look-$name-2-model")
+        assertTrue("the source label fits", entireTextVisible("Claude · ${host.saved.label}") || entireTextVisible("Claude"))
         tap(ids(R.string.composer_all_models)); turn(700); tap("Codex"); turn(700); shot("look-$name-3-all")
         if (!sees("GPT-6-Luna")) readCard()
         assertTrue(sees("GPT-6-Luna"))

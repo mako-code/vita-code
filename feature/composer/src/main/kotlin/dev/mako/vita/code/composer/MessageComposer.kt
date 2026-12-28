@@ -766,7 +766,14 @@ internal fun MessageComposer(
             return say(Language.resources.getString(R.string.composer_remove_attachments_until_there_are_at_most, MaxAttachments))
         }
         if (what != Primary.Stop && filling.asksFirst()) return
-        if (what != Primary.Stop) { about?.close(); filling.sent(); help.dismissError() }
+        if (what != Primary.Stop) {
+            settings.close()
+            plus.close()
+            helps.close()
+            about?.close()
+            filling.sent()
+            help.dismissError()
+        }
         if ((what == Primary.Send || what == Primary.Queue || what == Primary.Steer) && Command.Wrapped in commands &&
             draft.string.trim() == "/wrapped" && draft.files.isEmpty() && draft.liveRecords().isEmpty()
         ) {
