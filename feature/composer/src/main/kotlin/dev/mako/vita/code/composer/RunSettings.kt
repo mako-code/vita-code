@@ -286,26 +286,27 @@ internal fun RunSettingsCard(
     LaunchedEffect(scroll) { if (!settings.access) scroll.scrollTo(snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }) }
     val above = { if (scroll.maxValue == Int.MAX_VALUE) 0f else (scroll.maxValue - scroll.value).toFloat() }
     Column(Modifier.fillMaxWidth().softEnds(colors.sheet, before = above, after = { scroll.value.toFloat() }).verticalScroll(scroll, reverseScrolling = true)) {
-        // With several accounts on the same model, keep their names and balances above the keyboard.
-        val chooseAccount = remember(models) {
-            val seen = HashSet<Pair<String, String>>()
-            models.any { !seen.add(it.driver to it.slug) }
-        }
-        val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
-        if (!chooseAccount) EffortControls(effort, awake)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (chooseAccount) 6.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Why a model can't be used is said where it was touched.
-            AnimatedContent(why, Modifier.weight(1f).padding(end = if (singleModel) 8.dp else 16.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
-                val title = if (singleModel) {
-                    val name = modelChipName(models.first())
-                    if (LocalDensity.current.fontScale > 1.25f) twoLines(name) else listOfNotNull(name, machine).joinToString(" · ")
-                } else listOfNotNull(stringResource(R.string.composer_model_3), runsOn(catalog.provider(selection?.instanceId), machine)).joinToString(" · ")
-                Text(reason ?: title, Vita.type.small, Modifier.semantics { if (reason == null) heading() else liveRegion = LiveRegionMode.Polite }, color = colors.muted, maxLines = 2)
-            }
-            Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight())
-        }
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
-        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = 12.dp), { why = it }, accountsOnly = singleModel) { why = null; onModel(it) }
+        val chooseAccount = tiles.any { it.account != null }
+        val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
+        val inHeader = singleModel && LocalDensity.current.fontScale <= 1.2f
+        if (!chooseAccount) EffortControls(effort, awake)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (chooseAccount) 2.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Why a model can't be used is said where it was touched.
+            AnimatedContent(why, Modifier.weight(1f).padding(end = 12.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
+                val title = when {
+                    inHeader -> modelChipName(models.first())
+                    chooseAccount -> stringResource(R.string.composer_model_3)
+                    else -> listOfNotNull(stringResource(R.string.composer_model_3), runsOn(catalog.provider(selection?.instanceId), machine)).joinToString(" · ")
+                }
+                Text(reason ?: title, if (inHeader) Vita.type.label else Vita.type.small,
+                    Modifier.semantics { if (reason == null) heading() else liveRegion = LiveRegionMode.Polite },
+                    color = if (inHeader) colors.ink else colors.muted, maxLines = if (reason == null) 1 else 3)
+            }
+            Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight(), maxLines = 1)
+        }
+        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = if (chooseAccount) 8.dp else 12.dp),
+            onWhy = { why = it }, accountsOnly = inHeader) { why = null; onModel(it) }
         Hairline()
         if (chooseAccount) {
             val ime = WindowInsets.imeAnimationTarget

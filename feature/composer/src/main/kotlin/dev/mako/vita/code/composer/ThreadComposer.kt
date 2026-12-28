@@ -887,8 +887,10 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
 
         // Changing the next message's account does not move the previous run's limit or its recovery actions.
         val limited = facts.limit?.let { catalog.provider(it.instanceId) }
+        // Make room for account balances while picking. Restore recovery controls on dismissal.
+        val showLimit = facts.limit != null && !control.running && !shape.settings.shown
         AnimatedContent(
-            if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (facts.limit != null && !control.running) "limit" else null,
+            if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (showLimit) "limit" else null,
             transitionSpec = {
                 (HandedOver.come + expandVertically(Springs.spatial(), Alignment.Bottom)).togetherWith(HandedOver.leave + shrinkVertically(Springs.spatial(), Alignment.Bottom)).using(SizeTransform(clip = false) { _, _ -> Springs.spatial() })
             },

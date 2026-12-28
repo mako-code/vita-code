@@ -166,7 +166,11 @@ internal class AccountSelectionTest : CardTest() {
         keyboard(true)
         turn(350)
         card()
-        assertTrue(sees("GPT-6.3-Astra, ChatGPT - Work"))
+        val personal = place("GPT-6.3-Astra, Codex")
+        val managed = place("GPT-6.3-Astra, ChatGPT - Work")
+        val cli = place("GPT-6.3-Astra, Work CLI")
+        assertTrue("accounts stay in separate rows", personal.height > 0 && personal.bottom <= managed.top && managed.bottom <= cli.top)
+        assertEquals("the CLI account clears the keyboard", personal.height, cli.height, 1f)
         touched("GPT-6.3-Astra, Work CLI, 64% left")
         turn(700)
         assertEquals("work", draft().model?.instanceId)
@@ -176,6 +180,7 @@ internal class AccountSelectionTest : CardTest() {
         finger(MotionEvent.ACTION_UP, bar.right - 20f, bar.center.y)
         turn(500)
         assertTrue("the live session must not change", saved().isEmpty())
+        assertFalse("limit controls stay out of the picker", sees("Codex reached its limit"))
         shut()
         type("Continue")
         assertTrue("the chosen account stays visible", sees("Work CLI"))
@@ -400,7 +405,6 @@ internal class PlusTilesTest : CardTest() {
     @Test
     fun `each missing in turn`() = with(stage) {
         assertEquals(listOf(2, 2), spread((1..4).toList()).map { it.size }); assertEquals(listOf(2, 3), spread((1..5).toList()).map { it.size }); assertEquals(listOf(2, 2, 3), spread((1..7).toList()).map { it.size }); assertEquals(listOf(3, 3), spread((1..6).toList()).map { it.size })
-        assertEquals(listOf("GPT-6.3-\nAstra", "Gemini\n4 Neon", "Opus\n5.6", "GPT-5.3-\nCodex-Spark", "Fable"), listOf("GPT-6.3-Astra", "Gemini 4 Neon", "Opus 5.6", "GPT-5.3-Codex-Spark", "Fable").map(::twoLines))
         val names = listOf("Mention", "Commands", "Secret", "Camera", "Photos", "Files")
         fun item(name: String, value: String? = null) = PlusItem(name, ComposerIcons.At, value) { }
         for (gone in listOf(null, "Secret", "Files", "rows")) {

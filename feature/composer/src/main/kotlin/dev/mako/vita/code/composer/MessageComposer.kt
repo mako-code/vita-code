@@ -944,7 +944,7 @@ internal fun MessageComposer(
                         ModelChip(
                             name, if (plan) stringResource(R.string.composer_plans_first) else options.substringBefore(" · "), model?.driver, settings.shown,
                             if (account == null) spoken else "$spoken · $account",
-                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding, account,
+                            Modifier.layoutId(Tool.Model).tourSpot(TourSpot.Model).onGloballyPositioned { settings.chip = it.boundsInRoot() }.slidesEffort(effort) { sliding = it }, sliding, account, plan,
                         ) { if (settings.shown) settings.close() else settings.open() }
                         dock.now.agents?.let { AgentsButton(it, Modifier.layoutId(Tool.Agents).menuOrigin(dock.now.agentsOrigin).tourAccess(TourSpot.Send)) { dock.now.openAgents() } }
                         val helpTool = when {

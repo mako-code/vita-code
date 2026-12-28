@@ -5,16 +5,24 @@ import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.calculateTargetValue
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,15 +47,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.kit.Glide
 import dev.mako.vita.code.ui.kit.glideKeys
 import dev.mako.vita.code.ui.kit.glideOver
 import dev.mako.vita.code.ui.kit.glideStop
@@ -79,12 +91,6 @@ internal class ModelTile(
     /** Why it can't be used now. */
     val problem: String?,
 )
-
-/** [name] on two lines that are as even as they can be. It breaks at a space, or after a hyphen that leads to a word. */
-internal fun twoLines(name: String): String {
-    val at = Regex(" |-(?=\\p{L})").findAll(name).map { it.range.last + 1 }.minByOrNull { maxOf(name.take(it).trim().length, name.length - it) } ?: return name
-    return name.take(at).trim() + "\n" + name.drop(at)
-}
 
 /** What tells an account from the [others] of the same agent: its name, or whose it is where they are named alike. */
 internal fun accountWord(provider: CatalogProvider, others: List<CatalogProvider>): String? {
@@ -120,22 +126,51 @@ internal fun LimitRing(driver: String?, left: Float?, faint: Boolean, modifier: 
     ) { if (faint) Icon(AgentSign.of(driver).path, size = 19.dp, color = colors.faint) else ModelMark(driver, 19.dp) }
 }
 
-/**
- * The models to choose from, beside each other. One bar lies under the chosen one, glides to the next and follows a
- * finger that slides along. Up to four share the width. More of them, or longer names, go on to the side. A single
- * one is a row. What can't be used stays, faint, and says why when it is touched.
- */
+/** Both layouts expose the same choices to touch, TalkBack and the keyboard. */
 @Composable
-internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modifier = Modifier, onWhy: (String) -> Unit, accountsOnly: Boolean = false, onChoose: (CatalogModel) -> Unit) {
-    val colors = Vita.colors
+private fun Modifier.modelTarget(
+    glide: Glide, tile: ModelTile, checked: Boolean, left: String?, direct: Boolean, choose: (Any) -> Unit,
+): Modifier {
+    val key = tile.model.key
+    val enabled = tile.problem == null
+    return glideStop(glide, key, checked, enabled)
+        .glideKeys(glide, key, enabled) { choose(key) }
+        .clearAndSetSemantics {
+            contentDescription = listOfNotNull(tile.model.name, tile.account, left, tile.problem).joinToString(", ")
+            role = Role.RadioButton
+            selected = checked
+            onClick { choose(key); true }
+        }
+        .then(if (direct || !enabled) Modifier.pointerInput(key, choose) { detectTapGestures { choose(key) } } else Modifier)
+}
+
+@Composable
+internal fun ModelTiles(
+    tiles: List<ModelTile>, chosen: String?, modifier: Modifier = Modifier,
+    onWhy: (String) -> Unit, accountsOnly: Boolean = false, onChoose: (CatalogModel) -> Unit,
+) {
     val glide = rememberGlide()
+    val current by rememberUpdatedState(tiles)
+    val pick by rememberUpdatedState(onChoose)
+    val explain by rememberUpdatedState(onWhy)
+    val choose = remember {
+        { key: Any ->
+            current.find { it.model.key == key }?.let { tile ->
+                if (tile.problem != null) explain(tile.problem) else pick(tile.model)
+            }
+            Unit
+        }
+    }
+    val said = tiles.map { tile -> tile.left?.takeIf { tile.problem == null }?.let { stringResource(R.string.composer_left, percent(it)) } }
+    if (tiles.any { it.account != null }) {
+        AccountRows(tiles, chosen, modifier, accountsOnly, glide, said, choose)
+        return
+    }
+
+    val colors = Vita.colors
     val scroll = rememberScrollState()
     var goesOn by remember { mutableStateOf(tiles.size > 4) }
     var step by remember { mutableIntStateOf(0) }
-    val all by rememberUpdatedState(tiles)
-    val pick by rememberUpdatedState(onChoose)
-    val choose = remember { { key: Any -> all.find { it.model.key == key }?.let { pick(it.model) }; Unit } }
-
     val at = tiles.indexOfFirst { it.model.key == chosen }
     val moves = remember { booleanArrayOf(false) }
     LaunchedEffect(at, goesOn, step, scroll.maxValue) {
@@ -150,7 +185,6 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
 
     val name = Vita.type.label.copy(textAlign = TextAlign.Center)
     val quiet = Vita.type.tiny.copy(fontWeight = FontWeight(400), fontFeatureSettings = "tnum", textAlign = TextAlign.Center)
-    val said = tiles.map { tile -> tile.left?.takeIf { tile.problem == null }?.let { stringResource(R.string.composer_left, percent(it)) } }
     Layout(
         content = {
             tiles.forEachIndexed { index, tile ->
@@ -158,79 +192,72 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
                 val ink = if (usable) colors.ink else colors.faint
                 val muted = if (usable) colors.muted else colors.faint
                 LimitRing(tile.model.driver, tile.left, !usable)
-                val title = if (accountsOnly) "" else tile.name
-                Text(title, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 1)
-                Text(remember(title) { twoLines(title) }, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 2)
-                Text(tile.account.orEmpty(), if (accountsOnly) name else quiet, Modifier.clearAndSetSemantics { }, color = if (accountsOnly) ink else muted)
+                Text(tile.name, name, Modifier.clearAndSetSemantics { }, color = ink, maxLines = 1)
                 Text(said[index].orEmpty(), quiet, Modifier.clearAndSetSemantics { }, color = muted, maxLines = 1)
-                fun touched() = if (usable) choose(tile.model.key) else onWhy(tile.problem.orEmpty())
-                Box(
-                    Modifier.glideStop(glide, tile.model.key, tile.model.key == chosen, usable).glideKeys(glide, tile.model.key, usable) { touched() }.clearAndSetSemantics {
-                        contentDescription = listOfNotNull(tile.model.name, tile.account, said[index], tile.problem).joinToString(", ")
-                        role = Role.RadioButton
-                        selected = tile.model.key == chosen
-                        onClick { touched(); true }
-                    }.then(if (goesOn || !usable) Modifier.pointerInput(tile, choose) { detectTapGestures { touched() } } else Modifier),
-                )
+                Box(Modifier.modelTarget(glide, tile, tile.model.key == chosen, said[index], goesOn, choose))
             }
         },
         modifier = modifier.fillMaxWidth()
             .then(if (goesOn) Modifier.softEnds(colors.sheet, scroll, across = true, size = 32.dp).horizontalScroll(scroll, flingBehavior = rememberSnap(scroll) { step }) else Modifier)
             .selectableGroup().glideOver(glide, 20.dp).then(if (goesOn) Modifier else Modifier.glideTouch(glide, inPage = true, onChoose = choose)),
     ) { parts, constraints ->
-        val groups = parts.chunked(6)
+        val groups = parts.chunked(4)
         val side = 12.dp.roundToPx()
-        val inside = 3.dp.roundToPx()
-        val room = constraints.minWidth - side * 2
+        val inside = if (groups.size == 4) 4.dp.roundToPx() else 6.dp.roundToPx()
+        val room = (constraints.minWidth - side * 2).coerceAtLeast(0)
         val loose = Constraints()
         if (groups.isEmpty()) return@Layout layout(constraints.minWidth, 0) { }
         if (groups.size == 1) {
             goesOn = false
-            val (sign, title, _, account, left) = groups.single()
-            val stop = groups.single()[5]
+            val (sign, title, left, stop) = groups.single()
             val gap = 12.dp.roundToPx()
             val ring = sign.measure(loose)
             val end = left.measure(Constraints(maxWidth = room / 2))
             val wide = (room - ring.width - end.width - gap * 4).coerceAtLeast(0)
             val words = title.measure(Constraints(maxWidth = wide))
-            val whose = account.measure(Constraints(maxWidth = wide))
-            val under = if (whose.width > 0) whose.height else 0
-            val high = maxOf(58.dp.roundToPx(), words.height + under + 24.dp.roundToPx())
+            val high = maxOf(58.dp.roundToPx(), words.height + 24.dp.roundToPx())
             val ground = stop.measure(Constraints.fixed(room, high))
             return@Layout layout(constraints.minWidth, high) {
                 ground.placeRelative(side, 0)
                 ring.placeRelative(side + gap, (high - ring.height) / 2)
-                val top = (high - words.height - under) / 2
-                words.placeRelative(side + gap * 2 + ring.width, top)
-                if (under > 0) whose.placeRelative(side + gap * 2 + ring.width, top + words.height)
+                words.placeRelative(side + gap * 2 + ring.width, (high - words.height) / 2)
                 end.placeRelative(side + room - gap - end.width, (high - end.height) / 2)
             }
         }
-        // Two lines are enough for the longest name, and no word is ever cut.
+        // Short names lend room to long ones before the strip needs to scroll.
         fun wants(part: Measurable) = part.maxIntrinsicWidth(Constraints.Infinity)
-        val needs = groups.maxOf {
-            val word = it[3].minIntrinsicWidth(Constraints.Infinity).coerceAtMost((room * 0.8f).roundToInt())
-            maxOf(wants(it[2]), wants(it[4]), word)
-        } + inside * 2
-        val share = room / groups.size
-        val long = groups.size > 4 || needs > share
-        // The next one looks in at the edge, so that it is clear there are more.
-        val across = constraints.minWidth - side
-        val each = if (!long) share else (across / (floor(across / maxOf(needs, 100.dp.roundToPx()).toFloat()).coerceAtLeast(1f) + 0.4f)).roundToInt().coerceAtLeast(minOf(needs, across))
+        val widths = IntArray(groups.size) { i ->
+            maxOf(48.dp.roundToPx(), wants(groups[i][1]), wants(groups[i][2])) + inside * 2
+        }
+        val spare = room - widths.sum()
+        val long = groups.size > 4 || spare < 0
         goesOn = long
-        step = each
-        val column = Constraints(maxWidth = (each - inside * 2).coerceAtLeast(0))
-        val placed: List<List<Placeable>> = groups.map { group -> listOf(group[0], if (wants(group[1]) <= column.maxWidth) group[1] else group[2], group[3], group[4]).map { it.measure(column) } }
-        val top = (if (accountsOnly) 9.dp else 13.dp).roundToPx()
+        if (long) {
+            // Fixed spacing for snapping. Leave a glimpse of the next model at the edge.
+            val needs = widths.max()
+            val across = (constraints.minWidth - side).coerceAtLeast(1)
+            val count = floor(across / maxOf(needs, 100.dp.roundToPx()).toFloat()).coerceAtLeast(1f)
+            step = (across / (count + 0.4f)).roundToInt().coerceAtLeast(minOf(needs, across))
+            widths.fill(step)
+        } else if (widths.max() <= room / widths.size) {
+            widths.fill(room / widths.size)
+        } else {
+            for (i in widths.indices) widths[i] += spare / widths.size
+        }
+        val placed = groups.mapIndexed { i, group ->
+            val column = Constraints(maxWidth = (widths[i] - inside * 2).coerceAtLeast(0))
+            group.take(3).map { it.measure(column) }
+        }
+        val top = 13.dp.roundToPx()
         val ring = placed[0][0].height
-        val names = if (accountsOnly) 0 else placed.maxOf { it[1].height }
-        val accounts = placed.maxOf { if (it[2].width > 0) it[2].height else 0 }
-        val lefts = placed.maxOf { if (it[3].width > 0) it[3].height else 0 }
-        val high = top * 2 + ring + 8.dp.roundToPx() + names + accounts + lefts
-        val stops = groups.map { it[5].measure(Constraints.fixed(each, high)) }
-        layout(maxOf(constraints.minWidth, each * groups.size + side * 2), high) {
-            placed.forEachIndexed { index, (sign, title, account, left) ->
-                val x = side + each * index
+        val names = placed.maxOf { it[1].height }
+        val lefts = placed.maxOf { if (it[2].width > 0) it[2].height else 0 }
+        val high = top * 2 + ring + 8.dp.roundToPx() + names + lefts
+        val stops = groups.mapIndexed { i, group -> group[3].measure(Constraints.fixed(widths[i], high)) }
+        layout(maxOf(constraints.minWidth, widths.sum() + side * 2), high) {
+            var x = side
+            placed.forEachIndexed { index, (sign, title, left) ->
+                val each = widths[index]
                 var y = top
                 fun next(part: Placeable, room: Int) {
                     part.placeRelative(x + (each - part.width) / 2, y + if (part === title) 0 else (room - part.height) / 2)
@@ -240,8 +267,57 @@ internal fun ModelTiles(tiles: List<ModelTile>, chosen: String?, modifier: Modif
                 next(sign, ring)
                 y += 8.dp.roundToPx()
                 next(title, names)
-                next(account, accounts)
                 next(left, lefts)
+                x += each
+            }
+        }
+    }
+}
+
+/** Keep every account directly selectable. Share the model label instead of repeating it in narrow columns. */
+@Composable
+private fun AccountRows(
+    tiles: List<ModelTile>, chosen: String?, modifier: Modifier, inHeader: Boolean,
+    glide: Glide, said: List<String?>, choose: (Any) -> Unit,
+) {
+    val groups = remember(tiles) { tiles.indices.groupBy { tiles[it].model.run { driver to slug } }.values.toList() }
+    val colors = Vita.colors
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp)
+            .selectableGroup().glideOver(glide, 16.dp).glideTouch(glide, inPage = true, onChoose = choose),
+    ) {
+        for ((at, group) in groups.withIndex()) {
+            val shared = group.size > 1
+            if (!shared && at > 0 && groups[at - 1].size > 1) {
+                Spacer(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).height(1.dp).background(colors.ink.copy(alpha = 0.08f)))
+            }
+            if (shared && !inHeader) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tiles[group.first()].name, Vita.type.small, Modifier.semantics { heading() }, color = colors.muted, maxLines = 1)
+                    Spacer(Modifier.weight(1f).padding(start = 12.dp).height(1.dp).background(colors.ink.copy(alpha = 0.08f)))
+                }
+            }
+            for (index in group) {
+                val tile = tiles[index]
+                val usable = tile.problem == null
+                val left = said[index]
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .modelTarget(glide, tile, tile.model.key == chosen, left, false, choose)
+                        .padding(horizontal = 12.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LimitRing(tile.model.driver, tile.left, !usable)
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                        val title = if (shared) tile.account ?: tile.name else tile.name
+                        val ink = if (usable) colors.ink else colors.faint
+                        BasicText(title, style = Vita.type.label.copy(color = ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                        if (!shared && tile.account != null) {
+                            BasicText(tile.account, style = Vita.type.tiny.copy(color = colors.muted), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                        }
+                    }
+                    if (left != null) Text(left, Vita.type.small.copy(fontFeatureSettings = "tnum"), color = colors.muted, maxLines = 1)
+                }
             }
         }
     }

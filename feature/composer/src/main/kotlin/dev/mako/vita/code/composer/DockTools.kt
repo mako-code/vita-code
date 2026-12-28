@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -175,15 +176,11 @@ private fun faded(seen: Float): Float = ((seen - 0.55f) / 0.45f).coerceIn(0f, 1f
  * around them moves on without a jump. With [alone] it is the name that goes there. [rest] knows how far that has come.
  */
 @Composable
-private fun NameAndWord(name: String, account: String?, word: String, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
+private fun NameAndWord(name: String, word: String, withAccount: Boolean, alone: Boolean, ink: Color, quiet: Color, rest: Fits) {
     LaunchedEffect(rest) { rest.follow() }
     Layout({
-        if (account == null) Text(name, Vita.type.label, color = ink, maxLines = 1)
-        else Column {
-            Text(name, Vita.type.label, color = ink, maxLines = 1)
-            Text(account, Vita.type.tiny, color = quiet, maxLines = 1)
-        }
-        Text(word, Vita.type.label, color = quiet, maxLines = 1)
+        BasicText(name, style = Vita.type.label.copy(color = ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+        Text(word, if (withAccount) Vita.type.tiny else Vita.type.label, color = quiet, maxLines = 1)
     }, measurePolicy = remember(rest, alone) { NameAndWordPolicy(rest, alone) })
 }
 
@@ -224,7 +221,7 @@ private val NameLeast = 44.dp
 
 /** The model that answers and how hard it thinks, which is left out where there is no room for both. */
 @Composable
-internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, account: String? = null, onClick: () -> Unit) {
+internal fun ModelChip(name: String, effort: String, driver: String?, open: Boolean, spoken: String, modifier: Modifier = Modifier, sliding: Boolean = false, account: String? = null, plan: Boolean = false, onClick: () -> Unit) {
     val colors = Vita.colors
     val fill by animateColorAsState(if (open) colors.accent else colors.lifted, Springs.settle(), label = "chip")
     val ink by animateColorAsState(if (open) colors.onAccent else colors.ink, Springs.settle(), label = "chip ink")
@@ -239,8 +236,11 @@ internal fun ModelChip(name: String, effort: String, driver: String?, open: Bool
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ModelMark(driver, 17.dp, ink, turned = open)
-            // While the finger changes the effort, its word is what matters.
-            NameAndWord(name, account, effort, alone = sliding && effort.isNotEmpty(), ink, if (open) ink.copy(alpha = 0.6f) else if (sliding) ink else colors.muted, rest)
+            // Keep the account visible when two routes offer the same model. Sliding still previews the effort.
+            val primary = account ?: name
+            val note = if (account == null || sliding || plan) effort else name
+            val quiet = if (open) ink.copy(alpha = 0.66f) else if (sliding) ink else colors.muted
+            NameAndWord(primary, note, account != null && !sliding, sliding && effort.isNotEmpty(), ink, quiet, rest)
         }
     }
 }
