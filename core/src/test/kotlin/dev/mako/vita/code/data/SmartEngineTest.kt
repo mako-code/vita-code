@@ -7,9 +7,12 @@ import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.put
@@ -405,6 +408,63 @@ class SmartEngineTest {
             assertTrue(mac.helpers.single().running)
             mac.blind = false
             until("ended") { mac.leftBehind().isEmpty() }
+        }
+    }
+
+    @Test
+    fun changingScreensKeepsOneLiveUpdateAndItsRequest() = HelperComputer().use { mac ->
+        val row = mac.thread("work", "Check the fix", reply = null, ageMs = HelperComputer.UnderWayMs)
+        row.turns.last().say("Running tests.")
+        val sent = CountDownLatch(1)
+        val reply = CountDownLatch(1)
+        mac.agent = {
+            sent.countDown()
+            if (reply.await(10, TimeUnit.SECONDS)) it.answer("Currently: Running tests")
+        }
+        engine(mac) { smart, host ->
+            val key = ThreadKey("mac", "work")
+            val state = MutableStateFlow(host.thread("work").first { it.live })
+            val line = ProgressLine("Running tests")
+            val leaveChat = smart.follow(key, state = state)
+            try {
+                until("helper started", 20_000) { sent.count == 0L }
+                leaveChat()
+                val leaveHome = smart.follow(key)
+                reply.countDown()
+                until("Home shows the same request") { smart.progress(key) == line }
+                assertEquals(1, mac.asked("message.dispatch").size)
+                leaveHome()
+                assertNull(smart.progress(key))
+                val close = smart.follow(key, state = state)
+                assertEquals("reuse the line as soon as the chat opens", line, smart.progress(key))
+                assertEquals(1, mac.asked("message.dispatch").size)
+                close()
+                until("helper put away after leaving for good") { mac.leftBehind().isEmpty() }
+                assertNull(smart.progress(key))
+            } finally {
+                reply.countDown()
+                leaveChat()
+            }
+        }
+    }
+
+    @Test
+    fun aFinishedRunCannotGiveItsProgressToTheReturningScreen() = HelperComputer().use { mac ->
+        val row = mac.thread("work", "Check the fix", reply = null, ageMs = HelperComputer.UnderWayMs)
+        row.turns.last().say("Running tests.")
+        mac.agent = { it.answer("Currently: Running tests") }
+        engine(mac) { smart, host ->
+            val key = ThreadKey("mac", "work")
+            val leave = smart.follow(key)
+            until("first update", 20_000) { smart.progress(key) != null }
+            leave()
+            row.turns.last().answer(" All passed.")
+            until("complete") { host.shell.value.threads["work"]?.latestRunCompletedAt != null }
+            val again = smart.follow(key)
+            assertNull(smart.progress(key))
+            again()
+            until("closed") { mac.leftBehind().isEmpty() }
+            assertEquals(1, mac.asked("message.dispatch").size)
         }
     }
 

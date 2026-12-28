@@ -200,9 +200,14 @@ object ProgressLines {
 class ProgressPacer {
     private var runId: String? = null
     private var firstSeen = 0L
-    private var lastAsk = 0L
-    private var lastLog: List<String>? = null
-    private var asked = false
+    /** A busy helper can decline the work before any request goes out. Only that reservation
+     * can be returned. Replies that fail after dispatch still count towards the interval. */
+    class Offer internal constructor(val entries: List<String>, private val undo: () -> Unit) {
+        fun notSent() = undo()
+    }
+
+    private class Asked(val at: Long, val log: List<String>)
+    private var last: Asked? = null
 
     // The timer can fire repeatedly without a new snapshot, for example while a command runs.
     // Keep only the bounded log alive. The previous chat may have been paged out.
@@ -210,7 +215,7 @@ class ProgressPacer {
     private var entries: List<String>? = null
 
     /** A current log once an update is due and the work has changed. */
-    fun ask(now: Long, state: ThreadState, every: Int): List<String>? {
+    fun reserve(now: Long, state: ThreadState, every: Int): Offer? {
         val run = state.activeRun ?: return null
         if (!due(now, run.id, run.startedAt, every)) return null
         if (source?.get() !== state) {
@@ -218,11 +223,15 @@ class ProgressPacer {
             entries = if (run.id in TurnRecaps.waiting(state)) null else ProgressLines.log(state, run.id)
             source = WeakReference(state)
         }
-        return entries?.takeIf { ask(now, run.id, run.startedAt, it, every) }
+        val previous = last.takeIf { run.id == runId }
+        val log = entries ?: return null
+        if (!ask(now, run.id, run.startedAt, log, every)) return null
+        val reserved = last
+        return Offer(log) { if (last === reserved) last = previous }
     }
 
     private fun waited(now: Long, startedAt: Long?, every: Int) =
-        if (asked) now - lastAsk >= every * 1000L else now - (startedAt ?: firstSeen) >= ProgressLines.FirstAfterMs
+        last?.let { now - it.at >= every * 1000L } ?: (now - (startedAt ?: firstSeen) >= ProgressLines.FirstAfterMs)
 
     /** Whether a line could be due, before its log is built. */
     fun due(now: Long, runId: String, startedAt: Long?, every: Int): Boolean = every > 0 &&
@@ -234,13 +243,10 @@ class ProgressPacer {
         if (runId != this.runId) {
             this.runId = runId
             firstSeen = now
-            lastLog = null
-            asked = false
+            last = null
         }
-        if (!waited(now, startedAt, every) || log.isEmpty() || log == lastLog) return false
-        lastLog = log
-        lastAsk = now
-        asked = true
+        if (!waited(now, startedAt, every) || log.isEmpty() || log == last?.log) return false
+        last = Asked(now, log)
         return true
     }
 }

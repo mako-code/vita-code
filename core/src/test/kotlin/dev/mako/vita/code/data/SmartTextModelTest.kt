@@ -345,4 +345,32 @@ class SmartTextModelTest {
         leave()
         until("put away") { mac.leftBehind().isEmpty() }
     }
+
+    @Test
+    fun aBusyWriterStillGivesEveryVisibleChatItsFirstLine() = world {
+        help { it.copy(on = false) }
+        val screens = (1..3).map { index ->
+            val key = ThreadKey("mac", "busy$index")
+            mac.thread(key.threadId, "Task $index", reply = null, ageMs = HelperComputer.UnderWayMs)
+                .turns.last().say("Reading file $index.")
+            key to MutableStateFlow(host.thread(key.threadId).first { it.live })
+        }
+        texts.writes = { asked ->
+            val index = (1..3).single { "Reading file $it." in asked.material }
+            "Currently: Checking file $index"
+        }
+        val leave = screens.map { (key, state) -> smart.follow(key, state = state) }
+        try {
+            help { it.copy(on = true, progressEvery = 60) }
+            until("all three active chats have a line without another update", 12_000) {
+                screens.all { (key, _) -> smart.progress(key) != null }
+            }
+            screens.forEachIndexed { index, (key, _) ->
+                assertEquals(ProgressLine("Checking file ${index + 1}"), smart.progress(key))
+            }
+            assertEquals(3, texts.asked.size)
+        } finally {
+            leave.forEach { it() }
+        }
+    }
 }
