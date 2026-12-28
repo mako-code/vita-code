@@ -454,18 +454,28 @@ fun CardSurface(cards: ListCards, list: LazyListState, key: Any?, shine: Boolean
     LaunchedEffect(surface, key) { surface.follow(key) }
     val light = animateFloatAsState(if (shine) 1f else 0f, Springs.settle(), label = "light")
     val shines by remember { derivedStateOf { light.value > 0f } }
-    val shape = remember(cards.corner) { RoundedCornerShape(cards.corner) }
+    val cardShape = remember(cards.corner) { RoundedCornerShape(cards.corner) }
     Box(
         Modifier.zIndex(-1f).layout { measurable, constraints ->
             val side = CardSide.roundToPx()
             val card = measurable.measure(Constraints.fixed((constraints.maxWidth - 2 * side).coerceAtLeast(0), surface.height.roundToInt()))
             layout(constraints.maxWidth, 0) { card.place(side, surface.top().roundToInt()) }
-        }.background(Vita.colors.raised, shape),
+        }.background(Vita.colors.raised, cardShape),
     ) {
         if (!shines) return@Box
         val look = rememberGraphicsLayer()
         DisposableEffect(surface, look) { surface.look = look; onDispose { surface.look = null } }
-        Box(Modifier.fillMaxSize().drawWithContent { look.record { this@drawWithContent.drawContent() }; drawLayer(look) }.graphicsLayer { alpha = light.value }.mirrorsWave(shape) { light.value == 1f })
+        // A short card can end inside the reflection. Keep the light inside both bottom corners.
+        Box(
+            Modifier.fillMaxSize()
+                .drawWithContent { look.record { this@drawWithContent.drawContent() }; drawLayer(look) }
+                .graphicsLayer {
+                    alpha = light.value
+                    clip = true
+                    shape = cardShape
+                }
+                .mirrorsWave(cardShape) { light.value == 1f },
+        )
     }
 }
 

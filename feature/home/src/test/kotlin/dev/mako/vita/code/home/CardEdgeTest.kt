@@ -286,9 +286,13 @@ class CardEdgeTest {
             repeat(90) { frame() }
             runCatching { blocks(what, to, label) }.exceptionOrNull()?.let { failures += it.toString() }
         }
-        /** The chevron turns in place beside the count. Its width changes as it turns, so track its centre. */
+        /** The count stays with its label while the chevron turns in place at the trailing edge. Its width changes as it turns, so track its centre. */
         fun centres(to: List<HomeItem>): List<Int> {
-            val label = owner(root)!!.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).first { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == "Settled" } }
+            val nodes = owner(root)!!.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
+            fun words(value: String) = nodes.first { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == value } }
+            val label = words("Settled")
+            val gap = words("353").positionInRoot.x - label.positionInRoot.x - label.size.width
+            assertTrue("the count follows the label at ${gap / dp} dp", gap / dp in 8f..22f)
             items = to
             return List(30) {
                 frame()
@@ -298,7 +302,8 @@ class CardEdgeTest {
                 fun lit(x: Int) = (0 until rows).any { light(pixels[it * picture.width + x]) > light(ground) + 20 }
                 val end = (picture.width - 1 downTo 0).first(::lit)
                 val start = (end downTo 0).first { !lit(it) } + 1
-                assertTrue("chevron beside the count", start > label.positionInRoot.x + label.size.width + 20 * dp && end < picture.width / 2)
+                val inset = (picture.width - (start + end) / 2f) / dp
+                assertTrue("chevron at the trailing edge, inset $inset dp", inset in 31f..37f)
                 (start + end) / 2
             }
         }
