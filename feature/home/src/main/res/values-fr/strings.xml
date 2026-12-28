@@ -30,7 +30,7 @@
     </plurals>
     <string name="home_notice_not_connected">Non connecté</string>
     <string name="home_open_computers">Ouvrir les ordinateurs</string>
-    <string name="home_empty_no_computer">Vos agents tournent sur votre ordinateur. Ajoutez-le pour voir ici ce qu’ils font et leur répondre.</string>
+    <string name="home_empty_no_computer">Connectez T3 Code pour vérifier les modifications, approuver des commandes et répondre depuis votre téléphone.</string>
     <string name="home_empty_off_title">Désactivé</string>
     <string name="home_empty_off">Réactivez un ordinateur dans les paramètres pour voir ses fils.</string>
     <string name="home_empty_unreachable_title">Rien à afficher pour l’instant</string>

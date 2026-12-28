@@ -352,7 +352,7 @@
     <string name="composer_not_started">无法启动任务</string>
     <string name="composer_not_started_kept">你的文本和文件仍在这里。</string>
     <string name="composer_what_should_happen">要做什么？</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">智能体在你的电脑上工作。配对一台即可开始。</string>
+    <string name="composer_pair_instructions">扫描 T3 Code 中的二维码，或粘贴配对链接。</string>
     <string name="composer_did_not_answer_in_time">%1$s 未及时响应。</string>
     <string name="composer_could_not_start_without_a_project">无法在不关联项目的情况下开始。%1$s</string>
     <string name="composer_choose_a_project_first">请先选择一个项目。</string>

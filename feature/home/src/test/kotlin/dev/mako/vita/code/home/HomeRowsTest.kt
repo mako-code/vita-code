@@ -274,12 +274,18 @@ class HomeRowsTest {
         val store = HomeStore.of(Graph(RuntimeEnvironment.getApplication(), scope))
         val watching = scope.launch { store.state.collect { } }
         suspend fun told(right: (String) -> Boolean) = withTimeout(10_000) { store.state.first { it.empty != null && right(it.empty.message) }.empty!!.message }
-        assertTrue(told { it.isNotEmpty() }.startsWith("Your agents"))
-        RuntimeEnvironment.setQualifiers("+en-rXA")
-        store.locales.value = LocaleList.forLanguageTags("en-XA")
-        assertTrue(told { !it.startsWith("Your agents") }.startsWith("["))
-        watching.cancel()
-        scope.cancel()
+        try {
+            val initial = told { it.isNotEmpty() }
+            assertEquals(say(R.string.home_empty_no_computer), initial)
+            RuntimeEnvironment.setQualifiers("+en-rXA")
+            store.locales.value = LocaleList.forLanguageTags("en-XA")
+            val translated = told { it != initial }
+            assertTrue(translated.startsWith("["))
+            assertEquals(say(R.string.home_empty_no_computer), translated)
+        } finally {
+            watching.cancel()
+            scope.cancel()
+        }
     }
 
     @Test fun `a new row fades in only where nothing solid uncovers it`() {

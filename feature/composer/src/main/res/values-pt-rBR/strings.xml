@@ -376,7 +376,7 @@
     <string name="composer_not_started">Não foi possível iniciar a tarefa</string>
     <string name="composer_not_started_kept">Seu texto e seus arquivos ainda estão aqui.</string>
     <string name="composer_what_should_happen">O que deve ser feito?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Os agentes trabalham nos seus computadores. Pareie um para começar.</string>
+    <string name="composer_pair_instructions">Escaneie o código QR no T3 Code ou cole um link de pareamento.</string>
     <string name="composer_did_not_answer_in_time">%1$s não respondeu a tempo.</string>
     <string name="composer_could_not_start_without_a_project">Não foi possível começar sem um projeto. %1$s</string>
     <string name="composer_choose_a_project_first">Escolha um projeto primeiro.</string>

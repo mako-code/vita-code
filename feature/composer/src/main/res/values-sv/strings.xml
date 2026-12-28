@@ -364,7 +364,7 @@
     <string name="composer_not_started">Kunde inte starta uppgiften</string>
     <string name="composer_not_started_kept">Din text och dina filer finns kvar här.</string>
     <string name="composer_what_should_happen">Vad ska göras?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Agenter arbetar på dina datorer. Parkoppla en för att börja.</string>
+    <string name="composer_pair_instructions">Skanna QR-koden i T3 Code eller klistra in en parkopplingslänk.</string>
     <string name="composer_did_not_answer_in_time">%1$s svarade inte i tid.</string>
     <string name="composer_could_not_start_without_a_project">Kunde inte starta utan projekt. %1$s</string>
     <string name="composer_choose_a_project_first">Välj ett projekt först.</string>

@@ -39,7 +39,7 @@
     <string name="home_open_computers">Open computers</string>
 
     <!-- An empty list. -->
-    <string name="home_empty_no_computer">Your agents run on your computer. Add it to see here what they do, and to answer them.</string>
+    <string name="home_empty_no_computer">Connect T3 Code to review changes, approve commands and reply from your phone.</string>
     <string name="home_empty_off_title">Switched off</string>
     <string name="home_empty_off">Switch a computer back on in Settings to see its threads.</string>
     <string name="home_empty_unreachable_title">Nothing to show yet</string>

@@ -24,7 +24,7 @@
     </plurals>
     <string name="home_notice_not_connected">未接続</string>
     <string name="home_open_computers">コンピューターを開く</string>
-    <string name="home_empty_no_computer">エージェントはあなたのコンピューターで動きます。追加すると、作業の様子を見て返答できます。</string>
+    <string name="home_empty_no_computer">T3 Code に接続すると、スマートフォンから変更の確認、コマンドの承認、返信ができます。</string>
     <string name="home_empty_off_title">オフになっています</string>
     <string name="home_empty_off">スレッドを表示するには、設定でコンピューターをオンに戻してください。</string>
     <string name="home_empty_unreachable_title">表示できるものはまだありません</string>

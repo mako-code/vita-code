@@ -388,7 +388,7 @@
     <string name="composer_not_started">Не удалось запустить задачу</string>
     <string name="composer_not_started_kept">Ваш текст и файлы на месте.</string>
     <string name="composer_what_should_happen">Что нужно сделать?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Агенты работают на ваших компьютерах. Чтобы начать, подключите один из них.</string>
+    <string name="composer_pair_instructions">Отсканируйте QR-код в T3 Code или вставьте ссылку для сопряжения.</string>
     <string name="composer_did_not_answer_in_time">%1$s не ответил вовремя.</string>
     <string name="composer_could_not_start_without_a_project">Не удалось начать без проекта. %1$s</string>
     <string name="composer_choose_a_project_first">Сначала выберите проект.</string>

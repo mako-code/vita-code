@@ -364,7 +364,7 @@
     <string name="composer_not_started">Die Aufgabe konnte nicht gestartet werden</string>
     <string name="composer_not_started_kept">Dein Text und deine Dateien sind noch hier.</string>
     <string name="composer_what_should_happen">Was soll passieren?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Agenten arbeiten auf deinen Computern. Kopple einen, um loszulegen.</string>
+    <string name="composer_pair_instructions">Scanne den QR-Code in T3 Code oder füge einen Kopplungslink ein.</string>
     <string name="composer_did_not_answer_in_time">%1$s hat nicht rechtzeitig geantwortet.</string>
     <string name="composer_could_not_start_without_a_project">Start ohne Projekt fehlgeschlagen. %1$s</string>
     <string name="composer_choose_a_project_first">Wähle zuerst ein Projekt.</string>

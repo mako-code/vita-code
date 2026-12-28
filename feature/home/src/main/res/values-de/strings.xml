@@ -27,7 +27,7 @@
     </plurals>
     <string name="home_notice_not_connected">Nicht verbunden</string>
     <string name="home_open_computers">Computer öffnen</string>
-    <string name="home_empty_no_computer">Deine Agenten laufen auf deinem Computer. Füge ihn hinzu, um hier zu sehen, was sie tun, und ihnen zu antworten.</string>
+    <string name="home_empty_no_computer">Verbinde T3 Code, um Änderungen zu prüfen, Befehle freizugeben und vom Handy aus zu antworten.</string>
     <string name="home_empty_off_title">Ausgeschaltet</string>
     <string name="home_empty_off">Schalte in den Einstellungen einen Computer wieder ein, um seine Threads zu sehen.</string>
     <string name="home_empty_unreachable_title">Noch nichts zu sehen</string>

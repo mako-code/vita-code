@@ -481,7 +481,7 @@
     <string name="composer_not_started">Could not start the task</string>
     <string name="composer_not_started_kept">Your text and files are still here.</string>
     <string name="composer_what_should_happen">What should happen?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Agents work on your computers. Pair one to start.</string>
+    <string name="composer_pair_instructions">Scan the QR code in T3 Code or paste a pairing link.</string>
     <!-- %1$s is a computer's name. -->
     <string name="composer_did_not_answer_in_time">%1$s did not answer in time.</string>
     <!-- %1$s is a reason, already a whole sentence. -->

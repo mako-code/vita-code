@@ -376,7 +376,7 @@
     <string name="composer_not_started">Impossible de démarrer la tâche</string>
     <string name="composer_not_started_kept">Votre texte et vos fichiers sont toujours là.</string>
     <string name="composer_what_should_happen">Que faut-il faire ?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">Les agents travaillent sur vos ordinateurs. Appairez-en un pour commencer.</string>
+    <string name="composer_pair_instructions">Scannez le code QR dans T3 Code ou collez un lien d’appairage.</string>
     <string name="composer_did_not_answer_in_time">%1$s n’a pas répondu à temps.</string>
     <string name="composer_could_not_start_without_a_project">Impossible de démarrer sans projet. %1$s</string>
     <string name="composer_choose_a_project_first">Choisissez d’abord un projet.</string>

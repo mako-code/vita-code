@@ -352,7 +352,7 @@
     <string name="composer_not_started">작업을 시작할 수 없음</string>
     <string name="composer_not_started_kept">작성한 텍스트와 파일은 그대로 있습니다.</string>
     <string name="composer_what_should_happen">무엇을 할까요?</string>
-    <string name="composer_agents_work_on_your_computers_pair_one">에이전트는 내 컴퓨터에서 작업합니다. 시작하려면 컴퓨터를 페어링하세요.</string>
+    <string name="composer_pair_instructions">T3 Code의 QR 코드를 스캔하거나 페어링 링크를 붙여넣으세요.</string>
     <string name="composer_did_not_answer_in_time">%1$s이(가) 제시간에 응답하지 않았습니다.</string>
     <string name="composer_could_not_start_without_a_project">프로젝트 없이 시작할 수 없습니다. %1$s</string>
     <string name="composer_choose_a_project_first">먼저 프로젝트를 선택하세요.</string>

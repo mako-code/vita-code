@@ -107,7 +107,13 @@ fun NewThreadScreen(route: Route.NewThread) {
         val all = connections
         when {
             all == null -> Unit
-            all.isEmpty() -> DockCard { Empty(stringResource(R.string.composer_no_computer_yet), stringResource(R.string.composer_agents_work_on_your_computers_pair_one), action = stringResource(R.string.composer_pair_a_computer)) { navigator.open(Route.Pair()) } }
+            all.isEmpty() -> DockCard {
+                Empty(
+                    stringResource(R.string.composer_no_computer_yet),
+                    stringResource(R.string.composer_pair_instructions),
+                    action = stringResource(R.string.composer_pair_a_computer),
+                ) { navigator.open(Route.Pair()) }
+            }
             else -> Task(route, key, graph, all)
         }
     }
