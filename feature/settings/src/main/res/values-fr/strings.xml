@@ -65,10 +65,6 @@
     <string name="settings_workspace">Espace de travail</string>
     <string name="settings_workspace_local">Checkout actuel</string>
     <string name="settings_workspace_worktree">Nouveau worktree</string>
-    <string name="settings_permissions">Autorisations</string>
-    <string name="settings_mode_asks">Demande d’abord</string>
-    <string name="settings_mode_edits">Modifie librement</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s limite les fils à %2$s.</string>
     <string name="settings_streaming">Affichage des réponses</string>
     <string name="settings_streaming_paragraph">Paragraphe par paragraphe</string>

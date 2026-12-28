@@ -65,10 +65,6 @@
     <string name="settings_workspace">Рабочая область</string>
     <string name="settings_workspace_local">Текущая копия</string>
     <string name="settings_workspace_worktree">Новое рабочее дерево</string>
-    <string name="settings_permissions">Разрешения</string>
-    <string name="settings_mode_asks">Сначала спрашивает</string>
-    <string name="settings_mode_edits">Правит сам</string>
-    <string name="settings_mode_auto">Авто</string>
     <string name="settings_mode_limited">%1$s ограничивает треды режимом «%2$s».</string>
     <string name="settings_streaming">Показывать ответы</string>
     <string name="settings_streaming_paragraph">По абзацам</string>

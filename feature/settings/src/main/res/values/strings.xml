@@ -66,10 +66,6 @@
     <string name="settings_workspace">Workspace</string>
     <string name="settings_workspace_local">Current checkout</string>
     <string name="settings_workspace_worktree">New worktree</string>
-    <string name="settings_permissions">Permissions</string>
-    <string name="settings_mode_asks">Asks first</string>
-    <string name="settings_mode_edits">Edits freely</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s limits threads to %2$s.</string>
     <string name="settings_streaming">Show answers</string>
     <string name="settings_streaming_paragraph">Paragraph by paragraph</string>

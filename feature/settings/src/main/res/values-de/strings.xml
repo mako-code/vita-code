@@ -65,10 +65,6 @@
     <string name="settings_workspace">Arbeitsbereich</string>
     <string name="settings_workspace_local">Aktueller Checkout</string>
     <string name="settings_workspace_worktree">Neuer Worktree</string>
-    <string name="settings_permissions">Berechtigungen</string>
-    <string name="settings_mode_asks">Fragt zuerst</string>
-    <string name="settings_mode_edits">Bearbeitet frei</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s beschränkt Threads auf „%2$s“.</string>
     <string name="settings_streaming">Antworten anzeigen</string>
     <string name="settings_streaming_paragraph">Absatz für Absatz</string>

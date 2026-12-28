@@ -381,6 +381,10 @@
     <string name="composer_project">Projekt</string>
     <string name="composer_computer_2">Dator</string>
     <string name="composer_model_3">Modell</string>
+    <string name="composer_permissions">Behörigheter</string>
+    <string name="composer_mode_asks">Frågar först</string>
+    <string name="composer_mode_edits">Redigerar fritt</string>
+    <string name="composer_mode_auto">Auto</string>
     <string name="composer_what_the_agent_may_do">Vad agenten får göra</string>
     <string name="composer_unfolded">utfälld</string>
     <string name="composer_folded">ihopfälld</string>

@@ -393,6 +393,10 @@
     <string name="composer_project">Proyecto</string>
     <string name="composer_computer_2">Equipo</string>
     <string name="composer_model_3">Modelo</string>
+    <string name="composer_permissions">Permisos</string>
+    <string name="composer_mode_asks">Pregunta primero</string>
+    <string name="composer_mode_edits">Edita libremente</string>
+    <string name="composer_mode_auto">Automático</string>
     <string name="composer_what_the_agent_may_do">Qué puede hacer el agente</string>
     <string name="composer_unfolded">desplegado</string>
     <string name="composer_folded">plegado</string>

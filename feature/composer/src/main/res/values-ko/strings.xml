@@ -369,6 +369,10 @@
     <string name="composer_project">프로젝트</string>
     <string name="composer_computer_2">컴퓨터</string>
     <string name="composer_model_3">모델</string>
+    <string name="composer_permissions">권한</string>
+    <string name="composer_mode_asks">먼저 확인</string>
+    <string name="composer_mode_edits">자유롭게 편집</string>
+    <string name="composer_mode_auto">자동</string>
     <string name="composer_what_the_agent_may_do">에이전트에게 허용할 일</string>
     <string name="composer_unfolded">펼쳐짐</string>
     <string name="composer_folded">접힘</string>

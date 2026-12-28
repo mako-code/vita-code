@@ -65,10 +65,6 @@
     <string name="settings_workspace">ワークスペース</string>
     <string name="settings_workspace_local">現在のチェックアウト</string>
     <string name="settings_workspace_worktree">新しいワークツリー</string>
-    <string name="settings_permissions">権限</string>
-    <string name="settings_mode_asks">毎回確認</string>
-    <string name="settings_mode_edits">編集を許可</string>
-    <string name="settings_mode_auto">自動</string>
     <string name="settings_mode_limited">%1$s がスレッドの権限を「%2$s」までに制限しています。</string>
     <string name="settings_streaming">回答の表示</string>
     <string name="settings_streaming_paragraph">段落ごと</string>

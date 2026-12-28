@@ -504,6 +504,10 @@
     <string name="composer_project">Project</string>
     <string name="composer_computer_2">Computer</string>
     <string name="composer_model_3">Model</string>
+    <string name="composer_permissions">Permissions</string>
+    <string name="composer_mode_asks">Asks first</string>
+    <string name="composer_mode_edits">Edits freely</string>
+    <string name="composer_mode_auto">Auto</string>
     <string name="composer_what_the_agent_may_do">What the agent may do</string>
     <!-- Spoken after the choice in use, for a row that opens in its place. -->
     <string name="composer_unfolded">unfolded</string>

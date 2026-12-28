@@ -369,6 +369,10 @@
     <string name="composer_project">プロジェクト</string>
     <string name="composer_computer_2">コンピューター</string>
     <string name="composer_model_3">モデル</string>
+    <string name="composer_permissions">権限</string>
+    <string name="composer_mode_asks">毎回確認</string>
+    <string name="composer_mode_edits">編集を許可</string>
+    <string name="composer_mode_auto">自動</string>
     <string name="composer_what_the_agent_may_do">エージェントに許可すること</string>
     <string name="composer_unfolded">展開中</string>
     <string name="composer_folded">折りたたみ中</string>

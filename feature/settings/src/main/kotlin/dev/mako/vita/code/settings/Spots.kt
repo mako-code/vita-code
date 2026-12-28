@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HomeTab
+import dev.mako.vita.code.composer.R as ComposerR
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.PictureHosts
 import dev.mako.vita.code.data.Pref
@@ -81,14 +82,14 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     MachinePin(SettingsPages.Computer, "use", R.string.settings_machine_pin),
     MachineVersion(SettingsPages.Computer, "version", R.string.settings_check_version, old = listOf(R.string.settings_update, R.string.settings_updates)),
     MachineAgents(SettingsPages.Computer, "providers", R.string.settings_agent_versions, old = listOf(R.string.settings_page_providers, R.string.settings_updates)),
-    MachineRights(SettingsPages.Computer, "access", R.string.settings_your_permissions, old = listOf(R.string.settings_permissions, R.string.settings_access)),
+    MachineRights(SettingsPages.Computer, "access", R.string.settings_your_permissions, old = listOf(ComposerR.string.composer_permissions, R.string.settings_access)),
     MachineRouting(SettingsPages.Computer, "access", R.string.settings_routing, old = listOf(R.string.settings_routing_read, R.string.settings_routing_act)),
     MachineLinked(SettingsPages.Computer, "linked", R.string.settings_linked, old = listOf(R.string.settings_link_several, R.string.settings_link_title)),
     MachineRemove(SettingsPages.Computer, "remove", R.string.settings_machine_remove),
 
     Permissions(
         SettingsPages.Agents, "may", R.string.settings_agents_may, kind = Kind.ServerOneOf("defaultRuntimeMode") { text, state -> runtimeChoices(state.targets.mapNotNull { it.policy }, text) },
-        old = listOf(R.string.settings_permissions, R.string.settings_mode_asks, R.string.settings_mode_edits, R.string.settings_mode_auto),
+        old = listOf(ComposerR.string.composer_permissions, ComposerR.string.composer_mode_asks, ComposerR.string.composer_mode_edits, ComposerR.string.composer_mode_auto),
     ),
     Workspace(SettingsPages.Agents, "more", R.string.settings_where, kind = Kind.ServerOneOf("defaultThreadEnvMode") { text, _ ->
         listOf(

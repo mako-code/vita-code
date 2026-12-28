@@ -405,6 +405,10 @@
     <string name="composer_project">Проект</string>
     <string name="composer_computer_2">Компьютер</string>
     <string name="composer_model_3">Модель</string>
+    <string name="composer_permissions">Разрешения</string>
+    <string name="composer_mode_asks">Сначала спрашивает</string>
+    <string name="composer_mode_edits">Правит сам</string>
+    <string name="composer_mode_auto">Авто</string>
     <string name="composer_what_the_agent_may_do">Что можно агенту</string>
     <string name="composer_unfolded">развёрнуто</string>
     <string name="composer_folded">свёрнуто</string>

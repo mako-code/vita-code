@@ -65,10 +65,6 @@
     <string name="settings_workspace">Obszar roboczy</string>
     <string name="settings_workspace_local">Bieżący checkout</string>
     <string name="settings_workspace_worktree">Nowy worktree</string>
-    <string name="settings_permissions">Uprawnienia</string>
-    <string name="settings_mode_asks">Najpierw pyta</string>
-    <string name="settings_mode_edits">Edytuje swobodnie</string>
-    <string name="settings_mode_auto">Auto</string>
     <string name="settings_mode_limited">%1$s ogranicza wątki do: %2$s.</string>
     <string name="settings_streaming">Pokazuj odpowiedzi</string>
     <string name="settings_streaming_paragraph">Akapit po akapicie</string>
