@@ -65,6 +65,12 @@ Use the menu on a request or reply to bookmark it. Once you have a bookmark, ope
 
 The **Gallery** can keep small previews of screenshots on this phone. While a chat is open on an unmetered connection, Vita can also fetch previews of files the agent is viewing before a temporary folder is cleaned up. Android can clear these previews to free space. Keep the originals on the computer for full resolution. If files return to their original paths, tap **Try again** in the Gallery.
 
+### Choose an account and reasoning level
+
+Tap the model name in the message box. When the same model is available through several accounts, each row shows the account name and its remaining usage when the computer reports it. For a CLI login, pick its row or open **All models** and choose the CLI account, then the model. The new account applies to your next message, including a follow-up in an existing chat. Each account needs its own sign-in on the computer.
+
+For models with reasoning levels, drag the slider or hold the model name in the message box and slide sideways. The level changes as you move. Lift your finger to save it. Tap **Permissions** to see what the agent can do, or turn on **Plan first** to review a plan before work begins. Other controls depend on the provider.
+
 ### Follow a task
 
 When an agent shares a plan, tap **Steps** under your request. Each request keeps its own list. To jump to the latest one from anywhere in the chat, tap the chat title and choose **Steps**. If the latest request has no plan, **Earlier steps** takes you to the last one. Both ways work with Helpers off.
