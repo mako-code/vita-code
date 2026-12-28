@@ -8,7 +8,9 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Place
@@ -270,13 +272,15 @@ class ReturnToRequestTest {
             tap("Stop selecting", 850)
             assertTrue("the question returns with the dock", hears(way))
             follow("vitacode://settings/about")
-            until("about") { hears("Tour") }
-            tap("Tour", 1_200)
-            until("tour") { hears("Leave the tour") }
+            val tour = word(SettingsR.string.settings_tour)
+            val leaveTour = word(CoreR.string.core_tour_leave)
+            until("about") { hears(tour) }
+            tap(tour, 1_200)
+            until("tour") { hears(leaveTour) }
             assertFalse("a live request cannot cover the sample bar", hears(way))
             assertTrue("the sample bar is reachable", wrongs().none { "is read at" in it })
-            tap("Leave the tour", 1_200)
-            until("about with the live request") { hears("Tour") && hears(way) }
+            tap(leaveTour, 1_200)
+            until("about with the live request") { hears(tour) && hears(way) }
             back(850)
             phonePage()
             shot("notifications")

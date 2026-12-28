@@ -42,6 +42,7 @@ import dev.mako.vita.code.ui.Page
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.dock.pagePadding
 import dev.mako.vita.code.ui.kit.Rows
+import dev.mako.vita.code.ui.motion.LocalOnTop
 
 /** The names settings pages go by in routes and links. */
 object SettingsPages {
@@ -163,7 +164,7 @@ private fun WideSettings(onBack: () -> Unit) {
         }
     }
     // The last handler wins. The search and the page beside it come later, so they are asked first.
-    BackHandler { leaving.pass(onBack) }
+    BackHandler(LocalOnTop.current) { leaving.pass(onBack) }
     CompositionLocalProvider(LocalOpenSettings provides show, LocalLeaving provides leaving) {
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.width(380.dp).fillMaxHeight()) { SettingsList(open, { leaving.pass(onBack) }) }

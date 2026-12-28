@@ -222,6 +222,16 @@ class Phone(link: String? = null, /** Nobody has been through the first start ye
         turn(wait)
     }
 
+    /** The sample has its own bar above the paired workspace, which stays composed below it. */
+    fun samplePlaces() {
+        val label = activity.getString(dev.mako.vita.code.core.R.string.core_show_places)
+        val bar = nodes().first { node ->
+            node.config.getOrNull(SemanticsActions.OnClick)?.label == label && node.boundsInRoot.height > 0f
+        }
+        Hand(this).tap(bar.boundsInRoot.center)
+        turn(700)
+    }
+
     /** What TalkBack says after the name of [control]. */
     fun valueOf(control: String): String? = nodes().filter { control in said(it) }.reversed()
         .firstNotNullOf { found -> generateSequence(found) { it.parent }.firstOrNull { it.config.getOrNull(SemanticsActions.OnClick) != null } }.config.getOrNull(SemanticsProperties.StateDescription)

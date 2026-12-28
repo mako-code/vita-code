@@ -479,7 +479,7 @@ internal fun Destination(workspace: Workspace, stage: Stage<Route>, route: Route
 private fun Destination(route: Route) {
     if (LocalExamples.current != null && route !is Route.Thread && route !is Route.NewThread) return NeedsComputer()
     when (route) {
-        is Route.Examples -> ExampleApp(route.tour)
+        is Route.Examples -> ExampleApp(route)
         is Route.Film -> FilmAgain()
         is Route.Onboarding -> OnboardingAgain()
         is Route.Thread -> ThreadScreen(route)

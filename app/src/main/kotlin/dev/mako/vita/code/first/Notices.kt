@@ -1,8 +1,13 @@
 package dev.mako.vita.code.first
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,13 +39,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.mako.vita.code.R
-import dev.mako.vita.code.settings.R as SettingsR
+import dev.mako.vita.code.connect.AlertChannel
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.R as ConnectR
+import dev.mako.vita.code.connect.openAppSettings
+import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.FaceTile
 import dev.mako.vita.code.ui.LocalGraph
@@ -61,7 +73,16 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.WaveSet
 import java.util.GregorianCalendar
 
-/** What a notice looks like, and when there may be one. Android's own question comes only after a yes here, and neither comes back. */
+private enum class NoticeAccess { Ask, Blocked, Allowed }
+
+private fun Context.noticeAccess(): NoticeAccess {
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return NoticeAccess.Ask
+    val manager = getSystemService(NotificationManager::class.java)
+    if (!manager.areNotificationsEnabled() || manager.getNotificationChannel(AlertChannel)?.importance == NotificationManager.IMPORTANCE_NONE) return NoticeAccess.Blocked
+    return NoticeAccess.Allowed
+}
+
+/** What a notice looks like, and when there may be one. Android's own question comes only after a yes here. */
 @Composable
 fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) {
     val prefs = LocalGraph.current.prefs
@@ -69,23 +90,53 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     var needed by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.whenNeeded]) }
     var done by rememberSaveable { mutableStateOf(!replay || !prefs[AlertPrefs.onlyWhenNeeded]) }
     var night by rememberSaveable { mutableStateOf(replay && !prefs[AlertPrefs.quiet]) }
-    fun allowed() = Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    val enabled = replay && prefs[AlertPrefs.alerts] && allowed()
+    var access by remember(context) { mutableStateOf(context.noticeAccess()) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    // Returning from Android settings updates the offer. Only an explicit choice saves the switches.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { access = context.noticeAccess() }
+    val blocked = access == NoticeAccess.Blocked || (access == NoticeAccess.Ask && refused)
+    val action = when {
+        blocked -> ConnectR.string.connect_open_android
+        replay && prefs[AlertPrefs.alerts] && access == NoticeAccess.Allowed -> SettingsR.string.settings_save
+        else -> R.string.first_notices_on
+    }
 
-    fun save(granted: Boolean) {
-        // A dismissed permission dialog during replay keeps the stored choices, too.
-        if (granted || !replay) {
-            prefs[AlertPrefs.whenNeeded] = needed
-            prefs[AlertPrefs.onlyWhenNeeded] = !done
-            prefs[AlertPrefs.quiet] = !night
-            prefs[AlertPrefs.alerts] = granted
-        }
+    fun save() {
+        prefs[AlertPrefs.whenNeeded] = needed
+        prefs[AlertPrefs.onlyWhenNeeded] = !done
+        prefs[AlertPrefs.quiet] = !night
+        prefs[AlertPrefs.alerts] = true
         onDone()
     }
 
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(it) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (asking) {
+            asking = false
+            refused = !granted
+            access = context.noticeAccess()
+            if (granted && access == NoticeAccess.Allowed) save()
+        }
+    }
     fun turnOn() {
-        if (allowed()) save(true) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (asking) return
+        if (blocked) {
+            try {
+                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+            } catch (_: ActivityNotFoundException) {
+                context.openAppSettings()
+            }
+            return
+        }
+        access = context.noticeAccess()
+        when (access) {
+            NoticeAccess.Allowed -> save()
+            NoticeAccess.Ask -> {
+                asking = true
+                ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            NoticeAccess.Blocked -> Unit // The block changed since the page was shown.
+        }
     }
 
     fun said(minute: Int) = DateFormat.getTimeFormat(context).format(GregorianCalendar(2026, 0, 1, minute / 60, minute % 60).time)
@@ -100,6 +151,10 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
             val body = if (short) Modifier else Modifier.weight(1f).then(scrolling)
             Column(body.widthIn(max = 480.dp).fillMaxWidth().padding(bottom = 16.dp)) {
                 Text(stringResource(R.string.first_notices), Vita.type.headline.copy(lineBreak = Phrases), Modifier.padding(horizontal = 24.dp).semantics { heading() })
+                if (blocked) Text(
+                    stringResource(ConnectR.string.connect_held_back), Vita.type.small,
+                    Modifier.padding(horizontal = 24.dp).padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Vita.colors.amber,
+                )
                 Example(Modifier.padding(horizontal = 12.dp))
                 Rows(Modifier.padding(top = 20.dp), title = stringResource(R.string.first_notices_tell)) {
                     ToggleRow(stringResource(R.string.first_notices_needed), needed) { needed = it }
@@ -108,8 +163,11 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
                 }
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp)) {
-                Button(stringResource(if (enabled) SettingsR.string.settings_save else R.string.first_notices_on), Modifier.fillMaxWidth(), enabled = needed || done) { turnOn() }
-                Button(stringResource(R.string.first_not_now), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet, onClick = onDone)
+                Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking && (blocked || needed || done)) { turnOn() }
+                Button(stringResource(R.string.first_not_now), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet) {
+                    asking = false
+                    onDone()
+                }
             }
         }
     }

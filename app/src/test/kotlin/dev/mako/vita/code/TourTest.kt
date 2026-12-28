@@ -82,7 +82,7 @@ class TourTest {
     fun `everything can be tried, and Next goes on whatever stands open`() = with(Phone()) {
         begins()
         assertEquals("one's own bar is out of reach below: ${spoken()}", 1, spoken().count { it == "New thread" })
-        shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
+        samplePlaces(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
         touchButton("Next"); card(1); assertFalse("the places are folded away", hears("Pull requests"))
 
         hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
@@ -167,13 +167,6 @@ class TourTest {
         for (y in at.top.toInt()..<at.bottom.toInt().coerceAtMost(picture.height)) for (x in at.left.toInt()..<at.right.toInt().coerceAtMost(picture.width)) best = maxOf(best, android.graphics.Color.luminance(picture.getPixel(x, y)))
         // As the eye sees it.
         return Math.cbrt(best.toDouble()).toFloat()
-    }
-
-    /** Opens the places of the examples. Those of one's own Home lie beneath. */
-    private fun Phone.shows() {
-        val label = activity.getString(dev.mako.vita.code.core.R.string.core_show_places)
-        views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.first { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label && node.boundsInRoot.height > 0f }.config[SemanticsActions.OnClick].action!!()
-        turn(700)
     }
 
     /** Holds the white button, as TalkBack does it. */

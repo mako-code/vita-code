@@ -81,7 +81,7 @@ internal fun OnboardingAgain() {
     val rise by animateFloatAsState(if (notices) 1f else 0f, Springs.spatial(), label = "setup")
     val round = with(LocalDensity.current) { 27.dp.toPx() }
     fun back() { if (notices) notices = false else navigator.back() }
-    fun sample() = navigator.replace(Route.Examples())
+    fun sample() = navigator.replace(Route.Examples(replay = true))
     PageDock(DockForm.Hidden)
     BackHandler(onTop && notices) { back() }
     SideEffect {
