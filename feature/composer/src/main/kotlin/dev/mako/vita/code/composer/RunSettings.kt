@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Language
-import dev.mako.vita.code.ui.CardRows
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Text
@@ -68,8 +67,6 @@ import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
 import dev.mako.vita.code.ui.effort.EffortState
 import dev.mako.vita.code.ui.effort.rememberEffortState
-import dev.mako.vita.code.ui.kit.BarRows
-import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.softEnds
@@ -301,6 +298,14 @@ internal fun RunSettingsCard(
         }
         settings.access = open
     }
+    // A compact picker can fit exactly until the reset action appears. Hold the controls
+    // at the bottom when the user has just tapped one of them there.
+    fun keepButtonsVisible() {
+        if (!pinBottom && !settings.access && scroll.value == scroll.maxValue) {
+            pinBottom = true
+            scroll = ScrollState(0)
+        }
+    }
     var why by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(why) {
         delay(6_000)
@@ -354,30 +359,32 @@ internal fun RunSettingsCard(
             }
             EffortControls(effort, awake, layout)
         }
-        val others = remember(catalog, selection) { catalog.options(selection).filter { it.id != effort.option?.id } }
+        val others = remember(catalog, selection, effort.option?.id) {
+            catalog.options(selection).filter { option ->
+                option.id != effort.option?.id && (option.isSwitch || option.choices.orEmpty().any { it.id !in option.typedOnly })
+            }
+        }
         val usual = remember(catalog, selection, defaults?.options) { if (defaults == null) emptyMap() else catalog.usualOptions(selection, defaults.options) }
         val changed = others.filter { it.differs(usual[it.id]) }.map { it.id }
         val modeWas = defaults?.mode?.takeIf { it != mode }?.let { stringResource(R.string.composer_changed_from, RuntimeModeChoice.of(it).label) }
         val planWas = if (defaults != null && defaults.plan != plan) switchedFrom(defaults.plan) else null
         if (defaults != null) AppliesLine(stringResource(defaults.applies.words), if (changed.isEmpty() && modeWas == null && planWas == null) null else ({ onReset(changed, usual) }))
-        // What was changed stands first. The order is that of the moment the card was opened, so that no row leaves the finger that changes it.
-        val order = remember(catalog.model(selection)?.key) {
-            val all = others.map { it.id } + listOf(AccessRow, PlanRow)
-            val set = changed + listOfNotNull(AccessRow.takeIf { modeWas != null }, PlanRow.takeIf { planWas != null })
-            all.sortedBy { it !in set }
-        }
-        BarRows(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp)) { CardRows {
-            order.forEach { id -> key(id) {
-                val other = others.find { it.id == id }
-                when {
-                    id == AccessRow -> AccessRows(modes, mode, settings.access, settings.card, modeWas, { showAccess(it) }, onMode)
-                    id == PlanRow -> ToggleRow(stringResource(R.string.composer_plan_first), plan, note = listOfNotNull(stringResource(R.string.composer_the_agent_proposes_a_plan_and_waits), planWas).joinToString("\n")) { onPlan(it) }
-                    other == null -> Unit
-                    other.isSwitch -> ToggleRow(other.label, other.on, note = if (id in changed) switchedFrom(usual[id]?.on == true) else null) { onOption(other, JsonPrimitive(it)) }
-                    else -> OptionRow(other, false, locked = false, was = usual[id]?.chosen?.label?.takeIf { id in changed }?.let { stringResource(R.string.composer_changed_from, it) }) { onOption(other, it) }
+        AccessRows(modes, mode, settings.access, settings.card, ::showAccess, onMode) { toggle ->
+            RunButtons {
+                others.forEach { option ->
+                    key(option.id) {
+                        val was = when {
+                            option.id !in changed -> null
+                            option.isSwitch -> switchedFrom(usual[option.id]?.on == true)
+                            else -> usual[option.id]?.chosen?.label?.let { stringResource(R.string.composer_changed_from, it) }
+                        }
+                        OptionButton(option, was) { keepButtonsVisible(); onOption(option, it) }
+                    }
                 }
-            } }
-        } }
+                AccessButton(mode, modeWas, settings.access, toggle)
+                PlanButton(plan, planWas) { keepButtonsVisible(); onPlan(!plan) }
+            }
+        }
     }
 }
 
@@ -394,17 +401,14 @@ private fun ModelSource(name: String, full: String?) {
     }
 }
 
-private const val AccessRow = "access row"
-private const val PlanRow = "plan row"
-
 @Composable
 private fun switchedFrom(on: Boolean): String = stringResource(R.string.composer_changed_from, stringResource(if (on) CoreR.string.core_on else CoreR.string.core_off))
 
 /** What a change counts for, said before it is made, and the way back from all of them. It has its room also while there is none. */
 @Composable
 private fun AppliesLine(words: String, onReset: (() -> Unit)?) = Beside(Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 48.dp)) {
-    Text(words, Vita.type.small, Modifier.padding(vertical = 10.dp), color = Vita.colors.muted)
-    if (onReset != null) Text(stringResource(R.string.composer_reset_overrides), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onReset).heightIn(min = 48.dp).padding(start = 12.dp).wrapContentHeight(), maxLines = 1)
+    Text(words, Vita.type.small, Modifier.padding(vertical = 6.dp), color = Vita.colors.muted)
+    if (onReset != null) Text(stringResource(R.string.composer_reset_overrides), Vita.type.tiny, Modifier.semantics { role = Role.Button }.press(onClick = onReset).heightIn(min = 48.dp).padding(start = 8.dp).wrapContentHeight(), maxLines = 1)
 }
 
 @Composable

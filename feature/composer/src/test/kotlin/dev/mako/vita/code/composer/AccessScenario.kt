@@ -33,13 +33,15 @@ internal class AccessTest : WritingTest() {
         val row = "What the agent may do"
         assertTrue("the row says what is chosen: ${states()}", "Ask before everything, folded" in states())
         assertFalse(sees("Decide by itself"))
-        val before = place(row); val below = place("Plan first")
+        val before = place(row); val plan = place("Plan first")
         // It rises on one spring: every picture a little further, never a leap (two frames may pass between two looks) and never back.
         finger(row, 0f, 0f, wait = 0)
         val way = List(60) { place(row).top.also { turn(8) } } + place(row).top
         assertTrue("$way", way.zipWithNext().all { (a, b) -> b <= a + 0.5f && a - b < 0.35f * (before.top - way.last()) } && way.last() < before.top - 300)
         turn(600)
-        assertTrue("above everything that stands below it", place(row).bottom < place("Ask before everything").top && place("Full access").bottom < place("Plan first").top)
+        val firstChoice = place("Ask before everything")
+        assertTrue("the choices open below both buttons", maxOf(place(row).bottom, place("Plan first").bottom) < firstChoice.top)
+        assertTrue("the last choice stays in reach", place("Full access").top > firstChoice.bottom && place("Full access").bottom <= pane().bottom)
         assertTrue("each with its line", sees("Changes files by itself. Asks before commands."))
         assertTrue("and why one can't be had", sees("Your Claude settings do not allow this.") && sees("The policy of Acme allows up to"))
         assertFalse(canTap("Full access")); assertFalse(canTap("Decide by itself")); assertFalse("no second sheet", sheets.open)
@@ -48,7 +50,7 @@ internal class AccessTest : WritingTest() {
         assertTrue("the bar is seen to arrive", sees("Changes files by itself.")); turn(1_500); Haptics.listener = null
         assertFalse("then it folds up", sees("Changes files by itself.")); assertTrue("the card stays", sees("All models"))
         assertTrue("${states()}", "Edit files, ask for the rest, Changed from Ask before everything, folded" in states())
-        assertEquals("and what stands below has never moved", below, place("Plan first")); shot("card-chosen")
+        assertEquals("the adjacent control returns to its place", plan, place("Plan first")); shot("card-chosen")
         type("Go on"); tap("Close"); until("closed") { !sees("All models") }; tap("Send")
         until("sent") { mac.asked("thread.runtime-mode.set").isNotEmpty() || mac.asked("message.dispatch").isNotEmpty() }
         assertEquals("auto-accept-edits", mac.asked("thread.runtime-mode.set").last()["runtimeMode"].str())

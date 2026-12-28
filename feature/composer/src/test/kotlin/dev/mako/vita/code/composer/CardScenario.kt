@@ -248,6 +248,10 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
         card()
         val account = "GPT-6.3-Astra, Work CLI"
         val end = "Plan first"
+        assertTrue("with an empty draft both ends fit", place("All models").height > 0 && place(end).height == lies(end).height)
+        type("Check the layout.\nCheck the spacing.\nTry a narrow phone.\nTest the keyboard.\nReport any problems.")
+        turn(450)
+        assertTrue("the longer draft requires scrolling", place(end).height == 0f)
         drag(account, -290f)
         turn(350)
         val height = place(end).height
@@ -329,6 +333,50 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
             assertEquals(message.text, retry["text"].str())
             assertEquals("codex", retry["modelSelection"].obj()!!["instanceId"].str())
         } finally { held.countDown() }
+    }
+}
+
+internal class CompactSettingsTest : CardTest("+w320dp-h640dp-320dpi") {
+    @Test fun `secondary choices share two rows and opening a provider option does not change it`() = with(stage) {
+        val options = """
+            $four,
+            {"id":"serviceTier","label":"Service tier","type":"select","options":[
+                {"id":"default","label":"Standard","isDefault":true},{"id":"flex","label":"Flexible"}]},
+            {"id":"cyberAccess","label":"Cyber access","description":"Available with this account.","type":"boolean"}
+        """
+        val personal = StandInMac.provider(
+            "codex", "codex", "Codex",
+            """"models":[{"slug":"astra","name":"GPT-6.3-Astra","capabilities":{"optionDescriptors":[$options]}}]""",
+        )
+        offer("codex:astra", personal)
+        val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"codex","runtimeMode":"approval-required"}"""
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        val tier = place("Service tier")
+        val access = place("Cyber access")
+        val permissions = place("What the agent may do")
+        val plan = place("Plan first")
+        assertTrue("the full picker fits", place("All models").height > 0 && plan.height > 0)
+        assertTrue("the provider choices share a row", tier.right < access.left && tier.top == access.top)
+        assertTrue("the chat choices share a row below them", tier.bottom < permissions.top && permissions.right < plan.left && plan.center.y in permissions.top..permissions.bottom)
+        assertTrue("Standard" in states() && "Off" in states())
+        shot("model-buttons")
+        val before = draft().model
+        tap("Cyber access"); turn(450)
+        assertTrue("the provider explains the choice", sees("Available with this account."))
+        assertEquals("opening the control cannot grant access", before, draft().model)
+        tap("Off"); turn(800)
+        tap("Service tier"); turn(450)
+        tap("Flexible"); turn(800)
+        assertTrue("the tier shows its override: ${states()}", "Flexible, Changed from Standard" in states() && canTap("Reset overrides"))
+        assertEquals("the adjacent control stays put", access, place("Cyber access"))
+        assertEquals("the reset action must not push planning out of view", plan, place("Plan first"))
+        tap("Reset overrides"); turn(500)
+        assertTrue("Standard" in states() && "Off" in states() && !sees("Reset overrides"))
+        tap("Plan first"); turn(450)
+        assertEquals(true, draft().plan)
+        assertEquals("the toggle stays under the finger", plan, place("Plan first"))
+        shot("planning-on")
     }
 }
 

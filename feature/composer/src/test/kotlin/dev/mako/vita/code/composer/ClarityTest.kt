@@ -173,19 +173,25 @@ internal class ClarityPolishTest : WritingTest() {
 
 internal class ClaritySettingsTest : WritingTest() {
     @Test
-    fun `a change says what it counts for, stands first the next time and can be taken back`() = with(stage) {
+    fun `a change says what it counts for, stays in place and can be taken back`() = with(stage) {
         mac.config = json("""{"settings":{},"providers":[${StandInMac.provider("claude", "claudeAgent", "Claude", """"models":[{"slug":"opus","name":"Claude Opus 5.6","isDefault":true}]""")}]}""")
         mac.thread("t", """{"modelSelection":{"instanceId":"claude","model":"opus"},"providerInstanceId":"claude","runtimeMode":"approval-required"}""", "{${StandInMac.Finished}}")
         thread(host, "t"); until("the chip") { sees("Model: Claude Opus 5.6") }; turn(400)
         fun card() { tap("Model: ", exact = false); until("the card") { sees("All models") }; turn(700) }
         card(); assertTrue(sees("Changes start with your next message.")); assertFalse(sees("Reset overrides"))
         assertTrue("whose account and which computer", sees("Claude · ${host.saved.label}"))
-        assertTrue(place("What the agent may do").top < place("Plan first").top)
-        val still = place("Plan first"); tap("Plan first"); turn(300); assertEquals(true, draft().plan)
-        assertTrue(sees("Changed from Off") && canTap("Reset overrides")); assertTrue("it stays under the finger", place("Plan first").top <= still.top)
+        val access = place("What the agent may do")
+        val still = place("Plan first")
+        assertTrue("permissions and planning share a row", access.right < still.left && still.center.y in access.top..access.bottom)
+        tap("Plan first"); turn(300); assertEquals(true, draft().plan)
+        assertTrue(states().any { "Changed from Off" in it } && canTap("Reset overrides"))
+        assertEquals("it stays under the finger", still, place("Plan first"))
         tap("Close"); until("closed") { !sees("All models") }
-        card(); assertTrue("what was changed comes first", place("Plan first").top < place("What the agent may do").top); shot("clarity-overrides")
-        tap("Reset overrides"); turn(400); assertNull(draft().plan); assertNull(draft().runtimeMode); assertFalse(sees("Reset overrides") || sees("Changed from"))
+        card()
+        assertEquals("planning stays in place after reopening", still, place("Plan first"))
+        assertEquals("permissions stay in place", access, place("What the agent may do"))
+        shot("clarity-overrides")
+        tap("Reset overrides"); turn(400); assertNull(draft().plan); assertNull(draft().runtimeMode); assertFalse(sees("Reset overrides") || states().any { "Changed from" in it })
     }
 }
 

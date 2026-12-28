@@ -1,10 +1,7 @@
 package dev.mako.vita.code.composer
 
-import dev.mako.vita.protocol.ModelSelection
-import dev.mako.vita.protocol.ModelCatalog
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,26 +22,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.ui.CardRows
 import dev.mako.vita.code.ui.dock.OverCard
 import dev.mako.vita.code.ui.kit.BarRows
-import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.kit.ValueRow
-import dev.mako.vita.code.ui.menu.Act
-import dev.mako.vita.code.ui.menu.LocalMenus
-import dev.mako.vita.code.ui.menu.Menu
-import dev.mako.vita.code.ui.menu.MenuHead
-import dev.mako.vita.code.ui.menu.menuOrigin
-import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.Springs
+import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelOption
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
@@ -84,27 +73,6 @@ internal fun ModelCatalog.withUsual(selection: ModelSelection, ids: Collection<S
     if (value == null) now else change(now, id, value)
 }
 
-/** One option on one line. Its choices grow out of the row. */
-@Composable
-internal fun OptionRow(option: ModelOption, ultrathink: Boolean, locked: Boolean, /** What it was changed from. */ was: String? = null, onChange: (JsonPrimitive) -> Unit) {
-    if (option.isSwitch) return ToggleRow(option.label, option.on, note = option.description) { onChange(JsonPrimitive(it)) }
-    val menus = LocalMenus.current
-    val origin = rememberOrigin(16.dp, 8.dp)
-    val byDefault = stringResource(R.string.composer_default_2)
-    ValueRow(
-        option.label, if (ultrathink) stringResource(R.string.composer_ultrathink) else option.chosen?.label ?: byDefault, Modifier.menuOrigin(origin), enabled = !locked,
-        note = if (locked) stringResource(R.string.composer_your_message_says_ultrathink_take_the_word) else was,
-    ) {
-        val offered = option.choices.orEmpty().filter { it.id !in option.typedOnly }
-        menus.open(
-            Menu(MenuHead(option.label, option.description), groups = listOf(offered.map { choice ->
-                Act(choice.label, choice.description ?: if (choice.default) byDefault else null, chosen = choice.id == option.chosen?.id && !ultrathink) { onChange(JsonPrimitive(choice.id)) }
-            })),
-            origin,
-        )
-    }
-}
-
 /** Why the agent of [instanceId] can't have some of the permissions in this folder. Asked once the [card] is there, so that nothing moves when they unfold. */
 @Composable
 internal fun rememberModeLimits(connection: EnvironmentConnection?, instanceId: String?, cwd: String?, card: Boolean): State<List<JsonObject>> =
@@ -114,13 +82,17 @@ internal fun rememberModeLimits(connection: EnvironmentConnection?, instanceId: 
         }.getOrDefault(emptyList())
     }
 
-/**
- * What the agent may do without asking. The row says it, and unfolds in its place into [choices] from careful to free,
- * each with its line. One that can't be had says why. The bar is seen to arrive before they fold up again.
- */
+/** Permissions open in place. Keep the chosen row visible briefly before folding. */
 @Composable
-internal fun AccessRows(choices: List<RuntimeModeChoice>, mode: String, open: Boolean, card: OverCard?, /** What it was changed from. */ was: String? = null, onOpen: (Boolean) -> Unit, onMode: (String) -> Unit) {
-    val seen by animateFloatAsState(if (open) 0f else 1f, Springs.quick(), label = "access value")
+internal fun AccessRows(
+    choices: List<RuntimeModeChoice>,
+    mode: String,
+    open: Boolean,
+    card: OverCard,
+    onOpen: (Boolean) -> Unit,
+    onMode: (String) -> Unit,
+    buttons: @Composable (toggle: () -> Unit) -> Unit,
+) {
     val place = remember { BringIntoViewRequester() }
     var chose by remember { mutableIntStateOf(0) }
     LaunchedEffect(chose) {
@@ -129,12 +101,8 @@ internal fun AccessRows(choices: List<RuntimeModeChoice>, mode: String, open: Bo
         onOpen(false)
     }
     Column(Modifier.bringIntoViewRequester(place)) {
-        val state = stringResource(if (open) R.string.composer_unfolded else R.string.composer_folded)
-        val now = RuntimeModeChoice.of(mode).label
-        ValueRow(
-            stringResource(R.string.composer_what_the_agent_may_do), listOfNotNull(now, was).joinToString(" · "), Modifier.semantics { stateDescription = listOfNotNull(now, was, state).joinToString(", ") }, valueSeen = { seen },
-        ) { chose = 0; onOpen(!open) }
-        Fold(open, onMoving = { moving -> card?.leads = moving; if (!moving && open) place.bringIntoView() }) {
+        buttons { chose = 0; onOpen(!open) }
+        Fold(open, onMoving = { moving -> card.leads = moving; if (!moving && open) place.bringIntoView() }) {
             BarRows(Modifier.padding(bottom = 6.dp).selectableGroup()) {
                 CardRows {
                     choices.forEach { choice ->
