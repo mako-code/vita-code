@@ -37,6 +37,13 @@ class NowCardTest {
         assertTrue("${words()}", sees(line))
         tap(line, wait = 0); assertTrue("${words()}", sees("Now")); turn(900); shot("now-alone")
         assertTrue("${words()}", sees("Runs the tests of the checkout"))
+        val (description, _, action) = told("Rounding of totals")
+        assertEquals(1, description.count { "Rounding of totals" in it })
+        assertEquals(1, description.count { "Runs the tests of the checkout" in it })
+        assertEquals(say(R.string.thread_open_this_agents_thread), action)
+        val (name, status) = told("Translations")
+        assertEquals(1, name.count { "Translations" in it })
+        assertEquals(say(R.string.thread_working), status)
         goBack(); assertFalse("${words()}", "Now" in words()); assertTrue(line in words())
 
         // Work that runs on after the turn leads there as well.
@@ -145,7 +152,11 @@ class NowCardTest {
 
     @Test
     fun `Now shows the reply to work that just ended and takes the reader there`() = with(stage) {
-        val script = Script().apply { turn("Check the changelog"); read("/project/Notes.md", "running") }
+        val script = Script().apply {
+            turn("Check the changelog")
+            ran("./gradlew check", ms = 156_000)
+            read("/project/Notes.md", "running")
+        }
         show(Script.shell(), script.state())
         val now = say(R.string.thread_now)
         val reply = "The keyboard fix is in the changelog."
@@ -163,6 +174,8 @@ class NowCardTest {
         assertFalse("The reader is at the end of the long reply", firstLineVisible())
         assertTrue("${words()}", placesInPane(now, say(R.string.thread_completed_2)).any { it.height > 0 })
         assertTrue(placeInPane(now, reply).height > 0)
+        // 158.71 s rounds up in the conversation. The timer in Now must agree.
+        assertTrue("Use the same duration as the chat", placesInPane(now, "2m 39s").any { it.height > 0 })
         shot("now-reply-ready")
         assertTrue(placesInPane(now, say(R.string.thread_nothing_goes_on)).isEmpty())
         tap(reply, pane = now)

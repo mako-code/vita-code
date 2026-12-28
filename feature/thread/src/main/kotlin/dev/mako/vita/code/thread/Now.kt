@@ -30,9 +30,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.composer.DockAgents
@@ -49,6 +49,7 @@ import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.Ticking
 import dev.mako.vita.code.ui.WithRowLines
 import dev.mako.vita.code.ui.cardRow
 import dev.mako.vita.code.ui.dock.OverCardHost
@@ -66,6 +67,7 @@ import dev.mako.vita.protocol.SetupMode
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.backgroundWorkTitle
+import dev.mako.vita.protocol.formatWorkDuration
 import dev.mako.vita.protocol.label
 import dev.mako.vita.protocol.replyStart
 import dev.mako.vita.protocol.running
@@ -195,8 +197,12 @@ internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
     val live by remember(view) { derivedStateOf { view.value.live } }
     var began by remember(view, workId) { mutableStateOf<Long?>(null) }
     if (live) since?.let { active -> SideEffect { began = active } }
-    val result by remember(view) { derivedStateOf { view.value.finishedWork() } }
-    val ended = if (live && since == null && began != null) result else null
+    val ended by remember(view, workId) {
+        derivedStateOf {
+            val current = view.value
+            if (current.live && current.since == null) began?.let { current.finishedWork(it) } else null
+        }
+    }
     val title = say(R.string.thread_now)
     val steps by remember(view) { view.stepsTitle(null) }
     OverCardHost(host.nowCard, if (host.nowCard.level == 1) steps else title, enough = 184.dp, second = {
@@ -207,7 +213,10 @@ internal fun NowCard(host: ThreadHost, view: State<FeedView>, now: NowState) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                     Text(title, Vita.type.title, Modifier.padding(end = 8.dp).semantics { heading() })
-                    Elapsed(host, if (ended == null) since else began, ended?.endedAt, running = since != null)
+                    since?.let { Ticking(it, Vita.colors.faint, host.connection::serverNow) }
+                    ended?.tookMs?.takeIf { it > 0 }?.let {
+                        Text(formatWorkDuration(it), Vita.type.small.copy(fontFeatureSettings = "tnum"), color = Vita.colors.faint, maxLines = 1)
+                    }
                 }
                 IconButton(Icons.Close, say(R.string.thread_close), tint = Vita.colors.muted, onClick = host.nowCard::close)
             }
@@ -302,15 +311,17 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
 /** Where text starts in a row of the card. */
 private val Edge = 20.dp
 
-private data class FinishedWork(val outcome: FeedTurn.Outcome, val endedAt: Long, val answer: String?, val said: String?)
+private data class FinishedWork(val outcome: FeedTurn.Outcome, val tookMs: Long, val answer: String?, val said: String?)
 
 /** The provider's read-only chats carry the outcome on a root node instead of a turn. */
-private fun FeedView.finishedWork(): FinishedWork? {
+private fun FeedView.finishedWork(began: Long): FinishedWork? {
     val run = latest
     if (run != null) {
-        if (run.completedAt == null || run.unsettled) return null
+        val end = run.completedAt ?: return null
+        if (run.unsettled) return null
         val turn = turns.lastOrNull { it.id == run.runId && it.over } ?: return null
-        return FinishedWork(turn.outcome, turn.endedAt, turn.answer, turn.said)
+        // A provider can report a later work start. Match the completed interval used by the conversation.
+        return FinishedWork(turn.outcome, end - (run.startedAt ?: began), turn.answer, turn.said)
     }
     val node = providerRoot ?: return null
     val at = node.completedAt ?: return null
@@ -321,7 +332,7 @@ private fun FeedView.finishedWork(): FinishedWork? {
         else -> return null
     }
     val message = reply?.takeIf { it.done && outcome == FeedTurn.Outcome.Done }
-    return FinishedWork(outcome, at, message?.id, message?.text?.let(::replyStart))
+    return FinishedWork(outcome, at - (node.startedAt ?: began), message?.id, message?.text?.let(::replyStart))
 }
 
 /** A completed answer opens at its first line, with the same way back as a request. */
@@ -421,9 +432,18 @@ private fun NowAgent(host: ThreadHost, card: AgentCard, ask: String?, onOpen: ()
     val doing = ask ?: agentDoes(card) {
         card.place?.let { host.graph.smart.progress(ThreadKey(it.environmentId, it.threadId)) }
     }
+    val open = if (card.place != null) R.string.thread_open_this_agents_thread else R.string.thread_show_agents
     Row(
-        Modifier.cardRow(Edge).fillMaxWidth().touchRow(label = say(R.string.thread_open_this_agents_thread), inset = 8.dp, onClick = onOpen)
-            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(card.title, doing ?: card.word, card.facts.ifEmpty { null }).joinToString(", ") }.heightIn(min = 56.dp).padding(horizontal = Edge, vertical = 9.dp),
+        Modifier.cardRow(Edge).fillMaxWidth().touchRow(label = say(open), inset = 8.dp, onClick = onOpen)
+            .semantics(mergeDescendants = true) {
+                // The title, current activity and time are already in the row.
+                val status = when {
+                    doing == null && card.facts.isNotEmpty() -> "${card.word}, ${card.facts}"
+                    doing == null -> card.word
+                    else -> card.facts
+                }
+                if (status.isNotEmpty()) stateDescription = status
+            }.heightIn(min = 56.dp).padding(horizontal = Edge, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Icon(if (ask != null) Icons.Warning else Icons.Agent, size = 18.dp, color = if (ask != null) Vita.asks else colors.teal)
