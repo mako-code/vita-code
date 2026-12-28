@@ -24,12 +24,6 @@ private const val SliceNanos = 3_000_000L
 /** While nothing moves yet, and for something small that is waited for, such as what the bar holds. */
 private const val QuickSliceNanos = 5_500_000L
 
-/** While the incoming page is also measuring its first rows. */
-private const val SharedSliceNanos = 4_000_000L
-
-/** Time reserved for committing a short last slice in the frame that finished it. */
-private const val ApplyNanos = 2_500_000L
-
 /** After that long the rest is composed in one go, however much changes meanwhile. */
 private const val PatienceNanos = 700_000_000L
 
@@ -59,18 +53,13 @@ internal fun Gently(modifier: Modifier = Modifier, whole: Boolean = true, fades:
             if (began == 0L) began = frame
             val late = frame - began > PatienceNanos
             if (!build.isComplete) {
-                // The first rows of a conversation are measured in the same frames as its composer.
-                val end = System.nanoTime() + when {
-                    whole && opening?.held != true -> SliceNanos
-                    !whole && opening?.preparingRows == true -> SharedSliceNanos
-                    else -> QuickSliceNanos
-                }
+                val end = System.nanoTime() + if (whole && opening?.held != true) SliceNanos else QuickSliceNanos
                 build.resume { !late && System.nanoTime() >= end }
-                // Use spare time after a short final slice. If changes arrive before the next
-                // frame, apply them with the page so a constantly changing screen still opens.
+                // The last slice was long enough for one frame. But once it was all there, only what has changed since is
+                // composed here, and it has to go on the screen with that. On a page that never rests the next frame would find it changed again.
                 if (!made && !late) {
                     made = build.isComplete
-                    if (!made || System.nanoTime() > end - ApplyNanos) return@withFrameNanos null
+                    return@withFrameNanos null
                 }
             }
             if (build.isComplete) build.apply() else null
