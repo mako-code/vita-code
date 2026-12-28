@@ -4,8 +4,6 @@ import android.icu.number.Notation
 import android.icu.number.NumberFormatter
 import android.icu.number.Precision
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.ui.motion.LocalOnTop
+import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.rememberStill
 import dev.mako.vita.code.ui.strand.Flow
 import dev.mako.vita.code.ui.strand.flows
@@ -130,7 +129,7 @@ private fun SummaryDivider(
     }
     if (active || motion == null) SideEffect { last = motion }
     else LaunchedEffect(motion) {
-        motion.finish.animateTo(1f, tween(540, easing = FastOutSlowInEasing))
+        motion.finish.animateTo(1f, Springs.scene())
         last = null
     }
     val flow = if (live && !still && motion != null) rememberFlow { dt ->
