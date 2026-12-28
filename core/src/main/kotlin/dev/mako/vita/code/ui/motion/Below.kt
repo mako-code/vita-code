@@ -49,6 +49,7 @@ import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.node.requireLayoutDirection
 import androidx.compose.ui.node.requireView
+import androidx.compose.ui.unit.IntRect
 import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.theme.Vita
 import java.util.concurrent.CountDownLatch
@@ -528,33 +529,91 @@ private fun CanvasDrawScope.drawOne(canvas: android.graphics.Canvas, one: Drifte
 @RequiresApi(35)
 private class Under private constructor(private val activity: Activity, private val lost: () -> Unit) : SurfaceHolder.Callback, Beneath {
     private val view = SurfaceView(activity)
-    private val layer = SurfaceControl.Builder().setName("Wave").setFormat(PixelFormat.RGBA_8888).setOpaque(true).setHidden(true).build()
-    private var slots = emptyList<Slot>()
-    private var left = 0
-    private var top = 0
+    private val layers = mutableListOf<Band>()
     private var lag = 0L
     private val scope = CanvasDrawScope()
-
-    /** It has drawn once. */
-    @Volatile private var tried = false
-
-    /** Only touched by the renderer's thread. */
-    private val frames = SurfaceControl.Transaction()
 
     override var ready = false
         private set
 
-    override fun surfaceCreated(holder: SurfaceHolder) {
-        SurfaceControl.Transaction().use { it.reparent(layer, view.surfaceControl).setLayer(layer, 1).apply() }
-        ready = true
-    }
+    override fun surfaceCreated(holder: SurfaceHolder) { ready = true }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         ready = false
         lost()
-        drop()
+        releaseLayers()
+    }
+
+    /** Each band has its own buffers and fences. Never hand a busy buffer to two layers. */
+    private inner class Band(index: Int) {
+        val layer = SurfaceControl.Builder().setName(if (index == 0) "Wave" else "Wave lower")
+            .setParent(view.surfaceControl).setFormat(PixelFormat.RGBA_8888).setOpaque(true).setHidden(true).build()
+        private var slots = emptyList<Slot>()
+        private lateinit var area: IntRect
+        var elements = emptyList<Drifter>()
+        @Volatile var tried = false
+
+        /** Only touched on the render thread until every outstanding draw is finished. */
+        private val frames = SurfaceControl.Transaction()
+
+        fun fit(part: WaveRegion, window: View) {
+            area = part.bounds
+            elements = part.elements
+            // Leave room for a card that grows by a row.
+            fun room(size: Int, limit: Int) = ((size + Spare - 1) / Spare * Spare).coerceAtMost(limit)
+            val wide = room(area.width, window.width)
+            val high = room(area.height, window.height)
+            val now = slots.firstOrNull()?.buffer
+            if (now != null && now.width in wide..wide * 2 && now.height in high..high * 2) return
+            drop()
+            slots = List(3) { slot(wide, high) }
+        }
+
+        fun position(turn: SurfaceControl.Transaction, on: IntArray) {
+            turn.setLayer(layer, 1)
+            turn.setCrop(layer, android.graphics.Rect(0, 0, area.width, area.height))
+            turn.setPosition(layer, (area.left - on[0]).toFloat(), (area.top - on[1]).toFloat()).setVisibility(layer, true)
+            turn.setDataSpace(layer, DataSpace.DATASPACE_SRGB)
+        }
+
+        fun show(due: Long) {
+            val slot = record() ?: return
+            slot.draw { fence ->
+                fence?.use {
+                    frames.setBuffer(layer, slot.buffer, it, slot::released)
+                    if (due > 0) frames.setDesiredPresentTimeNanos(due)
+                    frames.apply()
+                }
+            }
+        }
+
+        fun record(): Slot? {
+            // The compositor may still hold three frames at 120 Hz. Pay for a fourth
+            // only if all three are in flight, never wait on a fence in the UI thread.
+            val slot = slots.firstOrNull { it.take() } ?: run {
+                if (slots.size >= MaxBuffers) return null
+                val size = slots.firstOrNull()?.buffer ?: return null
+                slot(size.width, size.height).also { slots = slots + it; it.take() }
+            }
+            val canvas = slot.node.beginRecording()
+            try {
+                scope.drawBeneath(canvas, elements, area.left, area.top)
+            } finally {
+                slot.node.endRecording()
+            }
+            return slot
+        }
+
+        private fun drop() { slots.forEach(Slot::drop); slots = emptyList() }
+
+        fun end() {
+            drop()
+            frames.close()
+            SurfaceControl.Transaction().use { it.reparent(layer, null).apply() }
+            layer.release()
+        }
     }
 
     private class Slot(val buffer: HardwareBuffer) {
@@ -592,112 +651,115 @@ private class Under private constructor(private val activity: Activity, private 
             node.discardDisplayList()
         }
 
-        /** Does [show] once this is drawn, unless it is gone by then. True if it was. */
-        fun draw(show: (SyncFence) -> Unit, after: (Boolean) -> Unit = {}) = renderer.obtainRenderRequest().draw(Runnable::run) { result ->
-            // setBuffer takes a native reference. The render result still owns the Java fence.
-            val there = result.fence.use { fence ->
-                synchronized(this) {
-                    val ready = result.status == HardwareBufferRenderer.RenderResult.SUCCESS && !buffer.isClosed
-                    if (ready) show(fence) else busy = false
-                    ready
+        /** The callback owns the fence, or receives null if the window or renderer went away. */
+        fun draw(ready: (SyncFence?) -> Unit) = renderer.obtainRenderRequest().draw(Runnable::run) { result ->
+            synchronized(this) {
+                if (result.status == HardwareBufferRenderer.RenderResult.SUCCESS && !buffer.isClosed) {
+                    ready(result.fence)
+                } else {
+                    result.fence.close()
+                    busy = false
+                    ready(null)
                 }
             }
-            after(there)
         }
     }
 
     private fun slot(wide: Int, high: Int) = Slot(HardwareBuffer.create(wide, high, HardwareBuffer.RGBA_8888, 1,
         HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_COMPOSER_OVERLAY))
 
-    private fun fit(wide: Int, high: Int) {
-        val now = slots.firstOrNull()?.buffer
-        if (now != null && now.width in wide..wide * 2 && now.height in high..high * 2) return
-        drop()
-        slots = List(3) { slot(wide, high) }
-    }
-
-    private fun drop() { slots.forEach(Slot::drop); slots = emptyList() }
-
     override fun open(all: List<Drifter>): Boolean {
         val window = activity.window.decorView
         val root = window.rootSurfaceControl ?: return false
-        left = all.minOf { it.held!!.x - it.reach }.coerceIn(0, window.width)
-        top = all.minOf { it.held!!.y - it.reach }.coerceIn(0, window.height)
-        val right = all.maxOf { it.held!!.run { x + ceil(size.width).toInt() } + it.reach }.coerceIn(0, window.width)
-        val end = all.maxOf { it.held!!.run { y + ceil(size.height).toInt() } + it.reach }.coerceIn(0, window.height)
-        if (right <= left || end <= top) return false
-        // A little more than it needs, so that a card that grows by a row finds room.
-        fun room(size: Int, limit: Int) = ((size + Spare - 1) / Spare * Spare).coerceAtMost(limit)
-        fit(room(right - left, window.width), room(end - top, window.height))
+        val areas = separateWaves(all, window.width, window.height)
+        if (areas.isEmpty()) return false
+        while (layers.size > areas.size) layers.removeAt(layers.lastIndex).end()
+        while (layers.size < areas.size) layers += Band(layers.size)
+        layers.forEachIndexed { index, band -> band.fit(areas[index], window) }
         Choreographer.getInstance().postVsyncCallback { lag = it.preferredFrameTimeline.expectedPresentationTimeNanos - it.frameTimeNanos }
-        val slot = record(all) ?: return false
-        if (!tried) {
-            // The renderer makes everything for it the first time, and nobody is to wait for that. The next try finds it made.
-            slot.draw({ slot.busy = false }) { tried = it }
+        if (layers.any { !it.tried }) {
+            // Warm up each new renderer without holding up the window.
+            for (band in layers) if (!band.tried) {
+                val slot = band.record() ?: continue
+                slot.draw { fence -> if (fence != null) { slot.released(fence); band.tried = true } }
+            }
+            layers.forEach { it.elements = emptyList() }
             return false
         }
-        // If this frame is late, keep drawing in the window. A late callback must not strand a busy buffer.
-        val done = CountDownLatch(1)
+        val visible = openTogether(root)
+        if (!visible) layers.forEach { it.elements = emptyList() }
+        return visible
+    }
+
+    /** Reveal all bands in the same frame the window makes its holes, or keep drawing in the window. */
+    private fun openTogether(root: android.view.AttachedSurfaceControl): Boolean {
+        val slots = mutableListOf<Slot>()
+        for (band in layers) {
+            val slot = band.record()
+            if (slot == null) {
+                slots.forEach { it.busy = false }
+                return false
+            }
+            slots += slot
+        }
+        val done = CountDownLatch(slots.size)
+        val fences = arrayOfNulls<SyncFence>(slots.size)
         var waiting = true
-        var prepared: SurfaceControl.Transaction? = null
-        slot.draw({ fence ->
-            if (waiting) prepared = SurfaceControl.Transaction().apply { give(slot, fence) }
-            else slot.busy = false
-        }) { done.countDown() }
-        if (!done.await(4, TimeUnit.MILLISECONDS)) synchronized(slot) { waiting = false }
-        val turn = prepared ?: return false
+        slots.forEachIndexed { index, slot ->
+            slot.draw { fence ->
+                synchronized(fences) {
+                    if (waiting) fences[index] = fence
+                    else if (fence != null) slot.released(fence)
+                }
+                done.countDown()
+            }
+        }
+        val complete = done.await(4, TimeUnit.MILLISECONDS)
+        synchronized(fences) { waiting = false }
+        if (!complete || fences.any { it == null }) {
+            fences.forEachIndexed { index, fence -> if (fence != null) slots[index].released(fence) }
+            return false
+        }
+        val turn = SurfaceControl.Transaction()
         val on = IntArray(2).also(view::getLocationInWindow)
-        turn.setPosition(layer, (left - on[0]).toFloat(), (top - on[1]).toFloat()).setVisibility(layer, true)
-        if (root.applyTransactionOnDraw(turn)) return true
+        slots.forEachIndexed { index, slot ->
+            val band = layers[index]
+            band.position(turn, on)
+            turn.setBuffer(band.layer, slot.buffer, fences[index], slot::released)
+        }
+        if (root.applyTransactionOnDraw(turn)) {
+            // SurfaceControl now owns a native reference to each acquire fence.
+            fences.forEach { it?.close() }
+            return true
+        }
         turn.close()
-        slot.busy = false
+        slots.forEachIndexed { index, slot -> slot.released(fences[index]!!) }
         return false
     }
 
     override fun show(all: List<Drifter>, at: Long) {
-        val slot = record(all) ?: return
         val due = if (lag > 0) at + lag - EarlyNanos else 0L
-        slot.draw({
-            frames.give(slot, it)
-            if (due > 0) frames.setDesiredPresentTimeNanos(due)
-            frames.apply()
-        })
+        for (band in layers) band.show(due)
     }
 
     override fun close() {
-        val turn = SurfaceControl.Transaction().setVisibility(layer, false)
+        val turn = SurfaceControl.Transaction()
+        for (band in layers) {
+            band.elements = emptyList()
+            turn.setVisibility(band.layer, false)
+        }
         if (activity.window.decorView.rootSurfaceControl?.applyTransactionOnDraw(turn) != true) turn.use { it.apply() }
     }
 
-    private fun SurfaceControl.Transaction.give(slot: Slot, drawn: SyncFence) {
-        setBuffer(layer, slot.buffer, drawn, slot::released)
-        setDataSpace(layer, DataSpace.DATASPACE_SRGB)
-    }
-
-    private fun record(all: List<Drifter>): Slot? {
-        // The compositor may still hold three frames at 120 Hz. Pay for a fourth
-        // only if all three are in flight, never wait on a fence in the UI thread.
-        val slot = slots.firstOrNull { it.take() } ?: run {
-            if (slots.size >= MaxBuffers) return null
-            val size = slots.firstOrNull()?.buffer ?: return null
-            slot(size.width, size.height).also { slots = slots + it; it.take() }
-        }
-        val canvas = slot.node.beginRecording()
-        try {
-            scope.drawBeneath(canvas, all, left, top)
-        } finally {
-            slot.node.endRecording()
-        }
-        return slot
+    private fun releaseLayers() {
+        layers.forEach(Band::end)
+        layers.clear()
     }
 
     override fun end() {
         ready = false
         view.holder.removeCallback(this)
-        drop()
-        frames.close()
-        SurfaceControl.Transaction().use { it.reparent(layer, null).apply() }
-        layer.release()
+        releaseLayers()
     }
 
     companion object {

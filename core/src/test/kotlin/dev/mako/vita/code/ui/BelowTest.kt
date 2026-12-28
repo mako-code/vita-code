@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.withSave
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.motion.Beat
 import dev.mako.vita.code.ui.motion.Below
@@ -44,6 +45,7 @@ import dev.mako.vita.code.ui.motion.drawBeneath
 import dev.mako.vita.code.ui.motion.lights
 import dev.mako.vita.code.ui.motion.mirrorsWave
 import dev.mako.vita.code.ui.motion.rememberLoop
+import dev.mako.vita.code.ui.motion.separateWaves
 import dev.mako.vita.code.ui.motion.waveEnergy
 import dev.mako.vita.code.ui.sign.Face
 import dev.mako.vita.code.ui.sign.Going
@@ -76,6 +78,7 @@ import org.robolectric.shadows.ShadowSystemClock
 @Config(sdk = [35], application = Application::class, qualifiers = "w412dp-h400dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BelowTest {
+    private var height = 400
     private var time = 1_000_000_000L
     private var lower by mutableIntStateOf(0)
     private var seen by mutableFloatStateOf(1f)
@@ -93,7 +96,19 @@ class BelowTest {
 
         /** Off where frames are only counted, and nobody looks at what lies under the window. */
         var paints = true
-        private fun paint(all: List<Drifter>) = CanvasDrawScope().drawBeneath(Canvas(picture), all, 0, 0)
+        private fun paint(all: List<Drifter>) {
+            val parts = separateWaves(all, picture.width, picture.height)
+            if (height == 880) assertEquals("separate header and progress", 2, parts.size)
+            val canvas = Canvas(picture)
+            for (part in parts) {
+                val area = part.bounds
+                canvas.withSave {
+                    clipRect(area.left, area.top, area.right, area.bottom)
+                    translate(area.left.toFloat(), area.top.toFloat())
+                    CanvasDrawScope().drawBeneath(this, part.elements, area.left, area.top)
+                }
+            }
+        }
         override fun open(all: List<Drifter>): Boolean { opened++; paint(all); return true }
         override fun show(all: List<Drifter>, at: Long) { frames++; if (paints) paint(all) }
         override fun close() { closed++ }
@@ -107,7 +122,7 @@ class BelowTest {
     private fun room(under: Boolean, dark: Boolean = true, set: WaveSet = WaveSet.Mako, rtl: Boolean = false, waits: Boolean = false): Showroom {
         val hero = Hero()
         val body = WaveBody()
-        if (under) easel = Easel(Bitmap.createBitmap(824, 800, Bitmap.Config.ARGB_8888))
+        if (under) easel = Easel(Bitmap.createBitmap(824, height * 2, Bitmap.Config.ARGB_8888))
         return Showroom {
             Stand(dark) {
                 val here = LocalView.current
@@ -122,7 +137,7 @@ class BelowTest {
                         Figures(clock, Vita.type.value, Modifier.offset(x = 300.dp, y = 14.dp), up = true, clock = true, on = Vita.colors.raised)
                         Text("Faster settings page", Vita.type.row, Modifier.padding(start = 70.dp, top = 14.dp))
                     }
-                    Row(Modifier.offset(y = 364.dp).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.offset(y = (height - 36).dp).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         val loop = rememberLoop(2_200)
                         val light = listOf(Color.Transparent, Color.Cyan, Color.White, Color.Transparent)
                         Text("Running the tests of the settings", Vita.type.row, Modifier.lights(Vita.colors.ground, { loop.value.toBits() }) {
@@ -207,7 +222,9 @@ class BelowTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h880dp-xhdpi")
     fun `also from the right, in other colors, and while somebody waits`() {
+        height = 880
         alike("right to left", rtl = true, set = WaveSet.Prism)
         alike("waits", waits = true, set = WaveSet.Ember)
     }
