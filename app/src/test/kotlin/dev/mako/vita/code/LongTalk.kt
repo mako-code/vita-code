@@ -203,6 +203,9 @@ internal class LongTalk(private val mac: StandInMac, turns: Int, private val win
     }
 }
 
+/** The bottom of the list extends this far behind the composer (OverDock in ThreadScreen). */
+internal const val DockOverlapDp = 44
+
 /** What a reader would call a jump, found by looking at every picture: where each marked text is, and where it was in the one before. */
 internal class Still(private val phone: Phone) {
     class Look(val top: Float, val height: Float, val marks: Map<String, Float>, /** Where each of them ends. */ val lower: Map<String, Float>, /** Nothing more is below, not even empty space. */ val ends: Boolean)
@@ -243,23 +246,27 @@ internal class Still(private val phone: Phone) {
         private set
     var doing = ""
 
+    private val covered = DockOverlapDp * phone.activity.resources.displayMetrics.density
+
     private fun list(): SemanticsNode? = phone.views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
         .lastOrNull { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsActions.ScrollBy) != null && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null && it.size.height > 500 }
 
     private fun look(): Look? {
         val list = list() ?: return null
         val top = list.positionInRoot.y
+        // A reply laid out behind the composer has not been seen yet. Start tracking it when it comes into view.
+        val height = (list.size.height - covered).coerceAtLeast(0f)
         val marks = HashMap<String, Float>()
         val lower = HashMap<String, Float>()
         fun into(node: SemanticsNode) {
             for (text in node.config.getOrNull(SemanticsProperties.Text).orEmpty()) Mark.find(text.text)?.let { mark ->
                 val y = node.positionInRoot.y
-                if (node.layoutInfo.isPlaced && y < top + list.size.height && y + node.size.height > top) { if (marks.putIfAbsent(mark.value, y) == null) lower[mark.value] = y + node.size.height }
+                if (node.layoutInfo.isPlaced && y < top + height && y + node.size.height > top) { if (marks.putIfAbsent(mark.value, y) == null) lower[mark.value] = y + node.size.height }
             }
             node.children.forEach(::into)
         }
         into(list)
-        return Look(top, list.size.height.toFloat(), marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() })
+        return Look(top, height, marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() })
     }
 
     /**
