@@ -439,8 +439,10 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
                 // As if all of them were of one height. Some join and take the room of one.
                 val less = if (gone.isEmpty()) 0 else gone.sumOf { it.size } * (gone.size - came) / gone.size
                 val left = aim.offset - less
-                // Where that could pull the line past its place it is put by itself, though what stands above it can come down by what is guessed wrong here.
-                if (left < lowers) offset = left.coerceAtLeast(0) else { held = above; offset = above.offset }
+                // Joining consecutive messages also removes the first message's footer.
+                // If both changes would take the target past the top, pin it there.
+                // Keeping even part of the footer would bring the first message back down.
+                if (left < lowers) offset = 0 else { held = above; offset = above.offset }
             }
         }
         val at = find(held.key.toString()) ?: return

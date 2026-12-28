@@ -210,7 +210,12 @@ class FeedScrollTest {
         var before = emptyMap<Any, Int>()
         var at = 0
         frames(count) {
-            val now = list.layoutInfo.visibleItemsInfo.filter { it.key.toString().let { key -> key.startsWith("old") || key == "sent" } }.associate { it.key to it.offset }
+            val now = list.layoutInfo.visibleItemsInfo.filter { row ->
+                // The preceding bubble can come back into view when its footer disappears.
+                // A row entirely above the content can still be in the list's top padding.
+                val key = row.key.toString()
+                key.startsWith("old") || key == "sent" || (key == "first" && row.offset + row.size > 0)
+            }.associate { it.key to it.offset }
             val moves = now.filterKeys { it in before }.mapValues { (key, offset) -> offset - before.getValue(key) }
             assertTrue("$what, picture $at: $moves", moves.values.all { it in -high / 3..1 })
             assertTrue("$what, picture $at: the message is gone, $now", "sent" !in before || "sent" in now || rows.none { it.key == "sent" })
