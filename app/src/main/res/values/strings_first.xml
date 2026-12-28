@@ -4,6 +4,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">An alternative Android client for T3 Code.\nStart tasks, review code changes and approve commands.</string>
     <string name="first_connect">Connect a computer</string>
+    <string name="first_review_notifications">Review notifications</string>
     <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->
     <string name="first_met">%1$s is connected</string>
@@ -23,8 +24,8 @@
     <string name="first_tour_take">Take the tour</string>
     <!-- Says below every page that these threads are made up and nothing on them is real. Also stands where the name of a computer would. -->
     <string name="first_examples">Sample workspace</string>
-    <!-- Leads from the examples back to the user's own threads. -->
-    <string name="first_leave">Back to my threads</string>
+    <!-- Returns from a practice workspace opened from Settings. -->
+    <string name="first_leave">Back to Settings</string>
     <string name="first_needs">Unavailable in the demo</string>
     <string name="first_needs_computer">Connect a computer running T3 Code to use this feature.</string>
     <!-- From here on: made-up threads for looking around without a computer. -->

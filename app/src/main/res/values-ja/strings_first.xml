@@ -3,6 +3,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">T3 Code 用の非公式 Android クライアントです。\nタスクの開始、コード変更の確認、コマンドの承認ができます。</string>
     <string name="first_connect">コンピューターを接続</string>
+    <string name="first_review_notifications">通知設定を確認</string>
     <string name="first_look">サンプルを試す</string>
     <string name="first_met">%1$s に接続しました</string>
     <string name="first_notices">通知</string>
@@ -16,7 +17,7 @@
     <string name="first_tour_offer">チャットの操作を試す</string>
     <string name="first_tour_take">ツアーを見る</string>
     <string name="first_examples">サンプルのワークスペース</string>
-    <string name="first_leave">自分のスレッドに戻る</string>
+    <string name="first_leave">設定に戻る</string>
     <string name="first_needs">デモでは利用できません</string>
     <string name="first_needs_computer">この機能を使うには、T3 Code を実行中のパソコンに接続してください。</string>
     <string name="first_ex_shop">ショップ</string>

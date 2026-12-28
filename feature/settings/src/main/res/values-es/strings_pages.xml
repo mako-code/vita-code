@@ -102,6 +102,9 @@
         <item quantity="many">Los %1$d equipos</item>
         <item quantity="other">Los %1$d equipos</item>
     </plurals>
-    <string name="settings_tour">Recorrido</string>
+    <string name="settings_getting_started">Primeros pasos</string>
+    <string name="settings_onboarding">Repetir la introducción</string>
+    <string name="settings_onboarding_detail">Revisa las notificaciones y prueba el espacio de trabajo de ejemplo sin volver a vincular el ordenador.</string>
+    <string name="settings_tour">Recorrido por el chat</string>
     <string name="settings_tour_detail">Prueba los gestos del chat, la aprobación de comandos y la selección de modelos.</string>
 </resources>

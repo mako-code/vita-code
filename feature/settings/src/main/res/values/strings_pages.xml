@@ -115,6 +115,9 @@
         <item quantity="one">%1$d computer</item>
         <item quantity="other">All %1$d computers</item>
     </plurals>
-    <string name="settings_tour">Tour</string>
+    <string name="settings_getting_started">Getting started</string>
+    <string name="settings_onboarding">Replay onboarding</string>
+    <string name="settings_onboarding_detail">Review notifications and try the sample workspace without pairing again.</string>
+    <string name="settings_tour">Chat tour</string>
     <string name="settings_tour_detail">Try chat gestures, command approvals and model selection.</string>
 </resources>

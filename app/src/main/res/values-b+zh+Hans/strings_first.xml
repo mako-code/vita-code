@@ -3,6 +3,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。\n你可以发起任务、审查代码变更并批准命令。</string>
     <string name="first_connect">连接电脑</string>
+    <string name="first_review_notifications">查看通知设置</string>
     <string name="first_look">试用示例工作区</string>
     <string name="first_met">已连接 %1$s</string>
     <string name="first_notices">通知</string>
@@ -16,7 +17,7 @@
     <string name="first_tour_offer">了解聊天操作</string>
     <string name="first_tour_take">开始导览</string>
     <string name="first_examples">示例工作区</string>
-    <string name="first_leave">回到我的会话</string>
+    <string name="first_leave">返回设置</string>
     <string name="first_needs">演示模式下不可用</string>
     <string name="first_needs_computer">请连接运行 T3 Code 的电脑以使用此功能。</string>
     <string name="first_ex_shop">商店</string>

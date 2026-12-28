@@ -3,6 +3,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">En alternativ Android-klient för T3 Code.\nStarta uppgifter, granska kodändringar och godkänn kommandon.</string>
     <string name="first_connect">Anslut en dator</string>
+    <string name="first_review_notifications">Granska aviseringar</string>
     <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>
     <string name="first_notices">Aviseringar</string>
@@ -16,7 +17,7 @@
     <string name="first_tour_offer">Lär dig chattens kontroller</string>
     <string name="first_tour_take">Ta turen</string>
     <string name="first_examples">Exempelarbetsyta</string>
-    <string name="first_leave">Tillbaka till mina trådar</string>
+    <string name="first_leave">Tillbaka till inställningarna</string>
     <string name="first_needs">Inte tillgängligt i demon</string>
     <string name="first_needs_computer">Anslut en dator som kör T3 Code för att använda den här funktionen.</string>
     <string name="first_ex_shop">Butik</string>

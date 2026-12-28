@@ -99,6 +99,9 @@
         <item quantity="one">%1$d dator</item>
         <item quantity="other">Alla %1$d datorer</item>
     </plurals>
-    <string name="settings_tour">Rundtur</string>
+    <string name="settings_getting_started">Kom igång</string>
+    <string name="settings_onboarding">Visa introduktionen igen</string>
+    <string name="settings_onboarding_detail">Granska aviseringarna och prova exempelarbetsytan utan att parkoppla datorn igen.</string>
+    <string name="settings_tour">Rundtur i chatten</string>
     <string name="settings_tour_detail">Prova chattgester, godkänn kommandon och välj modell.</string>
 </resources>

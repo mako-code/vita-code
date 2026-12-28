@@ -105,6 +105,9 @@
         <item quantity="many">Wszystkie %1$d komputerów</item>
         <item quantity="other">Wszystkie %1$d komputera</item>
     </plurals>
-    <string name="settings_tour">Przewodnik</string>
+    <string name="settings_getting_started">Pierwsze kroki</string>
+    <string name="settings_onboarding">Powtórz wprowadzenie</string>
+    <string name="settings_onboarding_detail">Sprawdź powiadomienia i wypróbuj przykładowy obszar roboczy bez ponownego parowania.</string>
+    <string name="settings_tour">Przewodnik po czacie</string>
     <string name="settings_tour_detail">Wypróbuj gesty czatu, zatwierdzanie poleceń i wybór modelu.</string>
 </resources>

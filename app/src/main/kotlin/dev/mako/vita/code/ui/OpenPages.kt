@@ -35,4 +35,4 @@ internal class OpenPages(val before: Kept = Kept()) {
  * connect a computer, into its own network, or to a potentially signed document URL is not written down.
  */
 private val Route.returns: Boolean
-    get() = this !is Route.Pair && this !is Route.Examples && this !is Route.Film && this !is Route.NewThread && this !is Route.AddProject && this !is Route.LocalPreview && this !is Route.WebPdf
+    get() = this !is Route.Pair && this !is Route.Examples && this !is Route.Film && this !is Route.Onboarding && this !is Route.NewThread && this !is Route.AddProject && this !is Route.LocalPreview && this !is Route.WebPdf

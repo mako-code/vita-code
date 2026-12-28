@@ -142,7 +142,7 @@ fun WaitingChats(front: Route?, onReturn: (Route.Thread) -> Unit, content: @Comp
     // Examples bring their own dock. A real request here would hide the tour's controls.
     // These screens draw to the system bars and own their bottom controls. A floating
     // return link would intercept the pairing buttons, film controls or gallery actions.
-    val immersive = front is Route.Pair || front is Route.Film || front is Route.Pictures ||
+    val immersive = front is Route.Pair || front is Route.Film || front is Route.Onboarding || front is Route.Pictures ||
         front is Route.Attachment || front is Route.WebPdf || front is Route.Examples || LocalTour.current != null
     val shown = if (immersive) emptyList() else ways
     CompositionLocalProvider(LocalWaiting provides book, LocalWaitingChats provides shown, content = content)

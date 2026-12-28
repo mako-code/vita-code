@@ -295,8 +295,10 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         listOf(Choice(false, text.getString(R.string.settings_show_left_option)), Choice(true, text.getString(R.string.settings_show_used_option)))
     }),
 
+    Onboarding(SettingsPages.About, "start", R.string.settings_onboarding, R.string.settings_onboarding_detail, old = listOf(R.string.settings_getting_started)),
+    Tour(SettingsPages.About, "start", R.string.settings_tour, R.string.settings_tour_detail),
+    Film(SettingsPages.About, "start", R.string.settings_film, R.string.settings_film_detail),
     Version(SettingsPages.About, "app", R.string.settings_app_version),
-    Film(SettingsPages.About, "app", R.string.settings_film, R.string.settings_film_detail),
     Storage(SettingsPages.About, "app", R.string.settings_storage),
     Crashes(SettingsPages.About, "app", R.string.settings_diagnostics),
     Licenses(SettingsPages.About, "app", R.string.settings_licenses),

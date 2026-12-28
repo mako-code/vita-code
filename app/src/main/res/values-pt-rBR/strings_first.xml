@@ -3,6 +3,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Um cliente alternativo do T3 Code para Android.\nInicie tarefas, revise alterações no código e aprove comandos.</string>
     <string name="first_connect">Conectar um computador</string>
+    <string name="first_review_notifications">Revisar notificações</string>
     <string name="first_look">Testar um projeto de exemplo</string>
     <string name="first_met">%1$s está conectado</string>
     <string name="first_notices">Notificações</string>
@@ -16,7 +17,7 @@
     <string name="first_tour_offer">Conheça os controles do chat</string>
     <string name="first_tour_take">Fazer o tour</string>
     <string name="first_examples">Espaço de exemplo</string>
-    <string name="first_leave">Voltar às minhas threads</string>
+    <string name="first_leave">Voltar aos ajustes</string>
     <string name="first_needs">Indisponível na demonstração</string>
     <string name="first_needs_computer">Conecte um computador com o T3 Code em execução para usar este recurso.</string>
     <string name="first_ex_shop">Loja</string>

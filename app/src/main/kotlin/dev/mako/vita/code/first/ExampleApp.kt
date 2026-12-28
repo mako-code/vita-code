@@ -77,12 +77,16 @@ val TourStep = Saver<MutableState<String?>, String>({ it.value.orEmpty() }) { mu
 
 /** What the screens may know while they show examples. [alone] is true as long as there is no real computer. */
 @Stable
-class Examples(val alone: Boolean, val leave: (Rect) -> Unit, private val real: Prefs, private val begin: () -> Unit) {
-    /** Whether the tour is still to be offered here. */
-    val offersTour: Boolean @Composable get() = !real.state(FirstPrefs.tourGone).value
+class Examples(val alone: Boolean, val leave: (Rect) -> Unit, private val real: Prefs?, private val begin: () -> Unit) {
+    /** A replay offers the tour each time, independently of the one-time offer on Home. */
+    var offersTour by mutableStateOf(real?.get(FirstPrefs.tourGone) != true)
+        private set
 
     fun takeTour() = begin()
-    fun refuseTour() { real[FirstPrefs.tourGone] = true }
+    fun refuseTour() {
+        offersTour = false
+        real?.set(FirstPrefs.tourGone, true)
+    }
 }
 
 /** Null everywhere but among the examples. */
@@ -114,21 +118,31 @@ fun ExampleApp(tour: Boolean) {
     DisposableEffect(around) { onDispose(around::end) }
     val alone = remember { real.environments.connections.value.isNullOrEmpty() }
     val workspace = rememberWorkspace()
-    val step = LocalTourStep.current
+    // A replay belongs to Settings. It mustn't resume as a first-run tour after a restart.
+    val replay = !alone && !tour
+    val step = if (replay) remember { mutableStateOf<String?>(null) } else LocalTourStep.current
     var led by remember { mutableStateOf(step.value?.let { Tour(TourSpot.valueOf(it)) } ?: if (tour) Tour() else null) }
     LaunchedEffect(step) { snapshotFlow { led?.spot?.name }.collect { step.value = it } }
     DisposableEffect(step) { onDispose { step.value = null } }
-    val examples = remember { Examples(alone, { if (alone) outer.replace(Route.Pair()) else outer.back() }, real.prefs) { led = Tour() } }
+    val examples = remember {
+        val leave: (Rect) -> Unit = { if (alone) outer.replace(Route.Pair()) else outer.back() }
+        Examples(alone, leave, real.prefs.takeUnless { replay }) { led = Tour() }
+    }
     // Taken is taken, however far somebody goes.
     LaunchedEffect(led != null) { if (led != null) examples.refuseTour() }
-    LaunchedEffect(led?.spot) { if (led?.spot == TourSpot.Send) for (graph in listOf(real, around.graph)) polishShown(graph.prefs) }
+    LaunchedEffect(led?.spot) {
+        if (led?.spot == TourSpot.Send) {
+            polishShown(around.graph.prefs)
+            if (!replay) polishShown(real.prefs)
+        }
+    }
     // The bar of the page this lies on stays empty. The examples bring their own.
     PageDock(DockForm.Hidden)
 
     /** Back to where the tour was taken. Among the examples that is their Home, which says how to connect a computer. */
     fun end() {
         led = null
-        if (alone) workspace.goTo(Place.Home).also { workspace.frame.toTop++ } else outer.back()
+        if (!tour || alone) workspace.goTo(Place.Home).also { workspace.frame.toTop++ } else outer.back()
     }
 
     fun go(by: Int) {

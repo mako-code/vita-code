@@ -61,6 +61,7 @@ import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.motion.rememberStill
+import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.Vita
 
 /** The words of the first page, which the film becomes. It plays once, before anything else was seen. */
@@ -97,7 +98,10 @@ fun FilmPage(light: FirstLight, main: String, onMain: (Rect) -> Unit, second: St
 
 /** What the film says, and then the words and buttons of the first page. While it runs a touch anywhere leads to its end. */
 @Composable
-private fun FirstWords(light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String?, onSecond: (Rect) -> Unit) {
+internal fun FirstWords(
+    light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String?, onSecond: (Rect) -> Unit,
+    onConnect: ((Rect) -> Unit)? = null,
+) {
     val clock = light.clock
     val moment = remember { FilmMoment() }
     fun now(): FilmMoment { clock.lay(moment); return moment }
@@ -131,6 +135,14 @@ private fun FirstWords(light: FirstLight, main: String, onMain: (Rect) -> Unit, 
                 if (second != null) {
                     val at = remember { arrayOf(Rect.Zero) }
                     Button(second, Modifier.padding(top = 8.dp).fillMaxWidth().onGloballyPositioned { at[0] = it.boundsInRoot() }.comes { it.second }, Tone.Quiet) { onSecond(at[0]) }
+                }
+                if (onConnect != null) {
+                    val at = remember { arrayOf(Rect.Zero) }
+                    Box(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).onGloballyPositioned { at[0] = it.boundsInRoot() }
+                            .comes { it.second }.press { onConnect(at[0]) }.padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(stringResource(R.string.first_connect), Vita.type.label) }
                 }
             }
         }

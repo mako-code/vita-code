@@ -50,7 +50,7 @@ val Route.inBar: Boolean get() = this is Route.NewThread
 
 /** Screens about the app as a whole, which take the entire window. */
 private val Route.whole: Boolean
-    get() = inBar || this is Route.Settings || this is Route.Environment || this is Route.Pair || this is Route.Archive || this is Route.AddProject || this is Route.Workflows || this is Route.Examples || this is Route.Film || this is Route.Pictures && threadId == null
+    get() = inBar || this is Route.Settings || this is Route.Environment || this is Route.Pair || this is Route.Archive || this is Route.AddProject || this is Route.Workflows || this is Route.Examples || this is Route.Film || this is Route.Onboarding || this is Route.Pictures && threadId == null
 
 /** Pages about the app itself. They belong to the settings, so the bar keeps the places on them. */
 internal val Route.ofSettings: Boolean get() = this is Route.Settings || this is Route.Environment || this is Route.Archive

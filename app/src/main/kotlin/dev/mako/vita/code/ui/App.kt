@@ -61,6 +61,7 @@ import dev.mako.vita.code.first.FirstPage
 import dev.mako.vita.code.first.FirstScenes
 import dev.mako.vita.code.first.FirstStart
 import dev.mako.vita.code.first.LocalExamples
+import dev.mako.vita.code.first.OnboardingAgain
 import dev.mako.vita.code.first.LocalTourStep
 import dev.mako.vita.code.first.NeedsComputer
 import dev.mako.vita.code.first.Note
@@ -479,6 +480,7 @@ private fun Destination(route: Route) {
     when (route) {
         is Route.Examples -> ExampleApp(route.tour)
         is Route.Film -> FilmAgain()
+        is Route.Onboarding -> OnboardingAgain()
         is Route.Thread -> ThreadScreen(route)
         is Route.NewThread -> NewThreadScreen(route)
         is Route.AddProject -> AddProjectScreen(route)

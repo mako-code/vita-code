@@ -100,6 +100,9 @@ sealed interface Route {
 
     /** The film of the first start once more. */
     @Serializable data object Film : Route
+
+    /** A voluntary replay from Settings, independent of first-run progress. */
+    @Serializable data object Onboarding : Route
 }
 
 interface Navigator {

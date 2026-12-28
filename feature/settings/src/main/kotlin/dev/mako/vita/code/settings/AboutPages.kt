@@ -68,10 +68,13 @@ fun AboutPage(onBack: (() -> Unit)?) {
                 Text(stringResource(R.string.settings_about_unofficial), Vita.type.body, color = Vita.colors.muted)
             }
         }
+        section("start", resources.getString(R.string.settings_getting_started)) {
+            OpenRow(stringResource(R.string.settings_onboarding), null, Modifier.spot(Spot.Onboarding), note = stringResource(R.string.settings_onboarding_detail)) { navigator.open(Route.Onboarding, it, corner) }
+            OpenRow(stringResource(R.string.settings_tour), null, Modifier.spot(Spot.Tour), note = stringResource(R.string.settings_tour_detail)) { navigator.open(Route.Examples(tour = true), it, corner) }
+            OpenRow(stringResource(R.string.settings_film), null, Modifier.spot(Spot.Film), note = stringResource(R.string.settings_film_detail)) { navigator.open(Route.Film, it, corner) }
+        }
         section("app") {
             ValueRow(stringResource(R.string.settings_app_version), "${info.versionName} (${info.longVersionCode})", Modifier.spot(Spot.Version))
-            OpenRow(stringResource(R.string.settings_tour), note = stringResource(R.string.settings_tour_detail)) { navigator.open(Route.Examples(tour = true), it, corner) }
-            OpenRow(stringResource(R.string.settings_film), null, Modifier.spot(Spot.Film), note = stringResource(R.string.settings_film_detail)) { navigator.open(Route.Film, it, corner) }
             OpenRow(stringResource(R.string.settings_storage), stored, Modifier.spot(Spot.Storage)) { open(SettingsPages.Storage, null, it) }
             OpenRow(stringResource(R.string.settings_diagnostics), crashes?.let { number(it.toDouble()) }, Modifier.spot(Spot.Crashes)) { open(SettingsPages.Diagnostics, null, it) }
             OpenRow(stringResource(R.string.settings_page_experiments)) { open(SettingsPages.Labs, null, it) }

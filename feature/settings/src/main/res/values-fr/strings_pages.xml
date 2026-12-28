@@ -102,6 +102,9 @@
         <item quantity="many">Les %1$d ordinateurs</item>
         <item quantity="other">Les %1$d ordinateurs</item>
     </plurals>
-    <string name="settings_tour">Visite</string>
+    <string name="settings_getting_started">Premiers pas</string>
+    <string name="settings_onboarding">Revoir la présentation</string>
+    <string name="settings_onboarding_detail">Vérifiez les notifications et essayez l’espace de travail de démonstration sans refaire le jumelage.</string>
+    <string name="settings_tour">Visite du chat</string>
     <string name="settings_tour_detail">Testez les gestes du chat, l’autorisation des commandes et le choix du modèle.</string>
 </resources>

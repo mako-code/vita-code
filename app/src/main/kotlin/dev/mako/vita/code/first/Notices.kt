@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
+import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.FaceTile
@@ -62,24 +63,29 @@ import java.util.GregorianCalendar
 
 /** What a notice looks like, and when there may be one. Android's own question comes only after a yes here, and neither comes back. */
 @Composable
-fun NoticesPage(light: FirstLight, onDone: () -> Unit) {
+fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) {
     val prefs = LocalGraph.current.prefs
     val context = LocalContext.current
-    var needed by rememberSaveable { mutableStateOf(true) }
-    var done by rememberSaveable { mutableStateOf(true) }
-    var night by rememberSaveable { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        prefs[AlertPrefs.alerts] = granted
+    var needed by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.whenNeeded]) }
+    var done by rememberSaveable { mutableStateOf(!replay || !prefs[AlertPrefs.onlyWhenNeeded]) }
+    var night by rememberSaveable { mutableStateOf(replay && !prefs[AlertPrefs.quiet]) }
+    fun allowed() = Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    val enabled = replay && prefs[AlertPrefs.alerts] && allowed()
+
+    fun save(granted: Boolean) {
+        // A dismissed permission dialog during replay keeps the stored choices, too.
+        if (granted || !replay) {
+            prefs[AlertPrefs.whenNeeded] = needed
+            prefs[AlertPrefs.onlyWhenNeeded] = !done
+            prefs[AlertPrefs.quiet] = !night
+            prefs[AlertPrefs.alerts] = granted
+        }
         onDone()
     }
 
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(it) }
     fun turnOn() {
-        prefs[AlertPrefs.whenNeeded] = needed
-        prefs[AlertPrefs.onlyWhenNeeded] = !done
-        prefs[AlertPrefs.quiet] = !night
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-        prefs[AlertPrefs.alerts] = true
-        onDone()
+        if (allowed()) save(true) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     fun said(minute: Int) = DateFormat.getTimeFormat(context).format(GregorianCalendar(2026, 0, 1, minute / 60, minute % 60).time)
@@ -102,7 +108,7 @@ fun NoticesPage(light: FirstLight, onDone: () -> Unit) {
                 }
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp)) {
-                Button(stringResource(R.string.first_notices_on), Modifier.fillMaxWidth(), enabled = needed || done) { turnOn() }
+                Button(stringResource(if (enabled) SettingsR.string.settings_save else R.string.first_notices_on), Modifier.fillMaxWidth(), enabled = needed || done) { turnOn() }
                 Button(stringResource(R.string.first_not_now), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet, onClick = onDone)
             }
         }

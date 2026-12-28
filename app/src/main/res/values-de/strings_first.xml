@@ -3,6 +3,7 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Ein alternativer Android-Client für T3 Code.\nStarte Aufgaben, prüfe Codeänderungen und gib Befehle frei.</string>
     <string name="first_connect">Computer verbinden</string>
+    <string name="first_review_notifications">Benachrichtigungen prüfen</string>
     <string name="first_look">Beispielprojekt testen</string>
     <string name="first_met">%1$s ist verbunden</string>
     <string name="first_notices">Benachrichtigungen</string>
@@ -16,7 +17,7 @@
     <string name="first_tour_offer">Chatfunktionen kennenlernen</string>
     <string name="first_tour_take">Tour starten</string>
     <string name="first_examples">Beispiel-Arbeitsbereich</string>
-    <string name="first_leave">Zurück zu meinen Threads</string>
+    <string name="first_leave">Zurück zu den Einstellungen</string>
     <string name="first_needs">In der Demo nicht verfügbar</string>
     <string name="first_needs_computer">Verbinde einen Computer, auf dem T3 Code läuft, um diese Funktion zu nutzen.</string>
     <string name="first_ex_shop">Shop</string>
