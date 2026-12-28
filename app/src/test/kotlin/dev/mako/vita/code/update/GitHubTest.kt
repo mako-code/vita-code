@@ -22,11 +22,12 @@ import org.junit.Test
 class GitHubTest {
     private val server = MockWebServer().apply { start() }
     private val urls = mutableListOf<String>()
-    private val github = GitHub(OkHttpClient.Builder().addInterceptor { chain ->
+    private val http = OkHttpClient.Builder().addInterceptor { chain ->
         val request = chain.request()
         urls += request.url.toString()
         chain.proceed(request.newBuilder().url(server.url(request.url.encodedPath)).build())
-    }.build())
+    }.build()
+    private val github = GitHub(http, notesBudgetMs = Long.MAX_VALUE)
     private val folder = Files.createTempDirectory("updates").toFile()
     private val file = File(folder, "partial")
     private val body = "abcdef"
@@ -54,14 +55,22 @@ class GitHubTest {
         assertEquals(listOf("https://github.com/mako-code/vita-code/releases/latest"), urls)
     }
 
+    @Test fun anExpiredNotesBudgetKeepsTheVerifiedUpdateWithoutCachingRawMarkdown() = runBlocking {
+        reply(current)
+        reply(api())
+        val found = GitHub(http, notesBudgetMs = 0).find("1.0.0", Apk.Arm64, null)
+        assertEquals(release, found.release)
+        assertEquals(found, readSnapshot(found.snapshot()))
+        assertFalse(found.snapshot().contains("example.org"))
+    }
+
     @Test fun selectsTheExactAssetAndUsesSeparateValidators() = runBlocking {
         reply(current, "page")
         reply(api(), "api")
         val found = github.find("1.0.0", Apk.Arm64, null)
-        assertEquals(release.copy(lines = releaseNotes(notes)), found.release)
+        assertEquals(release.copy(lines = listOf("Notes alert(1)", "a")), found.release)
         assertEquals(found, readSnapshot(found.snapshot()))
         assertEquals("https://api.github.com/repos/mako-code/vita-code/releases?per_page=10&page=1", urls[1])
-        assertTrue(found.release!!.lines.joinToString().contains("Notes"))
         assertEquals(2, server.requestCount)
         server.takeRequest()
         server.takeRequest()

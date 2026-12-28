@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Markdown itself is synchronous. Bound each call as well as the entire job. Only inert text is cached. */
-internal suspend fun releaseNotes(body: String, budgetMs: Long = 250): List<String> = withContext(Dispatchers.Default) {
+internal suspend fun releaseNotes(body: String, budgetMs: Long): List<String> = withContext(Dispatchers.Default) {
     withTimeoutOrNull(budgetMs) {
         val lines = mutableListOf<String>()
         try {
