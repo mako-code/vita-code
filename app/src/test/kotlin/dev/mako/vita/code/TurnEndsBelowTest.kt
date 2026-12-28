@@ -9,6 +9,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.testing.StandInMac
+import java.nio.ByteOrder
+import java.nio.IntBuffer
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -40,6 +42,9 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
     private val dp = phone.activity.resources.displayMetrics.density
     val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
     private val pixels = IntArray(root.width * root.height)
+    // Only green on the opaque page is measured. With tightly packed RGBA on
+    // little-endian hosts it is already in bits 8..15, even before conversion.
+    private val packed = if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN && picture.rowBytes == 4 * root.width) IntBuffer.wrap(pixels) else null
     private var scratch = ByteArray(0)
     private val lastInk = HashMap<String, ByteArray>()
 
@@ -77,7 +82,11 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
         val wide = root.width
         upper = from
         high = list.size.height
-        picture.getPixels(pixels, wide * from, wide, 0, from, wide, until - from)
+        if (packed == null) picture.getPixels(pixels, wide * from, wide, 0, from, wide, until - from)
+        else {
+            packed.rewind()
+            picture.copyPixelsToBuffer(packed)
+        }
         ground = pixels[wide * from + 2] ushr 8 and 255
         val inked = (from until until).count { y ->
             var marks = 0
