@@ -360,7 +360,7 @@ internal fun RunSettingsCard(
             order.forEach { id -> key(id) {
                 val other = others.find { it.id == id }
                 when {
-                    id == AccessRow -> AccessRows(modes, mode, settings.access, settings.card, modeWas, ::showAccess, onMode)
+                    id == AccessRow -> AccessRows(modes, mode, settings.access, settings.card, modeWas, { showAccess(it) }, onMode)
                     id == PlanRow -> ToggleRow(stringResource(R.string.composer_plan_first), plan, note = listOfNotNull(stringResource(R.string.composer_the_agent_proposes_a_plan_and_waits), planWas).joinToString("\n")) { onPlan(it) }
                     other == null -> Unit
                     other.isSwitch -> ToggleRow(other.label, other.on, note = if (id in changed) switchedFrom(usual[id]?.on == true) else null) { onOption(other, JsonPrimitive(it)) }
