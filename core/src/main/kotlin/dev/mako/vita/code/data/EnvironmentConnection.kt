@@ -187,6 +187,7 @@ class EnvironmentConnection internal constructor(
     private val _link = MutableStateFlow<Link>(if (initial.enabled) Link.Connecting else Link.Off)
     private val _shell = MutableStateFlow(Shell())
     private val _config = MutableStateFlow<ServerConfig?>(null)
+    private val _configReady = MutableStateFlow(false)
     private val _pressure = MutableStateFlow<HostPressure?>(null)
     private val _descriptor = MutableStateFlow<EnvironmentDescriptor?>(null)
     private val _socket = MutableStateFlow<RpcSocket?>(null)
@@ -200,6 +201,9 @@ class EnvironmentConnection internal constructor(
 
     /** What the app uses of the server's configuration. Null until it has said. Its parts stay the same objects while they say the same. */
     val config: StateFlow<ServerConfig?> = _config.asStateFlow()
+
+    /** The picker can display cached accounts offline. Delivery needs this connection’s first snapshot. */
+    internal val configReady: StateFlow<Boolean> = _configReady.asStateFlow()
 
     /** How strained the machine is, or null while it has not told. */
     val pressure: StateFlow<HostPressure?> = _pressure.asStateFlow()
@@ -454,6 +458,7 @@ class EnvironmentConnection internal constructor(
         live?.socket?.close()
         if (this.live === live) {
             this.live = null
+            _configReady.value = false
             _socket.value = null
             _route.value = null
         }
@@ -462,6 +467,7 @@ class EnvironmentConnection internal constructor(
     /** From here on nothing new goes over [live], which stays open for what is under way. */
     private fun leave(live: Live) {
         this.live = null
+        _configReady.value = false
         _socket.value = null
         _route.value = null
         reducer.markStale()
@@ -734,6 +740,7 @@ class EnvironmentConnection internal constructor(
         val previousLogin = assetLogin
         assetLogin = Any()
         Assets.forget(previousLogin, null)
+        _configReady.value = false
         _socket.value = live.socket
         if (previous != null) retire(previous)
         if (live.descriptor.label != saved.label) save { it.copy(label = live.descriptor.label) }
@@ -940,6 +947,10 @@ class EnvironmentConnection internal constructor(
                 showShell()
                 // The saved list names the folder, too, and the computer may have nothing more to say about the list.
                 cache.save(id, reducer, rarely = quiet)
+            }
+            // Even an identical snapshot confirms which accounts this connection can use.
+            if (!_configReady.value && said["type"].str() == "snapshot" && said["config"].obj() != null && this.live === live) {
+                _configReady.value = true
             }
             // Asked again even when nothing is new, since this connection may use another route than the last one.
             if (said["type"].str() == "snapshot" || said["type"].str() == "discoveryUpdated") learnRoutes(live, config)

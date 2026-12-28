@@ -235,7 +235,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val mode = knownMode ?: "full-access"
     val plan = own.plan ?: if (shell != null) shell.interactionMode == "plan" else starts?.plan == true
     val provider = catalog.provider(selection?.instanceId)
-    val boundTo = if (control.canSwitchProvider || !facts.hasRuns) null else shell?.providerInstanceId
+    val boundTo = if (control.canSwitchProvider || !facts.hasRuns) null else saved?.instanceId
     val problem = if (config == null) null else catalog.problem(selection)
     // Acknowledged messages stay visible until the thread catches up. Only unsent ones are queued.
     val waiting = remember(unseen) { unseen.count { it.taken == null } }
@@ -655,9 +655,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     fun model(next: ModelSelection) {
         // It is meant for this chat. What new tasks begin with is decided where one is sent.
         draft.model = next
-        // Another account waits for the next message, because taking over a conversation is a step of its own.
+        // Compare with the saved choice. The last session may still belong to a different account.
         saving?.cancel()
-        if (edit == null && next.instanceId == shell?.providerInstanceId && next != saved) saving = graph.scope.launch(Dispatchers.Main) {
+        if (edit == null && next.instanceId == saved?.instanceId && next != saved) saving = graph.scope.launch(Dispatchers.Main) {
             // A slider passes many levels, and only the last one is meant.
             delay(350)
             val done = attempt { connection.dispatch("thread.model-selection.set") { put("threadId", threadId); put("modelSelection", WireJson.encodeToJsonElement(ModelSelection.serializer(), next)) } }

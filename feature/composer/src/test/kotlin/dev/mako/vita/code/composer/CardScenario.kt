@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
@@ -57,7 +59,7 @@ internal abstract class CardTest(look: String = "") : WritingTest(look = look) {
 
     val now = NowState()
 
-    fun open(thread: String = Session, parts: String = "{}") = with(stage) {
+    fun open(thread: String = Session, parts: String = "{}", chip: String = "Opus 5.6") = with(stage) {
         mac.thread("t", thread, parts)
         show {
             Box(Modifier.fillMaxSize()) {
@@ -65,7 +67,7 @@ internal abstract class CardTest(look: String = "") : WritingTest(look = look) {
                 Box(Modifier.align(Alignment.BottomCenter)) { ChatDock(host.id, "t", host.thread("t"), now) }
             }
         }
-        until("the chip") { words().any { "Opus 5.6" in it } }; turn(400)
+        until("the chip") { words().any { chip in it } }; turn(400)
     }
 
     fun offer(favorites: String, vararg agents: String = arrayOf(claude, codex, neon)) { mac.config = offers(favorites, *agents); stage.turn(500) }
@@ -143,6 +145,44 @@ internal class ModelCardTest : CardTest() {
         finger(MotionEvent.ACTION_UP, to.x, to.y); turn(700); assertTrue(sees("Model: GPT-6.3-Astra"))
         finger("Claude Opus 5.6, 56% left", 2f, -60f); assertTrue("a finger that scrolls", sees("Model: GPT-6.3-Astra"))
         shut(); assertTrue("the message is still there", sees("Now the same for the settings page"))
+    }
+}
+
+/** Both instances offer the same model. Only the next message can switch the account. */
+internal class AccountSelectionTest : CardTest() {
+    private val work = StandInMac.provider("work", "codex", "Work CLI", """"models":[${model("astra", "GPT-6.3-Astra")}],${limits(36, 3)}""")
+    private val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"work"}"""
+
+    @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
+        offer("codex:astra work:astra", codex, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        card()
+        touched("GPT-6.3-Astra, Work CLI")
+        turn(700)
+        assertEquals("work", draft().model?.instanceId)
+        assertTrue("the live session must not change", saved().isEmpty())
+        shut()
+        type("Continue")
+        tap("Send")
+        until("delivered") { mac.asked("message.dispatch").isNotEmpty() }
+        val model = mac.asked("message.dispatch").single()["modelSelection"].obj()!!
+        assertEquals("work", model["instanceId"].str())
+        assertEquals("astra", model["model"].str())
+    }
+
+    @Test fun `a sign out while waiting returns the message without trying either account`() = with(stage) {
+        offer("codex:astra work:astra", codex, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val message = OutgoingMessage(text = "Continue", model = ModelSelection("work", "astra"), compactFirst = true)
+        val entry = wait { graph.outbox.send(host.id, "t", message, held = true) }
+        offer("codex:astra work:astra", codex, work.replace("\"authenticated\"", "\"unauthenticated\""))
+        until("sign out") { host.config.value?.providers?.last()?.auth?.status == "unauthenticated" }
+        wait { graph.outbox.hold(entry.id, false) }
+        until("delivery resolved") { graph.outbox.entries.value.none { it.id == entry.id } }
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+        assertEquals(message.text, draft().string)
+        assertEquals(message.model, draft().model)
+        assertEquals("Work CLI is signed out.", graph.outbox.refusalOf(entry.id))
     }
 }
 

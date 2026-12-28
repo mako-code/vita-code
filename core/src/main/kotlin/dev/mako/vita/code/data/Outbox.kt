@@ -340,9 +340,10 @@ class Outbox internal constructor(
      * Waits for a machine that is saved, connected and lets this phone act. A computer that was signed
      * out and comes back is a new connection, so the old one is not waited on.
      */
-    private suspend fun ready(environmentId: String): EnvironmentConnection = current(environmentId).flatMapLatest { machine ->
-        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes) { link, scopes ->
-            machine.takeIf { link == Link.Online && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
+    private suspend fun ready(entry: Outgoing): EnvironmentConnection = current(entry.environmentId).flatMapLatest { machine ->
+        val needsAccount = entry.message?.let { it.model != null || it.place != null } == true
+        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes, machine.configReady) { link, scopes, ready ->
+            machine.takeIf { link == Link.Online && (!needsAccount || ready) && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
         }
     }.filterNotNull().first()
 
@@ -354,7 +355,7 @@ class Outbox internal constructor(
                 entries.first { list -> list.none { it.id == next.id && it.held } }
                 continue
             }
-            val connection = ready(environmentId)
+            val connection = ready(next)
             if (next.seen != null && !confirm(connection, next, next.seen)) continue
             val open = next.message?.takeIf { it.place != null && (it.unsettled || it.model == null) }
             // It can still be taken back until then.
@@ -414,6 +415,7 @@ class Outbox internal constructor(
 
     private suspend fun dispatch(connection: EnvironmentConnection, entry: Outgoing, message: OutgoingMessage): JsonElement {
         val thread = connection.shell.value.threads[entry.threadId]
+        val selection = message.model?.let { checkedModel(connection, it, thread?.projectId ?: entry.projectId) }
         suspend fun command(step: String, type: String, fields: JsonObject) = connection.call(
             Dispatch,
             JsonObject(mapOf("type" to JsonPrimitive(type), "commandId" to JsonPrimitive(if (step.isEmpty()) entry.id else "${entry.id}:$step"), "threadId" to JsonPrimitive(entry.threadId)) + fields),
@@ -426,7 +428,7 @@ class Outbox internal constructor(
             command("interaction-mode", "thread.interaction-mode.set", buildJsonObject { put("interactionMode", interaction) })
         }
         val (files, records) = prepare(connection, entry, message)
-        val model = message.model?.let { normalized(connection, it) }
+        val model = selection?.invoke()
         if (message.compactFirst) {
             command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), model, SendMode.Queue, idleCompaction = "onReturn"))
         }
@@ -443,8 +445,9 @@ class Outbox internal constructor(
         // An old list can hide a thread that an earlier attempt already started.
         connection.shell.first { it.live }
         if (entry.threadId in connection.shell.value.threads) return null
-        val (files, records) = prepare(connection, entry, message)
         val model = message.model ?: throw UploadRefusedException(DraftNote.Kind.NoModel)
+        val selection = checkedModel(connection, model, place.projectId)
+        val (files, records) = prepare(connection, entry, message)
         val workspace = resolvePullRequest(connection, switched(connection, place))
         val group = place.group?.takeIf { offered(entry.environmentId).threadGroupsEnabled }
             ?.current(connection.shell.value.threads.values)
@@ -453,7 +456,7 @@ class Outbox internal constructor(
             Launch,
             launchFields(
                 entry.id, entry.threadId, message.messageId, destination, seed(message),
-                wireText(withAttachmentPrompt(trimMessage(message.text), files.isNotEmpty())), files, records, normalized(connection, model),
+                wireText(withAttachmentPrompt(trimMessage(message.text), files.isNotEmpty())), files, records, selection(),
                 message.runtimeMode ?: connection.config.filterNotNull().first().defaultRuntimeMode(place.projectId), if (message.plan) "plan" else "default",
             ),
         )
@@ -537,8 +540,21 @@ class Outbox internal constructor(
         return stored to rebindRecords(message.records, ids)
     }
 
-    private fun normalized(connection: EnvironmentConnection, model: ModelSelection): ModelSelection =
-        connection.config.value?.let { ModelCatalog.of(it, null, null).normalize(model) } ?: model
+    /** Check before changing modes or uploading. Recheck if the account changed during that work. */
+    private fun checkedModel(connection: EnvironmentConnection, model: ModelSelection, projectId: String?): () -> ModelSelection {
+        fun current(): ServerConfig {
+            if (!connection.configReady.value) throw IOException()
+            return connection.config.value ?: throw IOException()
+        }
+        fun check(config: ServerConfig): ModelSelection {
+            val catalog = ModelCatalog.of(config, projectId, null)
+            catalog.problem(model)?.let { throw UploadRefusedException(it) }
+            return catalog.normalize(model)
+        }
+        val before = current()
+        val chosen = check(before)
+        return { current().let { if (it === before) chosen else check(it) } }
+    }
 
     private fun seed(message: OutgoingMessage) = titleSeed(message.text, message.files.map { Attachment(if (it.image) "image" else "file", it.id, it.name, it.mimeType, it.sizeBytes) })
 
