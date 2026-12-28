@@ -534,7 +534,10 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         texts = replies
         gaps.forEach { lines += Line.Earlier("gap:${it.seamItemId}", it.seamItemId) }
         // One that goes out again takes its place.
-        if (since == null && around.unsent.isEmpty()) lastAsked(turns)?.takeIf { it.outcome == FeedTurn.Outcome.Failed && it.prompt != null }?.let { lines += Line.Again("again", it.id) }
+        if (since == null && around.unsent.isEmpty()) {
+            val turn = lastAsked(turns)
+            if (turn?.outcome == FeedTurn.Outcome.Failed && turn.messagesToRetry(lines) != null) lines += Line.Again("again", turn.id)
+        }
         // A message on its way takes it along already.
         if (state.mergeWaits && around.unsent.isEmpty()) lines += Line.Merged("merged")
 

@@ -92,14 +92,25 @@ internal class LastAsked(val messages: List<FeedEntry.Message>, val point: Rewin
 /** The turn that ended last, if the user began it. */
 internal fun lastAsked(turns: List<FeedTurn>): FeedTurn? = turns.lastOrNull { it.byUser || it.answer != null }?.takeIf { it.byUser && it.over }
 
+/** The same messages must be available when offering a retry and when taking it. */
+internal fun FeedTurn.messagesToRetry(lines: List<Line>): List<FeedEntry.Message>? {
+    val first = prompt ?: return null
+    // What was sent while it worked belongs to it.
+    val sent = lines.mapNotNull { line ->
+        (line as? Line.Sent)?.takeIf { it.pending == null && it.attribution == null && it.guest == null && it.message.runId in runs }?.message
+    }
+    if (sent.firstOrNull()?.id == first.id) return sent
+    // The summary replaces a bare /compact. Never append other messages to that command.
+    if (outcome != FeedTurn.Outcome.Failed || sent.isNotEmpty()) return null
+    return if (first.asksToCompact && first.idleCompaction == null && first.row?.visibility == "local") listOf(first) else null
+}
+
 /** What can be tried again where [run] ends. Null when that is not the last thing the user asked for, or while anything goes on. */
 internal fun ThreadHost.triesAgain(view: FeedView, run: String?): LastAsked? {
     val turn = lastAsked(view.turns)?.takeIf { run in it.runs } ?: return null
     val state = states.value
     if (state.activeRun != null || !may(Scope.OrchestrationOperate)) return null
-    // What was sent while it worked belongs to it.
-    val sent = view.lines.mapNotNull { line -> (line as? Line.Sent)?.takeIf { it.pending == null && it.attribution == null && it.guest == null && it.message.runId in turn.runs }?.message }
-    if (sent.firstOrNull()?.id != turn.prompt?.id) return null
+    val sent = turn.messagesToRetry(view.lines) ?: return null
     val point = state.rewindBefore(sent.first().id)
     return if (point == null && turn.outcome != FeedTurn.Outcome.Failed) null else LastAsked(sent, point)
 }
