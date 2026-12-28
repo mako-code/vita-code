@@ -237,6 +237,10 @@ class EffortPanelTest {
         levels = listOf(EffortLevel("a", "Automatic"))
         room.frames(3)
         assertTrue("one level has a scene and no slider", height > 0 && node() == null)
+        assertTrue("the fixed choice is still announced", room.root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).any {
+            it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf("Effort") &&
+                it.config.getOrNull(SemanticsProperties.StateDescription) == "Automatic"
+        })
         levels = List(8) { EffortLevel("$it", "Level $it") }
         room.frames(3)
         assertEquals(7f, node()!!.config[SemanticsProperties.ProgressBarRangeInfo].range.endInclusive)

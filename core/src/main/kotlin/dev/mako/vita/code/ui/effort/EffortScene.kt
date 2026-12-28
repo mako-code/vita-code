@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -195,7 +197,13 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
                 }
             }
         }.padding(start = 24.dp, top = top, end = 24.dp, bottom = if (compact) 2.dp else 10.dp)
-            .clearAndSetSemantics { },
+            .clearAndSetSemantics {
+                // With more than one choice the slider already announces its name and value.
+                state.levels.singleOrNull()?.let { only ->
+                    contentDescription = label
+                    stateDescription = only.name
+                }
+            },
     ) {
         Text(label, Vita.type.small, Modifier.fillMaxWidth(width), color = colors.muted, maxLines = if (inline) 2 else 1)
         // Measure the names once. Crossing a level only moves the two visible labels. Their
@@ -218,7 +226,7 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
         ) { names, bounds ->
             val rows = names.map { it.measure(bounds) }
             val height = rows.maxOf { it.height }
-            layout(bounds.maxWidth, height) {
+            layout(rows.maxOf { it.width }, height) {
                 val at = if (state.still || !awake) state.index.toFloat() else roll.at
                 for (i in at.toInt()..minOf(at.toInt() + 1, rows.lastIndex)) {
                     val offset = i - at
