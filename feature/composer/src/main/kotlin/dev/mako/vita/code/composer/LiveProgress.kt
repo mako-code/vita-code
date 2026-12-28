@@ -93,8 +93,18 @@ internal fun LiveProgress(
                 if (working) WorkSign(on = ground) else LiveSign(if (line.kind == NowLine.Kind.Trouble) LiveKind.Trouble else LiveKind.Waits)
                 Text(heading, Vita.type.tiny, Modifier.weight(1f, fill = false), color = accent, maxLines = 1)
                 Icon(Icons.Next, size = 12.dp, color = accent)
-                if (queued > 0) Text(pluralStringResource(R.plurals.composer_queued, queued, queued), Vita.type.small,
-                    Modifier.weight(1f, fill = false), color = colors.muted, maxLines = 1)
+                if (queued > 0) {
+                    val label = pluralStringResource(R.plurals.composer_queued, queued, queued)
+                    if (steps != null || largeText) {
+                        Row(
+                            Modifier.clearAndSetSemantics { contentDescription = label },
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Icon(Icons.Queue, size = 15.dp, color = colors.muted)
+                            BasicText(queued.toString(), style = Vita.type.tiny.copy(color = colors.muted), maxLines = 1)
+                        }
+                    } else Text(label, Vita.type.small, Modifier.weight(1f, fill = false), color = colors.muted, maxLines = 1)
+                }
             }
             val lines = if (small) 1 else 2
             val style = Vita.type.row.hyphenated().copy(color = colors.ink)

@@ -36,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -929,8 +930,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                     facts.approvals.any { it.request?.responseCapability?.get("supportsFeedback").bool() == true } -> stringResource(R.string.composer_say_why_not)
                     facts.approvals.isNotEmpty() -> stringResource(R.string.composer_decline_and_say_what_to_do_instead)
                     edit != null -> stringResource(R.string.composer_queued_message)
-                    control.running -> stringResource(R.string.composer_add_something_while_it_works)
-                    facts.hasRuns -> stringResource(R.string.composer_reply)
+                    control.running && LocalDensity.current.fontScale < 1.5f -> stringResource(R.string.composer_add_something_while_it_works)
+                    control.running || facts.hasRuns -> stringResource(R.string.composer_reply)
                     else -> stringResource(R.string.composer_ask_anything)
                 },
                 commands = commands,

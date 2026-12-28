@@ -74,7 +74,7 @@ internal class NarrowAgentsButtonTest : WritingTest(look = "+w320dp-h640dp,2") {
         val now = NowState().apply { agents = DockAgents(12, 11) }
         mac.thread("t", parts = "{${StandInMac.Running}}")
         dock(host.id, host.thread("t"), now)
-        until("the field") { sees("Add something while it works") }; turn(700); shot("agents-narrow")
+        until("the field during a live run") { sees("Reply") && sees("Stop") }; turn(700); shot("agents-narrow")
         fun apart() {
             val controls = listOf("Add photos or files", "Model:", "Agents, ").map(::place)
             controls.zipWithNext().forEach { (one, next) -> assertTrue("$one before $next", one.right <= next.left + 1) }

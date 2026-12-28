@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.ui.Icon
@@ -179,15 +180,16 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
 
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val name = measurables[0].maxIntrinsicWidth(Constraints.Infinity)
-        val whole = maxIntrinsicWidth(measurables, Constraints.Infinity) - sides()
+        val effort = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
+        val whole = name + gap(effort) + effort
         val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - sides()).coerceAtLeast(0) else Constraints.Infinity
         // Both are measured whether they are shown or not. Asking one for its width and then leaving it out would ask for another pass, forever.
         val first = measurables[0].measure(Constraints(maxWidth = room))
-        val second = measurables[1].measure(Constraints())
+        val second = measurables[1].measure(if (alone) Constraints(maxWidth = room) else Constraints())
         rest.fits = whole <= room
         rest.over = 0
         // Two letters and dots name nothing. The sign says more.
-        if (room < minOf(if (alone) second.width else name, NameLeast.roundToPx())) return layout(0, first.height) {}
+        if (room < minOf(if (alone) effort else name, NameLeast.roundToPx())) return layout(0, first.height) {}
         if (alone && !rest.fits) return layout(minOf(second.width, room) + sides(), second.height) { second.placeRelative(lead(), 0) }
         val width = lerp(first.width, whole, rest.seen)
         rest.over = (width - room).coerceAtLeast(0)
@@ -202,7 +204,7 @@ private class NameAndWordPolicy(private val rest: Fits, private val alone: Boole
 }
 
 /** Less of a name than this is not shown. */
-private val NameLeast = 44.dp
+private val NameLeast = 44.sp
 
 /** The model that answers and how hard it thinks, which is left out where there is no room for both. */
 @Composable

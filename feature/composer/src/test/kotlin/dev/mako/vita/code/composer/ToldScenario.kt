@@ -98,6 +98,17 @@ internal class ToldSmallLargeTest : ToldLook("+w320dp-h640dp,2.0,light") {
             val count = "${total - 1}/$total"
             assertTrue("The whole count $count must fit in the button", entireTextVisible(count))
         }
+
+        mac.thread("t", parts = line(Waiting("r2", "Check the APK"), Waiting("r3", "Count the warnings")))
+        until("the two queued messages are shown") { film.now.queued == 2 }
+        turn(500)
+        shot("steps-queued")
+        assertTrue("Show the queue count without an ellipsis", "2" in words())
+        assertTrue("Speak what it counts", spoken().any { "2 queued" in it })
+        assertTrue("The progress count stays intact", entireTextVisible("124/125"))
+        assertTrue("The field has a short prompt", sees("Reply"))
+        assertTrue("The model is named for accessibility", spoken().any { "Model: Model One" in it })
+        assertFalse("The name would fit only one letter", "Model One" in words())
     }
 }
 
