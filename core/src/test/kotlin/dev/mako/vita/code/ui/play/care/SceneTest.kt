@@ -26,6 +26,7 @@ import dev.mako.vita.code.ui.theme.vitaColors
 import dev.mako.vita.code.ui.theme.waveLook
 import dev.mako.vita.protocol.play.Finds
 import dev.mako.vita.protocol.play.WearId
+import java.nio.IntBuffer
 import kotlin.math.abs
 import kotlin.math.sin
 import org.junit.Assert.assertEquals
@@ -46,6 +47,7 @@ class SceneTest {
     private val room = Bitmap.createBitmap(Wide, Tall, Bitmap.Config.ARGB_8888)
     private val paper = Canvas(room)
     private val pixels = IntArray(Wide * Tall)
+    private val raw = IntBuffer.wrap(pixels)
     private val pen = Pen()
 
     @Test
@@ -78,7 +80,9 @@ class SceneTest {
         val form = look.stage.toFloat()
         pen.sceneBehind(paper, shades, pet, mood, x, Y, 1f, 1f, mood.side, look, form)
         pen.sceneBefore(paper, shades, pet, mood, x, Y, 1f, 1f, mood.side, look, form)
-        room.getPixels(pixels, 0, Wide, 0, 0, Wide, Tall)
+        // Bounds only need alpha. Copy the native ARGB_8888 buffer without converting every color.
+        raw.rewind()
+        room.copyPixelsToBuffer(raw)
         for (y in 0 until Y.toInt() - 1) for (x in 0 until Wide) if (pixels[y * Wide + x] ushr 24 > 150) {
             left = maxOf(left, X.toInt() - x)
             right = maxOf(right, x + 1 - X.toInt())
@@ -278,6 +282,8 @@ class SceneTest {
                 if (shut) mood.begin(Habit(Occasion.Alone, Act.Bask))
                 repeat(96) { mood.step(Each) }
                 Reach().sees(pet, look, mood)
+                // Compare the original unpremultiplied colors for the eye detail.
+                room.getPixels(pixels, 0, Wide, 0, 0, Wide, Tall)
                 return pixels.copyOf()
             }
             fun apart(one: IntArray, other: IntArray) = one.indices.count { at -> listOf(0, 8, 16).any { abs((one[at] shr it and 255) - (other[at] shr it and 255)) > 24 } }
