@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">请在设置中选择用于朗读的声音。</string>
     <string name="thread_quote_action">引用</string>
     <string name="thread_read_from_here">从这里朗读</string>
-    <string name="thread_your_next_message_hands_this_conversation">你的下一条消息会将此对话移交给 %1$s。</string>
+    <string name="thread_next_message_to">下一条消息将发送给 %1$s。</string>
     <string name="thread_merge_waits">一个分叉已汇报。智能体会随你的下一条消息一起读取。</string>
     <string name="thread_show_fewer_agents">收起部分智能体</string>
     <string name="thread_jump_to_latest">跳到最新</string>

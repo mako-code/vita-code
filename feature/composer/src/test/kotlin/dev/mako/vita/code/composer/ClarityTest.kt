@@ -178,7 +178,7 @@ internal class ClaritySettingsTest : WritingTest() {
         mac.thread("t", """{"modelSelection":{"instanceId":"claude","model":"opus"},"providerInstanceId":"claude","runtimeMode":"approval-required"}""", "{${StandInMac.Finished}}")
         thread(host, "t"); until("the chip") { sees("Model: Claude Opus 5.6") }; turn(400)
         fun card() { tap("Model: ", exact = false); until("the card") { sees("All models") }; turn(700) }
-        card(); assertTrue(sees("Changes apply from your next message on, not to the current run.")); assertFalse(sees("Reset overrides"))
+        card(); assertTrue(sees("Changes start with your next message.")); assertFalse(sees("Reset overrides"))
         assertTrue("whose account and which computer", sees("Claude · ${host.saved.label}"))
         assertTrue(place("What the agent may do").top < place("Plan first").top)
         val still = place("Plan first"); tap("Plan first"); turn(300); assertEquals(true, draft().plan)

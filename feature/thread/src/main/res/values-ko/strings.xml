@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">설정에서 소리 내어 읽기용 음성을 선택하세요.</string>
     <string name="thread_quote_action">인용</string>
     <string name="thread_read_from_here">여기부터 읽기</string>
-    <string name="thread_your_next_message_hands_this_conversation">다음 메시지를 보내면 이 대화가 %1$s(으)로 넘어갑니다.</string>
+    <string name="thread_next_message_to">다음 메시지는 %1$s에 전송됩니다.</string>
     <string name="thread_merge_waits">포크에서 보고가 왔습니다. 에이전트가 다음 메시지와 함께 읽습니다.</string>
     <string name="thread_show_fewer_agents">에이전트 간략히 보기</string>
     <string name="thread_jump_to_latest">최신으로 이동</string>

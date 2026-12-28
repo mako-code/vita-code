@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">設定で読み上げ用の音声を選択してください。</string>
     <string name="thread_quote_action">引用</string>
     <string name="thread_read_from_here">ここから読み上げ</string>
-    <string name="thread_your_next_message_hands_this_conversation">次のメッセージで、この会話を %1$s に引き継ぎます。</string>
+    <string name="thread_next_message_to">次のメッセージは %1$s に送信されます。</string>
     <string name="thread_merge_waits">フォークから報告がありました。エージェントは次のメッセージと一緒に読みます。</string>
     <string name="thread_show_fewer_agents">エージェントの表示を減らす</string>
     <string name="thread_jump_to_latest">最新へ移動</string>

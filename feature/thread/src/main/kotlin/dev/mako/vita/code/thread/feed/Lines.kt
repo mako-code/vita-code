@@ -14,6 +14,7 @@ import dev.mako.vita.protocol.FileQuote
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.MessageAttribution
+import dev.mako.vita.protocol.ModelSwitch
 import dev.mako.vita.protocol.TaskList
 import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ToolCallVisibility
@@ -67,7 +68,7 @@ internal sealed interface Line {
     data class Template(override val key: String, val messageId: String, val template: ArtifactTemplate) : Line
 
     /** The next message goes to another agent, named [to], which gets this conversation handed over. */
-    data class Handover(override val key: String, val to: String) : Line
+    data class Handover(override val key: String, val change: ModelSwitch) : Line
 
     /** A fork gave back what it knows, and the next message takes it along. */
     data class Merged(override val key: String) : Line

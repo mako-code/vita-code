@@ -10,7 +10,7 @@
     <string name="composer_recent_models">Senaste</string>
     <string name="composer_other_models">Andra modeller</string>
     <string name="composer_applies_task">Ändringar gäller den här uppgiften.</string>
-    <string name="composer_applies_next">Ändringar gäller från ditt nästa meddelande, inte för den pågående körningen.</string>
+    <string name="composer_applies_next">Gäller från nästa meddelande.</string>
     <string name="composer_applies_queued">Modellalternativen gäller det här köade meddelandet. Behörigheter och planering gäller från ditt nästa meddelande.</string>
     <string name="composer_reset_overrides">Återställ</string>
     <string name="composer_changed_from">Ändrat från %1$s</string>

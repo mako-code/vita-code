@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Wähle in den Einstellungen eine Stimme zum Vorlesen.</string>
     <string name="thread_quote_action">Zitieren</string>
     <string name="thread_read_from_here">Ab hier vorlesen</string>
-    <string name="thread_your_next_message_hands_this_conversation">Deine nächste Nachricht übergibt diese Unterhaltung an %1$s.</string>
+    <string name="thread_next_message_to">Deine nächste Nachricht geht an %1$s.</string>
     <string name="thread_merge_waits">Ein Fork hat berichtet. Der Agent liest den Bericht mit deiner nächsten Nachricht.</string>
     <string name="thread_show_fewer_agents">Weniger Agenten anzeigen</string>
     <string name="thread_jump_to_latest">Zum Neuesten springen</string>

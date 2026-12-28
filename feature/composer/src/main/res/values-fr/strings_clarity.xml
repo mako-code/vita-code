@@ -10,7 +10,7 @@
     <string name="composer_recent_models">Récents</string>
     <string name="composer_other_models">Autres modèles</string>
     <string name="composer_applies_task">Les modifications s’appliquent à cette tâche.</string>
-    <string name="composer_applies_next">Les modifications s’appliquent à partir de votre prochain message, pas à l’exécution en cours.</string>
+    <string name="composer_applies_next">Dès votre prochain message.</string>
     <string name="composer_applies_queued">Les options du modèle s’appliquent à ce message en file d’attente. Les autorisations et la planification s’appliquent à partir de votre prochain message.</string>
     <string name="composer_reset_overrides">Réinitialiser</string>
     <string name="composer_changed_from">Avant : %1$s</string>

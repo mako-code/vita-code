@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Välj en röst för uppläsning i Inställningar.</string>
     <string name="thread_quote_action">Citera</string>
     <string name="thread_read_from_here">Läs upp härifrån</string>
-    <string name="thread_your_next_message_hands_this_conversation">Ditt nästa meddelande lämnar över konversationen till %1$s.</string>
+    <string name="thread_next_message_to">Ditt nästa meddelande går till %1$s.</string>
     <string name="thread_merge_waits">En fork har rapporterat. Agenten läser det med ditt nästa meddelande.</string>
     <string name="thread_show_fewer_agents">Visa färre agenter</string>
     <string name="thread_jump_to_latest">Gå till det senaste</string>

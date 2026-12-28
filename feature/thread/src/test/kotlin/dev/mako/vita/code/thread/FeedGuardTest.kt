@@ -119,7 +119,7 @@ class FeedGuardTest {
         guard.begin { restarts++ }
         ahead = Ahead()
         list = LazyListState(0, 0, ahead)
-        val lines = List(10) { Line.Handover(if (it == at) "bad" else "row $it", "") }
+        val lines = List(10) { Line.Merged(if (it == at) "bad" else "row $it") }
         controller.get().setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 LazyColumn(Modifier.fillMaxWidth().height(400.dp).guardedBy(guard), list) {

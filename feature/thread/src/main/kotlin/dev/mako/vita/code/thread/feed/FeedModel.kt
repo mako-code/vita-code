@@ -55,9 +55,8 @@ import dev.mako.vita.protocol.feedRun
 import dev.mako.vita.protocol.foldHiding
 import dev.mako.vita.protocol.foldTurns
 import dev.mako.vita.protocol.folds
-import dev.mako.vita.protocol.formatModelSlugName
 import dev.mako.vita.protocol.goingWords
-import dev.mako.vita.protocol.handsOverTo
+import dev.mako.vita.protocol.handoffTo
 import dev.mako.vita.protocol.mergeWaits
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.presentThreadFeed
@@ -115,12 +114,7 @@ internal data class Opened(
     val allUnfolded: Boolean = false,
 )
 
-private data class NextAgent(val model: ModelSelection, val providers: List<ServerProvider>) {
-    val name: String get() {
-        val provider = providers.find { it.instanceId == model.instanceId }
-        return provider?.models?.find { it.slug == model.model }?.let { it.shortName ?: it.name } ?: formatModelSlugName(model.model)
-    }
-}
+private data class NextAgent(val model: ModelSelection, val providers: List<ServerProvider>)
 
 /** What the lines depend on besides the conversation itself. */
 private data class Around(
@@ -556,7 +550,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         state.thread["guestShare"].obj()?.get("messages").arr()?.mapNotNull { it.obj() }?.filter { it["status"].str() == "pending" }
             ?.forEach { lines += Line.Guest("guest:${it["id"].str()}", it) }
         around.next?.let { next ->
-            if (state.handsOverTo(next.model, next.providers)) lines += Line.Handover("handover", next.name)
+            state.handoffTo(next.model, next.providers)?.let { lines += Line.Handover("handover", it) }
         }
 
         // Lazy lists require unique keys. Use the same index to detect duplicates and carry

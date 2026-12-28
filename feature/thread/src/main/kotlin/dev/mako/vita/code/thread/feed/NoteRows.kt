@@ -173,21 +173,24 @@ internal fun handoffSide(config: ServerConfig?, instance: String?, model: String
     return HandoffSide(shown ?: account ?: instance ?: say(R.string.thread_another_agent), AgentSign.of(provider?.driver ?: instance), account)
 }
 
+/** Keep the same destination before sending and in the history. Mention an unchanged model only once. */
+internal fun handoffTarget(config: ServerConfig?, change: ModelSwitch): String {
+    val (from, to) = change
+    val side = handoffSide(config, to.instanceId, to.model)
+    return when {
+        side.account == null -> side.name
+        from.model == to.model || side.account == side.name -> side.account
+        else -> "${side.account} · ${side.name}"
+    }
+}
+
 internal fun switchLabel(config: ServerConfig?, change: ModelSwitch): String? {
     val (from, to) = change
+    if (from.instanceId != to.instanceId) return say(R.string.thread_now_with, handoffTarget(config, change))
     val provider = config?.providers?.find { it.instanceId == to.instanceId }
     val model = provider?.models?.find { it.slug == to.model }
     val name = model?.name ?: formatModelSlugName(to.model)
     return when {
-        from.instanceId != to.instanceId -> {
-            val account = provider?.let { config.accountName(it) }
-            val target = when {
-                account == null -> name
-                from.model == to.model || name == account -> account
-                else -> "$account · $name"
-            }
-            say(R.string.thread_now_with, target)
-        }
         from.model != to.model -> say(R.string.thread_now_with, name)
         change.effortChanged(model?.options) -> say(R.string.thread_effort_changed_for, name)
         else -> null

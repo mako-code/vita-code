@@ -25,6 +25,7 @@ import dev.mako.vita.protocol.WorkflowRun
 import dev.mako.vita.protocol.WorkflowSnapshot
 import dev.mako.vita.protocol.WorkflowSummary
 import dev.mako.vita.protocol.buildThreadFeed
+import dev.mako.vita.protocol.handoffTo
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +75,23 @@ class ChatDetailsTest {
         assertEquals("Effort changed for GPT-6.3-Astra", switchLabel(config, ModelSwitch(before, after.copy(instanceId = "codex"))))
         val other = after.copy(options = Json.parseToJsonElement("""{"fastMode":false,"reasoningEffort":"high"}"""))
         assertNull(switchLabel(config, ModelSwitch(after, other)))
+    }
+
+    @Test fun `the next message names the destination before sending and skips rolled back switches`() {
+        val own = ServerProvider("codex", driver = "codex", displayName = "Codex")
+        val work = own.copy(instanceId = "work", displayName = "Work CLI", models = listOf(ServerModel("astra", "GPT-6.3-Astra")))
+        val config = ServerConfig(listOf(own, work))
+        val failed = Run("r1", 1, "failed", requestedAt = 1, startedAt = 2, modelSelection = ModelSelection("codex", "astra"))
+        val target = ModelSelection("work", "astra")
+        val undone = failed.copy(id = "r2", status = "rolled_back", modelSelection = target)
+        val error = TurnItem("e", "error", "t", "r1", ordinal = 2, status = "failed", updatedAt = 3)
+        val state = ThreadState(runs = listOf(failed, undone), items = listOf(error))
+        val switch = checkNotNull(state.handoffTo(target, config.providers))
+        assertEquals("Work CLI", handoffTarget(config, switch))
+        assertEquals("Work CLI · GPT-6.3-Astra", handoffTarget(config, switch.copy(from = ModelSelection("codex", "other"))))
+        assertNull(state.handoffTo(checkNotNull(failed.modelSelection), config.providers))
+        assertNull(state.copy(items = emptyList()).handoffTo(target, config.providers))
+        assertNull(state.handoffTo(target, config.providers.map { it.copy(continuation = "shared") }))
     }
 
     @Test fun `a failure belongs to the account that ran the turn even after switching`() {

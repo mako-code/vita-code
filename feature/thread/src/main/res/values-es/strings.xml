@@ -209,7 +209,7 @@
     <string name="thread_choose_a_voice_for_reading_aloud">Elige en Ajustes una voz para leer en voz alta.</string>
     <string name="thread_quote_action">Citar</string>
     <string name="thread_read_from_here">Leer desde aquí</string>
-    <string name="thread_your_next_message_hands_this_conversation">Tu próximo mensaje traspasa esta conversación a %1$s.</string>
+    <string name="thread_next_message_to">Tu próximo mensaje se enviará a %1$s.</string>
     <string name="thread_merge_waits">Una bifurcación ha informado. El agente lo leerá con tu próximo mensaje.</string>
     <string name="thread_show_fewer_agents">Mostrar menos agentes</string>
     <string name="thread_jump_to_latest">Ir a lo último</string>

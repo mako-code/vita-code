@@ -10,7 +10,7 @@
     <string name="composer_recent_models">Zuletzt verwendet</string>
     <string name="composer_other_models">Weitere Modelle</string>
     <string name="composer_applies_task">Änderungen gelten für diese Aufgabe.</string>
-    <string name="composer_applies_next">Änderungen gelten ab deiner nächsten Nachricht, nicht für den aktuellen Lauf.</string>
+    <string name="composer_applies_next">Gilt ab deiner nächsten Nachricht.</string>
     <string name="composer_applies_queued">Modelloptionen gelten für diese eingereihte Nachricht. Berechtigungen und Planung gelten ab deiner nächsten Nachricht.</string>
     <string name="composer_reset_overrides">Zurücksetzen</string>
     <string name="composer_changed_from">Geändert von %1$s</string>
