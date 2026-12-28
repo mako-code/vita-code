@@ -417,12 +417,14 @@ fun <S> StageHost(stage: Stage<S>, root: @Composable (covered: () -> Boolean) ->
     CompositionLocalProvider(LocalTouched provides stage.touched) { Box((if (overlay) Modifier.fillMaxSize() else Modifier.fillMaxSize().background(ground)).onPlaced { stage.touched.stage = it }) {
         Box(Modifier.fillMaxSize().beneath(stage, 0).behindPlaces(stage.dock)) {
             val outer = LocalCovered.current
-            val covered = remember(stage, outer) { { outer() || stage.layers.any { it.covers } } }
+            // The page below only needs the visibility change. The wave still follows every frame.
+            val hidden by remember(stage) { derivedStateOf { stage.layers.any { it.covers } } }
+            val covered = remember(stage, outer) { { outer() || hidden } }
             val rootWave = remember(stage) {
                 { waveVisibility(1f, stage.layers.firstOrNull { !it.floats }?.cover ?: 0f) }
             }
             CompositionLocalProvider(LocalDockHeight provides stage.dock, LocalCovered provides covered, LocalWaveVisibility provides rootWave) {
-                Solid({ !stage.dock.dims && !stage.yields(0) }) { root { stage.layers.any { it.covers } } }
+                Solid({ !stage.dock.dims && !stage.yields(0) }) { root { hidden } }
                 Silent(stage.dock)
             }
         }
