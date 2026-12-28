@@ -163,11 +163,18 @@ internal class AccountSelectionTest : CardTest() {
         offer("codex:astra managed:astra", codex, chat, work)
         open(row, failed, "GPT-6.3-Astra")
         until("limit") { sees("Codex reached its limit") }
+        keyboard(true)
+        turn(350)
         card()
         assertTrue(sees("GPT-6.3-Astra, ChatGPT - Work"))
         touched("GPT-6.3-Astra, Work CLI, 64% left")
         turn(700)
         assertEquals("work", draft().model?.instanceId)
+        val bar = place("Reasoning")
+        finger(MotionEvent.ACTION_DOWN, bar.right - 20f, bar.center.y)
+        turn(20)
+        finger(MotionEvent.ACTION_UP, bar.right - 20f, bar.center.y)
+        turn(500)
         assertTrue("the live session must not change", saved().isEmpty())
         shut()
         type("Continue")
@@ -180,6 +187,7 @@ internal class AccountSelectionTest : CardTest() {
         val model = sent["modelSelection"].obj()!!
         assertEquals("work", model["instanceId"].str())
         assertEquals("astra", model["model"].str())
+        assertEquals("max", model["options"].arr()!!.first { it.obj()!!["id"].str() == "effort" }.obj()!!["value"].str())
     }
 
     @Test fun `a sign out while waiting returns the message without trying either account`() = with(stage) {
@@ -195,6 +203,28 @@ internal class AccountSelectionTest : CardTest() {
         assertEquals(message.text, draft().string)
         assertEquals(message.model, draft().model)
         assertEquals("Work CLI is signed out.", graph.outbox.refusalOf(entry.id))
+    }
+
+    @Test fun `a sign out during compaction keeps the actual message on the phone`() = with(stage) {
+        offer("codex:astra work:astra", codex, work)
+        open(row, "{${StandInMac.Finished}}", "GPT-6.3-Astra")
+        val held = java.util.concurrent.CountDownLatch(1)
+        mac.answers["message.dispatch"] = {
+            if (it["text"].str() == "/compact") held.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            json("""{"sequence":2}""")
+        }
+        try {
+            val message = OutgoingMessage(text = "Continue", model = ModelSelection("work", "astra"), compactFirst = true)
+            val queued = wait { graph.outbox.send(host.id, "t", message) }
+            until("first compact command") { mac.asked("message.dispatch").isNotEmpty() }
+            offer("codex:astra work:astra", codex, work.replace("\"authenticated\"", "\"unauthenticated\""))
+            until("sign out") { host.config.value?.providers?.last()?.auth?.status == "unauthenticated" }
+            held.countDown()
+            until("delivery resolved") { graph.outbox.entries.value.none { it.id == queued.id } }
+            assertEquals(listOf("/compact"), mac.asked("message.dispatch").map { it["text"].str() })
+            assertEquals(message.text, draft().string)
+            assertEquals(message.model, draft().model)
+        } finally { held.countDown() }
     }
 }
 

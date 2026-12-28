@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -23,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +45,7 @@ import dev.mako.vita.code.ui.Haptics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -57,6 +61,7 @@ import dev.mako.vita.code.ui.dock.OverCard
 import dev.mako.vita.code.ui.dock.OverCardHost
 import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
+import dev.mako.vita.code.ui.effort.EffortSlider
 import dev.mako.vita.code.ui.effort.EffortState
 import dev.mako.vita.code.ui.effort.rememberEffortState
 import dev.mako.vita.code.ui.kit.BarRows
@@ -248,6 +253,7 @@ internal fun Modifier.slidesEffort(effort: Effort, onSliding: (Boolean) -> Unit)
 }
 
 /** The effort, the models to choose from, and what the agent may do. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun RunSettingsCard(
     catalog: ModelCatalog,
@@ -301,7 +307,12 @@ internal fun RunSettingsCard(
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
         ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = 12.dp), { why = it }, accountsOnly = singleModel) { why = null; onModel(it) }
         Hairline()
-        if (chooseAccount) EffortControls(effort, awake)
+        if (chooseAccount) {
+            val ime = WindowInsets.imeAnimationTarget
+            val density = LocalDensity.current
+            val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+            EffortControls(effort, awake, compact = typing)
+        }
         val others = remember(catalog, selection) { catalog.options(selection).filter { it.id != effort.option?.id } }
         val usual = remember(catalog, selection, defaults?.options) { if (defaults == null) emptyMap() else catalog.usualOptions(selection, defaults.options) }
         val changed = others.filter { it.differs(usual[it.id]) }.map { it.id }
@@ -343,15 +354,15 @@ private fun AppliesLine(words: String, onReset: (() -> Unit)?) = Beside(Modifier
 }
 
 @Composable
-private fun EffortControls(effort: Effort, awake: Boolean) {
-    EffortOf(effort, awake)
+private fun EffortControls(effort: Effort, awake: Boolean, compact: Boolean = false) {
+    EffortOf(effort, awake, compact)
     if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = Vita.colors.muted)
     if (effort.option != null) Hairline()
 }
 
 /** The effort scene. It goes on from one model to the next, and comes and goes only where one has no effort. The edge of the card goes after it. */
 @Composable
-private fun EffortOf(effort: Effort, awake: Boolean) {
+private fun EffortOf(effort: Effort, awake: Boolean, compact: Boolean) {
     val next = effort.takeIf { it.option != null }
     val last = remember { arrayOf(next) }
     if (next != null) last[0] = next
@@ -368,7 +379,22 @@ private fun EffortOf(effort: Effort, awake: Boolean) {
         }
     }
     val shown = next ?: last[0]?.takeIf { here } ?: return
-    Box(Modifier.graphicsLayer { alpha = seen.value.coerceIn(0f, 1f) }) { EffortPanel(shown.state, shown.option?.label.orEmpty(), awake = awake, enabled = next != null && !effort.locked) }
+    val label = shown.option?.label.orEmpty()
+    val enabled = next != null && !effort.locked
+    Box(Modifier.graphicsLayer { alpha = seen.value.coerceIn(0f, 1f) }) {
+        if (compact && shown.state.levels.size > 1) {
+            // With the keyboard open, keep the slider and its current value next to the accounts.
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, Vita.type.small, Modifier.weight(1f).padding(end = 8.dp), color = Vita.colors.muted, maxLines = 2)
+                    AnimatedContent(shown.state.level?.name.orEmpty(), transitionSpec = {
+                        HandedOver.come.togetherWith(HandedOver.leave).using(null)
+                    }, label = "effort") { Text(it, Vita.type.label, maxLines = 2) }
+                }
+                EffortSlider(shown.state, label, enabled = enabled)
+            }
+        } else EffortPanel(shown.state, label, awake = awake, enabled = enabled)
+    }
 }
 
 @Composable

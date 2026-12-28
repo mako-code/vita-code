@@ -63,6 +63,7 @@ import dev.mako.vita.code.data.QueuedChange
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.UploadRefusedException
 import dev.mako.vita.code.data.Uploads
+import dev.mako.vita.code.data.checkedModel
 import dev.mako.vita.code.data.followAsked
 import dev.mako.vita.code.data.followQuestions
 import dev.mako.vita.code.ui.Button
@@ -643,8 +644,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         val stopped = control.resumableRunId
         attempt {
             if (stopped != null) {
+                val selected = own.model?.let { connection.checkedModel(it, projectId) }
                 if (own.runtimeMode != null && own.runtimeMode != shell?.runtimeMode) connection.dispatch("thread.runtime-mode.set") { put("threadId", threadId); put("runtimeMode", mode) }
-                val fields = messageFields(UUID.randomUUID().toString(), "Continue where you left off.", emptyList(), emptyList(), own.model, null, continuationOf = stopped)
+                val fields = messageFields(UUID.randomUUID().toString(), "Continue where you left off.", emptyList(), emptyList(), selected?.invoke(), null, continuationOf = stopped)
                 connection.dispatch("message.dispatch") { put("threadId", threadId); fields.forEach { (name, value) -> put(name, value) } }
             }
             if (stopped == null || control.held) connection.dispatch("queue.resume") { put("threadId", threadId) }
@@ -660,6 +662,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         if (edit == null && next.instanceId == saved?.instanceId && next != saved) saving = graph.scope.launch(Dispatchers.Main) {
             // A slider passes many levels, and only the last one is meant.
             delay(350)
+            // Another device may already have selected a different account while the slider settled.
+            if (source.value.shell?.modelSelection != saved || own.model != next) return@launch
             val done = attempt { connection.dispatch("thread.model-selection.set") { put("threadId", threadId); put("modelSelection", WireJson.encodeToJsonElement(ModelSelection.serializer(), next)) } }
             if (!done) own.note(DraftNote.Kind.ModelNotSaved)
         }

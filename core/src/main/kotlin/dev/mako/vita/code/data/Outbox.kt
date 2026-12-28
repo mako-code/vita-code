@@ -147,6 +147,25 @@ private class VaultOutboxStore(private val vault: Vault) : OutboxStore {
 }
 
 /**
+ * Validate before changing modes or uploading. Read again at each dispatch, including after a
+ * compact command or a reconnect, without rebuilding the catalog when nothing has changed.
+ */
+fun EnvironmentConnection.checkedModel(model: ModelSelection, projectId: String?): () -> ModelSelection {
+    fun current(): ServerConfig {
+        if (!configReady.value) throw IOException()
+        return config.value ?: throw IOException()
+    }
+    fun check(config: ServerConfig): ModelSelection {
+        val catalog = ModelCatalog.of(config, projectId, null)
+        catalog.problem(model)?.let { throw UploadRefusedException(it) }
+        return catalog.normalize(model)
+    }
+    val before = current()
+    val chosen = check(before)
+    return { current().let { if (it === before) chosen else check(it) } }
+}
+
+/**
  * Work that must reach a server even if the phone is offline now. It is saved before anything is
  * sent, survives a restart, and keeps its command id on every attempt, which the server uses to
  * recognise a request whose reply was lost.
@@ -415,7 +434,7 @@ class Outbox internal constructor(
 
     private suspend fun dispatch(connection: EnvironmentConnection, entry: Outgoing, message: OutgoingMessage): JsonElement {
         val thread = connection.shell.value.threads[entry.threadId]
-        val selection = message.model?.let { checkedModel(connection, it, thread?.projectId ?: entry.projectId) }
+        val selection = message.model?.let { connection.checkedModel(it, thread?.projectId ?: entry.projectId) }
         suspend fun command(step: String, type: String, fields: JsonObject) = connection.call(
             Dispatch,
             JsonObject(mapOf("type" to JsonPrimitive(type), "commandId" to JsonPrimitive(if (step.isEmpty()) entry.id else "${entry.id}:$step"), "threadId" to JsonPrimitive(entry.threadId)) + fields),
@@ -428,14 +447,13 @@ class Outbox internal constructor(
             command("interaction-mode", "thread.interaction-mode.set", buildJsonObject { put("interactionMode", interaction) })
         }
         val (files, records) = prepare(connection, entry, message)
-        val model = selection?.invoke()
         if (message.compactFirst) {
-            command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), model, SendMode.Queue, idleCompaction = "onReturn"))
+            command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), selection?.invoke(), SendMode.Queue, idleCompaction = "onReturn"))
         }
         return command(
             "", "message.dispatch",
             messageFields(
-                message.messageId, wireText(withAttachmentPrompt(message.text, files.isNotEmpty())), files, records, model,
+                message.messageId, wireText(withAttachmentPrompt(message.text, files.isNotEmpty())), files, records, selection?.invoke(),
                 if (message.compactFirst) SendMode.Queue else message.mode, seed(message), message.freshSession,
             ),
         )
@@ -446,7 +464,7 @@ class Outbox internal constructor(
         connection.shell.first { it.live }
         if (entry.threadId in connection.shell.value.threads) return null
         val model = message.model ?: throw UploadRefusedException(DraftNote.Kind.NoModel)
-        val selection = checkedModel(connection, model, place.projectId)
+        val selection = connection.checkedModel(model, place.projectId)
         val (files, records) = prepare(connection, entry, message)
         val workspace = resolvePullRequest(connection, switched(connection, place))
         val group = place.group?.takeIf { offered(entry.environmentId).threadGroupsEnabled }
@@ -538,22 +556,6 @@ class Outbox internal constructor(
         }).obj()?.get("attachments") as? JsonArray ?: throw IOException(ComposerWords.current.picturesNotStored(connection.saved.label))
         val ids = message.files.zip(stored).mapNotNull { (file, result) -> result.obj()?.get("id").str()?.let { file.id to it } }.toMap()
         return stored to rebindRecords(message.records, ids)
-    }
-
-    /** Check before changing modes or uploading. Recheck if the account changed during that work. */
-    private fun checkedModel(connection: EnvironmentConnection, model: ModelSelection, projectId: String?): () -> ModelSelection {
-        fun current(): ServerConfig {
-            if (!connection.configReady.value) throw IOException()
-            return connection.config.value ?: throw IOException()
-        }
-        fun check(config: ServerConfig): ModelSelection {
-            val catalog = ModelCatalog.of(config, projectId, null)
-            catalog.problem(model)?.let { throw UploadRefusedException(it) }
-            return catalog.normalize(model)
-        }
-        val before = current()
-        val chosen = check(before)
-        return { current().let { if (it === before) chosen else check(it) } }
     }
 
     private fun seed(message: OutgoingMessage) = titleSeed(message.text, message.files.map { Attachment(if (it.image) "image" else "file", it.id, it.name, it.mimeType, it.sizeBytes) })
