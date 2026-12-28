@@ -13,6 +13,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -851,36 +852,34 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         // An approval of a child stands where this thread's own requests do.
         CompositionLocalProvider(LocalRequestPlace provides requests) { above() }
         if (offer != null) MoveOffer(offer, moving, online && may)
-        AnimatedVisibility(
-            answered && parent != null && first == null && !shape.slim,
-            enter = fadeIn(Springs.quick()) + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
-        ) {
+        DockNotices(shape, answered && parent != null && first == null, returnToChat = {
             val title = parent
             if (parentId != null && title != null) StatusLine(stringResource(R.string.composer_side_chat_of, title.ifBlank { stringResource(R.string.composer_thread) }), stringResource(R.string.composer_return), color = colors.ink, onDismiss = { answered = false }) {
                 answered = false
                 navigator.open(Route.Thread(connection.id, parentId, title))
             }
+        }) {
+            StatusLines(
+                facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
+                catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
+                keepsAll, shape.typing || !draft.blank, unseen.count { it.id in leaving.map { entry -> entry.id } } to online, connection.saved.label, feedback,
+                onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
+                onForceStop = {
+                    navigator.confirm(Language.resources.getString(R.string.composer_force_stop_the_agent), Language.resources.getString(R.string.composer_this_ends_its_processes_on_a_command, connection.saved.label), Language.resources.getString(R.string.composer_force_stop_2)) {
+                        scope.launch { attempt { connection.call("orchestration.forceStopThread", buildJsonObject { put("threadId", threadId); control.stopTarget?.let { put("runId", it) } }) } }
+                    }
+                },
+                onQueue = { openQueue() },
+                onEndEdit = { askToEndEdit() },
+                onMode = { own.runtimeMode = it },
+                onModel = { shape.settings.open(all = true) },
+                onGoal = { goal -> navigator.sheet { close -> GoalSheet(goal, provider?.driver, control.running, may, { scope.launch { command(it) } }, close) } },
+                onFeedbackDone = { feedback = null },
+                refused = refusedRun != null && !dismissed,
+                onBackgroundStop = if (canStopBackground && blocked != null) ({ askToStopBackground(blocked) }) else null,
+                onDismissRefusal = { dismissed = true },
+            )
         }
-        AnimatedVisibility(!shape.slim, enter = fadeIn() + expandVertically(Springs.spatial(), Alignment.Bottom), exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom)) { StatusLines(
-            facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
-            catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
-            keepsAll, shape.typing || !draft.blank, unseen.count { it.id in leaving.map { entry -> entry.id } } to online, connection.saved.label, feedback,
-            onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
-            onForceStop = {
-                navigator.confirm(Language.resources.getString(R.string.composer_force_stop_the_agent), Language.resources.getString(R.string.composer_this_ends_its_processes_on_a_command, connection.saved.label), Language.resources.getString(R.string.composer_force_stop_2)) {
-                    scope.launch { attempt { connection.call("orchestration.forceStopThread", buildJsonObject { put("threadId", threadId); control.stopTarget?.let { put("runId", it) } }) } }
-                }
-            },
-            onQueue = { openQueue() },
-            onEndEdit = { askToEndEdit() },
-            onMode = { own.runtimeMode = it },
-            onModel = { shape.settings.open(all = true) },
-            onGoal = { goal -> navigator.sheet { close -> GoalSheet(goal, provider?.driver, control.running, may, { scope.launch { command(it) } }, close) } },
-            onFeedbackDone = { feedback = null },
-            refused = refusedRun != null && !dismissed,
-            onBackgroundStop = if (canStopBackground && blocked != null) ({ askToStopBackground(blocked) }) else null,
-            onDismissRefusal = { dismissed = true },
-        ) }
 
         AnimatedContent(
             if (missing.value) "missing" else if (requestChat != null) null else first?.item?.id ?: if (facts.limit != null && !control.running) "limit" else null,
@@ -1000,6 +999,28 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             }
         }
     }
+}
+
+/** Shrinking the editor changes which notices fit. Observe that here so the
+ * editor itself does not have to compose a second time on the next frame. */
+@Composable
+private fun ColumnScope.DockNotices(
+    shape: DockShape,
+    showReturn: Boolean,
+    returnToChat: @Composable () -> Unit,
+    notices: @Composable () -> Unit,
+) {
+    val expanded = !shape.slim
+    AnimatedVisibility(
+        showReturn && expanded,
+        enter = fadeIn(Springs.quick()) + expandVertically(Springs.spatial(), Alignment.Bottom),
+        exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
+    ) { returnToChat() }
+    AnimatedVisibility(
+        expanded,
+        enter = fadeIn() + expandVertically(Springs.spatial(), Alignment.Bottom),
+        exit = fadeOut(Springs.quick()) + shrinkVertically(Springs.spatial(), Alignment.Bottom),
+    ) { notices() }
 }
 
 /** What happened to feedback about the agent itself. Both empty means it is on its way. */
