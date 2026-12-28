@@ -182,8 +182,6 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             draft.place = firstPlace(graph, route, draft, all)
             if (draft.place == null) asking = true else if (draft.place != kept) unsettled = draft.place
         }
-        // It was opened to write.
-        if (draft.place != null) runCatching { focus.requestFocus() }
     }
 
     val place = draft.place
@@ -545,6 +543,12 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
     )
     val ready = !starting && switching == null
     TaskCard(Help.of(draft, graph.smart, null).turn) { compact ->
+        // The card composes its field during measurement. Request focus from the same
+        // composition once the draft is ready, without reopening the keyboard on resize.
+        if (begun) LaunchedEffect(key) {
+            graph.drafts.awaitLoaded()
+            if (draft.place != null) focus.requestFocus()
+        }
         MessageComposer(
             draft, git, catalog, selection, null, mode, draft.plan == true,
             primary = if (draft.later != null) Primary.Later else if (online && draft.importing == 0) Primary.Send else Primary.Queue, idle = null, canSend = ready,
@@ -556,7 +560,12 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             primaryName = began?.let { stringResource(R.string.composer_plan_for, it) },
             task = TaskBox(rows, starts, compact, ready, destinationOf(project, place, isGit, status?.branch, defaultBranch, connection.saved.label)) {
                 Column(Modifier.noticeArea(reserveSetup = !compact).padding(top = 6.dp)) {
-                    if (compact) SetupLine(rows, ready)
+                    val (failures, hints) = draft.notes.partition { it.failure }
+                    if (failures.isNotEmpty() && !starting) NotStarted(failures.joinToString("\n\n") { it.text }) {
+                        draft.notes = hints
+                        runCatching { focus.requestFocus() }
+                    }
+                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, maxLines = Int.MAX_VALUE, onDismiss = { draft.notes = failures })
                     clone?.let { CloneLine(it, connection) { navigator.confirm(Language.resources.getString(R.string.composer_remove_2, project?.title.orEmpty()), Language.resources.getString(R.string.composer_it_leaves_the_project_list_files_that, connection.saved.label), Language.resources.getString(R.string.composer_remove_3)) { scope.launch { removeProject(connection, it.projectId); draft.place = null } } } }
                     if (group != null) {
                         val label = if (config?.threadGroupsEnabled == false) R.string.composer_group_off else R.string.composer_group_in
@@ -565,14 +574,9 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
                         }
                     }
                     if (lost && place == null) StatusLine(stringResource(R.string.composer_project_is_gone), color = Vita.colors.ink)
-                    val (failures, hints) = draft.notes.partition { it.failure }
-                    if (hints.isNotEmpty()) StatusLine(hints.joinToString("\n\n") { it.text }, color = Vita.colors.ink, urgent = true, maxLines = Int.MAX_VALUE, onDismiss = { draft.notes = failures })
-                    if (failures.isNotEmpty() && !starting) NotStarted(failures.joinToString("\n\n") { it.text }) {
-                        draft.notes = hints
-                        runCatching { focus.requestFocus() }
-                    }
                     if (!online) StatusLine(stringResource(R.string.composer_isnt_connected_the_task_is_sent_once, connection.saved.label))
                     else if (block != null && !starting && place != null && (must || catalog.providers.isNotEmpty())) StatusLine(block, color = Vita.colors.ink)
+                    if (compact) SetupLine(rows, ready)
                 }
             },
         )

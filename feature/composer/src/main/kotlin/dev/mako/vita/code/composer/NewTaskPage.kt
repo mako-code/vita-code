@@ -152,7 +152,7 @@ internal fun SetupLine(rows: List<SetupRow>, enabled: Boolean) {
     val scroll = rememberScrollState()
     Row(Modifier.fillMaxWidth().softEnds(colors.sheet, scroll, across = true).horizontalScroll(scroll).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         rows.forEachIndexed { index, row ->
-            if (index > 0) Text("·", Vita.type.label, color = colors.faint)
+            if (index > 0) Text("·", Vita.type.label, Modifier.clearAndSetSemantics { }, color = colors.faint)
             Row(
                 Modifier.namedPress("${row.name}: ${row.value}", enabled) { row.onClick() }.heightIn(min = 48.dp).padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

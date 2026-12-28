@@ -35,10 +35,13 @@ internal class CompactComposerTest : StandInTest(look = "2") {
     private val key = "task:refused"
     private val prompt = "Move the payment form to the new API"
 
-    private fun rejectedTask() = with(stage) {
+    private fun rejectedTask(fromLink: Boolean = false) = with(stage) {
         val task = graph.drafts.open(key)
         task.setText(prompt)
-        task.notes = listOf(DraftNote(DraftNote.Kind.PromptFromLink), DraftNote(DraftNote.Kind.WorktreeChanged))
+        task.notes = buildList {
+            if (fromLink) add(DraftNote(DraftNote.Kind.PromptFromLink))
+            add(DraftNote(DraftNote.Kind.WorktreeChanged))
+        }
         show { NewThreadScreen(Route.NewThread(host.id, "p", draftId = key)) }
         until("the reason and the draft") { sees("Your text and files") && sees(prompt) }
         turn(800)
@@ -75,7 +78,19 @@ internal class CompactComposerTest : StandInTest(look = "2") {
         assertTrue("the draft is readable", place(prompt).height > 0)
         keyboard(false)
         readCard()
-        assertTrue("the reason is reachable", place("Your text and files").height > 0)
+        assertTrue("the project picker is reachable", whole("Project: Shop"))
+    }
+
+    @Test
+    fun `a failed start shows the reason first and keeps the link warning`() = with(stage) {
+        rejectedTask(fromLink = true)
+        val heading = place("Could not start")
+        assertTrue("the reason is visible before scrolling", heading.height > 0 && place("The pull request").height > 0)
+        assertTrue("the warning follows the refusal", lies("This prompt came").top > heading.bottom)
+        tap("Dismiss", first = true)
+        until("the reason is dismissed") { !sees("Could not start") }
+        assertTrue("the link warning remains", place("This prompt came").height > 0)
+        assertEquals(prompt, graph.drafts.open(key).string)
     }
 
     @Test
