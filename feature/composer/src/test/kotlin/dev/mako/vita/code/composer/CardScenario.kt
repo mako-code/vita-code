@@ -154,6 +154,25 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
     private val work = StandInMac.provider("work", "codex", "Work CLI", """"models":[${model("astra", "GPT-6.3-Astra")}],${limits(36, 3)}""")
     private val row = """{"modelSelection":{"instanceId":"codex","model":"astra"},"providerInstanceId":"work"}"""
 
+    /** Sample the ribbon beside or above the level, away from the words and the slider. */
+    private fun checkWave(last: String) = with(stage) {
+        val slider = place("Reasoning")
+        assertEquals("the whole slider clears the keyboard", lies("Reasoning").height, slider.height, 1f)
+        val top = place(last).bottom
+        val left = slider.center.x
+        assertTrue("the wave has room between the account and slider", top < slider.top)
+        val pixels = Bitmap.createBitmap((slider.width * 0.4f).toInt(), (slider.top - top).toInt(), Bitmap.Config.ARGB_8888)
+        try {
+            window().draw(Canvas(pixels).apply { translate(-left, -top) })
+            val samples = IntArray(pixels.width * pixels.height)
+            pixels.getPixels(samples, 0, pixels.width, 0, 0, pixels.width, pixels.height)
+            val lit = samples.count { android.graphics.Color.green(it) - android.graphics.Color.red(it) > 20 }
+            assertTrue("there is a wave above the slider, found $lit lit pixels", lit > samples.size / 100)
+        } finally {
+            pixels.recycle()
+        }
+    }
+
     @Test fun `a different account waits for send even when the previous session had that account`() = with(stage) {
         val failed = """{
             "runs":[{"id":"r","ordinal":1,"status":"failed","providerInstanceId":"codex","requestedAt":"${StandInMac.Then}"}],
@@ -174,6 +193,8 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
         touched("GPT-6.3-Astra, Work CLI, 64% left")
         turn(700)
         assertEquals("work", draft().model?.instanceId)
+        checkWave("GPT-6.3-Astra, Work CLI")
+        shot("account-wave")
         val bar = place("Reasoning")
         finger(MotionEvent.ACTION_DOWN, bar.right - 20f, bar.center.y)
         turn(20)
@@ -238,6 +259,8 @@ internal class AccountSelectionTest : CardTest("+w380dp-h806dp-420dpi") {
         drag(end, 420f)
         turn(400)
         assertTrue("can scroll back to the model list", place("All models").height > 0)
+        checkWave(account)
+        shot("mixed-wave")
     }
 
     @Test fun `a sign out while waiting returns the message without trying either account`() = with(stage) {

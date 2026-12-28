@@ -147,7 +147,7 @@ private fun Modifier.modelTarget(
 @Composable
 internal fun ModelTiles(
     tiles: List<ModelTile>, chosen: String?, modifier: Modifier = Modifier,
-    onWhy: (String) -> Unit, accountsOnly: Boolean = false, onChoose: (CatalogModel) -> Unit,
+    onWhy: (String) -> Unit, accountsOnly: Boolean = false, compact: Boolean = false, onChoose: (CatalogModel) -> Unit,
 ) {
     val glide = rememberGlide()
     val current by rememberUpdatedState(tiles)
@@ -163,7 +163,7 @@ internal fun ModelTiles(
     }
     val said = tiles.map { tile -> tile.left?.takeIf { tile.problem == null }?.let { stringResource(R.string.composer_left, percent(it)) } }
     if (tiles.any { it.account != null }) {
-        AccountRows(tiles, chosen, modifier, accountsOnly, glide, said, choose)
+        AccountRows(tiles, chosen, modifier, accountsOnly, compact, glide, said, choose)
         return
     }
 
@@ -277,7 +277,7 @@ internal fun ModelTiles(
 /** Keep every account directly selectable. Share the model label instead of repeating it in narrow columns. */
 @Composable
 private fun AccountRows(
-    tiles: List<ModelTile>, chosen: String?, modifier: Modifier, inHeader: Boolean,
+    tiles: List<ModelTile>, chosen: String?, modifier: Modifier, inHeader: Boolean, compact: Boolean,
     glide: Glide, said: List<String?>, choose: (Any) -> Unit,
 ) {
     val groups = remember(tiles) { tiles.indices.groupBy { tiles[it].model.run { driver to slug } }.values.toList() }
@@ -292,7 +292,7 @@ private fun AccountRows(
                 Spacer(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).height(1.dp).background(colors.ink.copy(alpha = 0.08f)))
             }
             if (shared && !inHeader) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (compact) 2.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(tiles[group.first()].name, Vita.type.small, Modifier.semantics { heading() }, color = colors.muted, maxLines = 1)
                     Spacer(Modifier.weight(1f).padding(start = 12.dp).height(1.dp).background(colors.ink.copy(alpha = 0.08f)))
                 }

@@ -48,7 +48,6 @@ import dev.mako.vita.code.ui.Haptics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -64,9 +63,9 @@ import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.dock.OverCard
 import dev.mako.vita.code.ui.dock.OverCardHost
+import dev.mako.vita.code.ui.effort.EffortLayout
 import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
-import dev.mako.vita.code.ui.effort.EffortSlider
 import dev.mako.vita.code.ui.effort.EffortState
 import dev.mako.vita.code.ui.effort.rememberEffortState
 import dev.mako.vita.code.ui.kit.BarRows
@@ -318,9 +317,18 @@ internal fun RunSettingsCard(
         val tiles = remember(catalog, models) { tilesOf(models, catalog, System.currentTimeMillis()) }
         val chooseAccount = tiles.any { it.account != null }
         val singleModel = chooseAccount && models.all { it.slug == models.first().slug && it.driver == models.first().driver }
-        val inHeader = singleModel && LocalDensity.current.fontScale <= 1.2f
+        val density = LocalDensity.current
+        val inHeader = singleModel && density.fontScale <= 1.2f
+        val ime = WindowInsets.imeAnimationTarget
+        val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+        val compact = chooseAccount && typing
+        val bottom = when {
+            compact -> 4.dp
+            chooseAccount -> 8.dp
+            else -> 12.dp
+        }
         if (!chooseAccount) EffortControls(effort, awake)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = if (chooseAccount) 2.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = if (chooseAccount && !compact) 2.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
             // Why a model can't be used is said where it was touched.
             AnimatedContent(why, Modifier.weight(1f).padding(end = 8.dp), { HandedOver.come.togetherWith(HandedOver.leave).using(null) }, Alignment.CenterStart, label = "why") { reason ->
                 when {
@@ -335,14 +343,16 @@ internal fun RunSettingsCard(
             }
             Text(stringResource(R.string.composer_all_models), Vita.type.label, Modifier.semantics { role = Role.Button }.press(onClick = onAll).heightIn(min = 48.dp).wrapContentHeight(), maxLines = 1)
         }
-        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = if (chooseAccount) 8.dp else 12.dp),
-            onWhy = { why = it }, accountsOnly = inHeader) { why = null; onModel(it) }
+        ModelTiles(tiles, catalog.model(selection)?.key, Modifier.padding(bottom = bottom),
+            onWhy = { why = it }, accountsOnly = inHeader, compact = compact) { why = null; onModel(it) }
         Hairline()
         if (chooseAccount) {
-            val ime = WindowInsets.imeAnimationTarget
-            val density = LocalDensity.current
-            val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-            EffortControls(effort, awake, compact = typing)
+            val layout = when {
+                !compact -> EffortLayout.Full
+                tiles.size > 3 && density.fontScale <= 1.2f -> EffortLayout.Inline
+                else -> EffortLayout.Compact
+            }
+            EffortControls(effort, awake, layout)
         }
         val others = remember(catalog, selection) { catalog.options(selection).filter { it.id != effort.option?.id } }
         val usual = remember(catalog, selection, defaults?.options) { if (defaults == null) emptyMap() else catalog.usualOptions(selection, defaults.options) }
@@ -398,15 +408,15 @@ private fun AppliesLine(words: String, onReset: (() -> Unit)?) = Beside(Modifier
 }
 
 @Composable
-private fun EffortControls(effort: Effort, awake: Boolean, compact: Boolean = false) {
-    EffortOf(effort, awake, compact)
+private fun EffortControls(effort: Effort, awake: Boolean, layout: EffortLayout = EffortLayout.Full) {
+    EffortOf(effort, awake, layout)
     if (effort.locked) Text(stringResource(R.string.composer_your_message_says_ultrathink_take_the_word), Vita.type.small, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp), color = Vita.colors.muted)
     if (effort.option != null) Hairline()
 }
 
 /** The effort scene. It goes on from one model to the next, and comes and goes only where one has no effort. The edge of the card goes after it. */
 @Composable
-private fun EffortOf(effort: Effort, awake: Boolean, compact: Boolean) {
+private fun EffortOf(effort: Effort, awake: Boolean, layout: EffortLayout) {
     val next = effort.takeIf { it.option != null }
     val last = remember { arrayOf(next) }
     if (next != null) last[0] = next
@@ -426,18 +436,7 @@ private fun EffortOf(effort: Effort, awake: Boolean, compact: Boolean) {
     val label = shown.option?.label.orEmpty()
     val enabled = next != null && !effort.locked
     Box(Modifier.graphicsLayer { alpha = seen.value.coerceIn(0f, 1f) }) {
-        if (compact && shown.state.levels.size > 1) {
-            // With the keyboard open, keep the slider and its current value next to the accounts.
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, Vita.type.small, Modifier.weight(1f).padding(end = 8.dp), color = Vita.colors.muted, maxLines = 2)
-                    AnimatedContent(shown.state.level?.name.orEmpty(), transitionSpec = {
-                        HandedOver.come.togetherWith(HandedOver.leave).using(null)
-                    }, label = "effort") { Text(it, Vita.type.label, maxLines = 2) }
-                }
-                EffortSlider(shown.state, label, enabled = enabled)
-            }
-        } else EffortPanel(shown.state, label, awake = awake, enabled = enabled)
+        EffortPanel(shown.state, label, awake = awake, enabled = enabled, layout = layout)
     }
 }
 

@@ -4,13 +4,14 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,17 +21,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -49,13 +53,23 @@ import dev.mako.vita.code.ui.theme.WaveLook
 import dev.mako.vita.code.ui.theme.ink
 import kotlin.math.exp
 
+/** Fit the same wave above the level name or beside it when more accounts share the keyboard space. */
+enum class EffortLayout { Full, Compact, Inline }
+
 /** The scene with its slider. It has no ground and no corners, which are those of the card it lies on. */
 @Composable
-fun EffortPanel(state: EffortState, label: String, modifier: Modifier = Modifier, awake: Boolean = true, enabled: Boolean = true) {
+fun EffortPanel(
+    state: EffortState,
+    label: String,
+    modifier: Modifier = Modifier,
+    awake: Boolean = true,
+    enabled: Boolean = true,
+    layout: EffortLayout = EffortLayout.Full,
+) {
     if (state.levels.isEmpty()) return
     Column(modifier.fillMaxWidth()) {
-        Scene(state, label, Modifier, awake)
-        if (state.levels.size > 1) EffortSlider(state, label, Modifier.padding(bottom = 8.dp), enabled)
+        Scene(state, label, awake, layout)
+        if (state.levels.size > 1) EffortSlider(state, label, Modifier.padding(bottom = if (layout == EffortLayout.Full) 8.dp else 4.dp), enabled)
     }
 }
 
@@ -132,11 +146,11 @@ internal fun waveInk(): Color {
 }
 
 /**
- * The wave, with the name of the level below it, as Home has its headline. Everything that moves is read while drawing.
+ * The wave and the selected level share one animation, even when the keyboard changes the layout.
  * It sleeps while it is not [awake], out of sight or behind another app, and is a still picture without animations.
  */
 @Composable
-private fun Scene(state: EffortState, label: String, modifier: Modifier, awake: Boolean) {
+private fun Scene(state: EffortState, label: String, awake: Boolean, layout: EffortLayout) {
     val colors = Vita.colors
     val look = Vita.wave
     // Another model has levels of its own. The wave goes on from where it is.
@@ -145,37 +159,64 @@ private fun Scene(state: EffortState, label: String, modifier: Modifier, awake: 
     val awakeNow by rememberUpdatedState(awake)
     val flow = rememberFlow({ awakeNow }) { swing.go(it); true }
     val ink = waveInk()
-    Box(
-        modifier.fillMaxWidth().flows(flow).drawBehind {
-            flow.follow()
-            if (state.still) swing.land()
-            val stage = swing.cloth.stage
-            stage.width = size.width
-            // With very large words the room below grows, and the wave stays where it is.
-            stage.height = minOf(size.height, SceneHeight.toPx())
-            stage.dp = density
-            stage.mirrored = layoutDirection == LayoutDirection.Rtl
-            drawIntoCanvas { swing.ribbon.draw(it.nativeCanvas, swing.cloth.pose, stage) }
-        },
-    ) {
-        Column(Modifier.padding(start = 24.dp, top = WaveRoom, end = 24.dp, bottom = 10.dp).clearAndSetSemantics { }) {
-            Text(label, Vita.type.small, color = colors.muted, maxLines = 1)
-            AnimatedContent(
-                state.named(), Modifier.fillMaxWidth().softEnds(), label = "effort name", contentKey = { it.words },
-                transitionSpec = {
-                    if (state.still) return@AnimatedContent EnterTransition.None togetherWith ExitTransition.None
-                    val up = if (targetState.share > initialState.share) 1 else -1
-                    // They roll past like the figures of a counter, one leaving as the other comes.
-                    (slideInVertically(spring(0.86f, 520f)) { it * up } + fadeIn(spring(1f, 520f)))
-                        .togetherWith(slideOutVertically(spring(0.86f, 520f)) { -it * up } + fadeOut(spring(1f, 900f))) using SizeTransform(clip = false)
-                },
-            ) { name ->
-                BasicText(
-                    name.words, Modifier.fillMaxWidth(), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    // The higher the level, the more its name has of the wave.
-                    style = Vita.type.headline.copy(brush = Brush.verticalGradient(listOf(colors.ink, lerp(colors.ink, ink, 0.25f + 0.75f * name.energy))), fontWeight = androidx.compose.ui.text.font.FontWeight(600), letterSpacing = (-0.9).sp),
-                )
+    val compact = layout != EffortLayout.Full
+    val inline = layout == EffortLayout.Inline
+    val compactTop = if (inline) 6.dp else 54.dp
+    val top by animateDpAsState(
+        if (compact) compactTop else WaveRoom,
+        if (state.still) snap() else spring(1f, 520f), label = "effort wave room",
+    )
+    val width = if (inline) 0.4f else 1f
+    val type = if (compact) Vita.type.title.copy(fontSize = 21.sp, lineHeight = 26.sp) else Vita.type.headline
+    Column(
+        Modifier.fillMaxWidth().flows(flow).drawWithCache {
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val shade = when {
+                !inline -> null
+                rtl -> Brush.horizontalGradient(0.52f to Color.Transparent, 0.73f to colors.sheet)
+                else -> Brush.horizontalGradient(0.27f to colors.sheet, 0.48f to Color.Transparent)
             }
+            onDrawBehind {
+                flow.follow()
+                if (state.still) swing.land()
+                val stage = swing.cloth.stage
+                stage.width = size.width
+                // Keep the ribbon at its natural scale, even when only its centre fits above the slider.
+                val folded = ((WaveRoom - top) / (WaveRoom - compactTop)).coerceIn(0f, 1f)
+                stage.height = minOf(size.height, SceneHeight.toPx()) * (1f - folded) + 110.dp.toPx() * folded
+                stage.dp = density
+                stage.mirrored = rtl
+                val center = if (inline) size.height / 2 else 27.dp.toPx()
+                clipRect {
+                    translate(top = (center - stage.height / 2) * folded) {
+                        drawIntoCanvas { swing.ribbon.draw(it.nativeCanvas, swing.cloth.pose, stage) }
+                    }
+                    if (shade != null) drawRect(shade, alpha = folded)
+                }
+            }
+        }.padding(start = 24.dp, top = top, end = 24.dp, bottom = if (compact) 2.dp else 10.dp)
+            .clearAndSetSemantics { },
+    ) {
+        Text(label, Vita.type.small, Modifier.fillMaxWidth(width), color = colors.muted, maxLines = if (inline) 2 else 1)
+        AnimatedContent(
+            state.named(), Modifier.fillMaxWidth(width).softEnds(), label = "effort name", contentKey = { it.words },
+            transitionSpec = {
+                if (state.still) return@AnimatedContent EnterTransition.None togetherWith ExitTransition.None
+                val up = if (targetState.share > initialState.share) 1 else -1
+                // They roll past like the figures of a counter, one leaving as the other comes.
+                (slideInVertically(spring(0.86f, 520f)) { it * up } + fadeIn(spring(1f, 520f)))
+                    .togetherWith(slideOutVertically(spring(0.86f, 520f)) { -it * up } + fadeOut(spring(1f, 900f))) using SizeTransform(clip = false)
+            },
+        ) { name ->
+            BasicText(
+                name.words, Modifier.fillMaxWidth(), maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
+                // The higher the level, the more its name has of the wave.
+                style = type.copy(
+                    brush = Brush.verticalGradient(listOf(colors.ink, lerp(colors.ink, ink, 0.25f + 0.75f * name.energy))),
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = if (compact) (-0.25).sp else (-0.9).sp,
+                ),
+            )
         }
     }
 }
