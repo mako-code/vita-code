@@ -135,10 +135,12 @@ fun rememberEffortState(levels: List<EffortLevel>, chosen: String?, modelKey: St
         EffortState(levels, at, still, view, from ?: at.toFloat()) { now(it) }.also { before[0] = it }
     }
     LaunchedEffect(state, at) { if (!state.held) state.index = at }
-    LaunchedEffect(state, state.held, if (state.held) -1 else state.index) { state.settle() }
+    // Reading each preview here would recompose the entire message box at every detent.
+    val settled = if (state.held) -1 else state.index
+    LaunchedEffect(state, settled) { state.settle() }
     // A choice that was not taken goes back to what is in use.
-    LaunchedEffect(state, state.held, state.index, at) {
-        if (state.held || state.index == at) return@LaunchedEffect
+    LaunchedEffect(state, settled, at) {
+        if (settled < 0 || settled == at) return@LaunchedEffect
         delay(1_500)
         state.index = at
     }

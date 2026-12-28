@@ -1,17 +1,8 @@
 package dev.mako.vita.code.ui.effort
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WavePull
 import dev.mako.vita.code.ui.WaveTouch
+import dev.mako.vita.code.ui.kit.Follow
 import dev.mako.vita.code.ui.motion.Cloth
 import dev.mako.vita.code.ui.strand.Ribbon
 import dev.mako.vita.code.ui.strand.flows
@@ -51,6 +44,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaColors
 import dev.mako.vita.code.ui.theme.WaveLook
 import dev.mako.vita.code.ui.theme.ink
+import kotlin.math.abs
 import kotlin.math.exp
 
 /** Fit the same wave above the level name or beside it when more accounts share the keyboard space. */
@@ -156,8 +150,11 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
     // Another model has levels of its own. The wave goes on from where it is.
     val swing = remember(look, colors) { Swing(state, look, colors) }
     swing.state = state
+    val roll = remember(state) { Follow(state.index.toFloat()) }
     val awakeNow by rememberUpdatedState(awake)
     val flow = rememberFlow({ awakeNow && !state.motion.wavePaused }) { seconds ->
+        val aim = state.index.toFloat()
+        if (roll.at != aim || roll.speed != 0f) roll.step(aim, 27f, seconds, 0.002f)
         swing.go(seconds * state.motion.waveSpeed(quiet = !state.held))
         true
     }
@@ -201,25 +198,37 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
             .clearAndSetSemantics { },
     ) {
         Text(label, Vita.type.small, Modifier.fillMaxWidth(width), color = colors.muted, maxLines = if (inline) 2 else 1)
-        AnimatedContent(
-            state.named(), Modifier.fillMaxWidth(width).softEnds(), label = "effort name", contentKey = { it.words },
-            transitionSpec = {
-                if (state.still) return@AnimatedContent EnterTransition.None togetherWith ExitTransition.None
-                val up = if (targetState.share > initialState.share) 1 else -1
-                // They roll past like the figures of a counter, one leaving as the other comes.
-                (slideInVertically(spring(0.86f, 520f)) { it * up } + fadeIn(spring(1f, 520f)))
-                    .togetherWith(slideOutVertically(spring(0.86f, 520f)) { -it * up } + fadeOut(spring(1f, 900f))) using SizeTransform(clip = false)
+        // Measure the names once. Crossing a level only moves the two visible labels. Their
+        // shared height keeps the slider under the finger when a translation needs two lines.
+        Layout(
+            modifier = Modifier.fillMaxWidth(width).softEnds(),
+            content = {
+                state.levels.forEachIndexed { index, level ->
+                    val energy = state.levels.energyAt(index.toFloat())
+                    BasicText(
+                        level.name, Modifier.fillMaxWidth(), maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
+                        style = type.copy(
+                            brush = Brush.verticalGradient(listOf(colors.ink, lerp(colors.ink, ink, 0.25f + 0.75f * energy))),
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = if (compact) (-0.25).sp else (-0.9).sp,
+                        ),
+                    )
+                }
             },
-        ) { name ->
-            BasicText(
-                name.words, Modifier.fillMaxWidth(), maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis,
-                // The higher the level, the more its name has of the wave.
-                style = type.copy(
-                    brush = Brush.verticalGradient(listOf(colors.ink, lerp(colors.ink, ink, 0.25f + 0.75f * name.energy))),
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = if (compact) (-0.25).sp else (-0.9).sp,
-                ),
-            )
+        ) { names, bounds ->
+            val rows = names.map { it.measure(bounds) }
+            val height = rows.maxOf { it.height }
+            layout(bounds.maxWidth, height) {
+                val at = if (state.still || !awake) state.index.toFloat() else roll.at
+                for (i in at.toInt()..minOf(at.toInt() + 1, rows.lastIndex)) {
+                    val offset = i - at
+                    if (abs(offset) >= 1f) continue
+                    rows[i].placeWithLayer(0, 0) {
+                        translationY = offset * height
+                        alpha = 1f - abs(offset)
+                    }
+                }
+            }
         }
     }
 }
@@ -227,11 +236,6 @@ private fun Scene(state: EffortState, label: String, awake: Boolean, layout: Eff
 /** As high as the wave and the name are together, and where the words begin. The wave leaves them their room by itself. */
 private val SceneHeight = 166.dp
 private val WaveRoom = 90.dp
-
-/** The name of a level and what it looks like, which stays with it while it rolls away. */
-private data class Named(val words: String, val share: Float, val energy: Float)
-
-private fun EffortState.named(): Named = index.toFloat().let { Named(level?.name.orEmpty(), it / levels.lastIndex.coerceAtLeast(1), levels.energyAt(it)) }
 
 /** Names that roll by come out of nothing and go into nothing, without an edge that cuts them. */
 private fun Modifier.softEnds(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {

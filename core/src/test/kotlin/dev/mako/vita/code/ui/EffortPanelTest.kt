@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.ui.effort.EffortLayout
 import dev.mako.vita.code.ui.effort.EffortLevel
 import dev.mako.vita.code.ui.effort.EffortPanel
 import dev.mako.vita.code.ui.effort.EffortState
@@ -62,6 +63,39 @@ class EffortPanelTest {
             room.millis(900)
             assertEquals("Extra high", chosen)
             assertTrue("changing effort wakes the wave", room.asks)
+        } finally {
+            room.end()
+        }
+    }
+
+    @Test
+    fun `a longer level never moves the slider under the finger`() {
+        val levels = listOf(EffortLevel("low", "Low"), EffortLevel("max", "Extra effort"))
+        val heights = mutableSetOf<Int>()
+        lateinit var state: EffortState
+        val room = Showroom {
+            Stand(dark = true) {
+                state = rememberEffortState(levels, "low") { }
+                EffortPanel(
+                    state, "Effort", Modifier.width(282.dp).onSizeChanged { heights.add(it.height) },
+                    layout = EffortLayout.Inline,
+                )
+            }
+        }
+        try {
+            room.millis(350)
+            val height = heights.single()
+            // Sample only the opaque end of the mask, clear of the moving wave and the track.
+            fun label() = room.points(48, 56, 145, height - 122).all.map { it shr 8 and 255 > 140 }
+            val low = label()
+            state.hold(1f)
+            room.millis(550)
+            val high = label()
+            assertEquals("the whole drag uses a fixed track", setOf(height), heights)
+            assertTrue("both names have distinct ink", low.any { it } && high.any { it } && low != high)
+            state.letGo(commit = false)
+            room.millis(550)
+            assertTrue("the first name returned", low == label())
         } finally {
             room.end()
         }
@@ -170,6 +204,13 @@ class EffortPanelTest {
         val before = composed
         repeat(20) { state.hold(0.7f + it * 0.004f); room.frames() }
         assertEquals("dragging inside a level composes nothing", before, composed)
+        for (i in five.indices) {
+            state.hold(i.toFloat() / five.lastIndex)
+            room.frames(4)
+            assertEquals(five[i].name, node()!!.config[SemanticsProperties.StateDescription])
+        }
+        assertEquals("rolling through levels leaves the surrounding composer alone", before, composed)
+        state.hold(0.75f)
         state.letGo(); room.millis(700)
 
         rtl = true
