@@ -123,12 +123,13 @@ private enum class Inside { Nothing, Question, News }
 
 /**
  * A thread on Home, in whatever section it stands. It stays the same card when it changes section, so
- * it can be followed: it says what is new, rises, goes to its place and joins the cards there. A [pinned]
- * one says the same and never goes anywhere.
+ * it can be followed: it says what is new, rises, goes to its place and joins the cards there. A pinned thread
+ * stays put. The top card [reflects] the wave.
  */
 @Composable
 internal fun BoardCard(
-    card: HomeCard, row: BoardRow, place: CardPlace, parts: HomeParts, flights: Flights, cards: ListCards, modifier: Modifier = Modifier, folded: Boolean = false, pinned: Boolean = false, body: Modifier = Modifier, onUnfold: () -> Unit = {},
+    card: HomeCard, row: BoardRow, place: CardPlace, parts: HomeParts, flights: Flights, cards: ListCards,
+    modifier: Modifier, folded: Boolean, reflects: Boolean, body: Modifier, onUnfold: () -> Unit,
 ) {
     val thread = card.row
     val left = flights.from[card.key]
@@ -181,7 +182,7 @@ internal fun BoardCard(
         card.key, thread.swipe, ui, enabled = left == null && !selecting, onAction = { act(it) },
         modifier = modifier.zIndex(if (away) 1f else 0f)
             // On its way to another section it is round on all sides and lies above the others. It joins them where it lands.
-            .cardPart(cards, card.key, if (bare()) CardText else CardText + TextInset, CardText, free = away, clear = row.section == BoardSection.Now && !pinned).then(body)
+            .cardPart(cards, card.key, if (bare()) CardText else CardText + TextInset, CardText, free = away, clear = reflects).then(body)
             .tourSpot(if (asked[0]) TourSpot.Answer else TourSpot.Thread, ThreadLight)
             .graphicsLayer {
                 val up = lift.value.coerceIn(0f, 1.2f)
@@ -192,7 +193,7 @@ internal fun BoardCard(
             }.then(if (away) Modifier.drawBehind {
                 val up = lift.value.coerceIn(0f, 1f)
                 // Where it joins those who work it gives way to the light on their card.
-                drawOutline(FlyingShape.createOutline(size, layoutDirection, this), lerp(colors.raised, colors.lifted, 0.4f * up), if (left == null && row.section == BoardSection.Now) (up * 3f).coerceAtMost(1f) else 1f)
+                drawOutline(FlyingShape.createOutline(size, layoutDirection, this), lerp(colors.raised, colors.lifted, 0.4f * up), if (left == null && reflects) (up * 3f).coerceAtMost(1f) else 1f)
             } else Modifier),
     ) {
         CompositionLocalProvider(LocalOrigin provides origin) { Column(Modifier.placed(bounds).fillMaxWidth().menuOrigin(origin).roomAtEnds(ends, place)) {

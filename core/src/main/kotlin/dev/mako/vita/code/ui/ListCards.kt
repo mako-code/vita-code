@@ -241,8 +241,11 @@ class ListCards internal constructor(private val scope: CoroutineScope, internal
             val card = shown[index]
             val upper = card.upper
             val lower = card.lower
-            val top = card.head?.y ?: above
-            val bottom = card.foot?.let { it.y + it.height } ?: below
+            // A fold can start with several zero-height rows that have no coordinates yet.
+            // Anchor to the revealed rows in that case, not the edge of the screen.
+            val top = card.head?.y ?: if (!animates && card.rowsFrom > 0f) card.rowsFrom else above
+            val bottom = card.foot?.let { it.y + it.height }
+                ?: if (!animates && card.rowsTo < list.height) card.rowsTo else below
             val was = before
             if (was != null) take(card, was, top, bottom) else {
                 follow(upper, card.from, card.head, card.headHeight, top, lower = false)
@@ -329,7 +332,7 @@ class ListCards internal constructor(private val scope: CoroutineScope, internal
 
     /**
      * Where the card of one row is, for a [CardSurface]. While the [list] is scrolled it goes with a row of the card, in
-     * the same frame, and an end that is out of sight stays as far away as it was, so nothing gets another size.
+     * the same frame. Keep the two rounded ends just outside the viewport when they scroll out of sight.
      */
     internal inner class Surface(private val list: LazyListState) {
         /** A row, and how far above it the card begins. */
@@ -380,7 +383,25 @@ class ListCards internal constructor(private val scope: CoroutineScope, internal
         fun under(card: Card): Boolean = row?.let(cards::get) === card
 
         fun lie(above: Float, below: Float) {
-            val card = row?.let(cards::get)?.takeIf { it.counted == pass } ?: return
+            val card = row?.let(cards::get) ?: return
+            if (card.counted != pass) {
+                high = null
+                low = null
+                height = 0f
+                return
+            }
+            // Bound the layer to the viewport plus a corner margin. Keeping a scrolled-off end
+            // anchored to a row would grow the layer with the distance travelled in a long card.
+            val from = card.from.coerceIn(above, below)
+            val to = card.to.coerceIn(above, below)
+            last = from
+            height = to - from
+            if (from == above) {
+                // In the middle of a long card this is fixed. No per-frame anchors are needed.
+                high = null
+                low = null
+                return
+            }
             var first: CardRowNode? = null
             var end: CardRowNode? = null
             for (index in rows.indices) {
@@ -388,14 +409,9 @@ class ListCards internal constructor(private val scope: CoroutineScope, internal
                 if (first == null || one.y < first.y) first = one
                 if (end == null || one.y > end.y) end = one
             }
-            val was = if (high == null) null else top()
-            val from = if (card.head != null) card.from else minOf(was ?: above, above)
-            val to = if (card.foot != null) card.to else maxOf(was?.let { it + height } ?: below, below)
             fun anchor(one: CardRowNode?): Anchor? = one?.let { place(it.key) }?.let { Anchor(one.key, from - it) }
             anchor(first)?.let { if (!it.same(high)) high = it }
             anchor(end)?.let { if (!it.same(low)) low = it }
-            last = from
-            height = (to - from).coerceAtLeast(0f)
         }
     }
 

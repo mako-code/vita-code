@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.WaveSet
 import kotlin.math.abs
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +61,10 @@ internal class WayScene(private val lit: Int, private val plain: Int, private va
     private val face = Face.Wave(Sign(WaveSet.Aurora, signSeed("Pocket")))
     val menus = Menus()
     val places = HashMap<String, Rect>()
+    lateinit var list: LazyListState
+        private set
+    lateinit var cards: ListCards
+        private set
     val room = Showroom(still) {
         Stand(dark) {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { MenuHost(menus) { Rows() } }
@@ -69,6 +76,10 @@ internal class WayScene(private val lit: Int, private val plain: Int, private va
         val keys = List(lit) { "Lit $it" } + "gap" + List(plain) { "Plain $it" }
         val list = rememberLazyListState()
         val cards = rememberListCards(keys, List(lit) { CardPlace(it == 0, it == lit - 1) } + null + List(plain) { CardPlace(it == 0, it == plain - 1) }, 26.dp)
+        SideEffect {
+            this.list = list
+            this.cards = cards
+        }
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize().cardGround(cards), list, contentPadding = PaddingValues(top = 180.dp)) {
                 items(keys, key = { it }) { if (it == "gap") Box(Modifier.padding(top = 30.dp)) else Held(it, cards) }
@@ -168,6 +179,29 @@ class MenuWayTest {
         val sign = if (way.last() >= way.first()) 1f else -1f
         var far = Float.NEGATIVE_INFINITY
         return way.maxOf { val at = it * sign; far = maxOf(far, at); far - at }
+    }
+
+    @Test
+    fun `a long card only reflects within the viewport and clears its layer when out of sight`() {
+        val scene = WayScene(lit = 36, plain = 24).also { this.scene = it }
+        val room = scene.room
+        room.frames(4)
+        val height = scene.list.layoutInfo.viewportSize.height
+        val limit = height + 4 * scene.cards.corner.value * scene.density + 1
+        val surface = checkNotNull(scene.cards.surface)
+        val start = surface.height
+        assertTrue("the first card is visible", start > 0f)
+        fun scroll(direction: Int) {
+            repeat(28) {
+                scene.list.dispatchRawDelta(direction * height / 4f)
+                room.frames(2)
+                assertTrue("layer grew to ${surface.height}px for a ${height}px screen", surface.height <= limit)
+            }
+        }
+        scroll(1)
+        assertEquals(0f, surface.height, 0f)
+        scroll(-1)
+        assertEquals(start, surface.height, 1f)
     }
 
     @Test fun `alone in the lit card`() = way("Lit 0", 1)
