@@ -36,8 +36,10 @@ class ProviderStepsTest {
         val node = ExecutionNode("root", rootNodeId = "root", kind = "root_turn", status = "running", startedAt = since)
         val plan = TurnItem("todo", "todo_list", "t", ordinal = 1, updatedAt = since + 400, status = "running",
             steps = listOf(PlanStep("a", "Index chats", "completed"), PlanStep("b", "Match words", "running")))
+        val command = TurnItem("cmd", "command_execution", "t", ordinal = 2, updatedAt = since + 500,
+            startedAt = since + 200, completedAt = since + 500, status = "completed")
         val child = ThreadState(
-            sequence = 1, live = true, nodes = listOf(node), items = listOf(plan),
+            sequence = 1, live = true, nodes = listOf(node), items = listOf(plan, command), rows = listOf(TimelineRow(1, "local", "t", command.id, command)),
             thread = buildJsonObject {
                 put("id", "t")
                 put("creationSource", "provider")
@@ -63,10 +65,12 @@ class ProviderStepsTest {
         turn(1_200)
         val now = say(R.string.thread_now)
         assertTrue(placesInPane(now, first).isNotEmpty())
+        assertTrue(words().toString(), placesInPane(now, "Match words").size == 1)
+        assertTrue(words().toString(), placesInPane(now, "Ran command").isEmpty())
         val finished = plan.copy(updatedAt = since + 600_000, steps = plan.steps.map { it.copy(status = "completed") })
         val end = finished.updatedAt
         val answer = Message("reply", "assistant", "Search finds the task.", createdAt = end, updatedAt = end)
-        val item = TurnItem("last", "assistant_message", "t", ordinal = 2, updatedAt = end, startedAt = end,
+        val item = TurnItem("last", "assistant_message", "t", ordinal = 3, updatedAt = end, startedAt = end,
             status = "completed", messageId = answer.id, text = answer.text)
         state(child.copy(
             items = listOf(finished, item), nodes = listOf(node.copy(status = "completed", completedAt = end)),

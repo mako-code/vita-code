@@ -589,7 +589,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             earlierSteps = earlierSteps,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
-            doing = if (since == null) null else doing(rows), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
+            doing = if (since == null) null else doing(rows, progress.active?.current?.text), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
         )
     }
 
@@ -598,17 +598,22 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         state.messages.lastOrNull { it.role == "user" }?.id == message && state.items.none { it.messageId == message } && state.rows.none { it.item.messageId == message } && state.runs.none { it.userMessageId == message && it.status == "queued" }
 
     /** The words of the newest step that goes on. */
-    private fun doing(rows: List<FeedEntry>): String? = rows.asReversed().firstNotNullOfOrNull { entry ->
+    private fun doing(rows: List<FeedEntry>, current: String?): String? = rows.asReversed().firstNotNullOfOrNull { entry ->
         when (entry) {
-            is FeedEntry.Toggle -> ((entry.tail.lastOrNull { it.live } ?: entry.tail.lastOrNull())?.let(::doing) ?: entry.summary).takeIf { entry.live }
-            is FeedEntry.Group -> entry.activities.lastOrNull { it.live }?.let(::doing)
-            is FeedEntry.Thinking -> thinkingWords(entry)
+            is FeedEntry.Toggle -> if (entry.live) {
+                val last = entry.tail.lastOrNull { it.live } ?: entry.tail.lastOrNull()
+                last?.let { doing(it, current) } ?: entry.summary
+            } else null
+            is FeedEntry.Group -> entry.activities.lastOrNull { it.live }?.let { doing(it, current) }
+            is FeedEntry.Thinking -> if (current != null && !entry.waitsForUser && entry.starting == null && entry.label == null) current else thinkingWords(entry)
             else -> null
         }
     }
 
     /** One step for a narrow line: files by their name, and a command by its program where its own words are long. */
-    private fun doing(step: FeedActivity): String {
+    private fun doing(step: FeedActivity, current: String?): String {
+        // The last finished tool can still be marked live while the next event is in flight.
+        if (current != null && (step.lifecycle == WorkStatus.Completed || step.lifecycle == WorkStatus.Idle)) return current
         val going = step.lifecycle == WorkStatus.InProgress
         val said = withoutFolders(goingWords(step, step.standIn?.label ?: rowLabel(step, false), going))
         return if (said.length <= LineFits || !going) said else programLabel(step)?.takeIf { it.length < said.length } ?: said
