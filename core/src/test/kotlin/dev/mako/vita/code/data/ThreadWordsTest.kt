@@ -1,11 +1,13 @@
 package dev.mako.vita.code.data
 
 import android.app.Application
+import android.content.res.Configuration
 import dev.mako.vita.protocol.T3_MCP_TOOL_NAMES
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.aloudSpeech
 import dev.mako.vita.protocol.parseMarkdown
 import java.lang.reflect.Modifier
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -69,6 +71,24 @@ class ThreadWordsTest {
     fun `another language brings its own formats`() {
         assertTrue(words.seconds(4.2, 1).startsWith("4,2"))
         assertEquals("A, B und C", words.list(listOf("A", "B", "C")))
+    }
+
+    @Test
+    fun `repeated durations keep their precision and change language with the screen`() {
+        val app = RuntimeEnvironment.getApplication()
+        val english = app.resources
+        var current = english
+        val live = ThreadWordsResources { current }
+        assertEquals("4s", live.seconds(4.0, 0))
+        assertEquals("4.0s", live.seconds(4.0, 1))
+        assertEquals("4ms", live.milliseconds(4))
+        assertEquals("4m 4s", live.time(null, 4, 4))
+        assertEquals("4h 4m", live.time(4, 4, null))
+        assertEquals("4.2s", live.seconds(4.2, 1))
+        current = app.createConfigurationContext(Configuration(english.configuration).apply { setLocale(Locale.GERMAN) }).resources
+        assertTrue(live.seconds(4.2, 1).startsWith("4,2"))
+        current = english
+        assertEquals("4.2s", live.seconds(4.2, 1))
     }
 
     private fun aloud(markdown: String): String {
