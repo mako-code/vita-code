@@ -372,7 +372,7 @@ private class KnownParts(private val before: ServerConfig?) {
 }
 
 private val Nothing = JsonObject(emptyMap())
-private val reasoningIds = setOf("reasoningEffort", "effort", "reasoning", "variant", "reasoning_effort", "thinking_level", "thought_level", "thinking")
+internal val reasoningIds = setOf("reasoningEffort", "effort", "reasoning", "variant", "reasoning_effort", "thinking_level", "thought_level", "thinking")
 
 private inline fun <T : Any> rows(sent: JsonElement?, read: (JsonObject) -> T?): List<T> = sent.arr().orEmpty().mapNotNull { row -> row.obj()?.let(read) }
 

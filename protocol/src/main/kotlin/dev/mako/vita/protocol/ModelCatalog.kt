@@ -362,6 +362,17 @@ fun modelChipName(model: CatalogModel): String {
     return short.removePrefix("Claude ")
 }
 
+/** A switch may include unrelated options, such as a stored preference for fast mode. */
+fun ModelSwitch.effortChanged(options: List<OptionDescriptor>?): Boolean {
+    val before = optionValues(from.options)
+    val after = optionValues(to.options)
+    fun changed(id: String): Boolean {
+        fun value(choices: Map<String, JsonPrimitive>) = choices[id].str()?.takeUnless { it.isBlank() || it == "default" }
+        return value(before) != value(after)
+    }
+    return reasoningIds.any(::changed) || options.orEmpty().any { it.reasoning && changed(it.id) }
+}
+
 /** Saved options come as a list, or as an object from older servers. */
 fun optionValues(options: JsonElement?): Map<String, JsonPrimitive> = when (options) {
     is JsonArray -> options.mapNotNull { it.obj() }.mapNotNull { row -> (row["value"] as? JsonPrimitive)?.let { row["id"].str().orEmpty() to it } }.toMap()

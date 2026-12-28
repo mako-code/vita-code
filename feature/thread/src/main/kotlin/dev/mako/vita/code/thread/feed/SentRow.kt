@@ -26,9 +26,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.SavedPrompts
 import dev.mako.vita.code.ui.IconButton
@@ -241,8 +243,10 @@ private fun Below(host: ThreadHost, line: Line.Sent, origin: Origin, turns: Turn
         }
     }
     line.message.item?.modelSwitch?.let { change ->
-        val name = remember(change) { host.modelName(change.to) }
-        Text(if (change.from.model == change.to.model) say(R.string.thread_effort_changed_for, name) else say(R.string.thread_now_with, name), Vita.type.small, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), color = colors.faint)
+        val config by host.connection.config.collectAsStateWithLifecycle()
+        remember(change, config, LocalConfiguration.current.locales) { switchLabel(config, change) }?.let { label ->
+            Text(label, Vita.type.small, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), color = colors.faint)
+        }
     }
 }
 
@@ -262,9 +266,6 @@ private fun Lost(delivery: MessageDelivery, modifier: Modifier) {
     val spoken = if (cancelled) say(R.string.thread_steer_not_read) else say(R.string.thread_not_sent)
     Text(if (cancelled) say(R.string.thread_cancelled) else say(R.string.thread_not_sent), Vita.type.small, modifier.semantics { contentDescription = spoken }, color = Vita.colors.rose, maxLines = 1)
 }
-
-internal fun ThreadHost.modelName(selection: dev.mako.vita.protocol.ModelSelection): String =
-    with(dev.mako.vita.protocol.ModelCatalog.of(connection.config.value, shell?.projectId, cwd)) { provider(selection.instanceId)?.models?.find { it.slug == selection.model }?.name } ?: selection.model
 
 /**
  * So soon after Send nobody means the pencil. It comes to where Send was, with its page or on the way up, right under a

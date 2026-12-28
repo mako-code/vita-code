@@ -274,14 +274,12 @@ fun subagentStatusLabel(status: String, parked: Boolean = false): String = when 
 fun subagentTitle(title: String?, prompt: String): String =
     title.toolText()?.let(::formatSubagentDisplayTitle) ?: prompt.toolText()?.let(::promptTitle) ?: threadWords.agent()
 
-private val effortIds = listOf("reasoningEffort", "effort", "reasoning", "variant", "reasoning_effort", "thinking_level", "thought_level", "thinking")
-
 /** The effort a model was told to use. Null when nobody chose one. */
 fun ModelCatalog.effortLabel(selection: ModelSelection?): String? {
     val stated = optionValues(selection?.options).filterValues { !it.str().isNullOrEmpty() && it.str() != "default" }
     if (stated.isEmpty()) return null
     if (model(selection) != null) return options(selection).firstOrNull { it.reasoning && it.id in stated }?.chosen?.label
-    return effortIds.firstNotNullOfOrNull { stated[it].str() }
+    return reasoningIds.firstNotNullOfOrNull { stated[it].str() }
 }
 
 /** One phase of a workflow as its chip shows it. */
