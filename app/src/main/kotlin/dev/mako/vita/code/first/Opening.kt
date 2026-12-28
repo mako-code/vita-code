@@ -123,7 +123,7 @@ private fun FirstWords(light: FirstLight, main: String, onMain: (Rect) -> Unit, 
                     translationY = 10.dp.toPx() * (1f - alpha)
                 }
                 Text(stringResource(R.string.first_welcome), Vita.type.headline.copy(lineBreak = Phrases), Modifier.comes { it.headline }.widthIn(max = 300.dp * density.fontScale.coerceAtLeast(1f)).semantics { heading() })
-                Text(stringResource(R.string.first_welcome_about), Vita.type.body, Modifier.comes { it.about }.padding(top = 12.dp, bottom = 32.dp), color = Vita.colors.muted)
+                Text(stringResource(R.string.first_welcome_about), Vita.type.body.copy(lineBreak = Phrases), Modifier.comes { it.about }.padding(top = 12.dp, bottom = 32.dp), color = Vita.colors.muted)
                 Button(main, Modifier.fillMaxWidth().onGloballyPositioned { light.button = it.boundsInRoot() }.comes {
                     // It is what the next page grows out of, and that is drawn with the light.
                     it.button * (1f - 7f * light.risen()).coerceAtLeast(0f)

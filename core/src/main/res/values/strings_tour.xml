@@ -5,11 +5,11 @@
     <string name="core_tour_bar_line">Tap Home to open the menu. Tap + to start a task.</string>
     <string name="core_tour_rail_line">Use the sidebar to switch sections. Tap + to start a task.</string>
     <string name="core_tour_thread">Manage a chat</string>
-    <string name="core_tour_thread_line">Touch and hold a chat to pin, snooze or settle it.</string>
+    <string name="core_tour_thread_line">Press and hold a chat to pin, snooze or settle it.</string>
     <string name="core_tour_answer">Review a command</string>
     <string name="core_tour_answer_line">Allow or decline the command directly from Home.</string>
     <string name="core_tour_send">Polish a prompt</string>
-    <string name="core_tour_send_line">Touch and hold Send to preview a rewrite before sending.</string>
+    <string name="core_tour_send_line">Press and hold Send to preview a rewrite before sending.</string>
     <string name="core_tour_push">Switch chats</string>
     <string name="core_tour_push_line">Swipe across the header to open another active chat or one waiting for you.</string>
     <string name="core_tour_model">Change models</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">En alternativ Android-klient för T3 Code. Starta uppgifter, granska kodändringar och godkänn kommandon.</string>
+    <string name="first_welcome_about">En alternativ Android-klient för T3 Code.\nStarta uppgifter, granska kodändringar och godkänn kommandon.</string>
     <string name="first_connect">Anslut en dator</string>
     <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>

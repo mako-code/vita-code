@@ -1162,7 +1162,7 @@
     <string name="settings_help_pace">How often</string>
     <string name="settings_help_every_minute">Every minute</string>
     <string name="settings_help_polish">Polish</string>
-    <string name="settings_help_polish_detail">Touch and hold Send to review a rewritten prompt before sending.</string>
+    <string name="settings_help_polish_detail">Press and hold Send to review a rewritten prompt before sending.</string>
     <string name="settings_help_polish_sent">What you wrote and your last prompts in that project. For a reply, the end of the thread instead.</string>
     <string name="settings_help_reply">Draft a reply</string>
     <string name="settings_help_reply_detail">Writes your next message. You see it first, and send it yourself.</string>

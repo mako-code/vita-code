@@ -41,6 +41,7 @@ class FirstStartTest {
     fun `welcome, connect, one question, Home, and the offer of the tour once`() = workday().takesCode().use { mac ->
         with(Phone(fresh = true)) {
             welcomed(); turn(900); shot("1-welcome")
+            assertTrue("the welcome identifies the app and its server", hears("Vita Code") && hears("T3 Code") && hears("Android"))
             tap("Connect a computer", wait = 900); shot("2-connect")
             assertTrue("the words of T3 Code: ${spoken()}", hears("Sharing & access") && hears("Create link"))
             assertFalse("only the page in front is read", hears(activity.getString(R.string.first_look)))

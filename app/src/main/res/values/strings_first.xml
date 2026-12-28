@@ -2,7 +2,7 @@
 <resources>
     <!-- The first page anyone sees. -->
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">An alternative Android client for T3 Code. Start tasks, review code changes and approve commands.</string>
+    <string name="first_welcome_about">An alternative Android client for T3 Code.\nStart tasks, review code changes and approve commands.</string>
     <string name="first_connect">Connect a computer</string>
     <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->

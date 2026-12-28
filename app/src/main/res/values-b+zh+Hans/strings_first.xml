@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。你可以发起任务、审查代码变更并批准命令。</string>
+    <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。\n你可以发起任务、审查代码变更并批准命令。</string>
     <string name="first_connect">连接电脑</string>
     <string name="first_look">试用示例工作区</string>
     <string name="first_met">已连接 %1$s</string>

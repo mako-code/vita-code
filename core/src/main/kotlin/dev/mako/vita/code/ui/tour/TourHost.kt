@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -279,7 +280,7 @@ private fun Card(tour: Tour, spot: TourSpot, flat: Boolean, onNext: () -> Unit, 
         AnimatedVisibility(!tour.aside, modifier, enter = expandVertically(Springs.spatial(), Alignment.Top) + fadeIn(Springs.quick()), exit = shrinkVertically(Springs.spatial(), Alignment.Top) + fadeOut(Springs.quick())) { AnimatedContent(spot, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "tour") { shown ->
             Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = if (flat) 0.dp else 8.dp, bottom = if (flat) 0.dp else 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(if (flat) 2.dp else 6.dp)) {
                 Text(stringResource(shown.title), Vita.type.title, Modifier.semantics { heading() })
-                Text(stringResource(if (tour.rail && shown == TourSpot.Bar) R.string.core_tour_rail_line else shown.line), Vita.type.body, color = colors.muted)
+                Text(stringResource(if (tour.rail && shown == TourSpot.Bar) R.string.core_tour_rail_line else shown.line), Vita.type.body.copy(lineBreak = LineBreak.Heading), color = colors.muted)
             }
         } }
     }
