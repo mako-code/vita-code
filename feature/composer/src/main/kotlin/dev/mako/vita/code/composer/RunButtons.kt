@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.LocalMenus
@@ -149,7 +149,7 @@ private fun RunButton(
             stateDescription = state
             if (switch != null) toggleableState = ToggleableState(switch)
         }.namedPress(name, role = if (switch == null) Role.Button else Role.Switch, onClick = onClick)
-            .heightIn(min = 52.dp).background(background, RoundedCornerShape(17.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
+            .heightIn(min = 52.dp).background(background, Shapes.button).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 4.dp)) {
