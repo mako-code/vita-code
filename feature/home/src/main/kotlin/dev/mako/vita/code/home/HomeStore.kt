@@ -148,7 +148,7 @@ internal data class PressureNote(
 internal data class HomeState(
     val loaded: Boolean = false,
     val needsYou: Int = 0,
-    /** What the single pending request needs, including its thread title if the card is hidden. */
+    /** What the single pending request needs, including its thread title when a filter hides the card. */
     val waiting: String? = null,
     val working: Int = 0,
     /** What goes on now, and with [cards] all that is said about it. */
@@ -626,7 +626,7 @@ internal class HomeStore private constructor(val graph: Graph) {
         val waiting = request?.let { thread ->
             val prompt = say(requestHeadline(statusOf(thread), thread))
             val title = thread.shell.title
-            if (title.isBlank() || items.any { it.key == thread.key }) prompt
+            if (hidden == 0 || title.isBlank()) prompt
             else "$prompt\n${shortName(title)}"
         }
         val loaded = machines.any { it.shell.sequence >= 0 }

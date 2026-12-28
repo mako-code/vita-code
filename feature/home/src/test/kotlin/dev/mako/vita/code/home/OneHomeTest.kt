@@ -90,7 +90,7 @@ class OneHomeTest {
 
             // Narrowed to a project, the page is about that project. The headline is about everything.
             val headline = "Approval requested"
-            assertTrue(stage.sees(headline))
+            assertTrue("the visible card already names the thread", headline in stage.words())
             stage.press("Filter and more"); stage.rest(500); stage.press("Project"); stage.rest(500); stage.press("Website")
             stage.until("the page says what it shows") { stage.sees("Only Website") }
             stage.watch(1_200)
