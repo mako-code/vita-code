@@ -167,7 +167,10 @@ private fun grouped(parts: List<Part>, delegated: Map<String, Set<String>>, acti
 }
 
 /** The run to present as the latest, and what its agent program is up to. */
-fun ThreadState.feedRun(providerNames: Map<String, Pair<String, String?>> = emptyMap()): FeedRun? {
+fun ThreadState.feedRun(
+    providerNames: Map<String, Pair<String, String?>> = emptyMap(),
+    plans: ThreadPlans? = null,
+): FeedRun? {
     val run = newestRun { it.active } ?: limitedRun() ?: latestRun() ?: return null
     val turn = if (!run.active || run.activeAttemptId == null) null else {
         providerTurns.filter { it["runAttemptId"].str() == run.activeAttemptId }.maxByOrNull { it["ordinal"].long() ?: 0 }?.get("status").str()
@@ -175,10 +178,20 @@ fun ThreadState.feedRun(providerNames: Map<String, Pair<String, String?>> = empt
     val session = providerSessions.lastOrNull { it["providerInstanceId"].str() == run.providerInstanceId }
     val phase = session?.get("startupPhase").str()?.takeIf { session?.get("startupPhaseThreadId").str().let { it == null || it == thread["id"].str() } }
     val live = session?.get("status").str() in setOf("ready", "running", "waiting")
-    val answered = items.any { it.runId == run.id && it.providerTurnId != null && it.type != "user_message" }
     val starts = when (turn) {
-        null -> (run.status == "starting" || run.status == "running") && (phase != null || !live)
-        "pending", "running" -> phase != null && !answered
+        null -> when {
+            run.status != "starting" && run.status != "running" -> false
+            phase != null -> true
+            live -> false
+            // Some computers omit the session. Don't guess "Starting" over work on this turn.
+            run.status == "running" && session == null ->
+                subagents.none { it.runId == run.id && isActiveSubagentStatus(it.status) } &&
+                    (plans ?: ThreadPlans.read(this)).active == null
+            else -> true
+        }
+        "pending", "running" -> phase != null && items.none {
+            it.runId == run.id && it.providerTurnId != null && it.type != "user_message"
+        }
         else -> false
     }
     val (driver, name) = providerNames[run.providerInstanceId] ?: (session?.get("driver").str().orEmpty() to null)

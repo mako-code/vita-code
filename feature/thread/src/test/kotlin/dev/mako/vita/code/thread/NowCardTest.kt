@@ -52,9 +52,10 @@ class NowCardTest {
             plan("Index chats" to "completed", "Match words" to "running", "Check results" to "pending")
             read("/project/Search.kt", "running")
         }
-        show(Script.shell(), script.state())
+        show(Script.shell(), script.state().copy(providerSessions = emptyList()))
         val first = say(R.string.thread_of_done, 1, 3)
         assertTrue("${words()}", sees(first))
+        assertFalse(words().toString(), words().any { it.startsWith("Starting") })
         assertTrue(places(first).first().top > places("Prepare search").first().top)
         shot("steps-conversation")
         tap(first)

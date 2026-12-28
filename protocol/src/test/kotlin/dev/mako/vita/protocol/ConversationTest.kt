@@ -186,6 +186,25 @@ class ConversationTest {
     }
 
     @Test
+    fun `a missing provider session cannot put a working checklist back at startup`() {
+        val run = Run("r1", 1, "running", requestedAt = 1, startedAt = 2)
+        val plan = item("plan", 2, "todo_list", status = "running").copy(
+            steps = listOf(PlanStep("a", "Check phones", "running")), updatedAt = 3,
+        )
+        val empty = state(asked("u", 1)).copy(runs = listOf(run))
+        val working = empty.copy(items = empty.items + plan)
+        val agent = Subagent("child", "running", runId = "r1")
+        assertEquals("Starting", empty.feedRun()?.starting)
+        assertEquals("Starting", empty.copy(items = listOf(plan.copy(runId = "older", updatedAt = 2))).feedRun()?.starting)
+        assertEquals("Starting", working.copy(runs = listOf(run.copy(status = "starting"))).feedRun()?.starting)
+        assertEquals("Starting", empty.copy(subagents = listOf(agent.copy(runId = "older"))).feedRun()?.starting)
+        assertNull(working.feedRun()?.starting)
+        assertNull(empty.copy(subagents = listOf(agent)).feedRun()?.starting)
+        val resuming = working.copy(providerSessions = listOf(json("""{"startupPhase":"resume","driver":"codex"}""")))
+        assertEquals("Resuming Codex session", resuming.feedRun()?.starting)
+    }
+
+    @Test
     fun `a search says what was looked for and in which files`() {
         assertEquals("Searched TODO in *.kt", formatSearchToolLabel(json("""{"pattern":"TODO","glob":"*.kt"}""")))
         assertEquals("Searched TODO in src", formatSearchToolLabel(json("""{"pattern":"TODO","glob":"*.kt","path":"/repo/src"}""")))

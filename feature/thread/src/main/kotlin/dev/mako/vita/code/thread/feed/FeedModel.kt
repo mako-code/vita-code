@@ -374,7 +374,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     private fun build(state: ThreadState, opened: Opened, held: Map<String, Boolean>, around: Around, history: dev.mako.vita.code.data.HistoryLoad, phase: ThreadPhase): FeedView {
         if (state.sequence < 0 && around.unsent.isEmpty()) return FeedView()
-        val latest = state.feedRun(around.names)
+        val progress = ThreadPlans.read(state, plans).also { plans = it }
+        val latest = state.feedRun(around.names, progress)
         val providerRoot = if (latest == null && around.thread?.isProviderSubagent == true) state.runlessRoot() else null
         val since = if (around.online) state.workingSince() else null
         if (around.locales != language) { language = around.locales; cache = FeedCache(); resultsCache = TurnResultsCache() }
@@ -427,7 +428,6 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val opening = workflowOpeningOf(state)
         // A workspace is prepared for one turn, and its card belongs under that turn's message.
         val preparing = state.runs.lastOrNull { it.workspacePreparation != null }?.id
-        val progress = ThreadPlans.read(state, plans).also { plans = it }
         // Keep a previous checklist reachable without presenting it as part of a follow-up.
         // A provider can still update that same checklist during the newer request.
         val earlierSteps = progress.latest?.let { plan ->
