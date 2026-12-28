@@ -58,15 +58,18 @@ class ThreadFactsTest {
         assertEquals((47 downTo 18).map { "prompt $it" }, first.history)
         val more = read(prompts + tail.copy(text = "abc"))
         assertSame(first.history, more.history)
-        assertSame(first.messageIds, more.messageIds)
+        val older = prompts.toMutableList()
+        older[17] = older[17].copy(text = "outside the last thirty")
+        assertSame(first.history, read(older + tail).history)
+        older[18] = older[18].copy(text = "prompt 19")
+        assertEquals("outside the last thirty", read(older + tail).history.last())
         val edited = read(prompts.dropLast(1) + prompts.last().copy(text = "new") + tail)
         assertEquals("new", edited.history.first())
         assertEquals("prompt 47", first.history.first())
         val changed = read(listOf(tail.copy(role = "user", streaming = false)))
         assertEquals(listOf("a"), changed.history)
-        assertEquals(setOf("reply"), changed.messageIds)
         assertTrue(read(listOf(tail)).history.isEmpty())
-        assertTrue(read(emptyList()).messageIds.isEmpty())
+        assertFalse(read(emptyList()).canCompact)
     }
 
     @Test
@@ -88,6 +91,6 @@ class ThreadFactsTest {
             original.copy(id = "e", text = "   "))
         val read = factsOf(ThreadState(messages = messages), thread, null, 2)
         assertEquals(listOf("first", "second"), read.history)
-        assertEquals(messages.map { it.id }.toSet(), read.messageIds)
+        assertTrue(read.canCompact)
     }
 }

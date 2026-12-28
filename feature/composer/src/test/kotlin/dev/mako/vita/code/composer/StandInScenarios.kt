@@ -115,6 +115,21 @@ internal class UploadsTest : StandInTest() {
 /** A message whose chat was left before the computer showed it there. */
 internal class PassedMessageTest : StandInTest() {
     @Test
+    fun `a receipt with the same message ID in another chat is still pending there`() = with(stage) {
+        mac.thread("other", """{"title":"Another conversation"}""")
+        val box = graph.outbox
+        val message = OutgoingMessage(messageId = "shared", text = "Check here", model = ModelSelection("codex", "m"))
+        wait { box.send(host.id, "other", message) }
+        wait { box.send(host.id, "t", message) }
+        until("both messages accepted") { box.entries.value.isEmpty() && box.delivered.value.size == 2 }
+        thread(host, "t")
+        until("the box") { sees("Reply") || sees("Ask anything") }
+        mac.thread("t", parts = """{"messages":[{"id":"shared","role":"user","text":"Check here","createdAt":"$Then","updatedAt":"$Then"}]}""")
+        until("the open chat saw its message") { box.delivered.value.none { it.threadId == "t" } }
+        assertEquals(listOf("other"), box.delivered.value.map { it.threadId })
+    }
+
+    @Test
     fun `a message that the thread has long gone on from stands in no chat any more`() = with(stage) {
         wait { graph.outbox.send(host.id, "t", OutgoingMessage(text = "Long ago", model = ModelSelection("codex", "m"))) }
         until("the computer has it") { graph.outbox.entries.value.isEmpty() && graph.outbox.delivered.value.size == 1 }

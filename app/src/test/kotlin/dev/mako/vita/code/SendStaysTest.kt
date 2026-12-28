@@ -182,10 +182,21 @@ class SendStaysTest : SendStays() {
     @Test fun `a message the chat shows before the computer has answered is on its way no longer`() = phone { mac, _ ->
         val host = graph.environments.connections.value!!.first()
         val takes = mac.answers.getValue("message.dispatch")
-        mac.answers["message.dispatch"] = { asked -> takes(asked).also { Thread.sleep(900) } }
+        val acknowledge = CountDownLatch(1)
+        mac.answers["message.dispatch"] = { asked -> takes(asked).also { check(acknowledge.await(20, TimeUnit.SECONDS)) } }
         follow("vitacode://threads/${host.id}/t"); until("the chat") { hears("The list.") }; turn(800)
-        type("Shown before the answer"); Hand(this).tap(onSend()); turn(2_500)
-        assertEquals(1, bubbles("Shown before the answer")); assertEquals(emptyList<String?>(), graph.outbox.delivered.value.map { it.message?.text })
+        try {
+            type("Shown before the answer"); Hand(this).tap(onSend())
+            until("reply visible before the acknowledgement") { hears("Done.") }
+            assertEquals(1, bubbles("Shown before the answer"))
+            assertEquals("Shown before the answer", graph.outbox.entries.value.single().message?.text)
+        } finally {
+            acknowledge.countDown()
+        }
+        until("the acknowledgement was matched to the visible message") {
+            graph.outbox.entries.value.isEmpty() && graph.outbox.delivered.value.isEmpty()
+        }
+        assertEquals(1, bubbles("Shown before the answer"))
     }
 
     @Test fun `two taps in one moment start one thread`() = phone { mac, _ ->

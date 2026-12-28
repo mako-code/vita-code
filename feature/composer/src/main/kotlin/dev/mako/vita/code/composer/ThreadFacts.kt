@@ -39,7 +39,6 @@ internal data class ThreadFacts(
     val latestRunId: String? = null,
     val latestCompleted: Boolean = false,
     val history: List<String> = emptyList(),
-    val messageIds: Set<String> = emptySet(),
     val canCompact: Boolean = false,
     val compactTokens: Long? = null,
     val limit: UsageLimit? = null,
@@ -70,8 +69,7 @@ internal class ComposerHistory {
     private var questions: Asked? = null
     var history: List<String> = emptyList()
         private set
-    var messageIds: Set<String> = emptySet()
-        private set
+    private var firstRead = 0
     var canCompact = false
         private set
     var changed: List<String> = emptyList()
@@ -80,10 +78,10 @@ internal class ComposerHistory {
     private fun sameHistory(next: List<Message>): Boolean {
         if (previous === next) return true
         if (previous.size != next.size) return false
-        for (index in next.indices) {
+        for (index in firstRead until next.size) {
             val a = previous[index]
             val b = next[index]
-            if (a !== b && (a.id != b.id || a.role == "user" || b.role == "user")) return false
+            if (a !== b && (a.role == "user" || b.role == "user")) return false
         }
         return true
     }
@@ -92,18 +90,21 @@ internal class ComposerHistory {
         val messages = state.messages
         if (!sameHistory(messages)) {
             val recent = linkedSetOf<String>()
-            val ids = HashSet<String>(messages.size)
+            firstRead = 0
             var compact = false
             for (index in messages.indices.reversed()) {
                 val message = messages[index]
-                ids.add(message.id)
                 if (message.role != "user" || message.notification != null || message.delegatedCompletion != null ||
                     message.senderThreadId != null) continue
                 if (recent.size < 30 && message.text.isNotBlank()) recent.add(message.text)
                 if (!compact && (message.attachments.isNotEmpty() || !isCompactCommand(message.text))) compact = true
+                // Earlier messages can no longer affect either result, even if they are edited.
+                if (compact && recent.size == 30) {
+                    firstRead = index
+                    break
+                }
             }
             history = recent.toList()
-            messageIds = ids
             canCompact = compact
         }
         previous = messages
@@ -174,7 +175,6 @@ internal fun factsOf(
         latestRunId = latest?.id,
         latestCompleted = latest?.status == "completed",
         history = history.history,
-        messageIds = history.messageIds,
         canCompact = history.canCompact,
         compactTokens = instance?.let { state.compactFirst(config, it, now, history.tokens) },
         limit = limit,

@@ -226,10 +226,6 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     var pastedForCard by remember { mutableStateOf<PastedSecret?>(null) }
     var feedback by remember(threadId) { mutableStateOf<Feedback?>(null) }
 
-    // The thread can show a message before the answer to it is here.
-    val taken by graph.outbox.delivered.collectAsStateWithLifecycle()
-    LaunchedEffect(facts.messageIds, taken) { graph.outbox.seen(facts.messageIds) }
-
     val saved = shell?.modelSelection
     // Once the thread itself has the chosen model, later changes from other devices should show again.
     LaunchedEffect(saved, own.model) { if (own.model != null && own.model == saved) own.model = null }
@@ -241,8 +237,8 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val provider = catalog.provider(selection?.instanceId)
     val boundTo = if (control.canSwitchProvider || !facts.hasRuns) null else shell?.providerInstanceId
     val problem = if (config == null) null else catalog.problem(selection)
-    val leaving by graph.outbox.entries.collectAsStateWithLifecycle()
-    val waiting = unseen.any { entry -> leaving.any { it.id == entry.id } }
+    // Acknowledged messages stay visible until the thread catches up. Only unsent ones are queued.
+    val waiting = remember(unseen) { unseen.count { it.taken == null } }
 
     // A message that comes back because it could not go out is felt, once.
     val known = remember(own) { arrayOf(own.notes) }
@@ -673,7 +669,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val uploading = draft.files.any { uploads["${connection.id}/${it.id}"] is dev.mako.vita.code.data.Upload.Running }
     val primary = when {
         edit != null -> Primary.Save
-        !online || uploading || waiting -> Primary.Queue
+        !online || uploading || waiting > 0 -> Primary.Queue
         facts.approvals.isNotEmpty() -> Primary.Send
         control.running -> if (!control.canSteer || control.starting || followUp == FollowUp.Queue) Primary.Queue else Primary.Steer
         else -> Primary.Send
@@ -863,7 +859,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
             StatusLines(
                 facts, own, edit != null, provider?.advisory, problem.takeIf { online }, if (online && !may) stringResource(R.string.composer_this_phone_may_read_this_thread_but_2) else null,
                 catalog.modes(selection?.instanceId).find { it.mode == mode && it.blocked != null }?.let { blocked -> blocked to catalog.modes(selection?.instanceId).lastOrNull { it.blocked == null } },
-                keepsAll, shape.typing || !draft.blank, unseen.count { it.id in leaving.map { entry -> entry.id } } to online, connection.saved.label, feedback,
+                keepsAll, shape.typing || !draft.blank, waiting to online, connection.saved.label, feedback,
                 onKeepAll = { keepsAll = !keepsAll; if (keepsAll) keepsHistory.add(own.key) else keepsHistory.remove(own.key) },
                 onForceStop = {
                     navigator.confirm(Language.resources.getString(R.string.composer_force_stop_the_agent), Language.resources.getString(R.string.composer_this_ends_its_processes_on_a_command, connection.saved.label), Language.resources.getString(R.string.composer_force_stop_2)) {

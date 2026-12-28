@@ -211,19 +211,28 @@ class Outbox internal constructor(
         (delivered.value + waiting).filter { it.environmentId == environmentId && it.threadId == threadId && it.message != null }
     }.distinctUntilChanged()
 
-    /** Tells the outbox which of its messages now appear in their thread. */
-    fun seen(messageIds: Collection<String>) {
-        if (_delivered.value.any { it.message?.messageId in messageIds }) _delivered.update { list -> list.filter { it.message?.messageId !in messageIds } }
-    }
-
     /**
-     * Lets go of messages that an open thread has long gone on from. Of a long one the computer sends the newest part
-     * only, and what lies before it is never [seen]. Runs for as long as somebody has the thread open.
+     * A chat can show the message before its dispatch has returned. Check the latest snapshot
+     * when the receipt arrives as well as when the thread changes. In a long conversation a
+     * partial snapshot may already have moved past the message.
      */
-    suspend fun followPassed(environmentId: String, threadId: String, states: Flow<ThreadState>) {
-        delivered.map { list -> list.filter { it.environmentId == environmentId && it.threadId == threadId && it.taken != null } }.distinctUntilChanged().collectLatest { mine ->
-            if (mine.isNotEmpty()) states.collect { state -> seen(mine.filter { state.passed(it.taken!!) }.mapNotNull { it.message?.messageId }) }
-        }
+    suspend fun followPassed(environmentId: String, threadId: String, states: Flow<ThreadState>) = withContext(Dispatchers.Default) {
+        delivered.map { list -> list.filter { it.environmentId == environmentId && it.threadId == threadId } }
+            .distinctUntilChanged().collectLatest { mine ->
+                if (mine.isEmpty()) return@collectLatest
+                // The newest messages usually contain the answer. Index the receipts, not the whole chat.
+                val byMessage = mine.associate { it.message?.messageId to it.id }
+                states.collect { state ->
+                    val shown = HashSet<String>()
+                    for (entry in mine) if (entry.taken?.let { state.passed(it) } == true) shown.add(entry.id)
+                    for (index in state.messages.indices.reversed()) {
+                        if (shown.size == mine.size) break
+                        byMessage[state.messages[index].id]?.let { shown.add(it) }
+                    }
+                    // Match local deliveries. Another thread can have the same server message ID.
+                    if (shown.isNotEmpty()) _delivered.update { all -> all.filterNot { it.id in shown } }
+                }
+            }
     }
 
     /** In a new log everything from the one before was said. */
