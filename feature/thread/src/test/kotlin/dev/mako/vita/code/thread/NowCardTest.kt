@@ -216,6 +216,40 @@ class NowCardTest {
     }
 
     @Test
+    fun `reading above a running summary shows it in the dock and Now ahead of older progress`() = with(stage) {
+        val began = System.currentTimeMillis() - 60_000
+        fun snapshot(status: String) = Script(began).apply {
+            turn("Check the release")
+            say((1..48).joinToString("\n\n") { "Check $it passed." })
+            summedUp(148_000, null, status)
+            told("Build finished", kind = "background")
+        }.state()
+        val helper = ProgressLine("Checking the signature", "Signing")
+        val probe = object : Smart by NoSmart {
+            override fun progress(thread: ThreadKey, runId: String?) = helper
+        }
+        graph.javaClass.getDeclaredField("smart").apply { isAccessible = true }.set(graph, probe)
+        show(Script.shell(), snapshot("running"))
+        val summary = say(R.string.thread_summary_active)
+        assertTrue("The running summary takes priority over the helper", waitFor { host.doing?.text == summary })
+        scroll(-1_500f)
+        assertTrue(requireNotNull(host.requestMap).scroll.offersEnd)
+        assertTrue("${words()}", sees(summary))
+
+        host.openNow()
+        turn(900)
+        val now = say(R.string.thread_now)
+        assertTrue(placeInPane(now, summary).height > 0)
+        assertTrue(placesInPane(now, helper.current).isEmpty())
+
+        state(snapshot("completed"), wait = 0)
+        assertTrue("The same run returns to its progress line", waitFor {
+            host.doing?.text == helper.short && placesInPane(now, helper.current).any { it.height > 0 }
+        })
+        assertTrue(placesInPane(now, summary).isEmpty())
+    }
+
+    @Test
     fun `a step change moves the previous summary into history without waiting for another one`() = with(stage) {
         val script = Script().apply {
             turn("Check the release")

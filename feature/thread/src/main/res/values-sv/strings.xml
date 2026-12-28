@@ -217,8 +217,11 @@
     <string name="thread_move_to">Flytta till %1$s</string>
     <string name="thread_forked_from_another_thread">Forkad från en annan tråd</string>
     <string name="thread_started_another_thread">Startade en annan tråd</string>
-    <string name="thread_context_compaction_failed">Kontextkomprimeringen misslyckades. %1$s</string>
+    <string name="thread_context_compaction_failed">Det gick inte att sammanfatta chatten. %1$s</string>
     <string name="thread_tokens">%1$s, %2$s → %3$s token</string>
+    <string name="thread_summary_active">Sammanfattar chatten</string>
+    <string name="thread_summary_done">Chatten sammanfattad</string>
+    <string name="thread_summary_spoken_counts">Antalet token i kontexten ändrades från %1$s till %2$s</string>
     <string name="thread_another_agent">en annan agent</string>
     <string name="thread_the_handoff_to_failed">Överlämningen till %1$s misslyckades</string>
     <string name="thread_handed_over_to">Överlämnad till %1$s</string>
@@ -253,8 +256,8 @@
     <string name="thread_woke_from_snooze">Vaknade från snooze</string>
     <string name="thread_dismiss">Stäng</string>
     <string name="thread_the_agent_made_a_home_screen">Agenten skapade en widget för hemskärmen. Den här appen kan inte visa sådana än.</string>
-    <string name="thread_compacting">Komprimerar…</string>
-    <string name="thread_asked_to_compact_the_context">Begärde komprimering av kontexten</string>
+    <string name="thread_compacting">Sammanfattning i kö</string>
+    <string name="thread_asked_to_compact_the_context">Sammanfattning begärd</string>
     <string name="thread_new_session">Ny session</string>
     <string name="thread_thread_moved_from">Tråden flyttades från %1$s</string>
     <string name="thread_thread_moved_from_another_computer">Tråden flyttades från en annan dator</string>

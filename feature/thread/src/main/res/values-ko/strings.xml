@@ -217,8 +217,11 @@
     <string name="thread_move_to">%1$s(으)로 이동</string>
     <string name="thread_forked_from_another_thread">다른 스레드에서 포크됨</string>
     <string name="thread_started_another_thread">다른 스레드 시작함</string>
-    <string name="thread_context_compaction_failed">컨텍스트를 압축하지 못했습니다. %1$s</string>
+    <string name="thread_context_compaction_failed">채팅을 요약하지 못했습니다. %1$s</string>
     <string name="thread_tokens">%1$s, 토큰 %2$s → %3$s</string>
+    <string name="thread_summary_active">채팅 요약 중</string>
+    <string name="thread_summary_done">채팅 요약 완료</string>
+    <string name="thread_summary_spoken_counts">컨텍스트의 토큰 수가 %1$s개에서 %2$s개로 바뀌었습니다</string>
     <string name="thread_another_agent">다른 에이전트</string>
     <string name="thread_the_handoff_to_failed">%1$s(으)로 넘기지 못했습니다</string>
     <string name="thread_handed_over_to">%1$s(으)로 넘김</string>
@@ -253,8 +256,8 @@
     <string name="thread_woke_from_snooze">다시 알림으로 깨어남</string>
     <string name="thread_dismiss">닫기</string>
     <string name="thread_the_agent_made_a_home_screen">에이전트가 홈 화면 위젯을 만들었습니다. 이 앱에서는 아직 표시할 수 없습니다.</string>
-    <string name="thread_compacting">압축하는 중…</string>
-    <string name="thread_asked_to_compact_the_context">컨텍스트 압축을 요청함</string>
+    <string name="thread_compacting">채팅 요약 대기 중</string>
+    <string name="thread_asked_to_compact_the_context">채팅 요약 요청함</string>
     <string name="thread_new_session">새 세션</string>
     <string name="thread_thread_moved_from">%1$s에서 이동된 스레드</string>
     <string name="thread_thread_moved_from_another_computer">다른 컴퓨터에서 이동된 스레드</string>

@@ -68,7 +68,7 @@ internal class Script(private val began: Long = System.currentTimeMillis() - 600
         agents += Subagent(id, status, title = title, progress = progress, result = result, runId = run, startedAt = at, completedAt = at.takeIf { status != "running" }, threadId = "t", childThreadId = "child$id")
         add(item("subagent", status, 20).copy(title = title, subagentId = id, progress = progress, result = result, childThreadId = "child$id", origin = "provider_native"))
     }
-    fun summedUp(before: Long, after: Long, status: String = "completed") = add(item("compaction", status, 900).copy(beforeTokenCount = before, afterTokenCount = after))
+    fun summedUp(before: Long?, after: Long?, status: String = "completed") = add(item("compaction", status, 900).copy(beforeTokenCount = before, afterTokenCount = after))
     fun plan(vararg steps: Pair<String, String>) = add(item("todo_list", "running", 5).copy(steps = steps.mapIndexed { at, (text, status) -> PlanStep("p$at", text, status) }))
 
     fun state() = ThreadState(
