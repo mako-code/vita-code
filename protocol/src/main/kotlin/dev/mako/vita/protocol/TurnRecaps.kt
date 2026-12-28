@@ -85,7 +85,9 @@ object TurnRecaps {
 
     /** Runs with something the user has to answer first. */
     fun waiting(state: ThreadState): Set<String> {
+        if (state.requests.isEmpty()) return emptySet()
         val open = state.requests.filter { it.status == "pending" }.mapTo(HashSet()) { it.id }
+        if (open.isEmpty()) return emptySet()
         return state.items.filter { it.requestId in open }.mapNotNullTo(HashSet()) { it.runId }
     }
 

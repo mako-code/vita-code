@@ -5,7 +5,6 @@ import dev.mako.vita.protocol.ProgressLines
 import dev.mako.vita.protocol.ProgressPacer
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
-import dev.mako.vita.protocol.TurnRecaps
 import dev.mako.vita.protocol.WritingPrompt
 import dev.mako.vita.protocol.WritingPrompts
 import java.util.concurrent.atomic.AtomicBoolean
@@ -162,10 +161,7 @@ internal class SmartProgress(
     /** Has a line written if [state] tells of something new. */
     private fun consider(follow: Follow, state: ThreadState, now: Long, every: Int) {
         val run = state.activeRun ?: return
-        // While the agent waits for the user, the row says so in its own words.
-        if (run.id in TurnRecaps.waiting(state)) return
-        val log = ProgressLines.log(state, run.id)
-        if (!follow.pacer.ask(now, run.id, run.startedAt, log, every)) return
+        val log = follow.pacer.ask(now, state, every) ?: return
         val previous = line(follow.thread, run.id)
         val prompt = WritingPrompts.progress(ProgressLines.request(state, run.id), log, previous)
         val slot = follow.slot?.takeIf { it.runId == run.id } ?: ProgressSlot(run.id).also { closeSlot(follow); follow.slot = it }

@@ -1,5 +1,7 @@
 package dev.mako.vita.protocol
 
+import java.lang.ref.WeakReference
+
 /** What a working agent does now. */
 data class ProgressLine(val current: String, /** [current] in a few words, for a single narrow line. */ val short: String? = null)
 
@@ -31,38 +33,68 @@ object ProgressLines {
         else -> maxOf(seconds, 120)
     }
 
-    private val controls = Regex("[\\u0000-\\u001f\\u007f]")
-    private val spaces = Regex("\\s+")
+    private const val PromptLimit = 3_000
 
+    /** Stop at the first non-space beyond the limit. Tool output and replies can be many pages long. */
     fun oneLine(text: String, max: Int): String {
-        val flat = text.replace(controls, " ").replace(spaces, " ").trim()
-        return if (flat.length > max) flat.take(max - 1).trimEnd() + "…" else flat
+        if (max <= 0) return ""
+        val line = StringBuilder(minOf(text.length, max, 128))
+        var space = false
+        for (c in text) {
+            if (c <= ' ' || c == '\u007f' || c.isWhitespace()) {
+                space = line.isNotEmpty()
+                continue
+            }
+            if (space) line.append(' ')
+            line.append(c)
+            if (line.length > max) {
+                var end = max - 1
+                if (end > 0 && line[end - 1].isHighSurrogate()) end--
+                return line.substring(0, end).trimEnd() + "…"
+            }
+            space = false
+        }
+        return line.toString()
     }
 
     fun clock(ms: Long): String = (ms / 1000).coerceAtLeast(0).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
 
     /** What the user asked for in [runId]. Empty when the server left it out. */
     fun request(state: ThreadState, runId: String): String =
-        state.items.filter { it.runId == runId && it.type == "user_message" }.minByOrNull { it.ordinal }?.text?.trim().orEmpty()
+        state.items.asSequence().filter { it.runId == runId && it.type == "user_message" }.minByOrNull { it.ordinal }?.text?.trim().orEmpty()
 
-    /** The run so far, oldest first. The end of the newest thought comes last, since it says most about what comes next. */
+    /** The part of this turn that can reach the helper. Reserve the tail for its newest thought. */
     fun log(state: ThreadState, runId: String): List<String> {
         val start = state.runs.find { it.id == runId }?.startedAt
-        val lines = ArrayList<String>()
-        var thought = ""
-        for (item in state.items.filter { it.runId == runId }.sortedBy { it.ordinal }) {
-            if (item.type == "reasoning") {
-                if (!item.text.isNullOrBlank()) thought = item.text
-                continue
-            }
+        val items = inOrder(state.items, runId)
+        val lines = ArrayDeque<String>()
+        val thought = items.lastOrNull { it.runId == runId && it.type == "reasoning" && !it.text.isNullOrBlank() }?.text
+        if (thought != null) lines.addFirst("thinking: \"${oneLine(thought.takeLast(320), 320)}\"")
+        // The request and the previous line can only reduce the final allowance in prompt().
+        var left = PromptLimit - lines.sumOf { it.length + 1 }
+        for (i in items.indices.reversed()) {
+            val item = items[i]
+            if (item.runId != runId || item.type == "reasoning") continue
             val entry = entry(item) ?: continue
-            lines += if (start != null && item.startedAt != null) "+${clock(item.startedAt - start)} $entry" else entry
+            val line = if (start != null && item.startedAt != null) "+${clock(item.startedAt - start)} $entry" else entry
+            left -= line.length + 1
+            if (left < 0) break
+            lines.addFirst(line)
         }
-        if (thought.isNotBlank()) lines += "thinking: \"${oneLine(thought.takeLast(320), 320)}\""
         return lines
     }
 
-    /** One entry in a few words, or null when it says nothing about the work. */
+    /** Borrow the existing list in the common case. A replay can deliver older items out of order. */
+    private fun inOrder(items: List<TurnItem>, runId: String): List<TurnItem> {
+        var last = Long.MIN_VALUE
+        for (item in items) {
+            if (item.runId != runId) continue
+            if (item.ordinal < last) return items.filter { it.runId == runId }.sortedBy { it.ordinal }
+            last = item.ordinal
+        }
+        return items
+    }
+
     internal fun entry(item: TurnItem): String? {
         if (item.isWorkspacePreparation) return null
         val running = item.status == "running" || item.status == "pending"
@@ -103,7 +135,7 @@ object ProgressLines {
         return entries.asReversed().takeWhile { entry -> (used + entry.length + 1 <= budget).also { used += entry.length + 1 } }.asReversed()
     }
 
-    fun prompt(request: String, entries: List<String>, previous: ProgressLine?, most: Int = 3_000): String {
+    fun prompt(request: String, entries: List<String>, previous: ProgressLine?, most: Int = PromptLimit): String {
         val head = listOfNotNull(
             "Request: ${oneLine(request, 300).ifEmpty { "(not shown)" }}",
             previous?.let { line -> "Your line now: ${line.current}" },
@@ -171,6 +203,23 @@ class ProgressPacer {
     private var lastAsk = 0L
     private var lastLog: List<String>? = null
     private var asked = false
+
+    // The timer can fire repeatedly without a new snapshot, for example while a command runs.
+    // Keep only the bounded log alive. The previous chat may have been paged out.
+    private var source: WeakReference<ThreadState>? = null
+    private var entries: List<String>? = null
+
+    /** A current log once an update is due and the work has changed. */
+    fun ask(now: Long, state: ThreadState, every: Int): List<String>? {
+        val run = state.activeRun ?: return null
+        if (!due(now, run.id, run.startedAt, every)) return null
+        if (source?.get() !== state) {
+            // While the agent waits for the user, the row says so in its own words.
+            entries = if (run.id in TurnRecaps.waiting(state)) null else ProgressLines.log(state, run.id)
+            source = WeakReference(state)
+        }
+        return entries?.takeIf { ask(now, run.id, run.startedAt, it, every) }
+    }
 
     private fun waited(now: Long, startedAt: Long?, every: Int) =
         if (asked) now - lastAsk >= every * 1000L else now - (startedAt ?: firstSeen) >= ProgressLines.FirstAfterMs

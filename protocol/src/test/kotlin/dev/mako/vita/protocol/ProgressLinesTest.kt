@@ -156,4 +156,59 @@ class ProgressLinesTest {
         assertEquals("Reading https://example.com/a/b", withoutFolders("Reading https://example.com/a/b"))
         assertEquals("Compare the client/server split", withoutFolders("Compare the client/server split"))
     }
+
+    @Test fun longRunsKeepOnlyTheUsefulTailIncludingTheLastThought() {
+        val template = state.items.first()
+        val rows = List(5_000) { i ->
+            template.copy(id = "s$i", ordinal = i.toLong() + 2, type = "web_search", title = "item $i", startedAt = null)
+        }
+        // Snapshot items need not arrive in ordinal order. Even a thought before the visible suffix belongs at the end.
+        val first = template.copy(id = "t", ordinal = 1, type = "reasoning", text = "Check on a phone")
+        val unrelated = rows.last().copy(runId = "r0", id = "u0", title = "unrelated")
+        val thread = state.copy(items = rows.reversed() + unrelated + first)
+        val entries = ProgressLines.log(thread, "r1")
+        val reference = rows.map { "searched the web: " + it.title } + "thinking: \"Check on a phone\""
+        val previous = ProgressLine("Reading the results")
+        assertEquals(ProgressLines.prompt("Check", reference, previous), ProgressLines.prompt("Check", entries, previous))
+        assertTrue(entries.sumOf { it.length + 1 } <= 3_000)
+        assertEquals(ProgressLines.fit(reference, 3_000), entries)
+    }
+
+    @Test fun oneLinePreservesWordBoundariesAndWholeEmojiAtTheLimit() {
+        assertEquals("a b c", ProgressLines.oneLine(" \t\u0000a\n\u007f b \t c   ", 5))
+        assertEquals("a…", ProgressLines.oneLine("a\uD83D\uDC4B more", 3))
+        assertEquals("a\uD83D\uDC4B", ProgressLines.oneLine("a\uD83D\uDC4B     ", 3))
+        assertEquals("a…", ProgressLines.oneLine("a   b", 2))
+        assertEquals("a b", ProgressLines.oneLine("a " + " \t".repeat(4_000) + "b", 3))
+        assertEquals("", ProgressLines.oneLine("abc", 0))
+    }
+
+    @Test fun anUnchangedCommandIsNotRereadOnEachTimerTick() {
+        var reads = 0
+        val tracked = object : AbstractList<TurnItem>() {
+            override val size = state.items.size
+            override fun get(index: Int) = state.items[index].also { reads++ }
+        }
+        val screen = state.copy(items = tracked)
+        val pacer = ProgressPacer()
+        val now = screen.activeRun!!.startedAt!! + 10_000
+        assertEquals(ProgressLines.log(state, "r1"), pacer.ask(now, screen, 30))
+        val first = reads
+        assertTrue(first > 0)
+        repeat(30) { assertNull(pacer.ask(now + 31_000 + it * 1_000L, screen, 30)) }
+        assertEquals(first, reads)
+        val edited = state.items.first().copy(id = "new", ordinal = 42, type = "web_search", title = "layout", requestId = "q", startedAt = null)
+        val waiting = screen.copy(items = state.items + edited, requests = listOf(RuntimeRequest("q", "approval", "pending", createdAt = now)))
+        assertNull(pacer.ask(now + 70_000, waiting, 30))
+        val answered = waiting.copy(requests = emptyList())
+        assertTrue("approval cleared without a sequence change", pacer.ask(now + 71_000, answered, 30)!!.contains("searched the web: layout"))
+    }
+
+    @Test fun aRunWithoutAStartTimeGetsItsFirstLineWhenOldEnough() {
+        val screen = state.copy(runs = listOf(state.activeRun!!.copy(startedAt = null)))
+        val pacer = ProgressPacer()
+        assertNull(pacer.ask(20_000, screen, 30))
+        assertNull(pacer.ask(20_000 + ProgressLines.FirstAfterMs - 1, screen, 30))
+        assertEquals(ProgressLines.log(screen, "r1"), pacer.ask(20_000 + ProgressLines.FirstAfterMs, screen, 30))
+    }
 }
