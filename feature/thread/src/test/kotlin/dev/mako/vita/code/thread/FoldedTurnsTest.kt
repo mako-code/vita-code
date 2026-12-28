@@ -8,6 +8,7 @@ import dev.mako.vita.code.data.HistoryLoad
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.FoldTurns
 import dev.mako.vita.protocol.ThreadState
+import java.lang.management.ManagementFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -269,29 +270,43 @@ private fun FeedModel.buildForTest(): (ThreadState) -> FeedView = kotlinx.corout
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 class FoldedTurnsCostTest {
-    @Test fun `a long chat opens sooner and grows cheaper with its turns folded`() {
+    @Test fun `folding history keeps old replies out of layout and reduces allocations as new text arrives`() {
         val stage = ThreadStage()
         try {
             val answer = (1..12).joinToString("\n\n") { "## Part $it\n\nThe list **keeps** its place while `rows` above it [change](https://example.com) their height, and nobody waits for it.\n\n- One\n- Two" }
             val script = Script(System.currentTimeMillis() - 9 * Day).apply { repeat(300) { at -> turn("Question **$at**"); repeat(6) { ran("step $at $it") }; say("Answer $at. $answer"); done() }; turn("The newest"); say("It begins", streaming = true) }
             val state = script.state()
-            fun next(at: Int) = state.items.last().copy(text = "It begins" + " and goes on".repeat(at)).let { last -> state.copy(items = state.items.dropLast(1) + last, rows = state.rows.dropLast(1) + state.rows.last().copy(item = last)) }
+            val last = state.items.last().copy(text = "It begins and goes on")
+            val next = state.copy(items = state.items.dropLast(1) + last, rows = state.rows.dropLast(1) + state.rows.last().copy(item = last))
+            // The test runner can be paused for another worker at any point. Count only this thread's work.
+            val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+            val self = Thread.currentThread().id
+            fun bytes() = threads.getThreadAllocatedBytes(self)
             fun costs(after: FoldTurns): Pair<Long, Long> {
                 stage.graph.prefs[DevicePrefs.foldTurns] = after
                 stage.begin(Script.shell(), state.copy(sequence = -1, rows = emptyList(), items = emptyList(), runs = emptyList()), ThreadPhase.Live)
                 val build = FeedModel(stage.host).buildForTest()
-                val cold = System.nanoTime().let { from -> build(state); System.nanoTime() - from } / 1_000_000
-                // Open, each of these reads the whole chat again. The two differ many times over, so the middle of a few is enough.
-                repeat(5) { build(next(it)) }
-                val warm = List(11) { at -> System.nanoTime().let { from -> build(next(5 + at)); System.nanoTime() - from } / 1_000 }.sorted()[5]
-                return cold to warm
+                val start = bytes()
+                val first = build(state)
+                val opened = bytes()
+                val updated = build(next)
+                val end = bytes()
+                val folded = after == FoldTurns.Hour
+                for (view in listOf(first, updated)) {
+                    assertEquals(if (folded) 300 else 0, view.lines.count { it is Line.Turn && !it.open })
+                    val replies = view.lines.filterIsInstance<Line.Block>().map { it.messageId }.toSet()
+                    assertEquals(if (folded) 1 else 301, replies.size)
+                }
+                assertEquals("It begins", first.reply?.text)
+                assertEquals(last.text, updated.reply?.text)
+                return (opened - start) to (end - opened)
             }
-            costs(FoldTurns.Never); costs(FoldTurns.Hour)
+            costs(FoldTurns.Never)
+            costs(FoldTurns.Hour)
             val (coldOpen, warmOpen) = costs(FoldTurns.Never)
             val (coldFolded, warmFolded) = costs(FoldTurns.Hour)
-            println("300 turns, ${state.rows.size} entries: first lines $coldOpen ms open, $coldFolded ms folded; one more word $warmOpen µs open, $warmFolded µs folded")
-            assertTrue("$coldFolded ms folded, $coldOpen ms open", coldFolded * 2 < coldOpen)
-            assertTrue("$warmFolded µs folded, $warmOpen µs open", warmFolded < warmOpen)
+            assertTrue("$coldFolded bytes folded, $coldOpen open", coldFolded in 1 until coldOpen / 2)
+            assertTrue("$warmFolded bytes folded, $warmOpen open", warmFolded in 1 until warmOpen)
         } finally { stage.end() }
     }
 }
