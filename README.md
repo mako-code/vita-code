@@ -67,9 +67,13 @@ The **Gallery** can keep small previews of screenshots on this phone. While a ch
 
 ### Follow a task
 
-When an agent shares a plan, tap **Steps** under your request. Each request keeps its own list. To jump to the latest one from anywhere in the chat, tap the chat title and choose **Steps**. Both work with Helpers off.
+When an agent shares a plan, tap **Steps** under your request. Each request keeps its own list. To jump to the latest one from anywhere in the chat, tap the chat title and choose **Steps**. If the latest request has no plan, **Earlier steps** takes you to the last one. Both ways work with Helpers off.
 
 While a step is in progress, tap the count above the message field to see the checklist. Tap the text beside it to open **Now**. With **Live progress** enabled in **Settings → Helpers**, Now also shows up to two previous updates from the current run. The count always comes from the agent’s plan.
+
+In a read-only subagent chat, look for **Steps** under the request or at the top if there’s no opening message. **Open parent** takes you back to the chat that started it.
+
+Leave **Now** open to see when the agent finishes, stops or runs into a problem. When a reply is ready, tap the preview to jump to the beginning of the answer.
 
 ### Reuse a prompt
 
@@ -85,7 +89,11 @@ To use Codex without starting a chat, select the same account and model as the c
 
 ## Notifications
 
-Turn on alerts under **Settings → Notifications**. There are two ways to get them.
+Turn on **Agent alerts** under **Settings → Notifications**. Choose **When an agent needs me** for questions and approvals and **When an agent is done** for completed work. Failures still get through when completion alerts are off.
+
+By default, the completion alert waits for subagents. Turn on **Don’t wait for subagents** to hear when the main session finishes its turn. If you’re already reading the chat, you’ll see the reply there. Vita Code groups subagent questions under the parent chat and doesn’t send a separate notification for each finished subagent or checklist step. Open **Agents** in the chat to see individual results.
+
+Choose how to stay connected.
 
 - **Stay connected** · The phone keeps its connection to your computers. **While agents work** rests a few minutes after the last agent finishes. **Always** also notices work that was started elsewhere and uses a little more battery. This needs no setup.
 - **Your own push relay** · A relay wakes the phone when it is not connected. There is no relay in the app and no shared one. [Run your own](relay/README.md) with a Firebase project of your own, then enter its address and password under **Settings → Notifications → Relay**.

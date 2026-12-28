@@ -2,14 +2,15 @@
 
 ## Unreleased
 
-- Tap **Steps** under a request to see the agent’s checklist, even with Helpers off. The chat title menu opens the latest plan.
-- Follow the current step above the message field. Tap its count for the full list or tap the text to open **Now**. With **Live progress** on, Now keeps the two previous updates from the same run.
+- Tap **Steps** under a request to see the agent’s checklist, even with Helpers off. The chat title menu labels older plans **Earlier steps**.
+- Follow the current step above the message field. Tap its count for the full list or tap the text to open **Now**. With **Live progress** on, Now keeps the two previous updates from the same run. If a reply arrives while Now is open, tap the preview to read it from the start.
+- See checklists and replies in read-only subagent chats. **Open parent** returns to the same conversation without opening a second copy.
 - Turn all six helpers on or off in **Settings → Helpers**. See seven days of requests, tokens and estimated costs, including how much usage has a known price.
 - Find settings grouped by task and try a shorter introduction with a sample chat.
 - Retry images after reconnecting, keep available previews visible offline and show wide or transparent pictures more clearly in Gallery.
 - Keep drafts and visible messages in place across reconnects and restarts. Refresh notification delivery when a computer or account changes.
 - Stop checking network addresses when a computer is switched off or its settings page is hidden.
-- Reduce work while the composer sits idle and memory allocations while a reply streams in.
+- Use less memory while a reply streams in. In Automatic mode, the header wave pauses after 30 seconds with no activity and wakes on touch or new work.
 - For relay operators, show generated passwords only on an interactive terminal.
 
 ## 0.19.2
