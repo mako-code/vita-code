@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
@@ -440,6 +441,9 @@ internal fun TextSurface(words: Words, style: TextStyle, modifier: Modifier, acc
     var surface = modifier
     if (words.hasLinks && actions != null || access.onTap != null) surface = surface.answers(current, now, { layout }, from, actions) { pressed = it; if (it >= 0) now.value.claim?.taken = true }
     CompositionLocalProvider(LocalViewConfiguration provides exactTouch()) {
+        // Only the veil changes between arrivals. Reuse the text drawing while it fades in.
+        // Skip table cells, which share a touch claim. A large table can contain hundreds of them.
+        val textLayer = if (access.live && access.claim == null) Modifier.graphicsLayer() else Modifier
         BasicText(
             words.text,
             if (!words.hasBackdrop && !access.live && access.marks.isEmpty()) surface else surface.drawWithContent {
@@ -452,7 +456,7 @@ internal fun TextSurface(words: Words, style: TextStyle, modifier: Modifier, acc
                 }
                 drawContent()
                 if (fits && access.live && arrival != null) with(arrival) { veil(result, ground) }
-            },
+            }.then(textLayer),
             style,
             onTextLayout = {
                 layout = it
