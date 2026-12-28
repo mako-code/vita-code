@@ -163,7 +163,7 @@ internal fun MenuLayer(open: OpenMenu, onGone: () -> Unit) {
     // What had the focus may go away, such as a figure that was typed.
     var lost by remember { mutableIntStateOf(0) }
     var focused by remember { mutableStateOf(false) }
-    if (open.keys != null) LaunchedEffect(open.aim, open.asking, lost) {
+    if (open.keys != null) LaunchedEffect(open.aim, open.asking, lost, open.menu) {
         repeat(2) { withFrameNanos { } }
         if (open.closing) return@LaunchedEffect
         if (open.asking != null) { open.answers.requestFocus(); return@LaunchedEffect }
@@ -307,7 +307,9 @@ private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Un
                 // Tiles alone keep the distance to the edge that rows have.
                 if (level.groups.all { it.isEmpty() }) Spacer(Modifier.height(8.dp))
             }
-            Groups(open, level, first = index > 0 || open.strip.isNotEmpty() || open.menu.head.silent)
+            key(if (index == 0) open.menu else level) {
+                Groups(open, level, first = index > 0 || open.strip.isNotEmpty() || open.menu.head.silent)
+            }
         }
     }
 }

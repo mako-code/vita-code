@@ -22,6 +22,53 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HeaderCardsTest {
+    @Test fun `returning from Steps shows actions for the current run`() {
+        val stage = ThreadStage()
+        try {
+            val list = Script.shell()
+            val chat = list.threads.getValue("t")
+            fun running(id: String) = list.copy(threads = mapOf("t" to chat.copy(latestRunId = id, activeRunId = id, status = "running")))
+            val script = Script().apply {
+                turn("Check the draft")
+                plan("Read" to "completed", "Check" to "running")
+            }
+            stage.show(running("r1"), script.state())
+            stage.tap(chat.title)
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+            assertEquals("1 of 2 done", stage.told("Steps").second)
+            stage.tap("Steps")
+            assertTrue(stage.sees("1 of 2 done"))
+            script.plan("Read" to "completed", "Check" to "completed")
+            script.done()
+            stage.set(list.copy(threads = mapOf("t" to chat.copy(latestRunId = "r1", status = "completed"))))
+            stage.state(script.state())
+            assertTrue(stage.sees("2 of 2 done"))
+            stage.goBack()
+            assertFalse(stage.words().toString(), "Stop the agent" in stage.words())
+            assertEquals("2 of 2 done", stage.told("Steps").second)
+            script.turn("One more check")
+            stage.set(running("r2"))
+            stage.state(script.state())
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+            script.plan("Review" to "pending")
+            stage.state(script.state())
+            assertEquals("0 of 1 done", stage.told("Steps").second)
+            script.plan()
+            stage.state(script.state())
+            assertFalse("a cleared checklist must leave the title menu", "Steps" in stage.words().dropWhile { it != "Rename" })
+            stage.tap("Stop the agent")
+            assertTrue(stage.words().toString(), "Stop the agent?" in stage.words())
+            script.plan("Review" to "running")
+            stage.state(script.state())
+            assertTrue("a plan update must not dismiss the question", "Stop the agent?" in stage.words())
+            // The same chat started a different run. Its Stop action needs a new confirmation.
+            stage.set(running("r3"))
+            stage.turn(700)
+            assertFalse(stage.words().toString(), "Stop the agent?" in stage.words())
+            assertTrue(stage.words().toString(), "Stop the agent" in stage.words())
+        } finally { stage.end() }
+    }
+
     @Test fun `the header follows changes to the parent even without a new message`() {
         val stage = ThreadStage()
         try {

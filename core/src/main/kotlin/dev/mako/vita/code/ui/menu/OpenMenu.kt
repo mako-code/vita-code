@@ -32,8 +32,19 @@ import kotlin.math.pow
 
 /** One page of an open menu. [entry] is the choice it came from, and [from] where its name stood. */
 @Stable
-internal class Level(val entry: Entry?, val groups: List<List<Entry>>, val glide: Glide) {
+internal class Level(val entry: Entry?, groups: List<List<Entry>>, val glide: Glide) {
     val scroll = ScrollState(0)
+    var groups by mutableStateOf(groups)
+        private set
+
+    fun replace(next: List<List<Entry>>, strip: List<List<Entry>>) {
+        val before = led ?: glide.under as? Entry
+        groups = next
+        names.clear()
+        places.clear()
+        plays.clear()
+        led = before?.let { old -> (strip + next).asSequence().flatten().firstOrNull { it.icon == old.icon && it.name == old.name } }
+    }
 
     /** Where the name of every choice stands, for the page it may open. */
     val names = HashMap<Entry, LayoutCoordinates>()
@@ -55,15 +66,30 @@ internal class Level(val entry: Entry?, val groups: List<List<Entry>>, val glide
     var high by mutableIntStateOf(0)
 }
 
-/** A menu on the screen: how far it has come out of its origin and into its pages, and where its edges are. */
-@Stable
-internal class OpenMenu(menu: Menu, val origin: Origin?, /** What the finger covers that opened it, where there is no origin. */ private val finger: Rect? = null, /** What the keys were on that opened it, and are on again when it closes. */ val keys: FocusRequester? = null) {
+private class Root(val source: Menu, val confirmationKey: Any? = null) {
     /** The lines of tiles. One alone would be as wide as the menu, so it joins the others, or is a row like them. */
-    val strip: List<List<Entry>> = listOf(menu.strip, menu.second).filter { it.isNotEmpty() }.let { lines ->
+    val strip: List<List<Entry>> = listOf(source.strip, source.second).filter { it.isNotEmpty() }.let { lines ->
         val all = lines.flatten()
         if (all.size == 1) emptyList() else if (lines.none { it.size == 1 }) lines else all.chunked(if (all.size <= 4) all.size else (all.size + 1) / 2)
     }
-    val menu = if (menu.strip.size + menu.second.size != 1) menu else Menu(menu.head, groups = listOf(menu.strip + menu.second + menu.groups.firstOrNull().orEmpty()) + menu.groups.drop(1), hint = menu.hint, content = menu.content)
+    val menu = if (source.strip.size + source.second.size != 1) source else Menu(source.head, groups = listOf(source.strip + source.second + source.groups.firstOrNull().orEmpty()) + source.groups.drop(1), hint = source.hint, content = source.content)
+}
+
+/** A menu on the screen: how far it has come out of its origin and into its pages, and where its edges are. */
+@Stable
+internal class OpenMenu(menu: Menu, val origin: Origin?, /** What the finger covers that opened it, where there is no origin. */ private val finger: Rect? = null, /** What the keys were on that opened it, and are on again when it closes. */ val keys: FocusRequester? = null) {
+    private var root by mutableStateOf(Root(menu))
+    val strip get() = root.strip
+    val menu get() = root.menu
+    val confirmationKey get() = root.confirmationKey
+
+    /** Leave the surface, its origin and the reader's scroll position in place. */
+    fun refresh(next: Menu, confirmationKey: Any?) {
+        if (next === root.source || closing || confirmed != null) return
+        ask(null)
+        root = Root(next, confirmationKey)
+        levels.firstOrNull()?.replace(menu.groups, strip)
+    }
 
     /** 0 is the thing that was touched, 1 the whole menu. */
     val rise = Animatable(0f)
