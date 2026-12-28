@@ -158,6 +158,25 @@ private const val ReadyTurns = 24
 /** Whether a message goes to the queue, which the message box shows. It would stand here only until the computer has it. */
 internal fun waitsItsTurn(message: OutgoingMessage, online: Boolean): Boolean = online && message.mode == SendMode.Queue
 
+/** Match only messages that can add a pending row. Most receipts are at the end of the chat. */
+internal fun ThreadState.knownReplies(unsent: List<Outgoing>, online: Boolean): Set<String> {
+    if (unsent.isEmpty() || messages.isEmpty()) return emptySet()
+    val waiting = unsent.mapNotNullTo(HashSet()) { entry ->
+        entry.message?.takeUnless { waitsItsTurn(it, online) }?.messageId
+    }
+    if (waiting.isEmpty()) return emptySet()
+    val found = HashSet<String>()
+    val history = messages.listIterator(messages.size)
+    while (history.hasPrevious()) {
+        val id = history.previous().id
+        if (waiting.remove(id)) {
+            found.add(id)
+            if (waiting.isEmpty()) break
+        }
+    }
+    return found
+}
+
 /** Turns the conversation into lines, away from the main thread, touching only what changed. */
 @Stable
 internal class FeedModel(private val host: ThreadHost, private val returns: ReturnPlace? = null) {
@@ -525,7 +544,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // A message on its way takes it along already.
         if (state.mergeWaits && around.unsent.isEmpty()) lines += Line.Merged("merged")
 
-        val known = if (around.unsent.isEmpty()) emptySet() else state.messages.mapTo(HashSet()) { it.id }
+        val known = state.knownReplies(around.unsent, around.online)
         for (entry in around.unsent) {
             val message = entry.message ?: continue
             if (waitsItsTurn(message, around.online)) continue

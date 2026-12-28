@@ -2,13 +2,17 @@ package dev.mako.vita.code.thread
 
 import android.app.Application
 import android.view.accessibility.AccessibilityManager
+import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.Message
+import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.formatReference
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -209,6 +213,21 @@ class ChatNavigationTest {
 /** What needs no page. */
 class ChatWordsTest {
     private fun read(text: String) = MarkdownStream(MdOptions.Typed).update(text, true)
+
+    @Test fun `only pending replies shown in this chat need receipts`() {
+        fun pending(id: String, mode: SendMode? = null) = Outgoing(
+            id = "out-$id", environmentId = "mac", threadId = "t", method = "send", payload = JsonObject(emptyMap()),
+            message = OutgoingMessage(messageId = id, text = "Same text", mode = mode),
+        )
+        val state = ThreadState(messages = listOf("earlier", "other", "queued", "latest").map {
+            Message(it, "user", "Same text", createdAt = 1, updatedAt = 1)
+        })
+        val queued = pending("queued", SendMode.Queue)
+        val items = listOf(pending("earlier"), pending("new"), queued, pending("latest"))
+        assertTrue(state.knownReplies(listOf(queued), online = true).isEmpty())
+        assertEquals(setOf("earlier", "latest"), state.knownReplies(items, online = true))
+        assertEquals(setOf("earlier", "queued", "latest"), state.knownReplies(items, online = false))
+    }
 
     @Test fun `many short lines fold however few letters they have`() {
         val log = (1..60).joinToString("\n") { "step $it is fine" }
