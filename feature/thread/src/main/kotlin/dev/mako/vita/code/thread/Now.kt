@@ -106,8 +106,8 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
     // Those below the steps of a workflow work too, and have no card of their own.
     val showPast by host.graph.prefs.state(DevicePrefs.pastAgents)
     val waiting = asks.count { !it.thread.lineage.sideChat }
-    val crew = agents?.cards?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0) }
-        ?.let { known -> DockAgents(maxOf(known, running), running, waiting) }
+    val crew = agents?.people?.size?.takeIf { it > 0 && (showPast || running > 0 || waiting > 0) }
+        ?.let { known -> DockAgents(known, running, waiting) }
     SideEffect {
         now.steps = steps
         now.openSteps = { host.openTasks(it, steps?.plan?.runId) }
@@ -233,11 +233,10 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
     val plan by remember(view) { derivedStateOf { view.value.currentSteps } }
     val activeSteps by remember(view) { derivedStateOf { view.value.activeSteps != null && !view.value.waitsForUser } }
     val tasks = shell?.pendingBackgroundTasks.orEmpty().filter { it.kind != "subagent" }
-    val cards = agents?.cards.orEmpty()
     val asking = remember(asks, LocalConfiguration.current.locales) {
         asks.associate { it.key to if (it.approval) say(R.string.thread_needs_your_approval) else say(R.string.thread_has_a_question_for_you) }
     }
-    val people = remember(cards) { cards.flatMap { card -> card.phases?.flatMap { it.members } ?: listOf(card) } }
+    val people = agents?.people.orEmpty()
     val active = remember(people, asking) { activeAgents(people, asking.keys) }
     val history = people.size - active.size
     val blockers = tasks.count { it.needsUserAction }

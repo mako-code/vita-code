@@ -239,7 +239,16 @@ fun agentTree(
         flatten(children[member].orEmpty().filter { it.id !in visited }.map { node("thread:${it.id}", 1, member, it.id, null, null) }.sortedWith(order))
     }.filterValues { it.isNotEmpty() }
     val lines = flatten(roots)
-    val running = (lines + below.values.flatten()).count { isWorkActive(it.status) || (it.group != null && it.subtreeActive) }
+    // Count each workflow member once, in place of its coordinator. Children it started are in below.
+    fun runningIn(line: AgentLine): Int {
+        val group = line.group
+        if (group != null && (group.unphasedMembers.isNotEmpty() || group.phases.any { it.members.isNotEmpty() })) {
+            return group.unphasedMembers.count { isWorkActive(it.status) } +
+                group.phases.sumOf { phase -> phase.members.count { isWorkActive(it.status) } }
+        }
+        return if (isWorkActive(line.status)) 1 else 0
+    }
+    val running = lines.sumOf(::runningIn) + below.values.sumOf { it.sumOf(::runningIn) }
     return AgentTree(lines, below, running)
 }
 

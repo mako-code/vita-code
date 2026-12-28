@@ -1,5 +1,6 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.protocol.SubagentWorkflow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,5 +61,33 @@ class ChatControlsTest {
         assertTrue("${words()}", sees("Agents, 1"))
         tap("Agents, 1")
         assertTrue("${words()}", sees("Agents"))
+    }
+
+    @Test fun `the message box and chat title count people in a workflow`() = with(stage) {
+        val script = Script().apply { turn("Go on"); agent("Prepare release", null) }
+        val flow = SubagentWorkflow(
+            name = "Release", phases = listOf(SubagentWorkflow.Phase(0, "Verify")),
+            agents = listOf(
+                SubagentWorkflow.Agent(0, "Build", state = "completed", phaseIndex = 0),
+                SubagentWorkflow.Agent(1, "Phones", state = "running", phaseIndex = 0),
+                SubagentWorkflow.Agent(2, "Tablets", state = "running", phaseIndex = 0),
+            ),
+        )
+        script.agents[0] = script.agents[0].copy(childThreadId = null, workflow = flow)
+        val shell = Script.shell()
+        show(shell, script.state())
+        assertTrue(words().toString(), sees("Agents, 2 of 3 agents working"))
+        tap(shell.threads.getValue("t").title)
+        assertEquals("2 running", told("Agents").second)
+        tap("Agents")
+        assertTrue(words().toString(), sees("Active 2 · History 1"))
+        goBack()
+
+        script.agents[0] = script.agents[0].copy(status = "completed", completedAt = System.currentTimeMillis())
+        script.done()
+        state(script.state())
+        assertTrue(words().toString(), sees("Agents, 3"))
+        tap(shell.threads.getValue("t").title)
+        assertEquals("3", told("Agents").second)
     }
 }

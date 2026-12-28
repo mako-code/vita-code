@@ -88,7 +88,7 @@ internal fun ThreadHost.threadMenu(
     val here = listOfNotNull(
         if (nowHolds(shell, view.currentSteps)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
         steps,
-        if (hasAgents) Act(say(R.string.thread_agents_2), agents?.running?.takeIf { it > 0 }?.let { many(R.plurals.thread_running, it) } ?: agents?.cards?.size?.takeIf { it > 0 }?.toString(), Icons.Agents) { openAgents() } else null,
+        if (hasAgents) Act(say(R.string.thread_agents_2), agents?.running?.takeIf { it > 0 }?.let { many(R.plurals.thread_running, it) } ?: agents?.people?.size?.takeIf { it > 0 }?.toString(), Icons.Agents) { openAgents() } else null,
         picturesAct(),
         requestMap?.takeIf { it.available }?.let { map ->
             Act(say(R.string.thread_requests_map), icon = Icons.List) { map.open() }

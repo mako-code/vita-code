@@ -117,7 +117,11 @@ internal class Family(val threads: List<ThreadShell> = emptyList(), val complete
 internal data class AgentsNow(val loaded: Boolean, val tree: AgentTree, val threads: Map<String, ThreadShell>, val core: ThreadCore, val gone: Set<String>)
 
 @Immutable
-internal data class AgentList(val loaded: Boolean, val cards: List<AgentCard>, val running: Int)
+internal data class AgentList(val loaded: Boolean, val cards: List<AgentCard>, val running: Int) {
+    val people = if (cards.none { it.phases != null }) cards else buildList {
+        for (card in cards) card.eachAgent { add(it) }
+    }
+}
 
 /** What several parts of the open conversation read, worked out once and only while something shows it. */
 @OptIn(ExperimentalCoroutinesApi::class)

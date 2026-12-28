@@ -147,7 +147,7 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
                             initial = null
                             host.graph.prefs[DevicePrefs.agentFilter] = AgentFilter.entries[it].name
                         }
-                        if (query.isNotEmpty() || sections.isNotEmpty() && (shown.cards.size > 4 || filter == AgentFilter.History)) {
+                        if (query.isNotEmpty() || sections.isNotEmpty() && (shown.people.size > 4 || filter == AgentFilter.History)) {
                             SearchField(query, say(R.string.thread_agents_search), { query = it }, Modifier.fillMaxWidth())
                         }
                     }

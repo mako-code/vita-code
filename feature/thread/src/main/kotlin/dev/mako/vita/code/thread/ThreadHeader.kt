@@ -151,7 +151,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
         val tasks by remember(feed) { derivedStateOf { feed.value.tasks } }
         remember(
             shell?.activeRunId, shell?.runtimeStatus, shell?.latestRunStopRequested, shell?.archivedAt,
-            name, place, link, scopes, agents?.running, agents?.cards?.size, earlier, tasks?.runId, tasks?.done, tasks?.steps?.size,
+            name, place, link, scopes, agents?.running, agents?.people?.size, earlier, tasks?.runId, tasks?.done, tasks?.steps?.size,
             host.doing?.text, host.holds,
         ) { menu() }
     }

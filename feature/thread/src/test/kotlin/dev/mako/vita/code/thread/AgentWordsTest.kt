@@ -90,6 +90,7 @@ class AgentWordsTest {
         val shell = ThreadShell("b", "p", "Builder", ModelSelection("claude", "opus"), lineage = Lineage("t", "subagent"), createdAt = 1)
         val runs = listOf(Run("r", 1, "running", requestedAt = 1, startedAt = 1))
         val tree = agentTree("t", runs, listOf(agent), listOf(shell), true)
+        assertEquals("Builder and Tester, counted separately", 2, tree.running)
         val core = ThreadCore(true, runs, listOf(agent), emptyMap())
         val card = AgentWriter("m", emptyMap()) { null }.cards(AgentsNow(true, tree, mapOf("b" to shell), core, emptySet()), null).single()
         assertEquals("Release", card.title)
