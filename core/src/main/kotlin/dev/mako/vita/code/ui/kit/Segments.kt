@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,11 +37,13 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.keyRing
 import dev.mako.vita.code.ui.motion.Springs
+import dev.mako.vita.code.ui.rowText
 import dev.mako.vita.code.ui.softEnds
 import dev.mako.vita.code.ui.theme.Vita
 
@@ -82,7 +85,9 @@ fun Segments(options: List<String>, selected: Int, modifier: Modifier = Modifier
                 ) {
                     if (lead == null) Text(words, style, maxLines = 2) else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         lead(index)
-                        Text(words, style, maxLines = if (scrolls) 1 else 2)
+                        if (scrolls) {
+                            BasicText(words, Modifier.rowText(), style.copy(color = Vita.colors.ink), maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis)
+                        } else Text(words, style, maxLines = 2)
                     }
                 }
             }
@@ -94,13 +99,25 @@ fun Segments(options: List<String>, selected: Int, modifier: Modifier = Modifier
     ) { measurables, constraints ->
         if (scrolls && measurables.isNotEmpty()) {
             val edge = 4.dp.roundToPx()
-            val room = constraints.minWidth - edge * 2
+            val room = (constraints.minWidth - edge * 2).coerceAtLeast(0)
             val words = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
-            long.value = options.size > most || words.sum() > room
-            // The same width for all, or where one has too long a word for that, the same room beside each.
-            val wide = if (long.value) words.map { maxOf(it + 12.dp.roundToPx(), 72.dp.roundToPx()) }.let { all -> if (all.sum() >= room) all else all.map { it + (room - all.sum()) / all.size } }
-            else if (words.max() <= room / options.size) List(options.size) { room * (it + 1) / options.size - room * it / options.size }
-            else words.map { it + (room - words.sum()) / words.size }
+            // Prefer a row of complete controls. A sign and the ends of a long name still identify
+            // an account. When there isn't room even for that, keep adjacent choices in view as we scroll.
+            val compact = if (lead != null && words.size <= most && words.sum() > room) {
+                val readable = 36.dp.roundToPx() + 5 * style.fontSize.roundToPx()
+                words.map { minOf(it, readable) }
+            } else words
+            long.value = words.size > most || compact.sum() > room
+            val wide = when {
+                long.value -> {
+                    val limit = if (lead != null && words.size > 1) room - minOf(room / 3, 112.dp.roundToPx()) else Int.MAX_VALUE
+                    val padded = words.map { (it + 12.dp.roundToPx()).coerceAtLeast(72.dp.roundToPx()).coerceAtMost(limit) }
+                    val extra = (room - padded.sum()).coerceAtLeast(0) / padded.size
+                    if (extra == 0) padded else padded.map { it + extra }
+                }
+                compact.max() <= room / words.size -> List(words.size) { room * (it + 1) / words.size - room * it / words.size }
+                else -> compact.map { it + (room - compact.sum()) / words.size }
+            }
             val high = maxOf(38.dp.roundToPx(), measurables.maxOf { it.minIntrinsicHeight(Constraints.Infinity) })
             val placed = measurables.mapIndexed { index, one -> one.measure(Constraints.fixed(wide[index], high)) }
             stops.value = placed.runningFold(edge) { x, one -> x + one.width }
