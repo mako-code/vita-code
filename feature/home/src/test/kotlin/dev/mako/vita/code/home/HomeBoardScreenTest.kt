@@ -235,7 +235,7 @@ class HomeBoardScreenTest {
                                 Triple(two, "Editing ThreadList.kt", null), Triple(two, "Comparing both themes", PlanProgress(18, 31, null)),
                             ).forEachIndexed { index, (card, words, plan) ->
                                 val at = place(index, 3)
-                                Box(Modifier.onCard(at)) { ThreadBeat(card.row, Word(words), Modifier.cardEnds(at), lines = 2, fine = true, steps = plan) { Helpers(card.row) } }
+                                Box(Modifier.onCard(at)) { ThreadBeat(card.row, Word(words), Modifier.cardEnds(at), fine = true, steps = plan) { Helpers(card.row) } }
                             }
                         } else if (whole) MenuHost { HomePane(PaddingValues(bottom = 96.dp)) } else key(scene) {
                             val parts = remember {
@@ -278,6 +278,16 @@ class HomeBoardScreenTest {
         save("home-progress", draw())
         work = false
         if (other != null) return
+
+        // A preview may be much longer when Home resumes. Its neighbours must stay put.
+        val preview = "Checking a very long list of checkout screens and comparing the results on two phones"
+        val updated = one.copy(row = one.row.copy(messageId = "progress", note = preview))
+        fresh(state(one, two))
+        val belowPreview = lines().getValue(two.row.title)
+        fresh(state(updated, two))
+        val afterPreview = lines()
+        assertTrue("the updated preview is on the card", preview in afterPreview)
+        assertEquals("a longer preview must not shift the next card", belowPreview, afterPreview.getValue(two.row.title), 0.5f)
 
         // The moment: the first of two agents ends.
         fresh(state(one, two, done, old, settled = 48))
