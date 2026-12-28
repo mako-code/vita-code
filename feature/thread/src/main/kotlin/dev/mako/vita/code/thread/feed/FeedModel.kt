@@ -31,6 +31,7 @@ import dev.mako.vita.protocol.LiveActivityRowId
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.SendMode
 import dev.mako.vita.protocol.ServerProvider
@@ -40,6 +41,7 @@ import dev.mako.vita.protocol.ThreadPlans
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.ToolCallVisibility
 import dev.mako.vita.protocol.TurnFolder
+import dev.mako.vita.protocol.Twice
 import dev.mako.vita.protocol.UserMessageSource
 import dev.mako.vita.protocol.WorkStatus
 import dev.mako.vita.protocol.arr
@@ -57,7 +59,6 @@ import dev.mako.vita.protocol.goingWords
 import dev.mako.vita.protocol.handsOverTo
 import dev.mako.vita.protocol.mergeWaits
 import dev.mako.vita.protocol.obj
-import dev.mako.vita.protocol.once
 import dev.mako.vita.protocol.presentThreadFeed
 import dev.mako.vita.protocol.programLabel
 import dev.mako.vita.protocol.readDirectives
@@ -183,7 +184,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     /** What the words in [cache] and the steps in [resultsCache] are written in. */
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
-    private val texts = HashMap<String, Reply>()
+    private var texts: Map<String, Reply> = emptyMap()
     private var before = HashMap<String, Line>()
     private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
@@ -193,30 +194,43 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     /** The same with the folded turns as they are shown. */
     @Volatile private var shownFeed: List<FeedEntry> = emptyList()
 
-    private class Reply(options: MdOptions) {
-        val math = options.math
-        private var stream: MarkdownStream? = MarkdownStream(options)
-        private var directives: DirectiveStream? = DirectiveStream()
+    /** Keep parsed blocks and their ready-to-display lines together while a reply is visible. */
+    private class Reply(val options: MdOptions) {
+        private var stream: MarkdownStream? = null
+        private var directives: DirectiveStream? = null
         private var text: String? = null
         private var done = false
-        var blocks: List<MdBlock> = emptyList()
-            private set
+        private var blocks: List<MdBlock> = emptyList()
+        private var lines: List<Line> = emptyList()
+        private var leading = false
+        private var offering = false
+        private var media: Map<String, MediaSize>? = null
         var shown = DirectiveText("", emptyMap())
             private set
 
-        fun read(next: String, finished: Boolean, options: MdOptions): List<MdBlock> {
-            if (next == text && finished == done) return blocks
-            val reader = stream ?: MarkdownStream(options).also { stream = it }
-            shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
-            blocks = reader.update(shown.text, finished)
-            text = next
-            done = finished
-            // A finished text is kept as its blocks alone.
-            if (finished) {
-                stream = null
-                directives = null
+        fun lines(id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
+            if (next != text || finished != done) {
+                val reader = stream ?: MarkdownStream(options).also { stream = it }
+                shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
+                blocks = reader.update(shown.text, finished)
+                text = next
+                done = finished
+                if (finished) {
+                    stream = null
+                    directives = null
+                }
+            } else if (leads == leading && offers == offering && sizes == media) return lines
+
+            leading = leads
+            offering = offers
+            media = sizes
+            val lead = leads && blocks.size >= LongAnswer && (blocks[0] as? MdBlock.Paragraph)?.let { it.place.containers.isEmpty() && it.plainText.length <= LongestLead } == true
+            lines = blocks.mapIndexed { at, block ->
+                val template = shown.templates[block.source.start]
+                if (template != null) Line.Template("$id#$at", id, template)
+                else Line.Block("$id#$at", id, block, at == 0, at == blocks.lastIndex, !finished && at == blocks.lastIndex, sizes, lead && at == 0, offers)
             }
-            return blocks
+            return lines
         }
     }
 
@@ -387,6 +401,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val rows = presentThreadFeed(shows, latest, since, runless, display, cache).filterNot { it is FeedEntry.Fold && it.agentsOnly }
         val agentEvents = HashSet<AgentEvent>()
         val lines = ArrayList<Line>(rows.size * 3)
+        val replies = HashMap<String, Reply>()
         val options = MdOptions(math = around.math, windowsDrivePaths = around.windowsPaths)
         val reasons = compactionReasons(shows)
         val failed = failedRuns(whole, latest)
@@ -433,14 +448,14 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                     val item = entry.item
                     val answer = item != null && !entry.streaming && entry.runId != active && (entry.runId == null || answers[entry.runId] == entry.id)
                     val offered = entry.id == newest || everyAction || entry.id in opened.answers || entry.runId in failed
-                    reply(lines, entry.id, entry.text, !entry.streaming, options, entry.item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
+                    lines += reply(replies, entry.id, entry.text, !entry.streaming, options, entry.item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
                     if (entry.attachments.isNotEmpty()) lines += Line.Files("${entry.id}:files", entry.attachments)
                     if (item != null && answer && offered) {
                         lines += Line.Actions("${entry.id}:actions", entry.id, item.id, entry.runId, entry.updatedAt, false, state.canForkFrom(item), entry.runId in failed, results[entry.runId]?.takeIf { it.visible })
                     }
                 }
                 entry is FeedEntry.Sent -> {
-                    reply(lines, entry.id, entry.text, true, options, null)
+                    lines += reply(replies, entry.id, entry.text, true, options, null)
                     lines += Line.Actions("${entry.id}:actions", entry.id, entry.itemId, entry.runId, entry.createdAt, true, canFork = false, failed = false)
                 }
                 entry is FeedEntry.Fold -> {
@@ -457,7 +472,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 }
                 entry is FeedEntry.Group && entry.single?.item?.type == "proposed_plan" -> {
                     val item = entry.first.item
-                    reply(lines, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
+                    lines += reply(replies, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
                     if (!item.streaming) lines += Line.PlanActions("${item.id}:plan", item.id)
                 }
                 entry is FeedEntry.Group && entry.isAgents -> {
@@ -474,13 +489,15 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 else -> lines += Line.Entry(entry.id, entry, reasons[entry.id])
             }
         }
+        // Folding or removing a turn releases its Markdown and any partial stream.
+        texts = replies
         gaps.forEach { lines += Line.Earlier("gap:${it.seamItemId}", it.seamItemId) }
         // One that goes out again takes its place.
         if (since == null && around.unsent.isEmpty()) lastAsked(turns)?.takeIf { it.outcome == FeedTurn.Outcome.Failed && it.prompt != null }?.let { lines += Line.Again("again", it.id) }
         // A message on its way takes it along already.
         if (state.mergeWaits && around.unsent.isEmpty()) lines += Line.Merged("merged")
 
-        val known = state.messages.mapTo(HashSet()) { it.id }
+        val known = if (around.unsent.isEmpty()) emptySet() else state.messages.mapTo(HashSet()) { it.id }
         for (entry in around.unsent) {
             val message = entry.message ?: continue
             if (waitsItsTurn(message, around.online)) continue
@@ -495,8 +512,13 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             if (state.handsOverTo(next.model, next.providers)) lines += Line.Handover("handover", next.name)
         }
 
-        // Whatever a computer says, no line of a chat is there twice. A list ends over the second, and the page with it.
-        val shown = placed(groupInspections(joinAgents(joinWakes(joinPictures(lines)), opened.steps), opened)).once("lines of a chat") { it.key }.toMutableList()
+        // Lazy lists require unique keys. Use the same index to detect duplicates and carry
+        // unchanged rows into the next update. Deduplicate before looking for adjacent tools.
+        val arranged = placed(groupInspections(joinAgents(joinWakes(joinPictures(lines)), opened.steps), opened))
+        val next = HashMap<String, Line>(arranged.size * 2)
+        val shown = ArrayList<Line>(arranged.size)
+        for (line in arranged) if (next.putIfAbsent(line.key, line) == null) shown += line
+        if (shown.size != arranged.size) Twice.heard?.invoke("lines of a chat")
         // What the agent said or was told since then ends the work before it, whatever the wire still says.
         val from = shown.indexOfLast { it is Line.Block || it is Line.Sent } + 1
         val lastAt = if (since == null) -1 else shown.indexOfLast { it.goesOn(active) || (it as? Line.Entry)?.entry is FeedEntry.Thinking }
@@ -514,10 +536,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 else -> line
             }
         }
-        val next = HashMap<String, Line>(shown.size * 2)
         for (index in shown.indices) {
             val line = shown[index]
-            // The same instance lets the list skip what did not change.
             val same = before[line.key]?.takeIf { it == line } ?: line
             shown[index] = same
             next[line.key] = same
@@ -583,15 +603,11 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         }
     }
 
-    private fun reply(lines: ArrayList<Line>, id: String, text: String, finished: Boolean, options: MdOptions, sizes: Map<String, dev.mako.vita.protocol.MediaSize>?, leads: Boolean = false, offers: Boolean = false) {
+    private fun reply(replies: MutableMap<String, Reply>, id: String, text: String, finished: Boolean, options: MdOptions, sizes: Map<String, MediaSize>?, leads: Boolean = false, offers: Boolean = false): List<Line> {
         val own = options.copy(document = id)
-        val reply = texts[id].let { if (it == null || it.math != options.math) Reply(own).also { made -> texts[id] = made } else it }
-        val blocks = reply.read(text, finished, own)
-        val lead = leads && blocks.size >= LongAnswer && (blocks[0] as? MdBlock.Paragraph)?.let { it.place.containers.isEmpty() && it.plainText.length <= LongestLead } == true
-        blocks.forEachIndexed { at, block ->
-            val template = reply.shown.templates[block.source.start]
-            lines += if (template != null) Line.Template("$id#$at", id, template) else Line.Block("$id#$at", id, block, at == 0, at == blocks.lastIndex, !finished && at == blocks.lastIndex, sizes, lead && at == 0, offers)
-        }
+        val reply = texts[id]?.takeIf { it.options == own } ?: Reply(own)
+        replies[id] = reply
+        return reply.lines(id, text, finished, sizes, leads, offers)
     }
 
     private fun sent(entry: FeedEntry.Message, previous: FeedEntry?, next: FeedEntry?, opening: Boolean, newest: Boolean): Line.Sent {
@@ -810,6 +826,7 @@ private fun joinWakes(lines: List<Line>): List<Line> {
 
 /** Agents that came back one after the other say it together. One that failed speaks for itself. */
 internal fun joinAgents(lines: List<Line>, opened: Set<String>): List<Line> {
+    if (lines.none { it.wake != null }) return lines
     val out = ArrayList<Line>(lines.size)
     var at = 0
     while (at < lines.size) {

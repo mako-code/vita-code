@@ -7,6 +7,7 @@ import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HistoryLoad
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.FoldTurns
+import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.MessageAttribution
 import dev.mako.vita.protocol.ThreadState
 import java.lang.management.ManagementFactory
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -288,6 +290,35 @@ class FoldedTurnsCostTest {
         } finally { stage.end() }
     }
 
+    @Test fun `unchanged words pick up final status, image sizes and actions for an older reply`() {
+        val stage = ThreadStage()
+        try {
+            val start = System.currentTimeMillis() - 60_000
+            val sizes = mapOf("a.png" to MediaSize(300, 240))
+            fun chat(streaming: Boolean, more: Boolean = false) = Script(start).apply {
+                turn("Preview")
+                say("The picture\n\n![Sample](a.png)", streaming, if (streaming) null else sizes)
+                if (!streaming) done()
+                if (more) { turn("Describe it"); say("A blue square"); done() }
+            }.state()
+            val active = chat(streaming = true)
+            stage.begin(Script.shell(), active, ThreadPhase.Live)
+            val build = FeedModel(stage.host).buildForTest()
+            val first = build(active)
+            val done = build(chat(streaming = false))
+            assertEquals(false, first.reply?.done)
+            assertEquals(true, done.reply?.done)
+            assertNull(first.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            assertEquals(sizes, done.lines.filterIsInstance<Line.Pictures>().single().sizes)
+            assertFalse(done.lines.filterIsInstance<Line.Block>().first().offers)
+            val more = build(chat(streaming = false, more = true))
+            val blocks = more.lines.filterIsInstance<Line.Block>()
+            assertTrue(blocks.first().offers)
+            assertFalse(blocks.last().offers)
+            assertEquals(sizes, more.lines.filterIsInstance<Line.Pictures>().single().sizes)
+        } finally { stage.end() }
+    }
+
     @Test fun `folding history keeps old replies out of layout and reduces allocations as new text arrives`() {
         val stage = ThreadStage()
         try {
@@ -298,8 +329,7 @@ class FoldedTurnsCostTest {
             val next = state.copy(items = state.items.dropLast(1) + last, rows = state.rows.dropLast(1) + state.rows.last().copy(item = last))
             // The test runner can be paused for another worker at any point. Count only this thread's work.
             val threads = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-            val self = Thread.currentThread().id
-            fun bytes() = threads.getThreadAllocatedBytes(self)
+            fun bytes() = threads.currentThreadAllocatedBytes
             fun costs(after: FoldTurns): Pair<Long, Long> {
                 stage.graph.prefs[DevicePrefs.foldTurns] = after
                 stage.begin(Script.shell(), state.copy(sequence = -1, rows = emptyList(), items = emptyList(), runs = emptyList()), ThreadPhase.Live)
