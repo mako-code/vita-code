@@ -1,14 +1,12 @@
 package dev.mako.vita.code
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import androidx.compose.ui.geometry.Offset
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
 import java.io.File
 import java.util.concurrent.CountDownLatch
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,22 +23,37 @@ abstract class GapFilm(private val light: Boolean) {
             graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
             val host = join(mac); until("Home") { sees("Export of the orders") }; turn(600)
             follow("vitacode://threads/${host.id}/${talk.id}"); until("the conversation", 12_000) { sees("212 tests") }; turn(1_500)
-            var at = 0
-            fun rolls(pictures: Int) = repeat(pictures) {
-                frame(16)
-                val root = activity.window.decorView
-                val one = Bitmap.createBitmap(root.width / 2 * 2, root.height / 2 * 2, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
-                File(folder, "%04d.png".format(at++)).outputStream().use { out -> one.compress(Bitmap.CompressFormat.PNG, 40, out) }
-            }
             val key = Drafts.thread(host.id, talk.id)
-            // It answers after so many pictures, and not after a time in which a slow computer has made only two of them.
-            val asked = CountDownLatch(1)
-            mac.texts.writes = { asked.await(); "Go with [CSV | Which format? | a JSON file with one entry for each order] and see that no nested field gets lost. Send the first one to [which customer? | Miller | Novak & Sons] and show me the file." }
-            graph.smart.draftReply(key, ThreadKey(host.id, talk.id)); rolls(40); asked.countDown(); until("the draft") { rolls(1); "Go with" in graph.drafts.open(key).string }; rolls(110)
             val hand = Hand(this)
-            fun touches(words: String) { val place = stops().last { it.says() == words }.boundsInRoot.center; hand.down(place); rolls(4); hand.up(Offset(place.x, place.y)) }
-            touches("A JSON file with one entry for each order"); rolls(75)
-            touches("Novak & Sons"); rolls(75)
+            PngFrames(activity.window.decorView, even = true).use { film ->
+                var at = 0
+                fun rolls(pictures: Int) = repeat(pictures) {
+                    frame(16)
+                    film.save(File(folder, "%04d.png".format(at++)))
+                }
+                fun touches(words: String) {
+                    val place = stops().last { it.says() == words }.boundsInRoot.center
+                    hand.down(place)
+                    rolls(4)
+                    hand.up(place)
+                }
+
+                // Deliver the reply on the same frame even when saving the pictures is slow.
+                val asked = CountDownLatch(1)
+                mac.texts.writes = { asked.await(); "Go with [CSV | Which format? | a JSON file with one entry for each order] and see that no nested field gets lost. Send the first one to [which customer? | Miller | Novak & Sons] and show me the file." }
+                graph.smart.draftReply(key, ThreadKey(host.id, talk.id))
+                try { rolls(40) } finally { asked.countDown() }
+                until("the draft") { rolls(1); "Go with" in graph.drafts.open(key).string }
+                rolls(110)
+                touches("A JSON file with one entry for each order")
+                rolls(75)
+                touches("Novak & Sons")
+                rolls(75)
+            }
+            assertEquals(
+                "Go with a JSON file with one entry for each order and see that no nested field gets lost. Send the first one to Novak & Sons and show me the file.",
+                graph.drafts.open(key).string,
+            )
             end()
         }
     }

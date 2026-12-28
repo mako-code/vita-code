@@ -1,6 +1,5 @@
 package dev.mako.vita.code
 
-import android.graphics.Bitmap
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
@@ -30,11 +29,13 @@ abstract class OpeningFilm : OpeningStand() {
             val opening = activity.opening!!
             opening.clocked = false
             repeat(3) { frame(4) }
-            for (n in 0 until frames) {
-                opening.put(n / 240f)
-                frame(4)
-                if (n % every != 0) continue
-                seen().let { picture -> File(folder, "%03d.png".format(n)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }; picture.recycle() }
+            PngFrames(activity.window.decorView).use { film ->
+                for (n in 0 until frames) {
+                    opening.put(n / 240f)
+                    frame(4)
+                    if (n % every != 0) continue
+                    film.save(File(folder, "%03d.png".format(n)))
+                }
             }
         }
     }
@@ -42,9 +43,11 @@ abstract class OpeningFilm : OpeningStand() {
     /** What is seen from the mark on, picture by picture, [does] with each, for whatever does not go by the clock of the opening alone. */
     protected fun Phone.live(name: String, frames: Int, does: Phone.(Int) -> Unit = {}) {
         val folder = File(System.getenv("VITA_FILMS") ?: return, name).apply { mkdirs() }
-        for (n in 0 until frames) {
-            does(n); frame(8)
-            seen().let { picture -> File(folder, "%03d.png".format(n)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }; picture.recycle() }
+        PngFrames(activity.window.decorView).use { film ->
+            for (n in 0 until frames) {
+                does(n); frame(8)
+                film.save(File(folder, "%03d.png".format(n)))
+            }
         }
     }
 

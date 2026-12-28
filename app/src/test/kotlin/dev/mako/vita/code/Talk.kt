@@ -3,6 +3,7 @@ package dev.mako.vita.code
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.view.View
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
@@ -127,6 +128,20 @@ internal fun Phone.places(text: String): List<Rect> = views().flatMap { it.seman
 internal fun Phone.scroll(pixels: Float) {
     val list = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.last { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsActions.ScrollBy) != null && it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null && it.size.height > 900 }
     list.config[SemanticsActions.ScrollBy].action!!(0f, pixels)
+}
+
+/** Each frame is saved before the next draw, so a recording needs just one full-size bitmap. */
+internal class PngFrames(private val root: View, private val even: Boolean = false) : AutoCloseable {
+    private fun size(pixels: Int) = if (even) pixels / 2 * 2 else pixels
+    private val image = Bitmap.createBitmap(size(root.width), size(root.height), Bitmap.Config.ARGB_8888)
+
+    fun save(file: File) {
+        image.eraseColor(0)
+        root.draw(Canvas(image))
+        file.outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG, 90, it)) }
+    }
+
+    override fun close() = image.recycle()
 }
 
 /** Pictures side by side, for something that moves. Only when somebody wants to look. */
