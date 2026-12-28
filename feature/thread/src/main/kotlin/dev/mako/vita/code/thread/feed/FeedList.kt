@@ -28,11 +28,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.contextmenu.builder.item
@@ -72,6 +74,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -279,10 +282,15 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
 
     val shown = remember { arrayOf(lines) }
     val firstLine = with(LocalDensity.current) { (AnswerTop.toPx() + Vita.type.body.lineHeight.toPx()).toInt() }
-    val ends = remember(lines) { if (folding && loose) Snapshot.withoutReadObservation { Ends.of(shown[0], lines, list.layoutInfo, firstLine) } else null }
+    val ends = remember(lines, folding && loose) {
+        if (folding && loose) Snapshot.withoutReadObservation { Ends.of(shown[0], lines, list.layoutInfo, firstLine) } else null
+    }
     SideEffect { shown[0] = lines }
     val still = rememberStill()
 
+    if (!still && ends != null && ends.replies.isNotEmpty()) {
+        LaunchedEffect(ends) { ends.remaining.animateTo(0f, Springs.settle()) }
+    }
     val lastWords = rememberLastWords(scroll, lines.lastOrNull()?.key)
 
     Box(modifier.fillMaxSize()) {
@@ -328,9 +336,14 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
                         val stands = moves && passes && (index >= newest.at || line.key == LiveActivityRowId)
                         // The steps of a turn that ends go fast: what is left of them for a moment below the last answer must not read like a part of it.
                         val goes: FiniteAnimationSpec<Float> = if (folding && !moving) tween(90) else Springs.settle()
+                        val reply = ends?.replyFor(line)
                         val motion = when {
                             !moves -> Modifier
                             stands -> Modifier.animateItem(null, null, snap())
+                            reply != null -> Modifier.animateItem(null, null, goes).offset {
+                                val distance = reply.distance(list)
+                                IntOffset(0, if (distance == 0) 0 else (distance * ends.remaining.value).toInt())
+                            }
                             ends?.standsAtOnce(line.key, index) == true -> Modifier.animateItem(null, null, goes)
                             else -> Modifier.animateItem(if (ends?.isNew(line.key) == true) tween(160, delayMillis = ArrivesMs) else Springs.settle(), Springs.settle(), goes)
                         }
@@ -408,7 +421,32 @@ private class Newest(val key: String?, val at: Int, val below: Boolean?) {
  * answer would come across an empty page, and words would lie on words. An answer that arrives together with the end is no different, for it is
  * what one reads. What is new below it comes when that is at its place.
  */
-private class Ends(private val before: Set<String>, private val seen: Set<String>, private val last: Int) {
+private class Ends(
+    private val before: Set<String>, private val seen: Set<String>, private val last: Int,
+    val replies: Map<String, ReplyMove>,
+) {
+    val remaining by lazy(LazyThreadSafetyMode.NONE) { Animatable(1f, visibilityThreshold = 0.0005f) }
+
+    // The list measures one paragraph at a time. If the last one was hidden behind the composer,
+    // a separate placement animation would let it overtake the paragraphs already on screen.
+    class ReplyMove(private val key: String, private val top: Int) {
+        private var initial: Int? = null
+
+        // Measure the change once. Subsequent scrolling still moves the whole answer.
+        fun distance(list: LazyListState): Int = initial ?: run {
+            val row = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
+            (if (row == null) 0 else top - row.offset).also { initial = it }
+        }
+    }
+
+    fun replyFor(line: Line): ReplyMove? = when (line) {
+        is Line.Block -> replies[line.messageId]
+        is Line.Pictures -> replies[line.messageId]
+        is Line.Template -> replies[line.messageId]
+        is Line.Actions -> replies[line.messageId]
+        else -> null
+    }
+
     fun isNew(key: String) = key !in before
     fun standsAtOnce(key: String, index: Int) = if (isNew(key)) index <= last else key !in seen
 
@@ -425,8 +463,15 @@ private class Ends(private val before: Set<String>, private val seen: Set<String
             val answer = now.lastOrNull { it is Line.Block }?.key
             val visible = rows.filter {
                 it.offset + minOf(it.size, firstLine) <= edge && (it.key != answer || it.offset < info.viewportSize.height / 3)
-            }.mapTo(HashSet()) { it.key.toString() }
-            return Ends(known, visible, now.indexOfLast { it.key in known || it is Line.Block || it is Line.Pictures || it is Line.Template })
+            }.associate { it.key.toString() to it.offset }
+            val replies = mutableMapOf<String, ReplyMove>()
+            for (line in now) {
+                if (line !is Line.Block || line.first && line.last) continue
+                val anchor = visible[line.key] ?: continue
+                replies.getOrPut(line.messageId) { ReplyMove(line.key, anchor) }
+            }
+            val last = now.indexOfLast { it.key in known || it is Line.Block || it is Line.Pictures || it is Line.Template }
+            return Ends(known, visible.keys, last, replies)
         }
     }
 }

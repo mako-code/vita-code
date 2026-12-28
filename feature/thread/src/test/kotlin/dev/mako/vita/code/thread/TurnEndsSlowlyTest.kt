@@ -22,6 +22,34 @@ class TurnEndsSlowlyTest {
 
     @After fun close() = stage.end()
 
+    @Test fun `the last paragraph travels with its reply while the steps fold`() = with(stage) {
+        val first = "First paragraph. " + "The list stays in place. ".repeat(8).trimEnd()
+        val second = "Second paragraph. " + "The next line follows here. ".repeat(9).trimEnd()
+        val paragraphs = listOf(first, second)
+        fun chat(finished: Boolean) = Script().apply {
+            turn("Why does it stutter?")
+            ran("rg move")
+            say("Tracing the layout.\n\n" + "The answer before it. ".repeat(11))
+            ran("rg place")
+            say("$first\n\n$second")
+            if (finished) done()
+        }.state()
+
+        show(Script.shell(), chat(false))
+        turn(500)
+        val before = wordPlaces(paragraphs)
+        assertEquals(2, before.size)
+        state(chat(true), wait = 0)
+        repeat(72) { at ->
+            frame()
+            val pair = wordPlaces(paragraphs)
+            assertEquals("both paragraphs are visible in frame $at", 2, pair.size)
+            assertTrue("paragraphs overlap in frame $at: $pair", pair.first().bottom <= pair.last().top)
+        }
+        assertTrue("the steps folded", words().any { it.startsWith("Worked for") })
+        assertTrue("the answer moved up", wordPlaces(paragraphs).first().top < before.first().top)
+    }
+
     @Test fun `the conversation stays in sight when a turn ends, however long a picture takes`() = with(stage) {
         for (slow in listOf(0L, 20, 45, 90)) {
             fun chat(over: Boolean) = Script().apply { turn("Why does it stutter?"); ran("rg -n toRow home"); say(Answer); if (over) done() }.state()

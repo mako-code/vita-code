@@ -1,6 +1,7 @@
 package dev.mako.vita.code
 
 import android.view.Choreographer
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -253,15 +254,22 @@ internal class Still(private val phone: Phone) {
 
     private fun look(): Look? {
         val list = list() ?: return null
-        val top = list.positionInRoot.y
+        val root = list.layoutInfo.coordinates.findRootCoordinates()
+        val top = root.localBoundingBoxOf(list.layoutInfo.coordinates, clipBounds = false).top
         // A reply laid out behind the composer has not been seen yet. Start tracking it when it comes into view.
         val height = (list.size.height - covered).coerceAtLeast(0f)
         val marks = HashMap<String, Float>()
         val lower = HashMap<String, Float>()
         fun into(node: SemanticsNode) {
             for (text in node.config.getOrNull(SemanticsProperties.Text).orEmpty()) Mark.find(text.text)?.let { mark ->
-                val y = node.positionInRoot.y
-                if (node.layoutInfo.isPlaced && y < top + height && y + node.size.height > top) { if (marks.putIfAbsent(mark.value, y) == null) lower[mark.value] = y + node.size.height }
+                // A just-placed paragraph can still report the slot's old origin. Measure the actual
+                // transformed box, including the part past the clip, to compare the same edges.
+                if (node.layoutInfo.isPlaced) {
+                    val bounds = root.localBoundingBoxOf(node.layoutInfo.coordinates, clipBounds = false)
+                    if (bounds.top < top + height && bounds.bottom > top && marks.putIfAbsent(mark.value, bounds.top) == null) {
+                        lower[mark.value] = bounds.bottom
+                    }
+                }
             }
             node.children.forEach(::into)
         }
