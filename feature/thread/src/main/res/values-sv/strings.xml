@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">När agenten skriver en lista med steg åt sig själv visas den här.</string>
     <string name="thread_done">Klart</string>
     <string name="thread_in_progress">Pågår</string>
+    <string name="thread_step_last_progress">Pågick vid senaste uppdateringen</string>
     <string name="thread_not_started">Inte påbörjat</string>
     <string name="thread_subagent_of">Subagent till %1$s</string>
     <string name="thread_no_project">Inget projekt</string>

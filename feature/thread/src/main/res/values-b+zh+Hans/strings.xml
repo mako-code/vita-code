@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">智能体为自己列出步骤后，会显示在这里。</string>
     <string name="thread_done">已完成</string>
     <string name="thread_in_progress">进行中</string>
+    <string name="thread_step_last_progress">上次更新时正在进行</string>
     <string name="thread_not_started">未开始</string>
     <string name="thread_subagent_of">%1$s 的子智能体</string>
     <string name="thread_no_project">无项目</string>

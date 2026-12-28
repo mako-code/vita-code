@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">エージェントがステップの一覧を作成すると、ここに表示されます。</string>
     <string name="thread_done">完了</string>
     <string name="thread_in_progress">進行中</string>
+    <string name="thread_step_last_progress">最終更新時は進行中</string>
     <string name="thread_not_started">未開始</string>
     <string name="thread_subagent_of">%1$s のサブエージェント</string>
     <string name="thread_no_project">プロジェクトなし</string>

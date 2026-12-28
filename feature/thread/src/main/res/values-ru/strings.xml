@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">Когда агент составит себе список шагов, он появится здесь.</string>
     <string name="thread_done">Готово</string>
     <string name="thread_in_progress">Выполняется</string>
+    <string name="thread_step_last_progress">Выполнялось при последнем обновлении</string>
     <string name="thread_not_started">Не начато</string>
     <string name="thread_subagent_of">Субагент %1$s</string>
     <string name="thread_no_project">Без проекта</string>

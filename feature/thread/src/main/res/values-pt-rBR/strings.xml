@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">Quando o agente escreve uma lista de etapas para si, ela aparece aqui.</string>
     <string name="thread_done">Concluída</string>
     <string name="thread_in_progress">Em andamento</string>
+    <string name="thread_step_last_progress">Em andamento na última atualização</string>
     <string name="thread_not_started">Não iniciada</string>
     <string name="thread_subagent_of">Subagente de %1$s</string>
     <string name="thread_no_project">Nenhum projeto</string>

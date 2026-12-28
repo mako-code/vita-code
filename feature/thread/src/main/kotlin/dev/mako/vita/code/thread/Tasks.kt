@@ -206,16 +206,18 @@ private fun TaskRow(step: PlanStep, live: Boolean) {
     val colors = Vita.colors
     val done = step.status == "completed"
     val failed = step.failed
+    val showStatus = step.endedEarly || (step.running && !live)
     val words = say(when {
         done -> R.string.thread_done
         failed -> R.string.thread_failed
         step.endedEarly -> R.string.thread_stopped
+        step.running && !live -> R.string.thread_step_last_progress
         step.running -> R.string.thread_in_progress
         else -> R.string.thread_not_started
     })
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 9.dp)
-            .semantics(mergeDescendants = true) { stateDescription = words },
+            .semantics(mergeDescendants = true) { if (!showStatus) stateDescription = words },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.width(17.dp).height(with(LocalDensity.current) { Vita.type.row.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
@@ -232,7 +234,7 @@ private fun TaskRow(step: PlanStep, live: Boolean) {
         }
         Column(Modifier.weight(1f)) {
             Text(step.text, Vita.type.row, color = if (failed) colors.rose else if (done || step.endedEarly) colors.muted else colors.ink)
-            if (step.endedEarly) Text(words, Vita.type.small, color = colors.muted)
+            if (showStatus) Text(words, Vita.type.small, color = colors.muted)
         }
         step.durationMs?.takeIf { done && it >= 1_000 }?.let { Text(formatWorkDuration(it), Vita.type.small, Modifier.padding(top = 2.dp), color = colors.faint) }
     }

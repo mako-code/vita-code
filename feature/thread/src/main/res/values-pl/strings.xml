@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">Gdy agent zapisze sobie listę kroków, pojawi się ona tutaj.</string>
     <string name="thread_done">Gotowe</string>
     <string name="thread_in_progress">W toku</string>
+    <string name="thread_step_last_progress">W toku przy ostatniej aktualizacji</string>
     <string name="thread_not_started">Nierozpoczęte</string>
     <string name="thread_subagent_of">Subagent wątku %1$s</string>
     <string name="thread_no_project">Brak projektu</string>

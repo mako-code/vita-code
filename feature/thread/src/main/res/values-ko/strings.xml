@@ -23,6 +23,7 @@
     <string name="thread_when_the_agent_writes_itself_a">에이전트가 단계 목록을 작성하면 여기에 표시됩니다.</string>
     <string name="thread_done">완료</string>
     <string name="thread_in_progress">진행 중</string>
+    <string name="thread_step_last_progress">마지막 업데이트 당시 진행 중</string>
     <string name="thread_not_started">시작되지 않음</string>
     <string name="thread_subagent_of">%1$s의 서브에이전트</string>
     <string name="thread_no_project">프로젝트 없음</string>

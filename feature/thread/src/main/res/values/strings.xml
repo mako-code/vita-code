@@ -27,6 +27,7 @@
     <string name="thread_when_the_agent_writes_itself_a">When the agent writes itself a list of steps, it shows up here.</string>
     <string name="thread_done">Done</string>
     <string name="thread_in_progress">In progress</string>
+    <string name="thread_step_last_progress">In progress at last update</string>
     <string name="thread_not_started">Not started</string>
     <string name="thread_subagent_of">Subagent of %1$s</string>
     <string name="thread_no_project">No project</string>
