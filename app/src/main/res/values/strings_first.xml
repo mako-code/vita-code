@@ -35,13 +35,13 @@
     <string name="first_ex_clean_why">Deletes the old builds, 1.8 GB</string>
     <string name="first_ex_clean_yes">Done. The build folder went from 2 GB to 210 MB, and the new build works.</string>
     <string name="first_ex_clean_no">All right, I leave the folder as it is. Nothing was deleted.</string>
-    <string name="first_ex_totals">Rounding of totals</string>
-    <string name="first_ex_totals_ask">Some totals in the cart are off by one cent. Please find out why.</string>
-    <string name="first_ex_totals_say">The discount was rounded for every item, and the sum once more. Now only the sum is rounded. I am running the tests of the checkout.</string>
-    <string name="first_ex_totals_step_1">Find where it is rounded</string>
-    <string name="first_ex_totals_step_2">Round only the sum</string>
-    <string name="first_ex_totals_step_3">Write a test for discounts</string>
-    <string name="first_ex_totals_doing">Runs the tests of the checkout</string>
+    <string name="first_ex_drafts">Keep unsent drafts</string>
+    <string name="first_ex_drafts_ask">Keep my draft when I switch chats. Each chat should have its own draft.</string>
+    <string name="first_ex_drafts_say">I saved a separate draft for each chat. I’m testing what happens when you switch chats and come back.</string>
+    <string name="first_ex_drafts_step_1">Find where the draft is cleared</string>
+    <string name="first_ex_drafts_step_2">Save drafts by chat</string>
+    <string name="first_ex_drafts_step_3">Test switching between chats</string>
+    <string name="first_ex_drafts_doing">Testing draft recovery</string>
     <string name="first_ex_start">New start page</string>
     <string name="first_ex_start_ask">Please build the new start page from the design.</string>
     <string name="first_ex_start_say">The page stands. I am comparing it with the design, on a phone and on a wide screen.</string>
@@ -58,10 +58,10 @@
     <!-- What the agent answers to whatever somebody writes to an example. -->
     <string name="first_ex_reply">This sample chat can’t run tasks. Connect to T3 Code to work on your projects.</string>
     <!-- Hasty words, on purpose without capitals and full stops, which the app then puts in order. -->
-    <string name="first_ex_rough">cart total is wrong when theres a discount pls fix and add a test for it</string>
-    <string name="first_ex_polished">The total in the cart is wrong when there is a discount. Please fix it and add a test for it.</string>
-    <string name="first_ex_drafted">Looks good. Please add a test for two discounts at once.</string>
-    <string name="first_ex_caught_up">The cause is found and the fix is in. The tests of the checkout are running.</string>
+    <string name="first_ex_rough">keep drafts after restarting the app too and add a test</string>
+    <string name="first_ex_polished">Restore unsent drafts when the app restarts. Add a test that reopens a chat and checks its draft.</string>
+    <string name="first_ex_drafted">Please also check that sending a message clears its draft.</string>
+    <string name="first_ex_caught_up">Each chat now has its own draft. Tests are running to check that switching chats preserves it.</string>
     <string name="first_setup">Set up Vita Code</string>
     <string name="first_review">Review my preferences</string>
     <string name="first_review_short">Review</string>

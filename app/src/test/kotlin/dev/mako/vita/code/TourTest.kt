@@ -85,24 +85,24 @@ class TourTest {
         samplePlaces(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
         touchButton("Next"); card(1); assertFalse("the places are folded away", hears("Pull requests"))
 
-        hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
+        hold("Keep unsent drafts"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
         back(900); card(1); turn(1_500); card(1)
-        hold("Rounding of totals"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
+        hold("Keep unsent drafts"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
 
         // Done or not, nobody is pushed on.
         tap("Allow once"); turn(3_000); card(2)
         tap("Next", wait = 900); card(3); turn(900)
         polishes()
-        until("the example rewrite", 5_000) { sees("The total in the cart is wrong when there is a discount.") }
+        until("the example rewrite", 5_000) { sees("Restore unsent drafts when the app restarts.") }
         turn(600); card(3); shot("tour-polished")
-        assertTrue("the words are in order: ${words()}", sees("The total in the cart is wrong when there is a discount."))
+        assertTrue("the words are in order: ${words()}", sees("Restore unsent drafts when the app restarts."))
 
         tap("Next", wait = 900); card(4); turn(900)
         val hand = Hand(this); val high = 34 * 2.625f
         hand.down(Offset(900f, high)); repeat(16) { hand.move(Offset(900f - 45f * (it + 1), high)) }; hand.up(Offset(180f, high)); turn(1_200)
         assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(4); shot("tour-pushed")
 
-        tap("Next", wait = 1_200); card(5); turn(900); assertTrue("back in the chat of the tour", hears("Rounding of totals"))
+        tap("Next", wait = 1_200); card(5); turn(900); assertTrue("back in the chat of the tour", hears("Keep unsent drafts"))
         tap(spoken().last { it.startsWith("Model") }, wait = 900); assertTrue("the card of the models leaves it within reach", "Done" in spoken()); shot("tour-model")
         back(900); card(5)
         tap("Done", wait = 1_200)
@@ -117,25 +117,25 @@ class TourTest {
             for (one in dark) assertTrue("$one rests: ${bright(one)}", bright(one) < 0.75f)
         }
         tap("Next", wait = 900); card(1); turn(1_500)
-        lit("Rounding of totals", "New start page", "Clean up the build folder", "Finished recently")
+        lit("Keep unsent drafts", "New start page", "Clean up the build folder", "Finished recently")
         tap("Next", wait = 900); card(2); turn(1_500)
-        lit("Clean up the build folder", "Rounding of totals", "Finished recently")
+        lit("Clean up the build folder", "Keep unsent drafts", "Finished recently")
         lit("Allow once")
         tap("Allow once"); turn(2_000)
         shot("tour-answered")
-        lit("Clean up the build folder", "Rounding of totals", "New start page", "Finished recently")
+        lit("Clean up the build folder", "Keep unsent drafts", "New start page", "Finished recently")
         // The agent goes on and is done, and its thread goes where the finished ones are.
         until("it is done") { sees("Finished recently") && height("Clean up the build folder") > height("Finished recently") }
         turn(2_000); shot("tour-answered-done")
-        lit("Clean up the build folder", "Rounding of totals", "New start page")
+        lit("Clean up the build folder", "Keep unsent drafts", "New start page")
         tap("Next", wait = 900); card(3); turn(1_500)
-        lit("Runs the tests of the checkout")
+        lit("Testing draft recovery")
     }
 
     @Test @Config(sdk = [35])
     fun `a thread in the tour can be settled and put to sleep, as the card says`() = with(Phone()) {
         begins(); tap("Next", wait = 900); card(1); turn(900)
-        hold("Rounding of totals"); turn(900)
+        hold("Keep unsent drafts"); turn(900)
         assertTrue("${spoken()}", hears("Snooze") && hears("Pin") && hears("Settle"))
     }
 

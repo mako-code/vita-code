@@ -67,7 +67,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
     )
 
     private val talks = LinkedHashMap<String, Talk>()
-    private val doing = mapOf(Totals to R.string.first_ex_totals_doing, Start to R.string.first_ex_start_doing)
+    private val doing = mapOf(DraftChat to R.string.first_ex_drafts_doing, Start to R.string.first_ex_start_doing)
 
     init {
         talk(Clean, "shop", R.string.first_ex_clean, minutes = 2) {
@@ -75,11 +75,11 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
             says(say(R.string.first_ex_clean_say))
             asks("npm run clean", say(R.string.first_ex_clean_why))
         }
-        talk(Totals, "shop", R.string.first_ex_totals, minutes = 14) {
-            starts(R.string.first_ex_totals_ask)
-            says(say(R.string.first_ex_totals_say))
-            plan(3, R.string.first_ex_totals_step_1, R.string.first_ex_totals_step_2, R.string.first_ex_totals_step_3, R.string.first_ex_totals_doing)
-            runs("npm test -- checkout", done = false)
+        talk(DraftChat, "shop", R.string.first_ex_drafts, minutes = 14) {
+            starts(R.string.first_ex_drafts_ask)
+            says(say(R.string.first_ex_drafts_say))
+            plan(3, R.string.first_ex_drafts_step_1, R.string.first_ex_drafts_step_2, R.string.first_ex_drafts_step_3, R.string.first_ex_drafts_doing)
+            runs("npm test -- drafts", done = false)
         }
         talk(Start, "site", R.string.first_ex_start, minutes = 3) {
             starts(R.string.first_ex_start_ask)
@@ -240,7 +240,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         val steers = talk.works
         talk.starts(text, message)
         talk.tell()
-        if (!steers || talk.id == Start || talk.id == Totals) replies(talk, say(R.string.first_ex_reply))
+        if (!steers || talk.id == Start || talk.id == DraftChat) replies(talk, say(R.string.first_ex_reply))
     }
 
     private fun answer(talk: Talk, yes: Boolean) {
@@ -375,7 +375,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
 
     companion object {
         const val Clean = "clean"
-        const val Totals = "totals"
+        const val DraftChat = "drafts"
         const val Start = "start"
         private const val Shell = "orchestration.subscribeShell"
         private const val Thread = "orchestration.subscribeThread"

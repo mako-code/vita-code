@@ -177,9 +177,9 @@ private fun Leads(tour: Tour, workspace: Workspace, computer: ExampleComputer, g
         workspace.main.foldCard()
         if (spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
             graph.drafts.awaitLoaded()
-            val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.Totals))
+            val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.DraftChat))
             if (spot == TourSpot.Send && draft.blank) draft.setText(computer.roughWords)
-            val chat = Route.Thread(ExampleWorld.Id, ExampleComputer.Totals, graph.environments.find(ExampleWorld.Id)?.shell?.value?.threads?.get(ExampleComputer.Totals)?.title.orEmpty())
+            val chat = Route.Thread(ExampleWorld.Id, ExampleComputer.DraftChat, graph.environments.find(ExampleWorld.Id)?.shell?.value?.threads?.get(ExampleComputer.DraftChat)?.title.orEmpty())
             val front = workspace.front as? Route.Thread
             // Somebody has pushed the header aside, and goes back to where the tour is.
             if (front == null) workspace.fromOutside.open(chat) else if (front.threadId != chat.threadId) workspace.main.replace(chat)
