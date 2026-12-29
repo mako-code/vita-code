@@ -34,4 +34,11 @@
     <string name="phone_steer">Atualize a tarefa atual enquanto o agente trabalha.</string>
     <string name="phone_queue">Sua mensagem vai aguardar o fim da tarefa atual.</string>
     <string name="phone_hidden_tabs">Oculto · %1$s</string>
+    <string name="settings_sent_color">Cor dos seus balões</string>
+    <string name="settings_reply_color">Cor dos balões do agente</string>
+    <string name="settings_bubble_neutral">Neutra</string>
+    <string name="settings_bubble_wave">Igual à onda</string>
+    <string name="settings_bubble_custom">Personalizada</string>
+    <string name="settings_bubble_edit">Ajustar cor</string>
+    <string name="settings_bubble_colors">Cores dos balões</string>
 </resources>

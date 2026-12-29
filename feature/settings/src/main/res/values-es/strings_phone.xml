@@ -34,4 +34,11 @@
     <string name="phone_steer">Actualiza la tarea mientras el agente trabaja.</string>
     <string name="phone_queue">El mensaje espera hasta que termine la tarea en curso.</string>
     <string name="phone_hidden_tabs">Se oculta %1$s</string>
+    <string name="settings_sent_color">Color de tus mensajes</string>
+    <string name="settings_reply_color">Color de las respuestas</string>
+    <string name="settings_bubble_neutral">Neutro</string>
+    <string name="settings_bubble_wave">Usar la onda</string>
+    <string name="settings_bubble_custom">Personalizado</string>
+    <string name="settings_bubble_edit">Ajustar color</string>
+    <string name="settings_bubble_colors">Colores de las burbujas</string>
 </resources>

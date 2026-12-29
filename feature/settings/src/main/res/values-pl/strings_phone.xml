@@ -34,4 +34,11 @@
     <string name="phone_steer">Aktualizuj bieżące zadanie, gdy agent pracuje.</string>
     <string name="phone_queue">Następna wiadomość poczeka na zakończenie zadania.</string>
     <string name="phone_hidden_tabs">Ukryte · %1$s</string>
+    <string name="settings_sent_color">Kolor Twoich dymków</string>
+    <string name="settings_reply_color">Kolor dymków agenta</string>
+    <string name="settings_bubble_neutral">Neutralny</string>
+    <string name="settings_bubble_wave">Jak fala</string>
+    <string name="settings_bubble_custom">Własny</string>
+    <string name="settings_bubble_edit">Dostosuj kolor</string>
+    <string name="settings_bubble_colors">Kolory dymków</string>
 </resources>

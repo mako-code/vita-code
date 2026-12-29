@@ -34,4 +34,11 @@
     <string name="phone_steer">Modifiez la tâche en cours pendant que l’agent travaille.</string>
     <string name="phone_queue">Le prochain message attend la fin de la tâche en cours.</string>
     <string name="phone_hidden_tabs">Masqué · %1$s</string>
+    <string name="settings_sent_color">Couleur de vos bulles</string>
+    <string name="settings_reply_color">Couleur des bulles de l’agent</string>
+    <string name="settings_bubble_neutral">Neutre</string>
+    <string name="settings_bubble_wave">Comme la vague</string>
+    <string name="settings_bubble_custom">Sur mesure</string>
+    <string name="settings_bubble_edit">Régler la couleur</string>
+    <string name="settings_bubble_colors">Couleur des bulles</string>
 </resources>

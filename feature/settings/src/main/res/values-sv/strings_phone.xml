@@ -34,4 +34,11 @@
     <string name="phone_steer">Ändra den aktuella uppgiften medan agenten arbetar.</string>
     <string name="phone_queue">Meddelandet väntar tills den aktuella uppgiften är klar.</string>
     <string name="phone_hidden_tabs">Dolt · %1$s</string>
+    <string name="settings_sent_color">Färg på dina bubblor</string>
+    <string name="settings_reply_color">Färg på agentens bubblor</string>
+    <string name="settings_bubble_neutral">Neutral</string>
+    <string name="settings_bubble_wave">Som vågen</string>
+    <string name="settings_bubble_custom">Egen</string>
+    <string name="settings_bubble_edit">Justera färg</string>
+    <string name="settings_bubble_colors">Färger på chattbubblor</string>
 </resources>

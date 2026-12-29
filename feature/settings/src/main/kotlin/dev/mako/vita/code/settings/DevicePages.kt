@@ -31,7 +31,7 @@ fun ChatPage(onBack: (() -> Unit)?) {
         section("sample", resources.getString(R.string.settings_sample_title)) { ChatSample() }
         section("reading", resources.getString(R.string.settings_chat_reading)) {
             Setting(Spot.ChatBubbles)
-            Setting(Spot.QuietBubbles)
+            BubbleColorRows()
             Setting(Spot.CloseReplies)
             Setting(Spot.LargeReplies)
             Setting(Spot.ToolCalls)

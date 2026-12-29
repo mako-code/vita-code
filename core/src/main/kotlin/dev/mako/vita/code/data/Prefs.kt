@@ -51,6 +51,13 @@ class Prefs(
         val known = values.value
         // Drop the retired score table on upgrade, including on phones that never change another setting.
         if ("playBests" in known) values.value = JsonObject(known - "playBests")
+        // Keep the old opt-out of tinted replies. A later choice always wins on restart.
+        if ("quietBubbles" in known) {
+            if (DevicePrefs.bubbleColors.name !in known && get(pref("quietBubbles", false))) {
+                set(DevicePrefs.bubbleColors, BubbleColors(reply = BubbleTint()))
+            }
+            values.value = JsonObject(values.value - "quietBubbles")
+        }
         if (DevicePrefs.writingHelp.name in known) {
             val help = get(DevicePrefs.writingHelp)
             val restored = help.restoredKeys()

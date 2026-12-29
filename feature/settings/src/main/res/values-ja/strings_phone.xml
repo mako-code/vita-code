@@ -34,4 +34,11 @@
     <string name="phone_steer">エージェントの作業中に現在のタスクへ指示を追加します。</string>
     <string name="phone_queue">次のメッセージは今のタスクの完了を待って送信します。</string>
     <string name="phone_hidden_tabs">%1$sを非表示</string>
+    <string name="settings_sent_color">自分の吹き出しの色</string>
+    <string name="settings_reply_color">エージェントの吹き出しの色</string>
+    <string name="settings_bubble_neutral">標準</string>
+    <string name="settings_bubble_wave">波に合わせる</string>
+    <string name="settings_bubble_custom">カスタム</string>
+    <string name="settings_bubble_edit">色を調整</string>
+    <string name="settings_bubble_colors">吹き出しの色</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.BubbleSource
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HelpEffort
 import dev.mako.vita.code.data.SmartFeature
@@ -45,6 +46,28 @@ class ChatPreferencesTest {
     }
 
     private fun open(page: String, more: dev.mako.vita.code.data.Graph.() -> Unit = {}) = ToolStage("/$page", tool, more = more).also { stage = it }
+
+    @Test fun `a custom hex color stays on its side when replies are switched off and back on`() = with(open(SettingsPages.Chat)) {
+        fun choices() = page.graph.prefs[DevicePrefs.bubbleColors]
+        assertEquals(Spot.ReplyColor, Spot.of("chat#QuietBubbles"))
+        touch("Agent bubble color")
+        touch("Custom")
+        touch("Adjust color")
+        type("Hex code", "#C55588")
+        assertEquals(0xC55588, choices().reply.rgb)
+        type("Hex code", "D0")
+        assertEquals("a partial edit keeps the last usable color", 0xC55588, choices().reply.rgb)
+        type("Hex code", "4EC580")
+        if (System.getenv("VITA_PICTURES") != null) page.shot("settings-reply-dial")
+        touch("Chat bubbles")
+        assertFalse(page.graph.prefs[DevicePrefs.chatBubbles])
+        touch("Your bubble color")
+        touch("Match wave")
+        touch("Chat bubbles")
+        assertEquals(BubbleSource.Wave, choices().sent.source)
+        assertEquals(BubbleSource.Custom, choices().reply.source)
+        assertEquals(0x4EC580, choices().reply.rgb)
+    }
 
     @Test fun `the chat sample follows the visibility of steps`() = with(open(SettingsPages.Chat)) {
         assertTrue(says("Ran the tests"))

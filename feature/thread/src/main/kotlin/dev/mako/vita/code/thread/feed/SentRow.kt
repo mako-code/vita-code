@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
@@ -163,9 +164,9 @@ private fun Bubble(host: ThreadHost, line: Line.Sent, open: Boolean, found: List
     val colors = Vita.colors
     val item = line.message.item
     val guest = line.attribution == MessageAttribution.Guest
-    val fill = if (guest) colors.violet.copy(alpha = 0.16f) else colors.lifted
-    // A little light from above, so that the words lie on something.
-    val ground = remember(fill, colors) { Brush.verticalGradient(listOf(lerp(fill, colors.ink, if (guest) 0f else 0.035f), lerp(fill, colors.raised, if (guest) 0f else 0.25f))) }
+    val paint = LocalReplyStyle.current.paint.takeUnless { guest }
+    val fill = if (guest) colors.violet.copy(alpha = 0.16f) else paint?.sent ?: colors.lifted
+    val ground = paint?.sentBrush ?: remember(fill) { SolidColor(fill) }
     val begins = remember(line.words) { shortened(line.words) }
     // While the hit that is looked at stands further down in the first block, there is no beginning to go back to.
     val long = begins != null && (open || found.none { it.kind == MdMarkKind.FoundActive && it.end > begins.first().plainText.length })

@@ -129,7 +129,7 @@ internal fun Prefs.samplePreferences(): JsonObject {
         PlayPrefs.pet, PlayPrefs.celebrations, PlayPrefs.othersWait, PlayPrefs.snow,
         TilePrefs.show, TilePrefs.pictures, DevicePrefs.hiddenTabs, DevicePrefs.workingSection, DevicePrefs.groupByProject,
         DevicePrefs.projectGrouping, DevicePrefs.groupTint, DevicePrefs.swipeActions, DevicePrefs.threadRowLayout,
-        DevicePrefs.chatBubbles, DevicePrefs.quietBubbles, DevicePrefs.closeReplies, DevicePrefs.largeReplies,
+        DevicePrefs.chatBubbles, DevicePrefs.bubbleColors, DevicePrefs.closeReplies, DevicePrefs.largeReplies,
         DevicePrefs.streamingHaptics, DevicePrefs.renderMath, DevicePrefs.toolCalls, DevicePrefs.foldTurns,
         DevicePrefs.openAtLastMessage, DevicePrefs.pastAgents, DevicePrefs.compactAgents, DevicePrefs.modelUsageRing,
         DevicePrefs.showUsageConsumed, DevicePrefs.followUp, DevicePrefs.returnKey, DevicePrefs.resizeImages,

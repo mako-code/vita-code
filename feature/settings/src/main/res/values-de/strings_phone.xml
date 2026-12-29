@@ -34,4 +34,11 @@
     <string name="phone_steer">Ändere die aktuelle Aufgabe, während der Agent daran arbeitet.</string>
     <string name="phone_queue">Die nächste Nachricht wartet bis zum Ende dieser Aufgabe.</string>
     <string name="phone_hidden_tabs">%1$s ausgeblendet</string>
+    <string name="settings_sent_color">Farbe deiner Sprechblasen</string>
+    <string name="settings_reply_color">Farbe der Agentenantworten</string>
+    <string name="settings_bubble_neutral">Neutral</string>
+    <string name="settings_bubble_wave">Wie die Welle</string>
+    <string name="settings_bubble_custom">Eigene</string>
+    <string name="settings_bubble_edit">Farbe anpassen</string>
+    <string name="settings_bubble_colors">Sprechblasenfarben</string>
 </resources>

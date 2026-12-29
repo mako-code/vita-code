@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -41,6 +40,7 @@ import dev.mako.vita.code.ui.WordRhythm
 import dev.mako.vita.code.ui.cardRow
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.code.ui.theme.rememberBubblePaint
 import kotlinx.coroutines.delay
 
 /** A step that went well only shows where every step does. */
@@ -71,7 +71,7 @@ internal fun ChatSample(
     val colors = Vita.colors
     val view = LocalView.current
     val bubble by prefs.state(DevicePrefs.chatBubbles)
-    val quiet by prefs.state(DevicePrefs.quietBubbles)
+    val paint = rememberBubblePaint(prefs)
     val close by prefs.state(DevicePrefs.closeReplies)
     val large by prefs.state(DevicePrefs.largeReplies)
     val calls by prefs.state(DevicePrefs.toolCalls)
@@ -95,7 +95,7 @@ internal fun ChatSample(
     Column(Modifier.cardRow(RowEdge).fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp, bottom = 12.dp).background(colors.ground, Shapes.action).padding(12.dp)) {
         Text(
             prompt, Vita.type.body,
-            Modifier.align(Alignment.End).widthIn(max = 300.dp).background(colors.lifted, Shapes.card).padding(horizontal = 16.dp, vertical = 11.dp),
+            Modifier.align(Alignment.End).widthIn(max = 300.dp).background(paint.sentBrush, Shapes.card).padding(horizontal = 16.dp, vertical = 11.dp),
         )
         if (step != null) Reveal(calls.showsFinished()) {
             Row(Modifier.padding(start = 8.dp, top = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -107,9 +107,8 @@ internal fun ChatSample(
             Text(stringResource(R.string.settings_sample_hidden), Vita.type.small, Modifier.padding(start = 8.dp, top = 12.dp), color = colors.faint)
         }
         val density = LocalDensity.current
-        val ground = if (quiet) colors.raised else colors.mint.copy(alpha = 0.095f).compositeOver(colors.ground)
         CompositionLocalProvider(LocalDensity provides if (large) Density(density.density, density.fontScale * 1.12f) else density) {
-            Box(Modifier.padding(top = if (close) 6.dp else 12.dp).then(if (bubble) Modifier.background(ground, Shapes.card).padding(horizontal = 14.dp, vertical = top) else Modifier.padding(horizontal = 8.dp))) {
+            Box(Modifier.padding(top = if (close) 6.dp else 12.dp).then(if (bubble) Modifier.background(paint.reply, Shapes.card).padding(horizontal = 14.dp, vertical = top) else Modifier.padding(horizontal = 8.dp))) {
                 // What has not arrived keeps its room, so nothing on the page moves meanwhile.
                 val words = remember(reply, shown) {
                     buildAnnotatedString {

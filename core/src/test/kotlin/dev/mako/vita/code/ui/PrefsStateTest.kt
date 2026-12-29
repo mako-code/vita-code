@@ -4,6 +4,9 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.mako.vita.code.data.BubbleColors
+import dev.mako.vita.code.data.BubbleSource
+import dev.mako.vita.code.data.BubbleTint
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.HomeTab
@@ -43,6 +46,7 @@ class PrefsStateTest {
             val real = Prefs(File(folder.root, "phone"), scope)
             real[PlayPrefs.pet] = Pet.Kelp
             real[DevicePrefs.chatBubbles] = false
+            real[DevicePrefs.bubbleColors] = BubbleColors(BubbleTint(BubbleSource.Custom, 0x184477))
             real[DevicePrefs.followUp] = FollowUp.Queue
             real[DevicePrefs.hiddenTabs] = setOf(HomeTab.Gallery)
             val helpers = WritingHelp(environmentId = "private-computer", model = "private-account/model")
@@ -54,6 +58,7 @@ class PrefsStateTest {
             assertFalse(snapshot.toString().contains("private-"))
             val sample = Prefs(File(folder.root, "sample"), scope, snapshot)
             assertEquals(Pet.Kelp, sample[PlayPrefs.pet])
+            assertEquals(real[DevicePrefs.bubbleColors], sample[DevicePrefs.bubbleColors])
             assertEquals(FollowUp.Queue, sample[DevicePrefs.followUp])
             assertEquals(setOf(HomeTab.Gallery), sample[DevicePrefs.hiddenTabs])
             assertFalse(sample[DevicePrefs.chatBubbles])
@@ -64,6 +69,25 @@ class PrefsStateTest {
             sample[DevicePrefs.chatBubbles] = true
             assertEquals(helpers, real[DevicePrefs.writingHelp])
             assertFalse(real[DevicePrefs.chatBubbles])
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `neutral replies carry forward once and never overwrite a later choice`() {
+        val scope = CoroutineScope(Dispatchers.Main)
+        try {
+            val old = pref("quietBubbles", false)
+            val phone = Prefs(File(folder.root, "before"), scope)
+            phone[old] = true
+            val restored = Prefs(File(folder.root, "after"), scope, phone.only(old))
+            assertEquals(BubbleColors(reply = BubbleTint()), restored[DevicePrefs.bubbleColors])
+            assertFalse(old.name in restored.only(old))
+            val picked = BubbleColors(BubbleTint(BubbleSource.Wave), BubbleTint(BubbleSource.Custom, 0x3377DD))
+            phone[DevicePrefs.bubbleColors] = picked
+            val current = Prefs(File(folder.root, "again"), scope, phone.only(old, DevicePrefs.bubbleColors))
+            assertEquals(picked, current[DevicePrefs.bubbleColors])
         } finally {
             scope.cancel()
         }

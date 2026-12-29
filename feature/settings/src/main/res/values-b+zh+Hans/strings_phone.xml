@@ -34,4 +34,11 @@
     <string name="phone_steer">助手工作时可以调整当前任务。</string>
     <string name="phone_queue">下一条消息会等当前任务完成后再发送。</string>
     <string name="phone_hidden_tabs">已隐藏%1$s</string>
+    <string name="settings_sent_color">我的气泡颜色</string>
+    <string name="settings_reply_color">智能体的气泡颜色</string>
+    <string name="settings_bubble_neutral">中性</string>
+    <string name="settings_bubble_wave">跟随波浪</string>
+    <string name="settings_bubble_custom">自定义</string>
+    <string name="settings_bubble_edit">调整颜色</string>
+    <string name="settings_bubble_colors">气泡颜色</string>
 </resources>

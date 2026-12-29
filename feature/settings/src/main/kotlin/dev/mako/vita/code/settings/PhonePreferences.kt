@@ -125,12 +125,11 @@ private fun HomeChoices(navigation: @Composable () -> Unit) {
 @Composable
 private fun ChatChoices() {
     val prefs = LocalGraph.current.prefs
-    val bubbles by prefs.state(DevicePrefs.chatBubbles)
     val meter by prefs.state(DevicePrefs.modelUsageRing)
     Rows {
         ChatSample(stringResource(R.string.phone_question), stringResource(R.string.phone_reply), step = null)
         Setting(Spot.ChatBubbles)
-        Reveal(bubbles) { Setting(Spot.QuietBubbles) }
+        BubbleColorRows()
         Setting(Spot.Haptics)
     }
     Rows(title = stringResource(R.string.settings_chat_reading)) {

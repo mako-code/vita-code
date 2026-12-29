@@ -340,7 +340,7 @@ internal fun hexOf(rgb: Int): String = "%06X".format(java.util.Locale.ROOT, rgb 
 
 /** Three rulers whose marks have the colors they lead to, and the code of the color to be typed. */
 @Composable
-private fun ColorDial(rgb: Int, which: Int, onChange: (Int) -> Unit) {
+internal fun ColorDial(rgb: Int, which: Int, onChange: (Int) -> Unit) {
     // Gray has no hue and black no strength. The rulers keep theirs, or they would jump while another one is pulled.
     var shade by remember(which) { mutableStateOf(Shade.of(rgb)) }
     if (shade.rgb != rgb) shade = Shade.of(rgb).let { it.copy(hue = if (it.strength == 0f) shade.hue else it.hue) }

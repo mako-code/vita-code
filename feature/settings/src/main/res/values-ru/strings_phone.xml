@@ -34,4 +34,11 @@
     <string name="phone_steer">Уточняйте задачу, пока агент работает.</string>
     <string name="phone_queue">Следующее сообщение дождётся завершения текущей задачи.</string>
     <string name="phone_hidden_tabs">Скрыто · %1$s</string>
+    <string name="settings_sent_color">Цвет ваших сообщений</string>
+    <string name="settings_reply_color">Цвет ответов агента</string>
+    <string name="settings_bubble_neutral">Нейтральный</string>
+    <string name="settings_bubble_wave">Как у волны</string>
+    <string name="settings_bubble_custom">Свой</string>
+    <string name="settings_bubble_edit">Настроить цвет</string>
+    <string name="settings_bubble_colors">Цвета сообщений</string>
 </resources>

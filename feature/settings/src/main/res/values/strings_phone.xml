@@ -34,4 +34,11 @@
     <string name="phone_steer">Update the current task while the agent works.</string>
     <string name="phone_queue">Your next message waits until this task finishes.</string>
     <string name="phone_hidden_tabs">%1$s hidden</string>
+    <string name="settings_sent_color">Your bubble color</string>
+    <string name="settings_reply_color">Agent bubble color</string>
+    <string name="settings_bubble_neutral">Neutral</string>
+    <string name="settings_bubble_wave">Match wave</string>
+    <string name="settings_bubble_custom">Custom</string>
+    <string name="settings_bubble_edit">Adjust color</string>
+    <string name="settings_bubble_colors">Bubble colors</string>
 </resources>

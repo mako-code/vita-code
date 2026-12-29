@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.data.BubbleSource
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.HomeTab
@@ -82,6 +83,23 @@ class PhoneSetupTest {
         touch("Next")
         assertTrue(hears("5 of 7"))
         shot("setup-3")
+        touch("Your bubble color")
+        touch("Custom")
+        tap("Tide", wait = 500)
+        val fixed = graph.prefs[DevicePrefs.bubbleColors].sent
+        assertTrue(fixed.source == BubbleSource.Custom && fixed.rgb != null)
+        shot("setup-bubbles")
+        touch("Match wave")
+        assertEquals(BubbleSource.Wave, graph.prefs[DevicePrefs.bubbleColors].sent.source)
+        touch("Custom")
+        assertEquals(fixed, graph.prefs[DevicePrefs.bubbleColors].sent)
+        touch("Your bubble color")
+        touch("Agent bubble color")
+        touch("Neutral")
+        assertEquals(BubbleSource.Neutral, graph.prefs[DevicePrefs.bubbleColors].reply.source)
+        touch("Match wave")
+        assertEquals(BubbleSource.Wave, graph.prefs[DevicePrefs.bubbleColors].reply.source)
+        assertEquals(fixed, graph.prefs[DevicePrefs.bubbleColors].sent)
         touch("Chat bubbles")
         assertFalse(graph.prefs[DevicePrefs.chatBubbles])
         touch("Next")
@@ -107,6 +125,7 @@ class PhoneSetupTest {
         touch("Chat bubbles")
         touch("Done")
         assertTrue(hears("Your preferences") && graph.prefs[DevicePrefs.chatBubbles])
+        assertEquals(fixed, graph.prefs[DevicePrefs.bubbleColors].sent)
         touch("Helpers")
         touch("Enable helpers")
         assertEquals(choices, graph.prefs[DevicePrefs.writingHelp])
