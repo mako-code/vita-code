@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Aviseringar kan komma fram även när telefonen inte är ansluten.</string>
     <string name="audit_delivery_partly">Vissa datorer kan bara avisera telefonen medan den är ansluten.</string>
     <string name="audit_delivery_connected">Aviseringar kommer fram medan telefonen är ansluten till dina datorer.</string>
+    <string name="audit_delivery_restricted">Android begränsar Vita Code i bakgrunden. Aviseringar kan dröja tills du öppnar appen.</string>
     <string name="audit_delivery_trouble">Reläet behöver ses över. Tills dess kommer aviseringar bara fram medan telefonen är ansluten.</string>
     <string name="audit_test">Skicka en testavisering</string>
     <string name="audit_test_about">Kommer från den här telefonen. Ingen agent körs och reläet testas inte.</string>

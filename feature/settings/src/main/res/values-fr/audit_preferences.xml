@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Les alertes peuvent arriver même si ce téléphone n’est pas connecté.</string>
     <string name="audit_delivery_partly">Certains ordinateurs ne peuvent alerter ce téléphone que s’il est connecté.</string>
     <string name="audit_delivery_connected">Les alertes arrivent tant que ce téléphone est connecté à vos ordinateurs.</string>
+    <string name="audit_delivery_restricted">Android limite Vita Code en arrière-plan. Les alertes peuvent être retardées jusqu’à l’ouverture de l’application.</string>
     <string name="audit_delivery_trouble">Le relais est à vérifier. D’ici là, les alertes n’arrivent que si ce téléphone est connecté.</string>
     <string name="audit_test">Envoyer une notification de test</string>
     <string name="audit_test_about">Envoyée par ce téléphone. Aucun agent n’est lancé et le relais n’est pas testé.</string>

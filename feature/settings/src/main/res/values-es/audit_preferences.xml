@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Las alertas pueden llegar aunque este teléfono no esté conectado.</string>
     <string name="audit_delivery_partly">Algunos equipos solo pueden avisar a este teléfono mientras está conectado.</string>
     <string name="audit_delivery_connected">Las alertas llegan mientras este teléfono está conectado a tus equipos.</string>
+    <string name="audit_delivery_restricted">Android limita la actividad de Vita Code en segundo plano. Los avisos pueden tardar hasta que abras la aplicación.</string>
     <string name="audit_delivery_trouble">El relay requiere atención. Hasta entonces, las alertas solo llegan mientras este teléfono está conectado.</string>
     <string name="audit_test">Enviar una notificación de prueba</string>
     <string name="audit_test_about">Sale de este teléfono. No se ejecuta ningún agente ni se prueba el relay.</string>

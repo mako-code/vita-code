@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Оповещения могут приходить, даже когда телефон не подключён.</string>
     <string name="audit_delivery_partly">Некоторые компьютеры могут оповещать телефон, только пока он подключён.</string>
     <string name="audit_delivery_connected">Оповещения приходят, пока телефон подключён к вашим компьютерам.</string>
+    <string name="audit_delivery_restricted">Android ограничивает работу Vita Code в фоновом режиме. Уведомления могут приходить только после открытия приложения.</string>
     <string name="audit_delivery_trouble">Ретранслятор требует внимания. До тех пор оповещения приходят, только пока телефон подключён.</string>
     <string name="audit_test">Отправить тестовое уведомление</string>
     <string name="audit_test_about">Приходит с этого телефона. Агент не запускается, ретранслятор не проверяется.</string>

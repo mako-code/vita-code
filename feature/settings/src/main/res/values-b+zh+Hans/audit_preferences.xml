@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">即使此手机未连接，也能收到提醒。</string>
     <string name="audit_delivery_partly">部分电脑只能在此手机连接时发送提醒。</string>
     <string name="audit_delivery_connected">此手机与电脑保持连接时可收到提醒。</string>
+    <string name="audit_delivery_restricted">Android 限制了 Vita Code 在后台运行。你可能要等到打开应用后才能收到通知。</string>
     <string name="audit_delivery_trouble">中继需要处理。在此之前，仅在此手机连接时才能收到提醒。</string>
     <string name="audit_test">发送测试通知</string>
     <string name="audit_test_about">由此手机发出。不会运行智能体，也不会测试中继。</string>

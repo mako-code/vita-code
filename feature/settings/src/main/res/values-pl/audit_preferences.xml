@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Alerty mogą docierać, nawet gdy ten telefon nie jest połączony.</string>
     <string name="audit_delivery_partly">Niektóre komputery mogą powiadamiać ten telefon tylko, gdy jest połączony.</string>
     <string name="audit_delivery_connected">Alerty docierają, gdy ten telefon jest połączony z twoimi komputerami.</string>
+    <string name="audit_delivery_restricted">Android ogranicza działanie Vita Code w tle. Powiadomienia mogą przychodzić dopiero po otwarciu aplikacji.</string>
     <string name="audit_delivery_trouble">Przekaźnik wymaga uwagi. Do tego czasu alerty docierają tylko, gdy ten telefon jest połączony.</string>
     <string name="audit_test">Wyślij powiadomienie testowe</string>
     <string name="audit_test_about">Pochodzi z tego telefonu. Żaden agent nie działa, a przekaźnik nie jest sprawdzany.</string>

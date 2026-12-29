@@ -34,7 +34,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -90,6 +94,13 @@ class Environments(
 
     /** Null until the saved machines have been read, so the app can tell "none" from "not yet". */
     val connections: StateFlow<List<EnvironmentConnection>?> = _connections.asStateFlow()
+
+    /** Toggling a computer updates its record without replacing the connection list. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val enabledIds: Flow<Set<String>?> = connections.flatMapLatest { all ->
+        if (all.isNullOrEmpty()) flowOf(all?.let { emptySet<String>() })
+        else combine(all.map { it.record }) { saved -> saved.filter { it.enabled }.mapTo(HashSet()) { it.id } }
+    }.distinctUntilChanged()
 
     private val _whole = MutableStateFlow(example != null)
 

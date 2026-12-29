@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Alerts can arrive even while this phone isn’t connected.</string>
     <string name="audit_delivery_partly">Some computers can only alert this phone while it is connected.</string>
     <string name="audit_delivery_connected">Alerts arrive while this phone is connected to your computers.</string>
+    <string name="audit_delivery_restricted">Android restricts Vita Code in the background. Alerts may be delayed until you open the app.</string>
     <string name="audit_delivery_trouble">The relay needs attention. Until then, alerts only arrive while this phone is connected.</string>
     <string name="audit_test">Send a test notification</string>
     <string name="audit_test_about">Comes from this phone. No agent runs, and the relay isn’t tested.</string>
