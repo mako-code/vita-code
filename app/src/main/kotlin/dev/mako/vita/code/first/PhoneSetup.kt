@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,10 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -48,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
+import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.settings.PhonePreferences
@@ -63,6 +62,7 @@ import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.light.sceneRoom
+import dev.mako.vita.code.ui.motion.Handover
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.takesTouches
 import dev.mako.vita.code.ui.press
@@ -70,19 +70,48 @@ import dev.mako.vita.code.ui.softEnds
 import dev.mako.vita.code.ui.strand.light
 import dev.mako.vita.code.ui.theme.Vita
 
-/** Edits use the same local preferences as Settings. Only the current section needs saving. */
+private val PermissionTransition = Handover()
+
+/** The first step needs explicit Android consent. All following edits use the same local preferences as Settings. */
 @Composable
-internal fun PhoneSetup(
-    position: SetupPosition, replay: Boolean, active: Boolean, change: (SetupPosition?) -> Unit, finish: (Rect) -> Unit,
+internal fun SetupSteps(
+    light: FirstLight, position: SetupPosition, replay: Boolean, active: Boolean, change: (SetupPosition?) -> Unit, finish: () -> Unit,
 ) {
     val navigator = LocalNavigator.current
-    val rect = remember { arrayOf(Rect.Zero) }
-    fun back() { if (active) change(position.back()) }
-    BackHandler(enabled = active) { back() }
+    val hasBack = replay || position.section != null || position.editing
+    fun back() { if (active && hasBack) change(position.back()) }
+    BackHandler(enabled = active && hasBack) { back() }
+    AnimatedContent(
+        position, contentKey = { it.section == null }, label = "notification consent",
+        transitionSpec = { PermissionTransition.come.togetherWith(PermissionTransition.leave) },
+    ) { page ->
+        val shown = active && page == position
+        @Composable fun controls() = StepHeader(
+            page, back = if (hasBack) ({ if (shown) back() }) else null,
+            review = { if (shown) change(page.review()) },
+            close = if (replay) ({ if (shown) navigator.back() }) else null,
+        )
+        Box {
+            if (page.section == null) {
+                val existing = LocalGraph.current.prefs[AlertPrefs.alerts]
+                NoticesPage(light, replay || page.editing || existing, header = { controls() }) {
+                    if (shown) change(page.next())
+                }
+            } else PhoneSetup(page, page.section, replay, shown, { controls() }, change, finish)
+            if (!shown) Box(Modifier.matchParentSize().takesTouches().clearAndSetSemantics { })
+        }
+    }
+}
+
+@Composable
+private fun PhoneSetup(
+    position: SetupPosition, section: PhoneSection, replay: Boolean, active: Boolean, controls: @Composable () -> Unit,
+    change: (SetupPosition) -> Unit, finish: () -> Unit,
+) {
     val action = when {
-        position.reviewing -> if (replay) R.string.first_review_notifications else R.string.first_connect
+        position.reviewing -> if (replay) SettingsR.string.settings_done else R.string.first_finish
         position.editing -> SettingsR.string.settings_done
-        position.section == PhoneSection.Helpers -> R.string.first_review_short
+        section == PhoneSection.Helpers -> R.string.first_review_short
         else -> CoreR.string.core_tour_next
     }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
@@ -90,17 +119,12 @@ internal fun PhoneSetup(
         val short = maxHeight < 320.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() }
         val room = if (short && !wide) 0.dp else sceneRoom
         val frame = Modifier.widthIn(max = if (wide) 960.dp else 560.dp).fillMaxSize().padding(top = room)
-        @Composable fun controls() = StepHeader(
-            position, back = { back() }, review = { if (active) change(position.review()) },
-            close = if (replay) ({ if (active) navigator.back() }) else null,
-        )
         @Composable fun next() = Button(
             stringResource(action),
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp)
-                .onGloballyPositioned { rect[0] = it.boundsInRoot() },
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp),
             enabled = active,
-        ) { if (position.reviewing) finish(rect[0]) else change(position.next()) }
-        @Composable fun choices(modifier: Modifier) = StepChoices(position.section, wide, short && !wide, modifier) {
+        ) { if (position.reviewing) finish() else change(position.next()) }
+        @Composable fun choices(modifier: Modifier) = StepChoices(section, wide, short && !wide, modifier) {
             if (active && position.reviewing) change(position.edit(it))
         }
         // Keep the entire height available for the controls on a phone turned sideways.
@@ -110,7 +134,7 @@ internal fun PhoneSetup(
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         controls()
                         AnimatedContent(
-                            position.section, transitionSpec = { fadeIn(Springs.settle()).togetherWith(fadeOut(Springs.quick())) },
+                            section, transitionSpec = { fadeIn(Springs.settle()).togetherWith(fadeOut(Springs.quick())) },
                             label = "preference title",
                         ) { page -> StepTitle(page) }
                     }
@@ -121,7 +145,7 @@ internal fun PhoneSetup(
         } else {
             // In a split window the buttons scroll too, so no combination of text size and insets traps the user.
             val scroll = rememberScrollState()
-            LaunchedEffect(position.section) { scroll.scrollTo(0) }
+            LaunchedEffect(section) { scroll.scrollTo(0) }
             Column(if (short) frame.background(Vita.colors.ground).verticalScroll(scroll) else frame) {
                 controls()
                 choices(if (short) Modifier else Modifier.weight(1f))
@@ -132,12 +156,12 @@ internal fun PhoneSetup(
 }
 
 @Composable
-private fun StepHeader(position: SetupPosition, back: () -> Unit, review: () -> Unit, close: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = back)
+private fun StepHeader(position: SetupPosition, back: (() -> Unit)?, review: () -> Unit, close: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (back != null) IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = back) else Spacer(Modifier.width(10.dp))
         if (!position.reviewing) {
-            Progress(position.section.ordinal + 1, Modifier.weight(1f))
-            if (!position.editing && position.section != PhoneSection.Helpers) {
+            Progress((position.section?.ordinal ?: -1) + 2, Modifier.weight(1f))
+            if (position.section != null && !position.editing && position.section != PhoneSection.Helpers) {
                 Box(
                     Modifier.heightIn(min = 48.dp).widthIn(max = 144.dp).press { review() }.padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
@@ -154,7 +178,7 @@ private fun StepTitle(section: PhoneSection) =
 
 @Composable
 private fun StepChoices(
-    section: PhoneSection, wide: Boolean, scrollsTogether: Boolean, modifier: Modifier, edit: (PhoneSection) -> Unit,
+    section: PhoneSection, wide: Boolean, scrollsTogether: Boolean, modifier: Modifier, edit: (PhoneSection?) -> Unit,
 ) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     AnimatedContent(
@@ -202,7 +226,7 @@ private fun NavigationPreview() {
 
 @Composable
 private fun Progress(position: Int, modifier: Modifier) {
-    val total = PhoneSection.Review.ordinal
+    val total = PhoneSection.Review.ordinal + 1
     val colors = Vita.colors
     val accent = Vita.light.body
     val at by animateFloatAsState(position.toFloat(), Springs.settle(), label = "setup progress")

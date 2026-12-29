@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Um cliente alternativo do T3 Code para Android.\nInicie tarefas, revise alterações no código e aprove comandos.</string>
     <string name="first_connect">Conectar um computador</string>
-    <string name="first_review_notifications">Revisar notificações</string>
     <string name="first_look">Testar um projeto de exemplo</string>
     <string name="first_met">%1$s está conectado</string>
     <string name="first_notices">Notificações</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Restaure os rascunhos ao reiniciar o app. Adicione um teste que reabra um chat e confira o rascunho.</string>
     <string name="first_ex_drafted">Confira também se o envio da mensagem apaga o rascunho.</string>
     <string name="first_ex_caught_up">Cada chat agora tem seu próprio rascunho. Os testes verificam se ele é mantido ao mudar de chat.</string>
-    <string name="first_setup">Configurar o Vita Code</string>
     <string name="first_review">Rever minhas preferências</string>
     <string name="first_review_short">Revisar</string>
     <string name="first_notice_ready">Tudo pronto para sua próxima mensagem</string>
     <string name="first_notice_approval">Um comando precisa de aprovação</string>
     <string name="first_notices_failures">Avisar apenas em caso de falha</string>
+    <string name="first_finish">Ir para o início</string>
 </resources>

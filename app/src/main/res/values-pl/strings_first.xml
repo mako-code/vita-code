@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Alternatywny klient T3 Code na Androida.\nUruchamiaj zadania, sprawdzaj zmiany w kodzie i zatwierdzaj polecenia.</string>
     <string name="first_connect">Połącz komputer</string>
-    <string name="first_review_notifications">Sprawdź powiadomienia</string>
     <string name="first_look">Wypróbuj przykładowy projekt</string>
     <string name="first_met">Połączono z %1$s</string>
     <string name="first_notices">Powiadomienia</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Przywróć wersje robocze po ponownym uruchomieniu aplikacji. Dodaj test, który otworzy czat ponownie i sprawdzi wersję roboczą.</string>
     <string name="first_ex_drafted">Sprawdź też, czy wysłanie wiadomości usuwa wersję roboczą.</string>
     <string name="first_ex_caught_up">Każdy czat ma już osobną wersję roboczą. Trwają testy zachowania jej po zmianie czatu.</string>
-    <string name="first_setup">Skonfiguruj Vita Code</string>
     <string name="first_review">Sprawdź moje ustawienia</string>
     <string name="first_review_short">Podsumowanie</string>
     <string name="first_notice_ready">Możesz wysłać kolejną wiadomość</string>
     <string name="first_notice_approval">Polecenie wymaga zatwierdzenia</string>
     <string name="first_notices_failures">Powiadamiaj tylko o błędach</string>
+    <string name="first_finish">Przejdź do ekranu głównego</string>
 </resources>

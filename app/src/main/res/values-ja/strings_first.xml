@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">T3 Code 用の非公式 Android クライアントです。\nタスクの開始、コード変更の確認、コマンドの承認ができます。</string>
     <string name="first_connect">コンピューターを接続</string>
-    <string name="first_review_notifications">通知設定を確認</string>
     <string name="first_look">サンプルを試す</string>
     <string name="first_met">%1$s に接続しました</string>
     <string name="first_notices">通知</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">アプリの再起動後に未送信の下書きを復元してください。チャットを開き直して下書きを確認するテストも追加してください。</string>
     <string name="first_ex_drafted">送信後に下書きが消えることも確認してください。</string>
     <string name="first_ex_caught_up">下書きはチャットごとに保存されます。チャットを切り替えても残るかテスト中です。</string>
-    <string name="first_setup">Vita Code を設定</string>
     <string name="first_review">設定を見直す</string>
     <string name="first_review_short">確認</string>
     <string name="first_notice_ready">次のメッセージを送信できます</string>
     <string name="first_notice_approval">コマンドの承認が必要です</string>
     <string name="first_notices_failures">失敗したときだけ通知</string>
+    <string name="first_finish">ホームへ</string>
 </resources>

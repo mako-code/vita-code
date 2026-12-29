@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -124,7 +125,9 @@ private data class AlertChoices(
 
 /** What a notice looks like, and when there may be one. Android's own question comes only after a yes here. */
 @Composable
-fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) {
+fun NoticesPage(
+    light: FirstLight, replay: Boolean = false, header: (@Composable () -> Unit)? = null, onDone: () -> Unit,
+) {
     val prefs = LocalGraph.current.prefs
     val context = LocalContext.current
     val canDisable = replay && prefs[AlertPrefs.alerts]
@@ -179,13 +182,15 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     }
 
     SideEffect { light.calls = choices.enabled && choices.needed }
+    DisposableEffect(light) { onDispose { light.calls = false } }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         // Leave at least one touch target above two buttons of up to two lines each.
-        val short = maxHeight < sceneRoom + 48.dp + 100.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() * 4 }
+        val short = maxHeight < sceneRoom + (if (header != null) 96.dp else 48.dp) + 100.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() * 4 }
         val scroll = rememberScrollState()
         val scrolling = Modifier.softEnds(Vita.colors.ground, scroll).verticalScroll(scroll)
         Column(if (short) Modifier.fillMaxSize().then(scrolling) else Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(sceneRoom))
+            header?.let { Box(Modifier.widthIn(max = 480.dp).fillMaxWidth()) { it() } }
             val body = if (short) Modifier else Modifier.weight(1f).then(scrolling)
             Column(body.widthIn(max = 480.dp).fillMaxWidth().padding(bottom = 16.dp)) {
                 Text(stringResource(R.string.first_notices), Vita.type.headline.copy(lineBreak = Phrases), Modifier.padding(horizontal = 24.dp).semantics { heading() })

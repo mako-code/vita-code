@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">En alternativ Android-klient för T3 Code.\nStarta uppgifter, granska kodändringar och godkänn kommandon.</string>
     <string name="first_connect">Anslut en dator</string>
-    <string name="first_review_notifications">Granska aviseringar</string>
     <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>
     <string name="first_notices">Aviseringar</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Återställ oskickade utkast när appen startar om. Lägg till ett test som öppnar en chatt igen och kontrollerar utkastet.</string>
     <string name="first_ex_drafted">Kontrollera också att utkastet rensas när meddelandet skickas.</string>
     <string name="first_ex_caught_up">Varje chatt har nu sitt eget utkast. Tester pågår för att se om det finns kvar när du byter chatt.</string>
-    <string name="first_setup">Ställ in Vita Code</string>
     <string name="first_review">Granska mina inställningar</string>
     <string name="first_review_short">Granska</string>
     <string name="first_notice_ready">Redo för ditt nästa meddelande</string>
     <string name="first_notice_approval">Ett kommando behöver godkännas</string>
     <string name="first_notices_failures">Meddela mig bara vid fel</string>
+    <string name="first_finish">Gå till startsidan</string>
 </resources>

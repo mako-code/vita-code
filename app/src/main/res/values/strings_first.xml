@@ -4,7 +4,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">An alternative Android client for T3 Code.\nStart tasks, review code changes and approve commands.</string>
     <string name="first_connect">Connect a computer</string>
-    <string name="first_review_notifications">Review notifications</string>
     <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->
     <string name="first_met">%1$s is connected</string>
@@ -60,10 +59,10 @@
     <string name="first_ex_polished">Restore unsent drafts when the app restarts. Add a test that reopens a chat and checks its draft.</string>
     <string name="first_ex_drafted">Please also check that sending a message clears its draft.</string>
     <string name="first_ex_caught_up">Each chat now has its own draft. Tests are running to check that switching chats preserves it.</string>
-    <string name="first_setup">Set up Vita Code</string>
     <string name="first_review">Review my preferences</string>
     <string name="first_review_short">Review</string>
     <string name="first_notice_ready">Ready for your next message</string>
     <string name="first_notice_approval">A command needs approval</string>
     <string name="first_notices_failures">Notify me only about failures</string>
+    <string name="first_finish">Go to Home</string>
 </resources>

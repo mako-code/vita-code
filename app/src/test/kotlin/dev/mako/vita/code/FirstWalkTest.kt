@@ -72,11 +72,11 @@ class FirstWalkTest {
             // Welcome controls become available after the animation or a tap to skip.
             turn(300)
             assertTrue(graph.prefs[FilmPrefs.seen])
-            assertFalse(word(R.string.first_setup) in spoken())
+            assertFalse(word(R.string.first_connect) in spoken())
             val now = SystemClock.uptimeMillis()
             for (what in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(now, now, what, 500f, 700f, 0).let { activity.dispatchTouchEvent(it); it.recycle() }
             turn(1_000); welcomed()
-            assertTrue(word(R.string.first_setup) in spoken())
+            assertTrue(word(R.string.first_connect) in spoken())
 
             tap(word(R.string.first_connect)); scans()
             // Everything that adds a computer is one touch away.
@@ -89,7 +89,10 @@ class FirstWalkTest {
             tap(word(SettingsR.string.settings_pair_connect), wait = 0)
             until("the computer") { hears(word(R.string.first_met, StandInMac.Label)) }
             until("the question, by itself") { hears(word(R.string.first_notices)) }
-            tap(word(R.string.first_not_now), wait = 0)
+            tap(word(R.string.first_not_now), wait = 700)
+            assertTrue(hears("Appearance") && !hears("Enable notifications"))
+            tap(word(R.string.first_review_short), wait = 700)
+            tap(word(R.string.first_finish), wait = 0)
             until("Home") {
                 assertFalse("it is connected already: ${words()}", sees(word(HomeR.string.home_headline_connecting)))
                 on("Home") && hears(word(R.string.first_tour_take))
@@ -153,6 +156,10 @@ class FirstWalkTest {
             steady("connected") { hears(word(R.string.first_notices)) }
             steady("the question", ends = some(40))
             tap(word(R.string.first_not_now), wait = 0)
+            steady("phone settings", ends = some(45))
+            tap(word(R.string.first_review_short), wait = 0)
+            steady("review", ends = some(45))
+            tap(word(R.string.first_finish), wait = 0)
             steady("Home", ends = some(20))
             until("Home") { on("Home") }
             end()
@@ -223,6 +230,10 @@ class FirstWalkTest {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(word(R.string.first_notices_on), wait = 0)
             until("what was chosen stays") { graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.onlyWhenNeeded] }
+            until("phone setup") { hears("Appearance") }
+            turn(700)
+            tap(word(R.string.first_review_short), wait = 700)
+            tap(word(R.string.first_finish), wait = 0)
             until("Home") { on("Home") && hears(word(R.string.first_tour_take)) }
             tap(word(R.string.first_tour_take), wait = 700)
             repeat(2) { tap(word(CoreR.string.core_tour_next), wait = 700) }

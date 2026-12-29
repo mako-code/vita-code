@@ -30,11 +30,11 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 
 ## Install
 
-Vita Code requires Android 12 or later. Choose **Set up Vita Code** to personalize the app before pairing. Your choices save on this phone as you go. Review them before connecting, or choose **Connect a computer** on the welcome screen to keep the defaults.
+Vita Code requires Android 12 or later. Choose **Connect a computer** on the welcome screen. Your paired computers supply your projects, accounts, models and other T3 Code settings. To explore offline, choose **Try a sample workspace**. Changes in the sample stay there.
 
-Choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
+After pairing, choose which notifications to receive and set quiet hours, or tap **Not now**. Then choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. Your choices save on this phone as you go. Tap **Review** to jump to the end and edit individual choices.
 
-Your projects, accounts, models and other T3 Code settings come from your paired computers. After connecting, choose which notifications to receive and set quiet hours. **Try a sample workspace** lets you explore offline with your display and helper preferences. Changes in the sample stay there.
+The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
 
 To revisit your current preferences and notifications, open **Settings → About → Getting started → Replay onboarding**. Choose **Chat tour** to practice the controls in a sample workspace. Your paired computers and drafts stay in place.
 

@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Альтернативный клиент T3 Code для Android.\nЗапускайте задачи, проверяйте изменения в коде и одобряйте команды.</string>
     <string name="first_connect">Подключить компьютер</string>
-    <string name="first_review_notifications">Проверить уведомления</string>
     <string name="first_look">Попробовать демопроект</string>
     <string name="first_met">%1$s: подключено</string>
     <string name="first_notices">Уведомления</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Восстанавливай черновики после перезапуска приложения. Добавь тест, который заново открывает чат и проверяет его черновик.</string>
     <string name="first_ex_drafted">Проверь также, что черновик очищается после отправки сообщения.</string>
     <string name="first_ex_caught_up">У каждого чата теперь свой черновик. Тесты проверяют, сохраняется ли он при смене чата.</string>
-    <string name="first_setup">Настроить Vita Code</string>
     <string name="first_review">Проверить настройки</string>
     <string name="first_review_short">Обзор</string>
     <string name="first_notice_ready">Можно отправить следующее сообщение</string>
     <string name="first_notice_approval">Команда ждёт подтверждения</string>
     <string name="first_notices_failures">Сообщать только об ошибках</string>
+    <string name="first_finish">На главный экран</string>
 </resources>

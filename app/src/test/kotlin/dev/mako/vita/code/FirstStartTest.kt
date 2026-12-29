@@ -38,7 +38,7 @@ class FirstStartTest {
     private fun Phone.welcomed() = until("the welcome") { hears(activity.getString(R.string.first_welcome_about)) }
 
     @Test
-    fun `welcome, connect, one question, Home, and the offer of the tour once`() = workday().takesCode().use { mac ->
+    fun `welcome, connect, notifications, preferences, Home and the tour once`() = workday().takesCode().use { mac ->
         with(Phone(fresh = true)) {
             welcomed(); turn(900); shot("1-welcome")
             assertTrue("the welcome identifies the app and its server", hears("Vita Code") && hears("T3 Code") && hears("Android"))
@@ -54,7 +54,11 @@ class FirstStartTest {
             until("the moment it is there") { hears("${StandInMac.Label} is connected") }; turn(900); shot("4-met")
             until("it goes on by itself") { hears(activity.getString(R.string.first_notices)) }; turn(900); shot("5-notices")
             assertFalse(graph.prefs[AlertPrefs.alerts])
-            tap("Not now")
+            tap("Not now", wait = 800)
+            assertTrue(hears("Appearance") && hears("2 of 7"))
+            tap("Review", wait = 800)
+            assertTrue("the paired computer stays", graph.environments.connections.value.orEmpty().isNotEmpty())
+            tap("Go to Home")
             until("Home") { on("Home") && hears(activity.getString(R.string.first_tour_offer)) }; turn(900); shot("6-home")
             assertFalse("a no stays a no", graph.prefs[AlertPrefs.alerts])
             tap("Not now", wait = 900)
@@ -99,6 +103,12 @@ class FirstStartTest {
             tap(activity.getString(R.string.first_notices_done))
             org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(activity.getString(R.string.first_notices_on))
+            until("preferences") { hears("Appearance") }
+            kill()
+            assertTrue(hears("Appearance"))
+            assertFalse(hears("Enable notifications"))
+            tap("Review", wait = 800)
+            tap("Go to Home")
             until("Home") { on("Home") }
             assertTrue(graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.whenNeeded] && graph.prefs[AlertPrefs.onlyWhenNeeded] && graph.prefs[AlertPrefs.quiet])
             end()
@@ -201,7 +211,11 @@ class FirstStartTest {
         FirstStart(new, some = false).run {
             assertEquals(FirstPage.Start, page)
             computers(true); assertEquals(FirstPage.Met, page)
-            met(); assertEquals(FirstPage.App, page)
+            met()
+            assertEquals(FirstPage.Setup, page)
+            assertEquals(dev.mako.vita.code.settings.PhoneSection.Appearance, setup.section)
+            done()
+            assertEquals(FirstPage.App, page)
         }
     }
 

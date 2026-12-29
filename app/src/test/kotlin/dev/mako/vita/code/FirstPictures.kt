@@ -31,7 +31,7 @@ import java.io.File
 import java.time.Duration
 
 /**
- * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, preferences, connecting, alerts and the
+ * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, connecting, alerts, preferences and the
  * tour in one piece. VITA_FILM says how many pictures a second. Every picture is one frame of the app, so the film is as
  * smooth as the app is drawn and not as fast as this computer is.
  */
@@ -105,7 +105,13 @@ abstract class FirstPictures {
                     roll(seconds)
                 }
                 scene("film"); roll(11.6)
-                choose("appearance", R.string.first_setup, 2.4)
+                scene("connect"); tap(word(R.string.first_connect), wait = 0); roll(3.2)
+                scene("read"); clip("${mac.url}/pair#token=GOODCODE"); tap(word(SettingsR.string.settings_pair_paste), wait = 0); roll(1.8)
+                scene("connecting"); tap(word(SettingsR.string.settings_pair_connect), wait = 0); until { hears(activity.getString(R.string.first_met, StandInMac.Label)) }
+                scene("met"); until { hears(word(R.string.first_notices)) }
+                scene("notices"); roll(2.4)
+                choose("session", ConnectR.string.connect_main_session)
+                choose("appearance", R.string.first_notices_on, 2.4)
                 choose("theme", if (light) SettingsR.string.settings_mode_dark else SettingsR.string.settings_mode_light)
                 choose("theme back", if (light) SettingsR.string.settings_mode_light else SettingsR.string.settings_mode_dark, 1.2)
                 choose("style", CoreR.string.core_tour_next)
@@ -124,13 +130,7 @@ abstract class FirstPictures {
                 choose("edit", SettingsR.string.settings_page_chat, 1.2)
                 choose("restore bubbles", SettingsR.string.settings_chat_bubbles, 1.4)
                 choose("confirm", SettingsR.string.settings_done, 2.0)
-                scene("connect"); tap(word(R.string.first_connect), wait = 0); roll(3.2)
-                scene("read"); clip("${mac.url}/pair#token=GOODCODE"); tap(word(SettingsR.string.settings_pair_paste), wait = 0); roll(1.8)
-                scene("connecting"); tap(word(SettingsR.string.settings_pair_connect), wait = 0); until { hears(activity.getString(R.string.first_met, StandInMac.Label)) }
-                scene("met"); until { hears(word(R.string.first_notices)) }
-                scene("notices"); roll(2.4)
-                choose("session", ConnectR.string.connect_main_session)
-                scene("home"); tap(word(R.string.first_notices_on), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
+                scene("home"); tap(word(R.string.first_finish), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
                 scene("tour"); tap(word(R.string.first_tour_take), wait = 0); until { hears(word(CoreR.string.core_tour_bar)) }; roll(3.0)
                 for (step in 2..6) { scene("tour $step"); tap(word(CoreR.string.core_tour_next), wait = 0); roll(3.0) }
                 scene("end"); tap(word(CoreR.string.core_tour_done), wait = 0); roll(2.0); develop()
@@ -156,12 +156,6 @@ abstract class FirstPictures {
             // The app has no language of its own that runs from the right.
             fun shot(name: String) { if (mirrored && activity.window.decorView.layoutDirection != View.LAYOUT_DIRECTION_RTL) { activity.window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL; turn(400) }; this@with.shot(name) }
             until("the first page") { hears(word(R.string.first_look)) }; turn(900); shot("$name-1-first")
-            tap(word(R.string.first_setup), wait = 900)
-            repeat(6) { step ->
-                shot("$name-preferences-${step + 1}")
-                tap(word(if (step == 5) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
-            }
-            shot("$name-review")
             tap(word(R.string.first_connect), wait = 1_800); shot("$name-2-connect")
             tap(word(SettingsR.string.settings_pair_type), wait = 1_500); shot("$name-3-typed")
             back(900)
@@ -175,7 +169,13 @@ abstract class FirstPictures {
             tap(word(SettingsR.string.settings_pair_connect), wait = 0)
             until("the computer") { hears(activity.getString(R.string.first_met, StandInMac.Label)) }; turn(700); shot("$name-6-met")
             until("the question") { hears(word(R.string.first_notices)) }; turn(1_600); shot("$name-7-notices")
-            tap(word(R.string.first_not_now), wait = 1_500); shot("$name-8-home")
+            tap(word(R.string.first_not_now), wait = 900)
+            repeat(6) { step ->
+                shot("$name-preferences-${step + 1}")
+                tap(word(if (step == 5) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
+            }
+            shot("$name-review")
+            tap(word(R.string.first_finish), wait = 1_500); shot("$name-8-home")
             tap(word(R.string.first_tour_take), wait = 600); until("the tour") { hears(word(CoreR.string.core_tour_bar)) }; turn(1_800); shot("$name-tour-1")
             for (step in 2..6) { tap(word(CoreR.string.core_tour_next), wait = 2_000); shot("$name-tour-$step") }
             end()

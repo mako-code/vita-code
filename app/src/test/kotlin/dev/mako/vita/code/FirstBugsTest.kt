@@ -39,7 +39,7 @@ class FirstBugsTest {
         activity.setContent {
             CompositionLocalProvider(LocalGraph provides graph) {
                 VitaTheme(graph.prefs) {
-                    Box(modifier) { NoticesPage(rememberFirstLight(false), replay, onDone) }
+                    Box(modifier) { NoticesPage(rememberFirstLight(false), replay, onDone = onDone) }
                 }
             }
         }

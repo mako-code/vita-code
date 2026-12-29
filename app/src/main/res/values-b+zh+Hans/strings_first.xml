@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。\n你可以发起任务、审查代码变更并批准命令。</string>
     <string name="first_connect">连接电脑</string>
-    <string name="first_review_notifications">查看通知设置</string>
     <string name="first_look">试用示例工作区</string>
     <string name="first_met">已连接 %1$s</string>
     <string name="first_notices">通知</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">重启应用时恢复未发送的草稿。添加一个测试，重新打开聊天并检查草稿内容。</string>
     <string name="first_ex_drafted">也请确认发送消息后会清空草稿。</string>
     <string name="first_ex_caught_up">每个聊天都有自己的草稿了。正在测试切换聊天后能否保留草稿。</string>
-    <string name="first_setup">设置 Vita Code</string>
     <string name="first_review">检查我的偏好设置</string>
     <string name="first_review_short">检查</string>
     <string name="first_notice_ready">可以发送下一条消息了</string>
     <string name="first_notice_approval">有一条命令需要批准</string>
     <string name="first_notices_failures">仅在任务失败时通知我</string>
+    <string name="first_finish">前往首页</string>
 </resources>

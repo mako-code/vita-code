@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Ein alternativer Android-Client für T3 Code.\nStarte Aufgaben, prüfe Codeänderungen und gib Befehle frei.</string>
     <string name="first_connect">Computer verbinden</string>
-    <string name="first_review_notifications">Benachrichtigungen prüfen</string>
     <string name="first_look">Beispielprojekt testen</string>
     <string name="first_met">%1$s ist verbunden</string>
     <string name="first_notices">Benachrichtigungen</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Stelle ungesendete Entwürfe nach einem Neustart wieder her. Prüfe mit einem Test, ob der Entwurf beim erneuten Öffnen des Chats erhalten bleibt.</string>
     <string name="first_ex_drafted">Prüfe bitte auch, ob das Senden einer Nachricht den Entwurf löscht.</string>
     <string name="first_ex_caught_up">Jeder Chat hat jetzt einen eigenen Entwurf. Die Tests für den Chatwechsel laufen.</string>
-    <string name="first_setup">Vita Code einrichten</string>
     <string name="first_review">Einstellungen prüfen</string>
     <string name="first_review_short">Übersicht</string>
     <string name="first_notice_ready">Bereit für deine nächste Nachricht</string>
     <string name="first_notice_approval">Ein Befehl wartet auf Freigabe</string>
     <string name="first_notices_failures">Nur bei Fehlern benachrichtigen</string>
+    <string name="first_finish">Zur Startseite</string>
 </resources>

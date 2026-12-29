@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.ReturnKey
@@ -44,7 +45,7 @@ enum class PhoneSection(@StringRes val title: Int) {
 
 /** The local subset of Settings. It can be used without a connection or a machine catalog. */
 @Composable
-fun PhonePreferences(section: PhoneSection, navigation: @Composable () -> Unit, edit: (PhoneSection) -> Unit) {
+fun PhonePreferences(section: PhoneSection, navigation: @Composable () -> Unit, edit: (PhoneSection?) -> Unit) {
     when (section) {
         PhoneSection.Appearance -> {
             Intro(R.string.phone_local)
@@ -226,8 +227,9 @@ private fun HelperChoices() {
 }
 
 @Composable
-private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
+private fun ReviewChoices(edit: (PhoneSection?) -> Unit) {
     val prefs = LocalGraph.current.prefs
+    val alerts by prefs.state(AlertPrefs.alerts)
     val language by prefs.state(DevicePrefs.language)
     val mode by prefs.state(AppearancePrefs.mode)
     val waves by prefs.state(WavePrefs.waves)
@@ -241,11 +243,12 @@ private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
     Intro(R.string.phone_machines)
     Rows {
         fun words(first: String, second: String) = "$first · $second"
-        @Composable fun selection(section: PhoneSection, note: String) =
+        @Composable fun selection(section: PhoneSection?, note: String) =
             OpenRow(
-                stringResource(section.title), note = note,
+                stringResource(section?.title ?: R.string.settings_page_notifications), note = note,
                 trailing = { Icon(Icons.Next, size = 18.dp, color = Vita.colors.muted) },
             ) { edit(section) }
+        selection(null, onOff(alerts))
         selection(PhoneSection.Appearance, words(languageName(language), stringResource(mode.title)))
         selection(PhoneSection.Style, words(
             stringResource(if (waves.byDay) R.string.settings_wave_day else waves.at(WavePlace.Home).set.title),

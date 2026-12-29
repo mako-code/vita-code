@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Un cliente alternativo de T3 Code para Android.\nInicia tareas, revisa cambios en el código y autoriza comandos.</string>
     <string name="first_connect">Conectar un ordenador</string>
-    <string name="first_review_notifications">Revisar notificaciones</string>
     <string name="first_look">Probar un espacio de ejemplo</string>
     <string name="first_met">%1$s está conectado</string>
     <string name="first_notices">Notificaciones</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Restaura los borradores sin enviar al reiniciar la aplicación. Añade una prueba que vuelva a abrir un chat y compruebe su borrador.</string>
     <string name="first_ex_drafted">Comprueba también si el borrador se borra al enviar el mensaje.</string>
     <string name="first_ex_caught_up">Cada chat ya tiene su propio borrador. Las pruebas comprueban si se conserva al cambiar de chat.</string>
-    <string name="first_setup">Configurar Vita Code</string>
     <string name="first_review">Revisar mis preferencias</string>
     <string name="first_review_short">Revisar</string>
     <string name="first_notice_ready">Todo listo para tu próximo mensaje</string>
     <string name="first_notice_approval">Un comando necesita tu aprobación</string>
     <string name="first_notices_failures">Avisarme solo si algo falla</string>
+    <string name="first_finish">Ir al inicio</string>
 </resources>

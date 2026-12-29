@@ -100,16 +100,18 @@ class ReadmePictures : HeaderPictures() {
         group.save(name)
     }
 
-    /** Actual phone setup in a fresh, unpaired app. */
-    @Test fun setup() {
+    /** Preferences after pairing with a test computer. */
+    @Test fun setup() = workday().use { mac ->
         val settings = RuntimeEnvironment.getApplication().contentResolver
         Settings.System.putString(settings, Settings.System.TIME_12_24, "24")
         Settings.Global.putFloat(settings, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         Phone(fresh = true).use { phone ->
             with(phone) {
                 val time = Date()
-                until("welcome") { hears(word(R.string.first_setup)) }
-                tap(word(R.string.first_setup))
+                until("welcome") { hears(word(R.string.first_connect)) }
+                join(mac)
+                until("notifications") { hears(word(R.string.first_notices)) }
+                tap(word(R.string.first_not_now), wait = 600)
                 tap(word(SettingsR.string.settings_mode_dark))
                 tap(word(CoreR.string.core_tour_next))
                 tap(word(SettingsR.string.settings_wave_orchid))

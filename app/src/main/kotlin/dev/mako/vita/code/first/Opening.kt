@@ -55,19 +55,21 @@ import dev.mako.vita.code.ui.theme.Vita
 
 /** The same starting point for first use and review. Connecting directly keeps the current settings. */
 @Composable
-internal fun Opening(light: FirstLight, replay: Boolean, onSetUp: () -> Unit) {
+internal fun Opening(light: FirstLight, onReview: (() -> Unit)? = null) {
     val prefs = LocalGraph.current.prefs
     val navigator = LocalNavigator.current
+    val replay = onReview != null
     LaunchedEffect(Unit) { if (!replay) prefs[FilmPrefs.seen] = true }
     val round = 27 * LocalDensity.current.density
-    Welcome(
-        light, stringResource(if (replay) R.string.first_review else R.string.first_setup), { onSetUp() },
-        stringResource(R.string.first_connect), { navigator.open(Route.Pair(), it, round) },
-        onSample = {
-            if (replay) navigator.replace(Route.Examples(replay = true))
-            else navigator.open(Route.Examples(), it, round)
-        },
-    )
+    val connect: (Rect) -> Unit = { navigator.open(Route.Pair(), it, round) }
+    val sample: (Rect) -> Unit = {
+        if (replay) navigator.replace(Route.Examples(replay = true))
+        else navigator.open(Route.Examples(), it, round)
+    }
+    val pair = stringResource(R.string.first_connect)
+    val trySample = stringResource(R.string.first_look)
+    if (onReview == null) Welcome(light, pair, connect, trySample, sample)
+    else Welcome(light, stringResource(R.string.first_review), { onReview() }, pair, connect, sample)
 }
 
 /** The film once more, for somebody who asks for it. */

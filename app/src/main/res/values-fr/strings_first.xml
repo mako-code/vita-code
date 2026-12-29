@@ -3,7 +3,6 @@
     <string name="first_welcome">Vita Code</string>
     <string name="first_welcome_about">Un client Android alternatif pour T3 Code.\nLancez des tâches, vérifiez les modifications du code et autorisez les commandes.</string>
     <string name="first_connect">Connecter un ordinateur</string>
-    <string name="first_review_notifications">Vérifier les notifications</string>
     <string name="first_look">Essayer un espace de démonstration</string>
     <string name="first_met">%1$s est connecté</string>
     <string name="first_notices">Notifications</string>
@@ -51,10 +50,10 @@
     <string name="first_ex_polished">Restaure les brouillons au redémarrage de l’application. Ajoute un test qui rouvre une discussion et vérifie son brouillon.</string>
     <string name="first_ex_drafted">Vérifie aussi que l’envoi du message efface son brouillon.</string>
     <string name="first_ex_caught_up">Chaque discussion a son brouillon. Les tests vérifient qu’il est conservé quand on change de discussion.</string>
-    <string name="first_setup">Configurer Vita Code</string>
     <string name="first_review">Vérifier mes préférences</string>
     <string name="first_review_short">Vérifier</string>
     <string name="first_notice_ready">Prêt pour votre prochain message</string>
     <string name="first_notice_approval">Une commande attend votre accord</string>
     <string name="first_notices_failures">Me prévenir seulement en cas d’échec</string>
+    <string name="first_finish">Aller à l’accueil</string>
 </resources>

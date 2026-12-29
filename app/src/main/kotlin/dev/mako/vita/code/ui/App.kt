@@ -267,7 +267,7 @@ fun App(graph: Graph, watch: Watch, incoming: Incoming?, startOver: Boolean = fa
                     AnimatedContent(first.page == FirstPage.App, transitionSpec = { if (targetState) Pages.come.togetherWith(ExitTransition.KeepUntilTransitionsFinished) else Pages.come.togetherWith(Pages.leave) }, label = "root") { home ->
                         if (home) CompositionLocalProvider(LocalWaveBody provides leads[0]) { Solid({ transition.currentState == transition.targetState }) { Home(workspace, hinge) } }
                         else {
-                            val light = rememberFirstLight(film = first.fresh && remember { !graph.prefs[FilmPrefs.seen] })
+                            val light = rememberFirstLight(film = first.page == FirstPage.Start && first.fresh && remember { !graph.prefs[FilmPrefs.seen] })
                             SideEffect { leads[0] = light.body }
                             FirstScenes(workspace, first, light, saved.firstOrNull())
                         }
@@ -456,7 +456,7 @@ private fun restore(workspace: Workspace, first: FirstStart, tours: Boolean) {
     if (first.page == FirstPage.App && tours) return workspace.main.put(Route.Examples(tour = true))
     if (first.page != FirstPage.Start || workspace.front != null) return
     when (first.step) {
-        Step.Connect, Step.Notices -> workspace.main.put(Route.Pair())
+        Step.Connect, Step.Setup -> workspace.main.put(Route.Pair())
         Step.Look -> workspace.main.put(Route.Examples())
         else -> Unit
     }
@@ -469,7 +469,7 @@ private fun Follows(workspace: Workspace, first: FirstStart) = LaunchedEffect(wo
         when {
             workspace.any { it is Route.Pair } -> Step.Connect
             workspace.any { it is Route.Examples } -> Step.Look
-            first.setup == null && workspace.any { it is Route.Settings } -> Step.Connect
+            workspace.any { it is Route.Settings } -> Step.Connect
             else -> Step.Welcome
         }
     }.collect(first::at)
