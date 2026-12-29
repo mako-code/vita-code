@@ -29,6 +29,11 @@ class ReleaseTest(unittest.TestCase):
                         self.assertEqual(extra, result.returncode, result.stderr)
                         self.assertIn(b"classes.dex", result.stdout)
 
+    def test_packaged_diagram_script_matches_the_vendored_source(self):
+        source = GUARD.parents[1] / "core/src/main/assets/markdown/mermaid.min.js"
+        with ZipFile(CONFIG["RELEASE"] / "app-release.apk") as apk:
+            self.assertTrue(apk.read("assets/markdown/mermaid.min.js") == source.read_bytes())
+
     def test_each_phone_gets_the_same_app_and_its_native_libraries(self):
         def contents(name):
             with ZipFile(CONFIG["RELEASE"] / name) as apk:
