@@ -88,6 +88,34 @@ class FirstBugsTest {
         assertTrue(done && graph.prefs[AlertPrefs.onlyWhenNeeded])
     }
 
+    @Test fun `ongoing activity can be enabled without routine completion or approval alerts`() = withTestPhone {
+        shadowOf(activity.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
+        var done = false
+        showNotices { done = true }
+        tap(word(R.string.first_notices_needed))
+        tap(word(R.string.first_notices_done))
+        assertTrue("failure alerts remain", hears(word(ConnectR.string.connect_when_done_about)))
+        tap(word(R.string.first_notices_on))
+        val prefs = graph.prefs
+        assertTrue(done && prefs[AlertPrefs.alerts] && prefs[AlertPrefs.ongoing])
+        assertTrue(prefs[AlertPrefs.onlyWhenNeeded])
+        assertFalse(prefs[AlertPrefs.whenNeeded])
+    }
+
+    @Test fun `the failure only option is explicit before requesting permission`() = withTestPhone {
+        shadowOf(activity.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
+        var done = false
+        showNotices { done = true }
+        tap(word(R.string.first_notices_needed))
+        tap(word(R.string.first_notices_done))
+        tap(word(ConnectR.string.connect_ongoing))
+        val prefs = graph.prefs
+        assertFalse(prefs[AlertPrefs.alerts] || done)
+        tap(word(R.string.first_notices_failures))
+        assertTrue(done && prefs[AlertPrefs.alerts] && prefs[AlertPrefs.onlyWhenNeeded])
+        assertFalse(prefs[AlertPrefs.whenNeeded] || prefs[AlertPrefs.ongoing])
+    }
+
     @Test fun `the alert setup saves completion, quiet hours and background choices only after confirmation`() = withTestPhone {
         shadowOf(activity.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
         var done = false

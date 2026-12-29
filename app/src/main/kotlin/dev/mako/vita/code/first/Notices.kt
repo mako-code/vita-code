@@ -138,6 +138,7 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     val action = when {
         !choices.enabled -> SettingsR.string.settings_save
         blocked -> ConnectR.string.connect_open_android
+        !choices.needed && !choices.done && !choices.ongoing -> R.string.first_notices_failures
         canDisable && access == NoticeAccess.Allowed -> SettingsR.string.settings_save
         else -> R.string.first_notices_on
     }
@@ -195,7 +196,7 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
                 AlertControls(choices, canDisable) { choices = it }
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp)) {
-                Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking && (!choices.enabled || blocked || choices.needed || choices.done)) { applyChoices() }
+                Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking) { applyChoices() }
                 Button(stringResource(R.string.first_not_now), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet) {
                     asking = false
                     onDone()
@@ -211,7 +212,7 @@ private fun AlertControls(choices: AlertChoices, canDisable: Boolean, change: (A
     val offer = remember(graph) { PushOffer.of(graph) }
     val offered by offer.available.collectAsStateWithLifecycle()
     val without by offer.without.collectAsStateWithLifecycle()
-    if (choices.enabled) AlertPreview(choices.needed, choices.done)
+    if (choices.enabled) AlertPreview(choices)
     Rows(Modifier.padding(top = 16.dp), title = stringResource(R.string.first_notices_tell)) {
         if (canDisable) ToggleRow(
             stringResource(ConnectR.string.connect_alerts), choices.enabled,
@@ -219,7 +220,10 @@ private fun AlertControls(choices: AlertChoices, canDisable: Boolean, change: (A
         ) { change(choices.copy(enabled = it)) }
         if (choices.enabled) {
             ToggleRow(stringResource(R.string.first_notices_needed), choices.needed) { change(choices.copy(needed = it)) }
-            ToggleRow(stringResource(R.string.first_notices_done), choices.done) { change(choices.copy(done = it)) }
+            ToggleRow(
+                stringResource(R.string.first_notices_done), choices.done,
+                note = if (!choices.done) stringResource(ConnectR.string.connect_when_done_about) else null,
+            ) { change(choices.copy(done = it)) }
             if (choices.done) ToggleRow(
                 stringResource(ConnectR.string.connect_main_session), choices.main,
                 note = stringResource(ConnectR.string.connect_main_session_about),
@@ -246,19 +250,20 @@ private fun AlertControls(choices: AlertChoices, canDisable: Boolean, change: (A
 }
 
 @Composable
-private fun AlertPreview(needed: Boolean, done: Boolean) {
+private fun AlertPreview(choices: AlertChoices) {
     val pet by LocalGraph.current.prefs.state(PlayPrefs.pet)
     val title = when {
-        needed -> R.string.first_notice_approval
-        done -> R.string.first_notice_ready
-        else -> R.string.first_notice_off
+        choices.needed -> R.string.first_notice_approval
+        choices.done -> R.string.first_notice_ready
+        choices.ongoing -> ConnectR.string.connect_ongoing_about
+        else -> R.string.app_says_failed
     }
     Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clearAndSetSemantics { }) {
         Row(
             Modifier.padding(top = if (pet != null) 47.dp else 16.dp).fillMaxWidth().background(Vita.colors.sheet, Shapes.card).padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(if (done && !needed) Icons.Check else Icons.Bell, size = 26.dp, color = Vita.light.body)
+            Icon(if (choices.done && !choices.needed) Icons.Check else Icons.Bell, size = 26.dp, color = Vita.light.body)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.first_welcome) + " · " + stringResource(SettingsR.string.settings_sample_title), Vita.type.row)
                 Text(stringResource(title), Vita.type.small, color = Vita.colors.muted)

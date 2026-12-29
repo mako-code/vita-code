@@ -56,5 +56,5 @@
     <string name="first_review_short">검토</string>
     <string name="first_notice_ready">다음 메시지를 보낼 수 있어요</string>
     <string name="first_notice_approval">명령을 승인해 주세요</string>
-    <string name="first_notice_off">받을 알림을 선택하세요</string>
+    <string name="first_notices_failures">실패한 경우에만 알림 받기</string>
 </resources>

@@ -56,5 +56,5 @@
     <string name="first_review_short">Granska</string>
     <string name="first_notice_ready">Redo för ditt nästa meddelande</string>
     <string name="first_notice_approval">Ett kommando behöver godkännas</string>
-    <string name="first_notice_off">Välj vilka aviseringar du vill ha</string>
+    <string name="first_notices_failures">Meddela mig bara vid fel</string>
 </resources>

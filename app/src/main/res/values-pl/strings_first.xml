@@ -56,5 +56,5 @@
     <string name="first_review_short">Podsumowanie</string>
     <string name="first_notice_ready">Możesz wysłać kolejną wiadomość</string>
     <string name="first_notice_approval">Polecenie wymaga zatwierdzenia</string>
-    <string name="first_notice_off">Wybierz powiadomienia</string>
+    <string name="first_notices_failures">Powiadamiaj tylko o błędach</string>
 </resources>

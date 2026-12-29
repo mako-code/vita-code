@@ -56,5 +56,5 @@
     <string name="first_review_short">Revisar</string>
     <string name="first_notice_ready">Todo listo para tu próximo mensaje</string>
     <string name="first_notice_approval">Un comando necesita tu aprobación</string>
-    <string name="first_notice_off">Elige qué avisos quieres recibir</string>
+    <string name="first_notices_failures">Avisarme solo si algo falla</string>
 </resources>

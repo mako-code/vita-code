@@ -56,5 +56,5 @@
     <string name="first_review_short">Übersicht</string>
     <string name="first_notice_ready">Bereit für deine nächste Nachricht</string>
     <string name="first_notice_approval">Ein Befehl wartet auf Freigabe</string>
-    <string name="first_notice_off">Wähle deine Benachrichtigungen</string>
+    <string name="first_notices_failures">Nur bei Fehlern benachrichtigen</string>
 </resources>

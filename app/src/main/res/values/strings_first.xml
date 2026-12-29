@@ -10,11 +10,9 @@
     <string name="first_met">%1$s is connected</string>
     <!-- The app asks which notifications it may send. -->
     <string name="first_notices">Notifications</string>
-    <!-- The heading over the three choices: Tell me when one needs me, when one is done, at night. -->
     <string name="first_notices_tell">Notify me</string>
     <string name="first_notices_needed">Questions and approvals</string>
     <string name="first_notices_done">Completed tasks</string>
-    <!-- Two times of day, such as 22:00 and 07:00. -->
     <string name="first_notices_on">Enable notifications</string>
     <string name="first_not_now">Not now</string>
     <!-- Offers the tour once, in one line under the headline of Home. -->
@@ -67,5 +65,5 @@
     <string name="first_review_short">Review</string>
     <string name="first_notice_ready">Ready for your next message</string>
     <string name="first_notice_approval">A command needs approval</string>
-    <string name="first_notice_off">Choose which alerts to receive</string>
+    <string name="first_notices_failures">Notify me only about failures</string>
 </resources>

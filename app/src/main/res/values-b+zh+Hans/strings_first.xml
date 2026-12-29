@@ -56,5 +56,5 @@
     <string name="first_review_short">检查</string>
     <string name="first_notice_ready">可以发送下一条消息了</string>
     <string name="first_notice_approval">有一条命令需要批准</string>
-    <string name="first_notice_off">选择要接收的提醒</string>
+    <string name="first_notices_failures">仅在任务失败时通知我</string>
 </resources>

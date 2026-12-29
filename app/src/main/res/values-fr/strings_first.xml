@@ -56,5 +56,5 @@
     <string name="first_review_short">Vérifier</string>
     <string name="first_notice_ready">Prêt pour votre prochain message</string>
     <string name="first_notice_approval">Une commande attend votre accord</string>
-    <string name="first_notice_off">Choisissez les alertes à recevoir</string>
+    <string name="first_notices_failures">Me prévenir seulement en cas d’échec</string>
 </resources>

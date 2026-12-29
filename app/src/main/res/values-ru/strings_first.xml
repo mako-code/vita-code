@@ -56,5 +56,5 @@
     <string name="first_review_short">Обзор</string>
     <string name="first_notice_ready">Можно отправить следующее сообщение</string>
     <string name="first_notice_approval">Команда ждёт подтверждения</string>
-    <string name="first_notice_off">Выберите типы уведомлений</string>
+    <string name="first_notices_failures">Сообщать только об ошибках</string>
 </resources>

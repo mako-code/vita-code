@@ -56,5 +56,5 @@
     <string name="first_review_short">確認</string>
     <string name="first_notice_ready">次のメッセージを送信できます</string>
     <string name="first_notice_approval">コマンドの承認が必要です</string>
-    <string name="first_notice_off">受け取る通知を選んでください</string>
+    <string name="first_notices_failures">失敗したときだけ通知</string>
 </resources>
