@@ -12,6 +12,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,6 +64,35 @@ class OlderShelfTest {
     }
 
     @Test
+    fun `a list built before a page arrived cannot request the next one`() = mac().use { mac ->
+        val pages = CopyOnWriteArrayList<Int>()
+        mac.answers["orchestration.getOlderSettledThreads"] = { asked ->
+            val start = asked["before"].obj()?.get("threadId").str()?.removePrefix("elder")?.toInt() ?: 0
+            pages += start
+            json("""{"threads":[${(start + 1..start + 25).joinToString { elder(it) }}]}""")
+        }
+        HomeStage(mac) { HomePane(it) }.use { stage ->
+            val store = HomeStore.of(stage.graph)
+            stage.until("the computer") { store.snapshot.machines[mac.id]?.let { it.online && it.shell.olderSettled != null } == true }
+            val machines = store.snapshot.machines.values.toList()
+            val shelf = OlderShelf(store)
+            fun request(snapshot: Map<String, OlderShelf.Shown>, listed: Int, wanted: Int) = shelf.want(
+                open = true, machines = machines, listedFrom = snapshot, listed = listed, wanted = wanted, projects = null, only = null,
+            )
+            val before = shelf.shown.value
+            request(before, 0, 10)
+            stage.until("the first page") { shelf.shown.value[mac.id]?.rows?.size == 25 }
+            val loaded = shelf.shown.value
+            // A second list calculation started before these 25 rows arrived and finished just after.
+            request(before, 0, 10)
+            assertSame("the first page covers the ten requested rows", loaded, shelf.shown.value)
+            request(loaded, 25, 35)
+            stage.until("the next page") { shelf.shown.value[mac.id]?.rows?.size == 50 }
+            assertEquals(listOf(0, 25), pages.toList())
+        }
+    }
+
+    @Test
     fun `a page that was cut off by the line is read once it is back`() = mac().use { mac ->
         val pages = AtomicInteger()
         mac.answers["orchestration.getOlderSettledThreads"] = { if (pages.incrementAndGet() == 1) mac.away = true; json("""{"threads":[${(1..20).joinToString { elder(it) }}]}""") }
@@ -92,13 +122,13 @@ class OlderShelfTest {
             val machines = store.snapshot.machines.values.toList()
             // One of its own, which no build of the list asks for anything.
             val shelf = OlderShelf(store)
-            shelf.want(open = true, machines = machines, listed = 0, wanted = 10, projects = null, only = null)
+            shelf.want(open = true, machines = machines, listedFrom = shelf.shown.value, listed = 0, wanted = 10, projects = null, only = null)
             stage.until("the first request") { mac.asked("orchestration.getOlderSettledThreads").any { it["limit"].long() != 0L } }
             synchronized(shelf) {
                 // The answer is in, and waits only for its turn to be put on the shelf.
                 answer.countDown()
                 Thread.sleep(500)
-                shelf.want(open = true, machines = machines, listed = 0, wanted = 10, projects = mapOf(mac.id to listOf("p")), only = null)
+                shelf.want(open = true, machines = machines, listedFrom = shelf.shown.value, listed = 0, wanted = 10, projects = mapOf(mac.id to listOf("p")), only = null)
             }
             fun shown() = shelf.shown.value.getValue(mac.id).rows.map { it.id }
             stage.until("the narrowed page") { "elder40" in shown() }
