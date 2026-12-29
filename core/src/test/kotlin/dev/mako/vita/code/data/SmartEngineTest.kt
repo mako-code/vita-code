@@ -454,6 +454,9 @@ class SmartEngineTest {
                 assertEquals(1, mac.asked("message.dispatch").size)
                 leaveHome()
                 assertNull(smart.progress(key))
+                val runId = screen.activeRun!!.id
+                assertEquals("Home can peek before it subscribes", line, smart.cachedProgress(key, runId))
+                assertNull(smart.cachedProgress(key, runId)?.at(StepPosition(0, "Read logs", 1, 100)))
                 val close = smart.follow(key, state = state)
                 assertEquals("reuse the line as soon as the chat opens", line, smart.progress(key))
                 assertEquals(1, mac.asked("message.dispatch").size)
@@ -478,10 +481,15 @@ class SmartEngineTest {
             val line = ProgressLine("Running tests")
             val leave = smart.follow(key)
             until("first update", 20_000) { smart.progress(key) == line }
+            val runId = checkNotNull(host.shell.value.threads["work"]?.activeRunId)
             leave()
             until("idle helper retired") { mac.leftBehind().isEmpty() }
             assertNull(smart.progress(key))
+            assertNull(smart.cachedProgress(key, "different-run"))
+            assertNull(smart.cachedProgress(key.copy(threadId = "other"), runId))
+            assertNull(smart.cachedProgress(key.copy(environmentId = "other"), runId))
             repeat(2) {
+                assertEquals(line, smart.cachedProgress(key, runId))
                 val close = smart.follow(key)
                 assertEquals("Home can show the previous update immediately", line, smart.progress(key))
                 close()
@@ -499,8 +507,10 @@ class SmartEngineTest {
             val settings = this[DevicePrefs.writingHelp]
             this[DevicePrefs.writingHelp] = settings.copy(on = false)
             awaitReady(false)
+            assertNull(smart.cachedProgress(key, runId))
             this[DevicePrefs.writingHelp] = settings
             awaitReady(true)
+            assertNull("turning helpers back on cannot restore discarded text", smart.cachedProgress(key, runId))
             mac.agent = { it.answer("Currently: Reading the report") }
             val back = smart.follow(key)
             assertTrue("switching helpers off clears hidden summaries", smart.progress(key) != line)
@@ -512,11 +522,11 @@ class SmartEngineTest {
             awaitReady(false)
             connections.value = listOf(host)
             awaitReady(true)
+            assertNull("re-pairing cannot restore discarded text", smart.cachedProgress(key, runId))
             mac.agent = { it.answer("Currently: Checking coverage") }
             val leaveAgain = smart.follow(key)
             assertTrue("forgetting the computer clears hidden summaries", smart.progress(key) != ProgressLine("Reading the report"))
             until("summary after reconnect") { smart.progress(key) == ProgressLine("Checking coverage") }
-            val runId = checkNotNull(host.shell.value.threads["work"]?.activeRunId)
             connections.value = emptyList()
             assertNull("an overview must not show work for a removed computer", smart.progress(key))
             until("summary removed while still on screen", 3_000) { smart.progress(key, runId) == null }
@@ -534,9 +544,11 @@ class SmartEngineTest {
             val key = ThreadKey("mac", "work")
             val leave = smart.follow(key)
             until("first update", 20_000) { smart.progress(key) != null }
+            val runId = checkNotNull(host.shell.value.threads["work"]?.activeRunId)
             leave()
             row.turns.last().answer(" All passed.")
             until("complete") { host.shell.value.threads["work"]?.latestRunCompletedAt != null }
+            assertNull("an old card cannot revive a finished turn", smart.cachedProgress(key, runId))
             val again = smart.follow(key)
             assertNull(smart.progress(key))
             again()

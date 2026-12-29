@@ -374,7 +374,7 @@ internal fun doing(row: ThreadRow, parts: HomeParts, ends: Boolean = false): Doi
     }
     val work = facts.progress[row.key, runId]
     val plan = work?.plan
-    val line = smart.progress(thread, runId)
+    val line = smart.progress(thread, runId) ?: smart.cachedProgress(thread, runId)
     val summary = if (work == null) line else line?.at(plan?.position)
     return Doing(summary?.current ?: plan?.current ?: work?.said, plan)
 }

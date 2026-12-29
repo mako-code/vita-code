@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.2 · 2026-12-29
+
+- Returning to Home keeps live progress visible under pinned and working chats. The last message no longer flashes in its place.
+
 ## 0.21.1 · 2026-12-29
 
 - See when each message was sent and when each tool call started. Expand a group to see individual start times alongside durations. Open a message menu or hold a tool call for the date and time down to the second.
