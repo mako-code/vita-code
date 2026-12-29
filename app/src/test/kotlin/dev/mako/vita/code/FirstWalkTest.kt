@@ -166,6 +166,23 @@ class FirstWalkTest {
         }
     }
 
+    @Test fun `a previous camera grant never starts a scan when choosing another method`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.CAMERA)
+        with(Phone(fresh = true)) {
+            try {
+                welcomed()
+                tap(word(R.string.first_connect), wait = 800)
+                scans()
+                assertTrue(hears(word(SettingsR.string.settings_pair_use_camera)))
+                assertFalse(hears(word(SettingsR.string.settings_pair_stop)))
+                tap(word(SettingsR.string.settings_pair_type), wait = 700)
+                assertTrue(hears(word(SettingsR.string.settings_pair_address)))
+                back(800)
+                assertTrue(hears(word(SettingsR.string.settings_pair_use_camera)))
+            } finally { end() }
+        }
+    }
+
     @Test @Config(sdk = [34])
     fun `whatever goes wrong is said, and leads on`() = workday().refusesCode().use { mac ->
         with(Phone(fresh = true)) {

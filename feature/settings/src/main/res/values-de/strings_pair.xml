@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_pair_step_open">Öffne T3 Code auf deinem Computer</string>
-    <string name="settings_pair_step_page">Geh zu Einstellungen, dann Freigabe &amp; Zugriff</string>
-    <string name="settings_pair_step_code">Wähle Link erstellen und halte das Handy über den Code</string>
+    <string name="settings_pair_step_page">Einstellungen → Freigabe &amp; Zugriff</string>
+    <string name="settings_pair_step_code">Zeige mit „Link erstellen“ den QR-Code an</string>
     <string name="settings_pair_try_network">Zu Hause: Beide müssen im selben WLAN sein. Gastnetze trennen Geräte voneinander.</string>
     <string name="settings_pair_try_access">In T3 Code muss unter Einstellungen, Freigabe &amp; Zugriff der Netzwerkzugriff eingeschaltet sein.</string>
     <string name="settings_pair_try_tailnet">Unterwegs: Schalte auf beiden Tailscale ein und nimm die Tailnet-Adresse des Computers.</string>
     <string name="settings_pair_try_address">Vergleiche sie mit der Adresse auf dem Computer, samt der Zahl am Ende, etwa :3773.</string>
     <string name="settings_pair_try_version">T3 Code ist dort vielleicht alt. Aktualisiere es und erstelle einen neuen Code.</string>
+    <string name="settings_pair_stop">Scan beenden</string>
+    <string name="settings_pair_check">Adresse prüfen</string>
 </resources>

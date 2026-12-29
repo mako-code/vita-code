@@ -467,7 +467,7 @@
     <string name="settings_pair_title">连接你的电脑</string>
     <string name="settings_pair_add_title">为 %1$s 添加地址</string>
     <string name="settings_pair_again_title">重新配对 %1$s</string>
-    <string name="settings_pair_how_typed">T3 Code 会在“设置 > 共享与访问”中显示这两项。粘贴完整链接会自动填写两者。</string>
+    <string name="settings_pair_how_typed">在 T3 Code 中打开“设置 → 共享与访问 → 创建链接”。粘贴链接，或输入地址和配对码。</string>
     <string name="settings_pair_spent">该配对码已过期或已被使用。请创建新的。</string>
     <string name="settings_pair_stranger">该地址上没有 T3 Code 响应。</string>
     <string name="settings_pair_trouble">电脑目前出现问题。请稍后再试。</string>
@@ -487,11 +487,11 @@
     <string name="settings_pair_connect">连接</string>
     <string name="settings_pair_retry">重试</string>
     <string name="settings_pair_connecting">正在连接 %1$s</string>
-    <string name="settings_pair_scan_again">扫描其他二维码</string>
-    <string name="settings_pair_type">手动输入</string>
+    <string name="settings_pair_scan_again">使用其他链接</string>
+    <string name="settings_pair_type">输入代码</string>
     <string name="settings_pair_paste">粘贴链接</string>
-    <string name="settings_pair_picture">从图片读取</string>
-    <string name="settings_pair_sign_in">改用 T3 Connect</string>
+    <string name="settings_pair_picture">二维码图片</string>
+    <string name="settings_pair_sign_in">使用 T3 Connect 登录</string>
     <string name="settings_pair_address">地址或配对链接</string>
     <string name="settings_pair_code">配对码</string>
     <string name="settings_open_settings">打开设置</string>

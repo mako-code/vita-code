@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_pair_step_open">Ouvrez T3 Code sur votre ordinateur</string>
-    <string name="settings_pair_step_page">Allez dans Paramètres, puis Partage et accès</string>
-    <string name="settings_pair_step_code">Choisissez Créer un lien et placez le téléphone devant le code</string>
+    <string name="settings_pair_step_page">Paramètres → Partage et accès</string>
+    <string name="settings_pair_step_code">Choisissez Créer un lien pour afficher le QR code</string>
     <string name="settings_pair_try_network">À la maison : les deux doivent être sur le même Wi-Fi. Les réseaux invités isolent les appareils.</string>
     <string name="settings_pair_try_access">Dans T3 Code, sous Paramètres, Partage et accès, Accès réseau doit être activé.</string>
     <string name="settings_pair_try_tailnet">En déplacement : activez Tailscale sur les deux et utilisez l’adresse tailnet de l’ordinateur.</string>
     <string name="settings_pair_try_address">Comparez-la avec l’adresse sur l’ordinateur, y compris le nombre à la fin, comme :3773.</string>
     <string name="settings_pair_try_version">T3 Code y est peut-être ancien. Mettez-le à jour et créez un nouveau code.</string>
+    <string name="settings_pair_stop">Arrêter le scan</string>
+    <string name="settings_pair_check">Vérifiez l’adresse</string>
 </resources>
