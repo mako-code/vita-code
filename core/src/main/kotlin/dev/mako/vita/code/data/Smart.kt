@@ -105,6 +105,9 @@ interface Smart {
     /** The line for the turn that is running in [thread]. A Compose state read. */
     fun progress(thread: ThreadKey, runId: String? = null): ProgressLine?
 
+    /** Last update while a Home row waits to start following again. Never starts a helper. */
+    fun cachedProgress(thread: ThreadKey, runId: String): ProgressLine? = null
+
     /** Recent distinct updates for this run, newest first. Available only while followed. */
     fun earlierProgress(thread: ThreadKey, runId: String): List<String> = emptyList()
 

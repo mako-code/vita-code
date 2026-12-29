@@ -120,6 +120,7 @@ Screens build from `core/ui/kit` (Rows, ValueRow, ToggleRow, Facts, Segments, Fi
 - The user's own prompts stand first in the list that `/` opens, under a heading that is only there with them.
 - The box changes its height in one movement. Words stand in their place at once and the edge follows them (`EdgeAfter`), new ones that form have the edge with them, and what depends on the keyboard starts with it (`DockShape.typing`), not after it. `CalmBoxTest` films every change and fails for one that leaps or turns around.
 - A list that changes by itself has a `Calm` (feature/home). Nothing moves while a hand is on it or has just been there, neither rows nor the headline, except what the hand did itself. A touch that comes down as something moves goes to what lay there before.
+- Keep [Home previews](images/home-preview-return.png) steady throughout Back, even if the gesture is cancelled. Reuse an existing Live progress update only for the same computer, chat, turn and task step. Without one, show the current step or the agent’s own words. Returning to Home alone should never cost a helper request.
 - A row says only what its heading, or the field over the list, does not. With nothing left it says the end of the last reply, or is one line high.
 - A search has `SearchField`, with its cross, and a list without anything has `Empty`.
 - One option is never a segment. It is a row.

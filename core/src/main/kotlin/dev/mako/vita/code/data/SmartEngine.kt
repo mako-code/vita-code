@@ -197,6 +197,9 @@ class SmartEngine internal constructor(
     override fun progress(thread: ThreadKey, runId: String?): ProgressLine? =
         if (allows(SmartFeature.Progress)) lines.line(thread, runId) else null
 
+    override fun cachedProgress(thread: ThreadKey, runId: String): ProgressLine? =
+        lines.cachedLine(thread, runId)?.takeIf { allows(SmartFeature.Progress) }
+
     override fun earlierProgress(thread: ThreadKey, runId: String): List<String> =
         if (allows(SmartFeature.Progress)) lines.earlier(thread, runId) else emptyList()
 

@@ -7,7 +7,6 @@ import android.speech.SpeechRecognizer
 import androidx.compose.foundation.layout.Column
 import dev.mako.vita.code.data.DraftNote
 import dev.mako.vita.code.data.Drafts
-import dev.mako.vita.code.data.Vault
 import dev.mako.vita.code.data.VoiceDestination
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
@@ -16,7 +15,6 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
-import java.io.File
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 import mockwebserver3.MockResponse
@@ -141,10 +139,10 @@ internal class LeftSideChatTest : StandInTest() {
             until("fork requested before the chat was left") { mac.asked("thread.fork").isNotEmpty() }
             assertTrue("the computer has not answered yet", mac.asked("message.dispatch").isEmpty())
             // The thread draft can have identical text. A restart needs the side chat copy.
-            assertEquals(listOf("/side What is this?"), graph.drafts.asides(host.id, "t").map { it.string })
-            awaitSaved("/side What is this?", prefix = "aside:")
-            val next = Drafts(Vault(File(graph.context.filesDir, "vault")), graph.drafts.files, scope); wait { next.awaitLoaded() }
-            assertEquals(listOf("/side What is this?"), next.asides(host.id, "t").map { it.string })
+            val aside = graph.drafts.asides(host.id, "t").single()
+            assertEquals("/side What is this?", aside.string)
+            awaitSaved(aside.key) { it.text == "/side What is this?" }
+            assertEquals(listOf("/side What is this?"), reopenDrafts().asides(host.id, "t").map { it.string })
         } finally {
             left.countDown()
         }

@@ -151,6 +151,9 @@ internal class DraftFilesTest : StandInTest(make = { StandInMac("""{"attachmentU
         // The computer is removed: drafts, files and waiting messages go with it.
         val file = graph.drafts.files.of(draft().files.first()); assertTrue(file.exists())
         until("up") { draft().files.all { state(it) is Upload.Done } }
+        val key = Drafts.thread(host.id, "t")
+        val attached = draft().files.map { it.id }
+        awaitSaved(key) { saved -> saved.files.map { it.id } == attached }
         host.stop(); turn(300)
         wait { graph.outbox.send(host.id, "t", OutgoingMessage(text = "Later", model = ModelSelection("codex", "m"))) }
         assertEquals(1, graph.outbox.entries.value.size)
@@ -158,7 +161,11 @@ internal class DraftFilesTest : StandInTest(make = { StandInMac("""{"attachmentU
         assertTrue(graph.outbox.entries.value.isEmpty())
         until("the draft is gone") { draft().files.isEmpty() && draft().string.isEmpty() }
         val again = dev.mako.vita.code.data.Graph(RuntimeEnvironment.getApplication(), scope)
-        assertTrue("nothing comes back", again.drafts.open(Drafts.thread(host.id, "t")).string.isEmpty())
+        wait { again.drafts.awaitLoaded() }
+        assertTrue("the vault was readable", again.drafts.whole)
+        val restored = again.drafts.open(key)
+        assertEquals("", restored.string)
+        assertTrue("no attachments come back", restored.files.isEmpty())
     }
 
     private fun activityClip(text: String) = stage.clip(android.content.ClipData.newPlainText("text", text))
