@@ -214,6 +214,17 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
         set(connection, "_route", route)
         set(connection, "_link", Link.Online)
         set(connection, "_scopes", Scope.entries.mapTo(HashSet()) { it.wire })
+        enter(connection, state, phase)
+    }
+
+    /** Return from Home with the same pairing, including its in-memory copy of the conversation. */
+    fun reopen() {
+        shown = null
+        turn(80)
+        enter(host.connection, ThreadState(), ThreadPhase.Opening)
+    }
+
+    private fun enter(connection: EnvironmentConnection, state: ThreadState, phase: ThreadPhase) {
         val session = ThreadSession(connection, "t", ThreadCache.of(activity))
         set(session, "_state", state)
         set(session, "_phase", phase)

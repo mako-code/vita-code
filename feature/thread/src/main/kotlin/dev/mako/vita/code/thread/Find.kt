@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.MdMark
 import dev.mako.vita.code.ui.MdMarkKind
 import dev.mako.vita.code.ui.kit.FindBar
@@ -123,7 +124,9 @@ internal class FindState(private val host: ThreadHost, private val model: FeedMo
     private fun active(): String? {
         share = 0f
         val (key, all) = marks.entries.firstOrNull { (_, all) -> all.any { it.kind == MdMarkKind.FoundActive } } ?: return null
-        val line = model.view.value.run { indexOf(key)?.let(lines::get) } as? Line.Sent ?: return key
+        val line = model.view.value.run { indexOf(key)?.let(lines::get) }
+        if (line is Line.Block) MarkdownFolds.reveal(line.block)
+        if (line !is Line.Sent) return key
         val at = all.first { it.kind == MdMarkKind.FoundActive }.start
         share = at.toFloat() / textsOf(line).sumOf { it.length + 1 }
         if (line.hides(at)) model.opened.update { it.copy(steps = it.steps + key) }

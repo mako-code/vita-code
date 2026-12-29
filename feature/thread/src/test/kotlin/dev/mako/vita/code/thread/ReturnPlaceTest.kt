@@ -6,6 +6,12 @@ import dev.mako.vita.code.data.ReadPlace
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadState
+import dev.mako.vita.protocol.forNextTime
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,6 +66,39 @@ abstract class ReturnStage {
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ReturnToPlaceTest : ReturnStage() {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun `the empty opening state never throttles the first page, while later bursts are paced`() = runTest {
+        stage.begin(Script.shell(), ThreadState(), ThreadPhase.Opening)
+        val seen = mutableListOf<Long>()
+        val collect = launch { stage.host.paced.take(3).collect { seen += it.sequence } }
+        runCurrent()
+        val page = longChat(1)
+        stage.state(page, wait = 0)
+        runCurrent()
+        assertEquals(listOf(-1L, page.sequence), seen)
+        for (next in 1..3) {
+            stage.state(page.copy(sequence = page.sequence + next), wait = 0)
+            runCurrent()
+        }
+        assertEquals(2, seen.size)
+        collect.join()
+        assertEquals(page.sequence + 3, seen.last())
+    }
+
+    @Test fun `returning to the middle of an expanded file reopens it before landing`() = with(stage) {
+        val code = (1..800).joinToString("\n") { "val row$it = $it" }
+        val state = Script().apply { turn("Code"); say("```kotlin\n$code\n```"); done() }.state()
+        val shell = listOver(state, Long.MAX_VALUE)
+        show(shell, state)
+        assertTrue(sees("Show all 800 lines"))
+        val row = FeedModel(host).view.value.lines.filterIsInstance<Line.Block>().single { "row601" in it.block.plainText }
+        val place = ReadPlace(lines = listOf(ReadLine(row.key, 100)), entry = row.messageId)
+        again(shell, state, place = place)
+        assertTrue("the saved slice is visible", sees { "row601" in it })
+        turn(350)
+        assertTrue("the reader stays there", words().any { "row601" in it })
+    }
+
     @Test fun `a chat left half way opens there, without a picture of its end, and one left at its end at its end`() = with(stage) {
         val state = longChat(4); val shell = listOver(state, Long.MAX_VALUE)
         show(shell, state); assertTrue(sees(answerPart(4, 14)))
@@ -82,6 +121,36 @@ class ReturnToPlaceTest : ReturnStage() {
         assertEquals(emptyList<ReadLine>(), graph.places.of(end, "t")!!.lines)
         again(shell, state, place = graph.places.of(end, "t")); turn(1_200)
         assertTrue("whoever was at the end is there", places(answerPart(4, 14)).isNotEmpty()); assertFalse(Latest in words())
+    }
+
+    @Test fun `returning to older messages keeps them visible while a shorter disk copy catches up`() = with(stage) {
+        val full = longChat(156, parts = 9)
+        val shell = listOver(full, Long.MAX_VALUE)
+        begin(shell, full, ThreadPhase.Live)
+        val line = answerPart(1, 4)
+        val place = ReadPlace(listOf(ReadLine("mi2#3", 200)), entry = "mi2", run = "r1", turn = full.runs.last().id, over = true)
+        graph.places.keep(host.environmentId, "t", place)
+        assertTrue("opened on the saved answer", sees(line))
+        turn(400)
+        val y = places(line).single().top
+        reopen()
+        assertTrue("the in-memory copy is readable before disk or network", sees(line))
+        val tail = full.forNextTime().copy(live = false)
+        assertTrue("the saved answer predates the disk window", tail.partial && tail.rows.none { it.item.messageId == "mi2" })
+        phase(ThreadPhase.Saved)
+        state(tail, wait = 500)
+        assertEquals("the first server snapshot still needs the old entry", place.entry, host.session.reading)
+        assertTrue("the newest page must not displace the saved answer", places(answerPart(156, 8)).isEmpty())
+        assertTrue("the saved answer stays in sight", places(line).isNotEmpty())
+        assertEquals(y, places(line).single().top, 2f)
+        phase(ThreadPhase.Live)
+        state(full, wait = 500)
+        assertEquals(y, places(line).single().top, 2f)
+        assertEquals(null, host.session.reading)
+
+        // A genuine removal on the computer must still replace the remembered copy.
+        state(tail.copy(live = true, partial = false), wait = 500)
+        assertTrue("the removed paragraph is gone", places(line).isEmpty())
     }
 
     @Test fun `what was read that is not on the phone any more is waited for, and without it the end is shown`() = with(stage) {

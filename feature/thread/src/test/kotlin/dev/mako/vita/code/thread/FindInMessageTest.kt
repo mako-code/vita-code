@@ -2,6 +2,7 @@ package dev.mako.vita.code.thread
 
 import android.app.Application
 import dev.mako.vita.code.ui.MdMarkKind
+import dev.mako.vita.protocol.MdBlock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -25,6 +26,23 @@ class FindInMessageTest {
     private val stage = ThreadStage()
     private val scope = CoroutineScope(Dispatchers.Default)
     @After fun close() { scope.cancel(); stage.end() }
+
+    @Test fun `a collapsed file has a bounded preview and a search reaches a hidden slice`() = with(stage) {
+        val code = (1..800).joinToString("\n") { "val row$it = $it" }
+        show(Script.shell(), Script().apply { turn("Code"); say("```kotlin\n$code\n```"); done() }.state())
+        assertTrue(sees("Show all 800 lines"))
+        val model = FeedModel(host)
+        fun displayed() = model.view.value.listed().filterIsInstance<Line.Block>().mapNotNull { it.block as? MdBlock.Code }
+        assertEquals("only the preview and its closing edge participate in layout", 2, displayed().size)
+        val find = FindState(host, model).apply { start(); query = "row601" }
+        val hit = scope.async { find.go(0) }
+        assertTrue(waitFor { hit.isCompleted })
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        val key = hit.getCompleted()
+        assertTrue(displayed().any { "row601" in it.code })
+        assertTrue(model.view.value.listed().any { it.key == key })
+        assertTrue(find.marks[key].orEmpty().any { it.kind == MdMarkKind.FoundActive })
+    }
 
     @Test fun `a word far down in a message is found, marked and in sight`() = with(stage) {
         val long = (1..12).joinToString("\n\n") { if (it == 1 || it == 11) "Paragraph $it is about the marmot." else "Paragraph $it is about nothing." }

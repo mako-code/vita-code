@@ -84,6 +84,7 @@ import dev.mako.vita.code.ui.motion.PageTrail
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.motion.WaveBody
 import dev.mako.vita.code.ui.opening.HoldsOpening
+import dev.mako.vita.code.ui.opening.pageWorkOwner
 import dev.mako.vita.code.ui.rememberVisibleListState
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.rememberBubblePaint
@@ -155,8 +156,10 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     remember(model, list) { model.inSight = { list.layoutInfo.visibleItemsInfo.map { it.key } } }
     // Nothing is read aloud out of a folded turn, and none folds while it is read.
     LaunchedEffect(model) { snapshotFlow { graph.aloud.messageId }.filterNotNull().collect { if (graph.aloud.isFrom(host)) model.hold(it) } }
-    // Only the list follows every new word. The rest of the screen reads the few facts it needs.
-    val view = model.view.collectAsStateWithLifecycle()
+    // Prepare the requested rows while the launch wave finishes. Only the list
+    // follows every word. The rest of the window keeps its normal launch delay.
+    val owner = pageWorkOwner()
+    val view = model.view.collectAsStateWithLifecycle(lifecycleOwner = owner)
     val here by remember(host) { derivedStateOf { view.value.lines.isNotEmpty() } }
     // Nobody is shown the end first, to be taken from there to where they had read.
     val seeks by remember(host) { derivedStateOf { scroll.opens && returns.awaits(view.value) } }
@@ -166,7 +169,6 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     val readError by host.session.error.collectAsStateWithLifecycle()
     HoldsOpening(!ready && readError == null)
     val loaded by remember(host) { derivedStateOf { view.value.loaded } }
-    val live by remember(host) { derivedStateOf { view.value.live } }
     val now = remember(host) { NowState() }
     val words = rememberLinkWords(host, loaded, here)
     val phase by host.session.phase.collectAsStateWithLifecycle()
@@ -197,7 +199,6 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
         // Whoever has taken it back wants to go on writing it.
         if (refused.notes.any { it.failure }) Haptics.reject(hand) else PageTrail.because("its message was taken back") { navigator.replace(Route.NewThread(host.environmentId, draftId = refused.key)) }
     }
-    val owner = LocalLifecycleOwner.current
     val covered = LocalCovered.current
     // The session goes on beneath another page. Its lines are for eyes only.
     LaunchedEffect(host, colors, owner, covered) { owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.run(context, colors, covered) } }
@@ -306,7 +307,7 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
                             if (ready && refused == null) {
                                 FeedList(host, model, links, view, scroll, find, lit, under = UnderDock)
                                 if (!find.open && lift.flying == null) RequestHandle(requests, UnderDock)
-                                FollowReadAloud(host, list) { id, block -> view.value.lines.find { it is Line.Block && it.messageId == id && it.block.source == block.source && it.block.javaClass == block.javaClass }?.let { scroll.indexOf(it.key) } }
+                                FollowReadAloud(host, scroll, view)
                             } else if (seeks && refused == null && readError == null) {
                                 Waiting()
                             } else {
@@ -354,13 +355,24 @@ private suspend fun ThreadHost.seek(returns: ReturnPlace, model: FeedModel, ther
     val place = returns.reads ?: return
     val entry = place.entry ?: return returns.giveUp()
     session.reading = entry
-    withTimeoutOrNull(SeekMs) {
-        model.view.first { it.lines.isNotEmpty() }
-        // Without a connection nothing more comes.
-        combine(snapshotFlow(there), model.view, connection.link) { found, view, link -> found || view.live || link != Link.Online && link != Link.Connecting }.first { it }
-        if (!there() && session.reveal(entry, place.run)) model.opens(entry)
+    try {
+        withTimeoutOrNull(SeekMs) {
+            if (model.restoredFromMemory) {
+                // Memory can satisfy the UI before the session reads the shorter disk
+                // copy. Keep the bookmark for the first network snapshot as well.
+                session.phase.first { it == ThreadPhase.Live || it == ThreadPhase.Missing }
+                return@withTimeoutOrNull
+            }
+            model.view.first { it.lines.isNotEmpty() }
+            // Without a connection nothing more comes.
+            combine(snapshotFlow(there), model.view, connection.link) { found, view, link ->
+                found || view.live || link != Link.Online && link != Link.Connecting
+            }.first { it }
+            if (!there() && session.reveal(entry, place.run)) model.opens(entry)
+        }
+    } finally {
+        session.reading = null
     }
-    session.reading = null
     if (!there()) returns.giveUp()
 }
 

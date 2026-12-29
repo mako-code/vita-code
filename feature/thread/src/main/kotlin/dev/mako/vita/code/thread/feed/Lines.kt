@@ -3,6 +3,7 @@ package dev.mako.vita.code.thread
 import androidx.compose.runtime.Immutable
 import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.ui.CardPlace
+import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.protocol.ArtifactTemplate
 import dev.mako.vita.protocol.Attachment
 import dev.mako.vita.protocol.ExecutionNode
@@ -180,6 +181,9 @@ internal data class FeedView(
     /** From when the page is seen again until the computer has told what was missed. What is new in it came while nobody saw it. */
     val late: Boolean = false,
 ) {
+    /** The searchable model keeps every slice. Only visible rows belong in the lazy list. */
+    fun listed(): List<Line> = if (!hasFolds) lines else lines.filter { it !is Line.Block || MarkdownFolds.listed(it.block) }
+
     val tasks: TaskList? get() = plans?.latest
     /** What belongs in Now. A previous plan stays accessible from its message and the title menu. */
     val currentSteps: TaskList? get() = when {
@@ -196,6 +200,9 @@ internal data class FeedView(
     }
 
     fun indexOf(key: String): Int? = places[key]
+
+    /** Null for an ordinary turn without a disclosure row. */
+    fun turnRow(id: String): Line.Turn? = indexOf("turn:$id")?.let { lines[it] as? Line.Turn }
 
     fun ownerOf(key: String): String? = indexOf(key)?.let { keyOwner(lines[it]) }
 
@@ -240,11 +247,17 @@ internal data class FeedView(
 
     /** The same with one row in place of each turn that [folds]. */
     fun folding(folds: Set<String>): FeedView {
-        if (folds.isEmpty()) return this
+        // The last visit normally has exactly these folded rows already. Look them
+        // up in the saved index instead of walking and rebuilding every message.
+        if (folds.all { id -> turnRow(id)?.open == false }) return this
         val done = HashSet<String>()
         val left = lines.mapNotNull { line ->
             val turn = turnOf(line)?.takeIf { it.id in folds } ?: return@mapNotNull line
-            if (done.add(turn.id)) Line.Turn("turn:${turn.id}", turn) else null
+            when {
+                !done.add(turn.id) -> null
+                line is Line.Turn && !line.open -> line // Keep the summary and change counts.
+                else -> Line.Turn("turn:${turn.id}", turn)
+            }
         }
         return copy(lines = placed(left.filter { it !is Line.Room }))
     }

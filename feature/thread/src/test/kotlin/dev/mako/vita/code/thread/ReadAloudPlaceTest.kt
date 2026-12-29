@@ -23,6 +23,19 @@ class ReadAloudPlaceTest {
     @Suppress("UNCHECKED_CAST")
     private fun ReadAloud.set(field: String, value: Any?) { (javaClass.getDeclaredField("$field\$delegate").apply { isAccessible = true }.get(this) as MutableState<Any?>).value = value }
 
+    @Test fun `returning to words inside a collapsed file shows the spoken slice`() = with(stage) {
+        val code = (1..800).joinToString("\n") { "val row$it = $it" }
+        show(Script.shell(), Script().apply { turn("Code"); say("```kotlin\n$code\n```"); done() }.state())
+        assertTrue(sees("Show all 800 lines"))
+        val line = FeedModel(host).view.value.lines.filterIsInstance<Line.Block>().single { "row601" in it.block.plainText }
+        graph.aloud.set("messageId", line.messageId)
+        graph.aloud.set("block", line.block)
+        graph.aloud.jumpBack()
+        assertTrue("the spoken line is visible", sees { "row601" in it })
+        turn(500)
+        assertTrue(words().any { "row601" in it })
+    }
+
     @Test fun `a closed section above does not lead it further down`() = with(stage) {
         val hidden = (1..25).joinToString("\n\n") { "Hidden $it." }
         val parts = (1..30).joinToString("\n\n") { "Part $it goes on for a while, so that a few of them fill the whole page and more than that, and then some." }

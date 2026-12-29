@@ -94,8 +94,33 @@ object MarkdownFolds {
         changed[fold] = !isOpen(fold)
     }
 
-    /** Opens every section around [block], so that it can be scrolled to. */
-    fun reveal(block: MdBlock) = block.folds.forEach { if (!isOpen(it)) changed[it] = true }
+    /** True when scrolling to [block] needs to wait for the expanded rows. */
+    fun reveal(block: MdBlock): Boolean {
+        var expanded = false
+        for (fold in block.folds) if (!isOpen(fold)) {
+            changed[fold] = true
+            expanded = true
+        }
+        if (block is MdBlock.Code) {
+            val shared = CodeShared.of(block)
+            if (shared.long && !shared.open) {
+                shared.open = true
+                expanded = true
+            }
+        }
+        return expanded
+    }
+
+    private val MdBlock.Code.interior get() = !first && !last
+
+    fun canHide(block: MdBlock): Boolean =
+        block is MdBlock.Fold || block.folds.isNotEmpty() || block is MdBlock.Code && block.interior
+
+    /** Keep the first slice for the preview and the last to report the line count as
+     * the code streams in. Otherwise a single collapsed file can make a lazy list
+     * compose hundreds of empty rows just to fill the screen. */
+    fun listed(block: MdBlock): Boolean = shows(block) &&
+        (block !is MdBlock.Code || !block.interior || CodeShared.of(block).open)
 
     /** Whether [block] is on screen. Hidden blocks draw nothing, but a list does better without them. */
     fun shows(block: MdBlock): Boolean = block.folds.all(::isOpen)

@@ -64,8 +64,11 @@ class ThreadHost(
         conversationIcons(connection).stateIn(scope, SharingStarted.WhileSubscribed(5_000, 0), emptyMap())
     }
 
-    /** The same for whoever works something out anew from all of it: a change at once, and while words stream in the newest a few times a second. */
-    internal val paced: Flow<ThreadState> = session.state.transform { emit(it); delay(PaceMs) }
+    /** Never make the first page wait behind the empty state. Once it arrives, batch streaming updates. */
+    internal val paced: Flow<ThreadState> = session.state.transform { page ->
+        emit(page)
+        if (page.sequence >= 0) delay(PaceMs)
+    }
 
     /** The menus of the screen this conversation is on. */
     internal lateinit var menus: Menus

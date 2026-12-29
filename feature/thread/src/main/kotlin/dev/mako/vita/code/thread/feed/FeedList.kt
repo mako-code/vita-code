@@ -86,7 +86,6 @@ import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.ListCards
-import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.MdMark
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.cardGround
@@ -151,7 +150,7 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
     val opened by model.opened.collectAsStateWithLifecycle()
     val history by host.session.history.collectAsStateWithLifecycle()
     // Read here, so that opening a section of an answer takes its lines in and out of the list.
-    val said = if (view.hasFolds) view.lines.filter { it !is Line.Block || MarkdownFolds.shows(it.block) } else view.lines
+    val said = if (view.hasFolds) remember(view.lines) { derivedStateOf { view.listed() } }.value else view.lines
     // What runs on after the turn has no step of its own, so it gets the line that is the way to it.
     val behind by remember(host) { derivedStateOf { host.doing?.takeIf { it.kind == NowLine.Kind.Working && it.since == null }?.text } }
     // The conversation can have one of its own already: as a turn begins, what runs behind is told to be over only a picture later.
