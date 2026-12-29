@@ -253,7 +253,7 @@ class ReturnToRequestTest {
             until("return in the bar") { hears(way) }
             shot("home")
             workspace.fromOutside.open(Route.Pair(addTo = host.id))
-            until("pairing steps") { hears("Type it") }
+            until("pairing steps") { hears(word(SettingsR.string.settings_pair_type)) }
             turn(700)
             assertFalse("a return must not cover the pairing buttons", hears(way))
             assertTrue(wrongs().joinToString("\n"), wrongs().isEmpty())
@@ -555,6 +555,7 @@ class SecretKeyboardTest {
             {"name":"pass","label":"$label","secret":true}]""")
         with(Phone()) {
             try {
+                graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
                 val host = join(mac)
                 follow("vitacode://threads/${host.id}/t")
                 until("the two fields") { hears(label) && hears("Show") }
@@ -602,6 +603,12 @@ class SecretKeyboardTest {
                 tap("Secret", wait = 850)
                 assertTrue("opening the form again masks the value", hears("Show") && !hears("Hide"))
                 assertTrue("folding preserves the entered values", button("Save"))
+                tap("Show")
+                assertTrue(hears("Hide"))
+                leave()
+                come()
+                assertTrue("returning to the app masks the value", hears("Show") && !hears("Hide"))
+                assertTrue("returning to the app keeps the values", button("Save"))
                 // Shrink the available height well past the point where both fields fit.
                 val short = (activity.window.decorView.height * .63f).toInt()
                 write(1, "Sample")

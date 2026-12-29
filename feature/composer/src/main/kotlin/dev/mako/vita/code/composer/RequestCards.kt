@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
@@ -84,6 +84,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Draft
@@ -922,6 +924,7 @@ internal fun SecretInput(
     val colors = Vita.colors
     val folded = LocalRequestDock.current?.chat?.folded == true
     var shown by remember(secret, folded) { mutableStateOf(!secret) }
+    if (secret && shown) LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { shown = false }
     var focused by remember { mutableStateOf(false) }
     val field = remember { BringIntoViewRequester() }
     // Text input normally scrolls just the caret into view. Include the label and Show/Hide.
