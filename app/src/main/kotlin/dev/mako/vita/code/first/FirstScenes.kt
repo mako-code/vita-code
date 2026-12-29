@@ -28,6 +28,7 @@ import dev.mako.vita.code.settings.PairScreen
 import dev.mako.vita.code.ui.Destination
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Workspace
@@ -88,6 +89,17 @@ internal fun OnboardingAgain() {
     var setup by rememberSaveable { mutableStateOf<SetupPosition?>(null) }
     val light = rememberFirstLight(film = setup == null)
     val onTop = LocalOnTop.current
+    val machines = LocalGraph.current.environments.connections
+    var beforePairing by rememberSaveable { mutableStateOf<Int?>(null) }
+    // A successful addition returns to the first preference. Cancelling leaves the welcome page intact.
+    LaunchedEffect(onTop) {
+        val before = beforePairing
+        if (onTop && before != null) {
+            val current = machines.first { it != null }.orEmpty()
+            beforePairing = null
+            if (current.size > before && setup == null) setup = SetupPosition()
+        }
+    }
     val ready by remember(light) { derivedStateOf { light.clock.over } }
     val rise by animateFloatAsState(if (setup == null) 0f else 1f, Springs.settle(), label = "setup")
     PageDock(DockForm.Hidden)
@@ -101,7 +113,9 @@ internal fun OnboardingAgain() {
                 SetupSteps(light, setup ?: last, replay = true, active = onTop && setup != null,
                     change = { setup = it }, finish = navigator::back)
             } else {
-                Opening(light) { if (onTop) setup = SetupPosition() }
+                Opening(light, onPair = { beforePairing = machines.value?.size }) {
+                    if (onTop) setup = SetupPosition()
+                }
                 if (ready) IconButton(
                     Icons.Close, stringResource(CoreR.string.core_close),
                     Modifier.safeDrawingPadding().padding(start = 6.dp, top = 4.dp), onClick = navigator::back,

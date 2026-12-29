@@ -1,5 +1,7 @@
 package dev.mako.vita.code
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.ui.geometry.Offset
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.core.R as CoreR
@@ -8,7 +10,9 @@ import dev.mako.vita.code.data.pref
 import dev.mako.vita.code.first.FirstPrefs
 import dev.mako.vita.code.first.Step
 import dev.mako.vita.code.settings.R as SettingsR
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.Route
+import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,6 +31,27 @@ class OnboardingReplayTest {
         Hand(this).tap(Offset(500f, 740f)) // Skip the film.
         turn(1_200)
         assertTrue(hears(word(R.string.first_review)) && hears(word(R.string.first_look)))
+    }
+
+    @Test fun `adding another computer during replay goes straight to notification preferences`() = workday().use { mac ->
+        StandInMac(id = "another", label = "Another computer").use { other ->
+            other.pages["/oauth/token"] = { MockResponse(code = 200, body = """{"access_token":"t","token_type":"Bearer","expires_in":3600}""") }
+            withTestPhone {
+                join(mac)
+                until("Home") { on("Home") }
+                follow("vitacode://settings/about", wait = 900)
+                welcome()
+                tap(word(R.string.first_connect), wait = 900)
+                activity.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", "${other.url}/pair#token=GOODCODE"))
+                tap(word(SettingsR.string.settings_pair_paste), wait = 650)
+                assertFalse("a link is never displayed in full", hears("GOODCODE"))
+                tap(word(SettingsR.string.settings_pair_connect), wait = 600)
+                until("notification preferences") { hears("1 of 7") && hears("Completed tasks") }
+                assertEquals(2, graph.environments.connections.value?.size)
+                tap("Close", wait = 900)
+                assertTrue(hears(word(SettingsR.string.settings_onboarding)))
+            }
+        }
     }
 
     @Test fun `a paired user can replay setup and the tour without resetting anything`() = workday().use { mac ->

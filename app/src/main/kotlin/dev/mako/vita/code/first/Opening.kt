@@ -53,15 +53,18 @@ import dev.mako.vita.code.ui.motion.rememberStill
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.Vita
 
-/** The same starting point for first use and review. Connecting directly keeps the current settings. */
+/** First use starts by pairing. Review also lets an existing user keep their connections. */
 @Composable
-internal fun Opening(light: FirstLight, onReview: (() -> Unit)? = null) {
+internal fun Opening(light: FirstLight, onPair: (() -> Unit)? = null, onReview: (() -> Unit)? = null) {
     val prefs = LocalGraph.current.prefs
     val navigator = LocalNavigator.current
     val replay = onReview != null
     LaunchedEffect(Unit) { if (!replay) prefs[FilmPrefs.seen] = true }
     val round = 27 * LocalDensity.current.density
-    val connect: (Rect) -> Unit = { navigator.open(Route.Pair(), it, round) }
+    val connect: (Rect) -> Unit = {
+        onPair?.invoke()
+        navigator.open(Route.Pair(), it, round)
+    }
     val sample: (Rect) -> Unit = {
         if (replay) navigator.replace(Route.Examples(replay = true))
         else navigator.open(Route.Examples(), it, round)
