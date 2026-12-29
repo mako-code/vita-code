@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.TurnItem
 import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -91,6 +92,34 @@ class SmartRecapsTest {
         recaps.want(thread, state(2), "r0")
         delay(100)
         assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun `Home and an open chat that want the same turn share one recap`(): Unit = runBlocking {
+        val asked = AtomicInteger()
+        val go = CompletableDeferred<Unit>()
+        // After the turn came a silent one, which only the newest recap is told of.
+        val now = compacted(state(2), 2)
+        val recaps = SmartRecaps(folder, scope, { now }) { _, _, _ -> asked.incrementAndGet(); go.await(); "Fixed it." }
+        recaps.want(thread, now, "r1")
+        until("asked") { asked.get() == 1 }
+        recaps.wantNewest(thread, 300_000)
+        delay(100)
+        assertEquals(1, asked.get())
+        go.complete(Unit)
+        until("both have it") { recaps.newest(thread, 300_000) == "Fixed it." && recaps.of(thread, "r1") == "Fixed it." }
+        assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun `a recap that was refused because the feature went off is not given up for good`(): Unit = runBlocking {
+        val asked = AtomicInteger()
+        val recaps = SmartRecaps(folder, scope, { state(1) }) { _, _, _ -> asked.incrementAndGet(); throw SmartOff("off") }
+        recaps.want(thread, state(1), "r0")
+        until("asked") { asked.get() == 1 }
+        delay(50)
+        val failed = SmartRecaps::class.java.getDeclaredField("failed").apply { isAccessible = true }.get(recaps) as Map<*, *>
+        assertTrue((failed.values.single() as Long) < Long.MAX_VALUE)
     }
 
     @Test

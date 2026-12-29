@@ -62,9 +62,14 @@ internal class SmartProgress(
         var asking: Job? = null
         var slot: ProgressSlot? = null
 
+        /** What the line that stands was written from. */
+        var told: Told? = null
+
         /** The turn whose agent keeps reaching for tools. It gets no more lines. */
         @Volatile var given: String? = null
     }
+
+    private class Told(val runId: String, val request: String, val entries: List<String>)
 
     private val lines = mutableStateMapOf<ThreadKey, ProgressUpdates>()
     private val follows = HashMap<ThreadKey, Follow>()
@@ -188,7 +193,7 @@ internal class SmartProgress(
         val computer = follow.computer
         if (updates != null && computer != null && computer === computers.find(thread.environmentId) &&
             computer.shell.value.threads[thread.threadId]?.activeRunId == updates.runId && help.allows(SmartFeature.Progress)) {
-            cached.getOrPut(thread) { Recent(computer, updates, follow.pacer) }
+            if (thread !in cached) cached[thread] = Recent(computer, updates, follow.pacer)
             retired.add(thread)
             if (retired.size > MostRecent) {
                 val oldest = retired.first()
@@ -283,9 +288,13 @@ internal class SmartProgress(
         val run = state.activeRun ?: return
         val offer = follow.pacer.reserve(now, state, every) ?: return
         val previous = line(follow.thread, run.id)?.at(offer.position)
-        val prompt = WritingPrompts.progress(ProgressLines.request(state, run.id), offer.entries, previous)
+        // An agent that polls or tries the same again does nothing that the line does not say yet. The look counts as one, or a thread that polls would be read all the time.
+        val request = progressRequest(state, run.id)
+        val last = follow.told
+        if (previous != null && last?.runId == run.id && last.request == request && onlyRepeats(offer.entries, last.entries)) return
+        val prompt = WritingPrompts.progress(request, repeatsOnce(offer.entries), previous)
         val slot = follow.slot?.takeIf { it.runId == run.id } ?: ProgressSlot(run.id).also { closeSlot(follow); follow.slot = it }
-        follow.asking = scope.launch(Dispatchers.Default) { ask(follow, slot, prompt, previous, offer) }
+        follow.asking = scope.launch(Dispatchers.Default) { ask(follow, slot, prompt, previous, offer, request) }
     }
 
     /** The turn that runs now, as whoever knows it best has it. */
@@ -308,14 +317,15 @@ internal class SmartProgress(
     }
 
     private suspend fun ask(
-        follow: Follow, slot: ProgressSlot, prompt: WritingPrompt, previous: ProgressLine?, offer: ProgressPacer.Offer,
+        follow: Follow, slot: ProgressSlot, prompt: WritingPrompt, previous: ProgressLine?, offer: ProgressPacer.Offer, request: String,
     ) {
         val computer = helper.computer(follow.thread.environmentId, SmartFeature.Progress) ?: return notSent(follow, offer)
         try {
             withTimeout(LineMs) {
                 // Shown once it is whole. Words that grow while they are read are what makes it restless.
                 val reply = helper.write(computer, SmartFeature.Progress, prompt, slot) { }
-                show(follow, slot, ProgressLines.after(reply, previous)?.copy(position = offer.position))
+                val line = ProgressLines.after(reply, previous)?.telling() ?: previous
+                show(follow, slot, line?.copy(position = offer.position), Told(slot.runId, request, offer.entries))
             }
         } catch (_: SmartBusy) {
             notSent(follow, offer)
@@ -328,12 +338,13 @@ internal class SmartProgress(
         }
     }
 
-    private fun show(follow: Follow, slot: ProgressSlot, line: ProgressLine?) = synchronized(this) {
+    private fun show(follow: Follow, slot: ProgressSlot, line: ProgressLine?, told: Told) = synchronized(this) {
         // The user can turn off progress, leave the chat or start a different run during a request.
         val runId = slot.runId
         val computer = follow.computer ?: return@synchronized
         if (line == null || !help.allows(SmartFeature.Progress) || follows[follow.thread] !== follow ||
             follow.slot !== slot || runNow(follow) != runId) return@synchronized
+        follow.told = told
         val last = (cached[follow.thread]?.updates ?: lines[follow.thread])?.forRun(runId)
         if (last?.line == line) return@synchronized
         val next = last?.next(line) ?: ProgressUpdates(runId, line)

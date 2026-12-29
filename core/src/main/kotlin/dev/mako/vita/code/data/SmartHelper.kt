@@ -86,6 +86,9 @@ internal open class SmartException(message: String) : Exception(message)
 /** Trying again soon would change nothing. */
 internal class SmartHopeless(message: String) : SmartException(message)
 
+/** The user switched the feature off. It may come back, so nothing is given up for good. */
+internal class SmartOff(message: String) : SmartException(message)
+
 /** The thread's own computer can't write, and the user picked none to step in. The way on is that setting. */
 internal class SmartElsewhere(message: String) : SmartException(message)
 
@@ -143,7 +146,8 @@ internal class SmartHelper(private val computers: SmartComputers, private val pr
 
     /** Has [feature] answer [prompt] on [computer]. [onText] gets the answer so far, where it can be seen to grow. */
     suspend fun write(computer: EnvironmentConnection, feature: SmartFeature, prompt: WritingPrompt, slot: ProgressSlot? = null, onText: (String) -> Unit = {}): String = turns(computer).take(feature) {
-        if (!prefs[DevicePrefs.writingHelp].on) throw SmartHopeless(sentence(R.string.core_smart_off))
+        // Asked here again, because the feature can go off while its text waits for a place.
+        if (!prefs[DevicePrefs.writingHelp].allows(feature)) throw SmartOff(sentence(R.string.core_smart_off))
         val way = computer.helpWay(feature, prefs[DevicePrefs.writingHelp]) ?: throw SmartHopeless(sentence(R.string.core_smart_no_model, computer.saved.label))
         // What nobody asked for waits until the text model is well again.
         if (way == HelpWay.TextModel && !feature.asked && pausing.holds(computer)) throw IOException(sentence(R.string.core_smart_unread))
