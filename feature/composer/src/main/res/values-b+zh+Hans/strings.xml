@@ -242,6 +242,10 @@
     <string name="composer_merge_back_to_source">向最初的会话汇报</string>
     <string name="composer_review_changes">查看更改</string>
     <string name="composer_branches_and_worktrees">分支和工作树</string>
+    <string name="composer_pr_watching">正在关注</string>
+    <string name="composer_pr_watch">关注更改</string>
+    <string name="composer_pr_stop">停止关注</string>
+    <string name="composer_pr_unlink">取消与聊天的关联</string>
     <string name="composer_link_a_pull_request">关联 PR</string>
     <string name="composer_linked">已关联</string>
     <string name="composer_commit">提交</string>

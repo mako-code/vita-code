@@ -63,11 +63,15 @@ import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.asksBeforePushing
+import dev.mako.vita.protocol.bool
+import dev.mako.vita.protocol.canWatch
+import dev.mako.vita.protocol.pulls
 import dev.mako.vita.protocol.branchName
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.quickStep
 import dev.mako.vita.protocol.review.checkoutArgument
 import dev.mako.vita.protocol.steps
+import dev.mako.vita.protocol.pullChoices
 import dev.mako.vita.protocol.str
 import java.io.IOException
 import java.util.UUID
@@ -220,6 +224,7 @@ fun GitSheet(target: GitTarget, close: () -> Unit) {
     val link by target.connection.link.collectAsStateWithLifecycle()
     val shell by target.connection.shell.collectAsStateWithLifecycle()
     val scopes by target.connection.scopes.collectAsStateWithLifecycle()
+    val config by target.connection.config.collectAsStateWithLifecycle()
     val busyMap by running.collectAsStateWithLifecycle()
     val busy = busyMap[target.key()]
     var refreshing by remember { mutableStateOf(false) }
@@ -303,12 +308,20 @@ fun GitSheet(target: GitTarget, close: () -> Unit) {
                 item("review") { PickRow(stringResource(R.string.composer_review_changes), null, false) { close(); navigator.open(Route.Review(target.connection.id, target.threadId)) } }
                 if (status?.isRepository == true) item("branches") { PickRow(stringResource(R.string.composer_branches_and_worktrees), null, false) { navigator.sheet { done -> BranchesSheet(target, done) } } }
                 item("link") { PickRow(stringResource(R.string.composer_link_a_pull_request), null, false, enabled = scopes.allow(Scope.OrchestrationOperate)) { navigator.sheet { done -> LinkPullSheet(target, done) } } }
-                val links = (thread?.pullRequests.orEmpty() + listOfNotNull(thread?.linkedPullRequest, thread?.branchPullRequest)).distinctBy { it.url }
+                val links = thread?.pullChoices.orEmpty()
                 if (links.isNotEmpty()) {
                     item("linked") { Text(stringResource(R.string.composer_linked), Vita.type.label, Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp), color = colors.muted) }
                     items(links, key = { "pull:${it.url}" }) { one ->
                         val state = one.snapshot?.let { pullState(it.state, it.isDraft) }?.ifEmpty { null }
-                        PickRow("#${one.number} ${one.snapshot?.title.orEmpty()}".trim(), listOfNotNull(state, one.repository).joinToString(" · "), false) {
+                        val canChange = config != null && link == Link.Online && scopes.allow(Scope.OrchestrationOperate) &&
+                            !one.host.isNullOrBlank() && one in thread?.pulls.orEmpty()
+                        val title = "#${one.number} ${one.snapshot?.title.orEmpty()}".trim()
+                        val watching = if (one.watch != null) stringResource(R.string.composer_pr_watching) else null
+                        PickRow(title, listOfNotNull(state, watching, one.repository).joinToString(" · "), false, trailing = if (!canChange) null else ({
+                            IconButton(Icons.More, stringResource(R.string.composer_prompt_more, title)) {
+                                navigator.sheet { done -> PullActions(target, one, done) }
+                            }
+                        })) {
                             close()
                             navigator.open(Route.PullRequest(target.connection.id, one.projectId ?: target.projectId.orEmpty(), one.repository, one.number, one.snapshot?.title.orEmpty()))
                         }
@@ -465,6 +478,49 @@ private fun BranchesSheet(target: GitTarget, close: () -> Unit) {
                 LaunchedEffect(cursor) { runCatching { listRefs(target.connection, target.cwd, cursor = cursor, local = true) }.getOrNull()?.let { refs = (refs.orEmpty() + it.refs).distinctBy { ref -> ref.name }; next = it.next } }
             }
         }
+    }
+}
+
+@Composable
+private fun PullActions(target: GitTarget, original: PullRequestLink, close: () -> Unit) {
+    val id = target.threadId ?: return
+    val host = original.host ?: return
+    val shell by target.connection.shell.collectAsStateWithLifecycle()
+    val config by target.connection.config.collectAsStateWithLifecycle()
+    val scopes by target.connection.scopes.collectAsStateWithLifecycle()
+    val link by target.connection.link.collectAsStateWithLifecycle()
+    val descriptor by target.connection.descriptor.collectAsStateWithLifecycle()
+    val canWatch = config?.capabilities?.get("threadPullRequestWatch").bool() ?: descriptor?.has("threadPullRequestWatch") ?: false
+    val thread = shell.threads[id]
+    val current = thread?.pulls?.firstOrNull {
+        it.host == host && it.repository == original.repository && it.number == original.number
+    }
+    if (thread == null || current == null) {
+        LaunchedEffect(Unit) { close() }
+        return
+    }
+    val answering = rememberAnswering(target.connection, "pull/$id/$host/${current.repository}#${current.number}")
+    val enabled = config != null && scopes.allow(Scope.OrchestrationOperate) && link == Link.Online && answering.busy == null
+    fun change(action: String, watching: Boolean? = null) = answering.run(action) {
+        target.connection.dispatch("thread.pull-request.$action") {
+            put("threadId", id)
+            put("host", host)
+            put("repository", current.repository)
+            put("number", current.number)
+            if (watching != null) put("watching", watching)
+        }
+        close()
+    }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
+        Text("${current.repository} #${current.number}", Vita.type.title, Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+        if (canWatch && thread.canWatch(current)) {
+            val watched = current.watch != null
+            PickRow(stringResource(if (watched) R.string.composer_pr_stop else R.string.composer_pr_watch), null, false,
+                enabled = enabled, icon = if (watched) Icons.EyeOff else Icons.Eye) { change("watch", !watched) }
+        }
+        PickRow(stringResource(R.string.composer_pr_unlink), null, false, enabled = enabled, icon = Icons.Remove) { change("unlink") }
+        if (answering.busy != null) Box(Modifier.padding(12.dp)) { Dots() }
+        answering.problem?.let { Text(it, Vita.type.small, Modifier.padding(horizontal = 24.dp), color = Vita.colors.rose) }
     }
 }
 

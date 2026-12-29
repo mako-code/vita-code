@@ -148,7 +148,12 @@ data class PullRequestLink(
     val host: String? = null,
     val linkedAt: Millis? = null,
     val stack: PullRequestStack? = null,
+    val watch: PullRequestWatch? = null,
 )
+
+/** Only the active watch belongs here. An ended watch is history. */
+@Serializable
+data class PullRequestWatch(val until: String? = null)
 
 /** An issue linked to a thread, as the tracker named it at that time. */
 @Serializable

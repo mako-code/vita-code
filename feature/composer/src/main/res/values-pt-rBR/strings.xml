@@ -256,6 +256,10 @@
     <string name="composer_merge_back_to_source">Relatar à primeira thread</string>
     <string name="composer_review_changes">Ver alterações</string>
     <string name="composer_branches_and_worktrees">Branches e worktrees</string>
+    <string name="composer_pr_watching">Acompanhando</string>
+    <string name="composer_pr_watch">Acompanhar alterações</string>
+    <string name="composer_pr_stop">Parar de acompanhar</string>
+    <string name="composer_pr_unlink">Desvincular da conversa</string>
     <string name="composer_link_a_pull_request">Vincular um pull request</string>
     <string name="composer_linked">Vinculado</string>
     <string name="composer_commit">Fazer commit</string>

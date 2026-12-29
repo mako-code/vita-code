@@ -321,6 +321,10 @@
     <string name="composer_merge_back_to_source">Report back to the first thread</string>
     <string name="composer_review_changes">Show changes</string>
     <string name="composer_branches_and_worktrees">Branches and worktrees</string>
+    <string name="composer_pr_watching">Watching</string>
+    <string name="composer_pr_watch">Watch for changes</string>
+    <string name="composer_pr_stop">Stop watching</string>
+    <string name="composer_pr_unlink">Unlink from chat</string>
     <string name="composer_link_a_pull_request">Link a pull request</string>
     <string name="composer_linked">Linked</string>
     <string name="composer_commit">Commit</string>

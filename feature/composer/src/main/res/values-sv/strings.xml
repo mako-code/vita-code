@@ -249,6 +249,10 @@
     <string name="composer_merge_back_to_source">Rapportera till den första tråden</string>
     <string name="composer_review_changes">Visa ändringar</string>
     <string name="composer_branches_and_worktrees">Grenar och worktrees</string>
+    <string name="composer_pr_watching">Bevakas</string>
+    <string name="composer_pr_watch">Bevaka ändringar</string>
+    <string name="composer_pr_stop">Sluta bevaka</string>
+    <string name="composer_pr_unlink">Koppla bort från chatten</string>
     <string name="composer_link_a_pull_request">Länka en pull request</string>
     <string name="composer_linked">Länkad</string>
     <string name="composer_commit">Committa</string>

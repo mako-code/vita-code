@@ -249,6 +249,10 @@
     <string name="composer_merge_back_to_source">Dem ersten Thread berichten</string>
     <string name="composer_review_changes">Änderungen zeigen</string>
     <string name="composer_branches_and_worktrees">Branches und Worktrees</string>
+    <string name="composer_pr_watching">Beobachtet</string>
+    <string name="composer_pr_watch">Änderungen beobachten</string>
+    <string name="composer_pr_stop">Beobachtung beenden</string>
+    <string name="composer_pr_unlink">Verknüpfung mit Chat aufheben</string>
     <string name="composer_link_a_pull_request">Pull Request verknüpfen</string>
     <string name="composer_linked">Verknüpft</string>
     <string name="composer_commit">Committen</string>
