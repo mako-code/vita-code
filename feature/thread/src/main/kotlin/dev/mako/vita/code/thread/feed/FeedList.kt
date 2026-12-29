@@ -336,8 +336,9 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
                         val moves = loose && !still
                         // The list has to know a row that stands all the same, or it would come in from the edge once it may move.
                         val stands = moves && passes && (index >= newest.at || line.key == LiveActivityRowId)
-                        // The steps of a turn that ends go fast: what is left of them for a moment below the last answer must not read like a part of it.
-                        val goes: FiniteAnimationSpec<Float> = if (folding && !moving) tween(90) else Springs.settle()
+                        // A fading step can peek out below the final reply and look like part of it.
+                        // Remove collapsed steps immediately. The summary and reply still move together.
+                        val goes: FiniteAnimationSpec<Float>? = if (folding && !moving) null else Springs.settle()
                         val reply = ends?.replyFor(line, index)
                         val motion = when {
                             !moves -> Modifier

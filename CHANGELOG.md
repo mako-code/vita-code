@@ -8,6 +8,7 @@
 - Choose colors separately for your messages and agent replies in **Settings → Chat → Reading**. Use **Match wave** to follow your wave color or **Custom** for a fixed color.
 - Open **Gallery** from the navigation bar. Return to your place when you reopen it.
 - Keep Home rows steady as progress and summaries change. Keep your place in long chats when the composer opens.
+- Earlier steps no longer flash below the final reply when a turn ends.
 - See a moving wave while a conversation is being summarized. It settles into a divider with token counts when available. Manual summaries and retries use the account you selected.
 - Keep password fields and buttons above the keyboard. Revealed passwords are hidden again when you leave the app.
 - Preserve unsent drafts when moving between checkouts or installing an update. Recheck the connection after a network change and avoid loading extra pages of settled chats on reconnect.

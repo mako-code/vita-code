@@ -96,8 +96,11 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
             marks == 4
         }
         val texts = nodes.filter { node -> node.says().isNotBlank() && node.up { it.id == list.id } != null }
+        // Read the bounds in this frame, including the moving parent's offset.
+        // positionInRoot can still cache the final position of a newly placed
+        // timestamp and make us sample the reply's pixels in its place.
         val words = texts.mapNotNull { node ->
-            val (x, y) = node.positionInRoot
+            val (x, y) = node.boundsInRoot.topLeft
             val left = x.roundToInt().coerceAtLeast(0); val top = y.roundToInt()
             if (top < from || top + node.size.height > until || left + node.size.width > wide || node.size.width < 8) return@mapNotNull null
             sample(node.says(), left, top, node.size.width, node.size.height)
@@ -105,7 +108,7 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
         val said = texts.lastOrNull { it.says().startsWith(answer) }
         val under = said?.let { it.positionInRoot.y + it.size.height }
         val tail = nodes.lastOrNull { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { name -> name == "Copy answer" } }?.let { node ->
-            val (x, y) = node.positionInRoot; val at = y.roundToInt()
+            val (x, y) = node.boundsInRoot.topLeft; val at = y.roundToInt()
             if (under == null || at < from || at + node.size.height > until) null
             else (y - under) to sample("Copy", x.roundToInt(), at, node.size.width, node.size.height)
         }
@@ -113,7 +116,7 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
     }
 
     /** What is wrong, one line for each kind. */
-    fun wrong(): List<String> {
+    fun wrong(checkMotion: Boolean): List<String> {
         val rest = shots.last()
         val out = ArrayList<String>()
         val least = minOf(shots.first().inked, rest.inked)
@@ -142,6 +145,16 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
             }
         }
         if (over.isNotEmpty()) out += "words over words in ${over.map { it.first }.distinct().size} pictures (${over.first().first} to ${over.last().first}): ${over.first().second}, ${over.maxBy { it.second.substringAfterLast(' ').toInt() }.second}"
+        // A readable reply should travel with the fold. A snap can look correct at
+        // either endpoint and still skip the entire transition between them.
+        val start = shots.first().answer
+        val end = rest.answer
+        if (checkMotion && start != null && end != null && start - end > 24 * dp) {
+            val middle = (start + end) / 2
+            if (shots.none { it.answer != null && abs(it.answer - middle) < (start - end) / 4 }) {
+                out += "the reply jumped from $start to $end"
+            }
+        }
         // The line under the answer, with copy and the time.
         val apart = shots.withIndex().filter { (_, shot) -> shot.tail != null && rest.tail != null && abs(shot.tail.first - rest.tail.first) > 12 && there(shot.tail.second, rest.tail.second) >= Seen }
         if (apart.isNotEmpty()) out += "the line under the answer stands away from it in ${apart.size} pictures, by ${apart.maxOf { abs(it.value.tail!!.first - rest.tail!!.first) }.toInt()}"
@@ -218,7 +231,7 @@ abstract class TurnEnds {
     internal fun ends(ways: List<Way>, still: Boolean = false) = StandInMac().use { mac ->
         if (still) Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         val wrong = ArrayList<String>()
-        with(Phone()) {
+        withTestPhone {
             val host = join(mac)
             for ((round, way) in ways.withIndex()) {
                 val ago = way.clock?.let { Duration.between(LocalDate.now().atTime(it).atZone(ZoneId.systemDefault()), ZonedDateTime.now()).toMillis() } ?: 1_800_000
@@ -246,14 +259,13 @@ abstract class TurnEnds {
                     ending.picture.recycle()
                     eye.close()
                 }
-                val found = ending.wrong()
+                val found = ending.wrong(checkMotion = !still && way.pace > 0 && way.up == 0)
                 println("ENDS ${way.name}${if (still) " still" else ""}: ${if (found.isEmpty()) "right" else found.joinToString("; ")} | ${ending.tells()}")
                 found.forEach { wrong += "${way.name}: $it" }
                 keyboard(0)
                 back(0)
                 animate(1_100)
             }
-            end()
         }
         assertEquals("${wrong.size} wrong\n${wrong.joinToString("\n")}\n", 0, wrong.size)
     }
