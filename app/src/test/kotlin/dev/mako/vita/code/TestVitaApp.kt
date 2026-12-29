@@ -20,6 +20,7 @@ import dev.mako.vita.code.watch.WatchService
 import dev.mako.vita.protocol.Twice
 import java.time.Duration
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -113,26 +114,31 @@ class TestVitaApp : VitaApp() {
 /** Let jobs that need the main thread release resources before Robolectric discards its looper. */
 internal fun VitaApp.endWork() {
     val job = scope.coroutineContext.job
-    // A window's effects finish independently of the application job. In particular,
-    // a chat can still be writing its final snapshot when the activity is destroyed.
-    val windows = Recomposer.runningRecomposers
-    if (job.isCompleted && windows.value.isEmpty()) return
     scope.cancel()
+    awaitWindowCleanup(job)
+}
+
+// A window's effects finish independently of the application job. In particular,
+// a chat can still be writing its final snapshot when the activity is destroyed.
+private fun awaitWindowCleanup(job: Job? = null) {
+    val windows = Recomposer.runningRecomposers
+    fun done() = job?.isCompleted != false && windows.value.isEmpty()
+    if (done()) return
     val main = shadowOf(Looper.getMainLooper())
     val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
     do {
         main.idleFor(Duration.ofMillis(240))
-        if (job.isCompleted && windows.value.isEmpty()) break
+        if (done()) break
         runBlocking {
             withTimeoutOrNull(2) {
-                job.join()
+                job?.join()
                 windows.first { it.isEmpty() }
             }
         }
-    } while ((!job.isCompleted || windows.value.isNotEmpty()) && System.nanoTime() < deadline)
+    } while (!done() && System.nanoTime() < deadline)
     main.idle()
     check(windows.value.isEmpty()) { "${windows.value.size} Compose windows outlived their test" }
-    check(job.isCompleted) { "Application work outlived its test: ${job.children.toList()}" }
+    if (job != null) check(job.isCompleted) { "Application work outlived its test: ${job.children.toList()}" }
 }
 
 /** A plain Application has no TestVitaApp lifecycle callbacks. Close its activity on the same
@@ -144,6 +150,6 @@ internal fun withTestActivity(block: (ComponentActivity) -> Unit) = withTestWind
         Robolectric.buildActivity(ComponentActivity::class.java).use { block(it.setup().get()) }
     } finally {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(240))
+        awaitWindowCleanup()
     }
-    check(Recomposer.runningRecomposers.value.isEmpty()) { "A test window is still running" }
 }

@@ -83,7 +83,10 @@ fun WorkflowOpening(host: ThreadHost, item: TurnItem, modifier: Modifier = Modif
     val type = Vita.type
     Column(modifier.fillMaxWidth().padding(vertical = 12.dp).animateContentSize(Springs.spatial())) {
         Column(Modifier.semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(say(R.string.thread_workflow_started), type.small, color = colors.muted)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(say(R.string.thread_workflow_started), type.small, Modifier.weight(1f), color = colors.muted)
+                ChatTime(item.startedAt ?: item.updatedAt, clockOnly = true)
+            }
             Text(headline.title, type.title, maxLines = 2)
             headline.description?.let { Text(it, type.body, color = colors.muted) }
             headline.agents?.let { Text(it, type.small.copy(fontFeatureSettings = "tnum"), color = colors.muted) }

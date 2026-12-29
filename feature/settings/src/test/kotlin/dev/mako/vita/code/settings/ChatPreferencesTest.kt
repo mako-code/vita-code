@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import androidx.compose.ui.semantics.SemanticsActions
 import dev.mako.vita.code.data.BubbleSource
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HelpEffort
@@ -46,6 +47,43 @@ class ChatPreferencesTest {
     }
 
     private fun open(page: String, more: dev.mako.vita.code.data.Graph.() -> Unit = {}) = ToolStage("/$page", tool, more = more).also { stage = it }
+
+    @Test fun `bubble choices stay below their label during a reversal and close with their switch`() = with(open(SettingsPages.Chat)) {
+        fun press(name: String) = checkNotNull(row(name)).config[SemanticsActions.OnClick].action!!.invoke()
+        fun checkFrames(label: String, frames: Int) = repeat(frames) { frame ->
+            page.frame()
+            val choices = row("Custom") ?: return@repeat
+            val bottom = checkNotNull(row(label)).boundsInRoot.bottom
+            val top = choices.positionInRoot.y
+            val gap = (top - bottom) / page.root.resources.displayMetrics.density
+            assertTrue("$label at frame $frame, gap $gap dp", gap >= 9.5f)
+        }
+        val mine = "Your bubble color"
+        val reply = "Agent bubble color"
+        touch("Chat bubbles")
+        press(mine)
+        checkFrames(mine, 6)
+        press(mine)
+        checkFrames(mine, 3)
+        press(mine)
+        checkFrames(mine, 40)
+        assertNotNull(row("Match wave"))
+        if (System.getenv("VITA_PICTURES") != null) {
+            page.shot("settings-sent-palette", checkNotNull(row(reply)).boundsInRoot.bottom.toInt())
+        }
+        press(mine)
+        checkFrames(mine, 40)
+        assertNull(row("Custom"))
+        touch("Chat bubbles")
+        touch(reply)
+        touch("Custom")
+        press("Chat bubbles")
+        checkFrames(reply, 45)
+        assertNull(row("Custom"))
+        touch("Chat bubbles")
+        assertNull("turning replies back on keeps the editor closed", row("Custom"))
+        assertEquals(BubbleSource.Custom, page.graph.prefs[DevicePrefs.bubbleColors].reply.source)
+    }
 
     @Test fun `a custom hex color stays on its side when replies are switched off and back on`() = with(open(SettingsPages.Chat)) {
         fun choices() = page.graph.prefs[DevicePrefs.bubbleColors]

@@ -52,18 +52,21 @@ class TimelineTest {
             stage.show(Script.shell(), Script.working().apply { say("The list is smooth now, and I'm checking it once more."); ran("adb shell true", "Look again") }.state())
             assertTrue("What came before the agent's words is over", stage.steps.all { it.rail.going == Going.Over })
 
-            stage.show(Script.shell(), Script.finished().state())
+            val finished = Script.finished().state()
+            stage.show(Script.shell(), finished)
             assertEquals(listOf(3), stage.lines().filterIsInstance<Line.Woken>().map { it.count })
             assertTrue(stage.sees("3 agents finished"))
             assertTrue(stage.words().none { it.startsWith("Subagent") || it == "Background activity updated" || "1ms" in it })
             stage.tap("3 agents finished")
             val names = listOf("Menus and rows", "The one bar", "Strands")
             if (stage.sees("Jump to latest")) stage.tap("Jump to latest")
-            val cards = stage.words().zipWithNext()
-            names.forEach { name -> assertTrue("$name in $cards", (name to "Completed") in cards) }
+            names.forEach { name ->
+                val notice = finished.items.single { it.summary == "Subagent $name finished" }
+                assertEquals(listOf(name, timeLabel(requireNotNull(notice.startedAt), clockOnly = true), "Completed"), stage.told(name).first)
+            }
 
             stage.show(Script.shell(), Script.finished(quiet = false).apply { turn(null); told("Subagent A finished"); told("Subagent B failed", outcome = "failed"); told("Subagent C finished"); done() }.state())
-            assertTrue("One that failed speaks for itself", ("B" to "Failed") in stage.words().zipWithNext())
+            assertTrue("One that failed speaks for itself", "Failed" in stage.told("B").first)
         } finally {
             stage.end()
         }

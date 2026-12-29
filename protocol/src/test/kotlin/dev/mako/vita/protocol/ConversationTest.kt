@@ -120,11 +120,20 @@ class ConversationTest {
     }
 
     @Test
-    fun `an opened group stays open when a setting hides its first step`() {
+    fun `hiding the first step keeps the group open and moves the clock to the first visible call`() {
         val hides = FeedDisplay(ToolCallVisibility.hideSuccessful, openGroups = setOf("work-group:local:t:a"))
-        fun opened(first: String) = shown(state(asked("u", 1), command("a", 2, "ls", first), command("b", 3, "npm test"), command("c", 4, "vp check")), display = hides).filterIsInstance<FeedEntry.Toggle>().single().expanded
-        assertTrue(opened("running"))
-        assertTrue(opened("completed"))
+        fun group(first: String) = shown(state(
+            asked("u", 1),
+            command("a", 2, "ls", first).copy(startedAt = 1_100),
+            command("b", 3, "npm test").copy(startedAt = 1_200),
+            command("c", 4, "vp check").copy(startedAt = 1_300),
+        ), display = hides).filterIsInstance<FeedEntry.Toggle>().single()
+        val before = group("running")
+        val after = group("completed")
+        assertTrue(before.expanded)
+        assertTrue(after.expanded)
+        assertEquals(1_100L, before.createdAt)
+        assertEquals(1_200L, after.createdAt)
     }
 
     @Test

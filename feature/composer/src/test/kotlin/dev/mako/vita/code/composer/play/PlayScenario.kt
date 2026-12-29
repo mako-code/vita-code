@@ -79,13 +79,28 @@ internal class PlayTakesNothingTest : PlayStage() {
 
 internal class PlayOpensTest : PlayStage() {
     @Test
-    fun `a box that opens with everything chosen is there at once`() = with(stage) {
+    fun `the pet stays over the same buttons when a message fills its side of the box`() = with(stage) {
         graph.prefs[PlayPrefs.pet] = Pet.Soot
         graph.prefs[PlayPrefs.snow] = true
         graph.prefs[PlayPrefs.celebrations] = Celebrations.Full
         box()
         assertTrue("the page is still there", sees("I change it to round once."))
-        assertTrue(beside!!.wide > 0f)
+        val bar = requireNotNull(beside)
+        val density = window().resources.displayMetrics.density
+        val home = place(Pet.Soot.title)
+        assertTrue(home.left > bar.bar + bar.wide / 2)
+        // A right-aligned bubble leaves a large gap to its left.
+        bar.from = bar.bar
+        bar.to = bar.bar + bar.wide * 0.55f
+        bar.line = 48f * density
+        bar.gap = 24f * density
+        turn(1_200)
+        val peek = place(Pet.Soot.title)
+        assertEquals("the tap target follows the pet down, never across", home.center.x, peek.center.x, 1f)
+        assertTrue("there is only room to peek", peek.height in 1f..<home.height)
+        bar.gap = 90f * density
+        turn(1_200)
+        assertEquals(home, place(Pet.Soot.title))
     }
 }
 

@@ -50,19 +50,20 @@ internal sealed interface Line {
     /** Files that came with an answer. */
     data class Files(override val key: String, val attachments: List<Attachment>) : Line
 
-    /** What can be done with a finished answer. */
-    data class Actions(
+    /** One timestamp per message, after its last block or attachment. Buttons can appear in the same row. */
+    data class ReplyFooter(
         override val key: String,
         val messageId: String,
         val itemId: String,
         val runId: String?,
         val at: Long,
-        /** Words the agent sent on purpose. They can only be copied. */
-        val sentOnly: Boolean,
-        val canFork: Boolean,
-        val failed: Boolean,
+        val buttons: Buttons = Buttons.None,
+        val canFork: Boolean = false,
+        val failed: Boolean = false,
         val results: TurnResults? = null,
-    ) : Line
+    ) : Line {
+        enum class Buttons { None, Copy, All }
+    }
 
     /** A template the agent made, ready to be used. */
     data class Template(override val key: String, val messageId: String, val template: ArtifactTemplate) : Line
@@ -73,7 +74,7 @@ internal sealed interface Line {
     /** A fork gave back what it knows, and the next message takes it along. */
     data class Merged(override val key: String) : Line
 
-    data class PlanActions(override val key: String, val itemId: String) : Line
+    data class PlanActions(override val key: String, val itemId: String, val at: Long, val streaming: Boolean) : Line
     data class Steps(override val key: String, val plan: TaskList, val live: Boolean) : Line
 
     /** Something the user, or something in the user's place, sent. */
@@ -217,7 +218,7 @@ internal data class FeedView(
         is Line.Files -> with(line.key.removeSuffix(":files"))
         is Line.PlanActions -> with(line.itemId)
         is Line.Steps -> of(line.plan.runId)
-        is Line.Actions -> of(line.runId)
+        is Line.ReplyFooter -> of(line.runId)
         is Line.Step -> of(line.activity.runId)
         is Line.Inspections -> of(line.members.first().runId)
         // What followed a message into the running turn folds its work apart from the rest.

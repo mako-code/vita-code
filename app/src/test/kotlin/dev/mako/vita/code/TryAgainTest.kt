@@ -98,7 +98,10 @@ class TryAgainPlainTest : TryAgain() {
         again(); again(); turn(300)
         wentAgain(mac); turn(1_500); assertEquals("once, however often it is touched", listOf("checkpoint.rollback", "message.dispatch"), mac.order())
         assertEquals("quick", mac.asked("message.dispatch").single()["modelSelection"].obj()?.get("model").str())
-        until("the new answer") { sees("Now it is.") }; assertTrue(sees("The first is faster."))
+        until("the new answer") { sees("Now it is.") }
+        // The picture and document can put the first reply just above the viewport.
+        scroll(-1_800f)
+        until("the first reply is still in the conversation") { sees("The first is faster.") }
     }
 }
 

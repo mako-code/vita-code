@@ -489,15 +489,24 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                     val item = entry.item
                     val answer = item != null && !entry.streaming && entry.runId != active && (entry.runId == null || answers[entry.runId] == entry.id)
                     val offered = entry.id == newest || everyAction || entry.id in opened.answers || entry.runId in failed
-                    lines += reply(replies, entry.id, entry.text, !entry.streaming, options, entry.item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
+                    val content = reply(replies, entry.id, entry.text, !entry.streaming, options, item?.mediaSizes, leads = answer, offers = answer && entry.id != newest && !everyAction)
+                    lines += content
                     if (entry.attachments.isNotEmpty()) lines += Line.Files("${entry.id}:files", entry.attachments)
+                    val key = "${entry.id}:actions"
+                    // A stream's updatedAt changes with every chunk. Keep its time when the buttons appear.
+                    val at = entry.createdAt.takeIf { it > 0 } ?: entry.updatedAt
                     if (item != null && answer && offered) {
-                        lines += Line.Actions("${entry.id}:actions", entry.id, item.id, entry.runId, entry.updatedAt, false, state.canForkFrom(item), entry.runId in failed, results[entry.runId]?.takeIf { it.visible })
+                        val failedAnswer = entry.runId in failed
+                        lines += Line.ReplyFooter(key, entry.id, item.id, entry.runId,
+                            if (failedAnswer) entry.updatedAt else at, Line.ReplyFooter.Buttons.All,
+                            state.canForkFrom(item), failedAnswer, results[entry.runId]?.takeIf { it.visible })
+                    } else if (at > 0 && (content.isNotEmpty() || entry.attachments.isNotEmpty())) {
+                        lines += Line.ReplyFooter(key, entry.id, item?.id ?: entry.id, entry.runId, at)
                     }
                 }
                 entry is FeedEntry.Sent -> {
                     lines += reply(replies, entry.id, entry.text, true, options, null)
-                    lines += Line.Actions("${entry.id}:actions", entry.id, entry.itemId, entry.runId, entry.createdAt, true, canFork = false, failed = false)
+                    lines += Line.ReplyFooter("${entry.id}:actions", entry.id, entry.itemId, entry.runId, entry.createdAt, Line.ReplyFooter.Buttons.Copy)
                 }
                 entry is FeedEntry.Fold -> {
                     // The dock tells the time of what runs, and how many agents there are.
@@ -513,8 +522,9 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 }
                 entry is FeedEntry.Group && entry.single?.item?.type == "proposed_plan" -> {
                     val item = entry.first.item
-                    lines += reply(replies, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
-                    if (!item.streaming) lines += Line.PlanActions("${item.id}:plan", item.id)
+                    val content = reply(replies, item.id, item.markdown.orEmpty(), !item.streaming, options, null)
+                    lines += content
+                    if (content.isNotEmpty() || !item.streaming) lines += Line.PlanActions("${item.id}:plan", item.id, entry.createdAt, item.streaming)
                 }
                 entry is FeedEntry.Group && entry.isAgents -> {
                     entry.activities.forEach { step ->
@@ -788,7 +798,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             is Line.Pictures -> line.messageId == entryId
             is Line.Template -> line.messageId == entryId
             is Line.Sent -> line.message.id == entryId || line.message.item?.id == entryId
-            is Line.Actions -> line.itemId == entryId || line.messageId == entryId
+            is Line.ReplyFooter -> line.itemId == entryId || line.messageId == entryId
             is Line.Step -> line.activity.item.id == entryId
             is Line.Entry -> (line.entry as? FeedEntry.Group)?.activities?.any { it.item.id == entryId || it.item.requestId == entryId } == true
             else -> false

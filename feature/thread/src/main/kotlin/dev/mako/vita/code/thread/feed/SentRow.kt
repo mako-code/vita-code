@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.core.R as CoreR
@@ -46,7 +47,6 @@ import dev.mako.vita.code.ui.dock.LocalLift
 import dev.mako.vita.code.ui.dock.catchesWords
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Menu
-import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
@@ -152,7 +152,8 @@ internal fun Line.Sent.hides(at: Int): Boolean = when (attribution) {
 internal fun SentRow(host: ThreadHost, line: Line.Sent, open: Boolean, found: List<MdMark>, onToggle: () -> Unit, turns: TurnActs, modifier: Modifier) {
     when {
         line.opening -> WorkflowOpening(host, line.message.item!!, modifier.padding(horizontal = 24.dp))
-        line.message.asksToCompact -> Aside(if (line.pending != null) say(R.string.thread_compacting) else say(R.string.thread_asked_to_compact_the_context), modifier)
+        line.message.asksToCompact -> if (line.pending != null) Aside(say(R.string.thread_compacting), modifier)
+            else TimedAside(say(R.string.thread_asked_to_compact_the_context), line.message.createdAt, modifier)
         line.attribution == MessageAttribution.Agent -> FromElsewhere(host, line, open, found, onToggle, turns, modifier)
         line.attribution == MessageAttribution.Automation -> FromElsewhere(host, line, open, found, onToggle, turns, modifier)
         else -> Bubble(host, line, open, found, onToggle, turns, modifier)
@@ -215,14 +216,17 @@ private fun Below(host: ThreadHost, line: Line.Sent, origin: Origin, turns: Turn
     val delivery = messageDelivery(line.message)
     val unread = delivery == MessageDelivery.Unread
     val lost = delivery == MessageDelivery.Failed || delivery == MessageDelivery.Cancelled
-    if (line.joinsNext && pending == null && !unread && !lost) return
     Row(Modifier.startsLast(LocalLastWords.current, 1), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        val words = when {
+        val status = when {
             pending != null -> if (pending.waiting) say(R.string.thread_waiting_for, host.machine) else if (pending.sending) say(R.string.thread_sending) else say(R.string.thread_pending)
             unread -> say(R.string.thread_steer_waiting_to_be_read)
-            else -> listOfNotNull(line.guest, say(R.string.thread_sent_by_t3_code).takeIf { line.attribution == MessageAttribution.Server }, say(R.string.thread_steer).takeIf { steer }, timeLabel(line.message.createdAt)).joinToString(" · ")
+            else -> listOfNotNull(line.guest, say(R.string.thread_sent_by_t3_code).takeIf { line.attribution == MessageAttribution.Server }, say(R.string.thread_steer).takeIf { steer }).joinToString(" · ").ifEmpty { null }
         }
-        Text(words, Vita.type.small, Modifier.padding(start = 12.dp, end = if (lost) 0.dp else 4.dp), color = colors.faint, maxLines = 1)
+        // A pending draft has a local queue time but no sent time yet.
+        val time = if (pending == null) rememberChatTime(line.message.createdAt) else null
+        val words = listOfNotNull(status, time).joinToString(" · ")
+        Text(words, Vita.type.small.copy(fontFeatureSettings = "tnum", textAlign = TextAlign.End), Modifier.weight(1f, fill = false)
+            .padding(start = 12.dp, end = if (lost) 0.dp else 4.dp), color = colors.faint, maxLines = 2)
         if (lost) Lost(delivery, Modifier.padding(start = 6.dp, end = 4.dp))
         // On its way up what stands beside the message passes Send, right under a second tap.
         val landed = LocalLift.current.flying != line.message.id
@@ -303,8 +307,7 @@ private fun ThreadHost.messageMenu(line: Line.Sent, from: Origin, turns: TurnAct
     val said = plain(text)
     val records = message.context?.get("records").arr().orEmpty().mapNotNull { it.obj() }
     val point = if (line.pending == null && may(Scope.OrchestrationOperate)) states.value.rewindBefore(message.id) else null
-    val time = timeLabel(message.createdAt)
-    val head = MenuHead(said.trim().lineSequence().first().ifEmpty { time }, aside = { Text(time, Vita.type.small, color = Vita.colors.faint) })
+    val head = chatMenuHead(said.trim().lineSequence().first(), message.createdAt.takeIf { line.pending == null })
     val use = listOfNotNull(
         line.pending?.takeIf { !it.sending }?.let { Act(say(R.string.thread_edit), icon = Icons.Rename) { recall(it) } },
         Act(say(R.string.thread_copy), icon = Icons.Copy, done = say(R.string.thread_copied)) {
@@ -347,7 +350,10 @@ private fun FromElsewhere(host: ThreadHost, line: Line.Sent, open: Boolean, foun
                 .heightIn(min = 48.dp).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
-            Text(name, Vita.type.label, maxLines = 1)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(name, Vita.type.label, Modifier.weight(1f), maxLines = 1)
+                ChatTime(line.message.createdAt, clockOnly = true)
+            }
             messageDelivery(line.message).takeIf { it == MessageDelivery.Failed || it == MessageDelivery.Cancelled }?.let { Lost(it, Modifier) }
             if (!open) Text(first, Vita.type.small, color = colors.muted, maxLines = 1)
         }

@@ -8,6 +8,9 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import dev.mako.vita.code.testing.StandInMac
 import java.nio.ByteOrder
 import java.nio.IntBuffer
@@ -31,8 +34,14 @@ import org.robolectric.annotation.GraphicsMode
  * fade as pictures of themselves, and in software there is nothing of them.
  */
 internal class Ending(private val phone: Phone, /** For somebody who is further up the page goes dark over a longer way. */ private val up: Boolean) {
+    // At 11:15 the sent time and tool time can have identical bounds but a one-pixel difference
+    // in the first digit. Right-aligned text rounds the remaining fractional space at the start.
+    private data class Label(val text: String, val size: IntSize, val alignment: TextAlign)
+
     /** Only the green channel is compared. A frame needs one byte per sample, not four. */
-    private class Words(val says: String, val top: Int, val wide: Int, val tall: Int, val points: ByteArray) {
+    private class Words(val id: Int, val label: Label, val left: Int, val top: Int, val points: ByteArray) {
+        val wide get() = label.size.width
+        val tall get() = label.size.height
         operator fun get(i: Int) = points[i].toInt() and 255
     }
     private class Shot(val inked: Int, val words: List<Words>, val answer: Float?, /** How far below the answer the line with copy and the time is, and what is seen there. */ val tail: Pair<Float, Words>?, val row: Float?, /** Where the sent message is, in sight or not. */ val sent: Float?)
@@ -46,11 +55,14 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
     // little-endian hosts it is already in bits 8..15, even before conversion.
     private val packed = if (ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN && picture.rowBytes == 4 * root.width) IntBuffer.wrap(pixels) else null
     private var scratch = ByteArray(0)
-    private val lastInk = HashMap<String, ByteArray>()
+    private val lastInk = HashMap<Int, ByteArray>()
+    private val layout = ArrayList<TextLayoutResult>(1)
 
     // Keep every sample and its position, but share the immutable pixels of still text.
     // Even when a line moves, its contents can be identical for all 120 frames.
-    private fun sample(text: String, left: Int, top: Int, width: Int, height: Int): Words {
+    private fun sample(node: SemanticsNode, text: String, left: Int, top: Int): Words {
+        val width = node.size.width
+        val height = node.size.height
         val count = width * height
         if (scratch.size < count) scratch = ByteArray(count)
         val buffer = scratch
@@ -60,9 +72,12 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
             val start = y * stride + left
             for (i in start until start + width) buffer[at++] = (pixels[i] ushr 8).toByte()
         }
-        val samples = lastInk[text]?.takeIf { it.size == count && java.util.Arrays.equals(it, 0, count, buffer, 0, count) }
-            ?: buffer.copyOf(count).also { lastInk[text] = it }
-        return Words(text, top, width, height, samples)
+        val samples = lastInk[node.id]?.takeIf { it.size == count && java.util.Arrays.equals(it, 0, count, buffer, 0, count) }
+            ?: buffer.copyOf(count).also { lastInk[node.id] = it }
+        layout.clear()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layout)
+        val alignment = layout.firstOrNull()?.layoutInput?.style?.textAlign ?: TextAlign.Unspecified
+        return Words(node.id, Label(text, node.size, alignment), left, top, samples)
     }
     private var ground = 0
     private var high = 0
@@ -103,14 +118,14 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
             val (x, y) = node.boundsInRoot.topLeft
             val left = x.roundToInt().coerceAtLeast(0); val top = y.roundToInt()
             if (top < from || top + node.size.height > until || left + node.size.width > wide || node.size.width < 8) return@mapNotNull null
-            sample(node.says(), left, top, node.size.width, node.size.height)
+            sample(node, node.says(), left, top)
         }
         val said = texts.lastOrNull { it.says().startsWith(answer) }
         val under = said?.let { it.positionInRoot.y + it.size.height }
         val tail = nodes.lastOrNull { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { name -> name == "Copy answer" } }?.let { node ->
             val (x, y) = node.boundsInRoot.topLeft; val at = y.roundToInt()
             if (under == null || at < from || at + node.size.height > until) null
-            else (y - under) to sample("Copy", x.roundToInt(), at, node.size.width, node.size.height)
+            else (y - under) to sample(node, "Copy", x.roundToInt(), at)
         }
         shots += Shot(inked, words, said?.positionInRoot?.y?.takeIf { it < until }, tail, texts.lastOrNull { it.says().startsWith("Worked for") }?.positionInRoot?.y, texts.lastOrNull { it.says().startsWith("s1 ") }?.positionInRoot?.y)
     }
@@ -124,12 +139,17 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
         if (bare.isNotEmpty()) out += "next to nothing on the page in ${bare.size} pictures (${bare.first().index} to ${bare.last().index}), ${bare.minOf { it.value.inked }} lines of $least"
         // Each text looks as at rest, more or less there, with nothing else in it.
         val over = ArrayList<Pair<Int, String>>()
-        // The first with its words and its size, as in the order they were drawn.
-        val rests = HashMap<Triple<String, Int, Int>, Words>()
-        rest.words.forEach { rests.putIfAbsent(Triple(it.says, it.wide, it.tall), it) }
+        // A message, a call and a reply can show the same minute. For text present
+        // at rest, compare the same node. A call folded away has its own clock in
+        // the opening frame. Text that only existed mid-stream has no settled sample.
+        val references = rest.words.groupBy { it.label }
+        val before = shots.first().words.associateBy { it.id }
         shots.forEachIndexed { at, shot ->
             for (one in shot.words) {
-                val still = rests[Triple(one.says, one.wide, one.tall)] ?: continue
+                val candidates = references[one.label] ?: continue
+                val still = candidates.firstOrNull { it.id == one.id }
+                    ?: before[one.id]?.takeIf { it.label == one.label }
+                    ?: candidates.minBy { abs(it.left - one.left) }
                 // All of it is there and nothing else, point by point. That is most pictures, and measuring them again would find no difference.
                 if (one.points.contentEquals(still.points)) continue
                 val there = there(one, still)
@@ -141,7 +161,7 @@ internal class Ending(private val phone: Phone, /** For somebody who is further 
                     for (y in by * Side until (by + 1) * Side) for (x in bx * Side until (bx + 1) * Side) { val i = y * one.wide + x; off += (one[i] - ground) - there * (still[i] - ground) }
                     most = maxOf(most, abs(off) / (Side * Side))
                 }
-                if (most > Foreign) over += at to "“${one.says.take(16)}” at ${one.top} by ${most.roundToInt()}"
+                if (most > Foreign) over += at to "“${one.label.text.take(16)}” at ${one.top} by ${most.roundToInt()}"
             }
         }
         if (over.isNotEmpty()) out += "words over words in ${over.map { it.first }.distinct().size} pictures (${over.first().first} to ${over.last().first}): ${over.first().second}, ${over.maxBy { it.second.substringAfterLast(' ').toInt() }.second}"
@@ -293,7 +313,13 @@ abstract class TurnEnds {
 
 class TurnEndsBelowTest : TurnEnds() {
     @Test fun `an answer that came at once and is still below when the turn ends`() =
-        ends(listOf(Way("fast-1"), Way("fast-8", after = 8), Way("fast-short", long = 1), Way("fast-long", long = 40), Way("fast-tall", keys = false, parts = 9)))
+        ends(listOf(
+            Way("fast-1"),
+            Way("fast-8", after = 8),
+            Way("fast-short", long = 1, clock = LocalTime.of(11, 15)),
+            Way("fast-long", long = 40),
+            Way("fast-tall", keys = false, parts = 9, clock = LocalTime.of(11, 16)),
+        ))
 }
 
 class TurnEndsJoinedTest : TurnEnds() {

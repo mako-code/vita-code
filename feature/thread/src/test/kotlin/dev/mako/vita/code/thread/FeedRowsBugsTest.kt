@@ -83,10 +83,15 @@ class FeedRowsBugsTest {
             stage.over = { Word("Save to workspace") {} }
             stage.turn(500)
             val full = stage.places("Save to workspace").single().width
-            stage.over = { PlanActionsRow(stage.host, model, Line.PlanActions("plan", "p"), Modifier) }
+            val plan = Line.PlanActions("plan", "p", System.currentTimeMillis() - 3 * 86_400_000L, streaming = true)
+            stage.over = { PlanActionsRow(stage.host, model, plan, Modifier) }
+            stage.turn(500)
+            assertTrue(stage.sees(timeLabel(plan.at)) && !stage.sees("Copy plan"))
+            stage.over = { PlanActionsRow(stage.host, model, plan.copy(streaming = false), Modifier) }
             stage.turn(500)
             val save = stage.places("Save to workspace").single()
             assertTrue("Save has ${save.width} of $full pixels", save.width >= full)
+            assertTrue(!stage.places(timeLabel(plan.at)).single().overlaps(save))
         } finally {
             stage.end()
         }

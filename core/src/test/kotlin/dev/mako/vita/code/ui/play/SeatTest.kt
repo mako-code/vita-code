@@ -19,15 +19,18 @@ class SeatTest {
     }
 
     @Test
-    fun `beside words it keeps to the free side with all that it needs`() {
-        for (pet in Pet.entries) {
-            val after = seat(pet, 24f, from = 180f, to = wide, line = 24f)
-            assertEquals(pet.title, 1f, after.rise)
-            assertTrue(pet.title, after.x - pet.left >= 180f && after.x + pet.right <= wide)
-            // The user's own message lies on the right.
-            val before = seat(pet, 24f, from = 0f, to = 210f, line = 48f)
-            assertEquals(pet.title, 1f, before.rise)
-            assertTrue(pet.title, before.x - pet.left >= 0f && before.x + pet.right <= 210f)
+    fun `the last message or a tool time can lower the pet but never move it across the composer`() {
+        for (pet in Pet.entries) for (width in listOf(296f, wide, 640f)) for (rtl in listOf(false, true)) {
+            val home = seat(pet, 200f, rtl = rtl, wide = width)
+            fun beside(from: Float, to: Float) = seat(pet, 24f, from, to, 48f, rtl, width)
+            val space = if (rtl) beside(0f, 180f) else beside(width - 180f, width)
+            assertEquals("${pet.title} has space above the buttons", home, space)
+            // A short sent bubble or a trailing time leaves plenty of room on the other side.
+            for (end in listOf(width * 0.55f, width - 72f)) {
+                val blocked = if (rtl) beside(width - end, width) else beside(0f, end)
+                assertEquals("${pet.title} stays at home", home.x, blocked.x)
+                assertEquals("${pet.title} peeks below the text", peeking(pet.high), blocked.rise)
+            }
         }
     }
 

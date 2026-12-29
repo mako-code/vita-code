@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -312,7 +313,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
 
 /** The toolbar owns the two gestures. The page below keeps its own links and controls. */
 @Composable
-internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggle: () -> Unit, expand: () -> Unit) {
+internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggle: () -> Unit, expand: () -> Unit, at: Long? = null) {
     val colors = Vita.colors
     val angle by animateFloatAsState(if (folded) -90f else 0f, Springs.spatial(), label = "preview")
     BoxWithConstraints(Modifier.fillMaxWidth().background(colors.raised)) {
@@ -323,7 +324,10 @@ internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggl
                     .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, Vita.type.label, Modifier.weight(1f, fill = false), maxLines = 2)
+                FlowRow(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, Vita.type.label, maxLines = 2)
+                    if (at != null) ChatTime(at, Modifier.align(Alignment.CenterVertically), clockOnly = true)
+                }
                 Icon(Icons.Chevron, Modifier.graphicsLayer { rotationZ = angle }, 16.dp, colors.muted)
             }
             if (ready) Box(
@@ -342,7 +346,7 @@ internal fun PreviewHeader(title: String, folded: Boolean, ready: Boolean, toggl
 }
 
 @Composable
-fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modifier) {
+fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modifier, at: Long? = null) {
     val parts = host.mediaParts
     val session = remember(host, reference.attachmentId) { parts.shelf.of("page:${reference.attachmentId}") { HtmlSession(host, reference) } }
     val colors = Vita.colors
@@ -356,7 +360,7 @@ fun HtmlRender(host: ThreadHost, reference: HtmlRenderReference, modifier: Modif
     val folded = session.folded
     Column(modifier.fillMaxWidth().clip(Shapes.image).border(1.dp, colors.line, Shapes.image)) {
         PreviewHeader(session.title, folded, session.stage == HtmlSession.Stage.Shown && !inFull,
-            toggle = { session.folded = !session.folded }, expand = { parts.page = session })
+            toggle = { session.folded = !session.folded }, expand = { parts.page = session }, at = at)
         AnimatedVisibility(!folded, enter = expandVertically(Springs.settle(), expandFrom = Alignment.Top),
             exit = shrinkVertically(Springs.settle(), shrinkTowards = Alignment.Top)) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {

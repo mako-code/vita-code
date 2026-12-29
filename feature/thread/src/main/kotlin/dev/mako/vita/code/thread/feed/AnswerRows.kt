@@ -31,7 +31,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.composer.templateInComposer
 import dev.mako.vita.code.ui.Button
@@ -47,7 +46,6 @@ import dev.mako.vita.code.ui.TextBox
 import dev.mako.vita.code.ui.kit.isPress
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Menu
-import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.theme.BubblePaint
@@ -153,10 +151,18 @@ private fun Modifier.brings(onTouch: () -> Unit): Modifier {
         .focusProperties { canFocus = keys.inputMode == InputMode.Keyboard }.focusable()
 }
 
-/** What a finished answer offers. Copying is one tap, the rest is behind More. */
+/** Keep the timestamp when the answer is still arriving or its controls are folded away. */
 @Composable
-internal fun ActionsRow(host: ThreadHost, model: FeedModel, line: Line.Actions, turns: TurnActs, modifier: Modifier) {
+internal fun ActionsRow(host: ThreadHost, model: FeedModel, line: Line.ReplyFooter, turns: TurnActs, modifier: Modifier) {
     val colors = Vita.colors
+    val last = LocalLastWords.current
+    val time = rememberChatTime(line.at)
+    val stamp = Vita.type.small.copy(color = if (line.failed) colors.rose else colors.faint, fontFeatureSettings = "tnum")
+    if (line.buttons == Line.ReplyFooter.Buttons.None) {
+        if (time != null) BasicText(time, modifier.lastRow(last).padding(horizontal = 24.dp).padding(top = 6.dp, bottom = 4.dp)
+            .within(last), stamp, onTextLayout = last?.let { it::read })
+        return
+    }
     fun text() = model.markdownOf(line.messageId).orEmpty()
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
@@ -166,16 +172,15 @@ internal fun ActionsRow(host: ThreadHost, model: FeedModel, line: Line.Actions, 
         }
     }
     val origin = rememberOrigin(18.dp, 12.dp)
-    val last = LocalLastWords.current
     Row(modifier.fillMaxWidth().menuOrigin(origin).lastRow(last).padding(start = 9.dp, end = 24.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(if (copied) Icons.Check else Icons.Copy, if (copied) say(R.string.thread_copied) else say(R.string.thread_copy_answer), tint = colors.muted) { host.copy(text()); copied = true }
-        if (!line.sentOnly) {
+        if (line.buttons == Line.ReplyFooter.Buttons.All) {
             ReadAloudButton(host, line.messageId, { text() })
             IconButton(Icons.More, say(R.string.thread_more_about_this_answer), tint = colors.muted) {
                 val changed = host.states.value.checkpoints.filter { it.runId == line.runId && it.files.isNotEmpty() }.maxByOrNull { it.capturedAt }?.files
                 host.menus.open(
                     Menu(
-                        MenuHead(model.opening(line.messageId), aside = { Text(timeLabel(line.at), Vita.type.small, color = colors.faint) }),
+                        chatMenuHead(model.opening(line.messageId), line.at),
                         groups = listOfNotNull(listOfNotNull(
                             if (line.canFork && line.runId != null && host.may(Scope.OrchestrationOperate)) Act(say(R.string.thread_new_from_here), icon = Icons.FromHere, note = say(R.string.thread_new_from_here_about)) { host.fork(line.runId) } else null,
                             changed?.let { files -> Act(say(dev.mako.vita.code.core.R.string.core_menu_show_changes), changedLines(files.sumOf { it.additions }, files.sumOf { it.deletions }, colors), Icons.Changes) { host.navigator.open(Route.Review(host.environmentId, host.threadId, runId = line.runId)) } },
@@ -187,7 +192,12 @@ internal fun ActionsRow(host: ThreadHost, model: FeedModel, line: Line.Actions, 
                 )
             }
         }
-        BasicText(if (line.failed) say(R.string.thread_failed_at, timeLabel(line.at)) else timeLabel(line.at), Modifier.weight(1f).padding(start = 6.dp).within(last), Vita.type.small.copy(color = if (line.failed) colors.rose else colors.faint), maxLines = 1, overflow = TextOverflow.Ellipsis, onTextLayout = last?.let { it::read })
+        val label = when {
+            !line.failed -> time
+            time == null -> say(R.string.thread_failed)
+            else -> say(R.string.thread_failed_at, time)
+        }
+        if (label != null) BasicText(label, Modifier.weight(1f).padding(start = 6.dp).within(last), stamp, onTextLayout = last?.let { it::read })
     }
 }
 
@@ -231,8 +241,11 @@ internal fun TemplateRow(host: ThreadHost, template: ArtifactTemplate, modifier:
 internal fun PlanActionsRow(host: ThreadHost, model: FeedModel, line: Line.PlanActions, modifier: Modifier) {
     fun text() = model.markdownOf(line.itemId).orEmpty().trimEnd() + "\n"
     FlowRow(modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp, top = 4.dp, bottom = 6.dp)) {
-        Word(say(R.string.thread_copy_plan), color = Vita.colors.muted) { host.copy(text()) }
-        if (host.cwd != null && host.may(Scope.FilesystemWrite)) Word(say(R.string.thread_save_to_workspace), color = Vita.colors.muted) { host.savePlan(text()) }
+        if (!line.streaming) {
+            Word(say(R.string.thread_copy_plan), color = Vita.colors.muted) { host.copy(text()) }
+            if (host.cwd != null && host.may(Scope.FilesystemWrite)) Word(say(R.string.thread_save_to_workspace), color = Vita.colors.muted) { host.savePlan(text()) }
+        }
+        ChatTime(line.at, Modifier.align(Alignment.CenterVertically).padding(start = 12.dp))
     }
 }
 

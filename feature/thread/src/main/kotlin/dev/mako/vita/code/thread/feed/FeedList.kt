@@ -455,7 +455,7 @@ private class Ends(
         is Line.Block -> replies[line.messageId]
         is Line.Pictures -> replies[line.messageId]
         is Line.Template -> replies[line.messageId]
-        is Line.Actions -> replies[line.messageId]
+        is Line.ReplyFooter -> replies[line.messageId]
         else -> null
     }
 
@@ -547,7 +547,7 @@ private fun LazyItemScope.LineRow(
         is Line.Block -> BlockRow(host, links, line, found, modifier, edges, reveal) { change { model.toggleAnswer(line.messageId) } }
         is Line.Pictures -> PicturesRow(host, line, modifier)
         is Line.Files -> SentMedia(host, line.attachments, null, modifier.padding(horizontal = 24.dp, vertical = 6.dp))
-        is Line.Actions -> DisableSelection {
+        is Line.ReplyFooter -> DisableSelection {
             if (line.results == null || line.runId == null) ActionsRow(host, model, line, turns, modifier)
             else Column(modifier) {
                 ResultRow(host, line.runId, line.results)
@@ -594,10 +594,10 @@ private fun EntryRow(host: ThreadHost, model: FeedModel, line: Line.Entry, open:
         }
         is FeedEntry.Toggle -> DisableSelection { ToggleRow(entry, line.rail, modifier) { change { model.openGroup(entry.groupId, !entry.expanded) } } }
         is FeedEntry.Thinking -> DisableSelection { ThinkingRow(entry, line.rail, modifier) }
-        is FeedEntry.Html -> HtmlRender(host, entry.render, modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        is FeedEntry.Html -> HtmlRender(host, entry.render, modifier.padding(horizontal = 12.dp, vertical = 8.dp), entry.createdAt)
         is FeedEntry.App -> McpApp(host, entry.row.item, entry.row.sourceThreadId, entry.app, modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         is FeedEntry.Images -> ViewedImages(host, entry.images, modifier.railBeside(line.rail).padding(start = StepStart, end = 24.dp, top = 2.dp, bottom = 10.dp))
-        is FeedEntry.Widget -> WidgetRow(modifier)
+        is FeedEntry.Widget -> TimedAside(say(R.string.thread_the_agent_made_a_home_screen), entry.createdAt, modifier)
         is FeedEntry.Group -> {
             val toggle = entry.agentToggle
             if (toggle != null) {

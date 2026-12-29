@@ -123,7 +123,7 @@ class AgentTilesTest {
             fun tally() = stage.words().single { it.startsWith("Agents, ") }
             assertEquals("Agents, Waiting · 1", tally())
             val description = stage.told("Screenshots is waiting").first
-            assertEquals(listOf("Screenshots is waiting"), description)
+            assertEquals(listOf(timeLabel(requireNotNull(idle.startedAt), clockOnly = true), "Screenshots is waiting"), description)
             stage.tap(tally())
             stage.tap("Active")
             val active = stage.words()

@@ -59,6 +59,9 @@ class StandInMac(capabilities: String = """{"attachmentUploads":true,"fileAttach
     /** Answers by method or command type. One that throws a [Refusal] says no. */
     val answers = ConcurrentHashMap<String, (JsonObject) -> JsonElement>()
 
+    /** A dispatch acknowledges the events just sent, even when the phone is still processing them. */
+    fun receipt() = json("""{"sequence":${sequence.get()}}""")
+
     /** Methods that go on after their first answer although their name does not say so, such as `terminal.attach`. */
     val streams: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
@@ -261,7 +264,7 @@ class StandInMac(capabilities: String = """{"attachmentUploads":true,"fileAttach
                                 "thread.delete" -> delete(payload)
                                 "thread.pin", "thread.unpin", "thread.pin.reorder", "thread.active.reorder" -> place(type, payload)
                             }
-                            json("""{"sequence":${sequence.get()}}""")
+                            receipt()
                         }
                     }
                 }.start()

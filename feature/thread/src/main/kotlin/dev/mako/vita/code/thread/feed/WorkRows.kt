@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -25,7 +26,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -139,6 +140,7 @@ internal fun FoldRow(entry: FeedEntry.Fold, tally: WorkTally?, cause: String?, r
                     if (tally != null && tally.failedCommands > 0) Text(many(R.plurals.thread_failed_commands, tally.failedCommands), type, color = colors.rose, maxLines = 1)
                     if (tally?.recovered == true && tally.failedCommands == 0) Text(say(R.string.thread_checks_retry), type, color = colors.teal)
                     if (agents != null) Text(many(R.plurals.thread_agents, agents.total), type, color = colors.faint, maxLines = 1)
+                    if (!entry.expanded) ChatTime(entry.createdAt, clockOnly = true)
                 }
                 Turning(entry.expanded)
             }
@@ -169,6 +171,7 @@ private fun AgentsLine(entry: FeedEntry.Fold, modifier: Modifier, onAgents: () -
     ) {
         Text(words, Vita.type.step, Modifier.weight(1f, fill = false), color = colors.muted, maxLines = 1)
         if (opens) Turning(entry.expanded)
+        if (!entry.expanded) ChatTime(entry.createdAt, clockOnly = true)
     }
 }
 
@@ -179,20 +182,51 @@ internal fun ToggleRow(entry: FeedEntry.Toggle, rail: StepRail, modifier: Modifi
     val waits = entry.live && entry.summary == ThreadWords.current.waitingForYou()
     val earlier = entry.live && entry.tail.isNotEmpty() && !waits
     val words = if (earlier) (entry.count - entry.tail.size).let { many(R.plurals.thread_earlier_steps, it) } else entry.summary
-    Row(
+    ToolHeading(
         modifier.fillMaxWidth().touchRow(label = if (entry.expanded) say(R.string.thread_hide_the_steps) else say(R.string.thread_show_the_steps), onClick = onToggle)
             .rail(rail, if (waits) Dot.Waiting else if (entry.failed && !earlier) Dot.Failed else Dot.Done)
             .padding(start = StepStart, end = Margin).padding(vertical = stepTop())
             .semantics(mergeDescendants = true) { stateDescription = if (entry.expanded) say(R.string.thread_open_state) else say(R.string.thread_closed_state) },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        facts = {
+            Took(entry.tookMs)
+            if (!entry.expanded) ChatTime(entry.createdAt, clockOnly = true)
+        },
     ) {
         val color = if (waits) Vita.asks else if (earlier) colors.faint else if (entry.failed) colors.rose else colors.muted
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(words, Vita.type.step, Modifier.weight(1f, fill = false), color, maxLines = 2)
-            ToolMark(entry.toolIcon, entry.toolSurface, entry.toolSourceKey, entry.failed && !earlier)
-            Turning(entry.expanded)
+        Text(words, Vita.type.step, Modifier.weight(1f, fill = false), color, maxLines = 2)
+        ToolMark(entry.toolIcon, entry.toolSurface, entry.toolSourceKey, entry.failed && !earlier)
+        Turning(entry.expanded)
+    }
+}
+
+/** Reserve the measured width of the clock and duration. If that leaves less than
+ * ten em for the command, put the facts on their own line. No second measure or
+ * subcomposition when a running timer changes width. */
+@Composable
+private fun ToolHeading(
+    modifier: Modifier,
+    facts: @Composable () -> Unit,
+    title: @Composable RowScope.() -> Unit,
+) {
+    val type = Vita.type.step
+    Layout(
+        modifier = modifier,
+        content = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, content = title)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { facts() }
+        },
+    ) { children, constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val detail = children[1].measure(loose)
+        val room = if (detail.width > 0) width - detail.width - 8.dp.roundToPx() else width
+        val stacked = detail.width > 0 && room < type.fontSize.toPx() * 10
+        val label = children[0].measure(loose.copy(maxWidth = if (stacked) width else room))
+        val y = if (stacked) label.height + 2.dp.roundToPx() else ((type.lineHeight.roundToPx() - detail.height) / 2).coerceAtLeast(0)
+        layout(width, maxOf(label.height, y + detail.height)) {
+            label.placeRelative(0, 0)
+            detail.placeRelative(if (stacked) 0 else width - detail.width, y)
         }
-        Took(entry.tookMs)
     }
 }
 
@@ -206,12 +240,12 @@ private fun Took(ms: Long?, modifier: Modifier = Modifier) {
 @Composable
 internal fun InspectionsRow(line: Line.Inspections, modifier: Modifier, onToggle: () -> Unit) {
     val host = LocalThread.current
-    Row(
+    ToolHeading(
         modifier.fillMaxWidth().touchRow(label = say(if (line.open) R.string.thread_hide_the_steps else R.string.thread_show_the_steps), onClick = onToggle)
             .rail(line.rail, Dot.Done, symbol = if (line.times == null) Icons.Search else Icons.Terminal)
             .padding(start = StepStart, end = Margin).padding(vertical = stepTop())
             .semantics(mergeDescendants = true) { stateDescription = say(if (line.open) R.string.thread_open_state else R.string.thread_closed_state) },
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        facts = { if (!line.open) ChatTime(line.members.first().createdAt, clockOnly = true) },
     ) {
         val label = remember(line.label) { host.shortened(line.label) }
         Text(label, Vita.type.step, Modifier.weight(1f, fill = false), Vita.colors.muted, maxLines = 2)
@@ -259,9 +293,10 @@ internal fun ThinkingRow(entry: FeedEntry.Thinking, rail: StepRail, modifier: Mo
     }
 }
 
-/** How long the turn goes on, at the end of the line that says what happens now. */
+/** The current tool's elapsed time, or the turn timer on the Thinking line. */
 @Composable
-private fun SinceBegan(host: ThreadHost) = Elapsed(host, host.doing?.since, null, running = true, Modifier.menuPart(host.nowOrigin, OriginPart.Aside))
+private fun SinceBegan(host: ThreadHost, start: Long? = host.doing?.since) =
+    Elapsed(host, start, null, running = true, Modifier.menuPart(host.nowOrigin, OriginPart.Aside))
 
 internal fun thinkingWords(entry: FeedEntry.Thinking): String = when {
     entry.waitsForUser -> ThreadWords.current.waitingForYou()
@@ -292,25 +327,20 @@ internal fun StepRow(host: ThreadHost, step: FeedActivity, rail: StepRail, open:
     val named = item.type != "reasoning" && '/' in label
     val own = rememberOrigin(16.dp, 12.dp)
     val origin = if (leads) host.nowOrigin else own
-    val last = LocalLastWords.current?.takeIf { !open }
     val onHold = { host.stepMenu(step, label, origin) }
     // The change itself stands below while it is made, and the line needs its room for the words.
     val added = item.additions?.takeIf { !leads && it > 0 }
     val removed = item.deletions?.takeIf { !leads && it > 0 }
     val took = item.completedAt?.let { end -> item.startedAt?.let { end - it } }?.takeIf { rail.going == Going.Over && it >= 1_000 }
-    // In large text they would leave the name of a file no room.
-    val stacks = LocalDensity.current.fontScale > 1.3f && (added != null || removed != null || took != null || now && !waits)
-    val stacked by rememberUpdatedState(stacks)
-    val facts = @Composable {
-        added?.let { Text("+$it", Vita.type.step, color = colors.mint, maxLines = 1) }
-        removed?.let { Text("−$it", Vita.type.step, color = colors.rose, maxLines = 1) }
-        Took(took)
-        if (now && !waits) SinceBegan(host)
+    // The clock occupies the end of the row even for quick calls. The same list key
+    // can previously have held a short Thinking line with empty space beside it.
+    LocalLastWords.current?.let { last ->
+        DisposableEffect(last) { last.below(true); onDispose { last.below(false) } }
     }
-    Column(modifier.fillMaxWidth().menuOrigin(origin).lastRow(last).rail(rail, if (waits) Dot.Waiting else dotOf(rail.going, failed), symbol = step.symbol())) {
+    Column(modifier.fillMaxWidth().menuOrigin(origin).rail(rail, if (waits) Dot.Waiting else dotOf(rail.going, failed), symbol = step.symbol())) {
         // Holding a step opens its menu, so it must not start a selection too.
         DisableSelection {
-            Column(
+            ToolHeading(
                 Modifier.fillMaxWidth()
                     .then(if (leads) Modifier.touchRow(label = say(R.string.thread_show_now), onLongPress = onHold) { host.openNow() } else if (step.canExpand) Modifier.touchRow(label = if (open) say(R.string.thread_hide_details) else say(R.string.thread_show_details), onLongPress = onHold, onClick = onToggle) else Modifier)
                     .padding(start = StepStart, end = Margin).padding(vertical = stepTop())
@@ -318,27 +348,26 @@ internal fun StepRow(host: ThreadHost, step: FeedActivity, rail: StepRail, open:
                         if (step.canExpand && !leads) stateDescription = if (open) say(R.string.thread_open_state) else say(R.string.thread_closed_state)
                         if (failed) contentDescription = say(R.string.thread_failed_2, label)
                     },
+                facts = {
+                    added?.let { Text("+$it", Vita.type.step, color = colors.mint, maxLines = 1) }
+                    removed?.let { Text("−$it", Vita.type.step, color = colors.rose, maxLines = 1) }
+                    Took(took)
+                    if (now && !waits) SinceBegan(host, item.startedAt?.takeIf { it > 0 })
+                    ChatTime(step.createdAt, clockOnly = true)
+                },
             ) {
                 val color = if (failed) colors.rose else if (waits) Vita.asks else if (now) colors.ink else colors.muted
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BasicText(
-                        label, Modifier.weight(1f).within(last).shimmer(now && !waits, colors.ground), (if (now) Vita.type.stepNow else Vita.type.step).copy(color = color), maxLines = if (whole) 4 else if (leads) 2 else 1,
-                        // The end of a path is its name, so what does not fit is left out before it.
-                        overflow = if (whole || !named) TextOverflow.Ellipsis else TextOverflow.MiddleEllipsis, onTextLayout = last?.let { it::read },
-                    )
-                    ToolMark(step.entry.toolIcon, step.entry.toolSurface, step.entry.toolSource?.get("key").str(), failed)
-                    if (!stacks) facts()
-                }
-                if (stacks) {
-                    if (last != null) DisposableEffect(last) { last.below(true); onDispose { last.below(false) } }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { facts() }
-                }
+                BasicText(
+                    label, Modifier.weight(1f).shimmer(now && !waits, colors.ground), (if (now) Vita.type.stepNow else Vita.type.step).copy(color = color), maxLines = if (whole) 4 else if (leads) 2 else 1,
+                    // The end of a path is its name, so what does not fit is left out before it.
+                    overflow = if (whole || !named) TextOverflow.Ellipsis else TextOverflow.MiddleEllipsis,
+                )
+                ToolMark(step.entry.toolIcon, step.entry.toolSurface, step.entry.toolSource?.get("key").str(), failed)
             }
         }
         // It folds away once a newer step takes over.
         AnimatedVisibility(peeks && !open, enter = EnterTransition.None, exit = shrinkVertically(Springs.settle(), Alignment.Top) + fadeOut(Springs.quick())) {
-            if (last != null) DisposableEffect(last) { onDispose { last.below(stacked) } }
-            Peek(host, step, Modifier.fillMaxWidth().padding(start = StepStart, end = Margin, bottom = 10.dp).belowLast(last))
+            Peek(host, step, Modifier.fillMaxWidth().padding(start = StepStart, end = Margin, bottom = 10.dp))
         }
         if (open && step.canExpand) StepDetail(host, step, Modifier.padding(start = StepStart - 12.dp, end = 12.dp, bottom = 10.dp))
     }

@@ -83,7 +83,8 @@ internal class LongTalk(private val mac: StandInMac, turns: Int, private val win
                     tell(if (apart) events.takeLast(1) else events)
                 }
             }
-            json("""{"sequence":1}""")
+            // An old sequence would let a partial history retire the draft before its event arrives.
+            mac.receipt()
         }
     }
 

@@ -83,9 +83,6 @@ internal fun Modifier.within(last: LastWords?): Modifier = if (last == null) thi
 
 internal fun Modifier.lastRow(last: LastWords?): Modifier = if (last == null) this else onSizeChanged { last.row(it.height.toFloat()) }
 
-/** On what may stand below the words. The space around it alone does not count. */
-internal fun Modifier.belowLast(last: LastWords?): Modifier = if (last == null) this else onSizeChanged { last.below(it.height > 0) }
-
 internal fun Modifier.startsLast(last: LastWords?, which: Int): Modifier = if (last == null) this else onGloballyPositioned { last.starts(which, it) }
 
 internal val LocalLastWords = compositionLocalOf<LastWords?> { null }
