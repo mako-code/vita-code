@@ -250,8 +250,13 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
     }
 
     val known = remember { KnownRows() }
-    val loose = (folding || moving) && known.mayMove(lines)
-    SideEffect { known.composed(lines, wanted = folding || moving, loose) }
+    // A history page can arrive while a turn is folding. Its rows change list indices,
+    // but stay under the reader's finger. Only animate the original page.
+    val oldest = view.turns.firstOrNull()?.id
+    val foldStart = remember(folding, folds) { oldest }
+    val animateRows = moving || (folding && oldest == foldStart)
+    val loose = animateRows && known.mayMove(lines)
+    SideEffect { known.composed(lines, animateRows, loose) }
 
     // Folded turns that follow each other lie in one card, whose edges go with its rows.
     val rows = remember(lines) { lines.filter { it is Line.Turn && !it.open } }

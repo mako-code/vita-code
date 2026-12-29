@@ -7,7 +7,7 @@
 - Open **Settings → About → Getting started** to replay onboarding or take the **Chat tour**. Practice polishing a draft, undoing the rewrite and sending a follow-up in a sample chat. Practice works offline with Helpers off.
 - Choose colors separately for your messages and agent replies in **Settings → Chat → Reading**. Use **Match wave** to follow your wave color or **Custom** for a fixed color.
 - Open **Gallery** from the navigation bar. Return to your place when you reopen it.
-- Keep Home rows steady as progress and summaries change. Keep your place in long chats when the composer opens.
+- Keep Home rows steady as progress and summaries change. Keep your place in long chats when the composer opens or older messages load.
 - Earlier steps no longer flash below the final reply when a turn ends.
 - See a moving wave while a conversation is being summarized. It settles into a divider with token counts when available. Manual summaries and retries use the account you selected.
 - Keep password fields and buttons above the keyboard. Revealed passwords are hidden again when you leave the app.

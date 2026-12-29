@@ -5,6 +5,8 @@ import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,6 +50,46 @@ internal fun Still.rests(mark: String) = now!!.let { look -> assertTrue("$mark r
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SendOverHistoryTest {
+    @Test fun `paging while a reply folds keeps earlier questions above later ones`() = StandInMac().use { mac ->
+        val talk = LongTalk(mac, turns = 14, window = 4, page = 2, ago = 26 * 3_600_000L) { 2 }
+        talk.begin("s1 Now the same for the settings", "new")
+        repeat(5) { talk.runs("rg example$it") }
+        talk.writes("a14x0 " + "The list keeps its place. ".repeat(6))
+        // Hold history until the reader reaches the first available turn, then
+        // deliver two pages while the commands are still folding into a summary.
+        val pages = CountDownLatch(1)
+        val history = "/api/orchestration/threads/t/history"
+        val load = mac.pages.getValue(history)
+        talk.slowHistory = 0
+        mac.pages[history] = { request ->
+            check(pages.await(30, TimeUnit.SECONDS))
+            load(request)
+        }
+        Phone().use { phone ->
+            val still = Still(phone)
+            try {
+                phone.opens(phone.join(mac), "a14x0")
+                talk.ends()
+                still.frames(28)
+                phone.scroll(-9_000f)
+                still.until("the top of the loaded history") { "q11" in still.now?.marks.orEmpty() }
+                still.frames(26)
+                pages.countDown()
+                still.until("the previous question") { "q10" in still.now?.marks.orEmpty() }
+                still.frames(60) { frame ->
+                    val marks = still.now!!.marks
+                    val earlier = marks["q10"]
+                    val later = marks["q11"]
+                    assertTrue("questions on frame $frame: $marks", earlier != null && later != null && earlier < later)
+                }
+                assertTrue("expected more than one page", talk.came.size >= 2)
+            } finally {
+                pages.countDown()
+                still.close()
+            }
+        }
+    }
+
     @Test fun `older turns that load just after Send take nobody back to them`() = StandInMac().use { mac ->
         val waits = listOf(1L, 60, 120, 240, 400, 700)
         val talks = waits.mapIndexed { at, wait -> LongTalk(mac, turns = 40, window = 3, page = 4, id = "t$at") { 3 }.apply { slowHistory = wait } }
