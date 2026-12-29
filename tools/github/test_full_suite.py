@@ -15,7 +15,7 @@ class FullSuiteTest(unittest.TestCase):
 
     def receipt(self, part, tree="current"):
         path = self.directory / ("suite-" + part.replace("/", "-") + ".json")
-        path.write_text(json.dumps(dict(tree=tree, part=part, passed=2, skipped=["film"])))
+        path.write_text(json.dumps(dict(tree=tree, part=part, passed=2, skipped=["film"], expected=3, failed=0)))
         return path
 
     def test_requires_exactly_one_complete_run_for_the_same_tree(self):
@@ -41,6 +41,15 @@ class FullSuiteTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             suite.verify(self.directory, "current")
 
+    def test_incomplete_or_failed_record_cannot_authorize_tagging(self):
+        for changed in (dict(failed=1), dict(expected=4), dict(skipped=[]),
+                        dict(passed=1), dict(skipped=["film", "film"], expected=4)):
+            with self.subTest(changed=changed):
+                path = self.receipt("all")
+                path.write_text(json.dumps({**json.loads(path.read_text()), **changed}))
+                with self.assertRaises(ValueError):
+                    suite.verify(self.directory, "current")
+
     def test_failed_or_incomplete_reports_do_not_count(self):
         xml = self.directory / "TEST-App.xml"
         for state in ["<failure/>", "<error/>", ""]:
@@ -51,6 +60,9 @@ class FullSuiteTest(unittest.TestCase):
                 suite.results(self.directory)
         (self.directory / "verified-count").write_text("2")
         self.assertEqual(suite.results(self.directory), (2, ["Film#look"]))
+        xml.write_text('<testsuite failures="1" tests="2"><testcase/><testcase/></testsuite>')
+        with self.assertRaises(ValueError):
+            suite.results(self.directory)
 
     def test_failed_rerun_invalidates_previous_evidence(self):
         receipt = self.receipt("all")

@@ -29,8 +29,10 @@ def results(reports):
     for report in sorted(reports.glob("TEST-*.xml")):
         suite = ET.parse(report)
         cases = suite.findall("testcase")
+        attributes = suite.getroot().attrib
         if (suite.find(".//failure") is not None or suite.find(".//error") is not None
-                or len(cases) != int(suite.getroot().attrib["tests"])):
+                or int(attributes.get("failures", 0)) or int(attributes.get("errors", 0))
+                or len(cases) != int(attributes["tests"])):
             raise ValueError(f"Failed or incomplete test report: {report.name}")
         count += len(cases)
         skipped.extend(case.attrib["classname"] + "#" + case.attrib["name"]
@@ -53,7 +55,8 @@ def record(directory, part):
     tests, skipped = results(REPORTS)
     if revision() != (commit, tree):
         raise ValueError("The checkout changed during the tests")
-    data = dict(commit=commit, tree=tree, part=part, passed=tests - len(skipped), skipped=skipped)
+    data = dict(commit=commit, tree=tree, part=part, expected=tests, failed=0,
+                passed=tests - len(skipped), skipped=skipped)
     file.write_text(json.dumps(data, indent=2) + "\n")
     print(f"{part}: {data['passed']} passed, {len(skipped)} skipped. Recorded in {file}")
 
@@ -66,7 +69,12 @@ def verify(directory, tree):
         part = data["part"]
         if data["tree"] != tree:
             raise ValueError(f"{file.name} belongs to another source tree")
-        if part in seen or data["passed"] <= 0 or not isinstance(data["skipped"], list):
+        if (part in seen or data.get("failed") != 0
+                or type(data["passed"]) is not int or data["passed"] <= 0
+                or not isinstance(data["skipped"], list)
+                or not all(isinstance(name, str) and name for name in data["skipped"])
+                or len(set(data["skipped"])) != len(data["skipped"])
+                or data["passed"] + len(data["skipped"]) != data.get("expected")):
             raise ValueError(f"Invalid or duplicate test record: {file.name}")
         seen.add(part)
         passed += data["passed"]
