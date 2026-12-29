@@ -102,7 +102,7 @@ private fun ChatRow(chat: LiveChat, bare: Boolean, location: String? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (!bare) Box(Modifier.width(TileRoom).padding(start = 2.dp)) { ThreadTile(chat.project, remember(chat.status, chat.agent, chat.key) { TileThread(chat.status, chat.agent, chat.key) }, TileSize) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(chat.title, Vita.type.row, maxLines = if (large) 2 else 1)
+            Text(chat.title, Vita.type.row, maxLines = if (large || location != null) 2 else 1)
             Text(location ?: chatWords(chat), Vita.type.small, color = if (chat.needsYou) Vita.asks else Vita.colors.muted, maxLines = if (large) 2 else 1)
         }
         chat.since?.let { Text(ago(it), Vita.type.value, Modifier.align(Alignment.Top).padding(start = 12.dp, top = 2.dp), color = Vita.colors.muted, maxLines = 1) }
