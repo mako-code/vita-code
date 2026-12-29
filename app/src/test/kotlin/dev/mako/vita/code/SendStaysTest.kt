@@ -160,7 +160,7 @@ class SendStaysTest : SendStays() {
         Hand(this).tap(onSend()); turn(1_500); type("And a second thought"); turn(300); Hand(this).tap(onSend()); turn(900)
         fun editFirst() = stops().filter { it.says() == "Edit this message" }.minByOrNull { it.boundsInRoot.top }
         until("both messages are queued and the first can be edited") { graph.outbox.entries.value.size == 2 && editFirst()?.clicks == true }
-        editFirst()!!.config[SemanticsActions.OnClick].action!!()
+        assertTrue("The editor accepted the tap", editFirst()!!.config[SemanticsActions.OnClick].action!!())
         until("both messages are in the editor") { hears("What should happen?") && spoken().any { "Taken back" in it && "And a second thought" in it } }
         shot("send-taken-back")
         mac.away = false; host.wake(); until("it is back") { host.link.value == Link.Online }; turn(2_500)
