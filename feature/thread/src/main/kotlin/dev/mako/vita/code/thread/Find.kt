@@ -41,7 +41,7 @@ internal class FindState(private val host: ThreadHost, private val model: FeedMo
     var marks by mutableStateOf<Map<String, List<MdMark>>>(emptyMap())
         private set
 
-    /** How much of the line that [go] led to stands before the hit. Only what somebody sent is one line however long it is. */
+    /** Position of the active match inside a list item that can be taller than the viewport. */
     var share = 0f
         private set
     private var entry: String? = null
@@ -125,11 +125,31 @@ internal class FindState(private val host: ThreadHost, private val model: FeedMo
         share = 0f
         val (key, all) = marks.entries.firstOrNull { (_, all) -> all.any { it.kind == MdMarkKind.FoundActive } } ?: return null
         val line = model.view.value.run { indexOf(key)?.let(lines::get) }
-        if (line is Line.Block) MarkdownFolds.reveal(line.block)
-        if (line !is Line.Sent) return key
         val at = all.first { it.kind == MdMarkKind.FoundActive }.start
-        share = at.toFloat() / textsOf(line).sumOf { it.length + 1 }
-        if (line.hides(at)) model.opened.update { it.copy(steps = it.steps + key) }
+        when (line) {
+            is Line.Block -> {
+                MarkdownFolds.reveal(line.block)
+                val block = line.block
+                // Each code slice has up to 40 lines of very different lengths.
+                // Aim at the matching line, not the top of the slice.
+                share = if (block is MdBlock.Code) {
+                    var before = 0
+                    var lines = 1
+                    block.code.forEachIndexed { index, char ->
+                        if (char == '\n') {
+                            lines++
+                            if (index < at) before++
+                        }
+                    }
+                    (before + 0.5f) / lines
+                } else at.toFloat() / (block.plainText.length + 1)
+            }
+            is Line.Sent -> {
+                share = at.toFloat() / textsOf(line).sumOf { it.length + 1 }
+                if (line.hides(at)) model.opened.update { it.copy(steps = it.steps + key) }
+            }
+            else -> Unit
+        }
         return key
     }
 

@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.SingletonImageLoader
@@ -326,6 +328,22 @@ internal class ThreadStage(private val dark: Boolean = true, private val font: F
 
     private fun SemanticsNode.inPane(title: String) =
         generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }
+
+    fun typeInFocusedField(text: String) {
+        val field = nodes().single { it.config.getOrNull(SemanticsProperties.Focused) == true && SemanticsActions.SetText in it.config }
+        check(field.config[SemanticsActions.SetText].action!!.invoke(AnnotatedString(text)))
+    }
+
+    /** The text node can span several screens. Check the actual glyph within the clipped viewport. */
+    fun visibleWord(word: String) = nodes().any { node ->
+        if (!node.layoutInfo.isPlaced || said(node).none { word in it }) return@any false
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+        layouts.any { layout ->
+            val start = layout.layoutInput.text.text.indexOf(word)
+            start >= 0 && node.boundsInRoot.contains(node.positionInRoot + layout.getBoundingBox(start).center)
+        }
+    }
 
     /** Where everything that says [text] stands now. */
     fun places(text: String): List<Rect> = nodes().filter { it.layoutInfo.isPlaced && text in said(it) }.map { it.boundsInRoot }

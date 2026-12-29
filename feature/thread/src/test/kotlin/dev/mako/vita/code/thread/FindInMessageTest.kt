@@ -44,6 +44,20 @@ class FindInMessageTest {
         assertTrue(find.marks[key].orEmpty().any { it.kind == MdMarkKind.FoundActive })
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h540dp-420dpi")
+    fun `find shows the matched line near the end of a tall code slice`() = with(stage) {
+        val code = (1..800).joinToString("\n") { "val row$it = $it" }
+        show(Script.shell(), Script().apply { turn("Code"); say("```kotlin\n$code\n```"); done() }.state())
+        tap("Smooth chats list")
+        tap("Find")
+        typeInFocusedField("row639")
+        // The entire 40-line slice appears in semantics, even when the hit is below the viewport.
+        assertTrue(sees { "val row639" in it })
+        turn(1_200)
+        assertTrue("the hit itself is in the viewport", visibleWord("row639"))
+    }
+
     @Test fun `a word far down in a message is found, marked and in sight`() = with(stage) {
         val long = (1..12).joinToString("\n\n") { if (it == 1 || it == 11) "Paragraph $it is about the marmot." else "Paragraph $it is about nothing." }
         show(Script.shell(), Script().apply { turn(long); say("Yes."); done() }.state())
