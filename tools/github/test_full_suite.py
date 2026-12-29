@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import full_suite as suite
+from test_summary import summary
 
 
 class FullSuiteTest(unittest.TestCase):
@@ -12,6 +13,21 @@ class FullSuiteTest(unittest.TestCase):
         work = TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.directory = Path(work.name)
+
+    def test_summary_separates_modules_and_leaves_test_output_private(self):
+        for module in ["protocol", "feature/live"]:
+            folder = self.directory / module / "build/test-results/test"
+            folder.mkdir(parents=True)
+            (folder / "TEST-example.xml").write_text(
+                '<testsuite><testcase/><testcase><error/></testcase><testcase><failure/></testcase>'
+                '<testcase classname="pkg.Run" name="a &lt; b"><skipped/></testcase>'
+                '<system-out>private output</system-out></testsuite>'
+            )
+        text = "\n".join(summary(self.directory))
+        self.assertIn("| protocol | 1 | 2 | 1 |", text)
+        self.assertIn("| feature/live | 1 | 2 | 1 |", text)
+        self.assertIn("Run · a &lt; b", text)
+        self.assertNotIn("private output", text)
 
     def receipt(self, part, tree="current"):
         path = self.directory / ("suite-" + part.replace("/", "-") + ".json")

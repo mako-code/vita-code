@@ -256,6 +256,10 @@
     <string name="composer_merge_back_to_source">Informar al primer hilo</string>
     <string name="composer_review_changes">Ver cambios</string>
     <string name="composer_branches_and_worktrees">Ramas y worktrees</string>
+    <string name="composer_pr_watching">En seguimiento</string>
+    <string name="composer_pr_watch">Seguir cambios</string>
+    <string name="composer_pr_stop">Dejar de seguir</string>
+    <string name="composer_pr_unlink">Desvincular del chat</string>
     <string name="composer_link_a_pull_request">Vincular una pull request</string>
     <string name="composer_linked">Vinculadas</string>
     <string name="composer_commit">Hacer commit</string>

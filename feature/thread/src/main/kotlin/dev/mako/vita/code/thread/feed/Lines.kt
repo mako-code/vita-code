@@ -180,7 +180,16 @@ internal data class FeedView(
     val turns: List<FeedTurn> = emptyList(),
     /** From when the page is seen again until the computer has told what was missed. What is new in it came while nobody saw it. */
     val late: Boolean = false,
+    val messageChars: Long = 0,
 ) {
+    // A code dump can have very few rows, and tool-heavy chats can have little text.
+    // Charge for the larger signal, leaving space to jump back and forth even between two huge chats.
+    val cacheSlots: Int get() = when {
+        messageChars >= 512_000 || lines.size >= 2_000 -> 3
+        messageChars >= 128_000 || lines.size >= 500 -> 2
+        else -> 1
+    }
+
     /** The searchable model keeps every slice. Only visible rows belong in the lazy list. */
     fun listed(): List<Line> = if (!hasFolds) lines else lines.filter { it !is Line.Block || MarkdownFolds.listed(it.block) }
 

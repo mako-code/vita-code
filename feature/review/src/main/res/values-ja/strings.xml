@@ -374,6 +374,7 @@
     <string name="review_commit">コミット %1$s</string>
     <string name="review_changes">変更</string>
     <string name="review_show_test_files">テストファイルを表示</string>
+    <string name="review_ignore_whitespace">空白の変更を無視</string>
     <string name="review_hide_test_files">テストファイルを非表示</string>
     <string name="review_hide_read_files">確認済みファイルを非表示</string>
     <string name="review_write_review">レビューを書く</string>

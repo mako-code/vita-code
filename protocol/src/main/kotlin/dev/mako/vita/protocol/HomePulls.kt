@@ -7,7 +7,21 @@ val ThreadShell.pulls: List<PullRequestLink>
     get() = pullRequests?.filter { it.source != "stack-dismissed" } ?: listOfNotNull(linkedPullRequest)
 
 private val PullRequestLink.open: Boolean get() = snapshot == null || snapshot.state == "open"
-private val PullRequestLink.identity: String get() = "${host.orEmpty()}/${repository.lowercase()}#$number"
+private val PullRequestLink.identity: String
+    get() = "${(host ?: url.substringAfter("://", "").substringBefore('/')).lowercase()}/${repository.lowercase()}#$number"
+
+private val ThreadShell.visibleBranchPull: PullRequestLink?
+    get() = branchPullRequest?.takeUnless { branch ->
+        pullRequests.orEmpty().any { it.source == "stack-dismissed" && (it.url.equals(branch.url, true) || it.identity == branch.identity) }
+    }
+
+/** Include the suggested branch PR once. Only an explicit link can be unwatched or unlinked. */
+val ThreadShell.pullChoices: List<PullRequestLink>
+    get() = (pulls + listOfNotNull(visibleBranchPull)).distinctBy { it.identity }
+
+fun ThreadShell.canWatch(link: PullRequestLink): Boolean =
+    link.open && (link.watch != null || (archivedAt == null && settledAt == null &&
+        settledOverride != "settled" && lineage.relationshipToParent != "subagent"))
 
 /** Links of one stack in one list, top first. Any other link stands alone. */
 private fun chains(links: List<PullRequestLink>): List<List<PullRequestLink>> = links
@@ -28,9 +42,8 @@ private fun current(links: List<PullRequestLink>): PullRequestLink {
 fun ThreadShell.pullBadge(): PullBadge? {
     val links = pulls
     if (links.isEmpty()) {
-        val branch = branchPullRequest ?: return null
-        val dismissed = pullRequests.orEmpty().any { it.source == "stack-dismissed" && (it.url.equals(branch.url, true) || it.identity == branch.identity) }
-        return if (dismissed) null else PullBadge(branch, 1, stack = false, state = branch.shownState)
+        val branch = visibleBranchPull ?: return null
+        return PullBadge(branch, 1, stack = false, state = branch.shownState)
     }
     val state = when {
         links.all { it.shownState == "draft" } -> "draft"
@@ -45,10 +58,10 @@ val PullRequestLink.shownState: String get() = if (snapshot == null) "open" else
 
 /** A fork keeps its source's pull requests, so each one counts once. */
 fun pullCount(threads: List<HomeThread>): Int =
-    threads.flatMap { thread -> thread.shell.pulls.ifEmpty { listOfNotNull(thread.shell.branchPullRequest) } }.distinctBy { it.identity }.size
+    threads.flatMap { thread -> thread.shell.pulls.ifEmpty { listOfNotNull(thread.shell.visibleBranchPull) } }.distinctBy { it.identity }.size
 
 /** Tells whether two rows show the same pull requests. */
-internal fun ThreadShell.pullIdentity(): String = pulls.ifEmpty { listOfNotNull(branchPullRequest) }.map { it.identity }.sorted().joinToString("\n")
+internal fun ThreadShell.pullIdentity(): String = pulls.ifEmpty { listOfNotNull(visibleBranchPull) }.map { it.identity }.sorted().joinToString("\n")
 
 /** What tells an issue apart in a list of [all]. A number needs its repository when they are of several, and a key like ABC-12 names its team anyway. */
 fun IssueLink.keyAmong(all: List<IssueLink>): String =

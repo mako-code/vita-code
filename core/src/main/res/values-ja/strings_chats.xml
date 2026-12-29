@@ -14,4 +14,5 @@
     <string name="core_chat_asks_guest">ゲストがメッセージを書きました</string>
     <string name="core_chat_working">作業中</string>
     <string name="core_chat_now">作業中のエージェント</string>
+    <string name="core_switch_chat">チャットを切り替える</string>
 </resources>

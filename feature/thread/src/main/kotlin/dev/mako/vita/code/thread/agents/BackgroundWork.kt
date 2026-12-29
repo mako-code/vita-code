@@ -70,14 +70,14 @@ private data class WorkNow(val agents: List<WorkAgent>, val commands: List<Backg
 @Immutable
 private data class WorkAgent(val id: String, val sentence: AgentSentence, val ask: ChildAsk?)
 
-private fun workOf(environmentId: String, shell: ThreadShell?, items: List<TurnItem>, asks: List<ChildAsk>): WorkNow {
+private fun workOf(environmentId: String, shell: ThreadShell?, items: List<TurnItem>, now: AgentsNow?, asks: List<ChildAsk>): WorkNow {
     val tasks = shell?.pendingBackgroundTasks.orEmpty()
     val (agents, commands) = backgroundEntries(tasks, items).partition { it.task.kind == "subagent" }
     return WorkNow(
         agents.map { entry ->
             val item = entry.item?.takeIf { it.type == "subagent" }
             val place = placeOf(environmentId, entry.childThreadId, item?.remoteChild)
-            val sentence = item?.let { agentSentence(environmentId, it, null) } ?: AgentSentence(entry.task.label, say(R.string.thread_agent_works, entry.task.label), subagentStatusLabel("running"), ThreadStatus.Working, true, null, null, place)
+            val sentence = item?.let { agentSentence(environmentId, it, now?.forItem(it)) } ?: AgentSentence(entry.task.label, say(R.string.thread_agent_works, entry.task.label), subagentStatusLabel("running"), ThreadStatus.Working, true, null, null, place)
             WorkAgent(entry.task.taskId, sentence.copy(place = place), asks.find { it.key == place?.key })
         }.sortedBy { it.ask == null },
         commands, pullWatches(tasks, shell?.pulls.orEmpty()),
@@ -87,7 +87,7 @@ private fun workOf(environmentId: String, shell: ThreadShell?, items: List<TurnI
 /** Raises what still runs after the agent's turn: agents, commands and watched pull requests. */
 fun ThreadHost.openBackgroundWork() = navigator.sheet { close ->
     val work by remember {
-        combine(parts.shell, states.map { it.items }.distinctUntilChanged { a, b -> a === b }, parts.asks) { shell, items, asks -> workOf(environmentId, shell, items, asks) }
+        combine(parts.shell, states.map { it.items }.distinctUntilChanged { a, b -> a === b }, parts.agents, parts.asks) { shell, items, now, asks -> workOf(environmentId, shell, items, now, asks) }
             .distinctUntilChanged().flowOn(Dispatchers.Default)
     }.collectAsStateWithLifecycle(null)
     val link by connection.link.collectAsStateWithLifecycle()

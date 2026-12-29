@@ -450,6 +450,40 @@ class LastEditTest {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NextTurnTest {
     @Test
+    fun `whitespace is optional for turn patches and stale answers stay with their own filter`() {
+        StandInMac().use { mac ->
+            val point = """{"id":"c2","scopeId":"s","runId":"r2","ordinalWithinScope":2,"appRunOrdinal":2,"status":"ready","capturedAt":"${StandInMac.Then}","files":[{"path":"a.kt","kind":"modified","additions":1,"deletions":0}]}"""
+            mac.thread("work", """{"title":"Round prices","status":"completed"}""", """{${StandInMac.Finished},"checkpoints":[$point],"checkpointScopes":[{"id":"s","cwd":"/project"}]}""")
+            val reply = CountDownLatch(1)
+            mac.answers["orchestration.getTurnDiff"] = { asked ->
+                val ignored = asked["ignoreWhitespace"].toString() == "true"
+                if (ignored) reply.await(20, TimeUnit.SECONDS)
+                val code = if (ignored) "val filtered = 1" else "val original = 2"
+                json("""{"diff":${JsonPrimitive(added("a.kt", code))}}""")
+            }
+            with(Phone()) {
+                stopAtLines()
+                val host = join(mac)
+                graph.prefs[ReviewPrefs.reviewSource] = "latest-turn"
+                follow("vitacode://threads/${host.id}/work/review")
+                until("unfiltered patch") { sees("val original = 2") }
+                try {
+                    tap("More"); tap("Ignore whitespace")
+                    until("filtered request") { mac.asked("orchestration.getTurnDiff").any { it["ignoreWhitespace"].toString() == "true" } }
+                    tap("More"); tap("Ignore whitespace")
+                    until("original restored while the filtered request is in flight") { !graph.prefs[ReviewPrefs.ignoreWhitespace] && sees("val original = 2") }
+                } finally { reply.countDown() }
+                turn(600)
+                assertFalse(sees("val filtered = 1"))
+                tap("More"); tap("Ignore whitespace")
+                until("filtered patch") { sees("val filtered = 1") }
+                assertTrue(graph.prefs[ReviewPrefs.ignoreWhitespace])
+                end()
+            }
+        }
+    }
+
+    @Test
     fun `the turn that is read stays until the page is opened anew`() {
         val mac = StandInMac("""{"attachmentUploads":true}""")
         fun turns(vararg numbers: Int) {

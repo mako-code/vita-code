@@ -67,7 +67,25 @@ case "$job" in
   ui) gradle "$@" -PcoreSuite=ui :core:testDebugUnitTest ;;
   home) gradle :feature:home:testDebugUnitTest :feature:connect:testDebugUnitTest ;;
   thread|composer|settings) gradle "$@" ":feature:$job:testDebugUnitTest" ;;
-  review) gradle :feature:review:testDebugUnitTest :feature:live:testDebugUnitTest ;;
+  review)
+    # This JNI entry point has no Ghostty dependency. Exercise the real socket check
+    # without building the terminal emulator for the host.
+    if [[ -z ${VITA_TERMINAL_LIB:-} && -z ${VITA_LOOPBACK_LIB:-} && -d ${JAVA_HOME:-}/include ]]; then
+      case $(uname -s) in
+        Linux) platform=linux ;;
+        Darwin) platform=darwin ;;
+        *) platform= ;;
+      esac
+      if [[ -n $platform ]]; then
+        scratch=$(mktemp -d)
+        trap 'rm -rf "$scratch"' EXIT
+        export VITA_LOOPBACK_LIB="$scratch/loopback.so"
+        c++ -std=c++17 -shared -fPIC -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/$platform" \
+          feature/live/src/main/cpp/loopback.cpp -o "$VITA_LOOPBACK_LIB"
+      fi
+    fi
+    gradle :feature:review:testDebugUnitTest :feature:live:testDebugUnitTest
+    ;;
   full) gradle "$@" -PfullAppTests :app:testDebugUnitTest --rerun ;;
   *) echo "Unknown CI job: $job" >&2; exit 2 ;;
 esac

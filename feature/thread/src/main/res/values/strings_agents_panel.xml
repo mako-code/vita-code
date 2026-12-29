@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The placeholder is the name of the agent or conversation that started this one. -->
+    <string name="thread_panel_started_by">Started by %1$s</string>
+    <!-- How many agents an agent started, with everyone those started in turn. -->
+    <plurals name="thread_panel_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+</resources>

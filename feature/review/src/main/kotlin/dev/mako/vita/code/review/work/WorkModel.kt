@@ -166,7 +166,21 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
             else -> Branch.takeIf { it in known }
         } ?: known.firstOrNull()
     }
-    val diff: WorkDiff? get() = selected?.let { diffs[it] }
+    var ignoreWhitespace by mutableStateOf(prefs[ReviewPrefs.ignoreWhitespace])
+        private set
+
+    fun ignoreWhitespace(on: Boolean) {
+        if (ignoreWhitespace == on) return
+        kept.clear()
+        ignoreWhitespace = on
+        prefs[ReviewPrefs.ignoreWhitespace] = on
+    }
+
+    // Only checkpoint RPCs support this flag. In-flight answers, cached patches, reading
+    // positions and reviewed files must remain attached to their own version of a turn.
+    private fun viewOf(id: String) = if (ignoreWhitespace && id.turn != null) "$id:no-space" else id
+    internal val viewKey: String? get() = selected?.let { viewOf(it) }
+    val diff: WorkDiff? get() = viewKey?.let { diffs[it] }
     val turn: Turn? by derivedStateOf { selected?.turn?.let { number -> turns?.find { it.number == number } } }
     val all: List<DiffFile> by derivedStateOf {
         val files = diff?.patch?.files.orEmpty()
@@ -195,7 +209,7 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
 
     /** What became of the files that were ticked off. */
     private val since: Map<String, SinceRead> by derivedStateOf {
-        val id = selected
+        val id = viewKey
         val held = diff
         if (id == null || held == null) return@derivedStateOf emptyMap()
         val loading = held.waiting
@@ -210,7 +224,7 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
     internal val unsure: List<String> by derivedStateOf { since.filterValues { it == SinceRead.Unsure }.keys.toList() }
 
     fun tick(path: String, on: Boolean) {
-        val id = selected ?: return
+        val id = viewKey ?: return
         kept[path] = true
         store.read.put(environmentId, threadId, id, store.read.of(environmentId, threadId, id).let { if (on) it + (path to (diff?.prints?.get(path) ?: ChangePrint())) else it - path })
     }
@@ -285,14 +299,15 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
     fun load(id: String, force: Boolean = false) {
         val connection = connection ?: return
         val folder = cwd
-        val held = diffs.getOrPut(id) { WorkDiff() }
+        val key = viewOf(id)
+        val held = diffs.getOrPut(key) { WorkDiff() }
         if (held.loading && !force) { held.again = true; return }
         held.again = false
         held.loading = true
         scope.launch {
             try {
                 val number = id.turn
-                if (number != null) loadTurn(connection, held, id, number) else if (folder != null) loadGit(connection, held, id, folder)
+                if (number != null) loadTurn(connection, held, key, number, ignoreSpace = key != id) else if (folder != null) loadGit(connection, held, id, folder)
                 held.settled = true
                 held.error = null
             } catch (error: CancellationException) {
@@ -302,32 +317,33 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
             } finally {
                 held.loading = false
             }
-            if (held.again && id == selected) load(id)
+            if (held.again && key == viewKey) load(id)
         }
     }
 
     internal suspend fun restore(id: String) {
         // Or what was read would fold under the eyes of whoever comes back.
         store.read.await()
-        val held = diffs.getOrPut(id) { WorkDiff() }
+        val key = viewOf(id)
+        val held = diffs.getOrPut(key) { WorkDiff() }
         if (held.patch != null) return
-        val saved = store.cache.read(cacheKey(id)) ?: return
+        val saved = store.cache.read(cacheKey(key)) ?: return
         withContext(Dispatchers.Default) {
             runCatching {
                 val (patch, source) = if (id.turn != null) WireJson.decodeFromJsonElement(TurnDiff.serializer(), saved).parsed() to null else WireJson.decodeFromJsonElement(WorkSource.serializer(), saved).let { patchOf(it) to it }
                 Read(patch, source, source?.diffHash ?: saved.hashCode().toString())
             }.getOrNull()
-        }?.let { if (held.patch == null) show(id, held, it) }
+        }?.let { if (held.patch == null) show(key, held, it) }
     }
 
     private fun cacheKey(id: String) = "$environmentId\nreview\n$threadId\n$id"
 
-    private suspend fun loadTurn(connection: EnvironmentConnection, held: WorkDiff, id: String, number: Int) {
+    private suspend fun loadTurn(connection: EnvironmentConnection, held: WorkDiff, id: String, number: Int, ignoreSpace: Boolean) {
         val answer = connection.call(if (number <= 1) "orchestration.getFullThreadDiff" else "orchestration.getTurnDiff", buildJsonObject {
             put("threadId", threadId)
             if (number > 1) put("fromTurnCount", number - 1)
             put("toTurnCount", number)
-            put("ignoreWhitespace", false)
+            put("ignoreWhitespace", ignoreSpace)
         })
         show(id, held, withContext(Dispatchers.Default) { Read(WireJson.decodeFromJsonElement(TurnDiff.serializer(), answer).parsed(), null, answer.hashCode().toString()) })
         store.cache.write(cacheKey(id), answer)
@@ -465,7 +481,7 @@ fun rememberWork(environmentId: String, threadId: String, path: String?, runId: 
     WhileSeen(model, connection, seen) { if (seen && connection != null) model.follow(connection, path, runId) }
     WhileSeen(model, connection, seen, model.cwd) { model.cwd?.let { folder -> if (seen && connection != null) model.watch(connection, folder) } }
     val selected = model.selected
-    LaunchedEffect(model, selected, model.online, model.cwd) {
+    LaunchedEffect(model, selected, model.viewKey, model.online, model.cwd) {
         if (selected == null) return@LaunchedEffect
         model.restore(selected)
         if (model.online) model.load(selected)

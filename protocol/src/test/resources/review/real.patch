@@ -1,0 +1,118 @@
+diff --git a/README.md b/README.md
+index dd4f078..43fa343 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,3 @@
+-Hello world!
++Hello, world!
+
+-Last note.
+\ No newline at end of file
++Final note.
+diff --git a/assets/example.txt b/assets/spaced name.txt
+similarity index 100%
+rename from assets/example.txt
+rename to assets/spaced name.txt
+diff --git a/client/list.kt b/client/list.kt
+index 6905b0e..b624654 100644
+--- a/client/list.kt
++++ b/client/list.kt
+@@ -1,2 +1,2 @@
+ package example
+-fun sum(items: List<Int>) = items.sum()
++fun product(items: List<Int>) = items.fold(1) { a, b -> a * b }
+diff --git a/dir/a b.kt b/dir/a b.kt
+index ff94f5d..00818f6 100644
+--- a/dir/a b.kt\t
++++ b/dir/a b.kt\t
+@@ -1,4 +1,4 @@
+ fun plus(x: Int): Int {
+-  val output = x + 5
+-  return output
++  val output = x + 17
++  return output - 1
+ }
+diff --git "a/docs/\345\244\232\350\250\200\350\252\236.md" "b/docs/\345\244\232\350\250\200\350\252\236.md"
+index c91fc8c..6053329 100644
+--- "a/docs/\345\244\232\350\250\200\350\252\236.md"
++++ "b/docs/\345\244\232\350\250\200\350\252\236.md"
+@@ -1,2 +1,2 @@
+-こんばんは
+-Otra frase.
++こんにちは！
++Una más.
+diff --git a/events.log b/events.log
+index afab11d..a479e79 100644
+--- a/events.log
++++ b/events.log
+@@ -1,5 +1,5 @@
+ Event 00: Waiting
+ Event 01: Waiting
+-Event 02: Waiting
++Event 02: Done
+ Event 03: Waiting
+ Event 04: Waiting
+@@ -20,5 +20,5 @@ Event 18: Waiting
+ Event 19: Waiting
+ Event 20: Waiting
+-Event 21: Waiting
++Event 21: Interrupted
+ Event 22: Waiting
+ Event 23: Waiting
+@@ -46,5 +46,5 @@ Event 44: Waiting
+ Event 45: Waiting
+ Event 46: Waiting
+-Event 47: Waiting
++Event 47: Queued
+ Event 48: Waiting
+ Event 49: Waiting
+diff --git a/new/notes.md b/new/notes.md
+new file mode 100644
+index 0000000..9d57ce7
+--- /dev/null
++++ b/new/notes.md
+@@ -0,0 +1,2 @@
++Header
++new content
+\ No newline at end of file
+diff --git a/moved.go b/now.go
+similarity index 60%
+rename from moved.go
+rename to now.go
+index 97245ae..0076705 100644
+--- a/moved.go
++++ b/now.go
+@@ -1,3 +1,3 @@
+ package old
+-func Current() int { return 7 }
++func Current() int { return 9 }
+ func Name() string { return "test" }
+diff --git "a/objects/Ren\303\251.txt" "b/objects/Ren\303\251.txt"
+index 9b10aa5..76e3068 100644
+--- "a/objects/Ren\303\251.txt"
++++ "b/objects/Ren\303\251.txt"
+@@ -1,3 +1,5 @@
+ Café
+
+-Three
++
++More text
++🌱
+diff --git a/path/dead.yml b/path/dead.yml
+deleted file mode 100644
+index cffe1c7..0000000
+--- a/path/dead.yml
++++ /dev/null
+@@ -1 +0,0 @@
+-priority: 7
+diff --git a/tests/lookup_test.py b/tests/lookup_test.py
+index a3412bd..90f048f 100644
+--- a/tests/lookup_test.py
++++ b/tests/lookup_test.py
+@@ -2,3 +2,5 @@ from demo import lookup
+
+ def test_items():
+-    assert lookup(True) is not None
++    key = "recent"
++    assert lookup(key) == 1
++    assert lookup("empty") is None

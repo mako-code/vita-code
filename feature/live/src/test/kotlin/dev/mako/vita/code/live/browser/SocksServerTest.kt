@@ -108,18 +108,24 @@ class SocksServerTest {
 
     @Test
     fun `turns away connections of other processes`() {
-        val library = System.getenv("VITA_TERMINAL_LIB")
+        val library = System.getenv("VITA_LOOPBACK_LIB") ?: System.getenv("VITA_TERMINAL_LIB")
         assumeTrue(library != null)
-        System.setProperty("vita.terminal.library", library)
-        server(Loopback::ownsPeer).use { server ->
-            assertEquals(300_000, fetch(server, "http://localhost/").length)
-            val curl = ProcessBuilder("curl", "-s", "-m", "5", "--socks5-hostname", "127.0.0.1:${server.port}", "http://localhost/").start()
-            var read = 0
-            val reading = thread { read = curl.inputStream.readBytes().size }
-            curl.waitFor()
-            reading.join()
-            assertEquals(0, read)
-            assertTrue(curl.exitValue() != 0)
+        val previous = System.getProperty("vita.terminal.library")
+        try {
+            System.setProperty("vita.terminal.library", library)
+            server(Loopback::ownsPeer).use { server ->
+                assertEquals(300_000, fetch(server, "http://localhost/").length)
+                val curl = ProcessBuilder("curl", "-s", "-m", "5", "--socks5-hostname", "127.0.0.1:${server.port}", "http://localhost/").start()
+                var read = 0
+                val reading = thread { read = curl.inputStream.readBytes().size }
+                curl.waitFor()
+                reading.join()
+                assertEquals(0, read)
+                assertTrue(curl.exitValue() != 0)
+            }
+        } finally {
+            if (previous == null) System.clearProperty("vita.terminal.library")
+            else System.setProperty("vita.terminal.library", previous)
         }
     }
 }

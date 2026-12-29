@@ -209,14 +209,21 @@ class RelayTest {
             enter(push, first, "a-name-for-this-phone")
             firebase.reachable = false
             assertNull(wait { push.use(second) })
-            until("the computer has given its addresses back") { events.leases.isEmpty() }
-            turn(500)
+            until("the old addresses are revoked and the failed removal is saved") {
+                events.leases.isEmpty() && laterAsked > 0
+            }
             assertEquals("no name in the second project yet", listOf("register stand-in"), firebase.projects.toList())
             assertFalse(reaches(push))
             // The app starts again meanwhile.
             val again = push()
             until("it knows where it was") { again.book.value.moves }
             firebase.reachable = true
+            wait { again.tend() }
+            again.registered("new-installation")
+            until("only the new relay can wake this phone") { reaches(again) }
+            assertEquals(3, events.leases.size)
+            assertTrue(events.leases.all { it.url.startsWith("$second/v1/") })
+            now += 60_000
             wait { again.tend() }
             assertEquals(listOf("register stand-in", "forget stand-in", "register another"), firebase.projects.toList())
             end()

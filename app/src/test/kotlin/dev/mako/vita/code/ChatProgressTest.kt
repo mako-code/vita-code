@@ -22,6 +22,23 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChatProgressTest {
+    @Test fun anOlderPinIsReachableEvenWithNothingWorking() = writer().use { mac ->
+        val old = Instant.now().minusSeconds(8 * 86_400L)
+        mac.thread("first", """{"title":"Today","status":"completed"}""", """{${StandInMac.Finished}}""")
+        mac.thread("later", """{"title":"Older pin","status":"completed","pinnedAt":"$old","latestRunCompletedAt":"$old"}""", """{${StandInMac.Finished}}""")
+        withTestPhone {
+            join(mac)
+            tap("Today", wait = 850)
+            until("switcher for the old pin") { sees("Switch chat") }
+            tap("Switch chat")
+            until("old pin in the switcher") { sees("Older pin") }
+            tap("Older pin")
+            until("new conversation") { hears("Older pin") && hears("Back") && !hears("Switch chat") }
+            back()
+            until("back goes straight home") { hears("Home") && hears("Today") && !hears("Chat gallery") }
+        }
+    }
+
     @Test fun homeKeepsTheSamePreviewUnderTheBackGesture() = writer().use { mac ->
         val started = Instant.now().minusSeconds(90)
         fun active(id: String, title: String, message: String, pinned: Boolean) {

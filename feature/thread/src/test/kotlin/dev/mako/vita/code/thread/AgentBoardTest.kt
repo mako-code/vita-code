@@ -55,7 +55,7 @@ class AgentBoardTest {
         val cards = List(1_000) { card("agent$it", it.toLong(), it.toLong() + 1, depth = it) }
         val board = agentBoard(cards, emptySet())
         assertEquals(1_000, board.done)
-        assertEquals(cards.dropLast(1).map { it.key }.toSet(), board.sections.single().parentKeys)
+        assertEquals(cards.dropLast(1).map { it.key }.toSet(), board.sections.single().families(emptySet()).keys)
         assertEquals(cards.take(501), board.sections.single().folded(setOf("agent500")))
         val match = board.visible(AgentFilter.History, "AGENT999", emptySet()).single().cards.single()
         assertEquals(cards.last().copy(depth = 0), match)

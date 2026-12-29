@@ -110,6 +110,7 @@ import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.rebindRecords
 import dev.mako.vita.protocol.showsWoke
 import dev.mako.vita.protocol.sideChatPrompt
+import dev.mako.vita.protocol.pullChoices
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.titleSeed
 import dev.mako.vita.protocol.trimMessage
@@ -724,7 +725,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     val place = remember(connection, threadId, shell?.projectId, cwd, project?.repositoryIdentity, shell?.pullRequests, shell?.branchPullRequest) {
         val identity = project?.repositoryIdentity
         val name = if (identity?.owner != null && identity.name != null) "${identity.owner}/${identity.name}" else identity?.displayName
-        val links = (shell?.pullRequests.orEmpty() + listOfNotNull(shell?.linkedPullRequest, shell?.branchPullRequest)).distinctBy { it.url }
+        val links = shell?.pullChoices.orEmpty()
         ComposerPlace(connection, threadId, shell?.projectId, cwd, name, links.map { PullLink(it.repository, it.number, it.snapshot?.title.orEmpty(), it.url, it.snapshot?.headBranch.orEmpty(), it.snapshot?.baseBranch.orEmpty(), it.snapshot?.state ?: "open", it.snapshot?.isDraft == true) })
     }
     val missing = rememberWorkspaceMissing(connection, cwd, online, facts.workspaceMissing)

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.compose.runtime.snapshots.Snapshot
 import dev.mako.vita.code.core.R
+import dev.mako.vita.protocol.Message
 import dev.mako.vita.protocol.NotificationSummaries
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.Transcripts
@@ -58,7 +59,7 @@ class SmartEngine internal constructor(
     private val lines = SmartProgress(computers, prefs, helper, scope) { power?.isInteractive != false }
     private val recaps = SmartRecaps(File(folder, "turn-recaps"), scope, ::read) { thread, turn, run ->
         val computer = helper.computer(thread.environmentId) ?: throw IOException()
-        TurnRecaps.clean(helper.write(computer, SmartFeature.Recap, WritingPrompts.recap(turn.prompt.orEmpty(), turn.steps(), turn.reply.orEmpty(), run.status, turn.startedBy)))
+        TurnRecaps.clean(helper.write(computer, SmartFeature.Recap, WritingPrompts.recap(turn.prompt.orEmpty(), recapSteps(turn), turn.reply.orEmpty(), run.status, turn.startedBy)))?.takeIf { !saysNothing(it) }
     }
     private val tasks = ConcurrentHashMap<String, SmartTask>()
     private val jobs = HashMap<String, Job>()
@@ -88,8 +89,8 @@ class SmartEngine internal constructor(
         Snapshot.withMutableSnapshot { task(key).running = false }
     }
 
-    /** Writes [key] anew. The last result stays until this one has its first words. */
-    private fun write(key: String, feature: SmartFeature, environmentId: String?, clean: Boolean, prompt: suspend () -> WritingPrompt): SmartTask = synchronized(jobs) {
+    /** Writes [key] anew. The last result stays until this one has its first words. [clean] makes a message of the answer. */
+    private fun write(key: String, feature: SmartFeature, environmentId: String?, clean: ((String) -> String)?, prompt: suspend () -> WritingPrompt): SmartTask = synchronized(jobs) {
         val task = task(key)
         jobs.remove(key)?.cancel()
         Snapshot.withMutableSnapshot {
@@ -106,9 +107,9 @@ class SmartEngine internal constructor(
                 val computer = helper.computer(environmentId) ?: throw nobody(environmentId)
                 val asked = prompt()
                 val answer = helper.write(computer, feature, asked) { said -> change { text = said } }
-                val written = if (clean) cleanMessage(answer) else answer
+                val written = clean?.invoke(answer) ?: answer
                 if (written.isBlank()) throw SmartException(sentence(R.string.core_smart_empty))
-                val quoted = if (clean) bracketsIn(asked.material) else emptySet()
+                val quoted = if (clean != null) bracketsIn(asked.material) else emptySet()
                 change {
                     known = quoted
                     result = written
@@ -148,29 +149,29 @@ class SmartEngine internal constructor(
 
     private class Conversation(val title: String, val project: String, val transcript: String)
 
-    private suspend fun conversation(thread: ThreadKey): Conversation {
-        val transcript = Transcripts.of(read(thread).messages)
+    private suspend fun conversation(thread: ThreadKey, transcribe: (List<Message>) -> String = Transcripts::of): Conversation {
+        val transcript = transcribe(read(thread).messages)
         val shell = computers.find(thread.environmentId)?.shell?.value
         val row = shell?.threads?.get(thread.threadId)
         return Conversation(row?.title ?: "Chat", shell?.projects?.get(row?.projectId)?.title.orEmpty(), transcript)
     }
 
-    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean): SmartTask = write(key, SmartFeature.Polish, environmentId, clean = true) {
+    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean): SmartTask = write(key, SmartFeature.Polish, environmentId, clean = { polished(raw, it) }) {
         val project = computers.find(environmentId)?.shell?.value?.projects?.get(projectId)
         // For names and conventions only, so they are not worth a long wait.
         val recent = if (environmentId == null || projectId == null) emptyList() else withTimeoutOrNull(6_000) { computers.all.value.orEmpty().recentPrompts(environmentId, projectId) }.orEmpty()
-        WritingPrompts.polish(raw, project?.title, recent, english = english)
+        WritingPrompts.polish(raw, project?.title, promptsForNames(recent, raw), english = english)
     }
 
-    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean): SmartTask = write(key, SmartFeature.Polish, thread.environmentId, clean = true) {
-        conversation(thread).let { WritingPrompts.polishReply(raw, it.title, it.project, it.transcript, english) }
+    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean): SmartTask = write(key, SmartFeature.Polish, thread.environmentId, clean = { polished(raw, it) }) {
+        conversation(thread, ::polishTranscript).let { WritingPrompts.polishReply(raw, it.title, it.project, it.transcript, english) }
     }
 
-    override fun draftReply(key: String, thread: ThreadKey): SmartTask = write(key, SmartFeature.Reply, thread.environmentId, clean = true) {
+    override fun draftReply(key: String, thread: ThreadKey): SmartTask = write(key, SmartFeature.Reply, thread.environmentId, clean = ::cleanMessage) {
         conversation(thread).let { WritingPrompts.nextMessage(it.title, it.project, it.transcript) }
     }
 
-    override fun catchUp(key: String, thread: ThreadKey): SmartTask = write(key, SmartFeature.CatchUp, thread.environmentId, clean = false) {
+    override fun catchUp(key: String, thread: ThreadKey): SmartTask = write(key, SmartFeature.CatchUp, thread.environmentId, clean = null) {
         conversation(thread).let { WritingPrompts.catchUp(it.title, it.project, it.transcript) }
     }
 
@@ -219,7 +220,7 @@ class SmartEngine internal constructor(
             }
         }
         return try {
-            withTimeoutOrNull(limits.summaryMs) { answer.await() }?.let(NotificationSummaries::clean)
+            withTimeoutOrNull(limits.summaryMs) { answer.await() }?.let(NotificationSummaries::clean)?.takeIf { !saysNothing(it) }
         } finally {
             answer.cancel()
         }

@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.view.KeyEvent
 import android.view.Surface
-import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.live.LiveMachine
 import dev.mako.vita.protocol.DeviceButton
@@ -54,7 +53,7 @@ import org.robolectric.shadows.ShadowSystemClock
  * Drives the app's device stream over a real connection. The test server has no device, so a
  * stand-in for its device hub speaks what the hub's own client expects.
  */
-@RunWith(ServerOnRequest::class)
+@RunWith(org.robolectric.RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DeviceStreamLiveTest {
@@ -148,7 +147,7 @@ class DeviceStreamLiveTest {
     fun `an android device gets touches, keys and buttons, and comes back`() = LiveMachine().use { machine ->
         ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
         runBlocking(Dispatchers.Default) {
-            val connection = machine.connect()
+            val connection = machine.connect(localHub = true)
             val picture = "000000016742c032d90044012de5f0110000030001000003003c0f1832480000000168cb83cb200000000165b80004".decodeHex()
             var refused = false
             val hub = Hub { request ->
@@ -205,7 +204,7 @@ class DeviceStreamLiveTest {
     fun `a simulator shows pictures, turns, and says when it takes no input`() = LiveMachine().use { machine ->
         ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
         runBlocking(Dispatchers.Default) {
-            val connection = machine.connect()
+            val connection = machine.connect(localHub = true)
             val still = jpeg(200, 400)
             val hub = Hub { request ->
                 val path = request.url.encodedPath
@@ -254,7 +253,7 @@ class DeviceStreamLiveTest {
     fun `says why a device can't be shown`() = LiveMachine().use { machine ->
         ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
         runBlocking(Dispatchers.Default) {
-            val connection = machine.connect()
+            val connection = machine.connect(localHub = true)
             suspend fun end(device: ThreadDevice, seconds: Long = 12, answer: Hub.(RecordedRequest) -> MockResponse): DeviceStream.Phase.Failed {
                 lateinit var failed: DeviceStream.Phase.Failed
                 connection.stream(machine, Hub(answer), device, seconds) { stream -> failed = stream.phase.first { it is DeviceStream.Phase.Failed } as DeviceStream.Phase.Failed }

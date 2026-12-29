@@ -434,6 +434,7 @@
     <string name="review_commit">Коммит %1$s</string>
     <string name="review_changes">Изменения</string>
     <string name="review_show_test_files">Показать тестовые файлы</string>
+    <string name="review_ignore_whitespace">Игнорировать пробелы</string>
     <string name="review_hide_test_files">Скрыть тестовые файлы</string>
     <string name="review_hide_read_files">Скрыть прочитанные файлы</string>
     <string name="review_write_review">Написать ревью</string>

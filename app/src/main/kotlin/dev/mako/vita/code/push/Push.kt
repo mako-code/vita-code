@@ -93,7 +93,7 @@ class Push(
 
     /** One renewal at a time, so that two never make two sign-ins. */
     private val tending = Mutex()
-    private var lastRegistration = 0L
+    private var lastRegistration: Long? = null
     private val restart = MutableStateFlow<FirebaseProject?>(null)
 
     /** How often each computer's list was read for news it had. Whoever looks sees by it that one was reached, whatever has come since. */
@@ -279,8 +279,12 @@ class Push(
 
     /** Asks Google for a name, unless an earlier one has to go first, which [tend] sees to. Only within [tending]. */
     private suspend fun register() {
-        change { if (it.moves) it else it.copy(named = it.relay) }
-        _book.value.takeIf { !it.moves }?.relay?.firebase?.let { project ->
+        // Startup and renewal can both run after an offline relay switch. The mutex
+        // serializes them, but the second caller must also recognize the first attempt.
+        val last = lastRegistration
+        if (last != null && (!messenger.registrationFailed || now() - last in 0..<RegisterAgainMs)) return
+        change { if (it.moves || it.leaving) it else it.copy(named = it.relay) }
+        _book.value.takeIf { !it.moves && !it.leaving }?.named?.firebase?.let { project ->
             lastRegistration = now()
             messenger.register(project)
             restart.value = project.takeIf { messenger.needsRestart }
@@ -332,6 +336,7 @@ class Push(
             return tryLater()
         }
         restart.value = null
+        lastRegistration = null
         change { it.left() }
         if (on) register()
     }
@@ -349,7 +354,7 @@ class Push(
                 if (graph.environments.whole.value) change { it.without(all.mapTo(HashSet()) { one -> one.id }) }
                 // A failed registration gets no Firebase callback. Retry on the next visit
                 // or ordinary renewal without scheduling extra background work.
-                if (renewing && !_book.value.leaving && messenger.registrationFailed && now() - lastRegistration !in 0..<RegisterAgainMs) register()
+                if (renewing && !_book.value.leaving) register()
                 all.forEach { connection -> launch {
                     val wanted = renewing && connection.saved.enabled
                     val done = withTimeoutOrNull(tendMs) { tend(connection, wanted); true }

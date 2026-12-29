@@ -54,6 +54,9 @@ internal data class AgentCard(
     // A worker waiting to be woken stays in Active without a running timer.
     val parked: Boolean get() = status == ThreadStatus.Waiting && !running
 
+    /** Whether the whole result says more than the line of it that [detail] shows. A long one always does, so it is not read for this. */
+    val tellsMore: Boolean get() = !running && !parked && !result.isNullOrBlank() && (result.length > 600 || subagentCardDetail(result) != detail)
+
     /** What a screen reader says in one go. */
     val spoken: String get() = listOfNotNull(title, word, facts.ifEmpty { null }, detail).joinToString(", ")
 }
@@ -65,13 +68,50 @@ internal data class PhaseCard(val key: String, val title: String, val count: Str
 internal enum class BoardPart { Asks, Running, Waiting, Ended }
 
 @Immutable
-internal data class BoardSection(val part: BoardPart, val cards: List<AgentCard>, /** How many are in this state. One that ended can stand above another that still works. */ val count: Int) {
-    // Use the full section so a collapsed parent still has a control to reopen it.
-    val parentKeys = buildSet {
-        for (i in 1 until cards.size) {
-            if (cards[i].depth > cards[i - 1].depth) add(cards[i - 1].key)
-        }
+internal data class BoardSection(
+    val part: BoardPart, val cards: List<AgentCard>,
+    /** How many are in this state. One that ended can stand above another that still works. */
+    val count: Int,
+    /** How many of those that ended here failed. */
+    val failed: Int = 0,
+    /** Who started a card, by its key, where the list no longer shows that by its place. */
+    val origins: Map<String, String> = emptyMap(),
+)
+
+/** Everyone below an agent, each counted once. Those that ended well or were stopped are only in [total]. */
+@Immutable
+internal data class FamilyTally(val total: Int = 0, val asks: Int = 0, val running: Int = 0, val waiting: Int = 0, val failed: Int = 0) {
+    operator fun plus(other: FamilyTally) = FamilyTally(total + other.total, asks + other.asks, running + other.running, waiting + other.waiting, failed + other.failed)
+}
+
+private fun AgentCard.tally(asking: Set<String>): FamilyTally {
+    var tally = FamilyTally()
+    eachAgent { person ->
+        val part = person.part(asking)
+        tally += FamilyTally(
+            1, if (part == BoardPart.Asks) 1 else 0, if (part == BoardPart.Running) 1 else 0, if (part == BoardPart.Waiting) 1 else 0,
+            if (part == BoardPart.Ended && person.status == ThreadStatus.Failed) 1 else 0,
+        )
     }
+    return tally
+}
+
+/** What stands below each parent of the section, by the parent's key. Taken from all its cards, so a folded parent keeps its control. */
+internal fun BoardSection.families(asking: Set<String>): Map<String, FamilyTally> {
+    class Open(val card: AgentCard, var below: FamilyTally = FamilyTally())
+    val families = HashMap<String, FamilyTally>()
+    val path = ArrayList<Open>()
+    fun finish() {
+        val ended = path.removeAt(path.lastIndex)
+        if (ended.below.total > 0) families[ended.card.key] = ended.below
+        path.lastOrNull()?.let { it.below += ended.card.tally(asking) + ended.below }
+    }
+    for (card in cards) {
+        while (path.isNotEmpty() && path.last().card.depth >= card.depth) finish()
+        path += Open(card)
+    }
+    while (path.isNotEmpty()) finish()
+    return families
 }
 
 @Immutable
@@ -93,18 +133,36 @@ internal fun AgentBoard.visible(filter: AgentFilter, query: String, asking: Set<
     val term = query.trim()
     if (filter == AgentFilter.All && term.isEmpty()) return sections
     val groups = linkedMapOf<BoardPart, MutableList<AgentCard>>()
-    fun add(card: AgentCard) {
+    val origins = HashMap<String, String>()
+    fun add(card: AgentCard, parent: AgentCard?) {
         val part = card.part(asking)
         if (filter == AgentFilter.Active && part == BoardPart.Ended || filter == AgentFilter.History && part != BoardPart.Ended) return
         if (term.isNotEmpty() && !card.matches(term)) return
         groups.getOrPut(part) { ArrayList() }.add(if (card.depth == 0) card else card.copy(depth = 0))
+        if (parent != null) origins[card.key] = agentHeading(parent.title)
     }
-    for (section in sections) for (card in section.cards) {
-        card.eachAgent(::add)
+    for (section in sections) section.cards.withParents(null) { card, parent ->
+        if (card.phases == null || card.phases.all { it.members.isEmpty() }) add(card, parent)
+        else {
+            for (phase in card.phases) phase.members.withParents(card, ::add)
+        }
     }
     return groups.toSortedMap().map { (part, cards) ->
         if (part == BoardPart.Ended) cards.sortByDescending { it.completedAt ?: it.startedAt ?: 0L }
-        BoardSection(part, cards, cards.size)
+        BoardSection(
+            part, cards, cards.size, if (part == BoardPart.Ended) cards.count { it.status == ThreadStatus.Failed } else 0,
+            cards.mapNotNull { card -> origins[card.key]?.let { card.key to it } }.toMap(),
+        )
+    }
+}
+
+/** Visits cards that stand parents first with whoever started each, or with [root] where nobody above did. */
+private fun List<AgentCard>.withParents(root: AgentCard?, visit: (AgentCard, AgentCard?) -> Unit) {
+    val path = ArrayList<AgentCard>()
+    for (card in this) {
+        while (path.isNotEmpty() && path.last().depth >= card.depth) path.removeAt(path.lastIndex)
+        visit(card, path.lastOrNull() ?: root)
+        path += card
     }
 }
 
@@ -171,16 +229,22 @@ internal fun agentBoard(cards: List<AgentCard>, asking: Set<String>): AgentBoard
     val sections = roots.groupBy { it.part }.toSortedMap().map { (part, families) ->
         val rows = ArrayList<AgentCard>()
         var count = 0
+        var failed = 0
         val pending = ArrayDeque(families.sortedWith(order))
         while (pending.isNotEmpty()) {
             val family = pending.removeFirst()
             rows.add(family.card)
-            family.card.eachAgent { if (it.part(asking) == part) count++ }
+            family.card.eachAgent {
+                if (it.part(asking) == part) {
+                    count++
+                    if (part == BoardPart.Ended && it.status == ThreadStatus.Failed) failed++
+                }
+            }
             val children = family.below
             if (children.size > 1) children.sortWith(order)
             for (index in children.indices.reversed()) pending.addFirst(children[index])
         }
-        BoardSection(part, rows, count)
+        BoardSection(part, rows, count, failed)
     }
     return AgentBoard(sections, completed, total, history)
 }
@@ -190,6 +254,13 @@ internal fun pulseOf(status: String): ThreadStatus = when (status) {
     "waiting" -> ThreadStatus.Waiting
     "failed" -> ThreadStatus.Failed
     else -> ThreadStatus.Ready
+}
+
+/** [pulseOf] for a row that also tells work that finished from work that was stopped. */
+private fun cardPulse(status: String): ThreadStatus = when (status) {
+    "completed" -> ThreadStatus.Done
+    "cancelled", "interrupted" -> ThreadStatus.Offline
+    else -> pulseOf(status)
 }
 
 internal fun isRunning(status: String): Boolean = status == "pending" || status == "running" || status == "waiting"
@@ -241,7 +312,7 @@ internal class AgentWriter(private val environmentId: String, private val projec
             listOfNotNull(provider?.name, about.modelLabel.takeIf { it != ThreadWords.current.modelNotReported() }, catalog?.effortLabel(selection)) + about.workspace.map { it.value }
         }
         return AgentCard(
-            line.key, line.depth, agentHeading(title), if (agent?.waitingForWork == true) ThreadStatus.Waiting else pulseOf(line.status),
+            line.key, line.depth, agentHeading(title), if (agent?.waitingForWork == true) ThreadStatus.Waiting else cardPulse(line.status),
             subagentStatusLabel(line.status, agent?.parked == true).let { state -> agent?.remoteChild?.label?.ifEmpty { null }?.let { say(R.string.thread_on_2, state, it) } ?: state },
             facts.joinToString(" · "), agent?.takeIf { group == null && !it.waitingForWork }?.let { subagentCardPreview(it.status, it.result, it.progress)?.let { words -> if (it.status == "running") spokenProgress(words) else words } },
             line.startedAt, line.completedAt, isRunning(line.status), placeOf(environmentId, line.childThreadId, agent?.remoteChild).takeIf { group == null }, line.stop,
@@ -249,7 +320,10 @@ internal class AgentWriter(private val environmentId: String, private val projec
                 PhaseCard(
                     phase.key, phase.title, "${phase.done}/${phase.members.size}".takeIf { phase.tone == WorkflowPhase.Tone.Working || phase.tone == WorkflowPhase.Tone.Failed }, phase.tone,
                     phase.members.flatMap { member ->
-                        listOf(member(member, now, catalog, instance, provider?.name)) + now.tree.belowMembers[member.childThreadId].orEmpty().map { card(it, now, own) }
+                        listOf(member(member, now, catalog, instance, provider?.name)) + now.tree.belowMembers[member.childThreadId].orEmpty().map { helper ->
+                            // Their depth starts at one again, the same as the member that started them.
+                            card(helper, now, own).let { it.copy(depth = it.depth + 1) }
+                        }
                     },
                     phase,
                 )
@@ -266,11 +340,11 @@ internal class AgentWriter(private val environmentId: String, private val projec
         val effort = member.effort?.ifEmpty { null }?.let { catalog?.effortLabel(selection) ?: it.replaceFirstChar(Char::uppercaseChar) }
         val failed = member.status == "failed"
         return AgentCard(
-            member.id, 1, subagentTitle(member.title, ""), pulseOf(member.status), subagentStatusLabel(member.status).let { if (member.cached) say(R.string.thread_from_before, it) else it },
+            member.id, 1, subagentTitle(member.title, ""), cardPulse(member.status), subagentStatusLabel(member.status).let { if (member.cached) say(R.string.thread_from_before, it) else it },
             listOfNotNull(provider, model, effort, member.speed?.ifEmpty { null }?.replaceFirstChar(Char::uppercaseChar)).joinToString(" · "),
-            if (failed) subagentCardDetail(member.error) else subagentCardPreview(member.status, member.result, member.progress)?.let { if (member.status == "running") spokenProgress(it) else it },
+            if (failed) subagentCardDetail(member.error) ?: subagentCardDetail(member.result) else subagentCardPreview(member.status, member.result, member.progress)?.let { if (member.status == "running") spokenProgress(it) else it },
             member.startedAt, member.completedAt, isRunning(member.status), member.childThreadId?.takeIf { it in now.threads }?.let { AgentPlace(environmentId, it) },
-            completed = member.status == "completed", result = member.result,
+            completed = member.status == "completed", result = if (failed) member.error?.takeIf { it.isNotBlank() } ?: member.result else member.result,
         )
     }
 }

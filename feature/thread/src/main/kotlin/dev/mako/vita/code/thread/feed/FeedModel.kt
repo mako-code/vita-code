@@ -404,7 +404,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     private companion object {
         /** The last views of a few conversations, so that opening one again shows it at once. */
-        val lately = Spare.Chats<FeedView>(6)
+        val lately = Spare.Chats<FeedView>(6) { it.cacheSlots }
 
         /** What was open in them. Somebody who comes back finds it as it was. */
         val open = Spare.Chats<MutableStateFlow<Opened>>(40)
@@ -524,7 +524,14 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         if (childSteps != null && childRequest == null) lines += childSteps
         val gaps = ArrayDeque(state.gaps.sortedBy { it.ordinal })
         val lastSaid = rows.lastOrNull { it is FeedEntry.Message && it.fromUser && resolveUserMessagePresentation(it).attribution == null }
+        var messageChars = 0L
         rows.forEachIndexed { index, entry ->
+            when (entry) {
+                is FeedEntry.Message -> messageChars += entry.text.length
+                is FeedEntry.Sent -> messageChars += entry.text.length
+                is FeedEntry.Turn -> messageChars += (entry.turn.reply?.length ?: 0) + (entry.turn.prompt?.text?.length ?: 0)
+                else -> Unit
+            }
             while (gaps.isNotEmpty() && (entry.endOrdinal ?: -1) >= gaps.first().ordinal) {
                 val gap = gaps.removeFirst()
                 val hidden = gap.runId != null && (entry is FeedEntry.Fold && !entry.expanded && entry.runId == gap.runId || entry is FeedEntry.Turn && gap.runId in entry.turn.runs)
@@ -683,7 +690,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         coming = streaming?.let { id -> texts[id]?.let { id to it.shown.text } }
         return FeedView(
             indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, providerRoot = providerRoot, plans = progress,
-            earlierSteps = earlierSteps,
+            earlierSteps = earlierSteps, messageChars = messageChars,
             visibility = around.visibility, hasFolds = shown.any { it is Line.Block && MarkdownFolds.canHide(it.block) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
             doing = if (since == null) null else doing(rows, progress.active?.current?.text), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,

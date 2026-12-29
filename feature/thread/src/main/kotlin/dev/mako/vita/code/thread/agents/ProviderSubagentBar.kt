@@ -1,5 +1,7 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.protocol.Shell
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,6 +73,11 @@ fun ProviderSubagentBar(host: ThreadHost, modifier: Modifier = Modifier) {
     val about = listOfNotNull(model, catalog.effortLabel(selection)).joinToString(" · ")
     val word = root?.let { subagentStatusLabel(if (it.status == "rolled_back") "cancelled" else it.status) } ?: ThreadWords.current.starting()
     val parent = thread.lineage.parentThreadId
+    val parentTitle by remember(host, parent) {
+        host.connection.shell.map { it.parentTitle(parent) }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(host.connection.shell.value.parentTitle(parent))
+    val started = parentTitle?.let { say(R.string.thread_panel_started_by, it) }
+    val failed = root?.status == "failed"
     // Keep the status and elapsed time readable before fitting the parent and work actions.
     FlowRow(
         modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).background(Vita.colors.raised, Shapes.card)
@@ -78,21 +85,28 @@ fun ProviderSubagentBar(host: ThreadHost, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.semantics(mergeDescendants = true) { contentDescription = say(R.string.thread_subagent_it_runs_on_its_own, about, word) },
+            Modifier.semantics(mergeDescendants = true) { contentDescription = listOfNotNull(say(R.string.thread_subagent_it_runs_on_its_own, about, word), started).joinToString(" ") },
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(about, Vita.type.label, maxLines = 2)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(word, Vita.type.small, color = Vita.colors.muted, maxLines = 1)
-                root?.let { node: ExecutionNode -> if (isRunning(node.status) || node.status == "completed") Elapsed(host, node.startedAt, node.completedAt, isRunning(node.status)) }
+                Text(word, Vita.type.small, color = if (failed) Vita.colors.rose else Vita.colors.muted, maxLines = 1)
+                root?.let { node: ExecutionNode -> if (isRunning(node.status) || node.status == "completed" || failed) Elapsed(host, node.startedAt, node.completedAt, isRunning(node.status)) }
             }
+            // Narrow enough to leave the way back beside it.
+            if (started != null) Text(started, Vita.type.small, Modifier.widthIn(max = 200.dp), color = Vita.colors.faint, maxLines = 1)
         }
         if (catalog.provider(selection.instanceId)?.driver == "antigravity") Word(say(R.string.thread_work), onClick = host::openNativeWork)
-        if (parent != null) Word(say(R.string.thread_open_parent)) {
-            host.navigator.openParent(Route.Thread(host.environmentId, parent, host.connection.shell.value.threads[parent]?.title.orEmpty()))
+        if (parent != null) Word(
+            say(R.string.thread_open_parent),
+            Modifier.semantics { contentDescription = listOfNotNull(say(R.string.thread_open_parent), parentTitle).joinToString(", ") },
+        ) {
+            host.navigator.openParent(Route.Thread(host.environmentId, parent, parentTitle.orEmpty()))
         }
     }
 }
+
+private fun Shell.parentTitle(id: String?): String? = id?.let { threads[it] }?.title?.takeIf { it.isNotBlank() }
 
 internal suspend fun EnvironmentConnection.nativeChildWork(threadId: String): List<JsonObject> =
     call("orchestration.getNativeChildWork", buildJsonObject { put("threadId", threadId) }).obj()?.get("children").arr().orEmpty().mapNotNull { it.obj() }.once("agents of an agent") { it["conversationId"].str().orEmpty() }

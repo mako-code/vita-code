@@ -314,6 +314,66 @@ class SmartTextModelTest {
     }
 
     @Test
+    fun `a text whose feature went off while it waited is neither sent nor counted`(): Unit = world {
+        val gate = CountDownLatch(1)
+        texts.writes = { gate.await(10, TimeUnit.SECONDS); "Fixed the login crash." }
+        repeat(2) { mac.thread("t$it", "Thread $it", ask = "Do $it", reply = "Did $it.") }
+        until("there") { (0..1).all { host.shell.value.threads["t$it"]?.latestRunCompletedAt != null } }
+        repeat(2) { smart.wantRecap(ThreadKey("mac", "t$it")) }
+        until("one recap") { texts.asked.size == 1 }
+        delay(300)
+        // Only this feature. The rest of the writing help stays on.
+        help { it.with(SmartFeature.Recap) { own -> own.copy(on = false) } }
+        gate.countDown()
+        until("the first is counted") { prefs[DevicePrefs.helpUses].counts.values.sum() == 1 }
+        delay(300)
+        assertEquals(1, texts.asked.size)
+        assertEquals(1, prefs[DevicePrefs.helpUses].counts.values.sum())
+        val task = smart.polishTask("k", "fix it", "mac", null)
+        until("others still write") { task.finished == 1 }
+    }
+
+    @Test
+    fun `a step that repeats asks for no other line, and a new one does`(): Unit = world {
+        help { it.copy(progressEvery = 1) }
+        mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
+        until("there") { "busy" in host.shell.value.threads }
+        val start = host.thread("busy").first { it.live && it.activeRun != null }
+        fun ran(vararg commands: String) = start.copy(items = start.items + commands.mapIndexed { at, command ->
+            dev.mako.vita.protocol.TurnItem("c$at", "command_execution", "busy", start.activeRun!!.id, ordinal = 10_000L + at, status = "completed", updatedAt = 1, input = kotlinx.serialization.json.JsonPrimitive(command))
+        })
+        val screen = MutableStateFlow(ran("gh run view"))
+        texts.writes = { asked -> if ("ran: npm test" in asked.material) "Currently: Testing the list" else "Currently: Waiting for the build" }
+        val busy = ThreadKey("mac", "busy")
+        val leave = smart.follow(busy, state = screen)
+        try {
+            until("a line") { smart.progress(busy) == ProgressLine("Waiting for the build") }
+            screen.value = ran("gh run view", "gh run view", "gh run view")
+            delay(3_500)
+            assertEquals("the line says it already", 1, texts.asked.size)
+            screen.value = ran("gh run view", "gh run view", "gh run view", "npm test")
+            until("the next line") { smart.progress(busy) == ProgressLine("Testing the list") }
+            assertEquals(2, texts.asked.size)
+            assertTrue(texts.asked.last().material, "ran: gh run view (3 times)\nran: npm test" in texts.asked.last().material)
+        } finally { leave() }
+    }
+
+    @Test
+    fun `a summary and a line that say nothing are not shown`(): Unit = world {
+        help { it.with(SmartFeature.Summary) { own -> own.copy(on = true) } }
+        texts.writes = { asked -> if ("agent_reply" in asked.material) "Task completed successfully." else "Currently: Working on the task" }
+        assertNull("the reply stays", smart.summary("mac", "Fixed the crash.\n\nAll tests pass, and I pushed the branch."))
+        mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs).turns.last().say("Reading the parser.")
+        until("there") { "busy" in host.shell.value.threads }
+        val busy = ThreadKey("mac", "busy")
+        val leave = smart.follow(busy)
+        until("asked", 20_000) { texts.asked.size == 2 }
+        delay(300)
+        assertNull(smart.progress(busy))
+        leave()
+    }
+
+    @Test
     fun `out of sight a line is written from a look, not from what the screen had read last`(): Unit = world {
         val row = mac.thread("busy", "Build the list", reply = null, ageMs = HelperComputer.UnderWayMs)
         until("there") { "busy" in host.shell.value.threads }

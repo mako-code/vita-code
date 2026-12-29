@@ -16,4 +16,5 @@
     <string name="core_chat_working">Working</string>
     <!-- Said by a screen reader for the wave over a page. A touch opens the list of all agents that work or wait. -->
     <string name="core_chat_now">Who is working</string>
+    <string name="core_switch_chat">Switch chat</string>
 </resources>

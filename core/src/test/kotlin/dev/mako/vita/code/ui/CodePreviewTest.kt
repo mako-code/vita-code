@@ -33,8 +33,11 @@ class CodePreviewTest {
 
         // The last 60 slices of the file can be the last 60 feed rows.
         prepareMarkdown(app, blocks.takeLast(60), Night)
+        assertEquals(4_800, shared.total)
         assertEquals(0, processed)
         prepareMarkdown(app, blocks, Night)
+        val ready = shared.quick(blocks.first())
+        assertTrue(ready != null && ready === shared.quick(blocks.first()))
         assertEquals(CodeShared.SliceLines, processed)
         assertEquals(source, whole.text)
 

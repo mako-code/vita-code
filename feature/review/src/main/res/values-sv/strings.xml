@@ -394,6 +394,7 @@
     <string name="review_commit">Commit %1$s</string>
     <string name="review_changes">Ändringar</string>
     <string name="review_show_test_files">Visa testfiler</string>
+    <string name="review_ignore_whitespace">Ignorera blanktecken</string>
     <string name="review_hide_test_files">Dölj testfiler</string>
     <string name="review_hide_read_files">Dölj lästa filer</string>
     <string name="review_write_review">Skriv en granskning</string>

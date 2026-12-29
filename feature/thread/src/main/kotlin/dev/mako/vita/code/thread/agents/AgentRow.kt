@@ -111,7 +111,7 @@ private fun AgentSentence.asking(asks: List<ChildAsk>): AgentSentence {
 }
 
 /** Use the same task as the agents card. Older turns can have a previous assignment to the same child. */
-private fun AgentsNow.forItem(item: TurnItem): Subagent? {
+internal fun AgentsNow.forItem(item: TurnItem): Subagent? {
     val id = item.subagentId ?: return null
     return tree.lines.firstOrNull { it.subagent?.id == id }?.subagent ?: core.subagents.find { it.id == id }
 }

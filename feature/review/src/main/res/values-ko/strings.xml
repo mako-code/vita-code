@@ -374,6 +374,7 @@
     <string name="review_commit">커밋 %1$s</string>
     <string name="review_changes">변경 사항</string>
     <string name="review_show_test_files">테스트 파일 표시</string>
+    <string name="review_ignore_whitespace">공백 무시</string>
     <string name="review_hide_test_files">테스트 파일 숨기기</string>
     <string name="review_hide_read_files">읽은 파일 숨기기</string>
     <string name="review_write_review">검토 작성</string>

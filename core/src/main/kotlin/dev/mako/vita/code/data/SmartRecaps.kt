@@ -15,6 +15,7 @@ import java.security.MessageDigest
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +48,9 @@ internal class SmartRecaps(
     private val writing: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
     private val failed = lately<String, Long>(200)
     private val saving = Mutex()
+
+    /** Recaps on their way, by turn. Home asks for the newest and an open chat for each by name, which can be the same one. */
+    private val making = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
     /** Each recap is a turn of an agent on the user's computer, so only a few run at once. */
     private val gate = Semaphore(2)
@@ -121,6 +125,8 @@ internal class SmartRecaps(
                 throw error
             } catch (_: IOException) {
                 failed[key] = System.currentTimeMillis() + SoonMs
+            } catch (_: SmartOff) {
+                failed[key] = System.currentTimeMillis() + SoonMs
             } catch (_: Exception) {
                 failed[key] = Long.MAX_VALUE
             } finally {
@@ -132,8 +138,27 @@ internal class SmartRecaps(
     private suspend fun put(thread: ThreadKey, turn: TurnSpan, run: Run, until: Long? = null) {
         load(thread).await()
         if (threads[thread]?.containsKey(turn.runId) == true || turn.prompt == null && turn.reply == null) return
-        val text = gate.withPermit { write(thread, turn, run) } ?: throw SmartException("")
-        keep(thread, turn.runId, TurnRecap(text, run.completedAt, run.ordinal, until))
+        val key = "${thread.environmentId}/${thread.threadId}/${turn.runId}"
+        val mine = CompletableDeferred<Unit>()
+        val other = making.putIfAbsent(key, mine)
+        if (other != null) {
+            other.await()
+            threads[thread]?.get(turn.runId)?.takeIf { until != null && it.until != until }?.let { keep(thread, turn.runId, it.copy(until = until)) }
+            return
+        }
+        try {
+            // Written by somebody else since the look above.
+            if (threads[thread]?.containsKey(turn.runId) != true) {
+                val text = gate.withPermit { write(thread, turn, run) } ?: throw SmartException("")
+                keep(thread, turn.runId, TurnRecap(text, run.completedAt, run.ordinal, until))
+            }
+            mine.complete(Unit)
+        } catch (error: Throwable) {
+            mine.completeExceptionally(error)
+            throw error
+        } finally {
+            making.remove(key, mine)
+        }
     }
 
     private suspend fun keep(thread: ThreadKey, runId: String, recap: TurnRecap) {

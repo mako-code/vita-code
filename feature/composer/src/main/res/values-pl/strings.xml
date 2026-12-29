@@ -263,6 +263,10 @@
     <string name="composer_merge_back_to_source">Zdaj raport pierwszemu wątkowi</string>
     <string name="composer_review_changes">Pokaż zmiany</string>
     <string name="composer_branches_and_worktrees">Gałęzie i worktree</string>
+    <string name="composer_pr_watching">Obserwowane</string>
+    <string name="composer_pr_watch">Obserwuj zmiany</string>
+    <string name="composer_pr_stop">Przestań obserwować</string>
+    <string name="composer_pr_unlink">Odłącz od czatu</string>
     <string name="composer_link_a_pull_request">Powiąż pull request</string>
     <string name="composer_linked">Powiązano</string>
     <string name="composer_commit">Commit</string>

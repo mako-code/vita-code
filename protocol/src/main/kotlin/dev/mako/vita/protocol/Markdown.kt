@@ -109,6 +109,13 @@ class MdWhole internal constructor() {
     private var info: String? = null
     private var made: String? = null
 
+    private var finishedLines = 0
+    private var previewLines = 0
+
+    /** Logical lines including the current preview. Even an empty code block has one line. */
+    val lineCount: Int
+        @Synchronized get() = (finishedLines + previewLines).coerceAtLeast(1)
+
     /** The longest line, in characters. */
     @Volatile var longestLine = 0
         private set
@@ -131,6 +138,7 @@ class MdWhole internal constructor() {
         settle()
         if (longestLine > 0 || plain.isNotEmpty()) plain.append('\n')
         plain.append(line)
+        finishedLines++
         if (markdown != null) {
             if (source.isNotEmpty()) source.append('\n')
             source.append(markdown)
@@ -143,12 +151,14 @@ class MdWhole internal constructor() {
     @Synchronized internal fun preview(lines: List<String>, markdown: List<String>? = null) {
         settle()
         if (lines.isEmpty()) return
+        previewLines = lines.size
         tail = lines.joinToString("\n", if (longestLine > 0) "\n" else "")
         if (markdown != null) sourceTail = markdown.joinToString("\n", if (source.isNotEmpty()) "\n" else "")
     }
 
     @Synchronized internal fun settle() {
         made = null
+        previewLines = 0
         tail = ""
         sourceTail = ""
     }

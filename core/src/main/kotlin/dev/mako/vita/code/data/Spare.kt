@@ -22,9 +22,11 @@ object Spare {
     }
 
     /** A process-wide limit, but each pairing owns its entries. Never retain the connection or session. */
-    class Chats<V : Any>(limit: Int) {
+    class Chats<V : Any>(limit: Int, weight: (V) -> Int = { 1 }) {
         private data class Key(val owner: Any, val threadId: String)
-        private val entries = of(LruCache<Key, V>(limit))
+        private val entries = of(object : LruCache<Key, V>(limit) {
+            override fun sizeOf(key: Key, value: V) = weight(value).coerceIn(1, limit)
+        })
 
         init { chats += this }
 

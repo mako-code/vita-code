@@ -5,6 +5,8 @@ import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.MediaHttp
 import dev.mako.vita.code.data.SavedEnvironment
+import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.protocol.Credential
 import dev.mako.vita.protocol.SavedRoute
 import dev.mako.vita.code.data.ShellCache
 import dev.mako.vita.code.data.Vault
@@ -22,12 +24,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.Assume.assumeTrue
 
-/** A real connection to the server that VITA_TEST_URL names. Each takes one of the one-time codes in VITA_TEST_CODES. */
+/** Tests with a local stream hub need only a paired stand-in. Real server tests still require a one-time code. */
 internal class LiveMachine : AutoCloseable {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> println("background: $error") })
     private val http = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
@@ -35,20 +38,33 @@ internal class LiveMachine : AutoCloseable {
     lateinit var connection: EnvironmentConnection
         private set
     val media = MediaHttp(http)
+    private var local: StandInMac? = null
 
     /** The connection's own module makes these for the app, so here they are made by hand. */
     private inline fun <reified T> make(vararg parts: Any): T =
         T::class.java.declaredConstructors.first { it.parameterCount == parts.size }.also { it.isAccessible = true }.newInstance(*parts) as T
 
-    suspend fun connect(): EnvironmentConnection {
-        val url = System.getenv("VITA_TEST_URL")
-        val code = codes.poll()
-        assumeTrue(url != null && code != null)
+    suspend fun connect(localHub: Boolean = false): EnvironmentConnection {
         val key = SoftwareDpopKey.generate()
         val client = ClientIdentity("Vita live test", "0.0.1", false)
-        val api = EnvironmentApi(http, url.toHttpUrl(), key)
-        val id = api.descriptor().environmentId
-        val route = SavedRoute.paired(url.toHttpUrl(), api.redeem(code, client, bindToKey = true))
+        val url = System.getenv("VITA_TEST_URL")
+        val id: String
+        val route: SavedRoute
+        if (localHub && url == null) {
+            val mac = StandInMac().also { local = it }
+            val tickets = java.util.concurrent.atomic.AtomicInteger()
+            mac.pages["/api/auth/websocket-ticket/media"] = {
+                MockResponse(body = """{"ticket":"stream-${tickets.incrementAndGet()}"}""")
+            }
+            id = mac.id
+            route = SavedRoute.paired(mac.url.toHttpUrl(), Credential.Bearer("stand-in"))
+        } else {
+            val code = codes.poll()
+            assumeTrue(url != null && code != null)
+            val api = EnvironmentApi(http, url.toHttpUrl(), key)
+            id = api.descriptor().environmentId
+            route = SavedRoute.paired(url.toHttpUrl(), api.redeem(code, client, bindToKey = true))
+        }
         val connect = make<Connect>(ConnectConfig(), Vault(folder), http, { key }, client, scope)
         connection = make(SavedEnvironment(id, "Test", listOf(route)), http, media.sockets, key, client, connect, { true }, ShellCache(folder, scope), scope, { })
         connection.start()
@@ -72,6 +88,7 @@ internal class LiveMachine : AutoCloseable {
     override fun close() {
         if (::connection.isInitialized) connection.stop()
         scope.cancel()
+        local?.close()
         folder.deleteRecursively()
     }
 

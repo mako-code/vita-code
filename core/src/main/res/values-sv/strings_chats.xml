@@ -14,4 +14,5 @@
     <string name="core_chat_asks_guest">En gäst har skrivit ett meddelande</string>
     <string name="core_chat_working">Arbetar</string>
     <string name="core_chat_now">Vilka som arbetar</string>
+    <string name="core_switch_chat">Byt chatt</string>
 </resources>

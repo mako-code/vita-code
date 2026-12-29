@@ -4,7 +4,6 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.code.data.PreviewStream
 import dev.mako.vita.code.live.LiveMachine
 import dev.mako.vita.protocol.PreviewHostSetup
@@ -50,7 +49,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** Uses a real browser tab the way the app does, when VITA_TEST_URL and VITA_TEST_CODES are set. */
-@RunWith(ServerOnRequest::class)
+@RunWith(org.robolectric.RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PreviewStreamLiveTest {
@@ -234,7 +233,7 @@ class PreviewStreamLiveTest {
     @Test
     fun `gets over drops and refusals, and says what it can't get over`() = LiveMachine().use { machine ->
         runBlocking(Dispatchers.Default) {
-            val connection = machine.connect()
+            val connection = machine.connect(localHub = true)
             suspend fun follow(answer: (Int) -> MockResponse, watch: suspend (PreviewStream, LinkedBlockingQueue<Visit>) -> Unit) {
                 val (server, visits) = standIn(answer)
                 val stream = PreviewStream(connection, machine.media("/api/preview-stream", server), "thread", "tab", interactive = true)
@@ -289,7 +288,7 @@ class PreviewStreamLiveTest {
     fun `draws the agent's pointer until the user takes over`() = LiveMachine().use { machine ->
         lateinit var stream: PreviewStream
         val pointer = runBlocking(Dispatchers.Default) {
-            val connection = machine.connect()
+            val connection = machine.connect(localHub = true)
             val says = MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     webSocket.send("""{"type":"control","canOperate":true,"controller":"agent","generation":1,"dialog":null}""")

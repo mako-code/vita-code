@@ -374,6 +374,7 @@
     <string name="review_commit">提交 %1$s</string>
     <string name="review_changes">更改</string>
     <string name="review_show_test_files">显示测试文件</string>
+    <string name="review_ignore_whitespace">忽略空白字符</string>
     <string name="review_hide_test_files">隐藏测试文件</string>
     <string name="review_hide_read_files">隐藏已读文件</string>
     <string name="review_write_review">撰写审查</string>

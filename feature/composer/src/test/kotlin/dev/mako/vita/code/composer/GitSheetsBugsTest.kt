@@ -1,10 +1,55 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
+import dev.mako.vita.protocol.str
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import dev.mako.vita.protocol.gitStatus
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
+
+internal class LinkedPullActionsTest : StandInTest(make = { StandInMac("""{"threadPullRequestWatch":true}""") }) {
+    private val pull = """"projectId":"p","repository":"o/r","host":"github.com","number":12,"url":"https://github.com/o/r/pull/12""""
+
+    @Test fun `watch is a server operation scoped to this link`() = with(stage) {
+        mac.thread("t", """{"pullRequests":[{$pull}]}""")
+        show { }; sheet { close -> GitSheet(GitTarget(host, "/repo", "t", "p"), close) }
+        until("the link") { sees("#12") }
+        tap("More for #12"); tap("Watch for changes")
+        until("watch dispatch") { mac.asked("thread.pull-request.watch").isNotEmpty() }
+        val request = mac.asked("thread.pull-request.watch").single()
+        assertEquals("t", request["threadId"].str())
+        assertEquals("o/r", request["repository"].str())
+        assertEquals("github.com", request["host"].str())
+        assertEquals("12", request["number"].toString())
+        assertEquals("true", request["watching"].toString())
+    }
+
+    @Test fun `a watch can be stopped after settling without unlinking`() = with(stage) {
+        mac.thread("t", """{"settledOverride":"settled","pullRequests":[{$pull,"watch":{"until":"merged"}}]}""")
+        show { }; sheet { close -> GitSheet(GitTarget(host, "/repo", "t", "p"), close) }
+        until("watch state") { sees("Watching") }
+        tap("More for #12"); tap("Stop watching")
+        until("stop dispatch") { mac.asked("thread.pull-request.watch").isNotEmpty() }
+        assertEquals("false", mac.asked("thread.pull-request.watch").single()["watching"].toString())
+        assertTrue(mac.asked("thread.pull-request.unlink").isEmpty())
+    }
+
+    @Test fun `no new watch on a settled thread and no actions for dismissed links`() = with(stage) {
+        val dismissed = pull.replace("12", "23") + ""","source":"stack-dismissed""""
+        mac.thread("t", """{"settledOverride":"settled","pullRequests":[{$pull},{$dismissed}],"branchPullRequest":{$dismissed}}""")
+        show { }; sheet { close -> GitSheet(GitTarget(host, "/repo", "t", "p"), close) }
+        until("linked pull") { sees("#12") }
+        assertFalse(sees("#23"))
+        tap("More for #12")
+        assertFalse(sees("Watch for changes"))
+        tap("Unlink from chat")
+        until("unlink") { mac.asked("thread.pull-request.unlink").isNotEmpty() }
+        assertEquals("12", mac.asked("thread.pull-request.unlink").single()["number"].toString())
+    }
+}
 
 @Config(qualifiers = "w891dp-h411dp-land-420dpi")
 internal class GitSheetsBugsTest : StandInTest() {

@@ -14,4 +14,5 @@
     <string name="core_chat_asks_guest">Um convidado escreveu uma mensagem</string>
     <string name="core_chat_working">Trabalhando</string>
     <string name="core_chat_now">Quem está trabalhando</string>
+    <string name="core_switch_chat">Trocar de conversa</string>
 </resources>

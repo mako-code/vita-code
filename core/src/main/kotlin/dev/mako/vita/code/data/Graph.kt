@@ -1,7 +1,7 @@
 package dev.mako.vita.code.data
 
 import android.content.Context
-import dev.mako.vita.code.ui.chats.liveChats
+import dev.mako.vita.code.ui.chats.chatChoices
 import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.play.grow.GrowthStore
 import dev.mako.vita.code.ui.sign.TilePrefs
@@ -70,7 +70,10 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val growth = GrowthStore(this.context, prefs, environments, scope)
 
     /** Who works and who waits for the user, for the chats and the wave. Nothing runs before somebody looks. */
-    val liveChats by lazy { environments.liveChats().stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList()) }
+    val chatChoices by lazy { environments.chatChoices().stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList()) }
+    val liveChats by lazy {
+        chatChoices.map { rows -> rows.filter { it.live } }.stateIn(scope, SharingStarted.WhileSubscribed(), emptyList())
+    }
     val connect get() = environments.connect
     val drafts = Drafts(
         vault, AttachmentFiles(File(context.filesDir, "attachments")), scope,
