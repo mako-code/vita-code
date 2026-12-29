@@ -191,7 +191,19 @@ internal data class FeedView(
     }
 
     /** The searchable model keeps every slice. Only visible rows belong in the lazy list. */
-    fun listed(): List<Line> = if (!hasFolds) lines else lines.filter { it !is Line.Block || MarkdownFolds.listed(it.block) }
+    fun listed(): List<Line> {
+        if (!hasFolds) return lines
+        // An expanded answer still has folds. Keep the existing key index until a row actually disappears.
+        var visible: ArrayList<Line>? = null
+        lines.forEachIndexed { index, line ->
+            if (line is Line.Block && !MarkdownFolds.listed(line.block)) {
+                if (visible == null) visible = ArrayList<Line>(lines.size).apply {
+                    for (i in 0 until index) add(lines[i])
+                }
+            } else visible?.add(line)
+        }
+        return visible ?: lines
+    }
 
     val tasks: TaskList? get() = plans?.latest
     /** What belongs in Now. A previous plan stays accessible from its message and the title menu. */

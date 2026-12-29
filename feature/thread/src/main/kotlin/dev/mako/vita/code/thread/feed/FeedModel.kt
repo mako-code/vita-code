@@ -13,7 +13,6 @@ import dev.mako.vita.code.data.OutgoingMessage
 import dev.mako.vita.code.data.Spare
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.providers
-import dev.mako.vita.code.thread.withWakes
 import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.prepareMarkdown
 import dev.mako.vita.code.ui.theme.VitaColors
@@ -118,6 +117,26 @@ internal data class Opened(
 
 private data class NextAgent(val model: ModelSelection, val providers: List<ServerProvider>)
 
+/** Only these shell changes affect the rows. A new preview, title, visit or snooze
+ * must not rebuild a long feed or bypass the pacing of streamed text. */
+internal data class FeedAgents(val providerSubagent: Boolean, val waiting: Set<FeedChild>)
+
+internal fun feedAgents(threads: Map<String, ThreadShell>, environmentId: String, threadId: String): FeedAgents {
+    // A chat without children never needs to walk the request tree.
+    var asks: Set<String>? = null
+    val waiting = buildSet {
+        for (child in threads.values) {
+            if (child.lineage.parentThreadId != threadId || child.deletedAt != null || child.archivedAt != null) continue
+            if (child.pendingRuntimeRequest == null) {
+                val nested = asks ?: childRequests(threads).keys.also { asks = it }
+                if (child.id !in nested) continue
+            }
+            add(FeedChild(environmentId, child.id))
+        }
+    }
+    return FeedAgents(threads[threadId]?.isProviderSubagent == true, waiting)
+}
+
 /** What the lines depend on besides the conversation itself. */
 private data class Around(
     val visibility: ToolCallVisibility,
@@ -125,14 +144,12 @@ private data class Around(
     val names: Map<String, Pair<String, String?>>,
     val windowsHost: Boolean,
     val windowsPaths: Boolean?,
-    val thread: ThreadShell?,
-    val waiting: Set<FeedChild>,
+    val agents: FeedAgents,
     val hasAgents: Boolean,
     val workflows: Map<String, FeedEntry.AgentCount>,
     val online: Boolean,
     val unsent: List<Outgoing>,
     val sending: Set<String>,
-    val now: Long,
     /** Set while the composer is on another agent than the one that knows the conversation. */
     val next: NextAgent?,
     val foldAfter: FoldTurns,
@@ -291,17 +308,9 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val machine = combine(host.connection.config, host.connection.descriptor, host.connection.link.map { it == Link.Online }.distinctUntilChanged()) { config, descriptor, online ->
             Triple(config.providers().associate { it.instanceId to (it.driver to it.displayName) }, descriptor, online)
         }.distinctUntilChanged()
-        val rows = host.connection.shell.map { shell ->
-            val asks = childRequests(shell.threads)
-            val waiting = buildSet {
-                for (child in shell.threads.values) {
-                    if (child.lineage.parentThreadId == host.threadId && child.deletedAt == null && child.archivedAt == null &&
-                        (child.pendingRuntimeRequest != null || child.id in asks)) add(FeedChild(host.environmentId, child.id))
-                }
-            }
-            shell.threads[host.threadId] to waiting
+        val threads = host.connection.shell.map { shell ->
+            feedAgents(shell.threads, host.environmentId, host.threadId)
         }.distinctUntilChanged()
-        val threads = rows.map { it.first }.distinctUntilChanged().withWakes { host.connection.serverNow() }.let { woken -> combine(rows, woken) { row, (_, now) -> row to now } }
         // Sending another chat's message does not change any pending row here.
         val outbox = host.graph.outbox
         val unsent = combine(outbox.unseen(host.environmentId, host.threadId), outbox.sending) { list, sending ->
@@ -313,11 +322,10 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             val tree = it?.tree
             (tree?.lines?.isNotEmpty() == true) to tree?.workflowCounts.orEmpty()
         }.distinctUntilChanged()
-        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), (row, now), (list, sending), (hasAgents, workflows) ->
-            val (thread, waiting) = row
+        return combine(look, machine, threads, unsent, agents) { (visibility, math, fold), (names, descriptor, online), children, (list, sending), (hasAgents, workflows) ->
             Around(
                 visibility, math, names, descriptor?.platform?.os == "windows", descriptor?.capability("windowsDrivePaths")?.let { it.toString() == "true" },
-                thread, waiting, hasAgents, workflows, online, list, sending, now, null, fold,
+                children, hasAgents, workflows, online, list, sending, null, fold,
             )
         }.combine(next) { around, next -> around.copy(next = next) }.combine(Language.locales) { around, locales -> around.copy(locales = locales) }
     }
@@ -452,7 +460,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         if (state.sequence < 0 && around.unsent.isEmpty()) return FeedView()
         val progress = ThreadPlans.read(state, plans).also { plans = it }
         val latest = state.feedRun(around.names, progress)
-        val providerRoot = if (latest == null && around.thread?.isProviderSubagent == true) state.runlessRoot() else null
+        val providerRoot = if (latest == null && around.agents.providerSubagent) state.runlessRoot() else null
         val since = if (around.online) state.workingSince() else null
         if (around.locales != language) { language = around.locales; cache = FeedCache(); resultsCache = TurnResultsCache() }
         val whole = buildThreadFeed(state, cache)
@@ -462,7 +470,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         // Work that goes on is never folded away. Its agents are branches of it.
         val runs = latest?.takeIf { since != null && it.unsettled }?.let { opened.runs + it.runId } ?: opened.runs
         var display = FeedDisplay(
-            around.visibility, runs, opened.groups, opened.steps, opened.revealed, around.windowsHost, hasAgents, host.environmentId, around.waiting,
+            around.visibility, runs, opened.groups, opened.steps, opened.revealed, around.windowsHost, hasAgents, host.environmentId, around.agents.waiting,
             workflowCounts = around.workflows,
             waitsForUser = state.requests.any { it.status == "pending" && it.kind != "auth_refresh" },
         )
@@ -514,7 +522,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
             state.live && since != null && !display.waitsForUser && plan === progress.active)
         // Provider-managed children have one root node and no run IDs. Some also omit the opening prompt.
         val childSteps = progress.latest?.takeIf {
-            it.runId == null && state.runs.isEmpty() && around.thread?.isProviderSubagent == true
+            it.runId == null && state.runs.isEmpty() && around.agents.providerSubagent
         }?.let { checklist("child:steps", it) }
         val withSteps = HashSet<String>()
         val prepared = rows.firstOrNull { it is FeedEntry.Message && it.fromUser && it.runId == preparing && preparing != null }?.id ?: rows.firstOrNull { it is FeedEntry.Turn || it is FeedEntry.Message && it.fromUser }?.id

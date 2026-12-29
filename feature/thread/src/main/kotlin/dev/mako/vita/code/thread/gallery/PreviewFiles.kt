@@ -10,13 +10,11 @@ import coil3.SingletonImageLoader
 import coil3.request.Options
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.protocol.RpcException
-import dev.mako.vita.protocol.await
 import dev.mako.vita.protocol.isTiny
+import dev.mako.vita.protocol.readResponse
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 import okhttp3.Request
 
 /**
@@ -61,24 +59,22 @@ internal suspend fun <T> loadPreview(
     if (url.size?.isTiny() == true) throw PictureGone()
     val whole = File.createTempFile("alert", null, graph.context.cacheDir)
     try {
-        graph.environments.http.newCall(Request.Builder().url(url.url).build()).await().use { response ->
+        graph.environments.http.newCall(Request.Builder().url(url.url).build()).readResponse { response ->
             if (response.code == 404 || response.code == 410) throw PictureGone()
             if (!response.isSuccessful) throw IOException("${response.code}")
             if (response.body.contentLength() > limit) throw IOException("Too large")
-            withContext(Dispatchers.IO) {
-                whole.outputStream().use { out ->
-                    val input = response.body.byteStream()
-                    val buffer = ByteArray(32 * 1024)
-                    var all = 0L
-                    while (true) {
-                        ensureActive()
-                        val count = input.read(buffer, 0, minOf(buffer.size.toLong(), limit - all + 1).toInt())
-                        if (count < 0) break
-                        budget.spend(count)
-                        all += count
-                        if (all > limit) throw IOException("Too large")
-                        out.write(buffer, 0, count)
-                    }
+            whole.outputStream().use { out ->
+                val input = response.body.byteStream()
+                val buffer = ByteArray(32 * 1024)
+                var all = 0L
+                while (true) {
+                    ensureActive()
+                    val count = input.read(buffer, 0, minOf(buffer.size.toLong(), limit - all + 1).toInt())
+                    if (count < 0) break
+                    budget.spend(count)
+                    all += count
+                    if (all > limit) throw IOException("Too large")
+                    out.write(buffer, 0, count)
                 }
             }
         }

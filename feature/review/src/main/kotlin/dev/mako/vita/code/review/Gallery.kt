@@ -112,8 +112,11 @@ private fun GalleryPage(item: GalleryItem, onZoom: (Boolean) -> Unit, onClose: (
     var attempt by remember(item.model) { mutableIntStateOf(0) }
     key(item.model, attempt) {
         var state by remember { mutableStateOf(PictureState.Loading) }
+        // A new address replaces the picture and its zoom. Give the swipe back to the pager with it.
+        val zoomed = remember { booleanArrayOf(false) }
+        DisposableEffect(Unit) { onDispose { if (zoomed[0]) onZoom(false) } }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ZoomImage(item.model, item.name, dismissable = true, onZoom = onZoom, onClose = onClose, onHold = onHold,
+            ZoomImage(item.model, item.name, dismissable = true, onZoom = { zoomed[0] = it; onZoom(it) }, onClose = onClose, onHold = onHold,
                 onResult = { state = if (it) PictureState.Ready else PictureState.Failed })
             when (state) {
                 PictureState.Loading -> {
@@ -166,7 +169,8 @@ fun ZoomImage(
                         val pan = event.calculatePan()
                         if (event.changes.count { it.pressed } > 1 || scale.value > 1.01f) {
                             val next = (scale.value * zoom).coerceIn(1f, 8f)
-                            val centre = event.calculateCentroid() - Offset(size.width / 2f, size.height / 2f)
+                            // The last finger to go up leaves no centroid. Its NaN would take the picture off the screen for good.
+                            val centre = event.calculateCentroid().let { if (it.isSpecified) it - Offset(size.width / 2f, size.height / 2f) else Offset.Zero }
                             at = ((at - centre) * (next / scale.value) + centre + pan).within(roomToMove(size.toSize(), picture, next))
                             scope.launch { scale.snapTo(next) }
                             onZoom(next > 1.01f)

@@ -40,7 +40,9 @@ class FindInMessageTest {
         @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
         val key = hit.getCompleted()
         assertTrue(displayed().any { "row601" in it.code })
-        assertTrue(model.view.value.listed().any { it.key == key })
+        val expanded = model.view.value
+        assertTrue(expanded.listed().any { it.key == key })
+        org.junit.Assert.assertSame("expanded code keeps the precomputed key index", expanded.lines, expanded.listed())
         assertTrue(find.marks[key].orEmpty().any { it.kind == MdMarkKind.FoundActive })
     }
 

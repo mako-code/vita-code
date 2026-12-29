@@ -1,7 +1,10 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import android.net.Uri
 import android.view.View
+import android.webkit.PageError
+import android.webkit.WebResourceRequest
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +15,7 @@ import dev.mako.vita.code.data.AssetRef
 import dev.mako.vita.code.data.LocalRoute
 import dev.mako.vita.protocol.HTML_RENDER_MIN_HEIGHT
 import dev.mako.vita.protocol.HtmlRenderReference
+import dev.mako.vita.protocol.htmlRenderFileName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -103,6 +107,46 @@ class WebBugsTest {
             val next = PlayedLine(stage.host.connection)
             stage.loadPage(page, next)
             assertEquals(1, next.asked("assets.createUrl").size)
+        } finally { stage.end() }
+    }
+
+    private fun PageView.cutOff() {
+        val address = Uri.parse(url.orEmpty())
+        webViewClient.onReceivedError(this, object : WebResourceRequest {
+            override fun getUrl(): Uri = address
+            override fun isForMainFrame() = true
+            override fun isRedirect() = false
+            override fun hasGesture() = false
+            override fun getMethod() = "GET"
+            override fun getRequestHeaders() = emptyMap<String, String>()
+        }, PageError("Connection reset"))
+    }
+
+    @Test fun `a page cut off twice waits for the next socket and then loads by itself`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val reference = HtmlRenderReference("att-1", "Drawing", 180)
+            val resource = attachmentRef(stage.host.environmentId, "att-1", htmlRenderFileName("Drawing"), "text/html").resource
+            val signed = json("""{"relativeUrl":"/sample.html","expiresAt":${System.currentTimeMillis() + 3_600_000}}""")
+            PlayedLine(stage.host.connection).assets[resource] = signed
+            val page = stage.host.mediaParts.shelf.of("page:att-1") { HtmlSession(stage.host, reference) }
+            stage.over = { HtmlRender(stage.host, reference, Modifier) }
+            assertTrue(stage.waitFor { page.view?.parent != null })
+            val first = checkNotNull(page.view)
+            first.cutOff()
+            assertTrue("signed again once", stage.waitFor { page.view?.parent != null && page.view !== first })
+            checkNotNull(page.view).cutOff()
+            stage.turn(500)
+            assertEquals(HtmlSession.Stage.Failed, page.stage)
+            assertNull("no endless reload on the same socket", page.view)
+            assertTrue(stage.sees("Page unavailable. Tap to load it again."))
+
+            PlayedLine(stage.host.connection).assets[resource] = signed
+            assertTrue("loads again without a tap", stage.waitFor { page.view?.parent != null })
+            val web = checkNotNull(page.view)
+            web.webViewClient.onPageCommitVisible(web, web.url.orEmpty())
+            assertEquals(HtmlSession.Stage.Shown, page.stage)
         } finally { stage.end() }
     }
 
