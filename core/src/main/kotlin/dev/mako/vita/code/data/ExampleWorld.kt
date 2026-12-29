@@ -55,8 +55,13 @@ class ScriptedSmart(
         task(key).running = false
     }
 
-    private fun begin(key: String, feature: SmartFeature, raw: String): SmartTask = task(key).also { task ->
-        if (!help.allows(feature)) return@also
+    /** The offline tour can demonstrate one rewrite without enabling helpers on the phone. */
+    fun practicePolish(key: String, raw: String) = simulate(key, SmartFeature.Polish, raw)
+
+    private fun begin(key: String, feature: SmartFeature, raw: String): SmartTask =
+        if (help.allows(feature)) simulate(key, feature, raw) else task(key)
+
+    private fun simulate(key: String, feature: SmartFeature, raw: String): SmartTask = task(key).also { task ->
         jobs.remove(key)?.cancel()
         task.running = true
         jobs[key] = scope.launch(Dispatchers.Default) {

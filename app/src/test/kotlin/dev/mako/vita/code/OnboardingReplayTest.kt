@@ -99,7 +99,7 @@ class OnboardingReplayTest {
             until("a fresh tour offer in the sample") { hears("Take the tour") && hears("Back to Settings") }
             tap("Take the tour", wait = 1_200)
             touch("Next")
-            assertTrue(hears("2 of 6"))
+            assertTrue(hears("2 of 7"))
             touch("Leave the tour")
             assertTrue(hears("Back to Settings"))
             tap("Back to Settings", wait = 900)
@@ -122,14 +122,14 @@ class OnboardingReplayTest {
             assertTrue(workspace.front is Route.Settings)
             tap(tour, wait = 1_200)
             repeat(3) { touch("Next") }
-            until("the Send card") { hears(word(CoreR.string.core_tour_send)) && hears("4 of 6") }
+            until("the polish card") { hears(word(CoreR.string.core_tour_send)) && hears("4 of 7") }
             assertFalse(prefs[FirstPrefs.tourGone])
             assertFalse(prefs[holdHint])
 
             kill()
             until("About after restart") { hears(replay) && workspace.front is Route.Settings }
             tap(tour, wait = 1_200)
-            assertTrue(hears("1 of 6"))
+            assertTrue(hears("1 of 7"))
             touch("Leave the tour")
             assertTrue(hears(replay))
             back(900)

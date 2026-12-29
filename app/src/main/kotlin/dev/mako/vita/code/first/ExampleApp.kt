@@ -109,7 +109,7 @@ private class Around(real: Graph, words: android.content.res.Resources) {
 
 /**
  * The whole app once more, with a few made-up threads and no computer. The screens are the real ones and only what
- * they are fed with is not. With [Route.Examples.tour] six cards lead through it.
+ * they are fed with is not. With [Route.Examples.tour] the cards guide the user through the controls.
  */
 @Composable
 fun ExampleApp(route: Route.Examples) {
@@ -134,7 +134,7 @@ fun ExampleApp(route: Route.Examples) {
     // Taken is taken, however far somebody goes.
     LaunchedEffect(led != null) { if (led != null) examples.refuseTour() }
     LaunchedEffect(led?.spot) {
-        if (led?.spot == TourSpot.Send && around.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Polish)) {
+        if (led?.spot == TourSpot.Polish && around.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Polish)) {
             polishShown(around.graph.prefs)
             progress?.let(::polishShown)
         }
@@ -177,10 +177,10 @@ private fun Leads(tour: Tour, workspace: Workspace, computer: ExampleComputer, g
         workspace.sheets.leave()
         workspace.main.foldPlaces()
         workspace.main.foldCard()
-        if (spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
+        if (spot == TourSpot.Polish || spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
             graph.drafts.awaitLoaded()
             val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.DraftChat))
-            if (spot == TourSpot.Send && draft.blank) draft.setText(computer.roughWords)
+            if ((spot == TourSpot.Polish || spot == TourSpot.Send) && draft.blank) draft.setText(computer.roughWords)
             val chat = Route.Thread(ExampleWorld.Id, ExampleComputer.DraftChat, graph.environments.find(ExampleWorld.Id)?.shell?.value?.threads?.get(ExampleComputer.DraftChat)?.title.orEmpty())
             val front = workspace.front as? Route.Thread
             // Somebody has pushed the header aside, and goes back to where the tour is.

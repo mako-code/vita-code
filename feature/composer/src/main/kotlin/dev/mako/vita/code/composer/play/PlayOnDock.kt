@@ -63,6 +63,7 @@ import dev.mako.vita.code.ui.play.look
 import dev.mako.vita.code.ui.play.rememberPetLife
 import dev.mako.vita.code.ui.play.rememberShades
 import dev.mako.vita.code.ui.play.seatOf
+import dev.mako.vita.code.ui.tour.LocalTour
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.isSnoozed
 import java.time.LocalDate
@@ -149,7 +150,9 @@ private fun Playing(now: BoxNow, draft: Draft, connection: EnvironmentConnection
     val view = LocalView.current
     val time = remember(graph, play, life, view) { PlayTime(graph, play, life, view) }
     val typing by rememberUpdatedState(WindowInsets.isImeVisible)
-    val quiet = !here.asks && !here.writes && !now.helps && onTop && !beside.covered && !typing
+    // Sample activity must not announce achievements behind the tour's instructions.
+    val touring = LocalTour.current != null
+    val quiet = !touring && !here.asks && !here.writes && !now.helps && onTop && !beside.covered && !typing
     LaunchedEffect(time, quiet) { time.hush(quiet) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { prefs[CarePrefs.visit] = prefs[CarePrefs.visit].comes(System.currentTimeMillis(), LocalDate.now().toEpochDay()) }
     fun leaves() {
@@ -305,7 +308,8 @@ private fun Playing(now: BoxNow, draft: Draft, connection: EnvironmentConnection
     // What has happened.
     val moments = remember(connection.id, threadId) { Moments() }
     val free by rememberUpdatedState(!here.asks && !here.writes && !helps && onTop && !still && !beside.covered)
-    LaunchedEffect(moments, shell) {
+    LaunchedEffect(moments, shell, touring) {
+        if (touring) return@LaunchedEffect
         val happened = moments.next(shell ?: return@LaunchedEffect, today.toEpochDay(), { graph.finished() == 1 }, { graph.open(threadId) }) ?: return@LaunchedEffect
         if (happened.moment == Moment.Merged) time.habit(Occasion.Merged)
         val much = prefs.celebrate(happened, System.currentTimeMillis()) ?: return@LaunchedEffect

@@ -26,14 +26,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The six cards of the tour, walked through and done. */
+/** The cards of the tour, walked through and done. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TourTest {
     private val titleIds = intArrayOf(
         CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer,
-        CoreR.string.core_tour_send, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
+        CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
     )
 
     private fun Phone.title(at: Int) = activity.getString(titleIds[at])
@@ -45,7 +45,7 @@ class TourTest {
         card(0)
     }
 
-    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears("${at + 1} of 6") }
+    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears(activity.getString(CoreR.string.core_tour_count, at + 1, titleIds.size)) }
 
     // A real tap can move a few pixels before release. Performing the accessibility
     // action directly would miss a parent intercepting that movement.
@@ -67,7 +67,7 @@ class TourTest {
     }
 
     @Test
-    fun `a tour with helpers off teaches the chosen send behavior and preserves the polish hint`() = with(Phone()) {
+    fun `practice polish and undo with helpers off, then learn the chosen send behavior without changing settings`() = with(Phone()) {
         val prefs = graph.prefs
         val help = prefs[DevicePrefs.writingHelp]
         val holdHint = pref("composerHoldHint", false)
@@ -76,11 +76,20 @@ class TourTest {
         prefs[DevicePrefs.writingHelp] = help.copy(on = false)
         begins()
         repeat(3) { touchButton("Next") }
-        until("queue reminder") { hears(word(CoreR.string.core_tour_queue_line)) }
-        assertTrue(hears(word(CoreR.string.core_tour_follow)))
-        assertFalse("the tour shows a disabled helper in ${spoken()}", hears(title(3)) || hears("Live progress"))
-        assertFalse(prefs[holdHint])
+        card(3)
+        until("local example") { hears(word(CoreR.string.core_tour_polish_off)) && hears(word(R.string.first_ex_rough)) }
+        assertFalse(hears("Live progress"))
         shot("tour-no-helpers")
+        touchButton("Try polish")
+        until("the example changed the draft") { hears("Undo rewrite") && sees("Restore unsent drafts when the app restarts.") }
+        shot("tour-practice")
+        touchButton("Undo rewrite")
+        until("the original words") { hears(word(R.string.first_ex_rough)) }
+        touchButton("Next")
+        card(4)
+        assertTrue(hears(word(CoreR.string.core_tour_queue_line)))
+        assertTrue("the next message will wait", hears("Queue"))
+        assertFalse(prefs[holdHint])
         touchButton("Leave the tour")
         assertEquals(Pet.Kelp, prefs[PlayPrefs.pet])
         assertEquals(help.copy(on = false), prefs[DevicePrefs.writingHelp])
@@ -90,14 +99,18 @@ class TourTest {
         prefs[DevicePrefs.writingHelp] = help.with(SmartFeature.Polish) { it.copy(on = false) }
         begins()
         repeat(3) { touchButton("Next") }
+        card(3)
+        assertTrue(hears(word(CoreR.string.core_tour_polish_off)))
+        touchButton("Next")
         until("steer reminder") { hears(word(CoreR.string.core_tour_steer_line)) }
+        assertTrue("the current turn accepts steering", hears("Steer the agent"))
         assertFalse(hears(title(3)) || prefs[holdHint])
     }
 
     @Test
-    fun `Next leads through all six, Back one back, and the end leads home`() = with(Phone()) {
+    fun `Next leads through the whole tour, Back one step, and the end leads home`() = with(Phone()) {
         begins()
-        for (at in 0..5) {
+        for (at in titleIds.indices) {
             if (at > 0) touchButton("Next")
             card(at)
             turn(1_200)
@@ -105,8 +118,8 @@ class TourTest {
             assertTrue("Step ${at + 1}: $blocked", blocked.isEmpty())
             shot("tour-${at + 1}")
         }
-        back(900); card(4)
-        tap("Next", wait = 900); card(5)
+        back(900); card(titleIds.lastIndex - 1)
+        tap("Next", wait = 900); card(titleIds.lastIndex)
         touchButton("Done")
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
         assertFalse("offered once", hears(activity.getString(R.string.first_tour_offer)))
@@ -132,13 +145,15 @@ class TourTest {
         assertTrue("the words are in order: ${words()}", sees("Restore unsent drafts when the app restarts."))
 
         tap("Next", wait = 900); card(4); turn(900)
+        assertTrue(hears(word(CoreR.string.core_tour_steer_line)))
+        tap("Next", wait = 900); card(5); turn(900)
         val hand = Hand(this); val high = 34 * 2.625f
         hand.down(Offset(900f, high)); repeat(16) { hand.move(Offset(900f - 45f * (it + 1), high)) }; hand.up(Offset(180f, high)); turn(1_200)
-        assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(4); shot("tour-pushed")
+        assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(5); shot("tour-pushed")
 
-        tap("Next", wait = 1_200); card(5); turn(900); assertTrue("back in the chat of the tour", hears("Keep unsent drafts"))
+        tap("Next", wait = 1_200); card(6); turn(900); assertTrue("back in the chat of the tour", hears("Keep unsent drafts"))
         tap(spoken().last { it.startsWith("Model") }, wait = 900); assertTrue("the card of the models leaves it within reach", "Done" in spoken()); shot("tour-model")
-        back(900); card(5)
+        back(900); card(6)
         tap("Done", wait = 1_200)
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
     }
@@ -178,7 +193,7 @@ class TourTest {
         // The clock above and the bar of Android below, as on a real one.
         ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 74, 0, 0)).setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 63)).build())
         turn(300); begins(); turn(900)
-        for (at in 1..5) {
+        for (at in 1..titleIds.lastIndex) {
             tap("Next", wait = 900); card(at)
             if (at == 2) until("the approval choices") { places("Allow once").isNotEmpty() && places("Decline").isNotEmpty() }
             turn(1_500); shot("tour-low-${at + 1}")
@@ -206,7 +221,7 @@ class TourTest {
     /** Holds the white button, as TalkBack does it. */
     private fun Phone.polishes() {
         val button = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.last { node ->
-            node.config.getOrNull(SemanticsActions.OnLongClick) != null && node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == "Queue" }
+            node.config.getOrNull(SemanticsActions.OnLongClick) != null && node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == "Steer the agent" }
         }
         button.config[SemanticsActions.OnLongClick].action!!()
         turn(300)

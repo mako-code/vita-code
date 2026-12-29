@@ -101,11 +101,11 @@ class FirstWalkTest {
             assertFalse(graph.prefs[AlertPrefs.alerts])
 
             tap(word(R.string.first_tour_take), wait = 600)
-            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_push, CoreR.string.core_tour_model).map { word(it) }
+            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model).map { word(it) }
             titles.forEachIndexed { at, title ->
-                until("card ${at + 1}") { hears(title) && hears(word(CoreR.string.core_tour_count, at + 1, 6)) }
+                until("card ${at + 1}") { hears(title) && hears(word(CoreR.string.core_tour_count, at + 1, titles.size)) }
                 assertEquals("one card at a time: ${spoken()}", 1, titles.count { hears(it) })
-                tap(word(if (at == 5) CoreR.string.core_tour_done else CoreR.string.core_tour_next), wait = 700)
+                tap(word(if (at == titles.lastIndex) CoreR.string.core_tour_done else CoreR.string.core_tour_next), wait = 700)
             }
             until("one's own Home") { on("Home") && !hears(word(R.string.first_examples)) }
             assertFalse("offered once", hears(word(R.string.first_tour_take)))
@@ -255,7 +255,7 @@ class FirstWalkTest {
             tap(word(R.string.first_tour_take), wait = 700)
             repeat(2) { tap(word(CoreR.string.core_tour_next), wait = 700) }
             kill()
-            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 6)) && hears(word(CoreR.string.core_tour_answer)) }
+            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 7)) && hears(word(CoreR.string.core_tour_answer)) }
             tap(word(CoreR.string.core_tour_leave), wait = 900)
             kill(); turn(700)
             assertFalse("left is left", hears(word(CoreR.string.core_tour_leave)))

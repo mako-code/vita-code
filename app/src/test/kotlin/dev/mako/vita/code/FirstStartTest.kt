@@ -136,7 +136,7 @@ class FirstStartTest {
             assertTrue("also in a chat, with the way out: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             shot("look-3-chat")
             type("Please also check the invoices")
-            tap("Queue", wait = 200)
+            tap("Steer the agent", wait = 200)
             until("something small comes back", 15_000) { hears(activity.getString(R.string.first_ex_reply)) }
             turn(900); shot("look-4-written")
             back(900)
@@ -180,12 +180,12 @@ class FirstStartTest {
             welcomed()
             tap(activity.getString(R.string.first_look)); until("the offer") { hears(activity.getString(R.string.first_tour_offer)) }
             tap(activity.getString(R.string.first_tour_take), wait = 900)
-            for (at in 1..5) { until("card $at") { hears("$at of 6") }; tap("Next", wait = 900) }
-            until("the last card") { hears("6 of 6") }
+            for (at in 1..6) { until("card $at") { hears("$at of 7") }; tap("Next", wait = 900) }
+            until("the last card") { hears("7 of 7") }
             assertFalse("the chat lies over Home", hears("Clean up the build folder"))
             tap("Done", wait = 1_500); shot("look-6-toured")
             assertTrue("${spoken()}", on("Home") && hears("Clean up the build folder") && hears("Connect a computer"))
-            assertFalse("${spoken()}", hears("6 of 6") || hears(activity.getString(R.string.first_tour_offer)))
+            assertFalse("${spoken()}", hears("7 of 7") || hears(activity.getString(R.string.first_tour_offer)))
             // The words of the tour still stand in the box, long enough to be polished.
             tap("Keep unsent drafts", wait = 1_500); shot("look-7-chat")
             assertTrue("${spoken()}", words().any { "draft" in it })

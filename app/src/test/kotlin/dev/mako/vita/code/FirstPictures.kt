@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
+import dev.mako.vita.code.composer.R as ComposerR
 import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.settings.R as SettingsR
@@ -19,6 +20,7 @@ import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
+import dev.mako.vita.code.ui.tour.TourSpot
 import mockwebserver3.MockResponse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -130,13 +132,34 @@ abstract class FirstPictures {
                 choose("queue", SettingsR.string.settings_queue)
                 choose("helpers", CoreR.string.core_tour_next, 2.4)
                 choose("helpers off", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("helpers on", SettingsR.string.settings_helpers_enable, 1.4)
                 choose("review", R.string.first_review_short, 3.0)
                 choose("edit", SettingsR.string.settings_page_chat, 1.2)
                 choose("restore bubbles", SettingsR.string.settings_chat_bubbles, 1.4)
                 choose("confirm", SettingsR.string.settings_done, 2.0)
                 scene("home"); tap(word(R.string.first_finish), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
                 scene("tour"); tap(word(R.string.first_tour_take), wait = 0); until { hears(word(CoreR.string.core_tour_bar)) }; roll(3.0)
-                for (step in 2..6) { scene("tour $step"); tap(word(CoreR.string.core_tour_next), wait = 0); roll(3.0) }
+                for (spot in TourSpot.entries.drop(1)) {
+                    choose("tour ${spot.ordinal + 1}", CoreR.string.core_tour_next, 3.0)
+                    when (spot) {
+                        TourSpot.Answer -> choose("approve", ComposerR.string.composer_allow_once, 3.2)
+                        TourSpot.Polish -> {
+                            choose("try polish", CoreR.string.core_tour_try, 2.4)
+                            until { hears(word(CoreR.string.core_tour_restore)) }
+                            roll(3.0)
+                            choose("undo", CoreR.string.core_tour_restore, 2.0)
+                            check(hears(word(R.string.first_ex_rough)))
+                        }
+                        TourSpot.Model -> {
+                            scene("picker")
+                            tap(spoken().last { it.startsWith(word(ComposerR.string.composer_model_3)) }, wait = 0)
+                            roll(3.0)
+                            back(0)
+                            roll(1.0)
+                        }
+                        else -> Unit
+                    }
+                }
                 scene("end"); tap(word(CoreR.string.core_tour_done), wait = 0); roll(2.0); develop()
             }
             end()
@@ -181,7 +204,7 @@ abstract class FirstPictures {
             shot("$name-review")
             tap(word(R.string.first_finish), wait = 1_500); shot("$name-8-home")
             tap(word(R.string.first_tour_take), wait = 600); until("the tour") { hears(word(CoreR.string.core_tour_bar)) }; turn(1_800); shot("$name-tour-1")
-            for (step in 2..6) { tap(word(CoreR.string.core_tour_next), wait = 2_000); shot("$name-tour-$step") }
+            for (step in 2..TourSpot.entries.size) { tap(word(CoreR.string.core_tour_next), wait = 2_000); shot("$name-tour-$step") }
             end()
         }
         mac.close()

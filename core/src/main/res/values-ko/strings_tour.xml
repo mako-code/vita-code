@@ -8,7 +8,7 @@
     <string name="core_tour_answer">명령 검토</string>
     <string name="core_tour_answer_line">홈에서 바로 명령 실행을 허용하거나 거부하세요.</string>
     <string name="core_tour_send">프롬프트 다듬기</string>
-    <string name="core_tour_send_line">보내기 버튼을 길게 누르면 전송 전에 수정된 문장을 확인할 수 있습니다.</string>
+    <string name="core_tour_send_line">보내기 화살표를 길게 눌러 초안을 다듬어 보세요. 이 예시에서는 토큰을 쓰지 않아요.</string>
     <string name="core_tour_push">채팅 전환</string>
     <string name="core_tour_push_line">상단 제목을 옆으로 밀면 진행 중이거나 응답을 기다리는 다른 채팅이 열립니다.</string>
     <string name="core_tour_model">모델 변경</string>
@@ -20,4 +20,8 @@
     <string name="core_tour_follow">추가 메시지 보내기</string>
     <string name="core_tour_steer_line">에이전트가 작업하는 동안 메시지를 보내 현재 작업에 지시를 추가하세요.</string>
     <string name="core_tour_queue_line">지금 메시지를 보내면 대기열에 추가되고 현재 작업이 끝난 후 처리됩니다.</string>
+    <string name="core_tour_polish_off">보내기 화살표를 길게 눌러 연습해 보세요. 내 채팅에서 사용하려면 설정 → 도우미에서 다듬기를 켜세요.</string>
+    <string name="core_tour_polished">아직 전송하지 않았어요. 새 초안을 편집하거나 원래대로 되돌릴 수 있어요.</string>
+    <string name="core_tour_try">다듬기 체험</string>
+    <string name="core_tour_restore">변경 취소</string>
 </resources>

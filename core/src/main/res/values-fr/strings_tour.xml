@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Vérifier une commande</string>
     <string name="core_tour_answer_line">Autorisez ou refusez la commande depuis l’accueil.</string>
     <string name="core_tour_send">Reformuler un message</string>
-    <string name="core_tour_send_line">Appuyez longuement sur Envoyer pour relire une nouvelle version avant l’envoi.</string>
+    <string name="core_tour_send_line">Maintenez la flèche d’envoi pour peaufiner le brouillon. Cet exemple ne consomme aucun jeton.</string>
     <string name="core_tour_push">Changer de chat</string>
     <string name="core_tour_push_line">Balayez l’en-tête pour ouvrir un autre chat actif ou en attente de votre réponse.</string>
     <string name="core_tour_model">Changer de modèle</string>
@@ -20,4 +20,8 @@
     <string name="core_tour_follow">Envoyer un autre message</string>
     <string name="core_tour_steer_line">Envoyez un message pendant que l’agent travaille pour modifier la tâche en cours.</string>
     <string name="core_tour_queue_line">Envoyez votre message maintenant. L’agent le traitera à la fin de la tâche en cours.</string>
+    <string name="core_tour_polish_off">Maintenez la flèche d’envoi pour essayer. Pour vos discussions, activez Peaufiner dans Réglages → Assistants.</string>
+    <string name="core_tour_polished">Rien n’a été envoyé. Modifiez le brouillon ou annulez la réécriture.</string>
+    <string name="core_tour_try">Essayer</string>
+    <string name="core_tour_restore">Annuler la réécriture</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Revisar un comando</string>
     <string name="core_tour_answer_line">Autoriza o rechaza el comando desde la pantalla de inicio.</string>
     <string name="core_tour_send">Mejorar un mensaje</string>
-    <string name="core_tour_send_line">Mantén pulsado Enviar para revisar una nueva versión antes de enviarla.</string>
+    <string name="core_tour_send_line">Mantén pulsada la flecha de envío para pulir el borrador. Este ejemplo no consume tokens.</string>
     <string name="core_tour_push">Cambiar de chat</string>
     <string name="core_tour_push_line">Desliza el dedo sobre el encabezado para abrir otro chat activo o pendiente de tu respuesta.</string>
     <string name="core_tour_model">Cambiar de modelo</string>
@@ -20,4 +20,8 @@
     <string name="core_tour_follow">Enviar otro mensaje</string>
     <string name="core_tour_steer_line">Envía un mensaje mientras el agente trabaja para cambiar la tarea actual.</string>
     <string name="core_tour_queue_line">Envía ahora un mensaje para que se procese cuando termine la tarea actual.</string>
+    <string name="core_tour_polish_off">Mantén pulsada la flecha de envío para practicar. Para usarlo en tus chats, activa Pulir en Ajustes → Asistentes.</string>
+    <string name="core_tour_polished">No se ha enviado nada. Edita el nuevo borrador o deshaz el cambio.</string>
+    <string name="core_tour_try">Probar Pulir</string>
+    <string name="core_tour_restore">Deshacer cambio</string>
 </resources>

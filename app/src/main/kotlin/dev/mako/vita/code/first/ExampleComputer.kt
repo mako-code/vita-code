@@ -132,7 +132,8 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         }
 
         fun starts(text: String, message: String = "$id-u${items.size + 1}") {
-            if (!works) {
+            val steering = works
+            if (!steering) {
                 turns += buildJsonObject {
                     put("id", "$id-r${turns.size + 1}"); put("ordinal", turns.size + 1); put("status", "running"); put("userMessageId", message)
                     put("requestedAt", time(now)); put("startedAt", time(now)); put("providerInstanceId", "claude")
@@ -140,7 +141,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
                 row += mapOf("latestRunId" to word(run), "latestRunRequestedAt" to time(now), "latestRunStartedAt" to time(now), "latestRunCompletedAt" to JsonNull)
             }
             row += mapOf("latestUserMessageAt" to time(now), "settledOverride" to JsonNull, "settledAt" to JsonNull, "snoozedUntil" to JsonNull)
-            add("user_message", true, more = mapOf("messageId" to word(message), "text" to word(text), "createdBy" to word("user"), "inputIntent" to word("turn_start"), "attachments" to JsonArray(emptyList())))
+            add("user_message", true, more = mapOf("messageId" to word(message), "text" to word(text), "createdBy" to word("user"), "inputIntent" to word(if (steering) "steer" else "turn_start"), "attachments" to JsonArray(emptyList())))
         }
 
         fun starts(text: Int) = starts(say(text))
@@ -200,7 +201,16 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         fun whole() = buildJsonObject {
             put("thread", shell())
             put("providerSessions", JsonArray(listOf(json("""{"id":"s","providerInstanceId":"claude","driver":"claudeAgent","status":"running","capabilities":{"turns":{"supportsActiveSteering":true}}}"""))))
-            put("runs", JsonArray(turns))
+            // The real composer requires a running provider attempt before it can steer.
+            // Let the tour honor the follow-up choice made during setup.
+            if (works) {
+                val attempt = word("$run-attempt")
+                val active = JsonObject(turns.last() + ("activeAttemptId" to attempt))
+                put("runs", JsonArray(turns.dropLast(1) + active))
+                put("providerTurns", JsonArray(listOf(buildJsonObject {
+                    put("id", "$run-turn"); put("runAttemptId", attempt); put("status", "running")
+                })))
+            } else put("runs", JsonArray(turns))
             put("messages", JsonArray(emptyList()))
             put("runtimeRequests", JsonArray(listOfNotNull(request)))
             put("visibleTurnItems", JsonArray(items.map { item -> buildJsonObject { put("visibility", "local"); put("sourceThreadId", id); put("sourceItemId", item["id"]!!); put("item", item) } }))
@@ -271,7 +281,10 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         val now = time(System.currentTimeMillis())
         fun set(vararg fields: Pair<String, JsonElement>) { talk.row += fields; talk.tell() }
         when (asked["type"].str()) {
-            "message.dispatch" -> take(talk, asked["text"].str().orEmpty(), asked["messageId"].str().orEmpty())
+            "message.dispatch" -> {
+                if (asked["dispatchMode"].obj()?.get("type").str() == "queue_after_active") talk.ends()
+                take(talk, asked["text"].str().orEmpty(), asked["messageId"].str().orEmpty())
+            }
             "runtime-request.respond" -> answer(talk, asked["decision"].str() != "decline")
             "run.interrupt", "thread.stop" -> { talk.answered(); talk.now = System.currentTimeMillis(); talk.ends("interrupted"); talk.tell() }
             "thread.settle" -> set("settledOverride" to word("settled"), "settledAt" to now, "pinnedAt" to JsonNull, "snoozedUntil" to JsonNull)

@@ -74,6 +74,7 @@ import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.kit.floating
 import dev.mako.vita.code.ui.light.GoingLight
@@ -94,11 +95,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
-private fun TourSpot.title(polish: Boolean): Int = when (this) {
+private fun TourSpot.title(): Int = when (this) {
     TourSpot.Bar -> R.string.core_tour_bar
     TourSpot.Thread -> R.string.core_tour_thread
     TourSpot.Answer -> R.string.core_tour_answer
-    TourSpot.Send -> if (polish) R.string.core_tour_send else R.string.core_tour_follow
+    TourSpot.Polish -> R.string.core_tour_send
+    TourSpot.Send -> R.string.core_tour_follow
     TourSpot.Push -> R.string.core_tour_push
     TourSpot.Model -> R.string.core_tour_model
 }
@@ -106,11 +108,8 @@ private fun TourSpot.line(rail: Boolean, polish: Boolean, followUp: FollowUp): I
     TourSpot.Bar -> if (rail) R.string.core_tour_rail_line else R.string.core_tour_bar_line
     TourSpot.Thread -> R.string.core_tour_thread_line
     TourSpot.Answer -> R.string.core_tour_answer_line
-    TourSpot.Send -> when {
-        polish -> R.string.core_tour_send_line
-        followUp == FollowUp.Queue -> R.string.core_tour_queue_line
-        else -> R.string.core_tour_steer_line
-    }
+    TourSpot.Polish -> if (polish) R.string.core_tour_send_line else R.string.core_tour_polish_off
+    TourSpot.Send -> if (followUp == FollowUp.Queue) R.string.core_tour_queue_line else R.string.core_tour_steer_line
     TourSpot.Push -> R.string.core_tour_push_line
     TourSpot.Model -> R.string.core_tour_model_line
 }
@@ -243,11 +242,7 @@ private fun Over(tour: Tour, ends: Boolean, onEnded: () -> Unit, onNext: () -> U
             Card(tour, spot, flat, onNext, onLeave)
             // Once the tour enters a chat, the composer already has the chosen pet.
             if (spot == TourSpot.Bar || spot == TourSpot.Thread || spot == TourSpot.Answer) pet?.let { chosen ->
-                val feeling = when (spot) {
-                    TourSpot.Answer -> Feeling.Ask
-                    TourSpot.Send -> Feeling.Listen
-                    else -> Feeling.Idle
-                }
+                val feeling = if (spot == TourSpot.Answer) Feeling.Ask else Feeling.Idle
                 PetPicture(chosen, Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = sits }, feeling)
             }
         }, Modifier.graphicsLayer { alpha = 1f - out.value.coerceIn(0f, 1f) }) { children, constraints ->
@@ -265,7 +260,13 @@ private fun Over(tour: Tour, ends: Boolean, onEnded: () -> Unit, onNext: () -> U
                 val room = (constraints.maxWidth - placed.width - side).toFloat().coerceAtLeast(side.toFloat())
                 val x = if (lit == null || tour.aside) (constraints.maxWidth - placed.width) / 2f else if (tall) (lit.right + Between.toPx()).coerceAtMost(room) else (lit.center.x - placed.width / 2).coerceIn(side.toFloat(), room)
                 val over = top?.takeIf { !tall && lit.bottom + Between.toPx() > low - placed.height }?.let { it - Between.toPx() - placed.height }
-                val y = if (tour.aside) head.toFloat() else if (over != null && over >= head) over else low.toFloat() - placed.height
+                // The pet rests just above the composer. Leave its head clear on taller phones.
+                val y = when {
+                    tour.aside -> head.toFloat()
+                    over == null || over < head -> low.toFloat() - placed.height
+                    pet != null && one == null -> (over - (PetTall - Between).toPx()).coerceAtLeast(head.toFloat())
+                    else -> over
+                }
                 rests = Offset(x, y + placed.height)
                 tour.head = head + corner.y
                 tour.free = low - placed.height - Between.toPx() + corner.y
@@ -292,7 +293,7 @@ private fun Card(tour: Tour, spot: TourSpot, flat: Boolean, onNext: () -> Unit, 
     val help by prefs.state(DevicePrefs.writingHelp)
     val followUp by prefs.state(DevicePrefs.followUp)
     val polish = help.allows(SmartFeature.Polish)
-    val title = stringResource(spot.title(polish))
+    val title = stringResource(spot.title())
     val leave = stringResource(R.string.core_tour_leave)
     // Let the scroll container handle drags. Consuming even tiny moves here
     // cancels taps on the buttons before the finger comes up.
@@ -302,8 +303,17 @@ private fun Card(tour: Tour, spot: TourSpot, flat: Boolean, onNext: () -> Unit, 
     val words = @Composable { modifier: Modifier ->
         AnimatedVisibility(!tour.aside, modifier, enter = expandVertically(Springs.spatial(), Alignment.Top) + fadeIn(Springs.quick()), exit = shrinkVertically(Springs.spatial(), Alignment.Top) + fadeOut(Springs.quick())) { AnimatedContent(spot, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "tour") { shown ->
             Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = if (flat) 0.dp else 8.dp, bottom = if (flat) 0.dp else 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(if (flat) 2.dp else 6.dp)) {
-                Text(stringResource(shown.title(polish)), Vita.type.title, Modifier.semantics { heading() })
-                Text(stringResource(shown.line(tour.rail, polish, followUp)), Vita.type.body.copy(lineBreak = LineBreak.Heading), color = colors.muted)
+                Text(stringResource(shown.title()), Vita.type.title, Modifier.semantics { heading() })
+                val demo = if (shown == TourSpot.Polish) tour.rewrite else null
+                val rewritten = demo?.undo == true
+                val instruction = if (rewritten) R.string.core_tour_polished else shown.line(tour.rail, polish, followUp)
+                Text(stringResource(instruction), Vita.type.body.copy(lineBreak = LineBreak.Heading), color = colors.muted)
+                if (shown == TourSpot.Polish) {
+                    Button(
+                        stringResource(if (rewritten) R.string.core_tour_restore else R.string.core_tour_try),
+                        tone = Tone.Quiet, enabled = demo != null,
+                    ) { demo?.perform?.invoke() }
+                }
             }
         } }
     }

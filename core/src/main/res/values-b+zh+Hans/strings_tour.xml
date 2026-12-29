@@ -8,7 +8,7 @@
     <string name="core_tour_answer">审核命令</string>
     <string name="core_tour_answer_line">在首页即可允许或拒绝执行命令。</string>
     <string name="core_tour_send">润色提示词</string>
-    <string name="core_tour_send_line">长按发送按钮，在发送前预览改写后的文本。</string>
+    <string name="core_tour_send_line">长按发送箭头即可润色草稿。此示例不消耗令牌。</string>
     <string name="core_tour_push">切换对话</string>
     <string name="core_tour_push_line">左右滑动标题栏，打开其他正在进行或等待你回复的对话。</string>
     <string name="core_tour_model">切换模型</string>
@@ -20,4 +20,8 @@
     <string name="core_tour_follow">发送后续消息</string>
     <string name="core_tour_steer_line">在助手工作时发送消息，可以调整当前任务。</string>
     <string name="core_tour_queue_line">现在发送的消息会进入队列，等当前任务完成后再处理。</string>
+    <string name="core_tour_polish_off">长按发送箭头即可试用。要在自己的聊天中使用，请在「设置 → 智能助手」中开启「润色」。</string>
+    <string name="core_tour_polished">消息尚未发送。你可以编辑新草稿或撤销润色。</string>
+    <string name="core_tour_try">试试润色</string>
+    <string name="core_tour_restore">撤销润色</string>
 </resources>

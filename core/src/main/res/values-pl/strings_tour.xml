@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Sprawdzanie poleceń</string>
     <string name="core_tour_answer_line">Zezwól na wykonanie polecenia lub je odrzuć na ekranie głównym.</string>
     <string name="core_tour_send">Poprawianie wiadomości</string>
-    <string name="core_tour_send_line">Przytrzymaj przycisk Wyślij, aby przejrzeć poprawioną wersję przed wysłaniem.</string>
+    <string name="core_tour_send_line">Przytrzymaj strzałkę wysyłania, aby dopracować szkic. Ten przykład nie zużywa tokenów.</string>
     <string name="core_tour_push">Zmiana czatu</string>
     <string name="core_tour_push_line">Przesuń palcem po nagłówku, aby otworzyć inny aktywny czat lub czat czekający na odpowiedź.</string>
     <string name="core_tour_model">Zmiana modelu</string>
@@ -20,4 +20,8 @@
     <string name="core_tour_follow">Wyślij kolejną wiadomość</string>
     <string name="core_tour_steer_line">Wyślij wiadomość w trakcie pracy agenta, aby zmienić bieżące zadanie.</string>
     <string name="core_tour_queue_line">Wyślij wiadomość teraz. Agent zajmie się nią po ukończeniu bieżącego zadania.</string>
+    <string name="core_tour_polish_off">Przytrzymaj strzałkę wysyłania, aby spróbować. W swoich czatach włącz funkcję Dopracuj w sekcji Ustawienia → Asystenci.</string>
+    <string name="core_tour_polished">Nic nie wysłano. Zmień nowy szkic lub cofnij poprawki.</string>
+    <string name="core_tour_try">Wypróbuj</string>
+    <string name="core_tour_restore">Cofnij poprawki</string>
 </resources>
