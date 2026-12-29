@@ -487,6 +487,7 @@ class Drafts(
     private val saved = MutableStateFlow<Map<String, SavedDraft>>(emptyMap())
     private val submitted = MutableStateFlow(saved.value)
     private val loaded = CompletableDeferred<Unit>()
+    private val completeRead = CompletableDeferred<Unit>()
     private val removedBeforeLoad = mutableListOf<Removal>()
 
     private data class Removal(val computer: String, val project: String? = null, val destination: TaskPlace? = null) {
@@ -568,10 +569,14 @@ class Drafts(
         }
         if (complete) removedBeforeLoad.clear()
         whole = complete
+        if (complete) completeRead.complete(Unit)
         if (kept.values.any { it.notification != null }) notificationChanges.update { it + 1 }
     }
 
     suspend fun awaitLoaded() = loaded.await()
+    internal suspend fun awaitWhole() = completeRead.await()
+
+    internal val storage: StateFlow<VaultTrouble> get() = vault.trouble
 
     /** The new task being written on the screen in front. */
     @Volatile var onScreen: String? = null
@@ -621,14 +626,57 @@ class Drafts(
 
     // Publish the editor and its bookkeeping together, before the next snapshot observation.
     // Called with live locked. No file I/O while holding the editor lock.
-    private fun capture(draft: Draft, remove: Set<String> = emptySet()) {
+    private fun capture(draft: Draft, remove: Set<String> = emptySet(), receipts: Set<String> = emptySet()) {
         val record = watched.first { it.current && it.draft.get() === draft }
         val next = Snapshot.withMutableSnapshot {
             record.revision++
             draft.snapshot()
         }
         draft.touched = true
-        saved.update { it.withDraft(draft.key, next) - remove }
+        saved.update { previous ->
+            val changed = previous.withDraft(draft.key, next)
+            if (receipts.isEmpty()) changed - remove else changed - remove + receipts.associateWith { SavedDraft() }
+        }
+    }
+
+    // A receipt lives in the same encrypted file as the returned words and files. If Android
+    // stops the app before the outbox shrinks, reopening a draft cannot prepend the message twice.
+    private fun receipt(entry: Outgoing) = "returned:${entry.environmentId}/${entry.id}"
+    internal fun wasReturned(entry: Outgoing) = receipt(entry) in saved.value
+    internal fun trimReceipts(queued: List<Outgoing>) = synchronized(live) {
+        val receipts = saved.value.keys.filter { it.startsWith("returned:") }
+        if (receipts.isNotEmpty()) {
+            val keep = queued.mapTo(hashSetOf(), ::receipt)
+            saved.update { it - (receipts - keep).toSet() }
+        }
+    }
+
+    /** Move a group into its draft once, including any text typed while a new chat was opening.
+     * Keep the receipts until the outbox confirms that it has saved the removal. */
+    internal suspend fun restoreMessages(
+        entries: List<Outgoing>,
+        destination: String,
+        source: String?,
+        fill: (Draft) -> Unit,
+    ): Pair<Draft, Boolean> {
+        val draft = synchronized(live) {
+            val result = open(destination)
+            if (!wasReturned(entries.first())) {
+                Snapshot.withMutableSnapshot {
+                    fill(result)
+                    if (source != null) {
+                        val pending = open(source)
+                        if (!pending.blank) result.takeIn(pending)
+                        pending.clear()
+                    }
+                }
+                if (source != null) giveUp(source)?.ended = true
+                capture(result, setOfNotNull(source), entries.mapTo(hashSetOf(), ::receipt))
+            }
+            result
+        }
+        // Even a retry with a receipt in memory must confirm that the file is on disk.
+        return draft to withContext(io) { whole && save() }
     }
 
     private val sendingAnswers = mutableSetOf<String>()

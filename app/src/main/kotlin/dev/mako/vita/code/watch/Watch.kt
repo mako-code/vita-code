@@ -72,7 +72,7 @@ internal class Telling(val alert: Alert, val job: Job, val stands: Job)
  * after it, and a computer that is not among [used] is not connected at all. Those are null while nobody knows them.
  */
 internal fun List<Outgoing>.canLeave(used: Set<String>?): Boolean = filter { it.refusal == null && (used == null || it.environmentId in used) }
-    .distinctBy { it.environmentId to it.threadId }.any { !it.held }
+    .distinctBy { it.environmentId to it.threadId }.any { !it.blocked }
 
 /** What the ongoing notification shows. A null card means there is only the connection itself to mention. */
 data class OngoingState(

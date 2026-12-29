@@ -98,6 +98,10 @@ data class OutgoingMessage(
     val unsettled: Boolean = false,
 )
 
+/** Every entry in a return shares the first entry's ID and destination. */
+@Serializable
+data class DraftReturn(val id: String, val reason: DraftNote?, val task: Boolean, val place: TaskPlace?)
+
 @Serializable
 data class Outgoing(
     val id: String = UUID.randomUUID().toString(),
@@ -118,9 +122,13 @@ data class Outgoing(
     val attempted: Boolean = false,
     /** The project of the thread a message goes to. Once somebody has deleted the thread, nothing else says it. */
     val projectId: String? = null,
+    /** The phone must never send a message once a return has started, even after a restart. */
+    val returning: DraftReturn? = null,
     /** Where the computer wrote it down, once it has taken it. */
     @Transient val taken: LogPlace? = null,
+    @Transient val saving: Boolean = false,
 ) {
+    val blocked: Boolean get() = held || saving || returning != null
     val type: String get() = if (message != null) "message.dispatch" else payload["type"].str() ?: method
     val startsThread: Boolean get() = message?.place != null
 }
@@ -132,7 +140,10 @@ internal interface OutboxStore {
     fun write(entries: List<Outgoing>)
 
     /** Writes what [entries] gives by then and never throws: what the phone does not take now is written as soon as it can be. */
-    fun save(entries: () -> List<Outgoing>) = write(entries())
+    fun save(entries: () -> List<Outgoing>): Boolean {
+        write(entries())
+        return true
+    }
 }
 
 private class VaultOutboxStore(private val vault: Vault) : OutboxStore {
@@ -140,7 +151,7 @@ private class VaultOutboxStore(private val vault: Vault) : OutboxStore {
 
     override suspend fun read() = (vault.await(FileName, serializer) as? Kept.Some)?.value.orEmpty()
     override fun write(entries: List<Outgoing>) = vault.write(FileName, serializer, entries)
-    override fun save(entries: () -> List<Outgoing>) { vault.save(FileName, serializer, entries) }
+    override fun save(entries: () -> List<Outgoing>) = vault.save(FileName, serializer, entries)
 
     private companion object {
         const val FileName = "outbox"
@@ -199,14 +210,23 @@ class Outbox internal constructor(
     val delivered: StateFlow<List<Outgoing>> = _delivered.asStateFlow()
 
     private val writes = Mutex()
+    private val returns = Mutex()
+    private val claim = Any()
     private val senders = HashMap<String, Job>()
     private val loaded = CompletableDeferred<Unit>()
+    suspend fun awaitLoaded() = loaded.await()
     val idle: Boolean get() = loaded.isCompleted && entries.value.isEmpty() && _sending.value.isEmpty()
 
     init {
         scope.launch(Dispatchers.IO) {
             load()
-            drafts.awaitLoaded()
+            retryReturns()
+            launch {
+                // A failed vault write is retried by the vault, including when the user taps Try now.
+                drafts.storage.collect { trouble ->
+                    if ("drafts" !in trouble.unsaved && "drafts" !in trouble.waiting) retryReturns()
+                }
+            }
             // Files are cleared away only when all that could use them was read.
             if (drafts.whole) drafts.files.sweep(drafts.filesInUse() + _entries.value.flatMap { entry -> entry.message?.files.orEmpty().map { it.file } })
             entries.map { list -> list.filter { it.refusal == null }.map { it.environmentId to it.threadId }.toSet() }
@@ -216,10 +236,19 @@ class Outbox internal constructor(
     }
 
     private suspend fun load() {
-        // No question is open at a start, and whoever ended the app with one open has not said yes.
-        val saved = store.read().map { it.copy(held = false) }
+        val previous = store.read()
+        // The outbox can be one write behind the draft, even if the vault was locked on startup.
+        drafts.awaitWhole()
+        var saved = previous.filterNot(drafts::wasReturned)
+        // An interrupted rewind or deletion is not consent to send. Return it to the editor.
+        for (old in saved.filter { it.held && it.returning == null && it.message != null }) {
+            saved = saved.markReturn(old, DraftReturn(old.id, DraftNote(DraftNote.Kind.MessageReturned), old.startsThread, old.message?.place))
+        }
         _entries.update { now -> saved.filter { old -> now.none { it.id == old.id } } + now }
-        loaded.complete(Unit)
+        returns.withLock {
+            loaded.complete(Unit)
+            if (previous == saved || persist()) drafts.trimReceipts(entries.value)
+        }
     }
 
     fun forThread(environmentId: String, threadId: String): Flow<List<Outgoing>> =
@@ -229,7 +258,7 @@ class Outbox internal constructor(
     fun unseen(environmentId: String, threadId: String): Flow<List<Outgoing>> = combine(entries, delivered) { _, _ ->
         // One that is taken is in both for a moment. Read in this order it is never in neither.
         val waiting = entries.value
-        (delivered.value + waiting).filter { it.environmentId == environmentId && it.threadId == threadId && it.message != null }
+        (delivered.value + waiting).filter { it.environmentId == environmentId && it.threadId == threadId && it.message != null && it.returning == null }
     }.distinctUntilChanged()
 
     /**
@@ -266,7 +295,7 @@ class Outbox internal constructor(
     fun refusalOf(id: String): String? = refused[id]
 
     /** New tasks that have not reached their machine. */
-    val tasks: Flow<List<Outgoing>> = entries.map { list -> list.filter { it.startsThread } }.distinctUntilChanged()
+    val tasks: Flow<List<Outgoing>> = entries.map { list -> list.filter { it.startsThread && it.returning == null } }.distinctUntilChanged()
 
     /** Queues an orchestration command. Returns once it is safely stored. */
     suspend fun command(environmentId: String, threadId: String, type: String, fields: JsonObject): Outgoing {
@@ -277,22 +306,60 @@ class Outbox internal constructor(
         return add(Outgoing(id, environmentId, threadId, Dispatch, payload))
     }
 
-    /** Queues a message. A message with a place starts the thread. One that is [held] waits until [hold] lets it go, or until the app starts again. */
-    suspend fun send(environmentId: String, threadId: String, message: OutgoingMessage, held: Boolean = false): Outgoing = add(
-        Outgoing(held = held, environmentId = environmentId, threadId = threadId, projectId = find(environmentId)?.shell?.value?.threads?.get(threadId)?.projectId, method = if (message.place == null) Dispatch else Launch, payload = JsonObject(emptyMap()), message = message),
+    private fun outgoing(environmentId: String, threadId: String, message: OutgoingMessage, held: Boolean) = Outgoing(
+        held = held, environmentId = environmentId, threadId = threadId,
+        projectId = find(environmentId)?.shell?.value?.threads?.get(threadId)?.projectId,
+        method = if (message.place == null) Dispatch else Launch, payload = JsonObject(emptyMap()), message = message,
     )
+
+    /** A held message waits for [hold] and goes back to drafts after a restart. */
+    suspend fun send(environmentId: String, threadId: String, message: OutgoingMessage, held: Boolean = false): Outgoing =
+        add(outgoing(environmentId, threadId, message, held))
+
+    /** A refusal can arrive on the same frame as a tap on Send. Either the return takes
+     * the live editor or it takes the queued follow-up, never both or neither. */
+    suspend fun sendFromDraft(environmentId: String, threadId: String, message: OutgoingMessage, draft: Draft): Boolean {
+        val entry = outgoing(environmentId, threadId, message, held = false)
+        val left = draft.gapsIn(message.text)
+        synchronized(claim) {
+            if (draft.ended || _entries.value.any { it.environmentId == environmentId && it.threadId == threadId && it.returning?.task == true }) return false
+            draft.clear()
+            _entries.update { it + entry.copy(saving = true) }
+        }
+        return try {
+            keep(entry) { error ->
+                draft.giveBack(message.text, message.files, message.records, DraftNote(DraftNote.Kind.Said, error.message.orEmpty()), left)
+                draft.freshSession = message.freshSession
+            }
+            true
+        } catch (_: IOException) {
+            false
+        }
+    }
 
     /** Throws when the entry could not be saved, and then forgets it. */
     suspend fun add(entry: Outgoing): Outgoing {
-        _entries.update { it + entry }
-        try {
-            // Whoever leaves the chat meanwhile has sent it all the same.
-            withContext(NonCancellable) { persist(sure = true) }
-        } catch (error: Exception) {
-            _entries.update { list -> list.filter { it.id != entry.id } }
-            throw IOException(ComposerWords.current.messageNotSaved(), error)
-        }
+        _entries.update { it + entry.copy(saving = true) }
+        keep(entry)
         return entry
+    }
+
+    // Visible immediately, but the sender may take it only after this exact entry is durable.
+    private suspend fun keep(entry: Outgoing, rollback: (IOException) -> Unit = {}) = withContext(NonCancellable) {
+        try {
+            withTimeoutOrNull(ReadWaitMs) { loaded.await() } ?: throw IOException("The messages from before can't be read now")
+            withContext(Dispatchers.IO) {
+                writes.withLock {
+                    store.write(_entries.value.filter { !it.saving || it.id == entry.id }.map { if (it.id == entry.id) it.copy(saving = false) else it })
+                    _entries.update { list -> list.map { if (it.id == entry.id) it.copy(saving = false) else it } }
+                }
+            }
+        } catch (error: Exception) {
+            val failure = IOException(ComposerWords.current.messageNotSaved(), error)
+            rollback(failure)
+            _entries.update { list -> list.filter { it.id != entry.id } }
+            throw failure
+        }
     }
 
     suspend fun remove(id: String) {
@@ -311,7 +378,7 @@ class Outbox internal constructor(
         if (!entry.startsThread) emptyList() else _entries.value.filter { it.id != entry.id && it.environmentId == entry.environmentId && it.threadId == entry.threadId }
 
     suspend fun hold(id: String, held: Boolean) {
-        _entries.update { list -> list.map { if (it.id == id) it.copy(held = held) else it } }
+        _entries.update { list -> list.map { if (it.id == id && it.returning == null) it.copy(held = held) else it } }
         persist()
     }
 
@@ -320,35 +387,37 @@ class Outbox internal constructor(
      * is already on its way.
      */
     suspend fun recall(id: String): Draft? {
-        val entry = _entries.value.find { it.id == id && id !in _sending.value } ?: return null
-        return giveBack(entry, null).also { removeAll(listOf(entry) + after(entry)) }
+        val entry = _entries.value.find { it.id == id && it.message?.restorable == true } ?: return null
+        return giveBack(entry, null)
     }
 
     /** Deletes an unsent message and its files. */
     suspend fun discard(id: String) {
-        val entry = _entries.value.find { it.id == id } ?: return
-        val gone = listOf(entry) + after(entry)
-        removeAll(gone)
+        val gone = synchronized(claim) {
+            val entry = _entries.value.find { it.id == id && !it.saving && it.returning == null && id !in _sending.value } ?: return
+            val group = listOf(entry) + after(entry)
+            if (group.any { it.returning != null || it.saving || it.id in _sending.value }) return
+            val ids = group.mapTo(hashSetOf()) { it.id }
+            _entries.update { list -> list.filterNot { it.id in ids } }
+            group
+        }
+        persist()
         gone.forEach { one -> one.message?.files?.forEach { uploads?.drop(one.environmentId, it) } }
     }
 
-    suspend fun forget(environmentId: String) {
+    suspend fun forget(environmentId: String): Unit = returns.withLock {
         _entries.update { list -> list.filter { it.environmentId != environmentId } }
         _delivered.update { list -> list.filter { it.environmentId != environmentId } }
         drafts.forgetAndSave(environmentId)
         persist()
     }
 
-    /**
-     * With [sure] it throws when nothing was written, for a message that must not look sent. Anything else, such as a
-     * message that has arrived, is true whether the phone has room or not, and is written when it has.
-     *
-     * Nothing is written before the messages of earlier starts were read, or they would be gone.
-     */
-    private suspend fun persist(sure: Boolean = false) {
-        if (sure) withTimeoutOrNull(ReadWaitMs) { loaded.await() } ?: throw IOException("The messages from before can't be read now")
-        else if (!loaded.isCompleted) return
-        withContext(Dispatchers.IO) { writes.withLock { if (sure) store.write(_entries.value) else store.save { _entries.value } } }
+    /** A deferred vault write always asks for the latest committed queue on retry. */
+    private suspend fun persist(): Boolean {
+        if (!loaded.isCompleted) return false
+        return withContext(Dispatchers.IO) {
+            writes.withLock { store.save { _entries.value.filterNot { it.saving } } }
+        }
     }
 
     private fun ensureSender(lane: Pair<String, String>) {
@@ -372,8 +441,8 @@ class Outbox internal constructor(
         var failures = 0
         while (true) {
             val next = _entries.value.firstOrNull { it.environmentId == environmentId && it.threadId == threadId && it.refusal == null } ?: return
-            if (next.held) {
-                entries.first { list -> list.none { it.id == next.id && it.held } }
+            if (next.blocked) {
+                entries.first { list -> list.none { it.id == next.id && it.blocked } }
                 continue
             }
             val connection = ready(next)
@@ -381,11 +450,16 @@ class Outbox internal constructor(
             val open = next.message?.takeIf { it.place != null && (it.unsettled || it.model == null) }
             // It can still be taken back until then.
             if (open != null) offered(environmentId)
-            _sending.update { it + next.id }
+            val acquired = synchronized(claim) {
+                val available = _entries.value.any { it.id == next.id && !it.blocked }
+                if (available) _sending.update { it + next.id }
+                available
+            }
+            if (!acquired) continue
             val run = connection.shell.value.threads[threadId]?.latestRunId
             try {
                 // Taken back or held while this waited for the computer.
-                if (_entries.value.none { it.id == next.id && !it.held }) continue
+                if (_entries.value.none { it.id == next.id && !it.blocked }) continue
                 val message = next.message
                 val answer = when {
                     message == null -> connection.call(next.method, next.payload)
@@ -419,6 +493,8 @@ class Outbox internal constructor(
                 }
             } finally {
                 _sending.update { it - next.id }
+                // Storage may have recovered while the sender still owned a refused entry.
+                if (entries.value.any { it.id == next.id && it.returning != null } && drafts.storage.value.unsaved.isEmpty()) retryReturns()
             }
         }
     }
@@ -428,7 +504,7 @@ class Outbox internal constructor(
         val rows = connection.shell.first { it.live }.threads
         val applies = stillApplies(entry.payload, seen, rows[entry.threadId], System.currentTimeMillis())
         // Taken back by the user while this waited.
-        if (_entries.value.none { it.id == entry.id && !it.held }) return false
+        if (_entries.value.none { it.id == entry.id && !it.blocked }) return false
         if (applies) _entries.update { list -> list.map { if (it.id == entry.id) it.copy(attempted = true) else it } }
         if (applies) persist() else remove(entry.id)
         return applies
@@ -573,52 +649,92 @@ class Outbox internal constructor(
             return
         }
         refused[entry.id] = receipt ?: reason.text
-        var why = reason
-        if (message.place == null && connection.shell.value.threads[entry.threadId].let { it == null || it.deletedAt != null }) {
-            // Archived threads leave the list too, so the machine is asked before a thread counts as deleted.
-            val known = runCatching {
-                connection.call("orchestration.getThreadLinkMetadata", buildJsonObject { put("threadIds", JsonArray(listOf(JsonPrimitive(entry.threadId)))) }).obj()
-            }.getOrNull()
-            if (known != null && entry.threadId !in known) return outlive(connection, entry, message)
-            if (known != null && "archive" in reason.text.lowercase()) why = DraftNote(DraftNote.Kind.ThreadArchived)
+        if (!message.restorable) return removeAll(listOf(entry) + after(entry))
+        val absent = message.place == null && connection.shell.value.threads[entry.threadId].let { it == null || it.deletedAt != null }
+        if (!absent) {
+            giveBack(entry, reason)
+            return
         }
-        if (message.restorable) giveBack(entry, why)
-        removeAll(listOf(entry) + after(entry))
+
+        // Even a process death during the metadata request must not redeliver the rejected message.
+        // If the thread is gone, leave an editable task. Never publish a deleted project as its destination.
+        val place = entry.projectId?.takeIf { it in connection.shell.value.projects }?.let { TaskPlace(entry.environmentId, it) }
+        val fallback = DraftReturn(entry.id, DraftNote(DraftNote.Kind.ThreadDeleted), task = true, place)
+        returns.withLock {
+            if (!reserve(entry, fallback)) return
+            persist()
+        }
+        // Archived threads leave the list too, so ask the computer before treating one as deleted.
+        val known = runCatching {
+            connection.call("orchestration.getThreadLinkMetadata", buildJsonObject { put("threadIds", JsonArray(listOf(JsonPrimitive(entry.threadId)))) }).obj()
+        }.getOrNull()
+        returns.withLock {
+            if (known != null && entry.threadId !in known) {
+                refused[entry.id] = checkNotNull(fallback.reason).text
+            } else {
+                val why = if (known != null && "archive" in reason.text.lowercase()) DraftNote(DraftNote.Kind.ThreadArchived) else reason
+                _entries.update { list -> list.map { item ->
+                    if (item.returning?.id != entry.id) item
+                    else item.copy(returning = if (item.id == entry.id) DraftReturn(entry.id, why, false, null) else null)
+                } }
+                persist()
+            }
+            finishReturn(entry.id)
+        }
     }
 
-    /** The thread of [entry] was deleted. What was written for it becomes a new task in the same project, or in none when that is gone too. */
-    private suspend fun outlive(connection: EnvironmentConnection, entry: Outgoing, message: OutgoingMessage) {
-        if (!message.restorable) return remove(entry.id)
-        val reason = DraftNote(DraftNote.Kind.ThreadDeleted)
-        refused[entry.id] = reason.text
-        val place = TaskPlace(entry.environmentId, entry.projectId.orEmpty())
-        val task = entry.copy(message = message.copy(place = place))
-        // A task can outlive its project. Never publish the deleted place, even for one snapshot.
-        giveBack(task, reason, place.takeIf { entry.projectId in connection.shell.value.projects })
-        removeAll(listOf(task) + after(task))
+    private fun List<Outgoing>.markReturn(entry: Outgoing, plan: DraftReturn) = map {
+        val follows = plan.task && it.environmentId == entry.environmentId && it.threadId == entry.threadId
+        if ((it.id == entry.id || follows) && it.returning == null) it.copy(returning = plan) else it
     }
 
-    private fun giveBack(entry: Outgoing, reason: DraftNote?, restoredPlace: TaskPlace? = entry.message?.place): Draft {
+    /** Claiming and starting a send exclude one another. Only the sender itself can return a refusal. */
+    private fun reserve(entry: Outgoing, plan: DraftReturn): Boolean = synchronized(claim) {
+        if (plan.reason == null && entry.id in _sending.value) return false
+        if (_entries.value.none { it.id == entry.id && !it.saving && it.returning == null }) return false
+        _entries.update { it.markReturn(entry, plan) }
+        true
+    }
+
+    private suspend fun giveBack(entry: Outgoing, reason: DraftNote?): Draft? = withContext(NonCancellable) {
+        returns.withLock {
+            if (!reserve(entry, DraftReturn(entry.id, reason, entry.startsThread, entry.message?.place))) return@withLock null
+            persist()
+            finishReturn(entry.id)
+        }
+    }
+
+    internal suspend fun retryReturns() = returns.withLock {
+        val pending = entries.value.filter { it.returning?.id == it.id && it.id !in sending.value }
+        for (entry in pending) finishReturn(entry.id)
+    }
+
+    /** The journal is the original queue entry. The receipt and the edited text are one atomic draft write. */
+    private suspend fun finishReturn(id: String): Draft? {
+        val ready = entries.first { list -> list.none { it.returning?.id == id && it.saving } }
+        val group = ready.filter { it.returning?.id == id }
+        val entry = group.firstOrNull { it.id == id } ?: return null
+        val plan = checkNotNull(entry.returning)
         val message = checkNotNull(entry.message)
         val own = Drafts.thread(entry.environmentId, entry.threadId)
-        val draft = drafts.open(if (message.place == null) own else Drafts.task(message.messageId))
-        after(entry).mapNotNull { it.message }.filter { it.restorable }.asReversed().forEach {
-            draft.giveBack(it.text, it.files, it.records, null)
-            draft.ways += it.ways
+        val key = if (plan.task) Drafts.task(message.messageId) else own
+        val (draft, saved) = drafts.restoreMessages(group, key, own.takeIf { plan.task }) { draft ->
+            group.asReversed().forEach { item ->
+                val part = item.message?.takeIf { it.restorable } ?: return@forEach
+                draft.giveBack(part.text, part.files, part.records, plan.reason.takeIf { item.id == id })
+                draft.ways += part.ways
+            }
+            if (!message.asItIs) {
+                draft.model = message.model
+                draft.runtimeMode = message.runtimeMode
+                draft.plan = message.plan
+            }
+            if (message.freshSession) draft.freshSession = true
+            if (plan.task) draft.place = plan.place
         }
-        draft.giveBack(message.text, message.files, message.records, reason)
-        draft.ways += message.ways
-        if (!message.asItIs) {
-            draft.model = message.model
-            draft.runtimeMode = message.runtimeMode
-            draft.plan = message.plan
-        }
-        if (message.freshSession) draft.freshSession = true
-        if (message.place != null) {
-            draft.place = restoredPlace
-            // And what is still being written in its chat.
-            drafts.open(own).takeIf { !it.blank }?.let { draft.takeIn(it) }
-            drafts.discard(own)
+        if (saved) {
+            _entries.update { list -> list.filterNot { it.returning?.id == id } }
+            if (persist()) drafts.trimReceipts(entries.value)
         }
         return draft
     }

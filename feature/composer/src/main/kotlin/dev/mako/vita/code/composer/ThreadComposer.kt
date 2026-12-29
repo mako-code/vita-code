@@ -568,19 +568,12 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         )
         // One that waits its turn does not stand in the conversation yet.
         if (how != SendMode.Queue) lift.send(message.messageId, shape.words)
-        val left = own.gapsIn(text)
-        own.clear()
-        own.notice = null
-        try {
-            graph.outbox.send(connection.id, threadId, message)
+        if (graph.outbox.sendFromDraft(connection.id, threadId, message, own)) {
             ComposerPrefs.count(graph.prefs, selection)
             keepsHistory.remove(own.key)
             keepsAll = false
             val instance = selection?.instanceId
             if (isSkillReload(text) && instance != null && cwd != null) scope.launch { delay(3_000); reloadSkills(connection, instance, cwd) }
-        } catch (error: IOException) {
-            own.giveBack(message.text, message.files, message.records, DraftNote(DraftNote.Kind.Said, error.message.orEmpty()), left)
-            own.freshSession = fresh
         }
     }
 

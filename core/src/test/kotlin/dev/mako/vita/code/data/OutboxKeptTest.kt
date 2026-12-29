@@ -109,11 +109,13 @@ class OutboxKeptTest {
     }
 
     @Test
-    fun `a task whose question was open when the app ended waits for no answer`() = runBlocking {
+    fun `an interrupted confirmation leaves an editable draft after a restart`() = runBlocking {
         val before = start()
         before.hold(before.write("Delete me?").id, true)
-        val next = start()
-        until("it is there") { next.words == listOf("Delete me?") }
-        assertEquals(listOf(false), next.entries.value.map { it.held })
+        scopes.forEach { it.cancel() }
+        val next = Graph(RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it })
+        next.outbox.awaitLoaded()
+        until("returned instead of released to the sender") { next.outbox.idle }
+        assertEquals("Delete me?", next.drafts.open(Drafts.thread("mac", "t")).string)
     }
 }
