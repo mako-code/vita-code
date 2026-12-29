@@ -85,7 +85,7 @@ internal fun BubbleColorRows() {
             prefs[DevicePrefs.bubbleColors] = if (spot == Spot.SentColor) current.copy(sent = choice) else current.copy(reply = choice)
         }
         Reveal(open) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                 Segments(
                     listOf(stringResource(R.string.settings_bubble_neutral), stringResource(R.string.settings_bubble_wave), stringResource(R.string.settings_bubble_custom)),
                     tint.source.ordinal, Modifier.padding(horizontal = 12.dp),

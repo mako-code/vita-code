@@ -50,7 +50,14 @@ class ChatPreferencesTest {
     @Test fun `a custom hex color stays on its side when replies are switched off and back on`() = with(open(SettingsPages.Chat)) {
         fun choices() = page.graph.prefs[DevicePrefs.bubbleColors]
         assertEquals(Spot.ReplyColor, Spot.of("chat#QuietBubbles"))
+        fun checkGap(label: String) {
+            val bottom = checkNotNull(row(label)).boundsInRoot.bottom
+            val top = checkNotNull(row("Custom")).boundsInRoot.top
+            val gap = (top - bottom) / page.root.resources.displayMetrics.density
+            assertTrue("$label has only $gap dp before its choices", gap >= 10f)
+        }
         touch("Agent bubble color")
+        checkGap("Agent bubble color")
         touch("Custom")
         touch("Adjust color")
         type("Hex code", "#C55588")
@@ -62,6 +69,7 @@ class ChatPreferencesTest {
         touch("Chat bubbles")
         assertFalse(page.graph.prefs[DevicePrefs.chatBubbles])
         touch("Your bubble color")
+        checkGap("Your bubble color")
         touch("Match wave")
         touch("Chat bubbles")
         assertEquals(BubbleSource.Wave, choices().sent.source)
