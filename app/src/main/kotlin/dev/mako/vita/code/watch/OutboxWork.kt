@@ -7,6 +7,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.mako.vita.code.data.Outgoing
@@ -35,10 +36,13 @@ class OutboxWork(context: Context, parameters: WorkerParameters) : CoroutineWork
             graph.outbox.awaitLoaded()
             graph.environments.whole.first { it }
             val waiting = app.watch.wakeComputers
-            waiting.first().forEach { id ->
-                graph.environments.find(id)?.takeIf { it.saved.enabled }?.hurry()
+            val targets = waiting.first()
+            graph.environments.whileListeningTo(targets) {
+                targets.forEach { id ->
+                    graph.environments.find(id)?.takeIf { it.saved.enabled }?.hurry()
+                }
+                waiting.first { it.isEmpty() }
             }
-            waiting.first { it.isEmpty() }
             true
         } == true
         return if (!finished && runAttemptCount + 1 < Attempts) Result.retry() else Result.success()
@@ -50,7 +54,9 @@ class OutboxWork(context: Context, parameters: WorkerParameters) : CoroutineWork
 
         internal fun request() = OneTimeWorkRequestBuilder<OutboxWork>()
             .setConstraints(Constraints(requiredNetworkType = NetworkType.CONNECTED))
-            .setInitialDelay(15, TimeUnit.SECONDS)
+            // This is a user-initiated send. A normal job can be batched for a long time
+            // after Wi-Fi comes back. Only the first attempt requests expedited execution.
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
 

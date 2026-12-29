@@ -21,7 +21,7 @@ import dev.mako.vita.code.watch.Notices
 import dev.mako.vita.code.watch.OngoingLine
 import dev.mako.vita.code.watch.OngoingState
 import dev.mako.vita.code.watch.WatchService
-import dev.mako.vita.code.watch.canLeave
+import dev.mako.vita.code.watch.sendableHeads
 import dev.mako.vita.code.watch.wakeComputers
 import dev.mako.vita.code.watch.OutboxWork
 import dev.mako.vita.code.data.Outgoing
@@ -244,7 +244,14 @@ class BackgroundTest {
                 leave()
                 until("the phone sleeps") { graph.environments.alertness == dev.mako.vita.code.data.Alertness.Asleep }
                 assertEquals("it still waits", 1, graph.outbox.entries.value.size)
+                laptop.away = true
                 wait { graph.environments.setEnabled(laptop.id, true) }
+                until("only the recipient stays connected") {
+                    graph.environments.find(laptop.id)?.alertness == dev.mako.vita.code.data.Alertness.Listening &&
+                        graph.environments.find(mac.id)?.alertness == dev.mako.vita.code.data.Alertness.Asleep
+                }
+                laptop.away = false
+                graph.environments.find(laptop.id)!!.wake()
                 until("it goes out once it can") { laptop.asked("message.dispatch").size == 1 }
                 until("and the phone sleeps again") { graph.outbox.entries.value.isEmpty() && graph.environments.alertness == dev.mako.vita.code.data.Alertness.Asleep }
                 end()
@@ -256,7 +263,7 @@ class BackgroundTest {
     fun `only what can go out by itself needs a connection`() {
         fun entry(environment: String, thread: String, held: Boolean = false, refusal: String? = null) =
             dev.mako.vita.code.data.Outgoing(environmentId = environment, threadId = thread, method = "m", payload = kotlinx.serialization.json.JsonObject(emptyMap()), held = held, refusal = refusal)
-        fun leaves(vararg entries: dev.mako.vita.code.data.Outgoing, used: Set<String>? = setOf("on")) = entries.toList().canLeave(used)
+        fun leaves(vararg entries: dev.mako.vita.code.data.Outgoing, used: Set<String>? = setOf("on")) = entries.toList().sendableHeads(used).any()
         assertEquals(true, leaves(entry("on", "a")))
         assertEquals("switched off", false, leaves(entry("off", "a")))
         assertEquals("nobody knows yet", true, leaves(entry("off", "a"), used = null))
@@ -290,6 +297,8 @@ class BackgroundTest {
         assertEquals(androidx.work.NetworkType.CONNECTED, request.constraints.requiredNetworkType)
         assertEquals(androidx.work.BackoffPolicy.EXPONENTIAL, request.backoffPolicy)
         assertTrue(request.input.keyValueMap.isEmpty())
+        assertTrue(request.expedited)
+        assertEquals(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST, request.outOfQuotaPolicy)
     }
 
     @Test fun `a lost acknowledgement reuses the command id and the next message waits its turn`() = StandInMac().use { mac ->

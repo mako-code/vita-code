@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.onStart
 import dev.mako.vita.code.connect.activityCard
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
-import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.protocol.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,15 +63,10 @@ import dev.mako.vita.code.vita
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 
 /** An alert on its way into the shade. [stands] is over once it is there, and [job] once it says all it will say. */
 internal class Telling(val alert: Alert, val job: Job, val stands: Job)
-
-/**
- * Whether anything here can go out by itself. What the user still decides about holds up whatever was written for the same thread
- * after it, and a computer that is not among [used] is not connected at all. Those are null while nobody knows them.
- */
-internal fun List<Outgoing>.canLeave(used: Set<String>?): Boolean = sendableHeads(used).any()
 
 /** What the ongoing notification shows. A null card means there is only the connection itself to mention. */
 data class OngoingState(
@@ -257,7 +251,16 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     /** The computers that are switched on. Null before they were read, when nobody knows. */
     private val used = graph.environments.enabledIds
 
-    private val sending: Flow<Boolean> = combine(graph.outbox.entries, used) { entries, used -> entries.canLeave(used) }.distinctUntilChanged()
+    /** A waiting message should not keep sockets open to unrelated computers. A headless
+     * retry takes its own temporary hold in OutboxWork, released even on cancellation. */
+    private suspend fun listenForSends() {
+        userPresent.await()
+        combine(graph.outbox.entries, used.filterNotNull()) { entries, enabled ->
+            entries.sendableHeads(enabled).map { it.environmentId }.toSet()
+        }.distinctUntilChanged().collectLatest { ids ->
+            if (ids.isNotEmpty()) graph.environments.whileListeningTo(ids) { awaitCancellation() }
+        }
+    }
 
     internal val wakeComputers = combine(graph.outbox.entries, used.filterNotNull()) { entries, enabled ->
         entries.wakeComputers(enabled)
@@ -284,8 +287,8 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
         around.copy(pushed = pushed && !followed, owed = around.owed || answering)
     }.distinctUntilChanged()
 
-    private fun untilPushed(): Flow<Around> = combine(prefs.flow(AlertPrefs.alerts), prefs.flow(AlertPrefs.keep), busy, sending, AloudService.running) { alerts, keep, busy, sending, reading ->
-        Around(inFront = false, alerts = alerts, working = busy, always = keep == Keep.Always, owed = reading || sending)
+    private fun untilPushed(): Flow<Around> = combine(prefs.flow(AlertPrefs.alerts), prefs.flow(AlertPrefs.keep), busy, AloudService.running) { alerts, keep, busy, reading ->
+        Around(inFront = false, alerts = alerts, working = busy, always = keep == Keep.Always, owed = reading)
     }
 
     /** Whether the service has to hold the process. What is only owed never needed it. */
@@ -296,6 +299,7 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     fun start() {
         notices.makeChannels()
         scope.launch { notices.clearPassing() }
+        scope.launch { listenForSends() }
         scope.launch { scheduleDelivery() }
         // Android shows the names of the channels, so they are given again in a new language.
         scope.launch { Language.locales.drop(1).collect { notices.makeChannels() } }
