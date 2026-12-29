@@ -414,6 +414,7 @@
     <string name="review_commit">Commit %1$s</string>
     <string name="review_changes">Modifications</string>
     <string name="review_show_test_files">Afficher les fichiers de test</string>
+    <string name="review_ignore_whitespace">Ignorer les espaces</string>
     <string name="review_hide_test_files">Masquer les fichiers de test</string>
     <string name="review_hide_read_files">Masquer les fichiers lus</string>
     <string name="review_write_review">Rédiger une revue</string>

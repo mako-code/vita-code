@@ -43,6 +43,7 @@ import kotlinx.serialization.builtins.serializer
 
 /** Choices of this phone that belong to reviewing. */
 object ReviewPrefs {
+    val ignoreWhitespace = pref("reviewIgnoreWhitespace", false)
     val hideTests = pref("hideTestFiles", false)
     val hideViewed = pref("hideViewedFiles", false)
 

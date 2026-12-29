@@ -149,11 +149,12 @@ fun ReviewScreen(route: Route.Review) {
     val source = model.selected
     // Each source keeps its place, its colors and what is folded, for going back and forth between them.
     val states = remember(route) { HashMap<String?, CodeState>() }
-    val state = states.getOrPut(source) { CodeState() }
+    val view = model.viewKey
+    val state = states.getOrPut(view) { CodeState() }
     val folds = remember(route) { mutableStateMapOf<String?, Map<String, Boolean>>() }
     // A file that was read is folded, and open again once it changes. What somebody folds or opens by hand stays so.
-    val folded by remember(route, model) { derivedStateOf { folds[model.selected].orEmpty().let { byHand -> model.files.mapNotNullTo(HashSet<String>()) { file -> file.path.takeIf { byHand[it] ?: model.viewed(it) } } } } }
-    fun fold(path: String, on: Boolean) { folds[source] = folds[source].orEmpty().let { if (on == model.viewed(path)) it - path else it + (path to on) } }
+    val folded by remember(route, model) { derivedStateOf { folds[model.viewKey].orEmpty().let { byHand -> model.files.mapNotNullTo(HashSet<String>()) { file -> file.path.takeIf { byHand[it] ?: model.viewed(it) } } } } }
+    fun fold(path: String, on: Boolean) { folds[view] = folds[view].orEmpty().let { if (on == model.viewed(path)) it - path else it + (path to on) } }
     val held = model.diff
     val patch = held?.patch
     val files = model.files
@@ -162,7 +163,7 @@ fun ReviewScreen(route: Route.Review) {
     val written = rememberWritten(route.environmentId, route.threadId)
     // An agent goes on working while somebody writes, and then the field follows the lines it is about.
     val about = remember(source) { arrayOfNulls<String>(1) }
-    LaunchedEffect(source, held?.version) {
+    LaunchedEffect(view, held?.version) {
         val at = editing
         state.clear()
         if (at == null) return@LaunchedEffect
@@ -301,6 +302,7 @@ fun ReviewScreen(route: Route.Review) {
                 listOfNotNull(
                     if (wide) toggle(say(R.string.review_show_list), listed, Icons.List) { listed = it } else null,
                     toggle(say(R.string.review_wrap_lines), prefs[AppearancePrefs.codeWordBreak], Icons.Wrap) { prefs[AppearancePrefs.codeWordBreak] = it },
+                    if (model.turn != null) toggle(say(R.string.review_ignore_whitespace), model.ignoreWhitespace, Icons.Changes) { model.ignoreWhitespace(it) } else null,
                     toggle(say(R.string.review_hide_test_files), model.hideTests, Icons.EyeOff) { model.hideTests(it) },
                     toggle(say(R.string.review_hide_read_files), model.hideRead, Icons.Read) { model.hideRead(it) },
                 ),
