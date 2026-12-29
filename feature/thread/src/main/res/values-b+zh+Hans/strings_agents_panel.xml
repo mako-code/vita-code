@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_panel_started_by">由 %1$s 启动</string>
+    <plurals name="thread_panel_subagents">
+        <item quantity="other">%1$d 个子智能体</item>
+    </plurals>
+</resources>

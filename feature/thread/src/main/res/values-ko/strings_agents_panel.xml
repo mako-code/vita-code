@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_panel_started_by">%1$s에서 시작함</string>
+    <plurals name="thread_panel_subagents">
+        <item quantity="other">서브에이전트 %1$d개</item>
+    </plurals>
+</resources>

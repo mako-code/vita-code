@@ -1,5 +1,11 @@
 package dev.mako.vita.code.thread
 
+import dev.mako.vita.protocol.subagentCardDetail
+import dev.mako.vita.code.ui.Shapes
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.DisposableEffect
 import dev.mako.vita.code.ui.dock.OverCardHost
 import dev.mako.vita.code.ui.menu.Origin
@@ -121,6 +127,7 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
     var query by remember(host) { mutableStateOf("") }
     val closed = remember(host) { mutableStateMapOf<String, Boolean>() }
     val sections = remember(board, filter, query, asking) { board?.visible(filter, query, asking.keys).orEmpty() }
+    val tallies = remember(sections, asking) { sections.map { it.families(asking.keys) } }
     val rows = rememberLazyListState()
     LaunchedEffect(query, filter) { rows.requestScrollToItem(0) }
     // A list keeps the row at its top in place, wherever that row goes. At the very top it is the top that stays.
@@ -165,13 +172,15 @@ private fun Agents(host: ThreadHost, modifier: Modifier, start: AgentFilter? = n
                     item("section/${section.part}", "section") {
                         SectionHead(section, mayStop, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null).padding(top = if (at == 0) 0.dp else 16.dp))
                     }
-                    val parents = section.parentKeys
+                    val families = tallies[at]
                     section.folded(closed.keys).forEach { card ->
-                        if (card.phases == null) agent(host, card, asking, mayStop, { open(it) }) else workflow(host, card, card.phases, picked, asking, mayStop, { open(it) })
-                        if (card.key in parents) item("family/${card.key}", "family") {
-                            val folded = card.key in closed
-                            Word(say(if (folded) R.string.thread_subagents else R.string.thread_show_fewer_agents), Modifier.padding(start = 44.dp)) {
-                                if (folded) closed.remove(card.key) else closed[card.key] = true
+                        if (card.phases == null) agent(host, card, asking, mayStop, section.origins[card.key]) { open(it) } else workflow(host, card, card.phases, picked, asking, mayStop, { open(it) })
+                        families[card.key]?.let { family ->
+                            item("family/${card.key}", "family") {
+                                val folded = card.key in closed
+                                FamilyRow(family, folded, card.depth, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null)) {
+                                    if (folded) closed.remove(card.key) else closed[card.key] = true
+                                }
                             }
                         }
                     }
@@ -193,14 +202,53 @@ private fun SectionHead(section: BoardSection, mayRemove: Boolean, modifier: Mod
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Text(name, Vita.type.label, Modifier.weight(1f), color = if (section.part == BoardPart.Asks) Vita.asks else colors.muted)
+            if (section.failed > 0) Text("${say(R.string.thread_failed)} ${section.failed}", Vita.type.small.copy(fontFeatureSettings = "tnum"), color = colors.rose)
             Text("${section.count}", Vita.type.small.copy(fontFeatureSettings = "tnum"), color = colors.faint)
         }
         if (mayRemove && section.part == BoardPart.Ended && section.cards.any { it.removal != null }) Text(say(R.string.thread_hold_one_to_delete_it), Vita.type.small, color = colors.faint)
     }
 }
 
-private fun LazyListScope.agent(host: ThreadHost, card: AgentCard, asking: Map<String, String>, mayStop: Boolean, onOpen: (AgentCard) -> Unit) = item(card.key, "agent") {
-    AgentCardRow(host, card, asking[card.place?.key], mayStop, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null), onOpen)
+/** With large words or little room the time and Stop stand below, so that the name keeps its width. */
+@Composable
+private fun tightRows() = LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 340
+
+private fun agentStart(depth: Int, tight: Boolean) = 24.dp + (if (tight) 10.dp else 20.dp) * depth.coerceAtMost(4)
+
+/** Folds away whoever an agent started. Folded, it tells what goes on in there. */
+@Composable
+private fun FamilyRow(family: FamilyTally, folded: Boolean, depth: Int, modifier: Modifier, onToggle: () -> Unit) {
+    val colors = Vita.colors
+    val turned by animateFloatAsState(if (folded) -90f else 0f, Springs.spatial(), label = "family")
+    Row(
+        modifier.fillMaxWidth().touchRow(label = say(if (folded) R.string.thread_show_agents else R.string.thread_show_fewer_agents), onClick = onToggle)
+            .heightIn(min = 48.dp).padding(start = agentStart(depth, tightRows()) + 28.dp, end = 24.dp)
+            .semantics(mergeDescendants = true) { stateDescription = say(if (folded) R.string.thread_closed_state else R.string.thread_open_state) },
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val name = many(R.plurals.thread_panel_subagents, family.total)
+        val states = if (!folded) emptyList() else listOf(
+            Triple(R.string.thread_needs_you, family.asks, Vita.asks), Triple(R.string.thread_running_2, family.running, colors.iris),
+            Triple(R.string.thread_waiting, family.waiting, colors.amber), Triple(R.string.thread_failed, family.failed, colors.rose),
+        ).filter { it.second > 0 }
+        BasicText(
+            buildAnnotatedString {
+                append(name)
+                states.forEach { (word, count, tint) ->
+                    append(" · ")
+                    withStyle(SpanStyle(color = tint)) { append("${say(word)} $count") }
+                }
+            },
+            Modifier.weight(1f, fill = false), style = Vita.type.small.copy(color = colors.muted, fontFeatureSettings = "tnum"),
+        )
+        Icon(Icons.Chevron, Modifier.graphicsLayer { rotationZ = turned }, 16.dp, colors.faint)
+    }
+}
+
+private fun LazyListScope.agent(
+    host: ThreadHost, card: AgentCard, asking: Map<String, String>, mayStop: Boolean, origin: String? = null, onOpen: (AgentCard) -> Unit,
+) = item(card.key, "agent") {
+    AgentCardRow(host, card, asking[card.place?.key], mayStop, Modifier.animateItem(fadeInSpec = Springs.settle(), placementSpec = Springs.spatial(), fadeOutSpec = null), origin, onOpen)
 }
 
 private fun LazyListScope.workflow(
@@ -236,22 +284,26 @@ private fun LazyListScope.workflow(
     if (open.members.isEmpty()) item("${card.key}/${open.key}/empty", "note") {
         Text(say(R.string.thread_no_agents_yet), Vita.type.small, Modifier.padding(start = 52.dp, top = 8.dp, bottom = 12.dp), color = Vita.colors.muted)
     }
-    open.members.forEach { agent(host, it, asking, mayStop, onOpen) }
+    open.members.forEach { agent(host, it, asking, mayStop, onOpen = onOpen) }
 }
 
 @Composable
-private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, mayStop: Boolean, modifier: Modifier, onOpen: ((AgentCard) -> Unit)?) {
+private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, mayStop: Boolean, modifier: Modifier, origin: String? = null, onOpen: ((AgentCard) -> Unit)?) {
     val colors = Vita.colors
-    var expanded by remember(card.key) { mutableStateOf(false) }
-    val result = card.result?.takeIf { !card.running && !card.parked && it.isNotBlank() }
+    var expanded by rememberSaveable(card.key) { mutableStateOf(false) }
+    // Details are offered only where they add something to the words already there.
+    var cut by remember(card.key, card.detail) { mutableStateOf(false) }
+    val more = remember(card) { card.tellsMore }
+    val result = card.result?.takeIf { !card.running && !card.parked && it.isNotBlank() && (more || cut || expanded) }
+    val whole = remember(result, expanded) { result?.takeIf { expanded }?.let(::subagentCardDetail) }
+    val started = origin?.let { say(R.string.thread_panel_started_by, it) }
     val opens = onOpen != null && (card.place != null || card.phases != null)
     val hold = card.removal?.takeIf { opens && mayStop && ask == null }?.let { target ->
         { host.askToRemove(target, card.title) }
     }
-    // With large words or little room the time and Stop stand below, so that the name keeps its width.
     val large = LocalDensity.current.fontScale > 1.3f
-    val tight = large || LocalConfiguration.current.screenWidthDp < 340
-    val start = 24.dp + (if (tight) 10.dp else 20.dp) * card.depth.coerceAtMost(4)
+    val tight = tightRows()
+    val start = agentStart(card.depth, tight)
     val stop = card.stop?.takeIf { mayStop }
     val failed = card.status == ThreadStatus.Failed
     val steps = ask == null && card.status == ThreadStatus.Working
@@ -262,8 +314,8 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
                 onLongPress = hold,
             ) { onOpen(card) } else Modifier)
             .semantics(mergeDescendants = true) {
-                val description = if (expanded && result != null) card.copy(detail = result).spoken else card.spoken
-                contentDescription = listOfNotNull(description, ask).joinToString(", ")
+                val description = if (whole != null) card.copy(detail = whole).spoken else card.spoken
+                contentDescription = listOfNotNull(description, started, ask).joinToString(", ")
                 if (hold != null) customActions = listOf(CustomAccessibilityAction(say(R.string.thread_child_delete)) { hold(); true })
             }
             .heightIn(min = 56.dp).padding(start = start, end = 12.dp),
@@ -274,6 +326,9 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
         when {
             ask != null -> Pulse(ThreadStatus.Input, marker, size = 16.dp)
             card.parked -> Icon(Icons.Pause, marker, size = 16.dp, color = colors.amber)
+            // The same signs as in the conversation, so that finished and stopped differ by more than a word.
+            card.status == ThreadStatus.Done -> Icon(Icons.Check, marker, size = 16.dp, color = colors.teal)
+            card.status == ThreadStatus.Offline -> Icon(Icons.Stop, marker, size = 16.dp, color = colors.muted)
             else -> Pulse(card.status, marker, size = 16.dp)
         }
         Column(Modifier.weight(1f).padding(top = 9.dp, bottom = if (tight && stop != null) 0.dp else 9.dp)) {
@@ -295,19 +350,25 @@ private fun AgentCardRow(host: ThreadHost, card: AgentCard, ask: String?, maySto
                 // What it does changes all the time. The room for it does not, so nothing below it moves.
                 val room = if (steps) (if (large) 2 else 1) else if (failed) 3 else 2
                 BasicText(
-                    remember(word, card.detail, tint, expanded, result) {
+                    remember(word, card.detail, tint, expanded, result == null) {
                         buildAnnotatedString {
                             if (word != null) withStyle(SpanStyle(color = tint)) { append(word) }
-                            val content = if (expanded && result != null) result else card.detail
+                            // Opened, the whole result stands below with its lists and code.
+                            val content = card.detail.takeUnless { expanded && result != null && word != null }
                             if (word != null && content != null) append(" · ")
                             if (content != null) append(content)
                         }
                     },
                     style = Vita.type.small.copy(color = if (failed && ask == null) colors.rose else colors.muted),
                     minLines = if (steps) room else 1, maxLines = if (expanded) Int.MAX_VALUE else room, overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (!expanded) cut = it.hasVisualOverflow },
                 )
                 val facts = card.about(word)
                 if (facts.isNotEmpty()) Text(facts, Vita.type.small, color = colors.faint, maxLines = 2)
+                if (started != null) Text(started, Vita.type.small, color = colors.faint, maxLines = if (large) 2 else 1)
+            }
+            if (expanded && result != null) Box(Modifier.padding(top = 8.dp).fillMaxWidth().background(colors.lifted, Shapes.tile).padding(vertical = 8.dp)) {
+                Prose(result, linked = card.place?.machine != null)
             }
             if (expanded) card.brief?.let { brief ->
                 Text(say(R.string.thread_agent_brief), Vita.type.label, Modifier.padding(top = 8.dp))

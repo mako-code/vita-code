@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_panel_started_by">Iniciado por %1$s</string>
+    <plurals name="thread_panel_subagents">
+        <item quantity="one">%1$d subagente</item>
+        <item quantity="many">%1$d de subagentes</item>
+        <item quantity="other">%1$d subagentes</item>
+    </plurals>
+</resources>

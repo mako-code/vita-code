@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_panel_started_by">Кем запущен: %1$s</string>
+    <plurals name="thread_panel_subagents">
+        <item quantity="one">%1$d субагент</item>
+        <item quantity="few">%1$d субагента</item>
+        <item quantity="many">%1$d субагентов</item>
+        <item quantity="other">%1$d субагента</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_panel_started_by">%1$s が開始</string>
+    <plurals name="thread_panel_subagents">
+        <item quantity="other">サブエージェント %1$d 件</item>
+    </plurals>
+</resources>
