@@ -384,10 +384,12 @@ internal fun SettingSheet(title: String?, content: @Composable ColumnScope.() ->
     content()
 }
 
-/** Shows and hides part of a group while the rest makes room. */
+/** Keep inline controls below the row that opens them, even if a tap reverses the animation. */
 @Composable
 fun Reveal(shown: Boolean, content: @Composable () -> Unit) = AnimatedVisibility(
-    shown, enter = expandVertically(Springs.spatial()) + fadeIn(), exit = shrinkVertically(Springs.spatial()) + fadeOut(),
+    shown,
+    enter = expandVertically(Springs.spatial(), expandFrom = Alignment.Top) + fadeIn(),
+    exit = shrinkVertically(Springs.spatial(), shrinkTowards = Alignment.Top) + fadeOut(),
 ) { Column { content() } }
 
 /**

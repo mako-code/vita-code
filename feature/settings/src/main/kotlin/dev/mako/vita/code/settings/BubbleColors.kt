@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,9 @@ internal fun BubbleColorRows() {
     val choices by prefs.state(DevicePrefs.bubbleColors)
     val replies by prefs.state(DevicePrefs.chatBubbles)
     var editing by rememberSaveable { mutableStateOf<Spot?>(null) }
+    LaunchedEffect(replies) {
+        if (!replies && editing == Spot.ReplyColor) editing = null
+    }
 
     @Composable fun picker(spot: Spot, tint: BubbleTint, enabled: Boolean) {
         val open = enabled && editing == spot
