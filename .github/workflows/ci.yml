@@ -97,9 +97,22 @@ jobs:
         run: |
           ndk=$(awk -F'"' '/^ndk = / {print $2}' gradle/libs.versions.toml)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" "ndk;$ndk" "cmake;3.22.1"
-      - run: tools/github/ci.sh "$JOB"
+      - run: |
+          if [[ $JOB == full-* ]]; then
+            python3 tools/github/full_suite.py run "$RUNNER_TEMP/full-suite" --part "${JOB#full-}"
+          else
+            tools/github/ci.sh "$JOB"
+          fi
         env:
           JOB: ${{ matrix.job }}
+      - name: Save full app test record
+        if: startsWith(matrix.job, 'full-')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-suite-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/full-suite/*.json
+          if-no-files-found: error
+          retention-days: 14
 
   result:
     name: CI passed

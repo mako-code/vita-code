@@ -45,6 +45,7 @@ case "$job" in
     python3 tools/check-design.py
     python3 -B tools/test_frames.py
     python3 -B tools/test_licenses.py
+    python3 -B tools/github/test_full_suite.py
     python3 tools/check-references.py
     python3 tools/check-translations.py
     python3 tools/icons/write.py --check
@@ -67,6 +68,6 @@ case "$job" in
   home) gradle :feature:home:testDebugUnitTest :feature:connect:testDebugUnitTest ;;
   thread|composer|settings) gradle "$@" ":feature:$job:testDebugUnitTest" ;;
   review) gradle :feature:review:testDebugUnitTest :feature:live:testDebugUnitTest ;;
-  full) gradle "$@" -PfullAppTests :app:testDebugUnitTest ;;
+  full) gradle "$@" -PfullAppTests :app:testDebugUnitTest --rerun ;;
   *) echo "Unknown CI job: $job" >&2; exit 2 ;;
 esac
