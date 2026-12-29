@@ -234,12 +234,25 @@ fun NotificationSettings(onBack: (() -> Unit)? = LocalNavigator.current::back, m
         if (offered) pushes()
         item(key = "stay") {
             Rows(Modifier.padding(top = 12.dp).then(mark(NoticeRow.Stay)), text.getString(R.string.connect_stay_connected)) {
-                val choices = listOf(Keep.WhileWorking to (R.string.connect_while_working to R.string.connect_while_working_long), Keep.Always to (R.string.connect_always to R.string.connect_always_long))
-                choices.forEach { (one, words) -> ValueRow(text.getString(words.first), null, Modifier.semantics { role = Role.RadioButton }, stays, chosen = stays && one == keep, note = text.getString(words.second)) { prefs[AlertPrefs.keep] = one } }
+                StayConnected(keep, enabled = stays) { prefs[AlertPrefs.keep] = it }
             }
         }
         if (!offered) pushes()
     })
+}
+
+@Composable
+fun StayConnected(keep: Keep, enabled: Boolean, change: (Keep) -> Unit) {
+    val choices = listOf(
+        Keep.WhileWorking to (R.string.connect_while_working to R.string.connect_while_working_long),
+        Keep.Always to (R.string.connect_always to R.string.connect_always_long),
+    )
+    choices.forEach { (one, words) ->
+        ValueRow(
+            stringResource(words.first), null, Modifier.semantics { role = Role.RadioButton }, enabled,
+            chosen = enabled && one == keep, note = stringResource(words.second),
+        ) { change(one) }
+    }
 }
 
 /** From when until when alerts are silent. A touch on one of the two times opens its ruler right below it. */

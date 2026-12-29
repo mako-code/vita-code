@@ -46,12 +46,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.R
 import dev.mako.vita.code.connect.AlertChannel
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.Keep
+import dev.mako.vita.code.connect.PushOffer
 import dev.mako.vita.code.connect.QuietHours
+import dev.mako.vita.code.connect.StayConnected
 import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.connect.openAppSettings
+import dev.mako.vita.code.data.Prefs
 import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Icon
@@ -67,6 +72,7 @@ import dev.mako.vita.code.ui.play.Feeling
 import dev.mako.vita.code.ui.play.PetPicture
 import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.softEnds
+import dev.mako.vita.code.ui.strand.light
 import dev.mako.vita.code.ui.theme.Vita
 
 private enum class NoticeAccess { Ask, Blocked, Allowed }
@@ -78,19 +84,51 @@ private fun Context.noticeAccess(): NoticeAccess {
     return NoticeAccess.Allowed
 }
 
+/** Alert settings are the only step that requires Android consent. Keep a draft across recreation. */
+private data class AlertChoices(
+    val enabled: Boolean,
+    val needed: Boolean,
+    val done: Boolean,
+    val main: Boolean,
+    val picture: Boolean,
+    val ongoing: Boolean,
+    val quiet: Boolean,
+    val from: Int,
+    val until: Int,
+    val keep: Keep,
+    val push: Boolean,
+) : java.io.Serializable {
+    constructor(prefs: Prefs, replay: Boolean) : this(
+        enabled = true, needed = !replay || prefs[AlertPrefs.whenNeeded], done = !replay || !prefs[AlertPrefs.onlyWhenNeeded],
+        main = prefs[AlertPrefs.mainSession], picture = prefs[AlertPrefs.picture], ongoing = prefs[AlertPrefs.ongoing],
+        quiet = !replay || prefs[AlertPrefs.quiet], from = prefs[AlertPrefs.quietFrom], until = prefs[AlertPrefs.quietUntil],
+        keep = prefs[AlertPrefs.keep], push = prefs[AlertPrefs.push],
+    )
+
+    fun save(prefs: Prefs) {
+        if (enabled) {
+            prefs[AlertPrefs.whenNeeded] = needed
+            prefs[AlertPrefs.onlyWhenNeeded] = !done
+            prefs[AlertPrefs.mainSession] = main
+            prefs[AlertPrefs.picture] = picture
+            prefs[AlertPrefs.ongoing] = ongoing
+            prefs[AlertPrefs.quiet] = quiet
+            prefs[AlertPrefs.quietFrom] = from
+            prefs[AlertPrefs.quietUntil] = until
+            prefs[AlertPrefs.keep] = keep
+            prefs[AlertPrefs.push] = push
+        }
+        prefs[AlertPrefs.alerts] = enabled
+    }
+}
+
 /** What a notice looks like, and when there may be one. Android's own question comes only after a yes here. */
 @Composable
 fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) {
     val prefs = LocalGraph.current.prefs
     val context = LocalContext.current
-    var needed by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.whenNeeded]) }
-    var done by rememberSaveable { mutableStateOf(!replay || !prefs[AlertPrefs.onlyWhenNeeded]) }
-    var main by rememberSaveable { mutableStateOf(prefs[AlertPrefs.mainSession]) }
-    var picture by rememberSaveable { mutableStateOf(prefs[AlertPrefs.picture]) }
-    var ongoing by rememberSaveable { mutableStateOf(prefs[AlertPrefs.ongoing]) }
-    var quiet by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.quiet]) }
-    var from by rememberSaveable { mutableStateOf(prefs[AlertPrefs.quietFrom]) }
-    var until by rememberSaveable { mutableStateOf(prefs[AlertPrefs.quietUntil]) }
+    val canDisable = replay && prefs[AlertPrefs.alerts]
+    var choices by rememberSaveable { mutableStateOf(AlertChoices(prefs, replay)) }
     var access by remember(context) { mutableStateOf(context.noticeAccess()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     var refused by rememberSaveable { mutableStateOf(false) }
@@ -98,21 +136,14 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { access = context.noticeAccess() }
     val blocked = access == NoticeAccess.Blocked || (access == NoticeAccess.Ask && refused)
     val action = when {
+        !choices.enabled -> SettingsR.string.settings_save
         blocked -> ConnectR.string.connect_open_android
-        replay && prefs[AlertPrefs.alerts] && access == NoticeAccess.Allowed -> SettingsR.string.settings_save
+        canDisable && access == NoticeAccess.Allowed -> SettingsR.string.settings_save
         else -> R.string.first_notices_on
     }
 
     fun save() {
-        prefs[AlertPrefs.whenNeeded] = needed
-        prefs[AlertPrefs.onlyWhenNeeded] = !done
-        prefs[AlertPrefs.mainSession] = main
-        prefs[AlertPrefs.picture] = picture
-        prefs[AlertPrefs.ongoing] = ongoing
-        prefs[AlertPrefs.quiet] = quiet
-        prefs[AlertPrefs.quietFrom] = from
-        prefs[AlertPrefs.quietUntil] = until
-        prefs[AlertPrefs.alerts] = true
+        choices.save(prefs)
         onDone()
     }
 
@@ -124,8 +155,9 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
             if (granted && access == NoticeAccess.Allowed) save()
         }
     }
-    fun turnOn() {
+    fun applyChoices() {
         if (asking) return
+        if (!choices.enabled) return save()
         if (blocked) {
             try {
                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -145,7 +177,7 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
         }
     }
 
-    SideEffect { light.calls = needed }
+    SideEffect { light.calls = choices.enabled && choices.needed }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         // Leave at least one touch target above two buttons of up to two lines each.
         val short = maxHeight < sceneRoom + 48.dp + 100.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() * 4 }
@@ -156,34 +188,60 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
             val body = if (short) Modifier else Modifier.weight(1f).then(scrolling)
             Column(body.widthIn(max = 480.dp).fillMaxWidth().padding(bottom = 16.dp)) {
                 Text(stringResource(R.string.first_notices), Vita.type.headline.copy(lineBreak = Phrases), Modifier.padding(horizontal = 24.dp).semantics { heading() })
-                if (blocked) Text(
+                if (blocked && choices.enabled) Text(
                     stringResource(ConnectR.string.connect_held_back), Vita.type.small,
                     Modifier.padding(horizontal = 24.dp).padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Vita.colors.amber,
                 )
-                AlertPreview(needed, done)
-                Rows(Modifier.padding(top = 20.dp), title = stringResource(R.string.first_notices_tell)) {
-                    ToggleRow(stringResource(R.string.first_notices_needed), needed) { needed = it }
-                    ToggleRow(stringResource(R.string.first_notices_done), done) { done = it }
-                    if (done) ToggleRow(
-                        stringResource(ConnectR.string.connect_main_session), main,
-                        note = stringResource(ConnectR.string.connect_main_session_about),
-                    ) { main = it }
-                    ToggleRow(stringResource(ConnectR.string.connect_ongoing), ongoing, note = stringResource(ConnectR.string.connect_ongoing_about)) { ongoing = it }
-                    if (done) ToggleRow(stringResource(ConnectR.string.connect_picture), picture, note = stringResource(ConnectR.string.connect_picture_about)) { picture = it }
-                }
-                QuietHours(
-                    quiet, from, until, Modifier.padding(top = 12.dp), onQuiet = { quiet = it },
-                    onTime = { starts, minute -> if (starts) from = minute else until = minute },
-                )
+                AlertControls(choices, canDisable) { choices = it }
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp)) {
-                Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking && (blocked || needed || done)) { turnOn() }
+                Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking && (!choices.enabled || blocked || choices.needed || choices.done)) { applyChoices() }
                 Button(stringResource(R.string.first_not_now), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet) {
                     asking = false
                     onDone()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AlertControls(choices: AlertChoices, canDisable: Boolean, change: (AlertChoices) -> Unit) {
+    val graph = LocalGraph.current
+    val offer = remember(graph) { PushOffer.of(graph) }
+    val offered by offer.available.collectAsStateWithLifecycle()
+    val without by offer.without.collectAsStateWithLifecycle()
+    if (choices.enabled) AlertPreview(choices.needed, choices.done)
+    Rows(Modifier.padding(top = 16.dp), title = stringResource(R.string.first_notices_tell)) {
+        if (canDisable) ToggleRow(
+            stringResource(ConnectR.string.connect_alerts), choices.enabled,
+            note = stringResource(ConnectR.string.connect_alerts_about),
+        ) { change(choices.copy(enabled = it)) }
+        if (choices.enabled) {
+            ToggleRow(stringResource(R.string.first_notices_needed), choices.needed) { change(choices.copy(needed = it)) }
+            ToggleRow(stringResource(R.string.first_notices_done), choices.done) { change(choices.copy(done = it)) }
+            if (choices.done) ToggleRow(
+                stringResource(ConnectR.string.connect_main_session), choices.main,
+                note = stringResource(ConnectR.string.connect_main_session_about),
+            ) { change(choices.copy(main = it)) }
+            ToggleRow(
+                stringResource(ConnectR.string.connect_ongoing), choices.ongoing, note = stringResource(ConnectR.string.connect_ongoing_about),
+            ) { change(choices.copy(ongoing = it)) }
+            if (choices.done) ToggleRow(
+                stringResource(ConnectR.string.connect_picture), choices.picture, note = stringResource(ConnectR.string.connect_picture_about),
+            ) { change(choices.copy(picture = it)) }
+        }
+    }
+    if (!choices.enabled) return
+    QuietHours(
+        choices.quiet, choices.from, choices.until, Modifier.padding(top = 12.dp), onQuiet = { change(choices.copy(quiet = it)) },
+        onTime = { starts, minute -> change(if (starts) choices.copy(from = minute) else choices.copy(until = minute)) },
+    )
+    Rows(Modifier.padding(top = 12.dp), title = stringResource(ConnectR.string.connect_stay_connected)) {
+        if (offered) ToggleRow(
+            stringResource(ConnectR.string.push_wake), choices.push, note = stringResource(ConnectR.string.push_wake_about),
+        ) { change(choices.copy(push = it)) }
+        StayConnected(choices.keep, enabled = !(offered && choices.push && without.isEmpty())) { change(choices.copy(keep = it)) }
     }
 }
 
@@ -200,9 +258,9 @@ private fun AlertPreview(needed: Boolean, done: Boolean) {
             Modifier.padding(top = if (pet != null) 47.dp else 16.dp).fillMaxWidth().background(Vita.colors.sheet, Shapes.card).padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(if (done && !needed) Icons.Check else Icons.Bell, size = 26.dp, color = Vita.colors.mint)
+            Icon(if (done && !needed) Icons.Check else Icons.Bell, size = 26.dp, color = Vita.light.body)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.first_welcome), Vita.type.row)
+                Text(stringResource(R.string.first_welcome) + " · " + stringResource(SettingsR.string.settings_sample_title), Vita.type.row)
                 Text(stringResource(title), Vita.type.small, color = Vita.colors.muted)
             }
         }

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.Keep
 import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.first.NoticesPage
 import dev.mako.vita.code.first.rememberFirstLight
@@ -85,6 +86,39 @@ class FirstBugsTest {
         assertFalse(done || graph.prefs[AlertPrefs.onlyWhenNeeded])
         tap(save)
         assertTrue(done && graph.prefs[AlertPrefs.onlyWhenNeeded])
+    }
+
+    @Test fun `the alert setup saves completion, quiet hours and background choices only after confirmation`() = withTestPhone {
+        shadowOf(activity.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
+        var done = false
+        showNotices { done = true }
+        val prefs = graph.prefs
+        tap(word(ConnectR.string.connect_main_session))
+        tap(word(ConnectR.string.connect_ongoing))
+        tap(word(ConnectR.string.connect_picture))
+        tap(word(ConnectR.string.connect_always))
+        assertFalse(done || prefs[AlertPrefs.alerts] || prefs[AlertPrefs.mainSession] || prefs[AlertPrefs.quiet])
+        assertTrue(prefs[AlertPrefs.ongoing] && prefs[AlertPrefs.picture] && prefs[AlertPrefs.keep] == Keep.WhileWorking)
+        tap(word(R.string.first_notices_on))
+        assertTrue(done && prefs[AlertPrefs.alerts] && prefs[AlertPrefs.mainSession] && prefs[AlertPrefs.quiet])
+        assertFalse(prefs[AlertPrefs.ongoing] || prefs[AlertPrefs.picture])
+        assertEquals(Keep.Always, prefs[AlertPrefs.keep])
+    }
+
+    @Test @Config(sdk = [33])
+    fun `turning off alerts in replay needs no Android permission and preserves alert choices`() = withTestPhone {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val prefs = graph.prefs
+        prefs[AlertPrefs.alerts] = true
+        prefs[AlertPrefs.mainSession] = true
+        var done = false
+        showNotices(replay = true) { done = true }
+        tap(word(ConnectR.string.connect_alerts))
+        assertTrue(prefs[AlertPrefs.alerts])
+        tap(word(SettingsR.string.settings_save))
+        assertTrue(done && prefs[AlertPrefs.mainSession])
+        assertFalse(prefs[AlertPrefs.alerts])
+        assertEquals(null, shadowOf(activity).lastRequestedPermission)
     }
 
     @Test @Config(sdk = [33])
