@@ -53,7 +53,7 @@ class FrameTiming {
     }
     private val threadTitle = arguments.getString("threadTitle")
         ?.trim()?.takeIf { it.isNotEmpty() } ?: "A long investigation"
-    // Home exposes one accessible button per row. Its label includes the age and project.
+    // Folded rows expose one accessible button. Recent rows also expose their title as text.
     private val threadLabel = Pattern.compile(Pattern.quote(threadTitle) + "(?:, .*)?", Pattern.DOTALL)
 
     // Keep the historical workload by default. A long run can use slower drags with
@@ -86,7 +86,12 @@ class FrameTiming {
             else -> error("vitaCompilation must be installed, none, profile or full")
         }
         val samples = count("runs", 1, 1..20)
-        val mode = when (arguments.getString("vitaStart", "cold")) {
+        val homeDelay = count("vitaHomeDelayMs", 0, 0..10_000).toLong()
+        val resetLatest = arguments.getString("vitaResetLatest", "false").toBooleanStrict()
+        val start = arguments.getString("vitaStart", "cold")
+        val reopen = start == "reopen"
+        val mode = when (start) {
+            "reopen" -> null
             "update" -> {
                 require(samples == 1 && compilation is CompilationMode.Ignore) {
                     "Run one update measurement per installation with vitaCompilation installed"
@@ -95,26 +100,39 @@ class FrameTiming {
             }
             "cold" -> StartupMode.COLD
             "warm" -> StartupMode.WARM
-            else -> error("vitaStart must be update, cold or warm")
+            else -> error("vitaStart must be update, cold, warm or reopen")
         }
         rule.measureRepeated(
             packageName = app,
-            metrics = metrics() + listOf(
-                StartupTimingMetric(),
-                TraceSectionMetric("vitaOpenThread", TraceSectionMetric.Mode.First, "openThread", false),
-            ),
+            metrics = metrics() + buildList {
+                if (!reopen) add(StartupTimingMetric())
+                add(TraceSectionMetric("vitaOpenThread", TraceSectionMetric.Mode.First, "openThread", false))
+            },
             compilationMode = compilation,
             startupMode = mode,
             iterations = samples,
             setupBlock = {
                 pressHome()
                 // An update receiver may already have started the process.
-                if (mode == null) killProcess()
+                if (start == "update") killProcess()
+                if (reopen) {
+                    // A chat in the same activity can already have its last rendered feed.
+                    startActivityAndWait()
+                    waitForHome()
+                    openThread()
+                    waitFor(By.pkg(app).scrollable(true), "the conversation")
+                    Thread.sleep(800)
+                    device.pressBack()
+                    waitForHome()
+                }
             },
         ) {
-            startActivityAndWait()
-            waitForHome()
-            val row = waitFor(By.pkg(app).clazz("android.widget.Button").desc(threadLabel), "the first thread")
+            if (!reopen) {
+                startActivityAndWait()
+                waitForHome()
+            }
+            if (homeDelay > 0) Thread.sleep(homeDelay)
+            val row = threadRow()
             phase("vitaOpenThread") {
                 row.click()
                 waitFor(By.pkg(app).desc("Back"), "the thread header")
@@ -125,6 +143,15 @@ class FrameTiming {
             // A warm start can restore the top activity. Leave the same Home screen for
             // the next sample. Keep this reset outside the thread and gesture markers.
             phase("vitaResetHome") {
+                // A saved reading position changes which rows the next launch must build.
+                // For a latest-reply run, reset it after the drags, outside both measured phases.
+                if (resetLatest) {
+                    val jump = By.pkg(app).desc("Jump to latest")
+                    device.findObject(jump)?.let {
+                        it.click()
+                        check(device.wait(Until.gone(jump), 5_000)) { "Conversation did not return to the latest reply" }
+                    }
+                }
                 device.pressBack()
                 waitForHome()
             }
@@ -202,9 +229,20 @@ class FrameTiming {
         error("The Home button did not settle. Check the phone layout, animation scale and benchmark fixtures.")
     }
 
+    private fun MacrobenchmarkScope.threadRow(): UiObject2 {
+        val button = By.pkg(app).clazz("android.widget.Button").desc(threadLabel)
+        val titled = By.pkg(app).clickable(true).hasDescendant(By.text(threadTitle))
+        val until = SystemClock.uptimeMillis() + 5_000
+        do {
+            device.findObject(button)?.let { return it }
+            device.findObject(titled)?.let { return it }
+            Thread.sleep(50)
+        } while (SystemClock.uptimeMillis() < until)
+        error("Could not find a visible thread named “$threadTitle”. Check the benchmark fixtures.")
+    }
+
     private fun MacrobenchmarkScope.openThread() {
-        val row = By.pkg(app).clazz("android.widget.Button").desc(threadLabel)
-        waitFor(row, "a visible thread named “$threadTitle”").click()
+        threadRow().click()
         waitFor(By.pkg(app).desc("Back"), "the thread header")
     }
 

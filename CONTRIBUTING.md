@@ -95,6 +95,15 @@ then records `vitaFirstScroll` separately. Report `vitaDrag` intervals separatel
 pauses and the initial wait. The combined first-use measurement includes returning to
 Home for the next sample. Use the individual trace sections to isolate each action.
 
+Use `-e vitaStart reopen` to open a conversation, return to Home and measure a second
+open in the same activity. The first visit is outside the trace. To measure an open
+after Home has settled, add `-e vitaHomeDelayMs 1500`. Use the same
+delay on both builds. A saved position can put different rows on screen each run. To
+start at the latest reply, pass `-e vitaResetLatest true` and discard the first sample
+that sets the position. The jump back happens after the measured drags. For long
+threads also check the first 700 ms from the tap in Perfetto. The header can appear
+before the last visible row is ready.
+
 The check requires all four workloads and at least two iterations of 100 frames each.
 Use `--only scrollConversation` for a diagnostic comparison. Investigate a CPU p95 increase
 above 10% plus 0.5 ms, a missed deadline rate increase above two percentage points,
