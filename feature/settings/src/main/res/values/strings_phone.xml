@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Changes save on this phone as you go. You can edit them later in Settings.</string>
+    <string name="phone_review">Your preferences</string>
+    <string name="phone_machines">Vita Code uses the projects, accounts, models and other T3 Code settings from your paired computers.</string>
+    <string name="phone_question">Where can I change how replies look?</string>
+    <string name="phone_reply">Open Settings, then Chat. You can change the bubbles, text size and vibration there.</string>
+    <string name="phone_meter">Header ring</string>
+    <string name="phone_context">Context</string>
+    <string name="phone_usage">Model usage</string>
+    <string name="phone_helpers">Helpers use tokens from your connected model and may cost money. Check token usage and estimated costs in Settings → Helpers.</string>
+    <string name="phone_plain">Plain text</string>
+    <string name="phone_haptics">Vibration on</string>
+    <string name="phone_silent">Vibration off</string>
+    <string name="phone_helpers_count">%1$d of %2$d enabled</string>
+    <string name="phone_enter_send">Enter to send</string>
+    <string name="phone_enter_break">Enter for a new line</string>
+</resources>

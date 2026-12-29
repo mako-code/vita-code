@@ -75,7 +75,7 @@ class FirstWalkTest {
             val now = SystemClock.uptimeMillis()
             for (what in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(now, now, what, 500f, 700f, 0).let { activity.dispatchTouchEvent(it); it.recycle() }
             turn(1_000); welcomed()
-            assertFalse(hears(word(R.string.film_there)))
+            assertFalse(word(R.string.film_there) in spoken())
 
             tap(word(R.string.first_connect)); scans()
             // Everything that adds a computer is one touch away.

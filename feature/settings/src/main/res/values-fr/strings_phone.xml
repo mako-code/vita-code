@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Les changements sont enregistrés sur ce téléphone au fur et à mesure. Vous pouvez les modifier plus tard dans les paramètres.</string>
+    <string name="phone_review">Vos préférences</string>
+    <string name="phone_machines">Vita Code reprend les projets, comptes, modèles et autres paramètres T3 Code de vos ordinateurs associés.</string>
+    <string name="phone_question">Où modifier l’apparence des réponses ?</string>
+    <string name="phone_reply">Ouvrez Paramètres, puis Discussion. Vous pourrez régler les bulles, la taille du texte et les vibrations.</string>
+    <string name="phone_meter">Anneau d’en-tête</string>
+    <string name="phone_context">Contexte</string>
+    <string name="phone_usage">Utilisation du modèle</string>
+    <string name="phone_helpers">Les assistants consomment des jetons du modèle connecté et peuvent entraîner des frais. Consultez la consommation et le coût estimé dans Paramètres → Assistants.</string>
+    <string name="phone_plain">Texte simple</string>
+    <string name="phone_haptics">Vibrations activées</string>
+    <string name="phone_silent">Vibrations désactivées</string>
+    <string name="phone_helpers_count">%1$d sur %2$d activés</string>
+    <string name="phone_enter_send">Entrée pour envoyer</string>
+    <string name="phone_enter_break">Entrée pour aller à la ligne</string>
+</resources>

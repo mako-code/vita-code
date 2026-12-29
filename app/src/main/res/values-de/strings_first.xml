@@ -10,8 +10,6 @@
     <string name="first_notices_tell">Benachrichtigen bei</string>
     <string name="first_notices_needed">Fragen und Freigaben</string>
     <string name="first_notices_done">Abgeschlossenen Aufgaben</string>
-    <string name="first_notices_night">Auch nachts benachrichtigen</string>
-    <string name="first_notices_quiet">Die Nacht geht von %1$s bis %2$s</string>
     <string name="first_notices_on">Benachrichtigungen aktivieren</string>
     <string name="first_not_now">Jetzt nicht</string>
     <string name="first_tour_offer">Chatfunktionen kennenlernen</string>
@@ -53,4 +51,10 @@
     <string name="first_ex_polished">Die Summe im Warenkorb stimmt nicht, wenn es einen Rabatt gibt. Bitte behebe das und schreib einen Test dazu.</string>
     <string name="first_ex_drafted">Sieht gut aus. Schreib bitte noch einen Test für zwei Rabatte auf einmal.</string>
     <string name="first_ex_caught_up">Die Ursache ist gefunden, die Korrektur ist drin. Die Tests der Kasse laufen.</string>
+    <string name="first_setup">Vita Code einrichten</string>
+    <string name="first_review">Einstellungen prüfen</string>
+    <string name="first_review_short">Übersicht</string>
+    <string name="first_notice_ready">Bereit für deine nächste Nachricht</string>
+    <string name="first_notice_approval">Ein Befehl wartet auf Freigabe</string>
+    <string name="first_notice_off">Wähle deine Benachrichtigungen</string>
 </resources>

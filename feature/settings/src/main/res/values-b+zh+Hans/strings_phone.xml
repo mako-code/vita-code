@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">更改会立即保存在这台设备上。你随时可以在“设置”中调整。</string>
+    <string name="phone_review">你的偏好设置</string>
+    <string name="phone_machines">Vita Code 会从已配对的电脑获取项目、账号、模型和其他 T3 Code 设置。</string>
+    <string name="phone_question">在哪里更改回复的显示样式？</string>
+    <string name="phone_reply">打开“设置”，选择“聊天”，就可以调整气泡、字号和振动。</string>
+    <string name="phone_meter">顶部圆环</string>
+    <string name="phone_context">上下文</string>
+    <string name="phone_usage">模型用量</string>
+    <string name="phone_helpers">智能助手会消耗已连接模型的令牌，可能产生费用。你可以在“设置 → 智能助手”中查看用量和预估费用。</string>
+    <string name="phone_plain">纯文本</string>
+    <string name="phone_haptics">振动已开启</string>
+    <string name="phone_silent">振动已关闭</string>
+    <string name="phone_helpers_count">已启用 %1$d 项，共 %2$d 项</string>
+    <string name="phone_enter_send">回车发送</string>
+    <string name="phone_enter_break">回车换行</string>
+</resources>

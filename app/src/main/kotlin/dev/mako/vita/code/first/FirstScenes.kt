@@ -17,13 +17,14 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.mako.vita.code.R
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.settings.PairScreen
@@ -43,7 +44,7 @@ import dev.mako.vita.code.ui.motion.StageHost
 import dev.mako.vita.code.ui.theme.Vita
 import kotlinx.coroutines.flow.first
 
-/** Everything before Home. The pages are only words and buttons. They come and go over one [light], which goes on from the first to the last. */
+/** One wave connects the welcome, device preferences, pairing and notification screens. */
 @Composable
 fun FirstScenes(workspace: Workspace, first: FirstStart, light: FirstLight, computer: EnvironmentConnection?) = Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
     // Ended after a computer was there and before the question, it goes on with that.
@@ -70,18 +71,17 @@ fun FirstScenes(workspace: Workspace, first: FirstStart, light: FirstLight, comp
 
 private val Words = Handover()
 
-/** Reuse the first-run screens without resetting FirstStart or requiring a second pairing. */
+/** Playback never resets a paired user's first-run state or opens a sample without asking. */
 @Composable
 internal fun OnboardingAgain() {
     val navigator = LocalNavigator.current
     val light = rememberFirstLight(film = true)
     val onTop = LocalOnTop.current
     val ready by remember(light) { derivedStateOf { light.clock.over } }
-    var notices by remember { mutableStateOf(false) }
-    val rise by animateFloatAsState(if (notices) 1f else 0f, Springs.spatial(), label = "setup")
-    val round = with(LocalDensity.current) { 27.dp.toPx() }
+    var setup by rememberSaveable { mutableStateOf<SetupPosition?>(null) }
+    var notices by rememberSaveable { mutableStateOf(false) }
+    val rise by animateFloatAsState(if (notices || setup != null) 1f else 0f, Springs.settle(), label = "setup")
     fun back() { if (notices) notices = false else navigator.back() }
-    fun sample() = navigator.replace(Route.Examples(replay = true))
     PageDock(DockForm.Hidden)
     BackHandler(onTop && notices) { back() }
     SideEffect {
@@ -90,15 +90,13 @@ internal fun OnboardingAgain() {
     }
     Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
         LightGround(light, { onTop })
-        AnimatedContent(notices, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "setup") { review ->
-            if (review) NoticesPage(light, replay = true, onDone = { sample() })
-            else FirstWords(
-                light, stringResource(R.string.first_review_notifications), { notices = true },
-                stringResource(R.string.first_look), { sample() },
-                onConnect = { navigator.open(Route.Pair(), it, round) },
-            )
+        AnimatedContent(notices, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "alerts") { review ->
+            if (review) NoticesPage(light, replay = true, onDone = navigator::back)
+            else BeforePair(light, setup, replay = true, active = onTop && !notices, change = { setup = it }) {
+                notices = true
+            }
         }
-        if (ready) IconButton(
+        if (ready && (notices || setup == null)) IconButton(
             if (notices) Icons.Back else Icons.Close,
             stringResource(if (notices) CoreR.string.core_back else CoreR.string.core_close),
             Modifier.safeDrawingPadding().padding(start = 6.dp, top = 4.dp), onClick = { back() },
@@ -106,14 +104,40 @@ internal fun OnboardingAgain() {
     }
 }
 
-/** What there is before a computer is connected. Whoever has been through it once is not welcomed again. */
+@Composable
+private fun BeforePair(
+    light: FirstLight, setup: SetupPosition?, replay: Boolean, active: Boolean, change: (SetupPosition?) -> Unit,
+    finish: (Rect) -> Unit,
+) {
+    AnimatedContent(setup != null, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "phone setup") { choosing ->
+        if (choosing) {
+            // Keep the outgoing page intact while the wave settles back into the welcome screen.
+            var last by remember { mutableStateOf(setup ?: SetupPosition()) }
+            if (setup != null) SideEffect { last = setup }
+            PhoneSetup(setup ?: last, replay, active && setup != null, change, finish)
+        } else Opening(light, replay) { change(SetupPosition()) }
+    }
+}
+
+/** A returning user who disconnected every machine goes directly to pairing. */
 @Composable
 private fun Start(workspace: Workspace, first: FirstStart, light: FirstLight) = CompositionLocalProvider(LocalNavigator provides workspace.fromMain) {
     val welcomes = remember { first.fresh }
+    val rise by animateFloatAsState(if (!welcomes || first.setup != null) 1f else 0f, Springs.settle(), label = "welcome")
+    val round = with(LocalDensity.current) { 27.dp.toPx() }
     SideEffect {
         light.calls = false
-        // The light goes ahead of the words, so that it is nearly there when they come.
-        light.risen = if (!welcomes) ({ 1f }) else ({ workspace.main.layers.maxOfOrNull { if (it.scene) it.progress.value * it.appear.value else 0f }?.coerceIn(0f, 1f)?.let { 1f - (1f - it) * (1f - it) } ?: 0f })
+        light.risen = {
+            val pairing = workspace.main.layers.maxOfOrNull { if (it.scene) it.progress.value * it.appear.value else 0f }?.coerceIn(0f, 1f) ?: 0f
+            maxOf(rise, 1f - (1f - pairing) * (1f - pairing))
+        }
     }
-    StageHost(workspace.main, root = { if (welcomes) Opening(light) else PairScreen(Route.Pair(), onClose = null) }, overlay = true) { Destination(workspace, workspace.main, it) }
+    StageHost(workspace.main, root = {
+        if (welcomes) BeforePair(
+            light, first.setup, replay = false,
+            active = workspace.front == null && !workspace.sheets.open && first.page == FirstPage.Start,
+            change = first::show,
+        ) { workspace.fromMain.open(Route.Pair(), it, round) }
+        else PairScreen(Route.Pair(), onClose = null)
+    }, overlay = true) { Destination(workspace, workspace.main, it) }
 }

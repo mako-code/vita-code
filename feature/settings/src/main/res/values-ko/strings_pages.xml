@@ -98,7 +98,7 @@
     </plurals>
     <string name="settings_getting_started">시작하기</string>
     <string name="settings_onboarding">처음 사용 안내 다시 보기</string>
-    <string name="settings_onboarding_detail">다시 페어링하지 않고 알림 설정을 확인하고 샘플 작업 공간을 사용해 보세요.</string>
+    <string name="settings_onboarding_detail">다시 페어링하지 않고 기기 설정과 알림을 변경하세요.</string>
     <string name="settings_tour">채팅 둘러보기</string>
     <string name="settings_tour_detail">채팅 제스처, 명령 승인, 모델 선택을 체험해 보세요.</string>
 </resources>

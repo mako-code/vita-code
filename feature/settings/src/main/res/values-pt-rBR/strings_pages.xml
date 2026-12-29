@@ -104,7 +104,7 @@
     </plurals>
     <string name="settings_getting_started">Primeiros passos</string>
     <string name="settings_onboarding">Rever a introdução</string>
-    <string name="settings_onboarding_detail">Revise as notificações e teste o espaço de trabalho de exemplo sem parear o computador novamente.</string>
+    <string name="settings_onboarding_detail">Altere as preferências do celular e as notificações sem precisar parear de novo.</string>
     <string name="settings_tour">Tour pelo chat</string>
     <string name="settings_tour_detail">Experimente os gestos do chat, a aprovação de comandos e a seleção de modelos.</string>
 </resources>

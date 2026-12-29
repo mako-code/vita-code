@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Two short lines in the film of the first start. The first stands below computers that write, the second where the light reaches the phone. -->
-    <string name="film_there">Fix checkout rounding</string>
-    <string name="film_here">12 tests passed</string>
+    <string name="film_there">T3 Code</string>
+    <string name="film_here">on Android</string>
     <string name="film_done">Close</string>
     <string name="film_skip">Tap to skip</string>
 </resources>

@@ -143,16 +143,10 @@ fun WritingHelpPage(onBack: (() -> Unit)?) {
             // There every text is a thread that can be seen in T3 while it is written.
             val without = helpers.filter { it.way(SmartFeature.Reply, help) == HelpWay.Thread }.map { it.machine.label }
             section("asked", resources.getString(R.string.settings_help_asked), if (without.isEmpty()) null else resources.getString(R.string.settings_help_no_side_chats, listed(without))) {
-                listOf(SmartFeature.Polish to Spot.HelpPolish, SmartFeature.Reply to Spot.HelpReply, SmartFeature.CatchUp to Spot.HelpCatchUp).forEach { (feature, spot) -> FeatureRow(feature, help, Modifier.spot(spot)) { change -> set(change) } }
+                RequestedHelpers(help) { set(it) }
             }
             section("itself", resources.getString(R.string.settings_help_itself), resources.getString(R.string.settings_help_itself_note)) {
-                listOf(SmartFeature.Recap to Spot.HelpRecap, SmartFeature.Progress to Spot.HelpProgress, SmartFeature.Summary to Spot.HelpSummary).forEach { (feature, spot) ->
-                    val off = helpers.isNotEmpty() && helpers.all { it.way(feature, help) == null }
-                    FeatureRow(feature, help, Modifier.spot(spot), if (off) stringResource(R.string.settings_help_newer) else null) { change -> set(change) }
-                    if (feature == SmartFeature.Progress) Reveal(help.chosen(feature) && !off) {
-                        PickRow(stringResource(R.string.settings_help_pace), WritingHelp.ProgressPaces.map { Choice(it, paceText(it, resources)) }, help.progressEvery, modifier = Modifier.spot(Spot.HelpPace)) { pace -> set { it.copy(progressEvery = pace) } }
-                    }
-                }
+                AutomaticHelpers(help, { set(it) }) { feature -> helpers.isNotEmpty() && helpers.all { it.way(feature, help) == null } }
             }
             val apartFromT3 = if (helpers.any { it.machine.connection.textModel() != null }) listOf(resources.getString(R.string.settings_help_other_model)) else emptyList()
             section("model", note = (apartFromT3 + helpers.map { it.writers(help) }.warnings(resources)).joinToString("\n").ifEmpty { null }) {
@@ -229,6 +223,29 @@ private fun Where(helpers: List<Helper>, state: ScopeState, help: WritingHelp, s
         stringResource(R.string.settings_help_otherwise), listOf(none) + helpers.map { Choice<String?>(it.machine.id, it.machine.label) },
         help.environmentId?.takeIf { id -> helpers.any { it.machine.id == id } }, note = stringResource(R.string.settings_help_otherwise_detail), modifier = Modifier.spot(Spot.HelpOtherwise), open = false,
     ) { id -> set { it.copy(environmentId = id) } }
+}
+
+@Composable
+internal fun RequestedHelpers(help: WritingHelp, set: ((WritingHelp) -> WritingHelp) -> Unit) {
+    listOf(SmartFeature.Polish to Spot.HelpPolish, SmartFeature.Reply to Spot.HelpReply, SmartFeature.CatchUp to Spot.HelpCatchUp).forEach { (feature, spot) ->
+        FeatureRow(feature, help, Modifier.spot(spot), set = set)
+    }
+}
+
+@Composable
+internal fun AutomaticHelpers(
+    help: WritingHelp, set: ((WritingHelp) -> WritingHelp) -> Unit, unavailable: (SmartFeature) -> Boolean = { false },
+) {
+    val resources = LocalResources.current
+    listOf(SmartFeature.Recap to Spot.HelpRecap, SmartFeature.Progress to Spot.HelpProgress, SmartFeature.Summary to Spot.HelpSummary).forEach { (feature, spot) ->
+        val off = unavailable(feature)
+        FeatureRow(feature, help, Modifier.spot(spot), if (off) stringResource(R.string.settings_help_newer) else null, set)
+        if (feature == SmartFeature.Progress) Reveal(help.chosen(feature) && !off) {
+            PickRow(stringResource(R.string.settings_help_pace), WritingHelp.ProgressPaces.map { Choice(it, paceText(it, resources)) }, help.progressEvery, modifier = Modifier.spot(Spot.HelpPace)) { pace ->
+                set { it.copy(progressEvery = pace) }
+            }
+        }
+    }
 }
 
 @Composable

@@ -53,6 +53,7 @@ import dev.mako.vita.code.ui.halfPoints
 import dev.mako.vita.code.ui.kit.Mark
 import dev.mako.vita.code.ui.kit.Ruler
 import dev.mako.vita.code.ui.kit.Scale
+import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.Segments
 import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.kit.ValueRow
@@ -78,23 +79,43 @@ internal val SplitTints = pref("tintPerMode", false)
 
 @Composable
 fun AppearancePage(onBack: (() -> Unit)?) {
-    val prefs = LocalGraph.current.prefs
     val resources = LocalResources.current
-    val hidden by prefs.state(DevicePrefs.hiddenTabs)
     val pulled = remember { Pulled() }
     Follow(pulled) { SettingPage(stringResource(R.string.settings_page_look), onBack) {
         section("language") { LanguageRow() }
         section("look", resources.getString(R.string.settings_look)) { Look(pulled) }
         section("text", resources.getString(R.string.settings_text)) { Sizes(listOf(Reading.Prose)) }
         section("places", resources.getString(R.string.settings_places), resources.getString(R.string.settings_places_detail)) {
-            Places.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
-            Reveal(Places.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
+            NavigationChoices()
         }
         advanced {
             Section(stringResource(R.string.settings_code_and_terminal)) { Sizes(listOf(Reading.Code, Reading.Terminal)) }
             Section(stringResource(R.string.settings_tint)) { Colors(pulled) }
         }
     } }
+}
+
+@Composable
+internal fun NavigationChoices() {
+    val prefs = LocalGraph.current.prefs
+    val hidden by prefs.state(DevicePrefs.hiddenTabs)
+    Places.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
+    Reveal(Places.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
+}
+
+@Composable
+internal fun PhoneAppearance() {
+    val pulled = remember { Pulled() }
+    Follow(pulled) {
+        Rows { LanguageRow() }
+        Rows { Look(pulled) }
+        Rows {
+            Unfolding(stringResource(R.string.settings_text), null, stringResource(R.string.settings_code_and_terminal)) {
+                Sizes(Reading.entries)
+            }
+            Unfolding(stringResource(R.string.settings_tint), null, null) { Colors(pulled) }
+        }
+    }
 }
 
 /** What can be taken out of the bar. Home and Settings always stay. */

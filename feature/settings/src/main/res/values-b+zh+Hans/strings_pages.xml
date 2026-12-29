@@ -98,7 +98,7 @@
     </plurals>
     <string name="settings_getting_started">快速入门</string>
     <string name="settings_onboarding">重新体验入门引导</string>
-    <string name="settings_onboarding_detail">查看通知设置，在示例工作区中试用，无需重新配对。</string>
+    <string name="settings_onboarding_detail">更改设备偏好设置和通知，无需重新配对。</string>
     <string name="settings_tour">聊天导览</string>
     <string name="settings_tour_detail">体验对话手势、命令审核和模型选择。</string>
 </resources>

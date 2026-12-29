@@ -1,0 +1,112 @@
+package dev.mako.vita.code
+
+import androidx.compose.ui.geometry.Offset
+import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.FollowUp
+import dev.mako.vita.code.data.HomeTab
+import dev.mako.vita.code.data.SmartFeature
+import dev.mako.vita.code.first.FirstPrefs
+import dev.mako.vita.code.first.Step
+import dev.mako.vita.code.settings.PhoneSection
+import dev.mako.vita.code.ui.theme.AppearancePrefs
+import dev.mako.vita.code.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PhoneSetupTest {
+    private fun Phone.touch(label: String) {
+        val at = places(label).lastOrNull()?.center ?: error("No $label in ${spoken()}")
+        Hand(this).swipe(at, at + Offset(3f, 2f), steps = 2)
+        turn(800)
+    }
+
+    private fun Phone.startSetup() {
+        until("the welcome") { hears("Set up Vita Code") }
+        turn(600)
+        shot("setup-0")
+        touch("Set up Vita Code")
+        assertTrue("appearance in ${spoken()}", hears("Appearance") && hears("1 of 5"))
+    }
+
+    @Test fun `configure the phone before pairing, resume after restart and edit a choice from review`() = Phone(fresh = true).use { phone ->
+        with(phone) {
+            startSetup()
+            shot("setup-1")
+            touch("Dark")
+            assertEquals(ThemeMode.Dark, graph.prefs[AppearancePrefs.mode])
+            shot("setup-1-dark")
+            touch("Next")
+            shot("setup-2")
+            touch("Gallery")
+            assertTrue(HomeTab.Gallery in graph.prefs[DevicePrefs.hiddenTabs])
+            touch("Next")
+            assertTrue(hears("3 of 5"))
+            shot("setup-3")
+            touch("Chat bubbles")
+            assertFalse(graph.prefs[DevicePrefs.chatBubbles])
+            touch("Next")
+            shot("setup-4")
+            touch("While the agent works")
+            touch("When it is done")
+            assertEquals(FollowUp.Queue, graph.prefs[DevicePrefs.followUp])
+            assertEquals(PhoneSection.Writing, graph.prefs[FirstPrefs.setup]?.section)
+            kill()
+            until("back at the writing choices") { hears("4 of 5") }
+            turn(700)
+            assertFalse(graph.prefs[DevicePrefs.chatBubbles])
+            assertEquals(FollowUp.Queue, graph.prefs[DevicePrefs.followUp])
+            touch("Next")
+            shot("setup-5")
+            val choices = graph.prefs[DevicePrefs.writingHelp]
+            touch("Enable helpers")
+            assertEquals(choices.copy(on = false), graph.prefs[DevicePrefs.writingHelp])
+            touch("Review")
+            shot("setup-6")
+            assertTrue(hears("Your preferences") && hears("Connect a computer"))
+            touch("Chat")
+            touch("Chat bubbles")
+            touch("Done")
+            assertTrue(hears("Your preferences") && graph.prefs[DevicePrefs.chatBubbles])
+            touch("Helpers")
+            touch("Enable helpers")
+            assertEquals(choices, graph.prefs[DevicePrefs.writingHelp])
+            touch("Done")
+            touch("Connect a computer")
+            assertTrue(hears("Sharing & access"))
+            back(900)
+            assertTrue(hears("Your preferences"))
+            assertTrue(graph.environments.connections.value.orEmpty().isEmpty())
+            assertFalse(graph.prefs[AlertPrefs.alerts])
+            assertEquals(Step.Welcome, graph.prefs[FirstPrefs.step])
+        }
+    }
+
+    @Test fun `the setup shortcut reviews defaults and Android back returns to the selected step`() = Phone(fresh = true).use { phone ->
+        with(phone) {
+            startSetup()
+            val choices = graph.prefs[DevicePrefs.writingHelp]
+            touch("Review")
+            touch("Helpers")
+            touch("Live progress")
+            assertEquals(!choices.chosen(SmartFeature.Progress), graph.prefs[DevicePrefs.writingHelp].chosen(SmartFeature.Progress))
+            back(800)
+            assertTrue(hears("Your preferences"))
+            back(800)
+            assertTrue(hears("1 of 5"))
+            back(800)
+            assertTrue(hears("Set up Vita Code"))
+            assertEquals(null, graph.prefs[FirstPrefs.setup])
+            assertEquals(Step.Welcome, graph.prefs[FirstPrefs.step])
+        }
+    }
+}

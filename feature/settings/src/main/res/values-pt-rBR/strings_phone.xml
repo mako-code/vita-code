@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">As alterações são salvas neste celular na hora. Você pode revê-las depois em Configurações.</string>
+    <string name="phone_review">Suas preferências</string>
+    <string name="phone_machines">O Vita Code usa os projetos, as contas, os modelos e as demais configurações do T3 Code dos computadores pareados.</string>
+    <string name="phone_question">Onde mudo a aparência das respostas?</string>
+    <string name="phone_reply">Abra Configurações e depois Chat. Lá você pode mudar os balões, o tamanho do texto e a vibração.</string>
+    <string name="phone_meter">Anel do cabeçalho</string>
+    <string name="phone_context">Contexto</string>
+    <string name="phone_usage">Uso do modelo</string>
+    <string name="phone_helpers">Os assistentes consomem tokens do modelo conectado e podem gerar custos. Consulte o consumo e os custos estimados em Configurações → Assistentes.</string>
+    <string name="phone_plain">Texto simples</string>
+    <string name="phone_haptics">Com vibração</string>
+    <string name="phone_silent">Sem vibração</string>
+    <string name="phone_helpers_count">%1$d de %2$d ativados</string>
+    <string name="phone_enter_send">Enter para enviar</string>
+    <string name="phone_enter_break">Enter para pular linha</string>
+</resources>

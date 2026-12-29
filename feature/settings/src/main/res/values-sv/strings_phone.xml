@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Ändringar sparas direkt på telefonen. Du kan ändra dem senare i Inställningar.</string>
+    <string name="phone_review">Dina inställningar</string>
+    <string name="phone_machines">Vita Code hämtar projekt, konton, modeller och övriga T3 Code-inställningar från dina parkopplade datorer.</string>
+    <string name="phone_question">Hur ändrar jag hur svaren ser ut?</string>
+    <string name="phone_reply">Öppna Inställningar och välj Chatt. Där kan du ändra pratbubblor, textstorlek och vibrationer.</string>
+    <string name="phone_meter">Ring i sidhuvudet</string>
+    <string name="phone_context">Kontext</string>
+    <string name="phone_usage">Modellanvändning</string>
+    <string name="phone_helpers">Hjälpare använder token från den anslutna modellen och kan kosta pengar. Se förbrukning och uppskattade kostnader under Inställningar → Hjälpare.</string>
+    <string name="phone_plain">Vanlig text</string>
+    <string name="phone_haptics">Vibration på</string>
+    <string name="phone_silent">Vibration av</string>
+    <string name="phone_helpers_count">%1$d av %2$d på</string>
+    <string name="phone_enter_send">Retur skickar</string>
+    <string name="phone_enter_break">Retur ger ny rad</string>
+</resources>

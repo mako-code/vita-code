@@ -10,8 +10,6 @@
     <string name="first_notices_tell">Avisarme de</string>
     <string name="first_notices_needed">Preguntas y solicitudes de aprobación</string>
     <string name="first_notices_done">Tareas terminadas</string>
-    <string name="first_notices_night">Permitir avisos nocturnos</string>
-    <string name="first_notices_quiet">La noche va de %1$s a %2$s</string>
     <string name="first_notices_on">Activar notificaciones</string>
     <string name="first_not_now">Ahora no</string>
     <string name="first_tour_offer">Aprende a usar el chat</string>
@@ -53,4 +51,10 @@
     <string name="first_ex_polished">El total del carrito es incorrecto cuando hay un descuento. Corrígelo, por favor, y añade una prueba.</string>
     <string name="first_ex_drafted">Tiene buena pinta. Añade también una prueba con dos descuentos a la vez.</string>
     <string name="first_ex_caught_up">La causa está localizada y la corrección, hecha. Las pruebas del pago se están ejecutando.</string>
+    <string name="first_setup">Configurar Vita Code</string>
+    <string name="first_review">Revisar mis preferencias</string>
+    <string name="first_review_short">Revisar</string>
+    <string name="first_notice_ready">Todo listo para tu próximo mensaje</string>
+    <string name="first_notice_approval">Un comando necesita tu aprobación</string>
+    <string name="first_notice_off">Elige qué avisos quieres recibir</string>
 </resources>

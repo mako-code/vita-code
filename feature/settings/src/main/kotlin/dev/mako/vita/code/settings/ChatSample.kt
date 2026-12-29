@@ -62,7 +62,11 @@ internal fun arrivingWords(text: String): List<ArrivingWord> {
 
 /** A question, one step and its reply, drawn as the settings of this page would have them in a chat. */
 @Composable
-internal fun ChatSample() {
+internal fun ChatSample(
+    prompt: String = stringResource(R.string.settings_sample_prompt),
+    reply: String = stringResource(R.string.settings_sample_reply),
+    step: String? = stringResource(R.string.settings_sample_step),
+) {
     val prefs = LocalGraph.current.prefs
     val colors = Vita.colors
     val view = LocalView.current
@@ -72,7 +76,6 @@ internal fun ChatSample() {
     val large by prefs.state(DevicePrefs.largeReplies)
     val calls by prefs.state(DevicePrefs.toolCalls)
     val felt by rememberUpdatedState(prefs.state(DevicePrefs.streamingHaptics).value)
-    val reply = stringResource(R.string.settings_sample_reply)
     var plays by remember { mutableIntStateOf(0) }
     var shown by remember(reply) { mutableIntStateOf(reply.length) }
     LaunchedEffect(plays, reply) {
@@ -91,16 +94,16 @@ internal fun ChatSample() {
     // It lies on the ground of a chat, or its bubbles would have other colors than there.
     Column(Modifier.cardRow(RowEdge).fillMaxWidth().padding(horizontal = 12.dp).padding(top = 6.dp, bottom = 12.dp).background(colors.ground, Shapes.action).padding(12.dp)) {
         Text(
-            stringResource(R.string.settings_sample_prompt), Vita.type.body,
+            prompt, Vita.type.body,
             Modifier.align(Alignment.End).widthIn(max = 300.dp).background(colors.lifted, Shapes.card).padding(horizontal = 16.dp, vertical = 11.dp),
         )
-        Reveal(calls.showsFinished()) {
+        if (step != null) Reveal(calls.showsFinished()) {
             Row(Modifier.padding(start = 8.dp, top = 12.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Icon(Icons.Terminal, size = 16.dp, color = colors.muted)
-                Text(stringResource(R.string.settings_sample_step), Vita.type.small, color = colors.muted)
+                Text(step, Vita.type.small, color = colors.muted)
             }
         }
-        Reveal(!calls.showsFinished()) {
+        if (step != null) Reveal(!calls.showsFinished()) {
             Text(stringResource(R.string.settings_sample_hidden), Vita.type.small, Modifier.padding(start = 8.dp, top = 12.dp), color = colors.faint)
         }
         val density = LocalDensity.current

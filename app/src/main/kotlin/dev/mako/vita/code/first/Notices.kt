@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -50,11 +49,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.mako.vita.code.R
 import dev.mako.vita.code.connect.AlertChannel
 import dev.mako.vita.code.connect.AlertPrefs
+import dev.mako.vita.code.connect.QuietHours
 import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.connect.openAppSettings
 import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.ui.Button
-import dev.mako.vita.code.ui.FaceTile
+import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
@@ -63,15 +64,10 @@ import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.light.sceneRoom
 import dev.mako.vita.code.ui.play.Feeling
-import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.play.PetPicture
-import dev.mako.vita.code.ui.sign.Face
-import dev.mako.vita.code.ui.sign.Sign
-import dev.mako.vita.code.ui.sign.signSeed
+import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.softEnds
 import dev.mako.vita.code.ui.theme.Vita
-import dev.mako.vita.code.ui.theme.WaveSet
-import java.util.GregorianCalendar
 
 private enum class NoticeAccess { Ask, Blocked, Allowed }
 
@@ -89,7 +85,12 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     val context = LocalContext.current
     var needed by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.whenNeeded]) }
     var done by rememberSaveable { mutableStateOf(!replay || !prefs[AlertPrefs.onlyWhenNeeded]) }
-    var night by rememberSaveable { mutableStateOf(replay && !prefs[AlertPrefs.quiet]) }
+    var main by rememberSaveable { mutableStateOf(prefs[AlertPrefs.mainSession]) }
+    var picture by rememberSaveable { mutableStateOf(prefs[AlertPrefs.picture]) }
+    var ongoing by rememberSaveable { mutableStateOf(prefs[AlertPrefs.ongoing]) }
+    var quiet by rememberSaveable { mutableStateOf(!replay || prefs[AlertPrefs.quiet]) }
+    var from by rememberSaveable { mutableStateOf(prefs[AlertPrefs.quietFrom]) }
+    var until by rememberSaveable { mutableStateOf(prefs[AlertPrefs.quietUntil]) }
     var access by remember(context) { mutableStateOf(context.noticeAccess()) }
     var asking by rememberSaveable { mutableStateOf(false) }
     var refused by rememberSaveable { mutableStateOf(false) }
@@ -105,7 +106,12 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     fun save() {
         prefs[AlertPrefs.whenNeeded] = needed
         prefs[AlertPrefs.onlyWhenNeeded] = !done
-        prefs[AlertPrefs.quiet] = !night
+        prefs[AlertPrefs.mainSession] = main
+        prefs[AlertPrefs.picture] = picture
+        prefs[AlertPrefs.ongoing] = ongoing
+        prefs[AlertPrefs.quiet] = quiet
+        prefs[AlertPrefs.quietFrom] = from
+        prefs[AlertPrefs.quietUntil] = until
         prefs[AlertPrefs.alerts] = true
         onDone()
     }
@@ -139,7 +145,6 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
         }
     }
 
-    fun said(minute: Int) = DateFormat.getTimeFormat(context).format(GregorianCalendar(2026, 0, 1, minute / 60, minute % 60).time)
     SideEffect { light.calls = needed }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         // Leave at least one touch target above two buttons of up to two lines each.
@@ -155,12 +160,21 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
                     stringResource(ConnectR.string.connect_held_back), Vita.type.small,
                     Modifier.padding(horizontal = 24.dp).padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = Vita.colors.amber,
                 )
-                Example(Modifier.padding(horizontal = 12.dp))
+                AlertPreview(needed, done)
                 Rows(Modifier.padding(top = 20.dp), title = stringResource(R.string.first_notices_tell)) {
                     ToggleRow(stringResource(R.string.first_notices_needed), needed) { needed = it }
                     ToggleRow(stringResource(R.string.first_notices_done), done) { done = it }
-                    ToggleRow(stringResource(R.string.first_notices_night), night, note = stringResource(R.string.first_notices_quiet, said(prefs[AlertPrefs.quietFrom]), said(prefs[AlertPrefs.quietUntil]))) { night = it }
+                    if (done) ToggleRow(
+                        stringResource(ConnectR.string.connect_main_session), main,
+                        note = stringResource(ConnectR.string.connect_main_session_about),
+                    ) { main = it }
+                    ToggleRow(stringResource(ConnectR.string.connect_ongoing), ongoing, note = stringResource(ConnectR.string.connect_ongoing_about)) { ongoing = it }
+                    if (done) ToggleRow(stringResource(ConnectR.string.connect_picture), picture, note = stringResource(ConnectR.string.connect_picture_about)) { picture = it }
                 }
+                QuietHours(
+                    quiet, from, until, Modifier.padding(top = 12.dp), onQuiet = { quiet = it },
+                    onTime = { starts, minute -> if (starts) from = minute else until = minute },
+                )
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp)) {
                 Button(stringResource(action), Modifier.fillMaxWidth(), enabled = !asking && (blocked || needed || done)) { turnOn() }
@@ -173,18 +187,25 @@ fun NoticesPage(light: FirstLight, replay: Boolean = false, onDone: () -> Unit) 
     }
 }
 
-/** What stands in the shade when an agent asks. Somebody small sits on it already and sleeps. */
 @Composable
-private fun Example(modifier: Modifier) = Box(modifier.fillMaxWidth()) {
-    Row(
-        Modifier.padding(top = 47.dp).fillMaxWidth().background(Vita.colors.sheet, Shapes.card).padding(16.dp).semantics(mergeDescendants = true) { },
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FaceTile(remember { Face.Wave(Sign(WaveSet.Lagoon, signSeed("Shop"))) }, 44.dp)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.first_ex_totals), Vita.type.row, maxLines = 2)
-            Text(stringResource(R.string.first_ex_shop) + " · npm test", Vita.type.small, color = Vita.colors.muted, maxLines = 2)
-        }
+private fun AlertPreview(needed: Boolean, done: Boolean) {
+    val pet by LocalGraph.current.prefs.state(PlayPrefs.pet)
+    val title = when {
+        needed -> R.string.first_notice_approval
+        done -> R.string.first_notice_ready
+        else -> R.string.first_notice_off
     }
-    PetPicture(Pet.Hush, Modifier.align(Alignment.TopEnd).padding(end = 28.dp).size(116.dp, 56.dp).clearAndSetSemantics { }, Feeling.Sleep)
+    Box(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clearAndSetSemantics { }) {
+        Row(
+            Modifier.padding(top = if (pet != null) 47.dp else 16.dp).fillMaxWidth().background(Vita.colors.sheet, Shapes.card).padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(if (done && !needed) Icons.Check else Icons.Bell, size = 26.dp, color = Vita.colors.mint)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.first_welcome), Vita.type.row)
+                Text(stringResource(title), Vita.type.small, color = Vita.colors.muted)
+            }
+        }
+        pet?.let { PetPicture(it, Modifier.align(Alignment.TopEnd).padding(end = 28.dp).size(116.dp, 56.dp), Feeling.Sleep) }
+    }
 }

@@ -26,7 +26,7 @@ class OnboardingReplayTest {
         tap(word(SettingsR.string.settings_onboarding), wait = 700)
         Hand(this).tap(Offset(500f, 740f)) // Skip the film.
         turn(1_200)
-        assertTrue(hears(word(R.string.first_review_notifications)) && hears(word(R.string.first_look)))
+        assertTrue(hears(word(R.string.first_review)) && hears(word(R.string.first_look)))
     }
 
     @Test fun `a paired user can replay setup and the tour without resetting anything`() = workday().use { mac ->
@@ -56,9 +56,14 @@ class OnboardingReplayTest {
             tap("Connect a computer", wait = 900)
             assertTrue(hears("Sharing & access"))
             back(900)
-            tap("Review notifications", wait = 900)
+            touch("Review my preferences")
+            touch("Review")
+            touch("Review notifications")
             tap("Completed tasks")
             tap("Not now", wait = 900)
+            until("back in Settings without a demo") { hears(replay) && workspace.front is Route.Settings }
+            welcome()
+            touch("Try a sample workspace")
             until("a fresh tour offer in the sample") { hears("Take the tour") && hears("Back to Settings") }
             tap("Take the tour", wait = 1_200)
             touch("Next")
@@ -70,7 +75,13 @@ class OnboardingReplayTest {
             assertFalse(prefs[FirstPrefs.tourGone])
 
             welcome()
-            tap("Review notifications", wait = 900)
+            touch("Review my preferences")
+            touch("Review")
+            touch("Review notifications")
+            back(900)
+            assertTrue(hears("Your preferences"))
+            back(900)
+            assertTrue(hears("Appearance"))
             back(900)
             tap("Close", wait = 900)
             assertTrue(workspace.front is Route.Settings)

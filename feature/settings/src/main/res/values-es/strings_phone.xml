@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Los cambios se guardan en este teléfono al instante. Puedes modificarlos más tarde en Ajustes.</string>
+    <string name="phone_review">Tus preferencias</string>
+    <string name="phone_machines">Vita Code usa los proyectos, las cuentas, los modelos y los demás ajustes de T3 Code de tus equipos vinculados.</string>
+    <string name="phone_question">¿Dónde cambio el aspecto de las respuestas?</string>
+    <string name="phone_reply">Abre Ajustes y luego Chat. Ahí puedes cambiar las burbujas, el tamaño del texto y la vibración.</string>
+    <string name="phone_meter">Anillo de la cabecera</string>
+    <string name="phone_context">Contexto</string>
+    <string name="phone_usage">Uso del modelo</string>
+    <string name="phone_helpers">Los asistentes consumen tokens del modelo conectado y pueden generar gastos. Consulta el consumo y el coste estimado en Ajustes → Asistentes.</string>
+    <string name="phone_plain">Texto sin formato</string>
+    <string name="phone_haptics">Con vibración</string>
+    <string name="phone_silent">Sin vibración</string>
+    <string name="phone_helpers_count">%1$d de %2$d activos</string>
+    <string name="phone_enter_send">Intro para enviar</string>
+    <string name="phone_enter_break">Intro para cambiar de línea</string>
+</resources>

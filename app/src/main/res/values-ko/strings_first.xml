@@ -10,8 +10,6 @@
     <string name="first_notices_tell">알림 항목</string>
     <string name="first_notices_needed">질문 및 승인 요청</string>
     <string name="first_notices_done">완료된 작업</string>
-    <string name="first_notices_night">야간 알림 허용</string>
-    <string name="first_notices_quiet">밤은 %1$s부터 %2$s까지</string>
     <string name="first_notices_on">알림 켜기</string>
     <string name="first_not_now">나중에</string>
     <string name="first_tour_offer">채팅 사용법 알아보기</string>
@@ -53,4 +51,10 @@
     <string name="first_ex_polished">할인이 있으면 장바구니 합계가 맞지 않습니다. 고치고 테스트도 추가해 주세요.</string>
     <string name="first_ex_drafted">좋아 보여요. 할인이 두 개일 때의 테스트도 추가해 주세요.</string>
     <string name="first_ex_caught_up">원인을 찾았고 수정도 들어갔습니다. 결제 테스트가 실행 중입니다.</string>
+    <string name="first_setup">Vita Code 설정하기</string>
+    <string name="first_review">내 설정 검토</string>
+    <string name="first_review_short">검토</string>
+    <string name="first_notice_ready">다음 메시지를 보낼 수 있어요</string>
+    <string name="first_notice_approval">명령을 승인해 주세요</string>
+    <string name="first_notice_off">받을 알림을 선택하세요</string>
 </resources>

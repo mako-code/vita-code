@@ -98,7 +98,7 @@
     </plurals>
     <string name="settings_getting_started">はじめに</string>
     <string name="settings_onboarding">初回ガイドをもう一度見る</string>
-    <string name="settings_onboarding_detail">再ペアリングせずに通知設定を確認し、サンプルのワークスペースを試せます。</string>
+    <string name="settings_onboarding_detail">ペア設定をやり直さずに端末の設定と通知を変更できます。</string>
     <string name="settings_tour">チャットの使い方</string>
     <string name="settings_tour_detail">チャットの操作、コマンドの承認、モデル選択を試せます。</string>
 </resources>

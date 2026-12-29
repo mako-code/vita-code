@@ -465,7 +465,14 @@ private fun restore(workspace: Workspace, first: FirstStart, tours: Boolean) {
 /** Keeps which step is in front, for the next time. */
 @Composable
 private fun Follows(workspace: Workspace, first: FirstStart) = LaunchedEffect(workspace, first) {
-    snapshotFlow { if (workspace.any { it is Route.Pair || it is Route.Settings }) Step.Connect else if (workspace.any { it is Route.Examples }) Step.Look else Step.Welcome }.collect(first::at)
+    snapshotFlow {
+        when {
+            workspace.any { it is Route.Pair } -> Step.Connect
+            workspace.any { it is Route.Examples } -> Step.Look
+            first.setup == null && workspace.any { it is Route.Settings } -> Step.Connect
+            else -> Step.Welcome
+        }
+    }.collect(first::at)
 }
 
 /** The page [route] on [stage]. */

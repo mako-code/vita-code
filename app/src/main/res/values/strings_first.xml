@@ -14,9 +14,7 @@
     <string name="first_notices_tell">Notify me</string>
     <string name="first_notices_needed">Questions and approvals</string>
     <string name="first_notices_done">Completed tasks</string>
-    <string name="first_notices_night">Allow alerts at night</string>
     <!-- Two times of day, such as 22:00 and 07:00. -->
-    <string name="first_notices_quiet">Night is from %1$s to %2$s</string>
     <string name="first_notices_on">Enable notifications</string>
     <string name="first_not_now">Not now</string>
     <!-- Offers the tour once, in one line under the headline of Home. -->
@@ -64,4 +62,10 @@
     <string name="first_ex_polished">The total in the cart is wrong when there is a discount. Please fix it and add a test for it.</string>
     <string name="first_ex_drafted">Looks good. Please add a test for two discounts at once.</string>
     <string name="first_ex_caught_up">The cause is found and the fix is in. The tests of the checkout are running.</string>
+    <string name="first_setup">Set up Vita Code</string>
+    <string name="first_review">Review my preferences</string>
+    <string name="first_review_short">Review</string>
+    <string name="first_notice_ready">Ready for your next message</string>
+    <string name="first_notice_approval">A command needs approval</string>
+    <string name="first_notice_off">Choose which alerts to receive</string>
 </resources>

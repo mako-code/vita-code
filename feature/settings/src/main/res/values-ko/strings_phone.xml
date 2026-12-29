@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">변경 사항은 이 기기에 바로 저장됩니다. 나중에 설정에서 바꿀 수 있습니다.</string>
+    <string name="phone_review">내 설정</string>
+    <string name="phone_machines">프로젝트, 계정, 모델과 그 밖의 T3 Code 설정은 페어링한 컴퓨터에서 가져옵니다.</string>
+    <string name="phone_question">답변 모양은 어디서 바꿀 수 있나요?</string>
+    <string name="phone_reply">설정에서 채팅을 여세요. 말풍선, 글자 크기, 진동을 바꿀 수 있습니다.</string>
+    <string name="phone_meter">헤더 링</string>
+    <string name="phone_context">컨텍스트</string>
+    <string name="phone_usage">모델 사용량</string>
+    <string name="phone_helpers">도우미는 연결된 모델의 토큰을 사용하며 비용이 발생할 수 있습니다. 설정 → 도우미에서 사용량과 예상 비용을 확인하세요.</string>
+    <string name="phone_plain">일반 텍스트</string>
+    <string name="phone_haptics">진동 켬</string>
+    <string name="phone_silent">진동 끔</string>
+    <string name="phone_helpers_count">%2$d개 중 %1$d개 사용</string>
+    <string name="phone_enter_send">Enter로 전송</string>
+    <string name="phone_enter_break">Enter로 줄 바꿈</string>
+</resources>

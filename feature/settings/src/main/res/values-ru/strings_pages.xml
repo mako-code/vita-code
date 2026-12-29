@@ -107,7 +107,7 @@
     </plurals>
     <string name="settings_getting_started">Начало работы</string>
     <string name="settings_onboarding">Повторить знакомство с приложением</string>
-    <string name="settings_onboarding_detail">Проверьте уведомления и попробуйте демопроект без повторного подключения компьютера.</string>
+    <string name="settings_onboarding_detail">Измените настройки телефона и уведомлений без повторного подключения.</string>
     <string name="settings_tour">Обзор чата</string>
     <string name="settings_tour_detail">Попробуйте жесты в чате, одобрение команд и выбор модели.</string>
 </resources>

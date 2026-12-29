@@ -144,6 +144,12 @@ abstract class FirstPictures {
             // The app has no language of its own that runs from the right.
             fun shot(name: String) { if (mirrored && activity.window.decorView.layoutDirection != View.LAYOUT_DIRECTION_RTL) { activity.window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL; turn(400) }; this@with.shot(name) }
             until("the first page") { hears(word(R.string.first_look)) }; turn(900); shot("$name-1-first")
+            tap(word(R.string.first_setup), wait = 900)
+            repeat(5) { step ->
+                shot("$name-preferences-${step + 1}")
+                tap(word(if (step == 4) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
+            }
+            shot("$name-review")
             tap(word(R.string.first_connect), wait = 1_800); shot("$name-2-connect")
             tap(word(SettingsR.string.settings_pair_type), wait = 1_500); shot("$name-3-typed")
             back(900)

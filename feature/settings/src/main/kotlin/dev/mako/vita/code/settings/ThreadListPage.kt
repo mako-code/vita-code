@@ -94,7 +94,6 @@ fun ThreadListPage(onBack: (() -> Unit)?) {
     val navigator = LocalNavigator.current
     val corner = with(LocalDensity.current) { 16.dp.toPx() }
     val stored by prefs.state(DevicePrefs.threadRowLayout)
-    val swipes by prefs.state(DevicePrefs.swipeActions)
     val layout = remember(stored) { ThreadRowLayout.resolve(stored) }
     fun save(next: Map<String, List<String>>) {
         prefs[DevicePrefs.threadRowLayout] = next
@@ -109,12 +108,7 @@ fun ThreadListPage(onBack: (() -> Unit)?) {
             Setting(Spot.ByProject, "$experiment. ${stringResource(R.string.settings_labs_by_project_detail)}")
             Setting(Spot.GroupTint, experiment)
         }
-        section("swipes", resources.getString(R.string.settings_swipes)) {
-            val names = SwipeAction.entries.map { Choice(it, stringResource(it.title)) }
-            PickRow(stringResource(R.string.settings_swipe_full), names, swipes.full, modifier = Modifier.spot(Spot.SwipeFull)) { prefs[DevicePrefs.swipeActions] = swipes.withFull(it) }
-            PickRow(stringResource(R.string.settings_swipe_second), names.filter { it.value != swipes.full }, swipes.secondary, modifier = Modifier.spot(Spot.SwipeSecond), open = false) { prefs[DevicePrefs.swipeActions] = swipes.withSecondary(it) }
-            Reveal(swipes != SwipeActions()) { ValueRow(stringResource(R.string.settings_swipes_reset)) { prefs[DevicePrefs.swipeActions] = SwipeActions() } }
-        }
+        section("swipes", resources.getString(R.string.settings_swipes)) { SwipeChoices() }
         section("tile") {
             Unfolding(stringResource(R.string.settings_tile), Spot.Tile.value(state), null, Modifier.spot(Spot.Tile), Spot.Tile.isAim()) { TileChoices() }
             Setting(Spot.TilePictures)
@@ -288,4 +282,14 @@ private fun chipMenu(token: RowToken, line: RowLine, text: Resources, onChange: 
         Act(name) { onChange { it.move(token.key, target, Int.MAX_VALUE) } }
     }
     return Menu(MenuHead(text.getString(token.item.title), text.getString(line.title)), groups = listOf(forms, places))
+}
+
+@Composable
+internal fun SwipeChoices() {
+    val prefs = LocalGraph.current.prefs
+    val swipes by prefs.state(DevicePrefs.swipeActions)
+    val names = SwipeAction.entries.map { Choice(it, stringResource(it.title)) }
+    PickRow(stringResource(R.string.settings_swipe_full), names, swipes.full, modifier = Modifier.spot(Spot.SwipeFull)) { prefs[DevicePrefs.swipeActions] = swipes.withFull(it) }
+    PickRow(stringResource(R.string.settings_swipe_second), names.filter { it.value != swipes.full }, swipes.secondary, modifier = Modifier.spot(Spot.SwipeSecond), open = false) { prefs[DevicePrefs.swipeActions] = swipes.withSecondary(it) }
+    Reveal(swipes != SwipeActions()) { ValueRow(stringResource(R.string.settings_swipes_reset)) { prefs[DevicePrefs.swipeActions] = SwipeActions() } }
 }

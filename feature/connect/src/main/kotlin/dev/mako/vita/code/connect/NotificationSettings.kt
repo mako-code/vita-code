@@ -249,20 +249,32 @@ internal fun QuietHours(modifier: Modifier = Modifier, mark: Modifier = Modifier
     val quiet by prefs.state(AlertPrefs.quiet)
     val from by prefs.state(AlertPrefs.quietFrom)
     val until by prefs.state(AlertPrefs.quietUntil)
+    QuietHours(quiet, from, until, modifier, mark, enabled,
+        onQuiet = { prefs[AlertPrefs.quiet] = it },
+        onTime = { begins, time -> prefs[if (begins) AlertPrefs.quietFrom else AlertPrefs.quietUntil] = time },
+    )
+}
+
+/** Setup holds a draft until Android grants notification access and the user saves. */
+@Composable
+fun QuietHours(
+    quiet: Boolean, from: Int, until: Int, modifier: Modifier = Modifier,
+    mark: Modifier = Modifier, enabled: Boolean = true,
+    onQuiet: (Boolean) -> Unit, onTime: (begins: Boolean, minutes: Int) -> Unit,
+) {
     var open by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val context = LocalContext.current
     fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60)
     fun said(minute: Int) = DateFormat.getTimeFormat(context).format(GregorianCalendar(2026, 0, 1, minute / 60, minute % 60).time)
     Rows(modifier) {
-        ToggleRow(stringResource(R.string.connect_quiet), quiet, mark, enabled, stringResource(R.string.connect_quiet_about)) { prefs[AlertPrefs.quiet] = it; open = null }
+        ToggleRow(stringResource(R.string.connect_quiet), quiet, mark, enabled, stringResource(R.string.connect_quiet_about)) { onQuiet(it); open = null }
         AnimatedVisibility(quiet && enabled) {
             CardRows {
                 for (begins in listOf(true, false)) {
-                    val pref = if (begins) AlertPrefs.quietFrom else AlertPrefs.quietUntil
                     val minute = if (begins) from else until
                     ValueRow(stringResource(if (begins) R.string.connect_quiet_from else R.string.connect_quiet_to), said(minute)) { open = if (open == begins) null else begins }
                     AnimatedVisibility(open == begins) {
-                        ClockDial(time(minute), Modifier.padding(top = 4.dp, bottom = 14.dp)) { prefs[pref] = it.hour * 60 + it.minute }
+                        ClockDial(time(minute), Modifier.padding(top = 4.dp, bottom = 14.dp)) { onTime(begins, it.hour * 60 + it.minute) }
                     }
                 }
             }

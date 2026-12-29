@@ -108,11 +108,20 @@ internal fun UpdatesRow(chosen: Boolean) {
 }
 
 @Composable
+internal fun UpdateChoice() {
+    val prefs = LocalGraph.current.prefs
+    val mode by prefs.state(AppUpdateMode)
+    PickRow(stringResource(R.string.vita_updates), listOf(
+        Choice(UpdateMode.Wifi, stringResource(R.string.vita_wifi)),
+        Choice(UpdateMode.Notify, stringResource(R.string.vita_notify)),
+        Choice(UpdateMode.Off, stringResource(R.string.settings_off)),
+    ), mode, open = false) { prefs[AppUpdateMode] = it }
+}
+
+@Composable
 internal fun UpdatesPage(onBack: (() -> Unit)?) {
     val updates = LocalUpdates.current ?: return AboutPage(onBack)
     val state by updates.state.collectAsStateWithLifecycle()
-    val prefs = LocalGraph.current.prefs
-    val mode by prefs.state(AppUpdateMode)
     val context = LocalContext.current
     val navigator = LocalNavigator.current
     val owner = LocalLifecycleOwner.current
@@ -211,13 +220,7 @@ internal fun UpdatesPage(onBack: (() -> Unit)?) {
                     }
                 }
             }
-            updateSection("choice") {
-                PickRow(title, listOf(
-                    Choice(UpdateMode.Wifi, stringResource(R.string.vita_wifi)),
-                    Choice(UpdateMode.Notify, stringResource(R.string.vita_notify)),
-                    Choice(UpdateMode.Off, stringResource(R.string.settings_off)),
-                ), mode, open = false) { prefs[AppUpdateMode] = it }
-            }
+            updateSection("choice") { UpdateChoice() }
             if (state.notes.isNotEmpty()) item(key = "notes") {
                 Text(stringResource(R.string.vita_notes), Vita.type.title, Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
             }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Изменения сразу сохраняются на этом телефоне. Их можно изменить позже в настройках.</string>
+    <string name="phone_review">Ваши настройки</string>
+    <string name="phone_machines">Проекты, учётные записи, модели и другие настройки T3 Code загружаются с подключённых компьютеров.</string>
+    <string name="phone_question">Где изменить вид ответов?</string>
+    <string name="phone_reply">Откройте настройки и выберите «Чат». Там можно настроить оформление сообщений, размер текста и вибрацию.</string>
+    <string name="phone_meter">Кольцо в заголовке</string>
+    <string name="phone_context">Контекст</string>
+    <string name="phone_usage">Расход лимита</string>
+    <string name="phone_helpers">Помощники расходуют токены подключённой модели. За это может взиматься плата. Расход и примерная стоимость доступны в разделе «Настройки → Помощники».</string>
+    <string name="phone_plain">Обычный текст</string>
+    <string name="phone_haptics">С вибрацией</string>
+    <string name="phone_silent">Без вибрации</string>
+    <string name="phone_helpers_count">Включено %1$d из %2$d</string>
+    <string name="phone_enter_send">Enter отправляет</string>
+    <string name="phone_enter_break">Enter переносит строку</string>
+</resources>

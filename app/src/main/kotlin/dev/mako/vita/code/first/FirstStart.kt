@@ -7,8 +7,35 @@ import androidx.compose.runtime.setValue
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.Prefs
 import dev.mako.vita.code.data.pref
+import dev.mako.vita.code.settings.PhoneSection
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+/** A review can be reached from any step. Editing one section always leads back to that review. */
+@Serializable
+internal data class SetupPosition(
+    val section: PhoneSection = PhoneSection.Appearance,
+    private val reviewFrom: PhoneSection? = null,
+) : java.io.Serializable {
+    val reviewing get() = section == PhoneSection.Review
+    val editing get() = !reviewing && reviewFrom != null
+
+    fun review() = SetupPosition(PhoneSection.Review, reviewFrom ?: section)
+
+    fun edit(page: PhoneSection) = copy(section = page)
+
+    fun back(): SetupPosition? = when {
+        editing -> review()
+        reviewing -> SetupPosition(reviewFrom ?: PhoneSection.Helpers)
+        else -> PhoneSection.entries.getOrNull(section.ordinal - 1)?.let { SetupPosition(it) }
+    }
+
+    fun next(): SetupPosition = when {
+        editing || section == PhoneSection.Helpers -> review()
+        reviewing -> this
+        else -> SetupPosition(PhoneSection.entries[section.ordinal + 1])
+    }
+}
 
 /** How far somebody has come with their first start. Kept, so that an app Android ended goes on where it was. */
 @Serializable
@@ -24,6 +51,9 @@ enum class Step {
 object FirstPrefs {
     /** Null until the app has run once with this in it. */
     val step = pref<Step?>("firstStep", null)
+
+    // Persist only the first-run position. Replaying from Settings is a separate, temporary visit.
+    internal val setup = pref<SetupPosition?>("firstPhoneSetup", null)
 
     /** Whether the tour was taken or turned down. It is offered once. */
     val tourGone = pref("tourOffered", false)
@@ -59,7 +89,16 @@ class FirstStart(private val prefs: Prefs, some: Boolean) {
     )
         private set
 
+    internal var setup by mutableStateOf(if (fresh) prefs[FirstPrefs.setup] else null)
+        private set
+
     init { go(step) }
+
+    internal fun show(next: SetupPosition?) {
+        if (setup == next) return
+        setup = next
+        prefs[FirstPrefs.setup] = next
+    }
 
     private fun go(next: Step) {
         step = next
@@ -88,6 +127,7 @@ class FirstStart(private val prefs: Prefs, some: Boolean) {
 
     /** Asked once, whatever the answer was. */
     fun done() {
+        show(null)
         go(Step.Done)
         page = FirstPage.App
     }

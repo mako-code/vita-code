@@ -10,8 +10,6 @@
     <string name="first_notices_tell">Meddela mig</string>
     <string name="first_notices_needed">Frågor och godkännanden</string>
     <string name="first_notices_done">Slutförda uppgifter</string>
-    <string name="first_notices_night">Tillåt aviseringar på natten</string>
-    <string name="first_notices_quiet">Natten är från %1$s till %2$s</string>
     <string name="first_notices_on">Aktivera aviseringar</string>
     <string name="first_not_now">Inte nu</string>
     <string name="first_tour_offer">Lär dig chattens kontroller</string>
@@ -53,4 +51,10 @@
     <string name="first_ex_polished">Summan i varukorgen blir fel när det finns en rabatt. Rätta det, tack, och lägg till ett test.</string>
     <string name="first_ex_drafted">Ser bra ut. Lägg till ett test för två rabatter samtidigt också.</string>
     <string name="first_ex_caught_up">Orsaken är hittad och rättningen är inne. Testerna för kassan körs.</string>
+    <string name="first_setup">Ställ in Vita Code</string>
+    <string name="first_review">Granska mina inställningar</string>
+    <string name="first_review_short">Granska</string>
+    <string name="first_notice_ready">Redo för ditt nästa meddelande</string>
+    <string name="first_notice_approval">Ett kommando behöver godkännas</string>
+    <string name="first_notice_off">Välj vilka aviseringar du vill ha</string>
 </resources>

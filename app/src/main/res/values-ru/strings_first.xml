@@ -10,8 +10,6 @@
     <string name="first_notices_tell">Уведомлять о событиях</string>
     <string name="first_notices_needed">Вопросы и запросы на одобрение</string>
     <string name="first_notices_done">Завершённые задачи</string>
-    <string name="first_notices_night">Разрешить уведомления ночью</string>
-    <string name="first_notices_quiet">Ночь с %1$s до %2$s</string>
     <string name="first_notices_on">Включить уведомления</string>
     <string name="first_not_now">Не сейчас</string>
     <string name="first_tour_offer">Как управлять чатами</string>
@@ -53,4 +51,10 @@
     <string name="first_ex_polished">Сумма в корзине неверна, если есть скидка. Исправь это, пожалуйста, и добавь тест.</string>
     <string name="first_ex_drafted">Выглядит хорошо. Добавь ещё тест для двух скидок сразу.</string>
     <string name="first_ex_caught_up">Причина найдена, исправление внесено. Идут тесты оформления заказа.</string>
+    <string name="first_setup">Настроить Vita Code</string>
+    <string name="first_review">Проверить настройки</string>
+    <string name="first_review_short">Обзор</string>
+    <string name="first_notice_ready">Можно отправить следующее сообщение</string>
+    <string name="first_notice_approval">Команда ждёт подтверждения</string>
+    <string name="first_notice_off">Выберите типы уведомлений</string>
 </resources>
