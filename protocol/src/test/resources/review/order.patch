@@ -1,0 +1,294 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1 +1 @@
+-note
++new
+diff --git a/Dockerfile b/Dockerfile
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1 +1 @@
+-note
++new
+diff --git a/LICENSE b/LICENSE
+--- a/LICENSE
++++ b/LICENSE
+@@ -1 +1 @@
+-note
++new
+diff --git a/docs/faqs.md b/docs/faqs.md
+--- a/docs/faqs.md
++++ b/docs/faqs.md
+@@ -1 +1 @@
+-note
++new
+diff --git a/tests/extra/sample.ts b/tests/extra/sample.ts
+--- a/tests/extra/sample.ts
++++ b/tests/extra/sample.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/z.ts b/z.ts
+--- a/z.ts
++++ b/z.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/yyyy.mdx b/yyyy.mdx
+--- a/yyyy.mdx
++++ b/yyyy.mdx
+@@ -1 +1 @@
+-note
++new
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/ui/swipe/preview.kt b/app/ui/swipe/preview.kt
+--- a/app/ui/swipe/preview.kt
++++ b/app/ui/swipe/preview.kt
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/Home.kt b/app/Home.kt
+--- a/app/Home.kt
++++ b/app/Home.kt
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/RenderTest.kt b/app/RenderTest.kt
+--- a/app/RenderTest.kt
++++ b/app/RenderTest.kt
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/__tests__/keyboard.tsx b/app/__tests__/keyboard.tsx
+--- a/app/__tests__/keyboard.tsx
++++ b/app/__tests__/keyboard.tsx
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/models/Client.ts b/app/models/Client.ts
+--- a/app/models/Client.ts
++++ b/app/models/Client.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/models/Client.spec.ts b/app/models/Client.spec.ts
+--- a/app/models/Client.spec.ts
++++ b/app/models/Client.spec.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -1 +1 @@
+-note
++new
+diff --git a/__fixtures__/notice.xml b/__fixtures__/notice.xml
+--- a/__fixtures__/notice.xml
++++ b/__fixtures__/notice.xml
+@@ -1 +1 @@
+-note
++new
+diff --git a/spec/foo.spec.ts b/spec/foo.spec.ts
+--- a/spec/foo.spec.ts
++++ b/spec/foo.spec.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/foo.pb.go b/foo.pb.go
+--- a/foo.pb.go
++++ b/foo.pb.go
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/generated/view.go b/app/generated/view.go
+--- a/app/generated/view.go
++++ b/app/generated/view.go
+@@ -1 +1 @@
+-note
++new
+diff --git a/tests/button.user.test.ts b/tests/button.user.test.ts
+--- a/tests/button.user.test.ts
++++ b/tests/button.user.test.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/assets/a.png b/assets/a.png
+--- a/assets/a.png
++++ b/assets/a.png
+@@ -1 +1 @@
+-note
++new
+diff --git a/build/run.js b/build/run.js
+--- a/build/run.js
++++ b/build/run.js
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/zz_generated.model.go b/src/zz_generated.model.go
+--- a/src/zz_generated.model.go
++++ b/src/zz_generated.model.go
+@@ -1 +1 @@
+-note
++new
+diff --git a/Tests/AppTests.swift b/Tests/AppTests.swift
+--- a/Tests/AppTests.swift
++++ b/Tests/AppTests.swift
+@@ -1 +1 @@
+-note
++new
+diff --git a/project.lock.json b/project.lock.json
+--- a/project.lock.json
++++ b/project.lock.json
+@@ -1 +1 @@
+-note
++new
+diff --git a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1 +1 @@
+-note
++new
+diff --git a/vendor/bundle.js b/vendor/bundle.js
+--- a/vendor/bundle.js
++++ b/vendor/bundle.js
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/__snapshots__/a.snap b/src/__snapshots__/a.snap
+--- a/src/__snapshots__/a.snap
++++ b/src/__snapshots__/a.snap
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/reports.ts b/src/reports.ts
+--- a/src/reports.ts
++++ b/src/reports.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/util.kt b/src/util.kt
+--- a/src/util.kt
++++ b/src/util.kt
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/mock_api.py b/src/mock_api.py
+--- a/src/mock_api.py
++++ b/src/mock_api.py
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/specs/check_spec.rb b/src/specs/check_spec.rb
+--- a/src/specs/check_spec.rb
++++ b/src/specs/check_spec.rb
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/Help.md b/src/Help.md
+--- a/src/Help.md
++++ b/src/Help.md
+@@ -1 +1 @@
+-note
++new
+diff --git a/_config.yml b/_config.yml
+--- a/_config.yml
++++ b/_config.yml
+@@ -1 +1 @@
+-note
++new
+diff --git a/lib/client.ts b/lib/client.ts
+--- a/lib/client.ts
++++ b/lib/client.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/api/Hello.go b/api/Hello.go
+--- a/api/Hello.go
++++ b/api/Hello.go
+@@ -1 +1 @@
+-note
++new
+diff --git a/test_helpers.php b/test_helpers.php
+--- a/test_helpers.php
++++ b/test_helpers.php
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/tests.rs b/src/tests.rs
+--- a/src/tests.rs
++++ b/src/tests.rs
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/models/Event.ts b/app/models/Event.ts
+--- a/app/models/Event.ts
++++ b/app/models/Event.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/project_test.go b/project_test.go
+--- a/project_test.go
++++ b/project_test.go
+@@ -1 +1 @@
+-note
++new
+diff --git a/__mocks__/List.ts b/__mocks__/List.ts
+--- a/__mocks__/List.ts
++++ b/__mocks__/List.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/minify.min.js b/src/minify.min.js
+--- a/src/minify.min.js
++++ b/src/minify.min.js
+@@ -1 +1 @@
+-note
++new
+diff --git a/app/fake-test.ts b/app/fake-test.ts
+--- a/app/fake-test.ts
++++ b/app/fake-test.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/components/__specs__/Button.test.js b/components/__specs__/Button.test.js
+--- a/components/__specs__/Button.test.js
++++ b/components/__specs__/Button.test.js
+@@ -1 +1 @@
+-note
++new
+diff --git a/prefix/name10.ts b/prefix/name10.ts
+--- a/prefix/name10.ts
++++ b/prefix/name10.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/prefix/name2.ts b/prefix/name2.ts
+--- a/prefix/name2.ts
++++ b/prefix/name2.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/prefix/plugin.ts b/prefix/plugin.ts
+--- a/prefix/plugin.ts
++++ b/prefix/plugin.ts
+@@ -1 +1 @@
+-note
++new
+diff --git a/src/changes/Notice.g.cs b/src/changes/Notice.g.cs
+--- a/src/changes/Notice.g.cs
++++ b/src/changes/Notice.g.cs
+@@ -1 +1 @@
+-note
++new

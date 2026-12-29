@@ -13,7 +13,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class LanSweepTest {
@@ -97,13 +96,19 @@ class LanSweepTest {
 
     @Test
     fun `finds the test server among silent addresses`() = runBlocking {
-        val url = System.getenv("VITA_TEST_URL")?.toHttpUrl()
-        assumeTrue(url != null)
-        val started = System.nanoTime()
-        val found = sweepLan(http, listOf("127.0.0.2", "127.0.0.3", url!!.host, "127.0.0.4"), url.port).toList()
-        assertEquals(listOf(url.host), found.map { it.address.host })
-        assertNotNull(found.single().descriptor.platform.machine)
-        assertTrue("the silent ones don't hold it up", TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started) < 6)
-        assertEquals(found.single().descriptor.environmentId, sweepLan(http, listOf(url.host), url.port).first().descriptor.environmentId)
+        val target = System.getenv("VITA_TEST_URL")?.toHttpUrl()
+        val local = if (target == null) MockWebServer().apply {
+            repeat(2) { enqueue(MockResponse(body = answer())) }
+            start(java.net.InetAddress.getByName("127.0.0.1"), 0)
+        } else null
+        local.use {
+            val url = target ?: "http://127.0.0.1:${checkNotNull(it).port}".toHttpUrl()
+            val started = System.nanoTime()
+            val found = sweepLan(http, listOf("127.0.0.2", "127.0.0.3", url.host, "127.0.0.4"), url.port).toList()
+            assertEquals(listOf(url.host), found.map { it.address.host })
+            assertNotNull(found.single().descriptor.platform.machine)
+            assertTrue("the silent ones don't hold it up", TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - started) < 6)
+            assertEquals(found.single().descriptor.environmentId, sweepLan(http, listOf(url.host), url.port).first().descriptor.environmentId)
+        }
     }
 }

@@ -23,10 +23,12 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             val terminal = providers.environmentVariable("VITA_TERMINAL_LIB").orNull
+            val loopback = providers.environmentVariable("VITA_LOOPBACK_LIB").orNull
             all { test ->
                 // The JVM cannot load one JNI library in both a plain test and a Robolectric class loader.
                 test.forkEvery = if (terminal == null) 6 else 1
                 if (terminal != null) test.inputs.file(terminal)
+                if (loopback != null) test.inputs.file(loopback)
             }
         }
     }

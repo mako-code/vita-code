@@ -9,7 +9,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class DiffTest {
@@ -108,16 +107,17 @@ class DiffTest {
         assertNull(Highlighter.of("notes.unknown"))
     }
 
-    /** Compares with what the official client's own code answers. The cases are made by a script outside the repository. */
-    private fun golden(name: String): File {
-        val folder = System.getenv("VITA_REVIEW_GOLDEN")
-        assumeTrue(folder != null)
-        return File(folder!!, name)
+    /** Synthetic examples checked against T3. A separately generated corpus can extend the CI sample. */
+    private fun golden(name: String): String {
+        System.getenv("VITA_REVIEW_GOLDEN")?.let { return File(it, name).readText() }
+        val text = checkNotNull(javaClass.getResourceAsStream("/review/$name")).bufferedReader().use { it.readText() }
+        // Preserve Git’s blank context markers and tab-terminated filenames across editor trims.
+        return if (name.endsWith(".patch")) text.replace("\\t\n", "\t\n").replace("\n\n", "\n \n") else text
     }
 
     @Test
     fun `word marks match the reference`() {
-        for (case in Json.parseToJsonElement(golden("words.json").readText()).jsonArray) {
+        for (case in Json.parseToJsonElement(golden("words.json")).jsonArray) {
             val (a, b, gone, fresh) = case.jsonArray.toList()
             val (left, right) = wordRanges(a.jsonPrimitive.content, b.jsonPrimitive.content)
             val at = "${a.jsonPrimitive.content} -> ${b.jsonPrimitive.content}"
@@ -128,7 +128,7 @@ class DiffTest {
 
     @Test
     fun `patches read as the reference reads them`() {
-        val rows = parsePatch(golden("real.patch").readText()).files.flatMap { file ->
+        val rows = parsePatch(golden("real.patch")).files.flatMap { file ->
             listOf("F|${file.path}|${file.previousPath.orEmpty()}|${file.change.wire}|${file.noNewlineOld}|${file.noNewlineNew}") + file.hunks.flatMap { hunk ->
                 listOf("H|${hunk.context.orEmpty()}") + (hunk.from until hunk.until).map { index ->
                     val line = file.lines[index]
@@ -137,16 +137,16 @@ class DiffTest {
                 }
             }
         }
-        val expected = golden("real.txt").readText().split("\n")
+        val expected = golden("real.txt").split("\n")
         rows.zip(expected).forEachIndexed { index, (mine, theirs) -> assertEquals("row $index", theirs, mine) }
         assertEquals(expected.size, rows.size)
     }
 
     @Test
     fun `files come in the shared reading order`() {
-        val files = parsePatch(golden("order.patch").readText()).files
-        assertEquals(golden("order.txt").readText(), reviewOrder(files).joinToString("\n") { it.path })
-        golden("kinds.txt").readLines().forEach { row ->
+        val files = parsePatch(golden("order.patch")).files
+        assertEquals(golden("order.txt"), reviewOrder(files).joinToString("\n") { it.path })
+        golden("kinds.txt").lineSequence().filter { it.isNotBlank() }.forEach { row ->
             val (kind, path) = row.split("\t")
             assertEquals(path, kind, fileKind(path).name.lowercase())
         }

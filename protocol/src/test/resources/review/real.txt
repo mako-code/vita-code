@@ -1,0 +1,78 @@
+F|README.md||change|true|false
+H|
+-|1|-|true|Hello world!
++|-|1|true|Hello, world!
+ |2|2|-|
+-|3|-|true|Last note.
++|-|3|true|Final note.
+F|assets/spaced name.txt|assets/example.txt|rename-pure|false|false
+F|client/list.kt||change|false|false
+H|
+ |1|1|-|package example
+-|2|-|true|fun sum(items: List<Int>) = items.sum()
++|-|2|true|fun product(items: List<Int>) = items.fold(1) { a, b -> a * b }
+F|dir/a b.kt||change|false|false
+H|
+ |1|1|-|fun plus(x: Int): Int {
+-|2|-|true|  val output = x + 5
+-|3|-|true|  return output
++|-|2|true|  val output = x + 17
++|-|3|true|  return output - 1
+ |4|4|-|}
+F|docs/多言語.md||change|false|false
+H|
+-|1|-|true|こんばんは
+-|2|-|true|Otra frase.
++|-|1|true|こんにちは！
++|-|2|true|Una más.
+F|events.log||change|false|false
+H|
+ |1|1|-|Event 00: Waiting
+ |2|2|-|Event 01: Waiting
+-|3|-|true|Event 02: Waiting
++|-|3|true|Event 02: Done
+ |4|4|-|Event 03: Waiting
+ |5|5|-|Event 04: Waiting
+H|Event 18: Waiting
+ |20|20|-|Event 19: Waiting
+ |21|21|-|Event 20: Waiting
+-|22|-|true|Event 21: Waiting
++|-|22|true|Event 21: Interrupted
+ |23|23|-|Event 22: Waiting
+ |24|24|-|Event 23: Waiting
+H|Event 44: Waiting
+ |46|46|-|Event 45: Waiting
+ |47|47|-|Event 46: Waiting
+-|48|-|true|Event 47: Waiting
++|-|48|true|Event 47: Queued
+ |49|49|-|Event 48: Waiting
+ |50|50|-|Event 49: Waiting
+F|new/notes.md||new|false|true
+H|
++|-|1|false|Header
++|-|2|false|new content
+F|now.go|moved.go|rename-changed|false|false
+H|
+ |1|1|-|package old
+-|2|-|true|func Current() int { return 7 }
++|-|2|true|func Current() int { return 9 }
+ |3|3|-|func Name() string { return "test" }
+F|objects/René.txt||change|false|false
+H|
+ |1|1|-|Café
+ |2|2|-|
+-|3|-|true|Three
++|-|3|true|
++|-|4|false|More text
++|-|5|false|🌱
+F|path/dead.yml||deleted|false|false
+H|
+-|1|-|false|priority: 7
+F|tests/lookup_test.py||change|false|false
+H|from demo import lookup
+ |2|2|-|
+ |3|3|-|def test_items():
++|-|4|false|    key = "recent"
++|-|5|false|    assert lookup(key) == 1
+-|4|-|true|    assert lookup(True) is not None
++|-|6|true|    assert lookup("empty") is None
