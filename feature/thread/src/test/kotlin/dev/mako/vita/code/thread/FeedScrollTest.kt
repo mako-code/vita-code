@@ -58,6 +58,18 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
 
+class FeedOpeningFitTest {
+    @Test fun `a turn that only fits above the estimated draft never fits the measured page`() {
+        val used = 70 + 300
+        val padding = 6 + 20
+        assertEquals(null, turnFits(used, 420 - padding, complete = true, correction = null))
+        for (height in 420 downTo 300) {
+            assertEquals(false, turnFits(used, height - padding, complete = true, correction = height - 300))
+        }
+        assertEquals(true, turnFits(used, 420 - padding, complete = true, correction = 0))
+    }
+}
+
 /** Where the conversation stands, in a list whose height changes as with a keyboard. One pixel is one dp. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w400dp-h1600dp-mdpi")
@@ -69,6 +81,7 @@ class FeedScrollTest {
     private val scroll = FeedScroll(list) { flying }
     private var rows by mutableStateOf(List(5) { Row("old $it", 90) })
     private var high by mutableIntStateOf(420)
+    private var correction by mutableStateOf<Int?>(0)
     private val built = HashSet<String>()
     private lateinit var scope: CoroutineScope
     private lateinit var controller: ActivityController<ComponentActivity>
@@ -94,7 +107,7 @@ class FeedScrollTest {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 val now = rows
                 KeepPlace(scroll, now.size, joined = { key -> now.any { it.key == key && it.joined } }) { key -> now.indexOfFirst { it.key == key }.takeIf { it >= 0 } }
-                LazyColumn(Modifier.fillMaxWidth().height(high.dp).guardedBy(FeedGuard(), scroll::onHeight).arriving(rememberArrival(scroll)), list, PaddingValues(top = 6.dp, bottom = 20.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().height(high.dp).guardedBy(FeedGuard()) { scroll.onHeight(it, correction) }.arriving(rememberArrival(scroll)), list, PaddingValues(top = 6.dp, bottom = 20.dp)) {
                     items(now, key = { it.key }) { row ->
                         SideEffect { built += row.key }
                         Box(Modifier.fillMaxWidth().height(row.tall.dp))
@@ -735,6 +748,51 @@ class FeedScrollTest {
         frames(20)
         assertEquals(0, top("sent"))
         assertFalse(scroll.following)
+    }
+
+    @Test fun `a tall draft opening below the last message does not scroll to the end of its answer`() {
+        rows += listOf(Row("sent", 70), Row("answer", 300))
+        correction = null
+        show()
+        scroll.rest("sent", animate = false)
+        frames(4)
+        for (height in 420 downTo 300 step 10) {
+            high = height
+            correction = height - 300
+            frames { assertEquals("height $height", 0, top("sent")) }
+        }
+        frames(40)
+        assertEquals(0, top("sent"))
+        assertFalse(scroll.following)
+        assertTrue(scroll.offersEnd)
+    }
+
+    @Test fun `a draft matching the estimate still lets the keyboard take the answer up later`() {
+        rows += listOf(Row("sent", 70), Row("answer", 300))
+        correction = null
+        show()
+        scroll.rest("sent", animate = false)
+        frames(4)
+        correction = 0
+        frames(4)
+        high = 300
+        frames(40)
+        assertTrue(scroll.following && ends())
+        high = 420
+        frames(40)
+        assertEquals(0, top("sent"))
+    }
+
+    @Test fun `an answer that fits above the measured draft is followed as it grows during entry`() {
+        rows += listOf(Row("sent", 70), Row("answer", 120))
+        correction = 120
+        show()
+        scroll.rest("sent", animate = false)
+        frames(4)
+        rests("the answer fits")
+        answer(500)
+        frames(60)
+        assertTrue(scroll.following && ends())
     }
 
     private fun older(left: Boolean, from: Int) {

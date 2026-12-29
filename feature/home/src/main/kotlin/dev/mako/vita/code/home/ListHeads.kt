@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,7 +74,6 @@ import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.IconTile
 import dev.mako.vita.code.ui.Icons
-import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.kit.SearchTools
@@ -91,7 +89,6 @@ import dev.mako.vita.code.ui.motion.placeHeadline
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.strand.asks
 import dev.mako.vita.code.ui.theme.Vita
-import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.protocol.SectionCount
@@ -110,8 +107,7 @@ internal fun Modifier.placed(place: Place) = onGloballyPositioned { place.at = i
  * looks it gives no height back, or the list would go up and down with every agent that begins or ends.
  */
 @Composable
-internal fun Head(state: HomeState, parts: HomeParts) {
-    val ui = parts.ui
+internal fun Head(state: HomeState, ui: HomeUi) {
     // The list of a computer that is there already, like one that was just added, is read in less time than the word.
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(state.loaded) { slow = false; if (!state.loaded) { delay(ReadsMs); slow = true } }
@@ -127,37 +123,27 @@ internal fun Head(state: HomeState, parts: HomeParts) {
     val heights = remember { HashMap<String, Int>() }
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(HeadRoom))
-        Row(Modifier.fillMaxWidth().padding(start = Margin, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            AnimatedContent(
-                headline,
-                Modifier.weight(1f).padding(end = 8.dp).placeHeadline().semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                }.layout { measurable, constraints ->
-                    val words = measurable.measure(constraints)
-                    val before = ui.headline.takeIf { it.width == constraints.maxWidth } ?: IntSize.Zero
-                    val high = if (ui.awake) maxOf(before.height, words.height) else words.height
-                    ui.headline = IntSize(constraints.maxWidth, high)
-                    layout(words.width, high) { words.place(0, 0) }
-                },
-                transitionSpec = {
-                    val before = heights[initialState] ?: Int.MAX_VALUE
-                    // A taller one comes down with the list, so its last line never lies on the lines below.
-                    (slideInVertically(Springs.spatial()) { if (it > before) before - it else it / 2 } + Calmly.come)
-                        .togetherWith(slideOutVertically(Springs.spatial()) { -it / 2 } + Calmly.leave)
-                        .using(SizeTransform(clip = false) { _, _ -> snap() })
-                },
-                label = "headline",
-            ) { shown -> Text(shown, Vita.type.headline, Modifier.onSizeChanged { heights[shown] = it.height }) }
-            GalleryButton(parts)
-        }
-    }
-}
-
-@Composable
-private fun GalleryButton(parts: HomeParts) {
-    IconButton(Icons.Pictures, stringResource(CoreR.string.core_gallery), Modifier.tourAccess()) {
-        parts.navigator.open(Route.Pictures())
+        AnimatedContent(
+            headline,
+            Modifier.fillMaxWidth().padding(horizontal = Margin).placeHeadline().semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            }.layout { measurable, constraints ->
+                val words = measurable.measure(constraints)
+                val before = ui.headline.takeIf { it.width == constraints.maxWidth } ?: IntSize.Zero
+                val high = if (ui.awake) maxOf(before.height, words.height) else words.height
+                ui.headline = IntSize(constraints.maxWidth, high)
+                layout(words.width, high) { words.place(0, 0) }
+            },
+            transitionSpec = {
+                val before = heights[initialState] ?: Int.MAX_VALUE
+                // A taller one comes down with the list, so its last line never lies on the lines below.
+                (slideInVertically(Springs.spatial()) { if (it > before) before - it else it / 2 } + Calmly.come)
+                    .togetherWith(slideOutVertically(Springs.spatial()) { -it / 2 } + Calmly.leave)
+                    .using(SizeTransform(clip = false) { _, _ -> snap() })
+            },
+            label = "headline",
+        ) { shown -> Text(shown, Vita.type.headline, Modifier.onSizeChanged { heights[shown] = it.height }) }
     }
 }
 
@@ -241,9 +227,6 @@ internal fun Narrowed(state: HomeState, modifier: Modifier, onAll: () -> Unit, s
 /** How near the row with the search is to the upper edge of the [list], where it stays. [at] is its place among the items. */
 @Stable
 internal class UpperEdge(private val list: LazyListState, private val at: () -> Int) {
-    /** Once the headline is out of sight its Gallery button moves into the sticky search row. */
-    val pastHeadline by derivedStateOf { list.firstVisibleItemIndex > 0 }
-
     /** The pixels between the two. Read while drawing. */
     fun room(): Float {
         val index = at()
@@ -291,11 +274,6 @@ internal fun ListTools(page: HomePage, parts: HomeParts, edge: UpperEdge, modifi
             }
         }.padding(start = 12.dp, end = 12.dp, top = ToolsRoom, bottom = 4.dp),
         field = Modifier.placed(field), onSearch = { ui.search(field.at?.takeIf { it.isAttached }?.positionInRoot()?.y) },
-        action = {
-            AnimatedVisibility(edge.pastHeadline, enter = fadeIn(Springs.settle()), exit = fadeOut(Springs.quick())) {
-                GalleryButton(parts)
-            }
-        },
     ) { menus.openFilter(state, page.selectable.size, parts, parts.store.graph.prefs.arranges, it, page.entries) }
 }
 

@@ -29,6 +29,66 @@ class ConversationTest {
     }
 
     @Test
+    fun `a summary in progress already tells what the agent is doing`() {
+        val prompt = asked("u", 1)
+        val summary = item("s", 2, "compaction").copy(beforeTokenCount = 900, afterTokenCount = 120)
+        for (status in listOf("pending", "running", "waiting")) {
+            val active = summary.copy(status = status)
+            val rows = shown(state(prompt, active))
+            assertTrue(status, active.isCompactionActive())
+            assertNull(status, contextCompactionTokenCounts(active))
+            assertEquals(status, "Summarizing", rowLabel(rows.filterIsInstance<FeedEntry.Group>().single().first))
+            assertFalse(status, rows.any { it is FeedEntry.Thinking })
+        }
+        assertTrue(shown(state(prompt, summary)).any { it is FeedEntry.Thinking })
+        assertFalse(command("c", 2, "ls").isCompactionActive())
+    }
+
+    @Test
+    fun `a replaced attempt no longer holds the composer or the progress line`() {
+        val run = Run("r1", 1, "starting", requestedAt = 1, activeAttemptId = "a")
+        val first = RunAttempt("a", "r1", "root", "running", providerTurnId = "turn")
+        val summary = item("s", 2, "compaction", status = "waiting")
+        for (one in listOf(summary.copy(nodeId = "root"), summary.copy(providerTurnId = "turn"))) {
+            val cache = FeedCache()
+            val old = state(asked("u", 1), one).copy(runs = listOf(run), attempts = listOf(first))
+            assertTrue(old.control().compacting)
+            assertFalse(shown(old, cache = cache).any { it is FeedEntry.Thinking })
+
+            val next = old.copy(runs = listOf(run.copy(activeAttemptId = "b")))
+            assertFalse(next.control().compacting)
+            assertTrue(next.control().canSteer)
+            val rows = shown(next, cache = cache)
+            assertTrue(rows.any { it is FeedEntry.Thinking })
+            assertEquals("interrupted", rows.filterIsInstance<FeedEntry.Group>().single().first.item.status)
+            assertEquals("waiting", old.items.last().status)
+        }
+    }
+
+    @Test
+    fun `an interrupted summary reports the stop even when both counts arrived`() {
+        val interrupted = item("s", 1, "compaction", """"beforeTokenCount":900,"afterTokenCount":120""", "interrupted")
+        val step = shown(state(interrupted), status = "interrupted").filterIsInstance<FeedEntry.Group>().single().first
+        assertEquals("The summary was stopped", rowLabel(step))
+        assertFalse(step.item.isCompactionActive())
+        assertNull(contextCompactionTokenCounts(step.item))
+    }
+
+    @Test
+    fun `only completed summaries with two nonnegative counts show the comparison`() {
+        val summary = item("s", 1, "compaction").copy(beforeTokenCount = 900, afterTokenCount = 0)
+        assertEquals(CompactionTokenCounts("900", "0"), contextCompactionTokenCounts(summary))
+        for (status in listOf("failed", "cancelled", "idle", "unknown", "")) {
+            assertNull(status, contextCompactionTokenCounts(summary.copy(status = status)))
+        }
+        assertNull(contextCompactionTokenCounts(summary.copy(type = "command_execution")))
+        assertNull(contextCompactionTokenCounts(summary.copy(beforeTokenCount = null)))
+        assertNull(contextCompactionTokenCounts(summary.copy(afterTokenCount = null)))
+        assertNull(contextCompactionTokenCounts(summary.copy(beforeTokenCount = -1)))
+        assertNull(contextCompactionTokenCounts(summary.copy(afterTokenCount = -1)))
+    }
+
+    @Test
     fun `the live row names the running command and not a read that waits for it`() {
         val both = shown(state(asked("u", 1), command("c", 2, "vp check"), read("shot", 3)))
         val live = both.filterIsInstance<FeedEntry.Group>().single()

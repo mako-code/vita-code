@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_tile">Delante de un hilo</string>
-    <string name="settings_tile_sign_progress">Símbolo propio</string>
-    <string name="settings_tile_sign">Símbolo propio, siempre quieto</string>
+    <string name="settings_tile">Icono del hilo</string>
+    <string name="settings_tile_sign_progress">Icono animado del proyecto</string>
+    <string name="settings_tile_sign">Icono fijo del proyecto</string>
     <string name="settings_tile_state">Estado</string>
     <string name="settings_tile_agent">Agente</string>
     <string name="settings_tile_emoji">Emoji</string>
     <string name="settings_tile_letter">Letra</string>
     <string name="settings_tile_nothing">Nada</string>
     <string name="settings_tile_pictures">Imágenes de los proyectos</string>
-    <string name="settings_tile_pictures_about">La imagen del proyecto va antes que su símbolo</string>
+    <string name="settings_tile_pictures_about">Usar la imagen del proyecto si está disponible.</string>
     <string name="settings_tile_works">Compara los dos temas</string>
     <string name="settings_tile_asks">Pide ejecutar un comando</string>
 </resources>

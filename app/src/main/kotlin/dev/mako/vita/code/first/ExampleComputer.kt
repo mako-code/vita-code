@@ -63,11 +63,11 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         sockets = object : OkHttpClient() {
             override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket = Line(request, listener).also { line -> inbox.trySend { line.open() } }
         },
-        smart = { within -> ScriptedSmart(within, { doing[it.threadId]?.let { id -> ProgressLine(say(id)) } }, ::write) },
+        smart = { help -> ScriptedSmart(scope, help, { doing[it.threadId]?.let { id -> ProgressLine(say(id)) } }, ::write) },
     )
 
     private val talks = LinkedHashMap<String, Talk>()
-    private val doing = mapOf(Totals to R.string.first_ex_totals_doing, Start to R.string.first_ex_start_doing)
+    private val doing = mapOf(DraftChat to R.string.first_ex_drafts_doing, Start to R.string.first_ex_start_doing)
 
     init {
         talk(Clean, "shop", R.string.first_ex_clean, minutes = 2) {
@@ -75,11 +75,11 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
             says(say(R.string.first_ex_clean_say))
             asks("npm run clean", say(R.string.first_ex_clean_why))
         }
-        talk(Totals, "shop", R.string.first_ex_totals, minutes = 14) {
-            starts(R.string.first_ex_totals_ask)
-            says(say(R.string.first_ex_totals_say))
-            plan(3, R.string.first_ex_totals_step_1, R.string.first_ex_totals_step_2, R.string.first_ex_totals_step_3, R.string.first_ex_totals_doing)
-            runs("npm test -- checkout", done = false)
+        talk(DraftChat, "shop", R.string.first_ex_drafts, minutes = 14) {
+            starts(R.string.first_ex_drafts_ask)
+            says(say(R.string.first_ex_drafts_say))
+            plan(3, R.string.first_ex_drafts_step_1, R.string.first_ex_drafts_step_2, R.string.first_ex_drafts_step_3, R.string.first_ex_drafts_doing)
+            runs("npm test -- drafts", done = false)
         }
         talk(Start, "site", R.string.first_ex_start, minutes = 3) {
             starts(R.string.first_ex_start_ask)
@@ -132,7 +132,8 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         }
 
         fun starts(text: String, message: String = "$id-u${items.size + 1}") {
-            if (!works) {
+            val steering = works
+            if (!steering) {
                 turns += buildJsonObject {
                     put("id", "$id-r${turns.size + 1}"); put("ordinal", turns.size + 1); put("status", "running"); put("userMessageId", message)
                     put("requestedAt", time(now)); put("startedAt", time(now)); put("providerInstanceId", "claude")
@@ -140,7 +141,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
                 row += mapOf("latestRunId" to word(run), "latestRunRequestedAt" to time(now), "latestRunStartedAt" to time(now), "latestRunCompletedAt" to JsonNull)
             }
             row += mapOf("latestUserMessageAt" to time(now), "settledOverride" to JsonNull, "settledAt" to JsonNull, "snoozedUntil" to JsonNull)
-            add("user_message", true, more = mapOf("messageId" to word(message), "text" to word(text), "createdBy" to word("user"), "inputIntent" to word("turn_start"), "attachments" to JsonArray(emptyList())))
+            add("user_message", true, more = mapOf("messageId" to word(message), "text" to word(text), "createdBy" to word("user"), "inputIntent" to word(if (steering) "steer" else "turn_start"), "attachments" to JsonArray(emptyList())))
         }
 
         fun starts(text: Int) = starts(say(text))
@@ -200,7 +201,16 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         fun whole() = buildJsonObject {
             put("thread", shell())
             put("providerSessions", JsonArray(listOf(json("""{"id":"s","providerInstanceId":"claude","driver":"claudeAgent","status":"running","capabilities":{"turns":{"supportsActiveSteering":true}}}"""))))
-            put("runs", JsonArray(turns))
+            // The real composer requires a running provider attempt before it can steer.
+            // Let the tour honor the follow-up choice made during setup.
+            if (works) {
+                val attempt = word("$run-attempt")
+                val active = JsonObject(turns.last() + ("activeAttemptId" to attempt))
+                put("runs", JsonArray(turns.dropLast(1) + active))
+                put("providerTurns", JsonArray(listOf(buildJsonObject {
+                    put("id", "$run-turn"); put("runAttemptId", attempt); put("status", "running")
+                })))
+            } else put("runs", JsonArray(turns))
             put("messages", JsonArray(emptyList()))
             put("runtimeRequests", JsonArray(listOfNotNull(request)))
             put("visibleTurnItems", JsonArray(items.map { item -> buildJsonObject { put("visibility", "local"); put("sourceThreadId", id); put("sourceItemId", item["id"]!!); put("item", item) } }))
@@ -240,7 +250,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         val steers = talk.works
         talk.starts(text, message)
         talk.tell()
-        if (!steers || talk.id == Start || talk.id == Totals) replies(talk, say(R.string.first_ex_reply))
+        if (!steers || talk.id == Start || talk.id == DraftChat) replies(talk, say(R.string.first_ex_reply))
     }
 
     private fun answer(talk: Talk, yes: Boolean) {
@@ -271,7 +281,10 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         val now = time(System.currentTimeMillis())
         fun set(vararg fields: Pair<String, JsonElement>) { talk.row += fields; talk.tell() }
         when (asked["type"].str()) {
-            "message.dispatch" -> take(talk, asked["text"].str().orEmpty(), asked["messageId"].str().orEmpty())
+            "message.dispatch" -> {
+                if (asked["dispatchMode"].obj()?.get("type").str() == "queue_after_active") talk.ends()
+                take(talk, asked["text"].str().orEmpty(), asked["messageId"].str().orEmpty())
+            }
             "runtime-request.respond" -> answer(talk, asked["decision"].str() != "decline")
             "run.interrupt", "thread.stop" -> { talk.answered(); talk.now = System.currentTimeMillis(); talk.ends("interrupted"); talk.tell() }
             "thread.settle" -> set("settledOverride" to word("settled"), "settledAt" to now, "pinnedAt" to JsonNull, "snoozedUntil" to JsonNull)
@@ -375,7 +388,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
 
     companion object {
         const val Clean = "clean"
-        const val Totals = "totals"
+        const val DraftChat = "drafts"
         const val Start = "start"
         private const val Shell = "orchestration.subscribeShell"
         private const val Thread = "orchestration.subscribeThread"

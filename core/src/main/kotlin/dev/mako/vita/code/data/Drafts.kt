@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -461,14 +462,19 @@ class Drafts(
     private val live = LinkedHashMap<String, Draft>(16, 0.75f, true)
 
     /** Every draft that somebody may still have. [current] is false once its key was given up. */
-    private class Watched(val key: String, val draft: WeakReference<Draft>, val job: Job, var current: Boolean = true)
+    private class Watched(val key: String, val draft: WeakReference<Draft>) {
+        lateinit var job: Job
+        var current = true
+        // A direct save can change what is on disk between two identical editor snapshots.
+        var revision by mutableIntStateOf(0)
+    }
     private val watched = ArrayList<Watched>()
     private fun all(): List<Draft> = (live.values + watched.mapNotNull { it.draft.get() }).distinct()
 
     /** Gives [key] up, so that the next one who opens it begins anew. */
-    private fun giveUp(key: String): Draft? = synchronized(live) {
+    private fun giveUp(key: String): Draft? {
         val before = watched.find { it.key == key && it.current }?.also { it.current = false }
-        live.remove(key) ?: before?.draft?.get()
+        return live.remove(key) ?: before?.draft?.get()
     }
     private val saved = MutableStateFlow<Map<String, SavedDraft>>(emptyMap())
     private val submitted = MutableStateFlow(saved.value)
@@ -569,7 +575,7 @@ class Drafts(
         val draft = watched.find { it.key == key && it.current }?.draft?.get() ?: Draft(key, saved.value[key] ?: SavedDraft()).also(::watch)
         live[key] = draft
         while (live.size > MostLive) live.remove(live.keys.first())
-        watched.filter { it.draft.get() == null }.forEach { it.job.cancel(); watched -= it }
+        watched.filter { it.draft.get() == null }.forEach { it.current = false; it.job.cancel(); watched -= it }
         draft
     }
 
@@ -579,16 +585,22 @@ class Drafts(
     /** Saves what is written in [draft] for as long as somebody has it. The watching alone does not keep it. */
     private fun watch(draft: Draft) {
         val key = draft.key
-        val kept = WeakReference(draft)
+        val record = Watched(key, WeakReference(draft))
         // Observe the initial text before open() hands the draft to its editor. If the first
         // change races the observer's first read, an entire one-edit reply can otherwise be lost.
-        watched += Watched(key, kept, scope.launch(observe, start = CoroutineStart.UNDISPATCHED) {
-            snapshotFlow { kept.get()?.takeIf { !it.ended }?.snapshot() }.drop(1).takeWhile { it != null }.filterNotNull().collect { next ->
-                kept.get()?.touched = true
-                // What was only read from the disk is no news, and keeps its time.
-                saved.update { all -> if (kept.get()?.ended == true) all else all.withDraft(key, next) }
+        record.job = scope.launch(observe, start = CoroutineStart.UNDISPATCHED) {
+            snapshotFlow {
+                record.draft.get()?.takeIf { !it.ended }?.let { record.revision to it.snapshot() }
+            }.drop(1).takeWhile { it != null }.filterNotNull().collect { (revision, next) ->
+                synchronized(live) {
+                    // A forced save or a checkout move can get here before an older observation.
+                    if (!record.current || record.revision != revision) return@collect
+                    record.draft.get()?.touched = true
+                    saved.update { it.withDraft(key, next) }
+                }
             }
-        })
+        }
+        watched += record
     }
 
     private fun Map<String, SavedDraft>.withDraft(key: String, next: SavedDraft): Map<String, SavedDraft> {
@@ -607,7 +619,10 @@ class Drafts(
                 val draft = record.draft.get() ?: continue
                 if (!record.current || draft.ended) continue
                 if (draft.importing > 0 || draft.underway != null || busy(draft)) return false
-                val next = draft.snapshot()
+                val next = Snapshot.withMutableSnapshot {
+                    record.revision++
+                    draft.snapshot()
+                }
                 saved.update { it.withDraft(draft.key, next) }
             }
         }
@@ -684,7 +699,7 @@ class Drafts(
     }
 
     /** Ends a draft that was sent, without emptying the one a screen may still show. */
-    fun release(key: String) {
+    fun release(key: String) = synchronized(live) {
         giveUp(key)?.ended = true
         saved.update { it - key }
     }
@@ -717,19 +732,22 @@ class Drafts(
         // Removal can race both the first vault read and a change of destination between saves.
         if (!whole) removedBeforeLoad += removal
         val affected = saved.value.filter { (key, draft) -> removal.matches(key, draft.place) }.toMutableMap()
-        val open = mutableMapOf<String, Draft>()
+        val open = mutableMapOf<String, Watched>()
         for (record in watched) {
             if (!record.current) continue
             val draft = record.draft.get() ?: continue
             if (removal.matches(record.key, draft.place)) {
-                open[record.key] = draft
+                open[record.key] = record
                 affected[record.key] = draft.snapshot()
             } else affected.remove(record.key)
         }
         for ((key, draft) in affected) {
             val next = removal.moved(draft)
             if (next == null) discard(key) else {
-                open[key]?.retarget(next)
+                open[key]?.let { record ->
+                    record.draft.get()?.retarget(next)
+                    record.revision++
+                }
                 saved.update { it.withDraft(key, next) }
             }
         }

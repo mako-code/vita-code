@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Mettez T3 Code à jour sur vos ordinateurs pour connecter un gestionnaire de tickets.</string>
     <string name="settings_gateway_turn_on">La passerelle MCP est désactivée. Activez-la ci-dessus pour utiliser les connexions ici.</string>
     <string name="settings_language_phone">Comme le téléphone</string>
-    <string name="settings_places">Lieux dans la barre</string>
+    <string name="settings_places">Barre de navigation</string>
     <string name="settings_places_detail">Accueil et Paramètres restent toujours.</string>
-    <string name="settings_places_all">Afficher tous les lieux</string>
+    <string name="settings_places_all">Afficher tous les onglets</string>
     <string name="settings_code_and_terminal">Code et terminal</string>
     <string name="settings_fast_copies">Copies rapides pour les agents</string>
     <string name="settings_shorten">Raccourcir les longs fils à l’avance</string>
@@ -102,6 +102,9 @@
         <item quantity="many">Les %1$d ordinateurs</item>
         <item quantity="other">Les %1$d ordinateurs</item>
     </plurals>
-    <string name="settings_tour">Visite</string>
+    <string name="settings_getting_started">Premiers pas</string>
+    <string name="settings_onboarding">Revoir la présentation</string>
+    <string name="settings_onboarding_detail">Modifiez vos préférences et notifications sans associer à nouveau vos ordinateurs.</string>
+    <string name="settings_tour">Visite du chat</string>
     <string name="settings_tour_detail">Testez les gestes du chat, l’autorisation des commandes et le choix du modèle.</string>
 </resources>

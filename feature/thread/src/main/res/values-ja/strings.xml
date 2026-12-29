@@ -217,8 +217,11 @@
     <string name="thread_move_to">%1$s に移動</string>
     <string name="thread_forked_from_another_thread">別のスレッドからフォークしました</string>
     <string name="thread_started_another_thread">別のスレッドを開始しました</string>
-    <string name="thread_context_compaction_failed">コンテキストの圧縮に失敗しました。%1$s</string>
+    <string name="thread_context_compaction_failed">チャットを要約できませんでした。%1$s</string>
     <string name="thread_tokens">%1$s、%2$s → %3$s トークン</string>
+    <string name="thread_summary_active">チャットを要約中</string>
+    <string name="thread_summary_done">チャットを要約しました</string>
+    <string name="thread_summary_spoken_counts">コンテキストのトークン数が %1$s から %2$s に変わりました</string>
     <string name="thread_another_agent">別のエージェント</string>
     <string name="thread_the_handoff_to_failed">%1$s への引き継ぎに失敗しました</string>
     <string name="thread_handed_over_to">%1$s に引き継ぎました</string>
@@ -253,8 +256,8 @@
     <string name="thread_woke_from_snooze">スヌーズから戻りました</string>
     <string name="thread_dismiss">閉じる</string>
     <string name="thread_the_agent_made_a_home_screen">エージェントがホーム画面のウィジェットを作成しました。このアプリではまだ表示できません。</string>
-    <string name="thread_compacting">圧縮しています…</string>
-    <string name="thread_asked_to_compact_the_context">コンテキストの圧縮を依頼しました</string>
+    <string name="thread_compacting">要約リクエストの送信待ち</string>
+    <string name="thread_asked_to_compact_the_context">要約を依頼しました</string>
     <string name="thread_new_session">新しいセッション</string>
     <string name="thread_thread_moved_from">%1$s からスレッドを移動しました</string>
     <string name="thread_thread_moved_from_another_computer">別のコンピューターからスレッドを移動しました</string>

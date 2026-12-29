@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_tile">Na frente de uma thread</string>
-    <string name="settings_tile_sign_progress">Símbolo próprio</string>
-    <string name="settings_tile_sign">Símbolo próprio, sempre parado</string>
+    <string name="settings_tile">Ícone da conversa</string>
+    <string name="settings_tile_sign_progress">Ícone animado do projeto</string>
+    <string name="settings_tile_sign">Ícone estático do projeto</string>
     <string name="settings_tile_state">Estado</string>
     <string name="settings_tile_agent">Agente</string>
     <string name="settings_tile_emoji">Emoji</string>
     <string name="settings_tile_letter">Letra</string>
     <string name="settings_tile_nothing">Nada</string>
     <string name="settings_tile_pictures">Imagens dos projetos</string>
-    <string name="settings_tile_pictures_about">A imagem do projeto vem antes do símbolo</string>
+    <string name="settings_tile_pictures_about">Usar a imagem do projeto se estiver disponível.</string>
     <string name="settings_tile_works">Comparando os dois temas</string>
     <string name="settings_tile_asks">Pede para executar um comando</string>
 </resources>

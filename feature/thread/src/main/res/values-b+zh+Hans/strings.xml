@@ -217,8 +217,11 @@
     <string name="thread_move_to">移到 %1$s</string>
     <string name="thread_forked_from_another_thread">从另一个会话分叉而来</string>
     <string name="thread_started_another_thread">启动了另一个会话</string>
-    <string name="thread_context_compaction_failed">上下文压缩失败。%1$s</string>
+    <string name="thread_context_compaction_failed">总结对话失败。%1$s</string>
     <string name="thread_tokens">%1$s，%2$s → %3$s token</string>
+    <string name="thread_summary_active">正在总结对话</string>
+    <string name="thread_summary_done">已总结对话</string>
+    <string name="thread_summary_spoken_counts">上下文的 token 数从 %1$s 变为 %2$s</string>
     <string name="thread_another_agent">另一个智能体</string>
     <string name="thread_the_handoff_to_failed">移交给 %1$s 失败</string>
     <string name="thread_handed_over_to">已移交给 %1$s</string>
@@ -253,8 +256,8 @@
     <string name="thread_woke_from_snooze">已从稍后处理中唤醒</string>
     <string name="thread_dismiss">忽略</string>
     <string name="thread_the_agent_made_a_home_screen">智能体创建了一个主屏幕小组件。此应用尚不支持显示。</string>
-    <string name="thread_compacting">正在压缩…</string>
-    <string name="thread_asked_to_compact_the_context">已请求压缩上下文</string>
+    <string name="thread_compacting">总结请求已排队</string>
+    <string name="thread_asked_to_compact_the_context">已请求总结对话</string>
     <string name="thread_new_session">全新上下文</string>
     <string name="thread_thread_moved_from">会话移自 %1$s</string>
     <string name="thread_thread_moved_from_another_computer">会话移自另一台电脑</string>

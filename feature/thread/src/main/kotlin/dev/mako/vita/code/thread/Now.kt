@@ -61,6 +61,7 @@ import dev.mako.vita.code.ui.strand.asks
 import dev.mako.vita.code.ui.strand.of
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
+import dev.mako.vita.protocol.FeedEntry
 import dev.mako.vita.protocol.FeedTurn
 import dev.mako.vita.protocol.ProgressLine
 import dev.mako.vita.protocol.SetupMode
@@ -68,6 +69,7 @@ import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.backgroundWorkTitle
 import dev.mako.vita.protocol.formatWorkDuration
+import dev.mako.vita.protocol.isCompactionActive
 import dev.mako.vita.protocol.label
 import dev.mako.vita.protocol.replyStart
 import dev.mako.vita.protocol.running
@@ -82,6 +84,7 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
     val smart = host.graph.smart
     val onTop = LocalOnTop.current && LocalTabShown.current
     val doing by remember(host) { derivedStateOf { view.value.doing } }
+    val summary by remember(view) { view.activeSummary() }
     val since by remember(host) { derivedStateOf { view.value.since } }
     val waits by remember(host) { derivedStateOf { view.value.waitsForUser } }
     val late by remember(host) { derivedStateOf { view.value.late } }
@@ -122,7 +125,11 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
         trouble != null -> NowLine(NowLine.Kind.Trouble, trouble)
         started != null && waits -> NowLine(NowLine.Kind.Waiting, ThreadWords.current.waitingForYou(), started, running)
         asked != null -> NowLine(NowLine.Kind.Waiting, asked, started, running)
-        started != null -> NowLine(NowLine.Kind.Working, brief(smart.progress(host.key, runId)?.at(plan?.position), steps?.plan?.current?.text ?: doing) ?: ThreadWords.current.thinking(), started, running)
+        started != null -> {
+            val text = summary ?: brief(smart.progress(host.key, runId)?.at(plan?.position), steps?.plan?.current?.text ?: doing)
+                ?: ThreadWords.current.thinking()
+            NowLine(NowLine.Kind.Working, text, started, running)
+        }
         background != null -> NowLine(NowLine.Kind.Working, background, null, running)
         running > 0 -> NowLine(NowLine.Kind.Working, many(R.plurals.thread_active_agents, running), null, running)
         else -> null
@@ -174,6 +181,28 @@ internal fun TellNow(host: ThreadHost, now: NowState, view: State<FeedView>, scr
         if (connected == null || !onTop || host.graph.prefs[DevicePrefs.nowIntroduced]) return@LaunchedEffect
         host.graph.prefs[DevicePrefs.nowIntroduced] = true
         host.navigator.toast(say(R.string.thread_find_it_in_now, connected), say(R.string.thread_show), onShow)
+    }
+}
+
+/** A summary has its own row. Look back past notifications and steers only as far as the current request. */
+private fun State<FeedView>.activeSummary(): State<String?> {
+    val label = say(R.string.thread_summary_active)
+    return derivedStateOf {
+        val feed = value
+        val run = feed.latest?.takeIf { feed.live && feed.working && it.unsettled }?.runId ?: return@derivedStateOf null
+        for (index in feed.lines.indices.reversed()) {
+            when (val line = feed.lines[index]) {
+                is Line.Turn -> break
+                is Line.Sent -> if (line.pending == null && line.message.startsTurn) break
+                is Line.Entry -> {
+                    val entry = line.entry
+                    if (entry is FeedEntry.Thinking) break
+                    if (entry is FeedEntry.Group && entry.runId == run && entry.single?.item?.isCompactionActive() == true) return@derivedStateOf label
+                }
+                else -> Unit
+            }
+        }
+        null
     }
 }
 
@@ -232,7 +261,8 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
     val doing by remember { derivedStateOf { view.value.doing } }
     val since by remember { derivedStateOf { view.value.since } }
     val runId by remember(view) { derivedStateOf { view.value.latest?.runId } }
-    val progress = if (since != null) host.graph.smart.progress(host.key, runId) else null
+    val summary by remember(view) { view.activeSummary() }
+    val progress = if (since != null && summary == null) host.graph.smart.progress(host.key, runId) else null
     val earlier = runId?.takeIf { progress != null }?.let { host.graph.smart.earlierProgress(host.key, it) }.orEmpty()
     val shell by host.parts.shell.collectAsStateWithLifecycle()
     val agents by host.parts.list.collectAsStateWithLifecycle()
@@ -272,7 +302,7 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
         val current = when {
             since == null || trouble != null -> null
             waits -> main.text
-            else -> latest?.current ?: step ?: doing ?: main?.text ?: ThreadWords.current.thinking()
+            else -> summary ?: latest?.current ?: step ?: doing ?: main?.text ?: ThreadWords.current.thinking()
         }
         if (current != null) {
             val history = if (progress != null && latest == null && !waits) {

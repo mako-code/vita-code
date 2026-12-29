@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -70,6 +71,7 @@ import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.ThreadControl
 import dev.mako.vita.protocol.formatDuration
+import dev.mako.vita.protocol.isCompactCommand
 import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.resetCredits
@@ -322,7 +324,8 @@ internal fun Modifier.noticeArea(reserveSetup: Boolean = false): Modifier {
 /** Everything there is to say above the message, in order of how much it matters. Usually nothing. */
 @Composable
 internal fun StatusLines(
-    facts: ThreadFacts,
+    control: ThreadControl,
+    compactTokens: Long?,
     draft: Draft,
     editing: Boolean,
     advisory: CatalogProvider.Advisory?,
@@ -348,7 +351,6 @@ internal fun StatusLines(
     onDismissRefusal: () -> Unit = {},
 ) {
     val colors = Vita.colors
-    val control = facts.control
     val queued = control.queue.size
     Column(Modifier.noticeArea()) {
         permission?.let { StatusLine(it) }
@@ -392,8 +394,11 @@ internal fun StatusLines(
         if (unsent > 0 && !online) StatusLine(pluralStringResource(R.plurals.composer_messages_are_sent_once_is_back, unsent, unsent, machine))
         if (draft.freshSession) StatusLine(stringResource(R.string.composer_your_next_message_starts_a_fresh_session), stringResource(R.string.composer_keep_it), colors.ink) { draft.freshSession = false }
         // It only matters to somebody who writes. Whoever just reads is not asked.
-        AnimatedVisibility(writes && !draft.freshSession && facts.compactTokens != null && !editing, enter = expandVertically(Springs.spatial(), Alignment.Bottom) + fadeIn(Springs.settle()), exit = shrinkVertically(Springs.spatial(), Alignment.Bottom) + fadeOut(Springs.quick())) {
-            ContextChoice(tokens(facts.compactTokens ?: 0), keepsAll) { if (it != keepsAll) onKeepAll() }
+        if (compactTokens != null) {
+            val manualCompact by remember(draft) { derivedStateOf { isCompactCommand(draft.string) } }
+            AnimatedVisibility(writes && !draft.freshSession && !editing && !manualCompact, enter = expandVertically(Springs.spatial(), Alignment.Bottom) + fadeIn(Springs.settle()), exit = shrinkVertically(Springs.spatial(), Alignment.Bottom) + fadeOut(Springs.quick())) {
+                ContextChoice(tokens(compactTokens), keepsAll) { if (it != keepsAll) onKeepAll() }
+            }
         }
     }
 }

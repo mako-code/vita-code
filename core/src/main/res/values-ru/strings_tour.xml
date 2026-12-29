@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Проверка команды</string>
     <string name="core_tour_answer_line">Разрешите или отклоните выполнение команды на главном экране.</string>
     <string name="core_tour_send">Улучшение запроса</string>
-    <string name="core_tour_send_line">Удерживайте кнопку отправки, чтобы проверить новую версию текста перед отправкой.</string>
+    <string name="core_tour_send_line">Удерживайте стрелку отправки, чтобы улучшить текст. Этот пример не расходует токены.</string>
     <string name="core_tour_push">Смена чата</string>
     <string name="core_tour_push_line">Смахните заголовок в сторону, чтобы открыть другой активный чат или чат, где ждут вашего ответа.</string>
     <string name="core_tour_model">Смена модели</string>
@@ -17,4 +17,11 @@
     <string name="core_tour_leave">Закончить обзор</string>
     <string name="core_tour_next">Далее</string>
     <string name="core_tour_done">Готово</string>
+    <string name="core_tour_follow">Отправить ещё одно сообщение</string>
+    <string name="core_tour_steer_line">Отправьте сообщение во время работы агента, чтобы изменить текущую задачу.</string>
+    <string name="core_tour_queue_line">Отправьте сообщение сейчас. Агент получит его по завершении текущей задачи.</string>
+    <string name="core_tour_polish_off">Удерживайте стрелку отправки, чтобы попробовать. Для своих чатов включите улучшение текста в разделе Настройки → Помощники.</string>
+    <string name="core_tour_polished">Сообщение не отправлено. Отредактируйте черновик или отмените правки.</string>
+    <string name="core_tour_try">Попробовать</string>
+    <string name="core_tour_restore">Отменить правки</string>
 </resources>

@@ -7,8 +7,38 @@ import androidx.compose.runtime.setValue
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.Prefs
 import dev.mako.vita.code.data.pref
+import dev.mako.vita.code.settings.PhoneSection
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+/** Notifications come first. The review remembers which section opened it, even while editing. */
+@Serializable
+internal data class SetupPosition(
+    /** Null is the Android permission step. It has its own consent controls. */
+    val section: PhoneSection? = null,
+    private val reviewFrom: PhoneSection? = null,
+) : java.io.Serializable {
+    val reviewing get() = section == PhoneSection.Review
+    val editing get() = !reviewing && reviewFrom != null
+
+    fun review() = SetupPosition(PhoneSection.Review, reviewFrom ?: section)
+
+    fun edit(page: PhoneSection?) = copy(section = page)
+
+    fun back(): SetupPosition? = when {
+        editing -> review()
+        reviewing -> SetupPosition(reviewFrom ?: PhoneSection.Helpers)
+        section == null -> null
+        else -> SetupPosition(PhoneSection.entries.getOrNull(section.ordinal - 1))
+    }
+
+    fun next(): SetupPosition = when {
+        editing || section == PhoneSection.Helpers -> review()
+        reviewing -> this
+        section == null -> SetupPosition(PhoneSection.Appearance)
+        else -> SetupPosition(PhoneSection.entries[section.ordinal + 1])
+    }
+}
 
 /** How far somebody has come with their first start. Kept, so that an app Android ended goes on where it was. */
 @Serializable
@@ -17,13 +47,17 @@ enum class Step {
     /** Looking around among the examples. */
     @SerialName("look") Look,
     @SerialName("connect") Connect,
-    @SerialName("notices") Notices,
+    /** Keep the existing on-disk name for upgrades interrupted at the notification step. */
+    @SerialName("notices") Setup,
     @SerialName("done") Done,
 }
 
 object FirstPrefs {
     /** Null until the app has run once with this in it. */
     val step = pref<Step?>("firstStep", null)
+
+    // Persist only the first-run position. Replaying from Settings is a separate, temporary visit.
+    internal val setup = pref<SetupPosition?>("firstPhoneSetup", null)
 
     /** Whether the tour was taken or turned down. It is offered once. */
     val tourGone = pref("tourOffered", false)
@@ -35,14 +69,11 @@ enum class FirstPage {
     Start,
     /** The moment the first computer is there. */
     Met,
-    Notices,
+    Setup,
     App,
 }
 
-/**
- * Leads from the first start to Home. [begin] and [computers] say what is true, and [page] follows from it. Whoever has
- * a computer already sees none of it, and nobody sees any of it twice.
- */
+/** Restores setup after pairing. Previously configured phones go straight to Home. */
 @Stable
 class FirstStart(private val prefs: Prefs, some: Boolean) {
     /** The first start is still going on. */
@@ -53,13 +84,24 @@ class FirstStart(private val prefs: Prefs, some: Boolean) {
         when {
             !some -> FirstPage.Start
             step == Step.Done -> FirstPage.App
-            // Ended between the moment a computer was there and the question after it.
-            else -> FirstPage.Notices
+            else -> FirstPage.Setup
         },
     )
         private set
 
-    init { go(step) }
+    internal var setup by mutableStateOf(
+        prefs[FirstPrefs.setup]?.takeIf { step == Step.Setup }
+            ?: SetupPosition(if (prefs[AlertPrefs.alerts]) PhoneSection.Appearance else null),
+    )
+        private set
+
+    init { go(if (page == FirstPage.Setup) Step.Setup else step) }
+
+    internal fun show(next: SetupPosition) {
+        if (page != FirstPage.Setup || setup == next) return
+        setup = next
+        prefs[FirstPrefs.setup] = next
+    }
 
     private fun go(next: Step) {
         step = next
@@ -76,19 +118,19 @@ class FirstStart(private val prefs: Prefs, some: Boolean) {
             page != FirstPage.Start -> Unit
             // Read anew, since somebody who has been through it only connects another one.
             prefs[FirstPrefs.step] == Step.Done -> { step = Step.Done; page = FirstPage.App }
-            else -> { page = FirstPage.Met; go(Step.Notices) }
+            else -> { page = FirstPage.Met; go(Step.Setup) }
         }
     }
 
-    /** The moment is over. The question is left out for whoever has answered it before. */
+    /** The connection animation may finish after a disconnect. Never move past pairing in that case. */
     fun met() {
-        if (page != FirstPage.Met) return
-        if (prefs[AlertPrefs.alerts]) done() else page = FirstPage.Notices
+        if (page == FirstPage.Met) page = FirstPage.Setup
     }
 
-    /** Asked once, whatever the answer was. */
     fun done() {
+        if (page != FirstPage.Setup) return
         go(Step.Done)
+        prefs[FirstPrefs.setup] = null
         page = FirstPage.App
     }
 }

@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Granska ett kommando</string>
     <string name="core_tour_answer_line">Tillåt eller neka kommandot direkt på startskärmen.</string>
     <string name="core_tour_send">Förbättra en prompt</string>
-    <string name="core_tour_send_line">Håll inne Skicka för att granska en omarbetad text innan du skickar den.</string>
+    <string name="core_tour_send_line">Håll ned skicka-pilen för att förbättra utkastet. Exemplet använder inga token.</string>
     <string name="core_tour_push">Byt chatt</string>
     <string name="core_tour_push_line">Svep över rubriken för att öppna en annan aktiv chatt eller en som väntar på ditt svar.</string>
     <string name="core_tour_model">Byt modell</string>
@@ -17,4 +17,11 @@
     <string name="core_tour_leave">Avsluta turen</string>
     <string name="core_tour_next">Nästa</string>
     <string name="core_tour_done">Klar</string>
+    <string name="core_tour_follow">Skicka ett till meddelande</string>
+    <string name="core_tour_steer_line">Skicka ett meddelande medan agenten arbetar för att ändra uppgiften.</string>
+    <string name="core_tour_queue_line">Skicka ett meddelande nu så hamnar det i kön tills uppgiften är klar.</string>
+    <string name="core_tour_polish_off">Håll ned skicka-pilen för att prova. För dina chattar kan du aktivera funktionen under Inställningar → Hjälpare.</string>
+    <string name="core_tour_polished">Inget har skickats. Redigera utkastet eller ångra ändringarna.</string>
+    <string name="core_tour_try">Prova</string>
+    <string name="core_tour_restore">Ångra ändringar</string>
 </resources>

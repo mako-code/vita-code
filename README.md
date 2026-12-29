@@ -15,7 +15,7 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 ## What you can do
 
 - **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Read saved conversations and queue messages while offline.
-- **Gallery** · Tap the picture icon beside the Home heading to see pictures across chats. It moves to the search bar as you scroll. The same icon in a chat shows just that conversation. Compare pictures, check older chats or jump back to the original message.
+- **Gallery** · Choose **Gallery** from the navigation menu to browse pictures across chats. The picture icon in a chat shows only that conversation. Compare pictures, check older chats or jump back to the original message.
 - **Sharing** · Send text, pictures and files from other apps to a thread.
 - **Code review** · Browse files and diffs, comment on lines, see what changed since your last review, review pull requests and follow issues.
 - **Tools** · Open a terminal on your computer, preview local web pages and check the usage limits of your accounts.
@@ -30,7 +30,22 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 
 ## Install
 
-Vita Code requires Android 12 or later. Choose **Try a sample workspace** to explore the app offline, or connect a computer running T3 Code to work on your projects.
+Vita Code requires Android 12 or later. Choose **Connect a computer** on the welcome screen. Your paired computers supply your projects, accounts, models and other T3 Code settings. To explore offline, choose **Try a sample workspace**. Changes in the sample stay there.
+
+In T3 Code on your computer, open **Settings → Sharing & access → Create link**. Scan the QR code, paste the link, choose a QR image or enter the address and pairing code. Check the destination before tapping **Connect**. You can also sign in with T3 Connect.
+
+After pairing, choose which notifications to receive and set quiet hours, or tap **Not now**. Then choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. Your choices save on this phone as you go. Tap **Review** to jump to the end and edit individual choices.
+
+The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
+
+To revisit your current preferences and notifications, open **Settings → About → Getting started → Replay onboarding**. Choose **Chat tour** to practice reviewing commands, polishing a draft, sending a follow-up and changing models. Try **Undo rewrite** to get your original draft back. The tour works offline, uses no tokens and leaves your paired computers and drafts in place.
+
+<details>
+<summary>Preview the setup screens</summary>
+
+![Wave and pet selection, chat preview and editable preferences in Vita Code](docs/images/setup.png)
+
+</details>
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.
@@ -59,7 +74,9 @@ When your computer is signed in to GitHub.com, choose **Add project → GitHub**
 
 ### Read and revisit a chat
 
-Agent replies appear in bubbles on the left. In **Settings → Chat → Reading**, you can switch off **Chat bubbles** or change **Vibrate while an answer arrives** independently. Opening an existing conversation stays quiet.
+In **Settings → Chat → Reading**, choose a color for your messages and another for agent replies. **Match wave** follows your wave as it changes. **Custom** keeps a fixed color from a swatch, the color controls or a six-digit hex code. **Neutral** uses the phone theme. Turning off **Chat bubbles** leaves agent replies as plain text and keeps your own color.
+
+**Vibrate while an answer arrives** works independently of bubble colors. Opening an existing conversation stays quiet.
 
 Use the menu on a request or reply to bookmark it. Once you have a bookmark, open **Bookmarks** from the chat menu to jump back to it. Bookmarks stay on this device. On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
 

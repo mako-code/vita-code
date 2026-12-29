@@ -3,7 +3,6 @@ package dev.mako.vita.code.thread
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
@@ -51,6 +50,7 @@ import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
+import dev.mako.vita.code.ui.theme.BubblePaint
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.thread.changedLines
 import dev.mako.vita.protocol.ArtifactTemplate
@@ -68,7 +68,7 @@ import kotlinx.serialization.json.putJsonObject
 /** Above the first line of an answer. */
 internal val AnswerTop = 12.dp
 
-internal data class ReplyStyle(val quiet: Boolean = false, val close: Boolean = false, val large: Boolean = false)
+internal data class ReplyStyle(val paint: BubblePaint? = null, val close: Boolean = false, val large: Boolean = false)
 internal val LocalReplyStyle = compositionLocalOf { ReplyStyle() }
 internal val LocalChatBubbles = compositionLocalOf { true }
 
@@ -103,7 +103,7 @@ internal fun BlockRow(host: ThreadHost, links: ThreadLinks, line: Line.Block, fo
     val fit = bubble && edges == AnswerEdges.Single && line.block is MdBlock.Paragraph && line.block.place == MdPlace()
     var words by remember(line.key) { mutableStateOf<TextLayoutResult?>(null) }
     val colors = Vita.colors
-    val ground = if (bubble && style.quiet) colors.raised else if (bubble) colors.mint.copy(alpha = 0.095f).compositeOver(colors.ground) else colors.ground
+    val ground = if (bubble) style.paint?.reply ?: colors.raised else colors.ground
     val last = LocalLastWords.current?.takeIf { line.block is MdBlock.Paragraph && line.block.place == MdPlace() }
     val surface = if (!bubble) place.padding(horizontal = 24.dp).padding(top = if (line.first) topSpace else 0.dp)
     else place.padding(start = 10.dp, end = 22.dp, top = if (edges.top) 6.dp else 0.dp)

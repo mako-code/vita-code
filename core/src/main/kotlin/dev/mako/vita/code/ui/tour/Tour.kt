@@ -26,7 +26,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 /** What the tour shows, in its order. */
-enum class TourSpot { Bar, Thread, Answer, Send, Push, Model }
+enum class TourSpot {
+    Bar, Thread, Answer, Polish, Send, Push, Model;
+
+    /** Two lessons share one composer. Keep the same spotlight and accessibility target. */
+    internal val target get() = if (this == Polish) Send else this
+}
 
 /** The tour while it runs: what it shows now, and where that is on the screen. */
 @Stable
@@ -39,6 +44,10 @@ class Tour(first: TourSpot = TourSpot.entries.first()) {
 
     /** The person tries out what they opened. The light goes and the card is only its buttons, at the top, so that Next is always there. */
     var aside by mutableStateOf(false)
+
+    /** Only the sample composer registers this. The card offers the same action as holding Send. */
+    class Rewrite(val undo: Boolean, val perform: () -> Unit)
+    var rewrite by mutableStateOf<Rewrite?>(null)
 
     /** What is lit has to stand between these two, below the clock and above the card, in pixels of the window. */
     internal var head = 0f
@@ -56,7 +65,7 @@ class Tour(first: TourSpot = TourSpot.entries.first()) {
     internal fun keep(): Rect? = if (spot == TourSpot.Model) of(TourSpot.Send)?.at else null
 
     /** What is lit now. Of several rows the highest counts, and what makes up the bar counts together. */
-    internal fun lit(): Lit? = of(spot)
+    internal fun lit(): Lit? = of(spot.target)
 
     private fun of(spot: TourSpot): Lit? {
         moves
@@ -78,7 +87,7 @@ class Tour(first: TourSpot = TourSpot.entries.first()) {
 
     internal fun add(node: SpotNode) { nodes += node; moves++ }
     internal fun drop(node: SpotNode) { nodes -= node; moves++ }
-    internal fun moved(node: SpotNode) { if (node.spot == spot || node.spot == TourSpot.Send) moves++ }
+    internal fun moved(node: SpotNode) { if (node.spot == spot.target || node.spot == TourSpot.Send) moves++ }
 }
 
 /** What a light looks like on what it lies on: how far inside of its edges it ends, and how round it is there. */
@@ -118,7 +127,7 @@ fun TourReaches(spot: TourSpot, list: LazyListState, index: () -> Int) {
 @Composable
 fun Modifier.tourAccess(first: TourSpot? = null, second: TourSpot? = null, name: String? = null): Modifier {
     val tour = LocalTour.current ?: return this
-    if (tour.aside || tour.spot == first || tour.spot == second) return this
+    if (tour.aside || tour.spot.target == first || tour.spot.target == second) return this
     return focusProperties { canFocus = false }.clearAndSetSemantics { if (name != null) contentDescription = name }
 }
 
@@ -130,7 +139,7 @@ fun Modifier.tourSpot(spot: TourSpot, shape: LightShape = LightShape.Pill): Modi
     // The model chip is inside the message box. The header keeps the thread name even when dimmed.
     return when (spot) {
         TourSpot.Bar, TourSpot.Answer, TourSpot.Thread -> lit.tourAccess(spot)
-        TourSpot.Send, TourSpot.Model -> lit.tourAccess(TourSpot.Send, TourSpot.Model)
+        TourSpot.Polish, TourSpot.Send, TourSpot.Model -> lit.tourAccess(TourSpot.Send, TourSpot.Model)
         TourSpot.Push -> lit
     }
 }

@@ -88,9 +88,9 @@
     <!-- The app speaks the language of the phone -->
     <string name="settings_language_phone">As the phone</string>
     <!-- The bar at the bottom opens into the places of the app -->
-    <string name="settings_places">Places in the bar</string>
+    <string name="settings_places">Navigation bar</string>
     <string name="settings_places_detail">Home and Settings always stay.</string>
-    <string name="settings_places_all">Show all places</string>
+    <string name="settings_places_all">Show all tabs</string>
     <string name="settings_code_and_terminal">Code and terminal</string>
     <string name="settings_fast_copies">Fast copies for agents</string>
     <string name="settings_shorten">Shorten long threads ahead of time</string>
@@ -115,6 +115,9 @@
         <item quantity="one">%1$d computer</item>
         <item quantity="other">All %1$d computers</item>
     </plurals>
-    <string name="settings_tour">Tour</string>
+    <string name="settings_getting_started">Getting started</string>
+    <string name="settings_onboarding">Replay onboarding</string>
+    <string name="settings_onboarding_detail">Change your phone preferences and notifications without pairing again.</string>
+    <string name="settings_tour">Chat tour</string>
     <string name="settings_tour_detail">Try chat gestures, command approvals and model selection.</string>
 </resources>

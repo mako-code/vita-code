@@ -69,13 +69,14 @@ class FirstWalkTest {
     @Test
     fun `from the film to Home and through the tour, in one go`() = workday().takesCode().use { mac ->
         with(Phone(fresh = true, film = true)) {
-            // The film runs, a touch leads to its end, and its words are not for the ear.
+            // Welcome controls become available after the animation or a tap to skip.
             turn(300)
             assertTrue(graph.prefs[FilmPrefs.seen])
+            assertFalse(word(R.string.first_connect) in spoken())
             val now = SystemClock.uptimeMillis()
             for (what in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(now, now, what, 500f, 700f, 0).let { activity.dispatchTouchEvent(it); it.recycle() }
             turn(1_000); welcomed()
-            assertFalse(hears(word(R.string.film_there)))
+            assertTrue(word(R.string.first_connect) in spoken())
 
             tap(word(R.string.first_connect)); scans()
             // Everything that adds a computer is one touch away.
@@ -88,7 +89,10 @@ class FirstWalkTest {
             tap(word(SettingsR.string.settings_pair_connect), wait = 0)
             until("the computer") { hears(word(R.string.first_met, StandInMac.Label)) }
             until("the question, by itself") { hears(word(R.string.first_notices)) }
-            tap(word(R.string.first_not_now), wait = 0)
+            tap(word(R.string.first_not_now), wait = 700)
+            assertTrue(hears("Appearance") && !hears("Enable notifications"))
+            tap(word(R.string.first_review_short), wait = 700)
+            tap(word(R.string.first_finish), wait = 0)
             until("Home") {
                 assertFalse("it is connected already: ${words()}", sees(word(HomeR.string.home_headline_connecting)))
                 on("Home") && hears(word(R.string.first_tour_take))
@@ -97,11 +101,11 @@ class FirstWalkTest {
             assertFalse(graph.prefs[AlertPrefs.alerts])
 
             tap(word(R.string.first_tour_take), wait = 600)
-            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_push, CoreR.string.core_tour_model).map { word(it) }
+            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model).map { word(it) }
             titles.forEachIndexed { at, title ->
-                until("card ${at + 1}") { hears(title) && hears(word(CoreR.string.core_tour_count, at + 1, 6)) }
+                until("card ${at + 1}") { hears(title) && hears(word(CoreR.string.core_tour_count, at + 1, titles.size)) }
                 assertEquals("one card at a time: ${spoken()}", 1, titles.count { hears(it) })
-                tap(word(if (at == 5) CoreR.string.core_tour_done else CoreR.string.core_tour_next), wait = 700)
+                tap(word(if (at == titles.lastIndex) CoreR.string.core_tour_done else CoreR.string.core_tour_next), wait = 700)
             }
             until("one's own Home") { on("Home") && !hears(word(R.string.first_examples)) }
             assertFalse("offered once", hears(word(R.string.first_tour_take)))
@@ -152,9 +156,30 @@ class FirstWalkTest {
             steady("connected") { hears(word(R.string.first_notices)) }
             steady("the question", ends = some(40))
             tap(word(R.string.first_not_now), wait = 0)
+            steady("phone settings", ends = some(45))
+            tap(word(R.string.first_review_short), wait = 0)
+            steady("review", ends = some(45))
+            tap(word(R.string.first_finish), wait = 0)
             steady("Home", ends = some(20))
             until("Home") { on("Home") }
             end()
+        }
+    }
+
+    @Test fun `a previous camera grant never starts a scan when choosing another method`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.CAMERA)
+        with(Phone(fresh = true)) {
+            try {
+                welcomed()
+                tap(word(R.string.first_connect), wait = 800)
+                scans()
+                assertTrue(hears(word(SettingsR.string.settings_pair_use_camera)))
+                assertFalse(hears(word(SettingsR.string.settings_pair_stop)))
+                tap(word(SettingsR.string.settings_pair_type), wait = 700)
+                assertTrue(hears(word(SettingsR.string.settings_pair_address)))
+                back(800)
+                assertTrue(hears(word(SettingsR.string.settings_pair_use_camera)))
+            } finally { end() }
         }
     }
 
@@ -222,11 +247,15 @@ class FirstWalkTest {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(word(R.string.first_notices_on), wait = 0)
             until("what was chosen stays") { graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.onlyWhenNeeded] }
+            until("phone setup") { hears("Appearance") }
+            turn(700)
+            tap(word(R.string.first_review_short), wait = 700)
+            tap(word(R.string.first_finish), wait = 0)
             until("Home") { on("Home") && hears(word(R.string.first_tour_take)) }
             tap(word(R.string.first_tour_take), wait = 700)
             repeat(2) { tap(word(CoreR.string.core_tour_next), wait = 700) }
             kill()
-            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 6)) && hears(word(CoreR.string.core_tour_answer)) }
+            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 7)) && hears(word(CoreR.string.core_tour_answer)) }
             tap(word(CoreR.string.core_tour_leave), wait = 900)
             kill(); turn(700)
             assertFalse("left is left", hears(word(CoreR.string.core_tour_leave)))

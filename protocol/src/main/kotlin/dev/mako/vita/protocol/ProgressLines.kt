@@ -67,13 +67,16 @@ object ProgressLines {
     fun clock(ms: Long): String = (ms / 1000).coerceAtLeast(0).let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
 
     /** What the user asked for in [runId]. Empty when the server left it out. */
-    fun request(state: ThreadState, runId: String): String =
-        state.items.asSequence().filter { it.runId == runId && it.type == "user_message" }.minByOrNull { it.ordinal }?.text?.trim().orEmpty()
+    fun request(state: ThreadState, runId: String): String {
+        val owner = state.thread["id"].str()
+        return state.items.asSequence().filter { it.runId == runId && it.type == "user_message" && (owner == null || it.threadId == owner) }
+            .minByOrNull { it.ordinal }?.text?.trim().orEmpty()
+    }
 
     /** The part of this turn that can reach the helper. Reserve the tail for its newest thought. */
     fun log(state: ThreadState, runId: String): List<String> {
         val start = state.runs.find { it.id == runId }?.startedAt
-        val items = inOrder(state.items, runId)
+        val items = inOrder(state.items, runId, state.thread["id"].str())
         val lines = ArrayDeque<String>()
         val thought = items.lastOrNull { it.runId == runId && it.type == "reasoning" && !it.text.isNullOrBlank() }?.text
         if (thought != null) lines.addFirst("thinking: \"${oneLine(thought.helperTail(320), 320)}\"")
@@ -92,11 +95,14 @@ object ProgressLines {
     }
 
     /** Borrow the existing list in the common case. A replay can deliver older items out of order. */
-    private fun inOrder(items: List<TurnItem>, runId: String): List<TurnItem> {
+    private fun inOrder(items: List<TurnItem>, runId: String, owner: String?): List<TurnItem> {
         var last = Long.MIN_VALUE
         for (item in items) {
             if (item.runId != runId) continue
-            if (item.ordinal < last) return items.filter { it.runId == runId }.sortedBy { it.ordinal }
+            // A snapshot can include inherited activity. A run ID alone does not establish ownership.
+            if (item.ordinal < last || owner != null && item.threadId != owner) {
+                return items.filter { it.runId == runId && (owner == null || it.threadId == owner) }.sortedBy { it.ordinal }
+            }
             last = item.ordinal
         }
         return items

@@ -1,39 +1,26 @@
 package dev.mako.vita.code
 
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Picture
-import android.net.Uri
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
+import dev.mako.vita.code.composer.R as ComposerR
+import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.core.R as CoreR
-import dev.mako.vita.code.first.FilmPage
-import dev.mako.vita.code.first.FirstLight
-import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.testing.StandInMac
-import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
-import dev.mako.vita.code.ui.theme.VitaTheme
+import dev.mako.vita.code.ui.tour.TourSpot
 import mockwebserver3.MockResponse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -44,10 +31,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Duration
-import java.util.Locale
 
 /**
- * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, connecting, the question and the
+ * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, connecting, alerts, preferences and the
  * tour in one piece. VITA_FILM says how many pictures a second. Every picture is one frame of the app, so the film is as
  * smooth as the app is drawn and not as fast as this computer is.
  */
@@ -105,22 +91,75 @@ abstract class FirstPictures {
 
     protected fun film(name: String, light: Boolean) {
         assumeTrue(rate != null && System.getenv("VITA_PICTURES") != null)
-        (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
+        val app = RuntimeEnvironment.getApplication() as VitaApp
+        app.graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
+        // The JVM has no Android permission dialog. Consent is tested separately in FirstBugsTest.
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         val mac = workday().apply { pages["/oauth/token"] = { MockResponse(body = """{"access_token":"t","token_type":"Bearer","expires_in":3600}""") } }
         shadowOf(RuntimeEnvironment.getApplication().packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY, true)
         with(Phone(fresh = true, film = true)) {
             org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
             fun word(id: Int) = activity.getString(id)
             with(Camera(this, name)) {
+                fun choose(chapter: String, id: Int, seconds: Double = 1.8) {
+                    scene(chapter)
+                    tap(word(id), wait = 0)
+                    roll(seconds)
+                }
                 scene("film"); roll(11.6)
                 scene("connect"); tap(word(R.string.first_connect), wait = 0); roll(3.2)
                 scene("read"); clip("${mac.url}/pair#token=GOODCODE"); tap(word(SettingsR.string.settings_pair_paste), wait = 0); roll(1.8)
                 scene("connecting"); tap(word(SettingsR.string.settings_pair_connect), wait = 0); until { hears(activity.getString(R.string.first_met, StandInMac.Label)) }
                 scene("met"); until { hears(word(R.string.first_notices)) }
-                scene("notices"); roll(3.0)
-                scene("home"); tap(word(R.string.first_not_now), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
+                scene("notices"); roll(2.4)
+                choose("session", ConnectR.string.connect_main_session)
+                choose("appearance", R.string.first_notices_on, 2.4)
+                choose("theme", if (light) SettingsR.string.settings_mode_dark else SettingsR.string.settings_mode_light)
+                choose("theme back", if (light) SettingsR.string.settings_mode_light else SettingsR.string.settings_mode_dark, 1.2)
+                choose("style", CoreR.string.core_tour_next)
+                choose("wave", SettingsR.string.settings_wave_orchid, 1.4)
+                scene("pet"); tap(Pet.Kelp.title, wait = 0); roll(1.6)
+                choose("navigation", CoreR.string.core_tour_next, 2.2)
+                choose("gallery", CoreR.string.core_gallery, 1.4)
+                choose("chat", CoreR.string.core_tour_next)
+                choose("reply", SettingsR.string.settings_sample_play, 2.6)
+                choose("sent color", SettingsR.string.settings_sent_color, 1.0)
+                choose("custom color", SettingsR.string.settings_bubble_custom, 1.0)
+                choose("tide", SettingsR.string.settings_wave_tide, 1.7)
+                choose("close color", SettingsR.string.settings_sent_color, 1.0)
+                choose("bubbles", SettingsR.string.settings_chat_bubbles)
+                choose("writing", CoreR.string.core_tour_next)
+                choose("queue", SettingsR.string.settings_queue)
+                choose("helpers", CoreR.string.core_tour_next, 2.4)
+                choose("helpers off", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("helpers on", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("review", R.string.first_review_short, 3.0)
+                choose("edit", SettingsR.string.settings_page_chat, 1.2)
+                choose("restore bubbles", SettingsR.string.settings_chat_bubbles, 1.4)
+                choose("confirm", SettingsR.string.settings_done, 2.0)
+                scene("home"); tap(word(R.string.first_finish), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
                 scene("tour"); tap(word(R.string.first_tour_take), wait = 0); until { hears(word(CoreR.string.core_tour_bar)) }; roll(3.0)
-                for (step in 2..6) { scene("tour $step"); tap(word(CoreR.string.core_tour_next), wait = 0); roll(3.0) }
+                for (spot in TourSpot.entries.drop(1)) {
+                    choose("tour ${spot.ordinal + 1}", CoreR.string.core_tour_next, 3.0)
+                    when (spot) {
+                        TourSpot.Answer -> choose("approve", ComposerR.string.composer_allow_once, 3.2)
+                        TourSpot.Polish -> {
+                            choose("try polish", CoreR.string.core_tour_try, 2.4)
+                            until { hears(word(CoreR.string.core_tour_restore)) }
+                            roll(3.0)
+                            choose("undo", CoreR.string.core_tour_restore, 2.0)
+                            check(hears(word(R.string.first_ex_rough)))
+                        }
+                        TourSpot.Model -> {
+                            scene("picker")
+                            tap(spoken().last { it.startsWith(word(ComposerR.string.composer_model_3)) }, wait = 0)
+                            roll(3.0)
+                            back(0)
+                            roll(1.0)
+                        }
+                        else -> Unit
+                    }
+                }
                 scene("end"); tap(word(CoreR.string.core_tour_done), wait = 0); roll(2.0); develop()
             }
             end()
@@ -157,9 +196,15 @@ abstract class FirstPictures {
             tap(word(SettingsR.string.settings_pair_connect), wait = 0)
             until("the computer") { hears(activity.getString(R.string.first_met, StandInMac.Label)) }; turn(700); shot("$name-6-met")
             until("the question") { hears(word(R.string.first_notices)) }; turn(1_600); shot("$name-7-notices")
-            tap(word(R.string.first_not_now), wait = 1_500); shot("$name-8-home")
+            tap(word(R.string.first_not_now), wait = 900)
+            repeat(6) { step ->
+                shot("$name-preferences-${step + 1}")
+                tap(word(if (step == 5) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
+            }
+            shot("$name-review")
+            tap(word(R.string.first_finish), wait = 1_500); shot("$name-8-home")
             tap(word(R.string.first_tour_take), wait = 600); until("the tour") { hears(word(CoreR.string.core_tour_bar)) }; turn(1_800); shot("$name-tour-1")
-            for (step in 2..6) { tap(word(CoreR.string.core_tour_next), wait = 2_000); shot("$name-tour-$step") }
+            for (step in 2..TourSpot.entries.size) { tap(word(CoreR.string.core_tour_next), wait = 2_000); shot("$name-tour-$step") }
             end()
         }
         mac.close()
@@ -186,34 +231,4 @@ class FirstStillPictures : FirstPictures() {
 class FirstFilms : FirstPictures() {
     @Test @Config(sdk = [33], qualifiers = "w412dp-h915dp-420dpi") fun dark() = film("first-dark", light = false)
     @Test @Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi") fun light() = film("first-light", light = true)
-}
-
-/** The two lines of the film in every language, on a usual phone and on a narrow one. */
-@RunWith(PicturesOnRequest::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class FilmTitlePictures {
-    private fun titles(name: String) {
-        assumeTrue(System.getenv("VITA_FILM") == null && System.getenv("VITA_PICTURES") != null)
-        with(Phone()) {
-            var shown by mutableStateOf("en" to 3.2f)
-            (activity as ComponentActivity).setContent {
-                CompositionLocalProvider(LocalGraph provides graph) {
-                    VitaTheme(graph.prefs) {
-                        val (language, at) = shown
-                        val there = remember(language) { activity.createConfigurationContext(Configuration(activity.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }) }
-                        CompositionLocalProvider(LocalResources provides there.resources, LocalConfiguration provides there.resources.configuration) {
-                            key(shown) { FilmPage(remember { FirstLight(FilmClock(plays = true).apply { put(at) }, still = true) }, "", {}) }
-                        }
-                    }
-                }
-            }
-            for (language in listOf("en", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "sv", "zh-Hans")) for ((which, at) in listOf("a" to 3.2f, "b" to 8.0f)) {
-                shown = language to at; turn(40); shot("title-$name-$language-$which")
-            }
-            end()
-        }
-    }
-
-    @Test @Config(sdk = [33], qualifiers = "w411dp-h891dp-420dpi") fun usual() = titles("411")
-    @Test @Config(sdk = [34], qualifiers = "w320dp-h640dp-xhdpi") fun narrow() = titles("320")
 }

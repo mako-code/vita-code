@@ -244,9 +244,12 @@
     <string name="thread_move_to">Move to %1$s</string>
     <string name="thread_forked_from_another_thread">Forked from another thread</string>
     <string name="thread_started_another_thread">Started another thread</string>
-    <string name="thread_context_compaction_failed">Context compaction failed. %1$s</string>
+    <string name="thread_context_compaction_failed">Summary failed. %1$s</string>
     <!-- A sentence about compacting, then how long the memory was before and after. -->
     <string name="thread_tokens">%1$s, %2$s → %3$s tokens</string>
+    <string name="thread_summary_active">Summarizing chat</string>
+    <string name="thread_summary_done">Chat summarized</string>
+    <string name="thread_summary_spoken_counts">Context changed from %1$s to %2$s tokens</string>
     <string name="thread_another_agent">another agent</string>
     <!-- The placeholder is a model. -->
     <string name="thread_the_handoff_to_failed">The handoff to %1$s failed</string>
@@ -290,8 +293,8 @@
     <string name="thread_woke_from_snooze">Woke from snooze</string>
     <string name="thread_dismiss">Dismiss</string>
     <string name="thread_the_agent_made_a_home_screen">The agent made a home screen widget. This app can’t show those yet.</string>
-    <string name="thread_compacting">Compacting…</string>
-    <string name="thread_asked_to_compact_the_context">Asked to compact the context</string>
+    <string name="thread_compacting">Summary queued</string>
+    <string name="thread_asked_to_compact_the_context">Summary requested</string>
     <string name="thread_new_session">New session</string>
     <string name="thread_thread_moved_from">Thread moved from %1$s</string>
     <string name="thread_thread_moved_from_another_computer">Thread moved from another computer</string>

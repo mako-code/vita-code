@@ -38,7 +38,7 @@ class FirstStartTest {
     private fun Phone.welcomed() = until("the welcome") { hears(activity.getString(R.string.first_welcome_about)) }
 
     @Test
-    fun `welcome, connect, one question, Home, and the offer of the tour once`() = workday().takesCode().use { mac ->
+    fun `welcome, connect, notifications, preferences, Home and the tour once`() = workday().takesCode().use { mac ->
         with(Phone(fresh = true)) {
             welcomed(); turn(900); shot("1-welcome")
             assertTrue("the welcome identifies the app and its server", hears("Vita Code") && hears("T3 Code") && hears("Android"))
@@ -54,7 +54,11 @@ class FirstStartTest {
             until("the moment it is there") { hears("${StandInMac.Label} is connected") }; turn(900); shot("4-met")
             until("it goes on by itself") { hears(activity.getString(R.string.first_notices)) }; turn(900); shot("5-notices")
             assertFalse(graph.prefs[AlertPrefs.alerts])
-            tap("Not now")
+            tap("Not now", wait = 800)
+            assertTrue(hears("Appearance") && hears("2 of 7"))
+            tap("Review", wait = 800)
+            assertTrue("the paired computer stays", graph.environments.connections.value.orEmpty().isNotEmpty())
+            tap("Go to Home")
             until("Home") { on("Home") && hears(activity.getString(R.string.first_tour_offer)) }; turn(900); shot("6-home")
             assertFalse("a no stays a no", graph.prefs[AlertPrefs.alerts])
             tap("Not now", wait = 900)
@@ -99,6 +103,12 @@ class FirstStartTest {
             tap(activity.getString(R.string.first_notices_done))
             org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(activity.getString(R.string.first_notices_on))
+            until("preferences") { hears("Appearance") }
+            kill()
+            assertTrue(hears("Appearance"))
+            assertFalse(hears("Enable notifications"))
+            tap("Review", wait = 800)
+            tap("Go to Home")
             until("Home") { on("Home") }
             assertTrue(graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.whenNeeded] && graph.prefs[AlertPrefs.onlyWhenNeeded] && graph.prefs[AlertPrefs.quiet])
             end()
@@ -110,10 +120,10 @@ class FirstStartTest {
         with(Phone(fresh = true)) {
             welcomed()
             tap(activity.getString(R.string.first_look))
-            until("the example threads") { hears("Clean up the build folder") && hears("Rounding of totals") && hears("New start page") && hears("Faster search") && hears("npm run clean") }
+            until("the example threads") { hears("Clean up the build folder") && hears("Keep unsent drafts") && hears("New start page") && hears("Faster search") && hears("npm run clean") }
             assertTrue("marked as what they are: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             turn(900); shot("look-1-home")
-            tap("Gallery", wait = 700)
+            go("Gallery")
             until("Gallery explains that it needs a computer") { hears(activity.getString(R.string.first_needs)) && hears("Back") }
             assertEquals("the way out appears once: ${spoken()}", 1, spoken().count { it == "Connect a computer" })
             tap("Back", wait = 700)
@@ -121,12 +131,12 @@ class FirstStartTest {
             tap("Allow once")
             until("the agent goes on and is done", 12_000) { hears("210 MB") }
             turn(700); shot("look-2-answered")
-            tap("Rounding of totals", wait = 900)
-            until("the chat") { hears("The discount was rounded") }
+            tap("Keep unsent drafts", wait = 900)
+            until("the chat") { hears("I saved a separate draft") }
             assertTrue("also in a chat, with the way out: ${spoken()}", hears("Sample workspace") && hears("Connect a computer"))
             shot("look-3-chat")
             type("Please also check the invoices")
-            tap("Queue", wait = 200)
+            tap("Steer the agent", wait = 200)
             until("something small comes back", 15_000) { hears(activity.getString(R.string.first_ex_reply)) }
             turn(900); shot("look-4-written")
             back(900)
@@ -149,9 +159,9 @@ class FirstStartTest {
         with(Phone(fresh = true)) {
             welcomed()
             tap(activity.getString(R.string.first_look))
-            until("the examples") { hears("Rounding of totals") }
-            tap("Rounding of totals", wait = 1_200)
-            until("the chat") { hears("The discount was rounded") }
+            until("the examples") { hears("Keep unsent drafts") }
+            tap("Keep unsent drafts", wait = 1_200)
+            until("the chat") { hears("I saved a separate draft") }
             text(2f)
             val exit = places("Connect a computer").last()
             assertTrue("in sight: $exit", exit.top >= 0f && exit.bottom <= activity.window.decorView.height)
@@ -170,15 +180,15 @@ class FirstStartTest {
             welcomed()
             tap(activity.getString(R.string.first_look)); until("the offer") { hears(activity.getString(R.string.first_tour_offer)) }
             tap(activity.getString(R.string.first_tour_take), wait = 900)
-            for (at in 1..5) { until("card $at") { hears("$at of 6") }; tap("Next", wait = 900) }
-            until("the last card") { hears("6 of 6") }
+            for (at in 1..6) { until("card $at") { hears("$at of 7") }; tap("Next", wait = 900) }
+            until("the last card") { hears("7 of 7") }
             assertFalse("the chat lies over Home", hears("Clean up the build folder"))
             tap("Done", wait = 1_500); shot("look-6-toured")
             assertTrue("${spoken()}", on("Home") && hears("Clean up the build folder") && hears("Connect a computer"))
-            assertFalse("${spoken()}", hears("6 of 6") || hears(activity.getString(R.string.first_tour_offer)))
+            assertFalse("${spoken()}", hears("7 of 7") || hears(activity.getString(R.string.first_tour_offer)))
             // The words of the tour still stand in the box, long enough to be polished.
-            tap("Rounding of totals", wait = 1_500); shot("look-7-chat")
-            assertTrue("${spoken()}", words().any { "discount" in it })
+            tap("Keep unsent drafts", wait = 1_500); shot("look-7-chat")
+            assertTrue("${spoken()}", words().any { "draft" in it })
             assertFalse("${spoken()}", hears("Press and hold Send"))
             assertTrue("nor on one's own phone", graph.prefs[pref("composerHoldHint", false)])
             end()
@@ -201,7 +211,11 @@ class FirstStartTest {
         FirstStart(new, some = false).run {
             assertEquals(FirstPage.Start, page)
             computers(true); assertEquals(FirstPage.Met, page)
-            met(); assertEquals(FirstPage.App, page)
+            met()
+            assertEquals(FirstPage.Setup, page)
+            assertEquals(dev.mako.vita.code.settings.PhoneSection.Appearance, setup.section)
+            done()
+            assertEquals(FirstPage.App, page)
         }
     }
 

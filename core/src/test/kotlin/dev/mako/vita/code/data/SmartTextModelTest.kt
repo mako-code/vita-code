@@ -347,6 +347,34 @@ class SmartTextModelTest {
     }
 
     @Test
+    fun aScreenWithAnotherChatsSnapshotCannotSupplyItsProgress(): Unit = world {
+        val current = ThreadKey("mac", "icons")
+        mac.thread("icons", "Icons", reply = null, ageMs = HelperComputer.UnderWayMs)
+            .turns.last().say("Drawing a glyph.")
+        mac.thread("files", "Files", reply = null, ageMs = HelperComputer.UnderWayMs)
+            .turns.last().say("Moving a folder.")
+        val icons = host.thread("icons").first { it.live && it.activeRun != null }
+        val files = host.thread("files").first { it.live && it.activeRun != null }
+        // A screen changes owners before its state catches up. Run IDs need not be unique across chats.
+        val id = icons.activeRun!!.id
+        val wrong = files.copy(
+            runs = files.runs.map { it.copy(id = id) },
+            items = files.items.map { it.copy(runId = id) },
+        )
+        val source = MutableStateFlow(wrong)
+        texts.writes = { if ("Moving a folder" in it.material) "Currently: Moving a folder" else "Currently: Drawing a glyph" }
+        val leave = smart.follow(current, state = source)
+        try {
+            until("first request") { texts.asked.isNotEmpty() }
+            source.value = icons
+            until("first line") { smart.progress(current, id) != null }
+            assertEquals(ProgressLine("Drawing a glyph"), smart.progress(current, id))
+            assertTrue(texts.asked.none { "Moving a folder" in it.material })
+            assertTrue(smart.earlierProgress(current, id).isEmpty())
+        } finally { leave() }
+    }
+
+    @Test
     fun aBusyWriterStillGivesEveryVisibleChatItsFirstLine() = world {
         help { it.copy(on = false) }
         val screens = (1..3).map { index ->

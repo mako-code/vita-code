@@ -9,7 +9,7 @@
     <string name="core_tour_answer">Review a command</string>
     <string name="core_tour_answer_line">Allow or decline the command directly from Home.</string>
     <string name="core_tour_send">Polish a prompt</string>
-    <string name="core_tour_send_line">Press and hold Send to preview a rewrite before sending.</string>
+    <string name="core_tour_send_line">Hold the send arrow to rewrite a draft. This example uses no tokens.</string>
     <string name="core_tour_push">Switch chats</string>
     <string name="core_tour_push_line">Swipe across the header to open another active chat or one waiting for you.</string>
     <string name="core_tour_model">Change models</string>
@@ -19,4 +19,11 @@
     <string name="core_tour_leave">Leave the tour</string>
     <string name="core_tour_next">Next</string>
     <string name="core_tour_done">Done</string>
+    <string name="core_tour_follow">Send a follow-up</string>
+    <string name="core_tour_steer_line">Send a message while the agent works to change the current task.</string>
+    <string name="core_tour_queue_line">Send a message now to queue it for when the current task ends.</string>
+    <string name="core_tour_polish_off">Hold the send arrow to practice. For real chats, turn on Polish in Settings → Helpers.</string>
+    <string name="core_tour_polished">Nothing was sent. Edit the new draft or undo the rewrite.</string>
+    <string name="core_tour_try">Try polish</string>
+    <string name="core_tour_restore">Undo rewrite</string>
 </resources>

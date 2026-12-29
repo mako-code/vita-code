@@ -95,11 +95,14 @@ sealed interface Route {
     /** What agents made, looked at and showed: in one thread, or in all of them when nothing is named. */
     @Serializable data class Pictures(val environmentId: String? = null, val threadId: String? = null, val title: String = "") : Route
 
-    /** The app with examples instead of a computer, to look around in, or led by the tour. */
-    @Serializable data class Examples(val tour: Boolean = false) : Route
+    /** [tour] opens the tour directly. [replay] marks either the sample or the tour opened from Settings. */
+    @Serializable data class Examples(val tour: Boolean = false, val replay: Boolean = false) : Route
 
     /** The film of the first start once more. */
     @Serializable data object Film : Route
+
+    /** A voluntary replay from Settings, independent of first-run progress. */
+    @Serializable data object Onboarding : Route
 }
 
 interface Navigator {

@@ -86,6 +86,7 @@ import dev.mako.vita.code.ui.motion.WaveBody
 import dev.mako.vita.code.ui.opening.HoldsOpening
 import dev.mako.vita.code.ui.rememberVisibleListState
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.code.ui.theme.rememberBubblePaint
 import dev.mako.vita.code.ui.tour.TourSpot
 import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.protocol.ThreadShell
@@ -280,13 +281,13 @@ internal fun Conversation(host: ThreadHost, screen: Route.Thread) {
     val status = listed ?: (shell ?: unlisted)?.status(link == Link.Online, link == Link.Connecting)
 
     val bubbles by graph.prefs.state(DevicePrefs.chatBubbles)
-    val quiet by graph.prefs.state(DevicePrefs.quietBubbles)
+    val bubblePaint = rememberBubblePaint(graph.prefs)
     val close by graph.prefs.state(DevicePrefs.closeReplies)
     val large by graph.prefs.state(DevicePrefs.largeReplies)
     val compact by graph.prefs.state(DevicePrefs.compactAgents)
     CompositionLocalProvider(LocalThread provides host, LocalMarkdown provides links, LocalThreadLinks provides links,
         LocalChatBubbles provides bubbles, LocalCompactAgents provides compact,
-        LocalReplyStyle provides ReplyStyle(quiet, close, large)) {
+        LocalReplyStyle provides ReplyStyle(bubblePaint, close, large)) {
         Box(Modifier.fillMaxSize().background(colors.ground)) {
             val wave = chats?.wave ?: remember(host) { WaveBody() }
             if (LocalOnTop.current) wave.Follow(remember(host) { host.connection.shell.steps(host.threadId) })

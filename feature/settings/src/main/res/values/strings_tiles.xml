@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What stands in front of the name of each thread in the list -->
-    <string name="settings_tile">In front of a thread</string>
+    <string name="settings_tile">Thread icon</string>
     <!-- The project’s icon, or a small stream in its colors, that moves while the agent works -->
-    <string name="settings_tile_sign_progress">Own sign</string>
-    <string name="settings_tile_sign">Own sign, always still</string>
+    <string name="settings_tile_sign_progress">Animated project icon</string>
+    <string name="settings_tile_sign">Static project icon</string>
     <!-- Whether a thread works, waits, is done or failed -->
     <string name="settings_tile_state">State</string>
     <!-- Who works on it, such as Codex -->
@@ -15,7 +15,7 @@
     <string name="settings_tile_nothing">Nothing</string>
     <!-- On or off -->
     <string name="settings_tile_pictures">Project pictures</string>
-    <string name="settings_tile_pictures_about">A project’s own picture comes before its sign</string>
+    <string name="settings_tile_pictures_about">Use a project’s picture when available.</string>
     <!-- An example of what an agent does now -->
     <string name="settings_tile_works">Comparing both themes</string>
     <!-- An example of what an agent asks for -->

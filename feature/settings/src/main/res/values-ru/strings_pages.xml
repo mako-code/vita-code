@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Обновите T3 Code на компьютерах, чтобы подключить issue-трекер.</string>
     <string name="settings_gateway_turn_on">Шлюз MCP выключен. Включите его выше, чтобы использовать здесь входы.</string>
     <string name="settings_language_phone">Как в телефоне</string>
-    <string name="settings_places">Разделы на панели</string>
+    <string name="settings_places">Панель навигации</string>
     <string name="settings_places_detail">Главная и Настройки остаются всегда.</string>
-    <string name="settings_places_all">Показать все разделы</string>
+    <string name="settings_places_all">Показать все вкладки</string>
     <string name="settings_code_and_terminal">Код и терминал</string>
     <string name="settings_fast_copies">Быстрые копии для агентов</string>
     <string name="settings_shorten">Заранее сокращать длинные треды</string>
@@ -105,6 +105,9 @@
         <item quantity="many">Все %1$d компьютеров</item>
         <item quantity="other">Все %1$d компьютера</item>
     </plurals>
-    <string name="settings_tour">Обзор</string>
+    <string name="settings_getting_started">Начало работы</string>
+    <string name="settings_onboarding">Повторить знакомство с приложением</string>
+    <string name="settings_onboarding_detail">Измените настройки телефона и уведомлений без повторного подключения.</string>
+    <string name="settings_tour">Обзор чата</string>
     <string name="settings_tour_detail">Попробуйте жесты в чате, одобрение команд и выбор модели.</string>
 </resources>

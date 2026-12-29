@@ -2,7 +2,16 @@ package dev.mako.vita.code.composer
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.mako.vita.code.data.NoSmart
+import dev.mako.vita.code.data.ProgressLine
+import dev.mako.vita.code.data.Smart
+import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.PlanStep
 import dev.mako.vita.protocol.TaskList
 import org.junit.Assert.assertEquals
@@ -82,6 +91,44 @@ internal abstract class ToldLook(private val look: String) : Told(look) {
     }
 }
 
+/** Navigation can replace the conversation in a single composer slot. The two runs share an ID. */
+internal class ProgressOwnerTest : StandInTest(object : Smart by NoSmart {
+    override fun progress(thread: ThreadKey, runId: String?) = if (runId != "r1") null else when (thread.threadId) {
+        "t" -> ProgressLine("Drawing the icons")
+        "files" -> ProgressLine("Moving the files")
+        else -> null
+    }
+}) {
+    @Test fun changingChatsDropsTheOutgoingLineBeforeTheFirstIncomingFrame() = with(stage) {
+        val pages = listOf("t", "files", "waiting").associateWith { id ->
+            mac.thread(id, parts = "{${StandInMac.Running}}")
+            host.thread(id)
+        }
+        var chat by mutableStateOf("t")
+        show {
+            val current = chat
+            ChatDock(host.id, current, pages.getValue(current), remember(current) { NowState() })
+        }
+        until("first chat") { sees("Drawing the icons") }
+        turn(740)
+        fun switch(id: String, previous: String) {
+            chat = id
+            repeat(12) {
+                turn(16)
+                assertFalse("frame $it in $id kept $previous", sees(previous))
+            }
+        }
+        switch("files", "Drawing the icons")
+        until("second chat") { sees("Moving the files") }
+        switch("waiting", "Moving the files")
+        turn(700)
+        assertFalse(sees("Live progress"))
+        chat = "t"
+        until("original chat") { sees("Drawing the icons") }
+        assertFalse(sees("Moving the files"))
+    }
+}
+
 internal class ToldTest : ToldLook("+w412dp-h892dp")
 internal class ToldSmallTest : ToldLook("+w320dp-h640dp")
 internal class ToldWideTest : ToldLook("+w448dp-h997dp-480dpi")
@@ -126,6 +173,48 @@ internal class ToldStandsTest : Told("+w320dp-h640dp") {
 }
 
 internal class ToldTouchTest : Told("+w320dp-h640dp") {
+    @Test
+    fun `a live compaction replaces helper and step text but leaves alerts and the checklist available`() = with(stage) {
+        fun summary(status: String) {
+            val item = json("""{"id":"c","type":"compaction","threadId":"t","runId":"r1","ordinal":2,"status":"$status","updatedAt":"${StandInMac.Then}"}""")
+            mac.thread("t", parts = """{${StandInMac.Running},"turnItems":[$item]}""", events = listOf("turn-item.updated" to item))
+        }
+        starts()
+        val step = "Check exports"
+        val plan = TaskList("r1", listOf(PlanStep("a", step, "running")), null, Long.MAX_VALUE)
+        var stepsOpened = 0
+        film.now.openSteps = { stepsOpened++ }
+        film.now.steps = DockSteps(plan, "Current step", "Steps", "0 of 1 done")
+        until("the current step") { sees(step) }
+        tells()
+        summary("running")
+        until("summary progress replaces the helper") { sees("Summarizing") && !sees(Now) }
+        assertFalse(sees("Live progress"))
+        assertFalse(sees("Current step"))
+        val saved = film.now.steps
+        film.now.steps = null
+        turn(800)
+        assertTrue("the old helper does not return without a plan", sees("Summarizing") && !sees(Now))
+        film.now.steps = saved
+        until("the checklist returns") { sees("Steps") }
+        finger("Steps", 1f, 1f)
+        assertEquals(1, stepsOpened)
+
+        smart.tells(null)
+        film.now.line = NowLine(NowLine.Kind.Waiting, "Waiting for you")
+        until("the question takes priority") { sees("Waiting for you") && !sees("Summarizing") }
+        film.now.line = NowLine(NowLine.Kind.Trouble, "Connection lost")
+        until("the alert takes priority") { sees("Connection lost") && !sees("Summarizing") }
+        film.now.line = null
+        until("summary progress replaces the step") { sees("Summarizing") && !sees("Connection lost") }
+        assertFalse(sees(step))
+        smart.tells(Next, position = plan.position)
+        summary("completed")
+        until("the latest helper returns") { sees(Next) && !sees("Summarizing") }
+        smart.tells(null)
+        until("the plan is still current") { sees(step) && !sees(Next) }
+    }
+
     @Test
     fun `a touch opens the window about now`() = with(stage) {
         starts(); tells(); finger(Now.take(20), 3f, 2f); assertEquals(1, nowOpened)

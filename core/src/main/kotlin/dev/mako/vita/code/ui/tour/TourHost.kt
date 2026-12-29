@@ -68,8 +68,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.mako.vita.code.core.R
+import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.FollowUp
+import dev.mako.vita.code.data.SmartFeature
+import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.kit.Figures
 import dev.mako.vita.code.ui.kit.floating
 import dev.mako.vita.code.ui.light.GoingLight
@@ -80,7 +85,7 @@ import dev.mako.vita.code.ui.motion.Handover
 import dev.mako.vita.code.ui.motion.LocalBelow
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.play.Feeling
-import dev.mako.vita.code.ui.play.Pet
+import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.play.PetPicture
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.strand.rememberFlow
@@ -90,19 +95,21 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
-private val TourSpot.title: Int get() = when (this) {
+private fun TourSpot.title(): Int = when (this) {
     TourSpot.Bar -> R.string.core_tour_bar
     TourSpot.Thread -> R.string.core_tour_thread
     TourSpot.Answer -> R.string.core_tour_answer
-    TourSpot.Send -> R.string.core_tour_send
+    TourSpot.Polish -> R.string.core_tour_send
+    TourSpot.Send -> R.string.core_tour_follow
     TourSpot.Push -> R.string.core_tour_push
     TourSpot.Model -> R.string.core_tour_model
 }
-private val TourSpot.line: Int get() = when (this) {
-    TourSpot.Bar -> R.string.core_tour_bar_line
+private fun TourSpot.line(rail: Boolean, polish: Boolean, followUp: FollowUp): Int = when (this) {
+    TourSpot.Bar -> if (rail) R.string.core_tour_rail_line else R.string.core_tour_bar_line
     TourSpot.Thread -> R.string.core_tour_thread_line
     TourSpot.Answer -> R.string.core_tour_answer_line
-    TourSpot.Send -> R.string.core_tour_send_line
+    TourSpot.Polish -> if (polish) R.string.core_tour_send_line else R.string.core_tour_polish_off
+    TourSpot.Send -> if (followUp == FollowUp.Queue) R.string.core_tour_queue_line else R.string.core_tour_steer_line
     TourSpot.Push -> R.string.core_tour_push_line
     TourSpot.Model -> R.string.core_tour_model_line
 }
@@ -228,18 +235,23 @@ private fun Over(tour: Tour, ends: Boolean, onEnded: () -> Unit, onNext: () -> U
             val stands = Animatable(snapshotFlow { rests }.first { it.isSpecified }, Offset.VectorConverter).also { rest = it }
             snapshotFlow { rests }.collectLatest { stands.animateTo(it, Springs.spatial()) }
         }
+        val pet by LocalGraph.current.prefs.state(PlayPrefs.pet)
         val sits by animateFloatAsState(if (tour.aside) 0f else 1f, Springs.quick(), label = "pet")
         val flat = with(density) { whole.height > 0f && whole.height < LowScreen.toPx() && whole.width >= WideScreen.toPx() }
         Layout({
             Card(tour, spot, flat, onNext, onLeave)
-            PetPicture(Pet.Hush, Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = sits }, when (spot) { TourSpot.Answer -> Feeling.Ask; TourSpot.Send -> Feeling.Listen; else -> Feeling.Idle })
-        }, Modifier.graphicsLayer { alpha = 1f - out.value.coerceIn(0f, 1f) }) { (card, small), constraints ->
+            // Once the tour enters a chat, the composer already has the chosen pet.
+            if (spot == TourSpot.Bar || spot == TourSpot.Thread || spot == TourSpot.Answer) pet?.let { chosen ->
+                val feeling = if (spot == TourSpot.Answer) Feeling.Ask else Feeling.Idle
+                PetPicture(chosen, Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = sits }, feeling)
+            }
+        }, Modifier.graphicsLayer { alpha = 1f - out.value.coerceIn(0f, 1f) }) { children, constraints ->
             val side = Side.roundToPx()
             val head = edges.getTop(this) + side
             val low = constraints.maxHeight - edges.getBottom(this) - side
             val wide = (constraints.maxWidth - 2 * side).coerceAtMost((if (flat) 640.dp else 440.dp).roundToPx())
-            val placed = card.measure(Constraints(minWidth = wide, maxWidth = wide, maxHeight = (low - head).coerceAtLeast(0)))
-            val one = small.measure(Constraints.fixed(PetWide.roundToPx(), PetTall.roundToPx()))
+            val placed = children.first().measure(Constraints(minWidth = wide, maxWidth = wide, maxHeight = (low - head).coerceAtLeast(0)))
+            val one = children.getOrNull(1)?.measure(Constraints.fixed(PetWide.roundToPx(), PetTall.roundToPx()))
             layout(constraints.maxWidth, constraints.maxHeight) {
                 val lit = tour.bounds()?.translate(-corner)
                 val top = lit?.let { minOf(it.top, tour.keep()?.translate(-corner)?.top ?: it.top) }
@@ -248,7 +260,13 @@ private fun Over(tour: Tour, ends: Boolean, onEnded: () -> Unit, onNext: () -> U
                 val room = (constraints.maxWidth - placed.width - side).toFloat().coerceAtLeast(side.toFloat())
                 val x = if (lit == null || tour.aside) (constraints.maxWidth - placed.width) / 2f else if (tall) (lit.right + Between.toPx()).coerceAtMost(room) else (lit.center.x - placed.width / 2).coerceIn(side.toFloat(), room)
                 val over = top?.takeIf { !tall && lit.bottom + Between.toPx() > low - placed.height }?.let { it - Between.toPx() - placed.height }
-                val y = if (tour.aside) head.toFloat() else if (over != null && over >= head) over else low.toFloat() - placed.height
+                // The pet rests just above the composer. Leave its head clear on taller phones.
+                val y = when {
+                    tour.aside -> head.toFloat()
+                    over == null || over < head -> low.toFloat() - placed.height
+                    pet != null && one == null -> (over - (PetTall - Between).toPx()).coerceAtLeast(head.toFloat())
+                    else -> over
+                }
                 rests = Offset(x, y + placed.height)
                 tour.head = head + corner.y
                 tour.free = low - placed.height - Between.toPx() + corner.y
@@ -257,7 +275,7 @@ private fun Over(tour: Tour, ends: Boolean, onEnded: () -> Unit, onNext: () -> U
                 placed.place(at.x.roundToInt(), stands)
                 val sit = stands - PetOver.roundToPx()
                 // It never sits on what is lit, and stays away where it has no room.
-                if (sit >= edges.getTop(this@Layout) && (lit == null || lit.bottom <= sit + 9.dp.toPx() || lit.top >= stands)) one.place(at.x.roundToInt() + if (layoutDirection == LayoutDirection.Ltr) placed.width - one.width - 32.dp.roundToPx() else 32.dp.roundToPx(), sit)
+                if (one != null && sit >= edges.getTop(this@Layout) && (lit == null || lit.bottom <= sit + 9.dp.toPx() || lit.top >= stands)) one.place(at.x.roundToInt() + if (layoutDirection == LayoutDirection.Ltr) placed.width - one.width - 32.dp.roundToPx() else 32.dp.roundToPx(), sit)
             }
         }
     }
@@ -271,16 +289,31 @@ private fun Card(tour: Tour, spot: TourSpot, flat: Boolean, onNext: () -> Unit, 
     val before = remember { intArrayOf(number) }
     val up = number >= before[0]
     before[0] = number
-    val title = stringResource(spot.title)
+    val prefs = LocalGraph.current.prefs
+    val help by prefs.state(DevicePrefs.writingHelp)
+    val followUp by prefs.state(DevicePrefs.followUp)
+    val polish = help.allows(SmartFeature.Polish)
+    val title = stringResource(spot.title())
     val leave = stringResource(R.string.core_tour_leave)
+    // Let the scroll container handle drags. Consuming even tiny moves here
+    // cancels taps on the buttons before the finger comes up.
     val place = Modifier.floating(shape).semantics { isTraversalGroup = true; paneTitle = title }
-        .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }.verticalScroll(rememberScrollState())
+        .verticalScroll(rememberScrollState())
         .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)
     val words = @Composable { modifier: Modifier ->
         AnimatedVisibility(!tour.aside, modifier, enter = expandVertically(Springs.spatial(), Alignment.Top) + fadeIn(Springs.quick()), exit = shrinkVertically(Springs.spatial(), Alignment.Top) + fadeOut(Springs.quick())) { AnimatedContent(spot, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "tour") { shown ->
             Column(Modifier.fillMaxWidth().padding(end = 8.dp, top = if (flat) 0.dp else 8.dp, bottom = if (flat) 0.dp else 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(if (flat) 2.dp else 6.dp)) {
-                Text(stringResource(shown.title), Vita.type.title, Modifier.semantics { heading() })
-                Text(stringResource(if (tour.rail && shown == TourSpot.Bar) R.string.core_tour_rail_line else shown.line), Vita.type.body.copy(lineBreak = LineBreak.Heading), color = colors.muted)
+                Text(stringResource(shown.title()), Vita.type.title, Modifier.semantics { heading() })
+                val demo = if (shown == TourSpot.Polish) tour.rewrite else null
+                val rewritten = demo?.undo == true
+                val instruction = if (rewritten) R.string.core_tour_polished else shown.line(tour.rail, polish, followUp)
+                Text(stringResource(instruction), Vita.type.body.copy(lineBreak = LineBreak.Heading), color = colors.muted)
+                if (shown == TourSpot.Polish) {
+                    Button(
+                        stringResource(if (rewritten) R.string.core_tour_restore else R.string.core_tour_try),
+                        tone = Tone.Quiet, enabled = demo != null,
+                    ) { demo?.perform?.invoke() }
+                }
             }
         } }
     }

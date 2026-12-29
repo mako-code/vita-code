@@ -8,7 +8,7 @@
     <string name="core_tour_answer">コマンドを確認する</string>
     <string name="core_tour_answer_line">ホーム画面でコマンドの実行を許可または拒否できます。</string>
     <string name="core_tour_send">プロンプトを推敲する</string>
-    <string name="core_tour_send_line">送信ボタンを長押しすると、書き直した文章を送信前に確認できます。</string>
+    <string name="core_tour_send_line">送信矢印を長押しすると下書きを推敲できます。この例ではトークンを消費しません。</string>
     <string name="core_tour_push">チャットを切り替える</string>
     <string name="core_tour_push_line">ヘッダーを横にスワイプすると、実行中または回答待ちの別のチャットが開きます。</string>
     <string name="core_tour_model">モデルを変更する</string>
@@ -17,4 +17,11 @@
     <string name="core_tour_leave">ツアーを終了</string>
     <string name="core_tour_next">次へ</string>
     <string name="core_tour_done">完了</string>
+    <string name="core_tour_follow">追加のメッセージを送る</string>
+    <string name="core_tour_steer_line">作業中のエージェントにメッセージを送って、今のタスクに指示を追加できます。</string>
+    <string name="core_tour_queue_line">今メッセージを送るとキューに入り、現在のタスクの完了後に処理されます。</string>
+    <string name="core_tour_polish_off">送信矢印を長押しして試せます。自分のチャットで使うには「設定 → ヘルパー」で「推敲」をオンにします。</string>
+    <string name="core_tour_polished">まだ送信されていません。下書きを編集するか、元に戻せます。</string>
+    <string name="core_tour_try">推敲を試す</string>
+    <string name="core_tour_restore">元に戻す</string>
 </resources>

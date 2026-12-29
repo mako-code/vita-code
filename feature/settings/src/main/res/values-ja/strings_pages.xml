@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Issue トラッカーを接続するには、コンピューターの T3 Code を更新してください。</string>
     <string name="settings_gateway_turn_on">MCP ゲートウェイがオフです。ここでサインインを使うには上でオンにしてください。</string>
     <string name="settings_language_phone">スマートフォンに合わせる</string>
-    <string name="settings_places">バーに表示する場所</string>
+    <string name="settings_places">ナビゲーションバー</string>
     <string name="settings_places_detail">ホームと設定は常に表示されます。</string>
-    <string name="settings_places_all">すべての場所を表示</string>
+    <string name="settings_places_all">すべてのタブを表示</string>
     <string name="settings_code_and_terminal">コードとターミナル</string>
     <string name="settings_fast_copies">エージェント用の高速コピー</string>
     <string name="settings_shorten">長いスレッドを前もって短縮</string>
@@ -96,6 +96,9 @@
     <plurals name="settings_scope_every">
         <item quantity="other">%1$d 台すべてのコンピューター</item>
     </plurals>
-    <string name="settings_tour">ツアー</string>
+    <string name="settings_getting_started">はじめに</string>
+    <string name="settings_onboarding">初回ガイドをもう一度見る</string>
+    <string name="settings_onboarding_detail">ペア設定をやり直さずに端末の設定と通知を変更できます。</string>
+    <string name="settings_tour">チャットの使い方</string>
     <string name="settings_tour_detail">チャットの操作、コマンドの承認、モデル選択を試せます。</string>
 </resources>

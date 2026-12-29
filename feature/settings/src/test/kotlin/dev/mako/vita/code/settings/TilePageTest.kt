@@ -99,7 +99,7 @@ class TilePageTest {
         val page = StrandPage(prepare = { signed() }) { Settings(Spot.Tile.link) }
         page.ready()
         fun chosen() = page.nodes().filter { it.config.getOrNull(SemanticsProperties.Selected) == true }.map { it.words() }
-        assertEquals(listOf("Own sign"), chosen())
+        assertEquals(listOf("Animated project icon"), chosen())
         page.touch("State")
         assertEquals(TileShow.State, page.graph.prefs[TilePrefs.show])
         assertEquals(listOf("State"), chosen())

@@ -586,7 +586,8 @@ internal class HomeStore private constructor(val graph: Graph) {
         snapshots.value = HomeSnapshot(byId, all.associateBy { it.key }, confirmed, list.sections, scopes, queued, list.listedSettled, homeParts(board, list.sections), order)
         nextLook.value = listOfNotNull(list.nextWakeAt, seen.nextAt, steadied.nextAt, reach.nextAt, (lookedAt + Patience).takeIf { machines.any { it.awaited } }).minOrNull()
         older.want(
-            open = statusFilter == null && (choices.arranging || ThreadSection.Settled in choices.sections.shelves) && query.isBlank(), machines = machines, listed = list.listedSettled, wanted = choices.limit,
+            open = statusFilter == null && (choices.arranging || ThreadSection.Settled in choices.sections.shelves) && query.isBlank(),
+            machines = machines, listedFrom = world.older, listed = list.listedSettled, wanted = choices.limit,
             projects = projectFilter?.members?.groupBy({ it.environmentId }, { it.project.id }), only = machineFilter,
         )
 

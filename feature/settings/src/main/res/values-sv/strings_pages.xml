@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Uppdatera T3 Code på dina datorer för att ansluta en ärendehanterare.</string>
     <string name="settings_gateway_turn_on">MCP-gatewayen är av. Slå på den ovan för att använda inloggningar här.</string>
     <string name="settings_language_phone">Som telefonen</string>
-    <string name="settings_places">Platser i fältet</string>
+    <string name="settings_places">Navigeringsfält</string>
     <string name="settings_places_detail">Hem och Inställningar finns alltid kvar.</string>
-    <string name="settings_places_all">Visa alla platser</string>
+    <string name="settings_places_all">Visa alla flikar</string>
     <string name="settings_code_and_terminal">Kod och terminal</string>
     <string name="settings_fast_copies">Snabba kopior för agenter</string>
     <string name="settings_shorten">Korta långa trådar i förväg</string>
@@ -99,6 +99,9 @@
         <item quantity="one">%1$d dator</item>
         <item quantity="other">Alla %1$d datorer</item>
     </plurals>
-    <string name="settings_tour">Rundtur</string>
+    <string name="settings_getting_started">Kom igång</string>
+    <string name="settings_onboarding">Visa introduktionen igen</string>
+    <string name="settings_onboarding_detail">Ändra telefonens inställningar och aviseringar utan att parkoppla igen.</string>
+    <string name="settings_tour">Rundtur i chatten</string>
     <string name="settings_tour_detail">Prova chattgester, godkänn kommandon och välj modell.</string>
 </resources>

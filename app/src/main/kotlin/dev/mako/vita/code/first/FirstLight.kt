@@ -273,7 +273,7 @@ fun rememberFirstLight(film: Boolean): FirstLight {
 
 /** Draws the [light], and moves it for as long as it is [seen]. */
 @Composable
-internal fun LightGround(light: FirstLight, seen: () -> Boolean, corner: Float? = null) {
+internal fun LightGround(light: FirstLight, seen: () -> Boolean) {
     val view = LocalView.current
     val colors = Vita.colors
     val look = Vita.wave
@@ -310,7 +310,7 @@ internal fun LightGround(light: FirstLight, seen: () -> Boolean, corner: Float? 
     val head = with(density) { (clockRoom + sceneRoom.toPx()) * WaveReach }
     val awaited = with(density) { clockRoom + sceneRoom.toPx() + Vita.type.headline.lineHeight.toPx() + 24.dp.toPx() }
     val config = LocalContext.current.resources.configuration
-    val round = corner ?: remember(view, config.orientation, view.isAttachedToWindow) { view.screenCorner() }
+    val round = remember(view, config.orientation, view.isAttachedToWindow) { view.screenCorner() }
     Spacer(
         Modifier.fillMaxSize().clearAndSetSemantics { }.flows(flow).drawBehind {
             flow.follow()

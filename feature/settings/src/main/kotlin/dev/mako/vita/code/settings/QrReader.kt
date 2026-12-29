@@ -39,6 +39,7 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val hints = mapOf(DecodeHintType.TRY_HARDER to true, DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE))
@@ -102,7 +103,8 @@ fun QrCamera(reading: Boolean, modifier: Modifier = Modifier, onFailed: () -> Un
         try {
             analysis.setAnalyzer(worker) { image ->
                 val text = image.use { if (active) it.readQr() else null }
-                if (text != null) view.post { if (active) read(text) }
+                // Deliver on the effect's main scope. Closing the scanner cancels pending results too.
+                if (text != null) launch { if (active) read(text) }
             }
             provider = ProcessCameraProvider.awaitInstance(context)
             val camera = if (provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA

@@ -8,7 +8,9 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Place
@@ -251,7 +253,7 @@ class ReturnToRequestTest {
             until("return in the bar") { hears(way) }
             shot("home")
             workspace.fromOutside.open(Route.Pair(addTo = host.id))
-            until("pairing steps") { hears("Type it") }
+            until("pairing steps") { hears(word(SettingsR.string.settings_pair_type)) }
             turn(700)
             assertFalse("a return must not cover the pairing buttons", hears(way))
             assertTrue(wrongs().joinToString("\n"), wrongs().isEmpty())
@@ -270,13 +272,15 @@ class ReturnToRequestTest {
             tap("Stop selecting", 850)
             assertTrue("the question returns with the dock", hears(way))
             follow("vitacode://settings/about")
-            until("about") { hears("Tour") }
-            tap("Tour", 1_200)
-            until("tour") { hears("Leave the tour") }
+            val tour = word(SettingsR.string.settings_tour)
+            val leaveTour = word(CoreR.string.core_tour_leave)
+            until("about") { hears(tour) }
+            tap(tour, 1_200)
+            until("tour") { hears(leaveTour) }
             assertFalse("a live request cannot cover the sample bar", hears(way))
             assertTrue("the sample bar is reachable", wrongs().none { "is read at" in it })
-            tap("Leave the tour", 1_200)
-            until("about with the live request") { hears("Tour") && hears(way) }
+            tap(leaveTour, 1_200)
+            until("about with the live request") { hears(tour) && hears(way) }
             back(850)
             phonePage()
             shot("notifications")
@@ -534,6 +538,92 @@ class ProjectRoomTest {
                 val question = stops().single { it.says().startsWith("Back to Question") && it.clicks }
                 Hand(this).tap(question.boundsInRoot.center)
                 until("back in the question") { hears(First) }
+            } finally { end() }
+        }
+    }
+}
+
+/** Editing the second field must leave its label, reveal control and action row clear of the keyboard. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SecretKeyboardTest {
+    @Test fun `a tall keyboard leaves the entire active field above the fixed actions`() = writer().use { mac ->
+        val label = "Test password"
+        mac.conversation().ask("secret", "keys", """"label":"Temporary test account","fields":[
+            {"name":"user","label":"Test user","secret":false},
+            {"name":"pass","label":"$label","secret":true}]""")
+        with(Phone()) {
+            try {
+                graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
+                val host = join(mac)
+                follow("vitacode://threads/${host.id}/t")
+                until("the two fields") { hears(label) && hears("Show") }
+                turn(650)
+                fun fields() = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true) }
+                    .filter { it.layoutInfo.isPlaced && it.config.getOrNull(SemanticsActions.SetText) != null }
+                fun write(index: Int, words: String) {
+                    val field = fields()[index].config
+                    field[SemanticsActions.OnClick].action!!.invoke()
+                    field[SemanticsActions.SetText].action!!.invoke(AnnotatedString(words))
+                    turn(360)
+                }
+                write(0, "Example")
+                shot("secret-two-fields")
+                assertTrue(fields()[0].config[SemanticsActions.OnImeAction].action!!.invoke())
+                turn(350)
+                assertTrue("Next focuses the password", fields()[1].config.getOrNull(SemanticsProperties.Focused) == true)
+                fields()[1].config[SemanticsActions.SetText].action!!.invoke(AnnotatedString("Sample"))
+                val ime = (activity.window.decorView.height * 0.46f).toInt()
+                keyboard(ime)
+                turn(850)
+                shot("secret-two-typing")
+                assertTrue(fields().last().config.getOrNull(SemanticsProperties.Focused) == true)
+                tap("Show")
+                turn(360)
+                shot("secret-two-revealed")
+                val input = fields().last()
+                val title = places(label).last()
+                val hide = places("Hide").last()
+                val save = places("Save").last()
+                val decline = places("Decline").last()
+                val topic = places("Temporary test account").single()
+                val first = places("Test user").lastOrNull()
+                assertTrue("both labels should fit above the keyboard, got $first and $title", first != null && first.top > topic.bottom)
+                assertTrue("header $topic, field label $title", title.top > topic.bottom)
+                assertTrue("full input ${input.boundsInRoot} of ${input.size}", input.boundsInRoot.height >= input.size.height - 1f)
+                assertTrue("reveal $hide and input ${input.boundsInRoot}", hide.center.y in input.boundsInRoot.top..input.boundsInRoot.bottom)
+                assertTrue("actions $save $decline clear the field ${input.boundsInRoot}", minOf(save.top, decline.top) > input.boundsInRoot.bottom)
+                assertTrue("actions clear the IME", maxOf(save.bottom, decline.bottom) <= activity.window.decorView.height - ime)
+                tap("Hide")
+                assertTrue(hears("Show"))
+                tap("Show")
+                keyboard(0)
+                tap("Secret", wait = 850)
+                tap("Secret", wait = 850)
+                assertTrue("opening the form again masks the value", hears("Show") && !hears("Hide"))
+                assertTrue("folding preserves the entered values", button("Save"))
+                tap("Show")
+                assertTrue(hears("Hide"))
+                leave()
+                come()
+                assertTrue("returning to the app masks the value", hears("Show") && !hears("Hide"))
+                assertTrue("returning to the app keeps the values", button("Save"))
+                // Shrink the available height well past the point where both fields fit.
+                val short = (activity.window.decorView.height * .63f).toInt()
+                write(1, "Sample")
+                keyboard(short)
+                turn(900)
+                shot("secret-two-short")
+                val active = fields().last()
+                val keyboardTop = activity.window.decorView.height - short
+                val clear = places("Save").last()
+                val above = places("Secret").last()
+                val caption = places(label).last()
+                assertTrue("the active field is intact in a short window", active.boundsInRoot.height >= active.size.height - 1f)
+                assertTrue("a whole label $caption below $above", caption.top >= above.bottom && caption.bottom <= active.boundsInRoot.top)
+                assertTrue("clear of $clear and keyboard", active.boundsInRoot.bottom < clear.top && clear.bottom <= keyboardTop)
+                assertTrue(mac.asked("secrets.answerRequest").isEmpty())
             } finally { end() }
         }
     }

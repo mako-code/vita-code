@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_tile">Перед тредом</string>
-    <string name="settings_tile_sign_progress">Свой знак</string>
-    <string name="settings_tile_sign">Свой знак, всегда неподвижный</string>
+    <string name="settings_tile">Значок чата</string>
+    <string name="settings_tile_sign_progress">Анимированный значок проекта</string>
+    <string name="settings_tile_sign">Статичный значок проекта</string>
     <string name="settings_tile_state">Состояние</string>
     <string name="settings_tile_agent">Агент</string>
     <string name="settings_tile_emoji">Эмодзи</string>
     <string name="settings_tile_letter">Буква</string>
     <string name="settings_tile_nothing">Ничего</string>
     <string name="settings_tile_pictures">Картинки проектов</string>
-    <string name="settings_tile_pictures_about">Картинка проекта важнее его знака</string>
+    <string name="settings_tile_pictures_about">Показывать картинку проекта, если она есть.</string>
     <string name="settings_tile_works">Сравнивает обе темы</string>
     <string name="settings_tile_asks">Просит выполнить команду</string>
 </resources>

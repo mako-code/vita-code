@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -57,6 +58,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -87,6 +89,7 @@ import dev.mako.vita.code.data.PairingTrouble
 import dev.mako.vita.code.data.pairingTrouble
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Haptics
+import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
@@ -109,6 +112,7 @@ import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.softEnds
+import dev.mako.vita.code.ui.strand.light
 import dev.mako.vita.code.ui.theme.OnPicture
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.ConnectWords
@@ -288,7 +292,7 @@ fun PairScreen(route: Route.Pair, onClose: (() -> Unit)?) {
         } else {
             Scanner(
                 title, words.found, wrong, busy && near == null, problem.takeIf { near == null }, near == null && !words.typing, onClose,
-                onRead = { if (!take(it)) refuse(R.string.settings_pair_wrong_code) },
+                onRead = { if (!wrong && words.found == null && !take(it)) refuse(R.string.settings_pair_wrong_code) },
                 onConnect = { words.found?.let(::connect) },
                 onAgain = { words.found = null; problem = null },
                 onPicture = { picture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -331,12 +335,25 @@ internal fun Scanner(
     var camera by remember {
         mutableStateOf(if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) CameraState.Missing else if (granted()) CameraState.Ready else CameraState.Ask)
     }
+    // A previous permission grant is not a request to start scanning on every visit.
+    var scanning by remember { mutableStateOf(false) }
+    val onTop = LocalOnTop.current
+    val inView = onTop && looking && found == null && !busy
+    val live = inView && scanning && camera == CameraState.Ready
+    BackHandler(live) { scanning = false }
+    LaunchedEffect(inView) { if (!inView) scanning = false }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes ->
+        scanning = yes && inView
         // Without a rationale to show, Android will not ask again.
         camera = if (yes) CameraState.Ready else if (activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true) CameraState.Ask else CameraState.Blocked
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (camera != CameraState.Missing) if (granted()) camera = CameraState.Ready else if (camera == CameraState.Ready) camera = CameraState.Ask
+        if (camera != CameraState.Missing) {
+            if (granted()) camera = CameraState.Ready else if (camera == CameraState.Ready) {
+                scanning = false
+                camera = CameraState.Ask
+            }
+        }
     }
     var searching by remember { mutableStateOf(false) }
     // There is nothing to look through, so the other ways come first and the picture does not take their room.
@@ -345,12 +362,23 @@ internal fun Scanner(
         busy -> RingMood.Works
         found != null -> if (problem != null) RingMood.Rests else RingMood.Calm
         wrong -> RingMood.Wrong
-        camera != CameraState.Ready && searching -> RingMood.Works
+        !live && searching -> RingMood.Works
         else -> RingMood.Calm
     }
     val picture = @Composable { modifier: Modifier ->
-        Finder(mood, looking, camera == CameraState.Ready, camera == CameraState.Ask, found == null && !wrong && looking, there = found != null, modifier, onFailed = { camera = CameraState.Missing }, onRead = onRead) {
-            if (found == null && !busy && camera == CameraState.Ask) Button(stringResource(R.string.settings_pair_use_camera)) { ask.launch(Manifest.permission.CAMERA) }
+        Finder(mood, looking, live, reads = live && !wrong, there = found != null, failed = problem != null, modifier,
+            onFailed = { scanning = false; camera = CameraState.Missing }, onRead = onRead,
+        ) {
+            if (found == null && !busy) {
+                Button(
+                    stringResource(if (live) R.string.settings_pair_stop else R.string.settings_pair_use_camera),
+                    tone = if (live) Tone.Quiet else Tone.Primary, enabled = inView,
+                ) {
+                    if (live) scanning = false
+                    else if (granted()) { camera = CameraState.Ready; scanning = true }
+                    else ask.launch(Manifest.permission.CAMERA)
+                }
+            }
         }
     }
     val note = @Composable {
@@ -368,25 +396,25 @@ internal fun Scanner(
     val words = @Composable {
         AnimatedContent(found to problem, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "words") { (target, refusal) ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-                if (refusal != null) Refused(refusal)
-                when {
-                    target == null -> if (!blind && refusal?.tries.isNullOrEmpty()) Steps()
-                    refusal == null -> {
-                        Text(if (busy) stringResource(R.string.settings_pair_connecting, target.httpBaseUrl.host) else target.httpBaseUrl.toString().bareAddress(), Vita.type.body, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                        plainWords(target.httpBaseUrl)?.let { Text(it, Vita.type.small, Modifier.padding(top = 4.dp), color = Vita.colors.muted) }
-                    }
-                    else -> Unit
+                if (target != null) {
+                    PairAddress(target.httpBaseUrl, busy)
+                    if (refusal != null) Spacer(Modifier.height(16.dp))
                 }
+                if (refusal != null) Refused(refusal)
+                if (target == null && !blind && refusal?.tries.isNullOrEmpty()) Steps()
             }
         }
     }
     val around = @Composable { if (found == null && !busy) Box(Modifier.padding(top = 24.dp)) { nearby { searching = it } } }
-    // What there is to do stands at the lower edge, where the hand is.
+    // Show connection methods together, then switch to explicit confirmation of the address.
     val foot = @Composable {
         AnimatedContent(if (found == null) null else problem ?: Agreed, transitionSpec = { Words.come.togetherWith(Words.leave) }, label = "foot") { at ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                 when (at) {
-                    null -> OtherWays(onType, onPaste, onPicture, onSignIn)
+                    null -> OtherWays(
+                        onType, onPaste = { scanning = false; onPaste() },
+                        onPicture = { scanning = false; onPicture() }, onSignIn,
+                    )
                     Agreed -> {
                         Button(stringResource(R.string.settings_pair_connect), Modifier.fillMaxWidth(), enabled = !busy, onClick = onConnect)
                         Button(stringResource(R.string.settings_pair_scan_again), Modifier.fillMaxWidth().padding(top = 8.dp), Tone.Quiet, enabled = !busy, onClick = onAgain)
@@ -395,7 +423,7 @@ internal fun Scanner(
                         // A code that was used would only be refused again.
                         if (!at.spent) Button(stringResource(R.string.settings_pair_retry), Modifier.fillMaxWidth().padding(bottom = 8.dp), enabled = !busy, onClick = onConnect)
                         Button(stringResource(R.string.settings_pair_scan_again), Modifier.fillMaxWidth(), if (at.spent) Tone.Primary else Tone.Quiet, enabled = !busy, onClick = onAgain)
-                        QuietButton(stringResource(R.string.settings_pair_type), modifier = Modifier.fillMaxWidth(), onClick = onType)
+                        QuietButton(stringResource(R.string.settings_pair_type), enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = onType)
                     }
                 }
             }
@@ -409,43 +437,40 @@ internal fun Scanner(
         // host address before deciding whether the recovery actions can stand on their own.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val scroll = rememberScrollState()
+            // Pasting from below the fold must bring the destination and warnings into view.
+            LaunchedEffect(found, problem) { scroll.scrollTo(0) }
+            val available = maxHeight
             if (fitsTwo(maxWidth)) {
                 Row(Modifier.widthIn(max = 1040.dp).padding(horizontal = 12.dp).padding(bottom = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (blind) {
-                        val guide = rememberScrollState()
-                        Column(Modifier.weight(1f).softEnds(Vita.colors.ground, guide).verticalScroll(guide)) {
-                            head()
-                            Spacer(Modifier.height(20.dp))
-                            note()
-                            Spacer(Modifier.height(24.dp))
-                            Steps(Modifier.padding(horizontal = 24.dp), seen = false)
-                        }
-                    } else picture(Modifier.weight(1f).heightIn(max = 520.dp).fillMaxHeight().padding(12.dp))
-                    Column(Modifier.weight(1f).softEnds(Vita.colors.ground, scroll).verticalScroll(scroll), verticalArrangement = Arrangement.Center) {
+                    val guide = rememberScrollState()
+                    Column(Modifier.weight(1f).fillMaxHeight().litView(looking).softEnds(Vita.colors.ground, guide).verticalScroll(guide), verticalArrangement = Arrangement.Center) {
+                        head()
+                        Spacer(Modifier.height(20.dp))
                         if (blind) {
-                            words()
-                            foot()
-                            around()
+                            note()
+                            Spacer(Modifier.height(20.dp))
+                            Steps(Modifier.padding(horizontal = 24.dp), seen = false)
                         } else {
-                            head()
-                            Spacer(Modifier.height(20.dp))
-                            words()
-                            around()
-                            Spacer(Modifier.height(20.dp))
-                            foot()
+                            val height = (available - 108.dp).coerceIn(220.dp, 420.dp)
+                            picture(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(height))
                         }
+                    }
+                    Column(Modifier.weight(1f).fillMaxHeight().softEnds(Vita.colors.ground, scroll).verticalScroll(scroll), verticalArrangement = Arrangement.Center) {
+                        words()
+                        if (!blind || problem != null) Spacer(Modifier.height(20.dp))
+                        foot()
+                        around()
                     }
                 }
             } else {
-                val inline = maxHeight < 500.dp || LocalDensity.current.fontScale > 1.3f || problem != null && maxHeight < 680.dp
-                val showPicture = found == null || maxHeight >= 520.dp
-                val needsButton = found == null && camera == CameraState.Ask
-                val pictureHeight = (maxHeight * 0.35f).coerceIn(if (needsButton) 236.dp else 172.dp, 340.dp)
+                // Pin confirmation only when the address and any recovery advice can still be read.
+                val pin = found != null && maxHeight >= (if (problem == null) 500.dp else 680.dp) && LocalDensity.current.fontScale <= 1.3f
+                val height = if (found == null) (maxHeight * 0.32f).coerceIn(218.dp, 300.dp) else (maxHeight * 0.33f).coerceIn(148.dp, 280.dp)
                 Column(Modifier.widthIn(max = 560.dp).fillMaxSize()) {
                     Column(Modifier.weight(1f).litView(looking).softEnds(Vita.colors.ground, scroll).verticalScroll(scroll)) {
                         head()
+                        Spacer(Modifier.height(18.dp))
                         if (blind) {
-                            Spacer(Modifier.height(20.dp))
                             note()
                             Spacer(Modifier.height(16.dp))
                             words()
@@ -454,16 +479,20 @@ internal fun Scanner(
                             Spacer(Modifier.height(24.dp))
                             Steps(Modifier.padding(horizontal = 24.dp), seen = false)
                         } else {
-                            if (showPicture) {
-                                picture(Modifier.padding(horizontal = 24.dp).padding(top = 24.dp, bottom = 28.dp).fillMaxWidth().height(pictureHeight))
-                            } else Spacer(Modifier.height(16.dp))
+                            if (found == null || available >= 520.dp) {
+                                picture(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(height))
+                                Spacer(Modifier.height(22.dp))
+                            }
                             words()
+                            if (!pin) {
+                                Spacer(Modifier.height(20.dp))
+                                foot()
+                            }
                             around()
                         }
                         Spacer(Modifier.height(20.dp))
-                        if (inline && !blind) Box(Modifier.padding(bottom = 24.dp)) { foot() }
                     }
-                    if (!inline && !blind) Box(Modifier.padding(top = 8.dp, bottom = 24.dp)) { foot() }
+                    if (pin) Box(Modifier.padding(top = 8.dp, bottom = 24.dp)) { foot() }
                 }
             }
         }
@@ -473,34 +502,85 @@ internal fun Scanner(
 /** The code is read, and nothing has gone wrong. */
 private val Agreed = Refusal("")
 
-/** For whoever can't hold the phone over the code. All of them are one touch away. */
+/** Only the destination is visible, including while waiting and after a refusal. */
+@Composable
+private fun PairAddress(address: HttpUrl, busy: Boolean) {
+    val warning = plainWords(address)
+    val colors = Vita.colors
+    Column(
+        Modifier.fillMaxWidth().background(colors.raised, Shapes.cut)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (address.isHttps) Icons.Lock else Icons.Laptop, size = 20.dp, color = colors.muted)
+            Text(
+                if (busy) stringResource(R.string.settings_pair_connecting, address.host) else stringResource(R.string.settings_pair_check),
+                Vita.type.label, color = colors.muted,
+            )
+        }
+        Text(address.toString().bareAddress(), Vita.type.title)
+        if (warning != null) Text(warning, Vita.type.small, color = colors.amber)
+    }
+}
+
+/** Keep all local methods one tap away, including with larger type. Signing in is a separate route. */
 @Composable
 private fun OtherWays(onType: () -> Unit, onPaste: () -> Unit, onPicture: () -> Unit, onSignIn: (() -> Unit)?) {
-    val line = Vita.colors.line
-    Column(Modifier.fillMaxWidth().clip(Shapes.button).background(Vita.colors.lifted)) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            listOf(R.string.settings_pair_type to onType, R.string.settings_pair_paste to onPaste, R.string.settings_pair_picture to onPicture).forEachIndexed { at, (name, way) ->
-                if (at > 0) Spacer(Modifier.padding(vertical = 12.dp).width(1.dp).fillMaxHeight().background(line))
-                Way(stringResource(name), Modifier.weight(1f).fillMaxHeight(), way)
+    val colors = Vita.colors
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stack = maxWidth < 252.dp * LocalDensity.current.fontScale
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            @Composable fun ways(modifier: Modifier) {
+                PairMethod(Icons.Paste, stringResource(R.string.settings_pair_paste), modifier, stack, onPaste)
+                PairMethod(Icons.Image, stringResource(R.string.settings_pair_picture), modifier, stack, onPicture)
+                PairMethod(Icons.Keyboard, stringResource(R.string.settings_pair_type), modifier, stack, onType)
             }
-        }
-        if (onSignIn != null) {
-            Spacer(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(line))
-            Way(stringResource(R.string.settings_pair_sign_in), Modifier.fillMaxWidth(), onSignIn)
+            if (stack) ways(Modifier.fillMaxWidth()) else {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ways(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+            if (onSignIn != null) {
+                Row(
+                    Modifier.fillMaxWidth().press(onClick = onSignIn).background(colors.raised, Shapes.button)
+                        .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Cloud, size = 24.dp)
+                    Text(stringResource(R.string.settings_pair_sign_in), Vita.type.row, Modifier.weight(1f))
+                    Icon(Icons.Next, size = 18.dp, color = colors.muted)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Way(name: String, modifier: Modifier, onClick: () -> Unit) = Box(modifier.press(onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 8.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-    Text(name, Vita.type.label.copy(textAlign = TextAlign.Center), maxLines = 3)
+private fun PairMethod(icon: String, name: String, modifier: Modifier, stack: Boolean, onClick: () -> Unit) {
+    val target = modifier.press(onClick = onClick).background(Vita.colors.raised, Shapes.button)
+    if (stack) {
+        Row(target.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, size = 24.dp)
+            Text(name, Vita.type.row)
+        }
+    } else {
+        Column(
+            target.heightIn(min = 76.dp).padding(vertical = 12.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        ) {
+            Icon(icon, size = 24.dp)
+            Text(name, Vita.type.label.copy(textAlign = TextAlign.Center))
+        }
+    }
 }
 
 private val Words = Handover()
 
 /** What the camera sees, in the light that is the frame to hold over the code. Without a camera it shows a computer with the code on it, and once that is read the computer alone. */
 @Composable
-private fun Finder(mood: RingMood, lit: Boolean, camera: Boolean, asks: Boolean, reads: Boolean, there: Boolean, modifier: Modifier, onFailed: () -> Unit, onRead: (String) -> Unit, action: @Composable () -> Unit) {
+private fun Finder(mood: RingMood, lit: Boolean, camera: Boolean, reads: Boolean, there: Boolean, failed: Boolean, modifier: Modifier, onFailed: () -> Unit, onRead: (String) -> Unit, action: @Composable () -> Unit) {
     val colors = Vita.colors
     val read = animateFloatAsState(if (there) 1f else 0f, Springs.settle(), label = "read")
     Box(modifier.lit(24.dp, mood, lit).clip(Shapes.cut).background(if (camera) OnPicture.ground else colors.raised), contentAlignment = Alignment.Center) {
@@ -511,10 +591,19 @@ private fun Finder(mood: RingMood, lit: Boolean, camera: Boolean, asks: Boolean,
                 drawRect(colors.raised, alpha = seen)
                 val at = computerIn(Rect(Offset.Zero, size), density)
                 // With a button below it the computer moves up a little.
-                val up = if (camera || !asks) 0f else -28.dp.toPx() * (1f - read.value)
+                val up = if (camera) 0f else -28.dp.toPx() * (1f - read.value)
                 drawComputer(at.translate(0f, up), 1f, seen, colors)
                 drawCode(at.translate(0f, up), seen * (1f - read.value.coerceIn(0f, 1f)), colors)
             },
+        )
+        if (there) Icon(
+            if (failed) Icons.Warning else Icons.Link,
+            Modifier.padding(bottom = 8.dp).graphicsLayer {
+                alpha = read.value.coerceIn(0f, 1f)
+                scaleX = 0.7f + 0.3f * alpha
+                scaleY = scaleX
+            },
+            size = 38.dp, color = if (failed) colors.rose else Vita.light.body,
         )
         Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)) { action() }
     }
@@ -522,11 +611,18 @@ private fun Finder(mood: RingMood, lit: Boolean, camera: Boolean, asks: Boolean,
 
 /** What to do on the computer, one after the other, in the words T3 Code has there. Where the phone can't have [seen] the code, the link is what is taken along. */
 @Composable
-private fun Steps(modifier: Modifier = Modifier, seen: Boolean = true) = Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    listOf(R.string.settings_pair_step_open, R.string.settings_pair_step_page, if (seen) R.string.settings_pair_step_code else R.string.settings_pair_step_link).forEachIndexed { index, step ->
-        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("${index + 1}", Vita.type.value, color = Vita.colors.muted)
-            Text(stringResource(step), Vita.type.body, Modifier.weight(1f))
+private fun Steps(modifier: Modifier = Modifier, seen: Boolean = true) = Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val steps = listOf(R.string.settings_pair_step_open, R.string.settings_pair_step_page, if (seen) R.string.settings_pair_step_code else R.string.settings_pair_step_link)
+    steps.forEachIndexed { index, step ->
+        Row(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.background(Vita.colors.raised, CircleShape).heightIn(min = 26.dp).widthIn(min = 26.dp).padding(3.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text("${index + 1}", Vita.type.small, color = Vita.colors.muted) }
+            Text(stringResource(step), Vita.type.value, Modifier.weight(1f))
         }
     }
 }

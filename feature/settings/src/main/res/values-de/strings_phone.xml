@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Änderungen werden sofort auf diesem Gerät gespeichert. Du kannst sie später in den Einstellungen anpassen.</string>
+    <string name="phone_review">Deine Einstellungen</string>
+    <string name="phone_machines">Vita Code übernimmt Projekte, Konten, Modelle und die übrigen T3 Code-Einstellungen von deinen gekoppelten Computern.</string>
+    <string name="phone_question">Wo ändere ich das Aussehen von Antworten?</string>
+    <string name="phone_reply">Öffne in den Einstellungen den Bereich „Chat“. Dort kannst du Sprechblasen, Textgröße und Vibration anpassen.</string>
+    <string name="phone_meter">Ring in der Kopfzeile</string>
+    <string name="phone_context">Kontext</string>
+    <string name="phone_usage">Modellnutzung</string>
+    <string name="phone_helpers">Assistenten verbrauchen Tokens deines verbundenen Modells. Dabei können Kosten anfallen. Verbrauch und geschätzte Kosten findest du unter Einstellungen → Assistenten.</string>
+    <string name="phone_plain">Ohne Sprechblasen</string>
+    <string name="phone_haptics">Vibration an</string>
+    <string name="phone_silent">Vibration aus</string>
+    <string name="phone_helpers_count">%1$d von %2$d aktiv</string>
+    <string name="phone_enter_send">Eingabe sendet</string>
+    <string name="phone_enter_break">Eingabe für neue Zeile</string>
+    <string name="phone_style">Welle und Haustier</string>
+    <string name="phone_all_waves">Alle Farben und Animationen</string>
+    <string name="phone_all_pets">Alle Haustiere und Feiern</string>
+    <string name="phone_no_pet">Kein Haustier</string>
+    <string name="phone_order">Reihenfolge der Chats</string>
+    <string name="phone_messages">Folgenachrichten</string>
+    <string name="phone_key">Eingabetaste</string>
+    <string name="phone_break">Neue Zeile</string>
+    <string name="phone_voices">Stimme und Tempo</string>
+    <string name="phone_manual">Manuell</string>
+    <string name="phone_project">Projekt</string>
+    <string name="phone_order_time">Neueste Chats zuerst, nach Heute, Gestern und Früher gruppiert.</string>
+    <string name="phone_order_manual">Verschiebe die Chats unter „Threads anordnen“ in die gewünschte Reihenfolge.</string>
+    <string name="phone_order_projects">Gruppiere Chats nach Projekt. Angeheftete Chats bleiben oben. Experimentell.</string>
+    <string name="phone_key_line">Umschalt + Eingabe fügt eine neue Zeile ein.</string>
+    <string name="phone_key_send">Strg + Eingabe sendet die Nachricht.</string>
+    <string name="phone_steer">Ändere die aktuelle Aufgabe, während der Agent daran arbeitet.</string>
+    <string name="phone_queue">Die nächste Nachricht wartet bis zum Ende dieser Aufgabe.</string>
+    <string name="phone_hidden_tabs">%1$s ausgeblendet</string>
+    <string name="settings_sent_color">Farbe deiner Sprechblasen</string>
+    <string name="settings_reply_color">Farbe der Agentenantworten</string>
+    <string name="settings_bubble_neutral">Neutral</string>
+    <string name="settings_bubble_wave">Wie die Welle</string>
+    <string name="settings_bubble_custom">Eigene</string>
+    <string name="settings_bubble_edit">Farbe anpassen</string>
+    <string name="settings_bubble_colors">Sprechblasenfarben</string>
+</resources>

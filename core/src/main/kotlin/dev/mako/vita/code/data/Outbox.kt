@@ -21,6 +21,7 @@ import dev.mako.vita.protocol.current
 import dev.mako.vita.protocol.threadGroupsEnabled
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.bool
+import dev.mako.vita.protocol.isCompactCommand
 import dev.mako.vita.protocol.launchFields
 import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.messageFields
@@ -448,14 +449,16 @@ class Outbox internal constructor(
             command("interaction-mode", "thread.interaction-mode.set", buildJsonObject { put("interactionMode", interaction) })
         }
         val (files, records) = prepare(connection, entry, message)
-        if (message.compactFirst) {
+        // An older app may have queued /compact with compactFirst set.
+        val compactFirst = message.compactFirst && !isCompactCommand(message.text)
+        if (compactFirst) {
             command("compact", "message.dispatch", messageFields("${message.messageId}:compact", "/compact", emptyList(), emptyList(), selection?.invoke(), SendMode.Queue, idleCompaction = "onReturn"))
         }
         return command(
             "", "message.dispatch",
             messageFields(
                 message.messageId, wireText(withAttachmentPrompt(message.text, files.isNotEmpty())), files, records, selection?.invoke(),
-                if (message.compactFirst) SendMode.Queue else message.mode, seed(message), message.freshSession,
+                if (compactFirst) SendMode.Queue else message.mode, seed(message), message.freshSession,
             ),
         )
     }

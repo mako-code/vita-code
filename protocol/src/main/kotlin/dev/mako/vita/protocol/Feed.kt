@@ -39,6 +39,7 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
         }
     }
     val attempts = Attempts(state)
+    val current = state.activeRun
     val before = cache.parts
     val next = IdentityHashMap<TimelineRow, FeedCache.Built>(state.rows.size)
     val parts = ArrayList<Part>(state.rows.size)
@@ -53,6 +54,14 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
         }
         if (item.type == "run_interrupt_result" && item.runId in compactPrompts && item.runId in compacted) continue
         val attempt = attempts.of(item)
+        // A replaced attempt can leave a waiting summary in the transcript.
+        // Keep its place without treating it as progress on the new attempt.
+        if (item.isCompactionActive() && item.runId == current?.id && current?.activeAttemptId != null &&
+            attempt != null && attempt != current.activeAttemptId
+        ) {
+            parts += partsOf(row.copy(item = item.copy(status = "interrupted")), attempt)
+            continue
+        }
         val known = before[row]?.takeIf { it.attemptId == attempt }
             ?: FeedCache.Built(attempt, partsOf(row, attempt))
         next[row] = known
@@ -64,13 +73,19 @@ fun buildThreadFeed(state: ThreadState, cache: FeedCache = FeedCache()): List<Fe
 }
 
 /** Finds which attempt of its run an item belongs to, through the tree of steps. */
-private class Attempts(private val state: ThreadState) {
+internal class Attempts(private val state: ThreadState) {
     private val byRoot by lazy(LazyThreadSafetyMode.NONE) { state.attempts.associateBy { it.rootNodeId } }
     private val nodes by lazy(LazyThreadSafetyMode.NONE) { state.nodes.associateBy { it.id } }
 
     fun of(item: TurnItem): String? {
-        if (state.attempts.isEmpty() || item.nodeId == null || item.runId == null) return null
-        fun hit(nodeId: String?) = byRoot[nodeId]?.takeIf { it.runId == item.runId }?.id
+        if (item.runId == null) return null
+        // Some providers attach a summary to the turn with no execution node.
+        if (item.type == "compaction" && item.providerTurnId != null) {
+            state.attempts.firstOrNull { it.runId == item.runId && it.providerTurnId == item.providerTurnId }?.let { return it.id }
+            state.providerTurns.firstOrNull { it["id"].str() == item.providerTurnId }?.get("runAttemptId").str()?.let { return it }
+        }
+        if (state.attempts.isEmpty() || item.nodeId == null) return null
+        fun hit(nodeId: String) = byRoot[nodeId]?.takeIf { it.runId == item.runId }?.id
         var id: String? = item.nodeId
         val seen = HashSet<String>()
         while (id != null && seen.add(id)) {

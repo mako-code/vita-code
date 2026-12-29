@@ -5,7 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.core.R as CoreR
+import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.FollowUp
+import dev.mako.vita.code.data.SmartFeature
+import dev.mako.vita.code.data.pref
 import dev.mako.vita.code.first.FirstPrefs
+import dev.mako.vita.code.ui.play.Pet
+import dev.mako.vita.code.ui.play.PlayPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,14 +26,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The six cards of the tour, walked through and done. */
+/** The cards of the tour, walked through and done. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TourTest {
     private val titleIds = intArrayOf(
         CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer,
-        CoreR.string.core_tour_send, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
+        CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
     )
 
     private fun Phone.title(at: Int) = activity.getString(titleIds[at])
@@ -39,7 +45,15 @@ class TourTest {
         card(0)
     }
 
-    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears("${at + 1} of 6") }
+    private fun Phone.card(at: Int) = until("card ${at + 1}", 12_000) { hears(title(at)) && hears(activity.getString(CoreR.string.core_tour_count, at + 1, titleIds.size)) }
+
+    // A real tap can move a few pixels before release. Performing the accessibility
+    // action directly would miss a parent intercepting that movement.
+    private fun Phone.touchButton(label: String) {
+        val at = node(label).boundsInWindow.center
+        Hand(this).swipe(at, at + Offset(3f, 2f), steps = 2)
+        turn(900)
+    }
 
     /** Somebody with a computer, right after an update. */
     private fun with(phone: Phone, steps: Phone.() -> Unit) = workday().use { mac ->
@@ -53,19 +67,60 @@ class TourTest {
     }
 
     @Test
-    fun `Next leads through all six, Back one back, and the end leads home`() = with(Phone()) {
+    fun `practice polish and undo with helpers off, then learn the chosen send behavior without changing settings`() = with(Phone()) {
+        val prefs = graph.prefs
+        val help = prefs[DevicePrefs.writingHelp]
+        val holdHint = pref("composerHoldHint", false)
+        prefs[PlayPrefs.pet] = Pet.Kelp
+        prefs[DevicePrefs.followUp] = FollowUp.Queue
+        prefs[DevicePrefs.writingHelp] = help.copy(on = false)
         begins()
-        for (at in 0..5) {
-            if (at > 0) tap("Next", wait = 900)
+        repeat(3) { touchButton("Next") }
+        card(3)
+        until("local example") { hears(word(CoreR.string.core_tour_polish_off)) && hears(word(R.string.first_ex_rough)) }
+        assertFalse(hears("Live progress"))
+        shot("tour-no-helpers")
+        touchButton("Try polish")
+        until("the example changed the draft") { hears("Undo rewrite") && sees("Restore unsent drafts when the app restarts.") }
+        shot("tour-practice")
+        touchButton("Undo rewrite")
+        until("the original words") { hears(word(R.string.first_ex_rough)) }
+        touchButton("Next")
+        card(4)
+        assertTrue(hears(word(CoreR.string.core_tour_queue_line)))
+        assertTrue("the next message will wait", hears("Queue"))
+        assertFalse(prefs[holdHint])
+        touchButton("Leave the tour")
+        assertEquals(Pet.Kelp, prefs[PlayPrefs.pet])
+        assertEquals(help.copy(on = false), prefs[DevicePrefs.writingHelp])
+
+        prefs[FirstPrefs.tourGone] = false
+        prefs[DevicePrefs.followUp] = FollowUp.Steer
+        prefs[DevicePrefs.writingHelp] = help.with(SmartFeature.Polish) { it.copy(on = false) }
+        begins()
+        repeat(3) { touchButton("Next") }
+        card(3)
+        assertTrue(hears(word(CoreR.string.core_tour_polish_off)))
+        touchButton("Next")
+        until("steer reminder") { hears(word(CoreR.string.core_tour_steer_line)) }
+        assertTrue("the current turn accepts steering", hears("Steer the agent"))
+        assertFalse(hears(title(3)) || prefs[holdHint])
+    }
+
+    @Test
+    fun `Next leads through the whole tour, Back one step, and the end leads home`() = with(Phone()) {
+        begins()
+        for (at in titleIds.indices) {
+            if (at > 0) touchButton("Next")
             card(at)
             turn(1_200)
             val blocked = wrongs().filter { "is read at" in it }
             assertTrue("Step ${at + 1}: $blocked", blocked.isEmpty())
             shot("tour-${at + 1}")
         }
-        back(900); card(4)
-        tap("Next", wait = 900); card(5)
-        tap("Done", wait = 1_200)
+        back(900); card(titleIds.lastIndex - 1)
+        tap("Next", wait = 900); card(titleIds.lastIndex)
+        touchButton("Done")
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
         assertFalse("offered once", hears(activity.getString(R.string.first_tour_offer)))
     }
@@ -74,29 +129,31 @@ class TourTest {
     fun `everything can be tried, and Next goes on whatever stands open`() = with(Phone()) {
         begins()
         assertEquals("one's own bar is out of reach below: ${spoken()}", 1, spoken().count { it == "New thread" })
-        shows(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
-        tap("Next", wait = 900); card(1); assertFalse("the places are folded away", hears("Pull requests"))
+        samplePlaces(); assertTrue("Next stays within reach", "Next" in spoken() && "Leave the tour" in spoken()); assertFalse("only its buttons", hears(title(0))); shot("tour-places")
+        touchButton("Next"); card(1); assertFalse("the places are folded away", hears("Pull requests"))
 
-        hold("Rounding of totals"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
+        hold("Keep unsent drafts"); turn(900); assertTrue("Next" in spoken()); assertFalse(hears(title(1))); shot("tour-menu")
         back(900); card(1); turn(1_500); card(1)
-        hold("Rounding of totals"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
+        hold("Keep unsent drafts"); turn(900); tap("Next", wait = 900); card(2); assertFalse("the menu is closed", hears("Snooze")); turn(900)
 
         // Done or not, nobody is pushed on.
         tap("Allow once"); turn(3_000); card(2)
         tap("Next", wait = 900); card(3); turn(900)
         polishes()
-        until("the example rewrite", 5_000) { sees("The total in the cart is wrong when there is a discount.") }
+        until("the example rewrite", 5_000) { sees("Restore unsent drafts when the app restarts.") }
         turn(600); card(3); shot("tour-polished")
-        assertTrue("the words are in order: ${words()}", sees("The total in the cart is wrong when there is a discount."))
+        assertTrue("the words are in order: ${words()}", sees("Restore unsent drafts when the app restarts."))
 
         tap("Next", wait = 900); card(4); turn(900)
+        assertTrue(hears(word(CoreR.string.core_tour_steer_line)))
+        tap("Next", wait = 900); card(5); turn(900)
         val hand = Hand(this); val high = 34 * 2.625f
         hand.down(Offset(900f, high)); repeat(16) { hand.move(Offset(900f - 45f * (it + 1), high)) }; hand.up(Offset(180f, high)); turn(1_200)
-        assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(4); shot("tour-pushed")
+        assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(5); shot("tour-pushed")
 
-        tap("Next", wait = 1_200); card(5); turn(900); assertTrue("back in the chat of the tour", hears("Rounding of totals"))
+        tap("Next", wait = 1_200); card(6); turn(900); assertTrue("back in the chat of the tour", hears("Keep unsent drafts"))
         tap(spoken().last { it.startsWith("Model") }, wait = 900); assertTrue("the card of the models leaves it within reach", "Done" in spoken()); shot("tour-model")
-        back(900); card(5)
+        back(900); card(6)
         tap("Done", wait = 1_200)
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
     }
@@ -109,25 +166,25 @@ class TourTest {
             for (one in dark) assertTrue("$one rests: ${bright(one)}", bright(one) < 0.75f)
         }
         tap("Next", wait = 900); card(1); turn(1_500)
-        lit("Rounding of totals", "New start page", "Clean up the build folder", "Finished recently")
+        lit("Keep unsent drafts", "New start page", "Clean up the build folder", "Finished recently")
         tap("Next", wait = 900); card(2); turn(1_500)
-        lit("Clean up the build folder", "Rounding of totals", "Finished recently")
+        lit("Clean up the build folder", "Keep unsent drafts", "Finished recently")
         lit("Allow once")
         tap("Allow once"); turn(2_000)
         shot("tour-answered")
-        lit("Clean up the build folder", "Rounding of totals", "New start page", "Finished recently")
+        lit("Clean up the build folder", "Keep unsent drafts", "New start page", "Finished recently")
         // The agent goes on and is done, and its thread goes where the finished ones are.
         until("it is done") { sees("Finished recently") && height("Clean up the build folder") > height("Finished recently") }
         turn(2_000); shot("tour-answered-done")
-        lit("Clean up the build folder", "Rounding of totals", "New start page")
+        lit("Clean up the build folder", "Keep unsent drafts", "New start page")
         tap("Next", wait = 900); card(3); turn(1_500)
-        lit("Runs the tests of the checkout")
+        lit("Testing draft recovery")
     }
 
     @Test @Config(sdk = [35])
     fun `a thread in the tour can be settled and put to sleep, as the card says`() = with(Phone()) {
         begins(); tap("Next", wait = 900); card(1); turn(900)
-        hold("Rounding of totals"); turn(900)
+        hold("Keep unsent drafts"); turn(900)
         assertTrue("${spoken()}", hears("Snooze") && hears("Pin") && hears("Settle"))
     }
 
@@ -136,7 +193,7 @@ class TourTest {
         // The clock above and the bar of Android below, as on a real one.
         ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 74, 0, 0)).setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 63)).build())
         turn(300); begins(); turn(900)
-        for (at in 1..5) {
+        for (at in 1..titleIds.lastIndex) {
             tap("Next", wait = 900); card(at)
             if (at == 2) until("the approval choices") { places("Allow once").isNotEmpty() && places("Decline").isNotEmpty() }
             turn(1_500); shot("tour-low-${at + 1}")
@@ -161,17 +218,10 @@ class TourTest {
         return Math.cbrt(best.toDouble()).toFloat()
     }
 
-    /** Opens the places of the examples. Those of one's own Home lie beneath. */
-    private fun Phone.shows() {
-        val label = activity.getString(dev.mako.vita.code.core.R.string.core_show_places)
-        views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.first { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label && node.boundsInRoot.height > 0f }.config[SemanticsActions.OnClick].action!!()
-        turn(700)
-    }
-
     /** Holds the white button, as TalkBack does it. */
     private fun Phone.polishes() {
         val button = views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.last { node ->
-            node.config.getOrNull(SemanticsActions.OnLongClick) != null && node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == "Queue" }
+            node.config.getOrNull(SemanticsActions.OnLongClick) != null && node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == "Steer the agent" }
         }
         button.config[SemanticsActions.OnLongClick].action!!()
         turn(300)

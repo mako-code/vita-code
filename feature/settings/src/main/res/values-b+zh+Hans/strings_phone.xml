@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">更改会立即保存在这台设备上。你随时可以在“设置”中调整。</string>
+    <string name="phone_review">你的偏好设置</string>
+    <string name="phone_machines">Vita Code 会从已配对的电脑获取项目、账号、模型和其他 T3 Code 设置。</string>
+    <string name="phone_question">在哪里更改回复的显示样式？</string>
+    <string name="phone_reply">打开“设置”，选择“聊天”，就可以调整气泡、字号和振动。</string>
+    <string name="phone_meter">顶部圆环</string>
+    <string name="phone_context">上下文</string>
+    <string name="phone_usage">模型用量</string>
+    <string name="phone_helpers">智能助手会消耗已连接模型的令牌，可能产生费用。你可以在“设置 → 智能助手”中查看用量和预估费用。</string>
+    <string name="phone_plain">无回复气泡</string>
+    <string name="phone_haptics">振动已开启</string>
+    <string name="phone_silent">振动已关闭</string>
+    <string name="phone_helpers_count">已启用 %1$d 项，共 %2$d 项</string>
+    <string name="phone_enter_send">回车发送</string>
+    <string name="phone_enter_break">回车换行</string>
+    <string name="phone_style">波形和宠物</string>
+    <string name="phone_all_waves">所有颜色和动效设置</string>
+    <string name="phone_all_pets">所有宠物和庆祝效果</string>
+    <string name="phone_no_pet">无宠物</string>
+    <string name="phone_order">对话顺序</string>
+    <string name="phone_messages">后续消息</string>
+    <string name="phone_key">回车键</string>
+    <string name="phone_break">换行</string>
+    <string name="phone_voices">声音和语速</string>
+    <string name="phone_manual">手动</string>
+    <string name="phone_project">按项目</string>
+    <string name="phone_order_time">按日期分组，最近的对话在前。</string>
+    <string name="phone_order_manual">在排列页面中拖动对话来更改顺序。</string>
+    <string name="phone_order_projects">按项目对对话分组，置顶的对话仍在上方。实验功能。</string>
+    <string name="phone_key_line">按 Shift + Enter 换行。</string>
+    <string name="phone_key_send">按 Ctrl + Enter 发送消息。</string>
+    <string name="phone_steer">助手工作时可以调整当前任务。</string>
+    <string name="phone_queue">下一条消息会等当前任务完成后再发送。</string>
+    <string name="phone_hidden_tabs">已隐藏%1$s</string>
+    <string name="settings_sent_color">我的气泡颜色</string>
+    <string name="settings_reply_color">智能体的气泡颜色</string>
+    <string name="settings_bubble_neutral">中性</string>
+    <string name="settings_bubble_wave">跟随波浪</string>
+    <string name="settings_bubble_custom">自定义</string>
+    <string name="settings_bubble_edit">调整颜色</string>
+    <string name="settings_bubble_colors">气泡颜色</string>
+</resources>

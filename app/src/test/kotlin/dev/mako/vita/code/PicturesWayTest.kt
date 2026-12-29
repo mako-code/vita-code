@@ -85,7 +85,7 @@ class PicturesWayTest {
             back(); turn(600); assertFalse(sees("list.png, The list while it scrolls")); assertTrue(sees(Title))
             val notes = PictureFiles.known(app, host.id)
             assertTrue(notes.listFiles().orEmpty().any { it.isFile })
-            tap("Gallery")
+            go("Gallery")
             val tile = "list.png, The list while it scrolls"
             until("Gallery again") { sees(tile) }
             tap(words().first { it.startsWith(tile) })

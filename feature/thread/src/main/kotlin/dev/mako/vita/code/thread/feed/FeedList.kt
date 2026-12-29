@@ -90,6 +90,7 @@ import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.MdMark
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.cardGround
+import dev.mako.vita.code.ui.dock.LocalDockHeight
 import dev.mako.vita.code.ui.dock.LocalLift
 import dev.mako.vita.code.ui.dock.followsWords
 import dev.mako.vita.code.ui.edgeFade
@@ -260,6 +261,7 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
     val cards = rememberListCards(remember(rows) { rows.map { it.key } }, remember(rows) { rows.map { (it as Line.Turn).place } }, TurnRound, animated = loose && narrow)
     val turns = remember(scroll, model) { TurnActs(host, model, scroll, change) }
 
+    val dock = LocalDockHeight.current
     val lift = LocalLift.current
     val lifting = lift.flying
     val sent = lifting?.let { key -> lines.indexOfLast { it is Line.Sent && it.message.id == key }.takeIf { it >= 0 } }
@@ -316,7 +318,7 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
                     Modifier.fillMaxSize().edgeFade(colors.ground, 14.dp) { if (list.canScrollBackward) 1f else 0f }.dusk(colors.ground, under) { away.value }
                         .then(if (rows.isEmpty()) Modifier else Modifier.cardGround(cards))
                         .reflows(scroll)
-                        .guardedBy(guard) { scroll.onHeight(it); known.measured() }
+                        .guardedBy(guard) { scroll.onHeight(it, dock.correction); known.measured() }
                         .arriving(arrival)
                         .nestedScroll(scroll.input)
                         .pointerInput(Unit) {

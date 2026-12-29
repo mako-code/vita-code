@@ -480,6 +480,74 @@ internal class AccountsTest : StandInTest() {
 
 /** Skills as text, a side chat that can't start, and a long idle conversation. C-67, C-68, C-125, C-126, C-129. */
 internal class SendingTest : StandInTest() {
+    private fun idleClaude(vararg otherAccounts: Pair<String, String>) {
+        val providers = (listOf("codex" to "Claude") + otherAccounts).map { (id, name) ->
+            json(StandInMac.provider(id, "claudeAgent", name, """"slashCommands":[{"name":"compact"}]"""))
+        }
+        mac.config = JsonObject(mac.config + mapOf(
+            "providers" to JsonArray(providers),
+            "settings" to json("""{"idleCompaction":"onReturn"}"""),
+        ))
+        mac.thread("t", """{"activeProviderThreadId":"n1"}""", """{${StandInMac.Finished},"providerThreads":[{"id":"n1","appThreadId":"t"}],"providerTurns":[{"id":"pt","providerThreadId":"n1","tokenUsage":{"usedTokens":300000,"maxTokens":1000000,"updatedAt":"$Then"}}]}""")
+    }
+
+    @Test fun `switching Claude accounts hides the idle choice and sends only the draft to the new account`() = with(stage) {
+        idleClaude("work" to "Work Claude")
+        thread(host, "t")
+        type("Continue")
+        until("the idle choice") { canTap("Summary") && canTap("All 300K") }
+        tap("Model:", exact = false)
+        tap("Model One, Work Claude")
+        assertEquals("work", draft().model?.instanceId)
+        tap("Close")
+        until("the choice is gone") { !sees("All models") && !sees("Summary") && !sees("All 300K") }
+        tap("Send")
+        until("delivery") { graph.outbox.delivered.value.isNotEmpty() }
+        assertFalse(graph.outbox.delivered.value.single().message!!.compactFirst)
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals("Continue", sent["text"].str())
+        assertEquals("work", sent["modelSelection"].obj()!!["instanceId"].str())
+        assertNull(sent["idleCompaction"])
+        assertEquals("start_immediately", sent["dispatchMode"].obj()?.get("type").str())
+    }
+
+    private fun manualSummary(expected: String, write: Stage.() -> Unit) = with(stage) {
+        idleClaude()
+        thread(host, "t")
+        type("Explain /compact to me")
+        until("the idle choice") { canTap("Summary") && canTap("All 300K") }
+        write()
+        until("the choice goes away") { !sees("Summary") && !sees("All 300K") }
+        tap("Send")
+        until("the command arrived") { graph.outbox.delivered.value.isNotEmpty() }
+        assertFalse(graph.outbox.delivered.value.single().message!!.compactFirst)
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals(expected, sent["text"].str())
+        assertNull(sent["idleCompaction"])
+        assertEquals("start_immediately", sent["dispatchMode"].obj()?.get("type").str())
+    }
+
+    @Test fun `a typed compact command keeps its instructions and runs once`() = manualSummary("/Compact keep the plan") {
+        type("/Compact keep the plan")
+    }
+
+    @Test fun `a completed compact command runs once`() = manualSummary("/compact") {
+        type("/comp")
+        tap("/compact")
+        assertEquals("/compact ", draft().string)
+    }
+
+    @Test fun `a pending compact command with an old automatic summary flag resumes once`() = with(stage) {
+        val message = OutgoingMessage(text = "/compact keep the tests", compactFirst = true)
+        val entry = wait { graph.outbox.send(host.id, "t", message, held = true) }
+        wait { graph.outbox.hold(entry.id, false) }
+        until("delivery") { graph.outbox.idle }
+        val sent = mac.asked("message.dispatch").single()
+        assertEquals(message.messageId, sent["messageId"].str())
+        assertNull(sent["idleCompaction"])
+        assertEquals("start_immediately", sent["dispatchMode"].obj()?.get("type").str())
+    }
+
     @Test
     fun `skills, side chats and summaries`() = with(stage) {
         mac.config = JsonObject(mac.config + ("providers" to JsonArray(listOf(json(StandInMac.provider("codex", "codex", "Codex", """"skills":[{"name":"stage","displayName":"Stage skill","description":"Says hello","path":"/s/SKILL.md","enabled":true,"userInvocable":true},{"name":"broken","path":"/s/none.md","enabled":true,"userInvocable":true},{"name":"long","path":"/s/long.md","enabled":true,"userInvocable":true}]"""))))))
@@ -515,11 +583,7 @@ internal class SendingTest : StandInTest() {
 
         // Long idle: a summary goes first, unless the user wants to keep everything.
         val before = mac.asked("message.dispatch").size
-        mac.config = JsonObject(mac.config + mapOf(
-            "providers" to JsonArray(listOf(json(StandInMac.provider("codex", "claudeAgent", "Claude", """"slashCommands":[{"name":"compact"}]""")))),
-            "settings" to json("""{"idleCompaction":"onReturn"}"""),
-        ))
-        mac.thread("t", """{"activeProviderThreadId":"n1"}""", """{${StandInMac.Finished},"providerThreads":[{"id":"n1","appThreadId":"t"}],"providerTurns":[{"id":"pt","providerThreadId":"n1","tokenUsage":{"usedTokens":300000,"maxTokens":1000000,"updatedAt":"$Then"}}]}""")
+        idleClaude()
         turn(700); assertFalse("whoever only reads is not asked", sees("Summary"))
         type("Go on"); until("the choice") { canTap("Summary") && canTap("All 300K") }; turn(900); shot("idle"); tap("Send"); until("both") { mac.asked("message.dispatch").size == before + 2 }
         val (first, second) = mac.asked("message.dispatch").takeLast(2)

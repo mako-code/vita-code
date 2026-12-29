@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Draft
 import dev.mako.vita.code.data.Language
+import dev.mako.vita.code.data.ScriptedSmart
 import dev.mako.vita.code.data.Smart
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.ui.Icon
@@ -117,7 +118,7 @@ internal class Help private constructor(private val draft: Draft, private val sm
         readReply = reply?.error
     }
 
-    fun startPolish(place: ComposerPlace, skills: Map<String, String>, models: Map<String, String>, english: Boolean = false) {
+    fun startPolish(place: ComposerPlace, skills: Map<String, String>, models: Map<String, String>, english: Boolean = false, practice: ScriptedSmart? = null) {
         if (busy) return
         begin()
         this.english = english
@@ -132,7 +133,11 @@ internal class Help private constructor(private val draft: Draft, private val sm
         turn.start()
         val apart = setAside(raw.text, skills, models, raw.gaps).also { aside = it }
         val to = thread
-        if (to != null) smart.polishReply(polishKey, apart.text, to, english) else smart.polishTask(polishKey, apart.text, place.environmentId, place.projectId, english)
+        when {
+            practice != null -> practice.practicePolish(polishKey, apart.text)
+            to != null -> smart.polishReply(polishKey, apart.text, to, english)
+            else -> smart.polishTask(polishKey, apart.text, place.environmentId, place.projectId, english)
+        }
     }
 
     fun startReply() {

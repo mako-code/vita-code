@@ -34,12 +34,10 @@ class FilmMoment {
     /** The white line at the lower edge, and how much of a button it is. */
     var pill by Number(13)
     var grown by Number(14)
-    var there by Number(15)
-    var here by Number(16)
-    var headline by Number(17)
-    var about by Number(18)
-    var button by Number(19)
-    var second by Number(20)
+    var headline by Number(15)
+    var about by Number(16)
+    var button by Number(17)
+    var second by Number(18)
 
     fun toward(end: FilmMoment, share: Float) {
         for (i in all.indices) if (i != WaveTime) all[i] += (end.all[i] - all[i]) * share
@@ -51,7 +49,7 @@ class FilmMoment {
     }
 
     private companion object {
-        const val Many = 21
+        const val Many = 19
 
         /** The wave does not hurry. It goes on from where it is. */
         const val WaveTime = 9
@@ -102,8 +100,6 @@ object Film {
         edgeLight = between(t, 6.9f, 7.2f) * (1f - between(t, Arrives, 9.2f))
         pill = between(t, Arrives - 0.05f, Arrives + 0.2f)
         grown = ease(span(t, 8.6f, 9.25f))
-        there = between(t, 1.05f, 1.65f) * (1f - between(t, 4.4f, 5f))
-        here = between(t, 5.3f, 5.9f) * (1f - between(t, 8.05f, 8.65f))
         headline = between(t, 8.78f, 9.35f)
         about = between(t, 9.05f, 9.6f)
         button = between(t, 9.15f, 9.5f)

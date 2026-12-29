@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Zmiany zapisują się od razu na tym telefonie. Możesz do nich wrócić w Ustawieniach.</string>
+    <string name="phone_review">Twoje ustawienia</string>
+    <string name="phone_machines">Vita Code pobiera projekty, konta, modele i pozostałe ustawienia T3 Code ze sparowanych komputerów.</string>
+    <string name="phone_question">Gdzie mogę zmienić wygląd odpowiedzi?</string>
+    <string name="phone_reply">Otwórz Ustawienia i wybierz Czat. Możesz tam zmienić dymki, rozmiar tekstu i wibracje.</string>
+    <string name="phone_meter">Pierścień w nagłówku</string>
+    <string name="phone_context">Kontekst</string>
+    <string name="phone_usage">Użycie modelu</string>
+    <string name="phone_helpers">Asystenci zużywają tokeny podłączonego modelu, co może wiązać się z opłatami. Zużycie i szacunkowe koszty znajdziesz w Ustawieniach → Asystenci.</string>
+    <string name="phone_plain">Bez dymków</string>
+    <string name="phone_haptics">Wibracje włączone</string>
+    <string name="phone_silent">Wibracje wyłączone</string>
+    <string name="phone_helpers_count">Włączono %1$d z %2$d</string>
+    <string name="phone_enter_send">Enter wysyła</string>
+    <string name="phone_enter_break">Enter zaczyna nowy wiersz</string>
+    <string name="phone_style">Fala i zwierzak</string>
+    <string name="phone_all_waves">Wszystkie kolory i ustawienia ruchu</string>
+    <string name="phone_all_pets">Wszystkie zwierzaki i świętowanie</string>
+    <string name="phone_no_pet">Bez zwierzaka</string>
+    <string name="phone_order">Kolejność wątków</string>
+    <string name="phone_messages">Kolejne wiadomości</string>
+    <string name="phone_key">Klawisz Enter</string>
+    <string name="phone_break">Nowy wiersz</string>
+    <string name="phone_voices">Głos i szybkość</string>
+    <string name="phone_manual">Ręcznie</string>
+    <string name="phone_project">Projekt</string>
+    <string name="phone_order_time">Pogrupuj ostatnie czaty według daty od najnowszych.</string>
+    <string name="phone_order_manual">Przeciągaj czaty, aby ułożyć je w wybranej kolejności.</string>
+    <string name="phone_order_projects">Grupuj czaty według projektu, zostawiając przypięte na górze. Funkcja eksperymentalna.</string>
+    <string name="phone_key_line">Shift + Enter dodaje wiersz.</string>
+    <string name="phone_key_send">Ctrl + Enter wysyła wiadomość.</string>
+    <string name="phone_steer">Aktualizuj bieżące zadanie, gdy agent pracuje.</string>
+    <string name="phone_queue">Następna wiadomość poczeka na zakończenie zadania.</string>
+    <string name="phone_hidden_tabs">Ukryte · %1$s</string>
+    <string name="settings_sent_color">Kolor Twoich dymków</string>
+    <string name="settings_reply_color">Kolor dymków agenta</string>
+    <string name="settings_bubble_neutral">Neutralny</string>
+    <string name="settings_bubble_wave">Jak fala</string>
+    <string name="settings_bubble_custom">Własny</string>
+    <string name="settings_bubble_edit">Dostosuj kolor</string>
+    <string name="settings_bubble_colors">Kolory dymków</string>
+</resources>

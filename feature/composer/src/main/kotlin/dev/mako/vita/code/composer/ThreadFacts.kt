@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.restsOn
 import dev.mako.vita.protocol.AgentQuestions
 import dev.mako.vita.protocol.Checkpoint
 import dev.mako.vita.protocol.Message
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.RuntimeRequest
 import dev.mako.vita.protocol.ServerConfig
 import dev.mako.vita.protocol.ThreadControl
@@ -40,7 +41,7 @@ internal data class ThreadFacts(
     val latestCompleted: Boolean = false,
     val history: List<String> = emptyList(),
     val canCompact: Boolean = false,
-    val compactTokens: Long? = null,
+    private val compactTokens: Long? = null,
     val limit: UsageLimit? = null,
     val workspaceMissing: Boolean = false,
     val movedAway: Boolean = false,
@@ -51,6 +52,10 @@ internal data class ThreadFacts(
     val asked: Asked? = null,
 ) {
     val approvals: List<Pending> get() = pending.filter { it.item.type == "approval_request" }
+
+    /** The idle context belongs to the saved account, even if another account offers the same model. */
+    fun compactTokensFor(selection: ModelSelection?): Long? =
+        compactTokens.takeIf { selection != null && selection.instanceId == shell?.modelSelection?.instanceId }
 }
 
 @Immutable

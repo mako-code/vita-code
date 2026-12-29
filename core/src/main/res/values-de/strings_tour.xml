@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Befehl prüfen</string>
     <string name="core_tour_answer_line">Gib den Befehl direkt auf der Startseite frei oder lehne ihn ab.</string>
     <string name="core_tour_send">Prompt verbessern</string>
-    <string name="core_tour_send_line">Halte Senden gedrückt, um vor dem Abschicken eine überarbeitete Fassung zu prüfen.</string>
+    <string name="core_tour_send_line">Halte den Sendepfeil gedrückt, um den Entwurf zu überarbeiten. Dieses Beispiel verbraucht keine Tokens.</string>
     <string name="core_tour_push">Chat wechseln</string>
     <string name="core_tour_push_line">Wische über die Kopfzeile, um einen laufenden Chat oder einen mit einer offenen Frage zu öffnen.</string>
     <string name="core_tour_model">Modell wechseln</string>
@@ -17,4 +17,11 @@
     <string name="core_tour_leave">Tour beenden</string>
     <string name="core_tour_next">Weiter</string>
     <string name="core_tour_done">Fertig</string>
+    <string name="core_tour_follow">Nachricht nachreichen</string>
+    <string name="core_tour_steer_line">Sende während der Arbeit eine Nachricht, um die aktuelle Aufgabe zu ändern.</string>
+    <string name="core_tour_queue_line">Deine nächste Nachricht kommt in die Warteschlange, bis die aktuelle Aufgabe beendet ist.</string>
+    <string name="core_tour_polish_off">Halte zum Üben den Sendepfeil gedrückt. Aktiviere für eigene Chats „Überarbeiten“ unter Einstellungen → Assistenten.</string>
+    <string name="core_tour_polished">Nichts wurde gesendet. Bearbeite den Entwurf oder mache die Änderung rückgängig.</string>
+    <string name="core_tour_try">Ausprobieren</string>
+    <string name="core_tour_restore">Rückgängig</string>
 </resources>

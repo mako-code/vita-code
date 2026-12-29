@@ -37,7 +37,7 @@ sealed interface LinkTarget {
 }
 
 /** A list that has a tab of its own. */
-enum class LinkedTab { Threads, PullRequests, Issues }
+enum class LinkedTab { Threads, PullRequests, Issues, Gallery }
 
 /** [hidden] counts characters that were taken out because a person could not have seen them. */
 data class LinkedPrompt(val text: String, val hidden: Int = 0) {
@@ -113,6 +113,7 @@ fun readLink(text: String): LinkTarget? {
 
 private fun route(path: List<String>, query: Map<String, String>, hosted: Boolean): LinkTarget = when (path.firstOrNull()) {
     null, "home" -> LinkTarget.Home
+    "gallery" -> if (!hosted && path.size == 1) LinkTarget.Tab(LinkedTab.Gallery) else Unknown
     "threads" -> if (path.size == 1) LinkTarget.Tab(LinkedTab.Threads) else if (path.size < 3 || path[1].isBlank() || path[2].isBlank()) LinkTarget.Home else thread(path.drop(1), query)
     "new" -> when (path.getOrNull(1)) {
         "add-project" -> LinkTarget.AddProject

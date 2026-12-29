@@ -25,6 +25,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.R
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Activity
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.HomeTab
@@ -53,6 +55,7 @@ import dev.mako.vita.code.review.IssuesPane
 import dev.mako.vita.code.review.PullRequestsPane
 import dev.mako.vita.code.settings.SettingsPane
 import dev.mako.vita.code.settings.UsagePane
+import dev.mako.vita.code.thread.GalleryPane
 import dev.mako.vita.code.ui.dock.DockForm
 import dev.mako.vita.code.ui.dock.RestingDock
 import dev.mako.vita.code.ui.dock.dockPadding
@@ -79,6 +82,7 @@ enum class Place(@StringRes val title: Int, val icon: String, val setting: HomeT
     Home(R.string.app_home, Icons.Home, null),
     PullRequests(R.string.app_pull_requests, Icons.PullRequest, HomeTab.PullRequests),
     Issues(R.string.app_issues, Icons.Issue, HomeTab.Issues),
+    Gallery(CoreR.string.core_gallery, Icons.Pictures, HomeTab.Gallery),
     Usage(R.string.app_usage, Icons.Gauge, HomeTab.Usage),
     Settings(R.string.app_settings, Icons.Gear, null);
 
@@ -87,7 +91,7 @@ enum class Place(@StringRes val title: Int, val icon: String, val setting: HomeT
         Home -> WavePlace.Home
         PullRequests -> WavePlace.PullRequests
         Issues -> WavePlace.Issues
-        Usage, Settings -> null
+        Gallery, Usage, Settings -> null
     }
 
     @Composable
@@ -247,15 +251,21 @@ fun Backdrop(here: Place, running: Boolean, modifier: Modifier, whole: () -> Boo
     )
 }
 
-/** The pages of the places. One stays in memory once it was visited, so returning to it is instant and keeps its place. */
+/** Keep visited tabs ready to return to, except the image gallery. */
 @Composable
 private fun Panes(passage: Passage, places: List<Place>, current: Place, padding: PaddingValues) {
     val visited = remember { mutableSetOf<Place>() }
-    // The current page is already in this frame. Only the next selection needs to know we visited it.
-    SideEffect { visited += current }
+    // The gallery can own decoded pictures and chat sessions. Retain its scroll position only.
+    val gallery = rememberSaveableStateHolder()
+    SideEffect { if (current != Place.Gallery) visited += current }
     // One that is hidden is there for as long as it can be seen.
     Place.entries.filter { it == current || it in visited && it in places || passage.has(it.ordinal) }.forEach { place ->
-        key(place) { PlacePage(passage, place.ordinal, stringResource(place.title), place == current) { Pane(place, padding) } }
+        key(place) {
+            PlacePage(passage, place.ordinal, stringResource(place.title), place == current) {
+                if (place == Place.Gallery) gallery.SaveableStateProvider(place.name) { Pane(place, padding) }
+                else Pane(place, padding)
+            }
+        }
     }
 }
 
@@ -265,6 +275,7 @@ private fun Pane(place: Place, padding: PaddingValues) = if (LocalExamples.curre
     Place.Home -> HomePane(padding)
     Place.PullRequests -> PullRequestsPane(padding)
     Place.Issues -> IssuesPane(padding)
+    Place.Gallery -> GalleryPane()
     Place.Usage -> UsagePane()
     Place.Settings -> SettingsPane()
 }

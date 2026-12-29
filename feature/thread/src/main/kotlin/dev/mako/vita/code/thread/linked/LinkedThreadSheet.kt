@@ -67,6 +67,7 @@ import dev.mako.vita.code.ui.WithoutRowLines
 import dev.mako.vita.code.ui.motion.Springs
 import dev.mako.vita.code.ui.rememberWordsClipboard
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.code.ui.theme.rememberBubblePaint
 import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.FeedActivity
 import dev.mako.vita.protocol.FeedStatus
@@ -100,6 +101,7 @@ internal fun LinkedThreadSheet(target: LinkedTarget, via: EnvironmentConnection,
         LaunchedEffect(Unit) { close() }
         return
     }
+    val bubbles = rememberBubblePaint(LocalGraph.current.prefs)
     val reader = remember(target, via) { LinkedReader(via, target, access) }
     val view by reader.view.collectAsStateWithLifecycle()
     val ended by reader.failure.collectAsStateWithLifecycle()
@@ -156,7 +158,7 @@ internal fun LinkedThreadSheet(target: LinkedTarget, via: EnvironmentConnection,
                         items(shown, key = { it.key }, contentType = { it.javaClass }) { line ->
                             when (line) {
                                 is LinkedLine.Prompt -> Box(Modifier.fillMaxWidth().padding(start = 48.dp, end = 24.dp, top = 20.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
-                                    Text(line.text, Vita.type.body, Modifier.widthIn(max = 420.dp).background(colors.lifted, BubbleShape).padding(horizontal = 16.dp, vertical = 11.dp))
+                                    Text(line.text, Vita.type.body, Modifier.widthIn(max = 420.dp).background(bubbles.sentBrush, BubbleShape).padding(horizontal = 16.dp, vertical = 11.dp))
                                 }
                                 is LinkedLine.Words -> MarkdownBlock(line.block, Modifier.fillMaxWidth().padding(horizontal = 24.dp))
                                 is LinkedLine.Step -> LinkedStep(line.activity, reader)

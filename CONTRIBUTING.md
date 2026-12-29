@@ -33,6 +33,10 @@ tools/github/ci.sh app
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
 
+## Updating the terminal font
+
+Use the original MesloLGS NF Regular TTF linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-meslo.py /path/to/original.ttf`. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
+
 ## Measuring frame timing
 
 Use a test phone with the English phone layout, the default destinations and the release installed. Pair a disposable server, add enough conversations to scroll and keep a long, finished conversation titled `A long investigation` near the top. A replay server can use the `bench-heavy` model for that one. Let the server finish before measuring. If a device inspection session is using UI Automator, close that session first.

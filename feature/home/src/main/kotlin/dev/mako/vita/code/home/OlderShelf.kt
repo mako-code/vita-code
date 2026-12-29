@@ -52,7 +52,17 @@ internal class OlderShelf(private val store: HomeStore) {
 
     /** Called after every build of the list with what it shows and what it would like to show. */
     @Synchronized
-    fun want(open: Boolean, machines: List<Machine>, listed: Int, wanted: Int, projects: Map<String, List<String>>?, only: String?) {
+    fun want(
+        open: Boolean,
+        machines: List<Machine>,
+        listedFrom: Map<String, Shown>,
+        listed: Int,
+        wanted: Int,
+        projects: Map<String, List<String>>?,
+        only: String?,
+    ) {
+        // A page may have arrived during the build. Its emission schedules a new count.
+        if (listedFrom !== shown.value) return
         for (machine in machines) {
             val cut = machine.shell.olderSettled
             val scope = projects?.get(machine.id)?.sorted()
@@ -113,7 +123,11 @@ internal class OlderShelf(private val store: HomeStore) {
     @Synchronized
     private fun whileCurrent(id: String, reading: Reading, change: () -> Unit) { if (readings[id] === reading) change() }
 
-    private fun put(id: String, reading: Reading, change: (OlderPages) -> OlderPages) = whileCurrent(id, reading) { set(id, change) }
+    private fun put(id: String, reading: Reading, change: (OlderPages) -> OlderPages) = whileCurrent(id, reading) {
+        // The build triggered by this page can already ask for the next one.
+        reading.job = null
+        set(id, change)
+    }
 
     private fun read(machine: Machine, reading: Reading) {
         val from = shown.value[machine.id]?.pages?.frontier ?: return

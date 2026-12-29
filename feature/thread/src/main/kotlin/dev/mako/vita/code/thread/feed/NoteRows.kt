@@ -1,14 +1,12 @@
 package dev.mako.vita.code.thread
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -24,11 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Language
@@ -57,7 +52,6 @@ import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.TurnItem
-import dev.mako.vita.protocol.contextCompactionTokenCounts
 import dev.mako.vita.protocol.formatModelSlugName
 import dev.mako.vita.protocol.getQuestionAnswerHistory
 import dev.mako.vita.protocol.linkTargetName
@@ -95,7 +89,7 @@ internal fun SoloRow(host: ThreadHost, group: FeedEntry.Group, reason: Pair<Stri
     val item = step.item
     val colors = Vita.colors
     when (item.type) {
-        "compaction" -> Compaction(item, reason, modifier)
+        "compaction" -> Compaction(host, item, reason, modifier)
         "handoff" -> Handoff(host, item, modifier)
         "error" -> if (item.status == "failed") Failure(host, step, modifier) else StepRow(host, step, rail, open, modifier, onToggle)
         "system_notice" -> if (item.mcpSignIn != null) McpNotice(host, item, modifier) else Aside(step.summary, modifier, if (item.level == "error") colors.rose else if (item.level == "info") colors.muted else colors.amber)
@@ -117,39 +111,6 @@ private fun Opens(words: String, action: String, modifier: Modifier, onClick: ()
     Row(modifier.fillMaxWidth().touchRow(label = action, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = Margin), verticalAlignment = Alignment.CenterVertically) {
         Text(words, Vita.type.small, Modifier.weight(1f), color = Vita.colors.muted, maxLines = 2)
         Text(action, Vita.type.label)
-    }
-}
-
-@Composable
-private fun Compaction(item: TurnItem, reason: Pair<String, String>?, modifier: Modifier) {
-    val running = item.status == "running" || item.status == "pending"
-    val counts = remember(item) { contextCompactionTokenCounts(item) }
-    val words = when {
-        running -> reason?.second ?: ThreadWords.current.compacting()
-        item.status == "failed" -> (item.failure.obj()?.get("message").str() ?: item.summary)?.let { say(R.string.thread_context_compaction_failed, it) } ?: ThreadWords.current.compactionFailed()
-        item.status == "cancelled" || item.status == "interrupted" -> ThreadWords.current.compactionStopped()
-        else -> reason?.first ?: ThreadWords.current.compacted()
-    }
-    if (running || item.status == "failed") Aside(words, modifier, if (item.status == "failed") Vita.colors.rose else Vita.colors.faint, live = running)
-    else Seam(words, counts?.let { "${short(it.before)} → ${short(it.after)}" }, modifier)
-}
-
-/** Enough to compare two numbers at a glance. */
-private fun short(tokens: String): String = Regex("^(\\d+\\.\\d\\d+)(\\D*)$").find(tokens)?.let { (Math.round(it.groupValues[1].toDouble() * 10) / 10.0).toString().removeSuffix(".0") + it.groupValues[2] } ?: tokens
-
-/** From here on the agent knows what came before only as a summary. A line across the conversation says where, and [much] how far it came down. */
-@Composable
-private fun Seam(words: String, much: String?, modifier: Modifier) {
-    val colors = Vita.colors
-    Row(modifier.fillMaxWidth().padding(horizontal = Margin, vertical = 18.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        val line = Modifier.weight(1f).height(0.75.dp).background(colors.line)
-        Spacer(line)
-        val said = buildAnnotatedString {
-            append(words)
-            if (much != null) withStyle(SpanStyle(colors.faint)) { append("  $much") }
-        }
-        BasicText(said, Modifier.widthIn(max = 290.dp), Vita.type.small.copy(color = colors.muted, textAlign = TextAlign.Center, fontFeatureSettings = "tnum"))
-        Spacer(line)
     }
 }
 

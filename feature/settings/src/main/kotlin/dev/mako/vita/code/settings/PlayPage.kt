@@ -141,9 +141,11 @@ fun PlayPage(onBack: (() -> Unit)?) {
                 }
             }
             section("pet") {
-                @Composable fun pets(title: String?, modifier: Modifier) = Tiles(
-                    title, listOf<Pet?>(null) + Pet.entries, pet, { it?.title ?: stringResource(R.string.settings_play_none) }, modifier, { prefs[PlayPrefs.pet] = it; if (it != null) list.requestScrollToItem(0) },
-                ) { one, _ -> if (one != null) PetPicture(one, Modifier.fillMaxSize(), look = growth.look(one)) else Nobody() }
+                @Composable fun pets(title: String?, modifier: Modifier) =
+                    PetChoices(title, listOf<Pet?>(null) + Pet.entries, pet, growth, modifier) {
+                        prefs[PlayPrefs.pet] = it
+                        if (it != null) list.requestScrollToItem(0)
+                    }
                 val which = stringResource(R.string.settings_play_pet)
                 // Whoever has a pet comes to see it and what it is up to. All the others wait behind one row.
                 if (chosen != null) Unfolding(which, chosen.title, stringResource(chosen.about), Modifier.spot(Spot.Pet), Spot.Pet.isAim()) { pets(null, Modifier) }
@@ -338,6 +340,26 @@ internal fun PetRoom(room: RoomArt, finds: Map<FindId, Long> = emptyMap(), ascen
             }
         }
     }
+}
+
+@Composable
+private fun PetChoices(
+    title: String?, choices: List<Pet?>, pet: Pet?, growth: Growth, modifier: Modifier = Modifier, select: (Pet?) -> Unit,
+) = Tiles(
+    title, choices, pet, { it?.title ?: stringResource(R.string.settings_play_none) }, modifier, select,
+) { one, _ -> if (one != null) PetPicture(one, Modifier.fillMaxSize(), look = growth.look(one)) else Nobody() }
+
+@Composable
+internal fun PhonePet() {
+    val prefs = LocalGraph.current.prefs
+    val pet by prefs.state(PlayPrefs.pet)
+    val chosen = pet
+    val first = remember { listOf(null, Pet.Nook, Pet.Kelp, Pet.Lume, Pet.Tod) }
+    val all = first + if (chosen in first) Pet.Hush else chosen
+    val open = openSettings()
+    PetChoices(stringResource(R.string.settings_play_pet), all, chosen, petGrowth()) { prefs[PlayPrefs.pet] = it }
+    Explain(stringResource(R.string.settings_play_pet_detail), near = false)
+    OpenRow(stringResource(R.string.phone_all_pets)) { open(SettingsPages.Play, null, it) }
 }
 
 @Composable

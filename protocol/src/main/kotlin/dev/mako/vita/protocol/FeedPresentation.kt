@@ -125,7 +125,7 @@ fun presentThreadFeed(
     val lastContent = out.lastOrNull()
     if (live != null && !placed) out += live
     val streaming = (out.lastOrNull() as? FeedEntry.Message)?.let { !it.fromUser && it.streaming } == true
-    val compacting = out.any { it is FeedEntry.Group && it.isCompaction && it.runId == active && it.first.item.status == "running" }
+    val compacting = out.any { it is FeedEntry.Group && it.runId == active && it.single?.item?.isCompactionActive() == true }
     if (answering && !streaming && (active == null || active !in compactRuns) && !compacting && out.none { it.id == LiveActivityRowId }) {
         val waiting = if (active == null) 0 else agentsAtTail(feed, active, display)
         val starting = latest?.starting

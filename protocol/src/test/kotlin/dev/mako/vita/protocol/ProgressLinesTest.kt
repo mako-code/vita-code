@@ -1,5 +1,7 @@
 package dev.mako.vita.protocol
 
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -37,6 +39,21 @@ class ProgressLinesTest {
         )
         assertEquals("Fix the failing login test", ProgressLines.request(state, "r1"))
         assertTrue(ProgressLines.log(state, "nope").isEmpty())
+    }
+
+    @Test fun sharedRunIdsNeverAdmitAnotherChatsRequestActivityOrThought() {
+        val foreign = listOf(
+            state.items.first().copy(threadId = "elsewhere", ordinal = 0, text = "Draw the spaceship"),
+            state.items[1].copy(threadId = "elsewhere", ordinal = 89),
+            state.items[2].copy(threadId = "elsewhere", ordinal = 90, text = "Foreign thought"),
+        )
+        val owner = buildJsonObject { put("id", "t") }
+        val mixed = state.copy(thread = owner, items = foreign + state.items)
+        assertEquals(ProgressLines.request(state, "r1"), ProgressLines.request(mixed, "r1"))
+        assertEquals(ProgressLines.log(state, "r1"), ProgressLines.log(mixed, "r1"))
+        val onlyForeign = mixed.copy(items = foreign)
+        assertTrue(ProgressLines.request(onlyForeign, "r1").isEmpty())
+        assertTrue(ProgressLines.log(onlyForeign, "r1").isEmpty())
     }
 
     @Test fun theLogLeavesOutT3sOwnPreparation() {

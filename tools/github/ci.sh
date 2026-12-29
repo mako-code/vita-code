@@ -9,20 +9,22 @@ pages=$(getconf _PHYS_PAGES 2>/dev/null) || pages=0
 memory=$((pages * $(getconf PAGE_SIZE)))
 if (($(getconf _NPROCESSORS_ONLN) >= 4 && memory >= 14000000000)); then workers=4; fi
 
-# Maven Central sometimes rate-limits a fresh runner. Retry the download once, never a failing test.
+# Back off on a cold runner only while Maven Central keeps returning 429. Never retry a failing test.
 with_maven_retry() (
   if [[ ${GITHUB_ACTIONS:-} != true ]]; then exec "$@"; fi
-  local log code
+  local log code delay
   log=$(mktemp)
   trap 'rm -f "$log"' EXIT
-  if "$@" 2>&1 | tee "$log"; then exit 0; else code=$?; fi
-  if ! grep -Eq "Could not (GET|HEAD) 'https://repo\\.maven\\.apache\\.org/maven2/" "$log" ||
-     ! grep -Fq 'Received status code 429 from server' "$log" ||
-     grep -Eq 'There were failing tests|tests completed, [1-9][0-9]* failed| > .* FAILED$' "$log"; then
-    exit "$code"
-  fi
-  echo 'Maven Central rate limit. Retrying once in 15 seconds.' >&2
-  sleep 15
+  for delay in 15 60; do
+    if "$@" 2>&1 | tee "$log"; then exit 0; else code=$?; fi
+    if ! grep -Eq "Could not (GET|HEAD) 'https://repo\\.maven\\.apache\\.org/maven2/" "$log" ||
+       ! grep -Fq 'Received status code 429 from server' "$log" ||
+       grep -Eq 'There were failing tests|tests completed, [1-9][0-9]* failed| > .* FAILED$' "$log"; then
+      exit "$code"
+    fi
+    echo "Maven Central rate limit. Retrying in $delay seconds." >&2
+    sleep "$delay"
+  done
   "$@"
 )
 

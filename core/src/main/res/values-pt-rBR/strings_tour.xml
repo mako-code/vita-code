@@ -8,7 +8,7 @@
     <string name="core_tour_answer">Revisar um comando</string>
     <string name="core_tour_answer_line">Autorize ou recuse o comando direto na tela inicial.</string>
     <string name="core_tour_send">Melhorar um prompt</string>
-    <string name="core_tour_send_line">Toque e segure Enviar para revisar a sugestão de texto antes do envio.</string>
+    <string name="core_tour_send_line">Segure a seta de envio para aprimorar o rascunho. Este exemplo não usa tokens.</string>
     <string name="core_tour_push">Mudar de chat</string>
     <string name="core_tour_push_line">Deslize o dedo sobre o cabeçalho para abrir outro chat ativo ou que aguarda sua resposta.</string>
     <string name="core_tour_model">Trocar de modelo</string>
@@ -17,4 +17,11 @@
     <string name="core_tour_leave">Sair do tour</string>
     <string name="core_tour_next">Avançar</string>
     <string name="core_tour_done">Concluir</string>
+    <string name="core_tour_follow">Enviar outra mensagem</string>
+    <string name="core_tour_steer_line">Envie uma mensagem enquanto o agente trabalha para alterar a tarefa atual.</string>
+    <string name="core_tour_queue_line">Envie uma mensagem agora para que o agente a processe ao terminar a tarefa atual.</string>
+    <string name="core_tour_polish_off">Segure a seta de envio para testar. Para usar nas suas conversas, ative Aprimorar em Configurações → Assistentes.</string>
+    <string name="core_tour_polished">Nada foi enviado. Edite o novo rascunho ou desfaça a alteração.</string>
+    <string name="core_tour_try">Experimentar</string>
+    <string name="core_tour_restore">Desfazer alteração</string>
 </resources>

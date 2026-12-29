@@ -43,7 +43,7 @@ class SearchTest {
         "Add a computer" to "a page", "Tour" to "goes somewhere else",
         "Laptop" to "a computer", "Off" to "a choice", "Local network" to "a way to a computer", "Tailscale" to "a way to a computer", "Check again" to "belongs to the rows above it", "Dismiss" to "puts the note above it away",
         "Remove this color" to "belongs to the colors above it",
-        "Show all places" to "takes back what the rows above it say", "Reset the layout" to "takes back what the rows above it say", "Reset swipes" to "takes back what the rows above it say",
+        "Show all tabs" to "takes back what the rows above it say", "Reset the layout" to "takes back what the rows above it say", "Reset swipes" to "takes back what the rows above it say",
         "Back to its natural shape" to "takes back what the rows above it say",
     )
 

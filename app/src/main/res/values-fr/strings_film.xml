@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="film_there">Corriger l’arrondi du total</string>
-    <string name="film_here">12 tests réussis</string>
-    <string name="film_done">Fermer</string>
-    <string name="film_skip">Touchez pour passer</string>
-</resources>

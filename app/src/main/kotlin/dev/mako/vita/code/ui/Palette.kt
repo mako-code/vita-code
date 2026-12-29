@@ -219,7 +219,7 @@ private fun find(graph: Graph, workspace: Workspace, screens: ScreenKeys, text: 
     }
     val actions = Command.entries.filter { it != Command.Palette && offered(it, workspace, screens) && (words.isEmpty() || matchesText(words, text.getString(it.title))) }
         .map { command -> Found("action:$command", text.getString(command.title), scope(command), command.icon, command.keys(text)) { act(command) } }
-    val tabs = Place.entries.filter { it != workspace.place && it != Place.Settings && (words.isEmpty() && actionsOnly || words.isNotEmpty() && matchesText(words, text.getString(it.title))) }
+    val tabs = Place.entries.filter { it != workspace.place && it != Place.Settings && it != Place.Gallery && (words.isEmpty() && actionsOnly || words.isNotEmpty() && matchesText(words, text.getString(it.title))) }
         .map { place -> Found("tab:$place", text.getString(place.title), kind(R.string.app_kind_page), place.icon) { workspace.goTo(place) } }
     val workflows = listOf(Found("action:workflows", text.getString(R.string.app_workflows), kind(R.string.app_kind_page), Icons.Branch) { workspace.fromOutside.open(Route.Workflows()) })
         .filter { (words.isEmpty() || matchesText(words, it.title)) && connections.any { it.saved.enabled && it.config.value.settings()["workflowsEnabled"].bool() == true } }
@@ -245,7 +245,7 @@ private fun find(graph: Graph, workspace: Workspace, screens: ScreenKeys, text: 
             setting(SettingsPages.About, SettingsR.string.settings_page_about)
         }
         if (connections.isNotEmpty() && (words.isEmpty() || matchesText(words, "$gallery $pictures gallery pictures"))) {
-            add(Found("action:gallery", gallery, kind(R.string.app_kind_page, everywhere), Icons.Pictures) { workspace.fromOutside.open(Route.Pictures()) })
+            add(Found("action:gallery", gallery, kind(R.string.app_kind_page, everywhere), Icons.Pictures) { workspace.goTo(Place.Gallery) })
         }
         if (connections.any { it.saved.enabled } && (words.isEmpty() || matchesText(words, "$review wrapped"))) {
             add(Found("action:wrapped", review, kind(R.string.app_kind_page), Icons.Gauge) { workspace.fromOutside.open(Route.Settings("wrapped")) })

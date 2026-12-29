@@ -7,6 +7,6 @@ VITA_PICTURES=$(mktemp -d "$PWD/build/readme.XXXXXX")
 export VITA_PICTURES
 trap 'rm -rf "$VITA_PICTURES"' EXIT
 ./gradlew :app:testDebugUnitTest --tests dev.mako.vita.code.ReadmePictures --rerun
-for name in header-light header-dark phones phones-small; do
+for name in header-light header-dark phones phones-small setup; do
     cp "$VITA_PICTURES/$name.png" docs/images/
 done

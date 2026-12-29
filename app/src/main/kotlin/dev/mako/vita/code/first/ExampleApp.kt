@@ -29,10 +29,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
 import dev.mako.vita.code.composer.polishShown
+import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.ExampleWorld
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Prefs
+import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Home
 import dev.mako.vita.code.ui.LocalGraph
@@ -75,14 +77,18 @@ import dev.mako.vita.code.ui.press
 val LocalTourStep = staticCompositionLocalOf<MutableState<String?>> { mutableStateOf(null) }
 val TourStep = Saver<MutableState<String?>, String>({ it.value.orEmpty() }) { mutableStateOf(it.ifEmpty { null }) }
 
-/** What the screens may know while they show examples. [alone] is true as long as there is no real computer. */
+/** What the screens may know while they show examples. A [replay] leads back to Settings. */
 @Stable
-class Examples(val alone: Boolean, val leave: (Rect) -> Unit, private val real: Prefs, private val begin: () -> Unit) {
-    /** Whether the tour is still to be offered here. */
-    val offersTour: Boolean @Composable get() = !real.state(FirstPrefs.tourGone).value
+class Examples(val replay: Boolean, val leave: (Rect) -> Unit, private val real: Prefs?, private val begin: () -> Unit) {
+    /** A replay offers the tour each time, independently of the one-time offer on Home. */
+    var offersTour by mutableStateOf(real?.get(FirstPrefs.tourGone) != true)
+        private set
 
     fun takeTour() = begin()
-    fun refuseTour() { real[FirstPrefs.tourGone] = true }
+    fun refuseTour() {
+        offersTour = false
+        real?.set(FirstPrefs.tourGone, true)
+    }
 }
 
 /** Null everywhere but among the examples. */
@@ -103,32 +109,43 @@ private class Around(real: Graph, words: android.content.res.Resources) {
 
 /**
  * The whole app once more, with a few made-up threads and no computer. The screens are the real ones and only what
- * they are fed with is not. With [tour] six cards lead through it.
+ * they are fed with is not. With [Route.Examples.tour] the cards guide the user through the controls.
  */
 @Composable
-fun ExampleApp(tour: Boolean) {
+fun ExampleApp(route: Route.Examples) {
     val real = LocalGraph.current
     val outer = LocalNavigator.current
     val words = LocalResources.current
     val around = remember { Around(real, words) }
     DisposableEffect(around) { onDispose(around::end) }
-    val alone = remember { real.environments.connections.value.isNullOrEmpty() }
     val workspace = rememberWorkspace()
-    val step = LocalTourStep.current
-    var led by remember { mutableStateOf(step.value?.let { Tour(TourSpot.valueOf(it)) } ?: if (tour) Tour() else null) }
-    LaunchedEffect(step) { snapshotFlow { led?.spot?.name }.collect { step.value = it } }
-    DisposableEffect(step) { onDispose { step.value = null } }
-    val examples = remember { Examples(alone, { if (alone) outer.replace(Route.Pair()) else outer.back() }, real.prefs) { led = Tour() } }
+    // Only first-run and Home tours share saved progress and one-time hints.
+    val progress = real.prefs.takeUnless { route.replay }
+    val step = if (route.replay) null else LocalTourStep.current
+    var led by remember { mutableStateOf(step?.value?.let { Tour(TourSpot.valueOf(it)) } ?: if (route.tour) Tour() else null) }
+    if (step != null) {
+        LaunchedEffect(step) { snapshotFlow { led?.spot?.name }.collect { step.value = it } }
+        DisposableEffect(step) { onDispose { step.value = null } }
+    }
+    val examples = remember {
+        val leave: (Rect) -> Unit = { if (route.replay) outer.back() else outer.replace(Route.Pair()) }
+        Examples(route.replay, leave, progress) { led = Tour() }
+    }
     // Taken is taken, however far somebody goes.
     LaunchedEffect(led != null) { if (led != null) examples.refuseTour() }
-    LaunchedEffect(led?.spot) { if (led?.spot == TourSpot.Send) for (graph in listOf(real, around.graph)) polishShown(graph.prefs) }
+    LaunchedEffect(led?.spot) {
+        if (led?.spot == TourSpot.Polish && around.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Polish)) {
+            polishShown(around.graph.prefs)
+            progress?.let(::polishShown)
+        }
+    }
     // The bar of the page this lies on stays empty. The examples bring their own.
     PageDock(DockForm.Hidden)
 
-    /** Back to where the tour was taken. Among the examples that is their Home, which says how to connect a computer. */
+    /** A tour taken inside the sample returns to its Home. A direct tour returns to the page that opened it. */
     fun end() {
         led = null
-        if (alone) workspace.goTo(Place.Home).also { workspace.frame.toTop++ } else outer.back()
+        if (route.tour) outer.back() else workspace.goTo(Place.Home).also { workspace.frame.toTop++ }
     }
 
     fun go(by: Int) {
@@ -138,7 +155,7 @@ fun ExampleApp(tour: Boolean) {
     }
     CompositionLocalProvider(LocalGraph provides around.graph, LocalExamples provides examples, LocalNavigator provides workspace.fromOutside, LocalScreenKeys provides remember { ScreenKeys() }) {
         // The tour says itself where one is, and how to leave.
-        Sample(examples.takeIf { led == null }) {
+        Sample(examples.takeIf { !route.tour && led == null }) {
             TourHost(led, onNext = { go(1) }, onBack = { if (led?.spot == TourSpot.entries.first()) end() else go(-1) }, onLeave = { end() }) {
                 Window(workspace) { Home(workspace, rememberHinge()) }
             }
@@ -160,11 +177,11 @@ private fun Leads(tour: Tour, workspace: Workspace, computer: ExampleComputer, g
         workspace.sheets.leave()
         workspace.main.foldPlaces()
         workspace.main.foldCard()
-        if (spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
+        if (spot == TourSpot.Polish || spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
             graph.drafts.awaitLoaded()
-            val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.Totals))
-            if (spot == TourSpot.Send && draft.blank) draft.setText(computer.roughWords)
-            val chat = Route.Thread(ExampleWorld.Id, ExampleComputer.Totals, graph.environments.find(ExampleWorld.Id)?.shell?.value?.threads?.get(ExampleComputer.Totals)?.title.orEmpty())
+            val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.DraftChat))
+            if ((spot == TourSpot.Polish || spot == TourSpot.Send) && draft.blank) draft.setText(computer.roughWords)
+            val chat = Route.Thread(ExampleWorld.Id, ExampleComputer.DraftChat, graph.environments.find(ExampleWorld.Id)?.shell?.value?.threads?.get(ExampleComputer.DraftChat)?.title.orEmpty())
             val front = workspace.front as? Route.Thread
             // Somebody has pushed the header aside, and goes back to where the tour is.
             if (front == null) workspace.fromOutside.open(chat) else if (front.threadId != chat.threadId) workspace.main.replace(chat)
@@ -224,7 +241,7 @@ private fun SampleLine(examples: Examples) {
             Box(
                 Modifier.weight(1f, fill = false).onGloballyPositioned { at[0] = it.boundsInRoot() }.press { examples.leave(at[0]) }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(if (examples.alone) R.string.first_connect else R.string.first_leave), Vita.type.label, maxLines = 2) }
+            ) { Text(stringResource(if (examples.replay) R.string.first_leave else R.string.first_connect), Vita.type.label, maxLines = 2) }
         }
     }
 }

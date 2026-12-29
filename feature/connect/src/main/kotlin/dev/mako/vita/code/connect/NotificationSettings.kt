@@ -234,12 +234,25 @@ fun NotificationSettings(onBack: (() -> Unit)? = LocalNavigator.current::back, m
         if (offered) pushes()
         item(key = "stay") {
             Rows(Modifier.padding(top = 12.dp).then(mark(NoticeRow.Stay)), text.getString(R.string.connect_stay_connected)) {
-                val choices = listOf(Keep.WhileWorking to (R.string.connect_while_working to R.string.connect_while_working_long), Keep.Always to (R.string.connect_always to R.string.connect_always_long))
-                choices.forEach { (one, words) -> ValueRow(text.getString(words.first), null, Modifier.semantics { role = Role.RadioButton }, stays, chosen = stays && one == keep, note = text.getString(words.second)) { prefs[AlertPrefs.keep] = one } }
+                StayConnected(keep, enabled = stays) { prefs[AlertPrefs.keep] = it }
             }
         }
         if (!offered) pushes()
     })
+}
+
+@Composable
+fun StayConnected(keep: Keep, enabled: Boolean, change: (Keep) -> Unit) {
+    val choices = listOf(
+        Keep.WhileWorking to (R.string.connect_while_working to R.string.connect_while_working_long),
+        Keep.Always to (R.string.connect_always to R.string.connect_always_long),
+    )
+    choices.forEach { (one, words) ->
+        ValueRow(
+            stringResource(words.first), null, Modifier.semantics { role = Role.RadioButton }, enabled,
+            chosen = enabled && one == keep, note = stringResource(words.second),
+        ) { change(one) }
+    }
 }
 
 /** From when until when alerts are silent. A touch on one of the two times opens its ruler right below it. */
@@ -249,20 +262,32 @@ internal fun QuietHours(modifier: Modifier = Modifier, mark: Modifier = Modifier
     val quiet by prefs.state(AlertPrefs.quiet)
     val from by prefs.state(AlertPrefs.quietFrom)
     val until by prefs.state(AlertPrefs.quietUntil)
+    QuietHours(quiet, from, until, modifier, mark, enabled,
+        onQuiet = { prefs[AlertPrefs.quiet] = it },
+        onTime = { begins, time -> prefs[if (begins) AlertPrefs.quietFrom else AlertPrefs.quietUntil] = time },
+    )
+}
+
+/** Setup holds a draft until Android grants notification access and the user saves. */
+@Composable
+fun QuietHours(
+    quiet: Boolean, from: Int, until: Int, modifier: Modifier = Modifier,
+    mark: Modifier = Modifier, enabled: Boolean = true,
+    onQuiet: (Boolean) -> Unit, onTime: (begins: Boolean, minutes: Int) -> Unit,
+) {
     var open by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val context = LocalContext.current
     fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60)
     fun said(minute: Int) = DateFormat.getTimeFormat(context).format(GregorianCalendar(2026, 0, 1, minute / 60, minute % 60).time)
     Rows(modifier) {
-        ToggleRow(stringResource(R.string.connect_quiet), quiet, mark, enabled, stringResource(R.string.connect_quiet_about)) { prefs[AlertPrefs.quiet] = it; open = null }
+        ToggleRow(stringResource(R.string.connect_quiet), quiet, mark, enabled, stringResource(R.string.connect_quiet_about)) { onQuiet(it); open = null }
         AnimatedVisibility(quiet && enabled) {
             CardRows {
                 for (begins in listOf(true, false)) {
-                    val pref = if (begins) AlertPrefs.quietFrom else AlertPrefs.quietUntil
                     val minute = if (begins) from else until
                     ValueRow(stringResource(if (begins) R.string.connect_quiet_from else R.string.connect_quiet_to), said(minute)) { open = if (open == begins) null else begins }
                     AnimatedVisibility(open == begins) {
-                        ClockDial(time(minute), Modifier.padding(top = 4.dp, bottom = 14.dp)) { prefs[pref] = it.hour * 60 + it.minute }
+                        ClockDial(time(minute), Modifier.padding(top = 4.dp, bottom = 14.dp)) { onTime(begins, it.hour * 60 + it.minute) }
                     }
                 }
             }

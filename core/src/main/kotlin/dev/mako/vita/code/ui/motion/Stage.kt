@@ -156,14 +156,19 @@ class Stage<S>(
     /** The pages beside the one in front. */
     val beside = Beside(this)
 
-    /** The heights that such screens last had in the bar, so that it can set out before one is built. */
+    /** The last measured body for each kind of screen. Each page adds its own return row. */
     private val heights = HashMap<Class<*>, Int>()
+
+    private fun rememberHeight(layer: Layer<S>) {
+        val body = layer.dock.measuredBody
+        if (body > 0) layer.screen?.let { heights[it.javaClass] = body }
+    }
 
     /** How much of the lower edge the bar takes at this moment, with a card that stands on it, in pixels. Read it while placing. */
     val dockTaken: Int get() = dockPlace?.reach((layers.lastOrNull { !it.leaving }?.dock ?: dock).stand) ?: 0
 
     private fun layer(screen: S, origin: Rect?, radius: Float, shown: Boolean = false, swapping: Boolean = false): Layer<S> {
-        layers.forEach { old -> old.screen?.let { if (old.dock.measured) heights[it.javaClass] = old.dock.height } }
+        layers.forEach(::rememberHeight)
         return Layer(nextId++, screen, origin, radius, shown, swapping, floats(screen), screen?.let { heights[it.javaClass] } ?: guess(screen), scene(screen))
     }
 
@@ -180,7 +185,7 @@ class Stage<S>(
 
     /** Remembers how tall [layer] was before it goes. */
     internal fun drop(layer: Layer<S>) {
-        layer.screen?.let { if (layer.dock.measured) heights[it.javaClass] = layer.dock.height }
+        rememberHeight(layer)
         layers.remove(layer)
     }
     private var nextId = 0L

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_tile">会话前面</string>
-    <string name="settings_tile_sign_progress">专属标志</string>
-    <string name="settings_tile_sign">专属标志，始终静止</string>
+    <string name="settings_tile">对话图标</string>
+    <string name="settings_tile_sign_progress">动态项目图标</string>
+    <string name="settings_tile_sign">静态项目图标</string>
     <string name="settings_tile_state">状态</string>
     <string name="settings_tile_agent">智能体</string>
     <string name="settings_tile_emoji">表情</string>
     <string name="settings_tile_letter">字母</string>
     <string name="settings_tile_nothing">无</string>
     <string name="settings_tile_pictures">项目图片</string>
-    <string name="settings_tile_pictures_about">项目有图片时，用图片代替标志</string>
+    <string name="settings_tile_pictures_about">优先使用项目图片。</string>
     <string name="settings_tile_works">正在比较两种主题</string>
     <string name="settings_tile_asks">请求运行命令</string>
 </resources>

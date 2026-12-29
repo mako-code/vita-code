@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">변경 사항은 이 기기에 바로 저장됩니다. 나중에 설정에서 바꿀 수 있습니다.</string>
+    <string name="phone_review">내 설정</string>
+    <string name="phone_machines">프로젝트, 계정, 모델과 그 밖의 T3 Code 설정은 페어링한 컴퓨터에서 가져옵니다.</string>
+    <string name="phone_question">답변 모양은 어디서 바꿀 수 있나요?</string>
+    <string name="phone_reply">설정에서 채팅을 여세요. 말풍선, 글자 크기, 진동을 바꿀 수 있습니다.</string>
+    <string name="phone_meter">헤더 링</string>
+    <string name="phone_context">컨텍스트</string>
+    <string name="phone_usage">모델 사용량</string>
+    <string name="phone_helpers">도우미는 연결된 모델의 토큰을 사용하며 비용이 발생할 수 있습니다. 설정 → 도우미에서 사용량과 예상 비용을 확인하세요.</string>
+    <string name="phone_plain">말풍선 없음</string>
+    <string name="phone_haptics">진동 켬</string>
+    <string name="phone_silent">진동 끔</string>
+    <string name="phone_helpers_count">%2$d개 중 %1$d개 사용</string>
+    <string name="phone_enter_send">Enter로 전송</string>
+    <string name="phone_enter_break">Enter로 줄 바꿈</string>
+    <string name="phone_style">웨이브 및 펫</string>
+    <string name="phone_all_waves">모든 색상과 움직임 설정</string>
+    <string name="phone_all_pets">모든 펫과 축하 효과</string>
+    <string name="phone_no_pet">펫 없음</string>
+    <string name="phone_order">스레드 순서</string>
+    <string name="phone_messages">추가 메시지</string>
+    <string name="phone_key">Enter 키</string>
+    <string name="phone_break">줄 바꿈</string>
+    <string name="phone_voices">음성 및 속도</string>
+    <string name="phone_manual">수동</string>
+    <string name="phone_project">프로젝트별</string>
+    <string name="phone_order_time">최근 채팅을 날짜별로 묶고 최신순으로 정렬합니다.</string>
+    <string name="phone_order_manual">스레드를 드래그하여 원하는 순서로 정렬합니다.</string>
+    <string name="phone_order_projects">채팅을 프로젝트별로 묶고 고정된 채팅은 상단에 유지합니다. 실험 기능입니다.</string>
+    <string name="phone_key_line">Shift + Enter로 줄을 바꿉니다.</string>
+    <string name="phone_key_send">Ctrl + Enter로 메시지를 보냅니다.</string>
+    <string name="phone_steer">에이전트가 작업 중일 때 현재 작업에 지시를 추가합니다.</string>
+    <string name="phone_queue">현재 작업이 끝난 뒤에 다음 메시지를 보냅니다.</string>
+    <string name="phone_hidden_tabs">%1$s 숨김</string>
+    <string name="settings_sent_color">내 말풍선 색상</string>
+    <string name="settings_reply_color">에이전트 말풍선 색상</string>
+    <string name="settings_bubble_neutral">기본</string>
+    <string name="settings_bubble_wave">파도와 맞춤</string>
+    <string name="settings_bubble_custom">사용자 지정</string>
+    <string name="settings_bubble_edit">색상 조정</string>
+    <string name="settings_bubble_colors">말풍선 색상</string>
+</resources>

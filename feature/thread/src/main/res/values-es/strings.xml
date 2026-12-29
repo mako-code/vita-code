@@ -217,8 +217,11 @@
     <string name="thread_move_to">Mover a %1$s</string>
     <string name="thread_forked_from_another_thread">Bifurcado de otro hilo</string>
     <string name="thread_started_another_thread">Inició otro hilo</string>
-    <string name="thread_context_compaction_failed">Falló la compactación del contexto. %1$s</string>
+    <string name="thread_context_compaction_failed">No se pudo resumir el chat. %1$s</string>
     <string name="thread_tokens">%1$s, %2$s → %3$s tokens</string>
+    <string name="thread_summary_active">Resumiendo el chat</string>
+    <string name="thread_summary_done">Chat resumido</string>
+    <string name="thread_summary_spoken_counts">El contexto pasó de %1$s a %2$s tokens</string>
     <string name="thread_another_agent">otro agente</string>
     <string name="thread_the_handoff_to_failed">Falló el traspaso a %1$s</string>
     <string name="thread_handed_over_to">Traspasado a %1$s</string>
@@ -253,8 +256,8 @@
     <string name="thread_woke_from_snooze">Reactivado tras posponer</string>
     <string name="thread_dismiss">Descartar</string>
     <string name="thread_the_agent_made_a_home_screen">El agente creó un widget para la pantalla de inicio. Esta app aún no puede mostrarlos.</string>
-    <string name="thread_compacting">Compactando…</string>
-    <string name="thread_asked_to_compact_the_context">Se pidió compactar el contexto</string>
+    <string name="thread_compacting">Resumen en cola</string>
+    <string name="thread_asked_to_compact_the_context">Resumen solicitado</string>
     <string name="thread_new_session">Sesión nueva</string>
     <string name="thread_thread_moved_from">Hilo movido desde %1$s</string>
     <string name="thread_thread_moved_from_another_computer">Hilo movido desde otro equipo</string>

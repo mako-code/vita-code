@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_local">Изменения сразу сохраняются на этом телефоне. Их можно изменить позже в настройках.</string>
+    <string name="phone_review">Ваши настройки</string>
+    <string name="phone_machines">Проекты, учётные записи, модели и другие настройки T3 Code загружаются с подключённых компьютеров.</string>
+    <string name="phone_question">Где изменить вид ответов?</string>
+    <string name="phone_reply">Откройте настройки и выберите «Чат». Там можно настроить оформление сообщений, размер текста и вибрацию.</string>
+    <string name="phone_meter">Кольцо в заголовке</string>
+    <string name="phone_context">Контекст</string>
+    <string name="phone_usage">Расход лимита</string>
+    <string name="phone_helpers">Помощники расходуют токены подключённой модели. За это может взиматься плата. Расход и примерная стоимость доступны в разделе «Настройки → Помощники».</string>
+    <string name="phone_plain">Без пузырей</string>
+    <string name="phone_haptics">С вибрацией</string>
+    <string name="phone_silent">Без вибрации</string>
+    <string name="phone_helpers_count">Включено %1$d из %2$d</string>
+    <string name="phone_enter_send">Enter отправляет</string>
+    <string name="phone_enter_break">Enter переносит строку</string>
+    <string name="phone_style">Волна и питомец</string>
+    <string name="phone_all_waves">Все цвета и настройки анимации</string>
+    <string name="phone_all_pets">Все питомцы и праздники</string>
+    <string name="phone_no_pet">Без питомца</string>
+    <string name="phone_order">Порядок чатов</string>
+    <string name="phone_messages">Следующие сообщения</string>
+    <string name="phone_key">Клавиша Enter</string>
+    <string name="phone_break">Новая строка</string>
+    <string name="phone_voices">Голос и скорость</string>
+    <string name="phone_manual">Вручную</string>
+    <string name="phone_project">По проекту</string>
+    <string name="phone_order_time">Группировать чаты по датам, начиная с последних.</string>
+    <string name="phone_order_manual">Перетаскивайте чаты, чтобы менять их порядок.</string>
+    <string name="phone_order_projects">Группировать чаты по проектам. Закреплённые чаты остаются сверху. Экспериментальная функция.</string>
+    <string name="phone_key_line">Shift + Enter добавляет новую строку.</string>
+    <string name="phone_key_send">Ctrl + Enter отправляет сообщение.</string>
+    <string name="phone_steer">Уточняйте задачу, пока агент работает.</string>
+    <string name="phone_queue">Следующее сообщение дождётся завершения текущей задачи.</string>
+    <string name="phone_hidden_tabs">Скрыто · %1$s</string>
+    <string name="settings_sent_color">Цвет ваших сообщений</string>
+    <string name="settings_reply_color">Цвет ответов агента</string>
+    <string name="settings_bubble_neutral">Нейтральный</string>
+    <string name="settings_bubble_wave">Как у волны</string>
+    <string name="settings_bubble_custom">Свой</string>
+    <string name="settings_bubble_edit">Настроить цвет</string>
+    <string name="settings_bubble_colors">Цвета сообщений</string>
+</resources>

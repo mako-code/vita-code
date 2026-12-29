@@ -81,6 +81,7 @@ import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.MaxAttachments
 import dev.mako.vita.code.data.SavedPrompts
+import dev.mako.vita.code.data.ScriptedSmart
 import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.Upload
@@ -96,6 +97,7 @@ import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.tour.LightShape
 import dev.mako.vita.code.ui.tour.LocalTour
+import dev.mako.vita.code.ui.tour.Tour
 import dev.mako.vita.code.ui.tour.TourSpot
 import dev.mako.vita.code.ui.tour.tourAccess
 import dev.mako.vita.code.ui.tour.tourSpot
@@ -290,7 +292,9 @@ internal fun MessageComposer(
     val helpReady by graph.smart.ready.collectAsStateWithLifecycle()
     val helpPrefs by graph.prefs.state(DevicePrefs.writingHelp)
     val worded by remember(draft) { derivedStateOf { hasWords(draft.string) } }
-    val canPolish = helpReady && helpPrefs.allows(SmartFeature.Polish) && worded && !readOnly && !help.busy
+    val lesson = LocalTour.current?.takeIf { it.spot == TourSpot.Polish }
+    val practice = if (lesson != null) graph.smart as? ScriptedSmart else null
+    val canPolish = (practice != null || helpReady && helpPrefs.allows(SmartFeature.Polish)) && worded && !readOnly && !help.busy
     help.Follow(say)
     val filling = rememberFilling(draft, help, dock)
     val hand = remember(dock) { Hand() }
@@ -325,7 +329,7 @@ internal fun MessageComposer(
     val englishHinted by graph.prefs.state(ComposerPrefs.englishHint)
     fun polish(english: Boolean = inEnglish) {
         graph.prefs[ComposerPrefs.holdHint] = true
-        help.startPolish(place, skills, catalog.mentions, english)
+        help.startPolish(place, skills, catalog.mentions, english, practice = practice)
     }
     fun setEnglish(on: Boolean) {
         graph.prefs[ComposerPrefs.englishHint] = true
@@ -852,6 +856,15 @@ internal fun MessageComposer(
         if (about != null) CatchUpCard(about, toTell ?: catchUp, last = shownTools == ToolSet.Tools) { step -> draft.setText(about.with(step.message, draft.string)) }
     }
     val offerPolish = canPolish && !listening && !importing && !help.turn.moving
+    if (lesson != null && practice != null && enabled && offerPolish) {
+        val undo = help.canUndo
+        val perform by rememberUpdatedState { if (undo) undoHelp() else polish() }
+        DisposableEffect(lesson, draft, undo) {
+            val action = Tour.Rewrite(undo) { if (lesson.spot == TourSpot.Polish && !help.busy) perform() }
+            lesson.rewrite = action
+            onDispose { if (lesson.rewrite === action) lesson.rewrite = null }
+        }
+    }
     val shelf: (@Composable () -> Unit)? = if (strip.isEmpty() && draft.importing == 0 && extraFiles == null) null else ({
         Column {
             extraFiles?.invoke()

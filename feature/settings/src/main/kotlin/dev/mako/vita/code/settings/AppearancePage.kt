@@ -53,6 +53,7 @@ import dev.mako.vita.code.ui.halfPoints
 import dev.mako.vita.code.ui.kit.Mark
 import dev.mako.vita.code.ui.kit.Ruler
 import dev.mako.vita.code.ui.kit.Scale
+import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.Segments
 import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.kit.ValueRow
@@ -78,17 +79,14 @@ internal val SplitTints = pref("tintPerMode", false)
 
 @Composable
 fun AppearancePage(onBack: (() -> Unit)?) {
-    val prefs = LocalGraph.current.prefs
     val resources = LocalResources.current
-    val hidden by prefs.state(DevicePrefs.hiddenTabs)
     val pulled = remember { Pulled() }
     Follow(pulled) { SettingPage(stringResource(R.string.settings_page_look), onBack) {
         section("language") { LanguageRow() }
         section("look", resources.getString(R.string.settings_look)) { Look(pulled) }
         section("text", resources.getString(R.string.settings_text)) { Sizes(listOf(Reading.Prose)) }
         section("places", resources.getString(R.string.settings_places), resources.getString(R.string.settings_places_detail)) {
-            Places.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
-            Reveal(Places.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
+            NavigationChoices()
         }
         advanced {
             Section(stringResource(R.string.settings_code_and_terminal)) { Sizes(listOf(Reading.Code, Reading.Terminal)) }
@@ -97,8 +95,36 @@ fun AppearancePage(onBack: (() -> Unit)?) {
     } }
 }
 
+@Composable
+internal fun NavigationChoices() {
+    val prefs = LocalGraph.current.prefs
+    val hidden by prefs.state(DevicePrefs.hiddenTabs)
+    NavigationTabs.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
+    Reveal(NavigationTabs.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
+}
+
+@Composable
+internal fun PhoneAppearance() {
+    val pulled = remember { Pulled() }
+    Follow(pulled) {
+        Rows { LanguageRow() }
+        Rows { Look(pulled, includeExtras = false) }
+        Rows {
+            Unfolding(stringResource(R.string.settings_text), null, stringResource(R.string.settings_code_and_terminal)) {
+                Sizes(Reading.entries)
+            }
+            Unfolding(stringResource(R.string.settings_tint), null, null) { Colors(pulled) }
+        }
+    }
+}
+
 /** What can be taken out of the bar. Home and Settings always stay. */
-private val Places = listOf(HomeTab.PullRequests to Spot.PullsTab, HomeTab.Issues to Spot.IssuesTab, HomeTab.Usage to Spot.UsageTab)
+internal val NavigationTabs = listOf(
+    HomeTab.PullRequests to Spot.PullsTab,
+    HomeTab.Issues to Spot.IssuesTab,
+    HomeTab.Gallery to Spot.GalleryTab,
+    HomeTab.Usage to Spot.UsageTab,
+)
 
 /** What the ruler for the saturation says while it moves, in percent. */
 @Stable
@@ -222,7 +248,7 @@ private fun Sample(about: Reading, look: Appearance, size: Float) {
 
 /** Both looks as small pictures of Home, to be touched, and the grays the app is made of. */
 @Composable
-private fun Look(pulled: Pulled) {
+private fun Look(pulled: Pulled, includeExtras: Boolean = true) {
     val prefs = LocalGraph.current.prefs
     val context = LocalContext.current
     val mode by prefs.state(AppearancePrefs.mode)
@@ -246,6 +272,7 @@ private fun Look(pulled: Pulled) {
             prefs[AppearancePrefs.darkTint] = it
         }
     }
+    if (!includeExtras) return
     val open = openSettings()
     val waves by prefs.state(WavePrefs.waves)
     OpenRow(stringResource(R.string.settings_page_wave), stringResource(if (waves.apart) R.string.settings_wave_apart else if (waves.byDay) R.string.settings_wave_day else waves.all.set.title)) { open(SettingsPages.Wave, null, it) }

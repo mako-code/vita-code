@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -54,12 +57,15 @@ import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.ThreadReadError
 import dev.mako.vita.code.data.ThreadSession
 import dev.mako.vita.code.data.canReadChats
+import dev.mako.vita.code.ui.BackToTop
 import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.LocalHomeFrame
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.LocalPane
+import dev.mako.vita.code.ui.LocalTabShown
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Page
 import dev.mako.vita.code.ui.PictureMemory
@@ -67,6 +73,7 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Skeleton
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.ThreadTile
+import dev.mako.vita.code.ui.WithoutHero
 import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.menu.Act
@@ -92,8 +99,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -105,7 +115,22 @@ import kotlinx.coroutines.withContext
 fun PicturesScreen(route: Route.Pictures) {
     val environmentId = route.environmentId
     val threadId = route.threadId
-    if (environmentId == null || threadId == null) AllPictures() else ChatPictures(ThreadKey(environmentId, threadId), route.title)
+    if (environmentId == null || threadId == null) AllPictures(LocalNavigator.current::back)
+    else ChatPictures(ThreadKey(environmentId, threadId), route.title)
+}
+
+/** The all-chats wall in the navigation bar. Keep its scroll position but stop inspecting hidden pictures. */
+@Composable
+fun GalleryPane() {
+    val frame = LocalHomeFrame.current
+    val shown = LocalTabShown.current
+    val list = rememberLazyListState()
+    WithoutHero(list)
+    BackToTop(frame, shown, list)
+    val visible = shown && !frame.covered && !frame.under && LocalOnTop.current
+    CompositionLocalProvider(LocalOnTop provides visible) {
+        AllPictures(onBack = null, list = list)
+    }
 }
 
 /** A chat that is on screen or right below, so that its pictures need no second line to its computer. */
@@ -252,15 +277,25 @@ private fun InspectPictures(shelf: PictureShelf, computers: List<EnvironmentConn
 }
 
 @Composable
-private fun AllPictures() {
+private fun EnvironmentConnection.galleryEnabled(): Boolean = key(this) {
+    remember { record.map { it.enabled }.distinctUntilChanged() }.collectAsStateWithLifecycle(saved.enabled).value
+}
+
+@Composable
+private fun EnvironmentConnection.galleryReadable(): Boolean = key(this) {
+    remember { scopes.map { it.canReadChats() }.distinctUntilChanged() }.collectAsStateWithLifecycle(scopes.value.canReadChats()).value
+}
+
+@Composable
+private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLazyListState()) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val shelf = remember(graph) { PictureShelf.of(graph) }
+    // A one-row placeholder would reset a restored list to its beginning before the wall arrives.
+    val restoring = remember(list) { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 }
     val everything by graph.environments.connections.collectAsStateWithLifecycle()
-    val enabled = remember(everything) { everything.orEmpty().filter { it.saved.enabled } }
-    val (connections, blocked) = enabled.partition { host ->
-        key(host) { host.scopes.collectAsStateWithLifecycle().value.canReadChats() }
-    }
+    val enabled = everything.orEmpty().filter { it.galleryEnabled() }
+    val (connections, blocked) = enabled.partition { it.galleryReadable() }
     val known by shelf.known.collectAsStateWithLifecycle()
     val looking by shelf.looking.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
@@ -298,17 +333,18 @@ private fun AllPictures() {
     val layout = rememberLayout(graph)
     Roomy(scene) { room, timeBelow ->
         // Drop the previous wall immediately if a computer no longer grants access.
-        val wall by key(connections) {
-            produceState<Wall?>(null, known, room) {
-                val all = known ?: return@produceState
-                value = withContext(Dispatchers.Default) { layout.ofAll(chatsOf(all, connections), room) }
-            }
+        val wall by key(shelf, connections) {
+            remember(known, room, onTop) {
+                val all = known
+                if (!onTop || all == null) emptyFlow() else wallsOf(all, connections, layout, room, restoring)
+            }.collectAsStateWithLifecycle(null)
         }
         scene.wall = wall
         val left by produceState(0, connections, known, looking, looked, away) {
             value = if (!looked || looking) 0 else shelf.unread(connections, recent = false).count
         }
-        Page(say(dev.mako.vita.code.core.R.string.core_gallery), navigator::back, widest = Widest) {
+        if (restoring && wall == null) return@Roomy
+        Page(say(dev.mako.vita.code.core.R.string.core_gallery), onBack, state = list, widest = Widest) {
             items(blocked, key = { "blocked ${it.id}" }) { GalleryAccess(it) }
             items(away, key = { "away ${it.id}" }, contentType = { "away" }) { Quiet(say(R.string.thread_gallery_away, it.saved.label)) }
             if (connections.isEmpty() && blocked.isNotEmpty()) return@Page
@@ -327,19 +363,42 @@ private fun AllPictures() {
     }
 }
 
-/** What there is to show, by the chat the user knows it from. Chats that are gone or put away are left out. */
-private fun chatsOf(known: Map<ThreadKey, KnownPictures>, connections: List<EnvironmentConnection>): Map<ThreadKey, List<WallPicture>> {
+/** Follow only the roots with pictures. A change to a title or a running chat needn't lay out the wall again. */
+private fun wallsOf(
+    known: Map<ThreadKey, KnownPictures>, connections: List<EnvironmentConnection>, layout: WallLayout, room: WallRoom, restoring: Boolean,
+) = flow<Wall?> {
     val machines = connections.associateBy { it.id }
-    val chats = LinkedHashMap<ThreadKey, MutableList<WallPicture>>()
-    for ((key, of) in known) {
-        if (of.shown.isEmpty()) continue
-        val root = rootOf(key, known)
-        val shell = machines[key.environmentId]?.shell?.value ?: continue
-        if (shell.threads[root.threadId]?.let { it.deletedAt == null && it.archivedAt == null } != true) continue
-        of.shown.mapTo(chats.getOrPut(root) { ArrayList() }) { WallPicture(key, it, of.isLost(it.id)) }
+    val chats = known.entries.asSequence()
+        .filter { (key, of) -> key.environmentId in machines && of.shown.isNotEmpty() }
+        .groupBy { rootOf(it.key, known) }
+    if (chats.isEmpty()) {
+        emit(layout.ofAll(emptyMap(), room))
+        return@flow
     }
-    return chats
-}
+    val visible = chats.keys.groupBy { it.environmentId }.map { (id, roots) ->
+        val computer = machines.getValue(id)
+        combine(computer.shell, computer.link) { shell, link ->
+            // The index can arrive before the saved thread list. A failed connection still gets its away message.
+            val waiting = shell.sequence < 0 && !shell.live && shell.threads.isEmpty()
+            if (waiting && (link == Link.Connecting || link == Link.Online)) return@combine null
+            roots.filter { root ->
+                val thread = shell.threads[root.threadId] ?: return@filter false
+                thread.deletedAt == null && thread.archivedAt == null
+            }
+        }.distinctUntilChanged()
+    }
+    emitAll(combine(visible) { parts ->
+        val listed = parts.flatMapTo(HashSet()) { it.orEmpty() }
+        // Measuring a partial list would clamp the saved position before the missing rows arrive.
+        if ((restoring || listed.isEmpty()) && parts.any { it == null }) return@combine null
+        val pictures = chats.filterKeys(listed::contains).mapValues { (_, entries) ->
+            buildList<WallPicture> {
+                for ((key, of) in entries) of.shown.mapTo(this) { WallPicture(key, it, of.isLost(it.id)) }
+            }
+        }
+        layout.ofAll(pictures, room)
+    })
+}.flowOn(Dispatchers.Default)
 
 @Composable
 private fun GalleryAccess(connection: EnvironmentConnection) {
@@ -354,8 +413,8 @@ private fun ChatPictures(key: ThreadKey, title: String) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val connections by graph.environments.connections.collectAsStateWithLifecycle()
-    val connection = connections?.find { it.id == key.environmentId }
-    if (connection == null || !connection.scopes.collectAsStateWithLifecycle().value.canReadChats()) {
+    val connection = connections?.find { it.id == key.environmentId }?.takeIf { it.galleryEnabled() }
+    if (connection == null || !connection.galleryReadable()) {
         Page(say(dev.mako.vita.code.core.R.string.core_gallery), navigator::back, widest = Widest) {
             item {
                 when {

@@ -18,7 +18,7 @@ import okhttp3.OkHttpClient
  * A computer that only exists inside the app, for looking around without one. [http] and [sockets] answer by themselves
  * and never reach a network. A [Graph] made with it knows this computer and no other, and keeps nothing.
  */
-class ExampleWorld(val saved: SavedEnvironment, val http: OkHttpClient, val sockets: OkHttpClient, val smart: (CoroutineScope) -> Smart) {
+class ExampleWorld(val saved: SavedEnvironment, val http: OkHttpClient, val sockets: OkHttpClient, val smart: (WritingHelp) -> Smart) {
     companion object {
         /** No real computer has this id. */
         const val Id = "examples"
@@ -38,19 +38,30 @@ class ExampleWorld(val saved: SavedEnvironment, val http: OkHttpClient, val sock
 }
 
 /** Writing help without an agent: it takes a moment, as the real one does, and then says what [write] makes of the words. [doing] is what an agent does now. */
-class ScriptedSmart(private val scope: CoroutineScope, private val doing: (ThreadKey) -> ProgressLine?, private val write: (SmartFeature, String) -> String) : Smart by NoSmart {
-    override val ready: StateFlow<Boolean> = MutableStateFlow(true)
+class ScriptedSmart(
+    private val scope: CoroutineScope,
+    private val help: WritingHelp,
+    private val doing: (ThreadKey) -> ProgressLine?,
+    private val write: (SmartFeature, String) -> String,
+) : Smart by NoSmart {
+    override val ready: StateFlow<Boolean> = MutableStateFlow(help.on)
     private val tasks = ConcurrentHashMap<String, SmartTask>()
     private val jobs = ConcurrentHashMap<String, Job>()
 
-    override fun progress(thread: ThreadKey, runId: String?) = doing(thread)
+    override fun progress(thread: ThreadKey, runId: String?) = if (help.allows(SmartFeature.Progress)) doing(thread) else null
     override fun task(key: String) = tasks.getOrPut(key) { SmartTask(key) }
     override fun cancel(key: String) {
         jobs.remove(key)?.cancel()
         task(key).running = false
     }
 
-    private fun begin(key: String, feature: SmartFeature, raw: String): SmartTask = task(key).also { task ->
+    /** The offline tour can demonstrate one rewrite without enabling helpers on the phone. */
+    fun practicePolish(key: String, raw: String) = simulate(key, SmartFeature.Polish, raw)
+
+    private fun begin(key: String, feature: SmartFeature, raw: String): SmartTask =
+        if (help.allows(feature)) simulate(key, feature, raw) else task(key)
+
+    private fun simulate(key: String, feature: SmartFeature, raw: String): SmartTask = task(key).also { task ->
         jobs.remove(key)?.cancel()
         task.running = true
         jobs[key] = scope.launch(Dispatchers.Default) {

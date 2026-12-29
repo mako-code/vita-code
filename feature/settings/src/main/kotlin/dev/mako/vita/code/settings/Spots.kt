@@ -145,7 +145,8 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     ChatSample(SettingsPages.Chat, "sample", R.string.settings_sample_play, old = listOf(R.string.settings_sample_title)),
     PastAgents(SettingsPages.Chat, "agents", R.string.settings_past_agents, kind = Kind.Toggle(DevicePrefs.pastAgents)),
     CompactAgents(SettingsPages.Chat, "agents", R.string.settings_compact_agents, kind = Kind.Toggle(DevicePrefs.compactAgents)),
-    QuietBubbles(SettingsPages.Chat, "reading", R.string.settings_quiet_bubbles, kind = Kind.Toggle(DevicePrefs.quietBubbles)),
+    SentColor(SettingsPages.Chat, "reading", R.string.settings_sent_color, old = listOf(R.string.settings_bubble_colors)),
+    ReplyColor(SettingsPages.Chat, "reading", R.string.settings_reply_color, old = listOf(R.string.settings_bubble_colors, R.string.settings_quiet_bubbles)),
     CloseReplies(SettingsPages.Chat, "reading", R.string.settings_close_replies, kind = Kind.Toggle(DevicePrefs.closeReplies)),
     LargeReplies(SettingsPages.Chat, "reading", R.string.settings_large_replies, kind = Kind.Toggle(DevicePrefs.largeReplies)),
     ChatBubbles(SettingsPages.Chat, "reading", R.string.settings_chat_bubbles, R.string.settings_chat_bubbles_detail, Kind.Toggle(DevicePrefs.chatBubbles)),
@@ -253,6 +254,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     }),
     PullsTab(SettingsPages.Appearance, "places", R.string.settings_tab_pulls, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     IssuesTab(SettingsPages.Appearance, "places", R.string.settings_tab_issues, old = listOf(R.string.settings_places, R.string.settings_tabs)),
+    GalleryTab(SettingsPages.Appearance, "places", dev.mako.vita.code.core.R.string.core_gallery, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     UsageTab(SettingsPages.Appearance, "places", R.string.settings_tab_usage, old = listOf(R.string.settings_places, R.string.settings_tabs)),
     CodeSize(SettingsPages.Appearance, Advanced, R.string.settings_spot_code_size),
     CodeFont(SettingsPages.Appearance, Advanced, R.string.settings_spot_code_font, kind = Kind.OneOf(AppearancePrefs.codeFont) { text ->
@@ -295,8 +297,10 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         listOf(Choice(false, text.getString(R.string.settings_show_left_option)), Choice(true, text.getString(R.string.settings_show_used_option)))
     }),
 
+    Onboarding(SettingsPages.About, "start", R.string.settings_onboarding, R.string.settings_onboarding_detail, old = listOf(R.string.settings_getting_started)),
+    Tour(SettingsPages.About, "start", R.string.settings_tour, R.string.settings_tour_detail),
+    Film(SettingsPages.About, "start", R.string.settings_film, R.string.settings_film_detail),
     Version(SettingsPages.About, "app", R.string.settings_app_version),
-    Film(SettingsPages.About, "app", R.string.settings_film, R.string.settings_film_detail),
     Storage(SettingsPages.About, "app", R.string.settings_storage),
     Crashes(SettingsPages.About, "app", R.string.settings_diagnostics),
     Licenses(SettingsPages.About, "app", R.string.settings_licenses),
@@ -317,6 +321,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             else -> emptyList()
         }
         return (listOf(title) + old).map(text::getString) + choices.map { it.title } + when (this) {
+            SentColor, ReplyColor -> listOf(R.string.settings_bubble_neutral, R.string.settings_bubble_wave, R.string.settings_bubble_custom).map(text::getString)
             Mode -> listOf(R.string.settings_mode_system, R.string.settings_mode_light, R.string.settings_mode_dark).map(text::getString)
             Tint -> dev.mako.vita.code.ui.theme.Tint.entries.map { text.getString(it.title) }
             CodeSize, TerminalSize -> listOf(text.getString(R.string.settings_follows_text))
@@ -376,7 +381,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         fun of(link: String): Spot? = link.substringAfter('#', "").let { name -> entries.find { it.name == name } ?: Renamed[name] }
 
         /** Names that links of earlier versions may hold. */
-        private val Renamed = mapOf("ThreadsTab" to PullsTab, "Working" to Order, "ProviderChecks" to AgentChecks, "Feedback" to Reports)
+        private val Renamed = mapOf("ThreadsTab" to PullsTab, "Working" to Order, "ProviderChecks" to AgentChecks, "Feedback" to Reports, "QuietBubbles" to ReplyColor)
     }
 }
 
@@ -504,6 +509,8 @@ private fun Spot.ownValue(state: ScopeState): String? {
     val aloud by prefs.state(DevicePrefs.readAloud)
     @Composable fun beta(key: String): String? = state.available.map { it.settings[key].bool() == true }.distinct().let { if (it.size > 1) stringResource(R.string.settings_mixed) else it.firstOrNull()?.let { on -> onOff(on) } }
     return when (this) {
+        Spot.SentColor -> prefs.state(DevicePrefs.bubbleColors).value.sent.label()
+        Spot.ReplyColor -> prefs.state(DevicePrefs.bubbleColors).value.reply.label()
         Spot.TextSize -> points(look.textSize)
         Spot.CodeSize -> points(look.codeSize)
         Spot.TerminalSize -> points(look.terminalSize)
@@ -515,6 +522,7 @@ private fun Spot.ownValue(state: ScopeState): String? {
         Spot.PolishColors -> prefs.state(WavePrefs.waves).value.let { stringResource(if (it.polishApart) it.polished.set.title else R.string.settings_polish_like_wave) }
         Spot.PullsTab -> onOff(HomeTab.PullRequests !in hidden)
         Spot.IssuesTab -> onOff(HomeTab.Issues !in hidden)
+        Spot.GalleryTab -> onOff(HomeTab.Gallery !in hidden)
         Spot.UsageTab -> onOff(HomeTab.Usage !in hidden)
         Spot.Chosen -> languageName(prefs.state(DevicePrefs.language).value)
         Spot.Tile -> stringResource(prefs.state(TilePrefs.show).value.title)

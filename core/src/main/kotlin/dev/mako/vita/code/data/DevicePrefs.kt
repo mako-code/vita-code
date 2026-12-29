@@ -4,6 +4,20 @@ import dev.mako.vita.protocol.FoldTurns
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Serializable
+enum class BubbleSource {
+    @SerialName("neutral") Neutral,
+    @SerialName("wave") Wave,
+    @SerialName("custom") Custom,
+}
+
+/** The saved RGB stays put when switching between a custom color and the current wave. */
+@Serializable
+data class BubbleTint(val source: BubbleSource = BubbleSource.Neutral, val rgb: Int? = null)
+
+@Serializable
+data class BubbleColors(val sent: BubbleTint = BubbleTint(), val reply: BubbleTint = BubbleTint(BubbleSource.Wave))
+
 /** How checkouts of one repository on several machines are put together. */
 @Serializable
 enum class ProjectGrouping {
@@ -70,6 +84,7 @@ enum class HomeTab {
     @SerialName("pullRequests") PullRequests,
     @SerialName("issues") Issues,
     @SerialName("usage") Usage,
+    @SerialName("gallery") Gallery,
 }
 
 @Serializable
@@ -235,7 +250,7 @@ object DevicePrefs {
     val modelUsageRing = pref("modelUsageRing", false)
     val pastAgents = pref("pastAgents", true)
     val compactAgents = pref("compactAgents", false)
-    val quietBubbles = pref("quietBubbles", false)
+    val bubbleColors = pref("bubbleColors", BubbleColors())
     val closeReplies = pref("closeReplies", false)
     val largeReplies = pref("largeReplies", false)
     val agentFilter = pref("agentFilter", "All")

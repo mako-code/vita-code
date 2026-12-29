@@ -2,7 +2,9 @@ package dev.mako.vita.code.data
 
 import android.content.Context
 import dev.mako.vita.code.ui.chats.liveChats
+import dev.mako.vita.code.ui.play.PlayPrefs
 import dev.mako.vita.code.ui.play.grow.GrowthStore
+import dev.mako.vita.code.ui.sign.TilePrefs
 import dev.mako.vita.code.ui.sign.Tiles
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.WavePrefs
@@ -13,6 +15,7 @@ import dev.mako.vita.protocol.LiveWords
 import dev.mako.vita.protocol.RequestWords
 import dev.mako.vita.protocol.ThreadWords
 import dev.mako.vita.protocol.Twice
+import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.review.ReviewWords
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -79,7 +82,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
     val limits = LimitReadings(File(context.filesDir, "limits.json"))
     val voice = VoiceChoice(vault, prefs)
-    val smart: Smart = example?.smart?.invoke(scope) ?: SmartEngine(context, environments, prefs, vault, scope)
+    val smart: Smart = example?.smart?.invoke(prefs[DevicePrefs.writingHelp]) ?: SmartEngine(context, environments, prefs, vault, scope)
 
     init {
         if (example == null) {
@@ -112,8 +115,31 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     companion object {
         /** The app's parts with [example] as the only computer, looking as the user has set it. Nothing of it reaches the real ones, and [ExampleWorld.clear] takes away what it wrote. */
         fun examples(real: Graph, scope: CoroutineScope, example: ExampleWorld): Graph {
-            val look = real.prefs.only(DevicePrefs.language, AppearancePrefs.mode, AppearancePrefs.lightTint, AppearancePrefs.darkTint, AppearancePrefs.saturation, AppearancePrefs.textSize, AppearancePrefs.textFont, AppearancePrefs.codeFont, AppearancePrefs.codeSize, WavePrefs.waves)
-            return Graph(ExampleWorld.shut(real.context), scope, ConnectConfig(), example, look)
+            return Graph(ExampleWorld.shut(real.context), scope, ConnectConfig(), example, real.prefs.samplePreferences())
         }
     }
+}
+
+/** The sample gets a snapshot of how this phone looks and behaves. No paired IDs, custom voices, model names or usage. */
+internal fun Prefs.samplePreferences(): JsonObject {
+    val look = only(
+        DevicePrefs.language, AppearancePrefs.mode, AppearancePrefs.lightTint, AppearancePrefs.darkTint,
+        AppearancePrefs.saturation, AppearancePrefs.textSize, AppearancePrefs.textFont, AppearancePrefs.codeFont,
+        AppearancePrefs.codeSize, AppearancePrefs.terminalSize, AppearancePrefs.codeWordBreak, WavePrefs.waves,
+        PlayPrefs.pet, PlayPrefs.celebrations, PlayPrefs.othersWait, PlayPrefs.snow,
+        TilePrefs.show, TilePrefs.pictures, DevicePrefs.hiddenTabs, DevicePrefs.workingSection, DevicePrefs.groupByProject,
+        DevicePrefs.projectGrouping, DevicePrefs.groupTint, DevicePrefs.swipeActions, DevicePrefs.threadRowLayout,
+        DevicePrefs.chatBubbles, DevicePrefs.bubbleColors, DevicePrefs.closeReplies, DevicePrefs.largeReplies,
+        DevicePrefs.streamingHaptics, DevicePrefs.renderMath, DevicePrefs.toolCalls, DevicePrefs.foldTurns,
+        DevicePrefs.openAtLastMessage, DevicePrefs.pastAgents, DevicePrefs.compactAgents, DevicePrefs.modelUsageRing,
+        DevicePrefs.showUsageConsumed, DevicePrefs.followUp, DevicePrefs.returnKey, DevicePrefs.resizeImages,
+        DevicePrefs.dictation, DevicePrefs.rawAudio,
+    )
+    val key = DevicePrefs.writingHelp
+    val help = this[key]
+    val sample = WritingHelp(
+        on = help.on, effort = help.effort, progressEvery = help.progressEvery,
+        features = SmartFeature.entries.associate { it.key to FeatureHelp(on = help.chosen(it), effort = help.effort(it)) },
+    )
+    return JsonObject(look + (key.name to WireJson.encodeToJsonElement(key.serializer, sample)))
 }
