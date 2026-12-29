@@ -26,10 +26,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.LooperMode
 
 /** What was written to a thread that somebody deletes on the computer before it arrives. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
+// The real outbox hands the text to the main-thread editor. Keep that looper running
+// while the test waits for the refused messages to leave the queue.
+@LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)
 class DeletedThreadTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mac = StandInMac().apply {
