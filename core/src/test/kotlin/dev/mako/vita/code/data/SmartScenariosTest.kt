@@ -25,7 +25,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
@@ -33,15 +33,9 @@ import org.robolectric.annotation.Config
  * What must hold whatever an agent does: a helper thread never stays behind, is never listed, and
  * nothing written for the user can change something on their computer.
  */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
-class SmartScenariosTest(private val sideChats: Boolean) {
-    companion object {
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "side chats: {0}")
-        fun servers() = listOf(arrayOf<Any>(true), arrayOf<Any>(false))
-    }
-
+abstract class SmartScenarios(private val sideChats: Boolean) {
     private fun computer(id: String = "mac", label: String = "Studio Mac", scopes: List<Scope> = Scope.entries) = HelperComputer(id, label, scopes, sideChats)
 
     private class World(val smart: SmartEngine, val phone: HelperPhone, val macs: List<HelperComputer>, val prefs: Prefs) {
@@ -442,3 +436,7 @@ class SmartScenariosTest(private val sideChats: Boolean) {
         }
     }
 }
+
+// Give each transport its own JUnit report so CI can verify every scenario in both modes.
+class SideChatSmartScenariosTest : SmartScenarios(sideChats = true)
+class TemporaryThreadSmartScenariosTest : SmartScenarios(sideChats = false)
