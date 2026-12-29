@@ -34,6 +34,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -224,7 +225,11 @@ fun ChatDock(
     onNow: (Origin) -> Unit = {},
     above: @Composable () -> Unit = {},
 ) {
-    PageDock { ThreadComposer(environmentId, threadId, states, now, onNow, above) }
+    // The dock can stay mounted when navigation changes its chat. Scope remembered lines,
+    // interrupted animations and the lifetime of the old collector to their conversation.
+    PageDock {
+        key(environmentId, threadId) { ThreadComposer(environmentId, threadId, states, now, onNow, above) }
+    }
     DockRoom(modifier)
 }
 

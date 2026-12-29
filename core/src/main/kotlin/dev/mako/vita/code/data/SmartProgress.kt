@@ -7,6 +7,7 @@ import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.WritingPrompt
 import dev.mako.vita.protocol.WritingPrompts
+import dev.mako.vita.protocol.str
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
@@ -128,7 +129,8 @@ internal class SmartProgress(
         val computer = computers.find(thread.environmentId)
         val existing = follows[thread]
         if (existing != null && existing.handoff == null && existing.computer === computer) return existing
-        val runId = if (state != null) state.value.activeRun?.id else computer?.shell?.value?.threads?.get(thread.threadId)?.activeRunId
+        val screen = state?.value?.takeIf { it.belongsTo(thread) }
+        val runId = if (screen != null) screen.activeRun?.id else computer?.shell?.value?.threads?.get(thread.threadId)?.activeRunId
         val canResume = runId != null && computer != null && help.allows(SmartFeature.Progress)
         if (existing != null) {
             val gap = existing.handoff
@@ -200,7 +202,13 @@ internal class SmartProgress(
     }
 
     /** What a screen reads of the thread. Out of sight it soon reads no further, and what it has then stands still. */
-    private fun fed(follow: Follow): ThreadState? = follow.fed.lastOrNull()?.value?.takeIf { it.live || !computers.away() }
+    private fun fed(follow: Follow): ThreadState? = follow.fed.lastOrNull()?.value?.takeIf {
+        it.belongsTo(follow.thread) && (it.live || !computers.away())
+    }
+
+    // Navigation and a subscription can advance independently. Until they agree, read the
+    // requested chat from the computer, never the previous screen's log.
+    private fun ThreadState.belongsTo(key: ThreadKey) = thread["id"].str() == key.threadId
 
     private fun tick(follow: Follow) {
         if (follow.handoff != null) return
@@ -244,7 +252,7 @@ internal class SmartProgress(
                         follow.lookAgain = glance.sharedUntilNanos
                         return@synchronized
                     }
-                    if (glance.state.activeRun?.id != runId) return@synchronized
+                    if (!glance.state.belongsTo(follow.thread) || glance.state.activeRun?.id != runId) return@synchronized
                     consider(follow, glance.state, now, every)
                     // Still due after that, so there was nothing new in it.
                     follow.seen = glance.row.takeIf { follow.pacer.due(now, runId, startedAt, every) }

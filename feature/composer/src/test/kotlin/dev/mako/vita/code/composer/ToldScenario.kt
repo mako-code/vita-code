@@ -2,6 +2,14 @@ package dev.mako.vita.code.composer
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.mako.vita.code.data.NoSmart
+import dev.mako.vita.code.data.ProgressLine
+import dev.mako.vita.code.data.Smart
+import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.PlanStep
@@ -80,6 +88,44 @@ internal abstract class ToldLook(private val look: String) : Told(look) {
         film.take("$name turn ends", count = Whole) { film.now.line = null; mac.thread("t", parts = "{${StandInMac.Finished}}") }
         smart.tells(null); turn(700); assertEquals("as before", low, film.taken(), 0.5f)
         film.tell(); assertTrue(film.takes.filterNot { it.calm }.joinToString("\n", "\n"), film.takes.all { it.calm })
+    }
+}
+
+/** Navigation can replace the conversation in a single composer slot. The two runs share an ID. */
+internal class ProgressOwnerTest : StandInTest(object : Smart by NoSmart {
+    override fun progress(thread: ThreadKey, runId: String?) = if (runId != "r1") null else when (thread.threadId) {
+        "t" -> ProgressLine("Drawing the icons")
+        "files" -> ProgressLine("Moving the files")
+        else -> null
+    }
+}) {
+    @Test fun changingChatsDropsTheOutgoingLineBeforeTheFirstIncomingFrame() = with(stage) {
+        val pages = listOf("t", "files", "waiting").associateWith { id ->
+            mac.thread(id, parts = "{${StandInMac.Running}}")
+            host.thread(id)
+        }
+        var chat by mutableStateOf("t")
+        show {
+            val current = chat
+            ChatDock(host.id, current, pages.getValue(current), remember(current) { NowState() })
+        }
+        until("first chat") { sees("Drawing the icons") }
+        turn(740)
+        fun switch(id: String, previous: String) {
+            chat = id
+            repeat(12) {
+                turn(16)
+                assertFalse("frame $it in $id kept $previous", sees(previous))
+            }
+        }
+        switch("files", "Drawing the icons")
+        until("second chat") { sees("Moving the files") }
+        switch("waiting", "Moving the files")
+        turn(700)
+        assertFalse(sees("Live progress"))
+        chat = "t"
+        until("original chat") { sees("Drawing the icons") }
+        assertFalse(sees("Moving the files"))
     }
 }
 
