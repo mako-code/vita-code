@@ -1,6 +1,8 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.data.DraftNote
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Route
@@ -21,10 +23,14 @@ private const val Then = StandInMac.Then
 private val Work = ModelSelection("codex", "m")
 private val Home = ModelSelection("home", "h")
 
+/** The model the thread has, on the other account. */
+private val Twin = ModelSelection("home", "m")
+
 /** Two Codex accounts on one computer. Threads of [StandInMac] begin with Work. */
 internal abstract class TwoAccountsTest : StandInTest() {
-    protected fun accounts(homeSignedIn: Boolean = true) = with(stage) {
-        val home = StandInMac.provider("home", "codex", "Home", """"models":[{"slug":"h","name":"Home Model","isDefault":true}]""")
+    protected fun accounts(homeSignedIn: Boolean = true, sameModel: Boolean = false) = with(stage) {
+        val offered = if (sameModel) """{"slug":"m","name":"Model One","isDefault":true}""" else """{"slug":"h","name":"Home Model","isDefault":true}"""
+        val home = StandInMac.provider("home", "codex", "Home", """"models":[$offered]""")
             .let { if (homeSignedIn) it else it.replace("\"authenticated\"", "\"unauthenticated\"") }
         mac.config = json("""{"settings":{},"providers":[${StandInMac.provider("codex", "codex", "Work")},$home]}""")
         until("both accounts") { host.config.value?.providers.orEmpty().any { it.instanceId == "home" && (it.auth.status == "authenticated") == homeSignedIn } }
@@ -85,6 +91,90 @@ internal class QueuedAccountTest : TwoAccountsTest() {
         says("Model One"); assertEquals(Home, draft().model)
         tap("Cancel"); until("the usual box") { !sees("Update queued message") }
         says("Home Model")
+    }
+}
+
+internal class RefusedAccountTest : TwoAccountsTest() {
+    @Test
+    fun `a refused message does not undo the account picked since`() = with(stage) {
+        accounts(sameModel = true)
+        val answered = CountDownLatch(1)
+        mac.answers["message.dispatch"] = { answered.await(20, TimeUnit.SECONDS); throw Refusal("OrchestrationDispatchError", "Not now") }
+        thread(host, "t"); until("the box") { sees("Reply") }
+        draft().model = Twin; turn(300); type("First"); tap("Send")
+        try {
+            until("it is on its way") { mac.asked("message.dispatch").size == 1 }
+            draft().model = Work; turn(500)
+        } finally { answered.countDown() }
+        until("the words are back") { draft().string == "First" }; turn(300)
+        assertEquals("home", mac.asked("message.dispatch").single()["modelSelection"].obj()!!["instanceId"].str())
+        assertEquals(Work, draft().model)
+    }
+}
+
+/** The same model on both accounts, with a message that waits on the computer. */
+internal class WaitingAccountTest : TwoAccountsTest() {
+    private val twin = """{"instanceId":"home","model":"m"}"""
+
+    private fun edit() = with(stage) {
+        mac.thread("t", parts = line(Waiting("r2", "Old words")))
+        thread(host, "t"); until("the queue") { sees("1 queued") }
+        tap("1 queued", exact = false); until("the message") { sees("Old words") }; tap("Old words")
+        until("the edit") { canTap("Update queued message") }; turn(700)
+        graph.drafts.open(Drafts.edit(host.id, "t", "r2"))
+    }
+
+    private fun starts() = with(stage) {
+        mac.thread("t", parts = line()); mac.push("orchestration.subscribeThread/t", json("""{"kind":"synchronized"}"""))
+        until("the usual box") { !sees("Update queued message") }; turn(500)
+    }
+
+    @Test
+    fun `going back to the thread's account holds while a queued message waits for the other one`() = with(stage) {
+        accounts(sameModel = true)
+        val parts = line(Waiting("r2", "Later", model = twin))
+        mac.thread("t", parts = parts)
+        thread(host, "t"); until("the queue") { sees("1 queued") }
+        draft().model = Twin; turn(300)
+        draft().model = Work; turn(500)
+        assertEquals(Work, draft().model)
+        // Its turn has come, and the thread goes to the other account with it.
+        mac.thread("t", """{"modelSelection":$twin,"providerInstanceId":"home"}""", line())
+        until("the thread moved") { host.shell.value.threads["t"]?.modelSelection == Twin }; turn(500)
+        assertEquals(Work, draft().model)
+    }
+
+    @Test
+    fun `an account picked while an edit is being saved is not lost`() = with(stage) {
+        accounts(sameModel = true)
+        val change = edit()
+        val saved = CountDownLatch(1)
+        mac.answers["queued-run.edit"] = { saved.await(20, TimeUnit.SECONDS); mac.receipt() }
+        type("New words"); tap("Update queued message")
+        try {
+            until("it is being saved") { mac.asked("queued-run.edit").size == 1 }
+            change.model = Twin
+        } finally { saved.countDown() }
+        until("the edit is still open") { canTap("Update queued message") }
+        assertEquals(Twin, change.model)
+        tap("Update queued message"); until("the account is saved") { mac.asked("queued-run.edit").size == 2 }
+        assertEquals("home", mac.asked("queued-run.edit").last()["modelSelection"].obj()!!["instanceId"].str())
+        until("the usual box") { !sees("Update queued message") }
+    }
+
+    @Test
+    fun `an edit that comes back keeps its account`() = with(stage) {
+        accounts(sameModel = true)
+        edit().model = Twin; type("New words"); starts()
+        assertEquals("New words", draft().string); assertEquals(Twin, draft().model)
+    }
+
+    @Test
+    fun `an edit that only changed the account says that it came too late`() = with(stage) {
+        accounts(sameModel = true)
+        edit().model = Twin; turn(300); starts()
+        assertTrue(draft().blank); assertEquals(null, draft().model)
+        assertEquals(listOf(DraftNote.Kind.EditDiscarded), draft().notes.map { it.kind })
     }
 }
 

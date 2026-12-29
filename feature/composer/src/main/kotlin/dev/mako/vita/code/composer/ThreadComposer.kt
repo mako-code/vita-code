@@ -237,7 +237,9 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         if (saved == null || own.model != saved) return@LaunchedEffect
         graph.outbox.awaitLoaded()
         val pending = graph.outbox.unseen(connection.id, threadId).first()
-        if (own.model == saved && pending.none { it.message?.model?.let { model -> model != saved } == true }) own.model = null
+        // One that waits on the computer takes the thread to its account as well, once its turn comes.
+        val queued = source.value.control.queue.any { it.message?.followsThreadSelection != true && it.run.modelSelection.let { model -> model != null && model != saved } }
+        if (own.model == saved && !queued && pending.none { it.message?.model?.let { model -> model != saved } == true }) own.model = null
     }
     LaunchedEffect(own, shell?.runtimeMode, own.runtimeMode) {
         val mode = shell?.runtimeMode ?: return@LaunchedEffect
@@ -297,9 +299,16 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         if (change.rewritten) {
             val started = change.change?.attachments.orEmpty().mapTo(HashSet()) { it.id }
             val records = change.liveRecords().filter { it["attachmentId"].str() !in started }
-            if (!change.blank) own.giveBack(change.string, change.liveFiles(), records, DraftNote(DraftNote.Kind.EditReturned), change.gaps)
+            if (!change.blank) {
+                own.giveBack(change.string, change.liveFiles(), records, DraftNote(DraftNote.Kind.EditReturned), change.gaps)
+                // The words were meant for this account. One picked for the next message stands.
+                if (own.model == null) own.model = change.model?.takeIf { it != source.value.shell?.modelSelection }
+            }
             // All words had been taken out, so there are none to give back.
             else own.note(DraftNote.Kind.EditDiscarded)
+        } else if (change.change.let { it != null && it.model != change.model }) {
+            // It ran with the account it had, so the one picked here must not vanish without a word.
+            own.note(DraftNote.Kind.EditDiscarded)
         }
         dictation.handOver(change, own)
         graph.drafts.discard(change.key)
@@ -379,7 +388,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
         val chipped = open.entry.message?.context?.get("records").arr().orEmpty().mapNotNullTo(HashSet()) { it.obj()?.get("attachmentId").str() }
         val stays = open.draft.change?.stay.orEmpty().filter { it.type != "file" || it.id !in chipped || it.id in liveIds }
         val files = open.draft.liveFiles()
-        fun written() = listOf(open.draft.string, open.draft.change?.stay, open.draft.liveFiles().map { it.id })
+        fun written() = listOf(open.draft.string, open.draft.change?.stay, open.draft.liveFiles().map { it.id }, open.draft.model)
         val saved = written()
         if (text.isEmpty() && stays.isEmpty() && files.isEmpty()) return say(Language.resources.getString(R.string.composer_a_queued_message_cant_be_empty_remove))
         if (stays.size + files.size > dev.mako.vita.code.data.MaxAttachments) return say(Language.resources.getString(R.string.composer_remove_attachments_until_there_are_at_most, dev.mako.vita.code.data.MaxAttachments))

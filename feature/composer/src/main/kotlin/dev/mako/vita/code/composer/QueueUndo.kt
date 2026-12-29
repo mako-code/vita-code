@@ -207,6 +207,10 @@ private suspend fun QueueAccess.intoBox(graph: Graph, entry: QueuedMessage): Lis
         // A picture shows by itself, but a document is only there with its chip.
         val chips = files.filter { !it.visual && it.record in added }.map { it.record.reference() }
         draft.giveBack((listOf(text) + chips).filter { it.isNotEmpty() }.joinToString(" "), files, kept + added, null)
+        // It goes to the account it waited for, unless another one was picked for the next message.
+        if (draft.model == null && !message.followsThreadSelection) {
+            draft.model = entry.run.modelSelection?.takeIf { it != connection.shell.value.threads[threadId]?.modelSelection }
+        }
         inserted = true
     } finally {
         if (!inserted) files.forEach { graph.drafts.files.of(it).delete() }

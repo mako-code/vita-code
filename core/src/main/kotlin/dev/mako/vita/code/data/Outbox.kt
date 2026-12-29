@@ -770,7 +770,8 @@ class Outbox internal constructor(
                 draft.ways += part.ways
             }
             if (!message.asItIs) {
-                draft.model = message.model
+                // A refusal can come after another account was picked for the next message. That choice is the newer one.
+                if (plan.task || plan.reason == null || draft.model == null) draft.model = message.model
                 draft.runtimeMode = message.runtimeMode
                 draft.plan = message.plan
             }
