@@ -3,24 +3,30 @@
 package dev.mako.vita.code
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Recomposer
 import androidx.lifecycle.Lifecycle
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.CrashLog
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.testing.prepareTestWindow
+import dev.mako.vita.code.testing.withTestWindows
 import dev.mako.vita.code.watch.WatchService
 import dev.mako.vita.protocol.Twice
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowInstrumentation
 
@@ -107,14 +113,37 @@ class TestVitaApp : VitaApp() {
 /** Let jobs that need the main thread release resources before Robolectric discards its looper. */
 internal fun VitaApp.endWork() {
     val job = scope.coroutineContext.job
-    if (job.isCompleted) return
+    // A window's effects finish independently of the application job. In particular,
+    // a chat can still be writing its final snapshot when the activity is destroyed.
+    val windows = Recomposer.runningRecomposers
+    if (job.isCompleted && windows.value.isEmpty()) return
     scope.cancel()
     val main = shadowOf(Looper.getMainLooper())
     val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
     do {
         main.idleFor(Duration.ofMillis(240))
-        if (!job.isCompleted) runBlocking { withTimeoutOrNull(2) { job.join() } }
-    } while (!job.isCompleted && System.nanoTime() < deadline)
+        if (job.isCompleted && windows.value.isEmpty()) break
+        runBlocking {
+            withTimeoutOrNull(2) {
+                job.join()
+                windows.first { it.isEmpty() }
+            }
+        }
+    } while ((!job.isCompleted || windows.value.isNotEmpty()) && System.nanoTime() < deadline)
     main.idle()
+    check(windows.value.isEmpty()) { "${windows.value.size} Compose windows outlived their test" }
     check(job.isCompleted) { "Application work outlived its test: ${job.children.toList()}" }
+}
+
+/** A plain Application has no TestVitaApp lifecycle callbacks. Close its activity on the same
+ * looper that created it, even when a test fails midway through a transition. */
+internal fun withTestActivity(block: (ComponentActivity) -> Unit) = withTestWindows {
+    val app = RuntimeEnvironment.getApplication()
+    shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+    try {
+        Robolectric.buildActivity(ComponentActivity::class.java).use { block(it.setup().get()) }
+    } finally {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(240))
+    }
+    check(Recomposer.runningRecomposers.value.isEmpty()) { "A test window is still running" }
 }

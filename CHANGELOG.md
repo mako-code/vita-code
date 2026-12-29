@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.21.0 · 2026-12-29
+
+- Connect a computer first, then choose notifications, quiet hours and other phone preferences. Setup saves your choices as you go. Tap **Review** to edit any step.
+- Check which computer you’re connecting to before you confirm. Scan a QR code, pick a QR image, paste a link, enter a code or sign in with T3 Connect. The camera opens only when you choose to scan.
+- Open **Settings → About → Getting started** to replay onboarding or take the **Chat tour**. Practice polishing a draft, undoing the rewrite and sending a follow-up in a sample chat. Practice works offline with Helpers off.
+- Choose colors separately for your messages and agent replies in **Settings → Chat → Reading**. Use **Match wave** to follow your wave color or **Custom** for a fixed color.
+- Open **Gallery** from the navigation bar. Return to your place when you reopen it.
+- Keep Home rows steady as progress and summaries change. Keep your place in long chats when the composer opens or older messages load.
+- Earlier steps no longer flash below the final reply when a turn ends.
+- See a moving wave while a conversation is being summarized. It settles into a divider with token counts when available. Manual summaries and retries use the account you selected.
+- Keep password fields and buttons above the keyboard. Revealed passwords are hidden again when you leave the app.
+- Preserve unsent drafts when moving between checkouts or installing an update. Recheck the connection after a network change and avoid loading extra pages of settled chats on reconnect.
+
 ## 0.20.0 · 2026-12-28
 
 - See which account will receive a message when several accounts offer the same model. Keep your draft if that account becomes unavailable. Usage limits and handoffs name the account involved.

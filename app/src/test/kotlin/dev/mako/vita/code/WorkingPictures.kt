@@ -62,14 +62,22 @@ abstract class WorkingPictures(private val name: String, private val light: Bool
     fun picture() = Day().use { day ->
         day.set()
         RuntimeEnvironment.setFontScale(font)
-        with(Phone()) {
+        withTestPhone {
             graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
             join(day.mac)
-            until("the threads") { sees("Receipt as PDF") }
+            val receipt = "Receipt as PDF"
+            until("Home shows the sample threads") { sees("Faster settings page") || sees(receipt) }
             turn(3_000)
             shot(name)
             more(day)
-            end()
+
+            // With large text the first finished thread can be below the lazy list's viewport.
+            if (places(receipt).isEmpty()) {
+                scroll(activity.window.decorView.height * 0.5f)
+                until("the first finished thread after scrolling") { places(receipt).isNotEmpty() }
+                turn(600)
+                shot("$name-results")
+            }
         }
     }
 }

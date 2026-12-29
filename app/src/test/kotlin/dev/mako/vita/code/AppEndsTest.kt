@@ -1,6 +1,7 @@
 package dev.mako.vita.code
 
 import android.content.Intent
+import androidx.compose.runtime.Recomposer
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
@@ -34,6 +35,7 @@ class AppEndsTest {
     @Test(expected = BrokeOff::class) fun `and one more`() = startsCleanAndBreaksOff()
 
     private fun startsCleanAndBreaksOff() {
+        assertTrue("the last app left a Compose window running", Recomposer.runningRecomposers.value.isEmpty())
         val process = ProcessLifecycleOwner.get().lifecycle as LifecycleRegistry
         last?.let { assertTrue("the work of the last app has ended", it.app.scope.coroutineContext.job.isCompleted) }
 

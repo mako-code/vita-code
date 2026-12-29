@@ -250,8 +250,13 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
     }
 
     val known = remember { KnownRows() }
-    val loose = (folding || moving) && known.mayMove(lines)
-    SideEffect { known.composed(lines, wanted = folding || moving, loose) }
+    // A history page can arrive while a turn is folding. Its rows change list indices,
+    // but stay under the reader's finger. Only animate the original page.
+    val oldest = view.turns.firstOrNull()?.id
+    val foldStart = remember(folding, folds) { oldest }
+    val animateRows = moving || (folding && oldest == foldStart)
+    val loose = animateRows && known.mayMove(lines)
+    SideEffect { known.composed(lines, animateRows, loose) }
 
     // Folded turns that follow each other lie in one card, whose edges go with its rows.
     val rows = remember(lines) { lines.filter { it is Line.Turn && !it.open } }
@@ -336,8 +341,9 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
                         val moves = loose && !still
                         // The list has to know a row that stands all the same, or it would come in from the edge once it may move.
                         val stands = moves && passes && (index >= newest.at || line.key == LiveActivityRowId)
-                        // The steps of a turn that ends go fast: what is left of them for a moment below the last answer must not read like a part of it.
-                        val goes: FiniteAnimationSpec<Float> = if (folding && !moving) tween(90) else Springs.settle()
+                        // A fading step can peek out below the final reply and look like part of it.
+                        // Remove collapsed steps immediately. The summary and reply still move together.
+                        val goes: FiniteAnimationSpec<Float>? = if (folding && !moving) null else Springs.settle()
                         val reply = ends?.replyFor(line, index)
                         val motion = when {
                             !moves -> Modifier

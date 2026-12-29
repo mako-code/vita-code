@@ -1,7 +1,6 @@
 package dev.mako.vita.code
 
 import android.app.Application
-import android.content.ComponentName
 import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -11,6 +10,7 @@ import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.lifecycleScope
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.ui.Home
 import dev.mako.vita.code.ui.LocalGraph
@@ -24,13 +24,11 @@ import dev.mako.vita.code.ui.motion.rememberStage
 import dev.mako.vita.code.ui.theme.VitaTheme
 import java.time.Duration
 import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -47,9 +45,11 @@ class RestTest {
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
         val app = RuntimeEnvironment.getApplication()
         Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> }))
+        withTestActivity(::checkLayouts)
+    }
+
+    private fun checkLayouts(activity: ComponentActivity) {
+        val graph = Graph(activity, activity.lifecycleScope + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
         lateinit var space: Workspace
         var composed = 0
         activity.setContent {
