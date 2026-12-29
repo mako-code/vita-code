@@ -1,5 +1,6 @@
 package dev.mako.vita.code.composer
 
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
@@ -60,6 +61,33 @@ internal class RetiredBeforeItsComputerTest : TaskBeforeTest() {
     fun `a chosen model that is gone gives way to the usual one`() = with(stage) {
         apart(); task.setText("Tidy the build folder"); task.model = ModelSelection("claude", "retired"); queue()
         assertEquals("opus", sent()["modelSelection"].obj()!!["model"].str())
+    }
+}
+
+internal class MissingAccountBeforeItsComputerTest : TaskBeforeTest() {
+    @Test
+    fun `a missing account returns the exact draft rather than sending through another provider`() = with(stage) {
+        apart()
+        val account = ModelSelection("gone", "opus")
+        task.setText("Keep this local"); task.model = account
+        queue()
+        val message = graph.outbox.entries.value.single().message!!
+        mac.away = false
+        until("the rejected task is restored", 40_000) { graph.outbox.entries.value.isEmpty() }
+        val returned = graph.drafts.open(Drafts.task(message.messageId))
+        assertEquals("Keep this local", returned.string)
+        assertEquals(account, returned.model)
+        assertTrue(mac.asked("orchestration.launchThread").isEmpty())
+    }
+}
+
+internal class DefaultBeforeItsComputerTest : TaskBeforeTest(
+    """{"defaultModelSelection":{"instanceId":"claude","model":"haiku"}}"""
+) {
+    @Test
+    fun `a task written while offline uses the default received on reconnect`() = with(stage) {
+        apart(); task.setText("Run tests"); queue()
+        assertEquals("haiku", sent()["modelSelection"].obj()!!["model"].str())
     }
 }
 

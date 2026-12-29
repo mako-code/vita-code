@@ -16,6 +16,7 @@ import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.MaxAttachments
 import dev.mako.vita.protocol.readResponse
+import dev.mako.vita.protocol.MessageMaxChars
 import dev.mako.vita.protocol.isLargePaste
 import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.pastedTextName
@@ -263,7 +264,7 @@ internal class Attacher(val graph: Graph, private val draft: Draft, private val 
     }
 
     fun addCopy(copy: File, name: String, type: String) = run {
-        listOf(runCatching { finish(files, copy, name, type, null, graph.prefs[DevicePrefs.resizeImages], connection.fileLimit()) })
+        listOf(runCatching { finish(files, copy, name, type, null, graph.prefs[DevicePrefs.resizeImages], connection.fileLimit()) }.onFailure { copy.delete() })
     }
 
     /** True when the text became a file, because it is too long to read in a message. */
@@ -274,10 +275,19 @@ internal class Attacher(val graph: Graph, private val draft: Draft, private val 
             if (tooLong) say(Language.resources.getString(R.string.composer_that_text_is_too_long_for_this))
             return tooLong
         }
-        run {
+        run(instead = {
+            // The paste counts as handled, so without a file its words go where they would have gone.
+            (draft.string.length + text.length <= MessageMaxChars).also { if (it) draft.insert(text, spaced = false) }
+        }) {
             val name = pastedTextName(draft.files.map { it.name })
-            val copy = files.create("txt").also { it.writeText(text) }
-            listOf(Result.success(DraftFile(name = name, mimeType = "text/plain", sizeBytes = copy.length(), file = copy.name, pasted = true)))
+            val copy = files.create("txt")
+            try {
+                copy.writeText(text)
+                listOf(Result.success(DraftFile(name = name, mimeType = "text/plain", sizeBytes = copy.length(), file = copy.name, pasted = true)))
+            } catch (_: IOException) {
+                copy.delete()
+                listOf(Result.failure(AttachException(Language.resources.getString(R.string.composer_that_file_could_not_be_added))))
+            }
         }
         return true
     }
@@ -309,7 +319,8 @@ internal class Attacher(val graph: Graph, private val draft: Draft, private val 
         }
     }
 
-    private fun run(load: suspend () -> List<Result<DraftFile>>) {
+    /** [instead] can take in what did not become a file. True when it did, and then nothing is said. */
+    private fun run(instead: () -> Boolean = { false }, load: suspend () -> List<Result<DraftFile>>) {
         val text = draft.string
         draft.importing++
         graph.scope.launch(Dispatchers.Main) {
@@ -325,7 +336,7 @@ internal class Attacher(val graph: Graph, private val draft: Draft, private val 
                 environmentId()?.let { target -> upload(target) }
                 val failure = results.firstNotNullOfOrNull { it.exceptionOrNull() }
                 if (left > 0) say(Language.resources.getQuantityString(R.plurals.composer_attachments_did_not_fit_a_message_holds, left, left, MaxAttachments))
-                else if (failure != null) say(failure.message ?: Language.resources.getString(R.string.composer_that_file_could_not_be_added))
+                else if (failure != null && !instead()) say(failure.message ?: Language.resources.getString(R.string.composer_that_file_could_not_be_added))
             } finally {
                 draft.importing--
             }

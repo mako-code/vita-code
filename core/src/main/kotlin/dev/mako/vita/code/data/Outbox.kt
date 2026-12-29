@@ -95,6 +95,8 @@ data class OutgoingMessage(
     val ways: Set<How> = emptySet(),
     /** Written before the computer had said what it offers. The model is a wish then. */
     val unsettled: Boolean = false,
+    /** Local preference for an offline task. A configured default outranks this, never the explicit choice. */
+    val lastModel: ModelSelection? = null,
 )
 
 /** Every entry in a return shares the first entry's ID and destination. */
@@ -610,10 +612,11 @@ class Outbox internal constructor(
         val config = offered(entry.environmentId)
         val project = connection.shell.value.projects[place.projectId]
         val catalog = ModelCatalog.of(config, place.projectId, place.worktreePath ?: project?.workspaceRoot)
-        val usual = catalog.pick(message.model, project?.defaultModelSelection, null) ?: throw UploadRefusedException(DraftNote.Kind.NoModel)
-        val model = if (message.model != null) usual else catalog.standIn(usual, config.fallbackModel, System.currentTimeMillis()) ?: usual
+        val preferred = config.defaultModel(project, catalog)
+        val model = catalog.forNewTask(message.model, preferred, message.lastModel, config.fallbackModel, System.currentTimeMillis())
+            ?: throw UploadRefusedException(DraftNote.Kind.NoModel)
         val where = if (project == null) place else config.settled(place, project, connection.shell.value.threads.values.any { it.projectId == project.id })
-        _entries.update { list -> list.map { if (it.id == entry.id) it.copy(message = message.copy(model = model, place = where, unsettled = false)) else it } }
+        _entries.update { list -> list.map { if (it.id == entry.id) it.copy(message = message.copy(model = model, place = where, unsettled = false, lastModel = null)) else it } }
         persist()
     }
 

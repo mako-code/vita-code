@@ -229,10 +229,25 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
     var feedback by remember(threadId) { mutableStateOf<Feedback?>(null) }
 
     val saved = shell?.modelSelection
-    // Once the thread itself has the chosen model, later changes from other devices should show again.
-    LaunchedEffect(saved, own.model) { if (own.model != null && own.model == saved) own.model = null }
-    LaunchedEffect(shell?.runtimeMode, own.runtimeMode) { if (own.runtimeMode != null && own.runtimeMode == shell?.runtimeMode) own.runtimeMode = null }
-    val selection = draft.model ?: own.model ?: saved ?: starts?.model
+    // Drop a redundant choice only at the moment it matches. If a message on its way
+    // will change the thread, keeping this choice is intentional. A receipt can arrive
+    // before the shell update, so consuming it must not restart these effects.
+    LaunchedEffect(own, saved, own.model) {
+        if (saved == null || own.model != saved) return@LaunchedEffect
+        graph.outbox.awaitLoaded()
+        val pending = graph.outbox.unseen(connection.id, threadId).first()
+        if (own.model == saved && pending.none { it.message?.model?.let { model -> model != saved } == true }) own.model = null
+    }
+    LaunchedEffect(own, shell?.runtimeMode, own.runtimeMode) {
+        val mode = shell?.runtimeMode ?: return@LaunchedEffect
+        if (own.runtimeMode != mode) return@LaunchedEffect
+        graph.outbox.awaitLoaded()
+        val pending = graph.outbox.unseen(connection.id, threadId).first()
+        if (own.runtimeMode == mode && pending.none { it.message?.runtimeMode?.let { next -> next != mode } == true }) own.runtimeMode = null
+    }
+    val nextModel = own.model ?: saved ?: starts?.model
+    // A queued message without a model of its own runs with the thread's. What was picked for the next one is not its account.
+    val selection = if (edit == null) nextModel else draft.model ?: saved ?: starts?.model
     val knownMode = own.runtimeMode ?: shell?.runtimeMode ?: starts?.runtimeMode
     val mode = knownMode ?: "full-access"
     val plan = own.plan ?: if (shell != null) shell.interactionMode == "plan" else starts?.plan == true
@@ -922,7 +937,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                     LimitCard(limit, limitAccount, may, answering, { recover { put("autoResume", it) } }, { recover { put("snooze", it) } }) { navigator.sheet { UsageSheet(connection, limited) } }
                 }
                 shown != null -> PendingRequest(
-                    connection, threadId, shown, facts.approvals.size, may, answering, selection?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),
+                    connection, threadId, shown, facts.approvals.size, may, answering, nextModel?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),
                     pastedForCard, { pastedForCard = null },
                 )
             } }
@@ -1011,7 +1026,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                 val dock = remember(chat, message) { RequestDock(chat, message) }
                 CompositionLocalProvider(LocalRequestDock provides dock) {
                     PendingRequest(
-                        connection, threadId, shown, facts.approvals.size, may && chat === requestChat, answer, selection?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),
+                        connection, threadId, shown, facts.approvals.size, may && chat === requestChat, answer, nextModel?.takeIf { it.instanceId != saved?.instanceId }, unseen.isNotEmpty(),
                         pastedForCard, { pastedForCard = null },
                     )
                 }

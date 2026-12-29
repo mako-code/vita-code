@@ -95,7 +95,6 @@ import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.code.data.ScheduledDraft
 import dev.mako.vita.code.data.pairing
 import dev.mako.vita.protocol.Scope
-import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
@@ -202,10 +201,9 @@ private fun startDraft(machine: Machine, state: ScopeState, template: TaskTempla
 
 /** The project's own default model, then the computer's, then whatever its first ready agent offers. */
 private fun startModel(machine: Machine, projectId: String?): ModelSelection? {
-    val target = SettingsTarget(machine.id, machine.label, projectId, machine.settings)
-    fun read(from: JsonObject) = from["defaultModelSelection"].obj()?.let { runCatching { WireJson.decodeFromJsonElement(ModelSelection.serializer(), it) }.getOrNull() }
     val project = projectId?.let { machine.projects[it] }
-    return ModelCatalog.of(machine.config, projectId, project?.workspaceRoot).pick(read(target.effective), project?.defaultModelSelection, read(machine.settings))
+    val catalog = ModelCatalog.of(machine.config, projectId, project?.workspaceRoot)
+    return catalog.pick(null, machine.config?.defaultModel(project, catalog), null)
 }
 
 @Composable

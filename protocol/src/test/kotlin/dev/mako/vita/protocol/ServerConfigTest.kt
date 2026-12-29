@@ -9,6 +9,29 @@ import org.junit.Test
 /** Events as `packages/contracts/src/server.ts` describes them. Each one names its content in its own way. */
 class ServerConfigTest {
     private fun json(text: String) = WireJson.parseToJsonElement(text).obj()!!
+    @Test
+    fun `default model honors migration, cleared overrides and unavailable accounts`() {
+        val project = ProjectShell("p", "Shop", workspaceRoot = "/project", createdAt = 0L,
+            defaultModelSelection = ModelSelection("work", "old"))
+        val computer = ModelSelection("work", "general")
+        val own = ModelSelection("work", "specific")
+        fun resolve(folded: Boolean, overrideValue: String = ""): ModelSelection? {
+            val config = ServerConfig.of(json("""{
+                "settings":{"projectSettingsFolded":$folded, "defaultModelSelection":{"instanceId":"work","model":"general"},
+                "projectSettingsOverrides":{"p":{$overrideValue}}},
+                "providers":[{"instanceId":"work","driver":"codex","models":[{"slug":"specific"},{"slug":"general"},{"slug":"old"}]}]
+            }"""))
+            return config.defaultModel(project, ModelCatalog.of(config, "p", null))
+        }
+        val specific = """"defaultModelSelection":{"instanceId":"work","model":"specific"}"""
+        assertEquals(project.defaultModelSelection, resolve(false))
+        assertEquals(computer, resolve(true))
+        assertEquals(own, resolve(false, specific))
+        assertEquals(own, resolve(true, specific))
+        assertNull(resolve(false, """"defaultModelSelection":null"""))
+        assertEquals(computer, resolve(true, specific.replace("work", "removed")))
+    }
+
     private val before = ServerConfig.of(json("""{"providers":[],"settings":{"a":1}}"""))
 
     private fun agent(id: String, version: Int, skill: String = "Reviews a change") = """{"instanceId":"$id","driver":"codex","version":"$version","models":[{"slug":"m","capabilities":{"optionDescriptors":[{"id":"effort","type":"select","options":[{"id":"low"}]}]}}],

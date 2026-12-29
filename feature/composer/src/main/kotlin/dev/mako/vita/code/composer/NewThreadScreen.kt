@@ -219,14 +219,12 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
     }
 
     val lasts by graph.prefs.state(ComposerPrefs.lastModel)
-    val selection = remember(catalog, draft.model, project?.defaultModelSelection, lasts, connection.id) {
-        val usual = catalog.pick(draft.model, project?.defaultModelSelection, lasts[connection.id])
-        // A model the user chose stays, even at its limit. Only a default steps aside.
-        val chosen = draft.model != null || (project?.defaultModelSelection == null && lasts[connection.id] != null)
-        if (chosen) usual else catalog.standIn(usual, config?.fallbackModel, System.currentTimeMillis()) ?: usual
+    val defaultModel = remember(config, project, catalog) { config?.defaultModel(project, catalog) }
+    val selection = remember(catalog, draft.model, defaultModel, lasts, connection.id) {
+        catalog.forNewTask(draft.model, defaultModel, lasts[connection.id], config?.fallbackModel, System.currentTimeMillis())
     }
     /** What the task would use without a choice in it. */
-    val usual = remember(catalog, project?.defaultModelSelection, lasts, connection.id) { catalog.pick(null, project?.defaultModelSelection, lasts[connection.id]) }
+    val usual = remember(catalog, defaultModel, lasts, connection.id) { catalog.pick(null, defaultModel, lasts[connection.id]) }
     val mode = draft.runtimeMode ?: defaults.runtimeMode ?: "full-access"
     val clone = rememberClone(connection, place?.projectId)
 
@@ -376,7 +374,8 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
         must -> stringResource(R.string.composer_choose_which_repositories_the_worktree_takes)
         place.repositories?.isEmpty() == true && place.newWorktree && !isGit -> stringResource(R.string.composer_choose_at_least_one_repository)
         place.newWorktree && isGit && place.branch == null && defaultBranch == null && online -> stringResource(R.string.composer_choose_a_branch_to_start_from)
-        online && config != null && selection == null -> stringResource(R.string.composer_no_agent_is_ready_on, connection.saved.label)
+        online && config != null && selection == null -> draft.model?.let { catalog.problem(it) }
+            ?: stringResource(R.string.composer_no_agent_is_ready_on, connection.saved.label)
         online && selection != null && catalog.providers.isNotEmpty() -> catalog.problem(selection)
         else -> null
     }
@@ -473,7 +472,9 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             // Its chat opens as soon as it is kept, and says itself what it waits for. Nothing that happens to this page meanwhile stops that.
             withContext(NonCancellable) {
                 // A computer that this start of the app has not reached yet settles the model when the task goes out.
-                graph.outbox.send(target.environmentId, threadId, if (model != null) message else message.copy(model = draft.model ?: lasts[connection.id].takeIf { project.defaultModelSelection == null }, unsettled = true))
+                graph.outbox.send(target.environmentId, threadId, if (model != null) message else message.copy(
+                    model = draft.model, lastModel = lasts[connection.id], unsettled = true,
+                ))
                 ComposerPrefs.count(graph.prefs, model)
                 keep(target, model, message.text)
                 Haptics.commit(view)
