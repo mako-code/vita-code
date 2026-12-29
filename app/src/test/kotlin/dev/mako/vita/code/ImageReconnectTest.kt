@@ -244,8 +244,8 @@ class ImageReconnectTest {
         val chart = seen("chart")
         copyOf(host, chart).fill(Color.MAGENTA)
         know(host, chart)
-        until("Home") { sees("The orchard") && sees("Gallery") }
-        tap("Gallery")
+        until("Home") { sees("The orchard") && on("Home") }
+        go("Gallery")
         until("the saved copy") { sees("chart.png, About chart") }
         tap(words().first { it.startsWith("chart.png, About chart") })
         // The large image needn't live in the thumbnail cache. Sample what the user sees instead.
@@ -273,8 +273,8 @@ class ImageReconnectTest {
         val gone = seen("gone", at = 2)
         copyOf(host, here).fill()
         know(host, here, gone, lost = mapOf(gone.id to System.currentTimeMillis()))
-        until("Home") { sees("The orchard") && sees("Gallery") }
-        tap("Gallery")
+        until("Home") { sees("The orchard") && on("Home") }
+        go("Gallery")
         until("the line about it") { sees("1 picture unavailable") }
         assertFalse(copyOf(host, gone).exists())
         tap("Try again")
