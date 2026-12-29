@@ -20,6 +20,9 @@ internal class Opening {
     var held by mutableStateOf(true)
         private set
     var built by mutableStateOf(false)
+
+    /** The page and its composer are prepared separately, but share one frame clock. */
+    var measuredAt: Long? = null
     private var waits by mutableIntStateOf(0)
 
     /** The page is on its way already. */

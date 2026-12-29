@@ -39,6 +39,16 @@ internal class CalmLife : LifecycleOwner {
 /** The lifecycle of the window itself, for what goes on moving under an opening. */
 internal val LocalWindowLife = staticCompositionLocalOf<LifecycleOwner?> { null }
 
+/**
+ * Nonvisual work for the requested page can run while the launch wave holds updates
+ * to the page underneath. Keep narrower owners, e.g. a retained tab, in control.
+ */
+@Composable
+fun pageWorkOwner(): LifecycleOwner {
+    val page = LocalLifecycleOwner.current
+    return if (page === LocalOpening.current?.life) LocalWindowLife.current ?: page else page
+}
+
 /** The page that the [opening] lies over. */
 @Composable
 fun Beneath(opening: Opening?, content: @Composable () -> Unit) {
