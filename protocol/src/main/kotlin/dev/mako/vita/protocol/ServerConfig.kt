@@ -177,6 +177,25 @@ data class ServerConfig(
     /** The models that may, by [HelperModels.key]. */
     val writers: Set<String> by lazy { HelperModels.offered(ModelCatalog.of(this, null, null)).filter { !it.legacy }.mapTo(HashSet(), HelperModels::key) }
 
+    /** A project override replaces the computer default. An explicit null clears it.
+     * Once settings have migrated, the old project row may still carry an obsolete choice. */
+    fun defaultModel(project: ProjectShell?, catalog: ModelCatalog): ModelSelection? {
+        fun read(value: JsonElement?) = value.obj()?.let {
+            runCatching { WireJson.decodeFromJsonElement(ModelSelection.serializer(), it) }.getOrNull()
+        }
+        val computer = read(settings["defaultModelSelection"])
+        if (project == null) return computer
+        val override = settings["projectSettingsOverrides"].obj()?.get(project.id).obj()
+        val local = when {
+            override != null && "defaultModelSelection" in override -> read(override["defaultModelSelection"]) ?: return null
+            settings["projectSettingsFolded"].bool() == true -> null
+            else -> project.defaultModelSelection
+        } ?: return computer
+        // A disabled or hidden project model should not displace a usable computer default.
+        val model = catalog.model(local) ?: return computer
+        return if (!model.hidden && !model.legacy && catalog.problem(local) == null) local else computer
+    }
+
     /** What takes the place of a default model whose account has used up its limit. */
     val fallbackModel: ModelSelection? get() = settings["fallbackModelSelection"].obj()?.let { runCatching { WireJson.decodeFromJsonElement(ModelSelection.serializer(), it) }.getOrNull() }
 

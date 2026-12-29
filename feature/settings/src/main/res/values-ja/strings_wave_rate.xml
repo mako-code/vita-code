@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">ウェーブのフレームレート</string>
     <string name="settings_wave_rate_auto">自動</string>
-    <string name="settings_wave_rate_auto_detail">操作中は画面に合わせます。操作を止めると毎秒 %1$d フレーム、8 秒後またはバッテリー セーバー使用時は毎秒 %2$d フレームになります。操作も処理もない状態が 30 秒続くと一時停止します。</string>
+    <string name="settings_wave_rate_auto_detail">操作中は画面に合わせます。操作を止めると毎秒 %1$d フレーム、8 秒後またはバッテリー セーバー使用時は毎秒 %2$d フレームになります。操作も処理もない状態が 12 秒続くと一時停止します。</string>
     <string name="settings_wave_rate_of">毎秒 %1$d</string>
     <string name="settings_wave_rate_least">連続表示で最も低いフレームレートです。</string>
     <string name="settings_wave_rate_most">最もなめらかです。バッテリーの消費は最も多くなります。</string>

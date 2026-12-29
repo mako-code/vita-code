@@ -160,6 +160,16 @@ class ModelCatalog(
             ?: (usable.find { it.default && !it.legacy } ?: usable.firstOrNull { !it.legacy } ?: usable.firstOrNull())?.let { ModelSelection(it.instanceId, it.slug) }
     }
 
+    /** The picker and the offline queue must choose the same account. A retired model may
+     * have a replacement, but an explicit account is never interchangeable with another. */
+    fun forNewTask(requested: ModelSelection?, default: ModelSelection?, last: ModelSelection?, fallback: ModelSelection?, now: Long): ModelSelection? {
+        if (requested != null && problem(requested) != null) return null
+        val usual = pick(requested, default, last) ?: return null
+        if (requested != null) return usual.takeIf { it.instanceId == requested.instanceId }
+        if (default == null && last != null) return usual
+        return standIn(usual, fallback, now) ?: usual
+    }
+
     fun options(selection: ModelSelection?): List<ModelOption> {
         val saved = optionValues(selection?.options)
         return model(selection)?.options.orEmpty().map { descriptor ->

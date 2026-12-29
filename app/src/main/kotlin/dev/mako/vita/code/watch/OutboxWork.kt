@@ -26,6 +26,29 @@ internal fun List<Outgoing>.sendableHeads(enabled: Set<String>?): Sequence<Outgo
 internal fun List<Outgoing>.wakeComputers(enabled: Set<String>): Set<String> = sendableHeads(enabled)
     .filter { it.backgroundMessage }.map { it.environmentId }.toSet()
 
+/** Every text a wake could deliver: the eligible heads and what waits behind them in the same chats. */
+internal fun List<Outgoing>.wakeTexts(enabled: Set<String>): Set<String> {
+    val chats = sendableHeads(enabled).filter { it.backgroundMessage }.map { it.environmentId to it.threadId }.toSet()
+    return filter { it.refusal == null && !it.blocked && it.backgroundMessage && (it.environmentId to it.threadId) in chats }
+        .mapTo(HashSet()) { it.id }
+}
+
+/** [grants] counts the times a new text asked for attempts of its own. */
+internal data class Wake(val visible: Boolean, val needed: Boolean, val grants: Int)
+
+/** A reply from the shade needs its own attempts even if an older text has used up all of its. Texts that
+ * leave the queue grant nothing to those that stay. */
+internal class WakeBudget {
+    private var known = emptySet<String>()
+    private var grants = 0
+
+    fun next(visible: Boolean, texts: Set<String>): Wake {
+        if (!visible && texts.any { it !in known }) grants++
+        known = texts
+        return Wake(visible, texts.isNotEmpty(), grants)
+    }
+}
+
 /** Grants the normal sender a short window to reconnect. No chat identifiers or message
  * bodies go into WorkManager, and only the outbox can issue a command. */
 class OutboxWork(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
@@ -60,9 +83,10 @@ class OutboxWork(context: Context, parameters: WorkerParameters) : CoroutineWork
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
 
-        internal fun schedule(context: Context, needed: Boolean) {
+        /** [fresh] starts the attempts over for a new text. Otherwise work that waits keeps its place and its count. */
+        internal fun schedule(context: Context, needed: Boolean, fresh: Boolean = false) {
             val manager = WorkManager.getInstance(context)
-            if (needed) manager.enqueueUniqueWork(Name, ExistingWorkPolicy.KEEP, request())
+            if (needed) manager.enqueueUniqueWork(Name, if (fresh) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request())
             else manager.cancelUniqueWork(Name)
         }
     }

@@ -111,7 +111,7 @@ internal fun AllModels(
     val prefs = LocalGraph.current.prefs
     val used = remember { prefs[ComposerPrefs.recentModels] }
 
-    suspend fun refresh(byHand: Boolean) {
+    suspend fun refresh(byHand: Boolean, instance: String? = null) {
         val computer = connection ?: return
         refreshing = byHand
         try {
@@ -119,7 +119,6 @@ internal fun AllModels(
                 computer.call("server.refreshProviders", buildJsonObject { put("modelCatalogOnly", true) })
             } else if (byHand) {
                 computer.call("server.refreshProviders", buildJsonObject { put("refreshModels", true) })
-                val instance = selection?.instanceId
                 if (cwd != null && instance != null) computer.call("server.refreshProviders", buildJsonObject { put("instanceId", instance); put("cwd", cwd); put("fresh", true) })
             }
             note = null
@@ -187,7 +186,7 @@ internal fun AllModels(
                 if (!searches) item("more") {
                     FlowRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                         if (shown.size < rows.size || older) Quiet(if (older) stringResource(R.string.composer_show_fewer_2) else pluralStringResource(R.plurals.composer_show_older_models, rows.size - shown.size, rows.size - shown.size)) { older = !older }
-                        if (connection != null) if (refreshing) Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) { Dots() } else Quiet(stringResource(R.string.composer_refresh), stringResource(R.string.composer_refresh_models)) { scope.launch { refresh(byHand = true) } }
+                        if (connection != null) if (refreshing) Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) { Dots() } else Quiet(stringResource(R.string.composer_refresh), stringResource(R.string.composer_refresh_models)) { scope.launch { refresh(byHand = true, instance = agent?.instanceId) } }
                     }
                 }
                 val said = listOfNotNull(note, agent?.needsUpdate?.filter { name -> rows.none { it.name == name && it.unavailable != null } }?.takeIf { it.isNotEmpty() && connection != null }?.let { stringOf(R.string.composer_update_on_to_use, agent.name, connection!!.saved.label, listed(it)) })

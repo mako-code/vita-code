@@ -245,7 +245,7 @@ class Beat internal constructor(private val now: () -> Long) {
 
         private const val RestNanos = 1_500_000_000L
         private const val IdleNanos = 8_000_000_000L
-        private const val WaveRestNanos = 30_000_000_000L
+        private const val WaveRestNanos = 12_000_000_000L
 
         /** After so many frames nobody can tell any more which ones were drawn. */
         private const val FarApart = 12.0

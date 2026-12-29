@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Images par seconde de la vague</string>
     <string name="settings_wave_rate_auto">Automatique</string>
-    <string name="settings_wave_rate_auto_detail">L’onde suit l’écran pendant l’utilisation. Au repos, elle passe à %1$d images par seconde, puis à %2$d après 8 secondes ou en mode économie d’énergie. Elle s’arrête après 30 secondes sans activité.</string>
+    <string name="settings_wave_rate_auto_detail">L’onde suit l’écran pendant l’utilisation. Au repos, elle passe à %1$d images par seconde, puis à %2$d après 8 secondes ou en mode économie d’énergie. Elle s’arrête après 12 secondes sans activité.</string>
     <string name="settings_wave_rate_of">%1$d par seconde</string>
     <string name="settings_wave_rate_least">Fréquence continue la plus basse.</string>
     <string name="settings_wave_rate_most">La plus fluide. Consomme le plus de batterie.</string>

@@ -276,13 +276,18 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
         userPresent.await()
         graph.outbox.awaitLoaded()
         var scheduled = false
-        combine(front, wakeComputers) { front, waiting -> front.there to waiting.isNotEmpty() }
-            .distinctUntilChanged().collectLatest { (visible, needed) ->
+        var granted = 0
+        val budget = WakeBudget()
+        val texts = combine(graph.outbox.entries, used.filterNotNull()) { entries, enabled -> entries.wakeTexts(enabled) }.distinctUntilChanged()
+        combine(front, texts) { front, waiting -> front.there to waiting }
+            .map { (visible, waiting) -> budget.next(visible, waiting) }
+            .distinctUntilChanged().collectLatest { (visible, needed, grants) ->
                 // The normal case is a quick acknowledgement, with no scheduler or disk work at all.
                 if (needed && visible) delay(3_000)
                 if (needed || scheduled) {
-                    OutboxWork.schedule(app, needed)
+                    OutboxWork.schedule(app, needed, fresh = grants != granted)
                     scheduled = needed
+                    granted = grants
                 }
             }
     }
