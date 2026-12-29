@@ -73,8 +73,8 @@ class FrameTiming {
     @Before fun neverWaitForStillness() { Configurator.getInstance().waitForIdleTimeout = 0 }
 
     /** The first interaction after installing over an existing trial pairing.
-     * Ignore leaves ART as the installer left it. One such run per update is genuinely first use.
-     * The other modes isolate compilation under repeated cold and warm starts. */
+     * The update case leaves ART and both caches as the installer left them. AndroidX's
+     * COLD preset deliberately drops shader and kernel caches for a separate experiment. */
     @OptIn(ExperimentalMetricApi::class, ExperimentalMacrobenchmarkApi::class)
     @Test fun firstUse() {
         assumeTrue("First-use measurements require the isolated trial", app.endsWith(".trial"))
@@ -85,10 +85,17 @@ class FrameTiming {
             "full" -> CompilationMode.Full()
             else -> error("vitaCompilation must be installed, none, profile or full")
         }
+        val samples = count("runs", 1, 1..20)
         val mode = when (arguments.getString("vitaStart", "cold")) {
+            "update" -> {
+                require(samples == 1 && compilation is CompilationMode.Ignore) {
+                    "Run one update measurement per installation with vitaCompilation installed"
+                }
+                null
+            }
             "cold" -> StartupMode.COLD
             "warm" -> StartupMode.WARM
-            else -> error("vitaStart must be cold or warm")
+            else -> error("vitaStart must be update, cold or warm")
         }
         rule.measureRepeated(
             packageName = app,
@@ -98,8 +105,12 @@ class FrameTiming {
             ),
             compilationMode = compilation,
             startupMode = mode,
-            iterations = count("runs", 1, 1..20),
-            setupBlock = { pressHome() },
+            iterations = samples,
+            setupBlock = {
+                pressHome()
+                // An update receiver may already have started the process.
+                if (mode == null) killProcess()
+            },
         ) {
             startActivityAndWait()
             waitForHome()

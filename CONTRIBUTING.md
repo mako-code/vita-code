@@ -80,14 +80,16 @@ until the benchmark starts. Use the same on-screen thread and display mode for e
 
 ```sh
 adb shell am instrument -w -e class 'dev.mako.vita.code.benchmark.FrameTiming#firstUse' \
-  -e vitaVariant trial -e vitaCompilation installed -e vitaStart cold -e runs 1 \
+  -e vitaVariant trial -e vitaCompilation installed -e vitaStart update -e runs 1 \
   -e threadTitle "'A long investigation'" -e vitaMemory true \
   dev.mako.vita.code.benchmark/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Repeat the installation for each first-use sample. `installed` leaves Android's compilation
-state alone. Compare `cold` with `warm` under a fixed `vitaCompilation` mode of `none`,
-`profile` or `full` to separate process startup from compilation. The trace marks the
+Repeat the installation for each first-use sample. `update` requires one run with `installed`.
+It stops the trial process without resetting compilation or clearing shader and kernel
+caches. AndroidX's `cold` preset clears both caches. Compare `cold` with `warm` under a
+fixed `vitaCompilation` mode of `none`, `profile` or `full` to separate startup from
+compilation. The trace marks the
 tap through the appearance of the thread header and scrollable content as `vitaOpenThread`,
 then records `vitaFirstScroll` separately. Report `vitaDrag` intervals separately from
 pauses and the initial wait. The combined first-use measurement includes returning to
