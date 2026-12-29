@@ -106,6 +106,7 @@
     <string name="app_not_sent">Inte skickat. %1$s är inte ansluten.</string>
     <string name="app_not_sent_computer">Inte skickat. Datorn är inte ansluten.</string>
     <string name="app_reply_waits">Inte skickat än. Skickas när %1$s är ansluten.</string>
+    <string name="app_answer_saved">Ditt svar har sparats i chatten.</string>
     <string name="app_widget_connect">Anslut en dator</string>
     <string name="app_widget_connect_about">Agenter visas här när en dator är ansluten.</string>
     <string name="app_widget_quiet">Allt är lugnt</string>

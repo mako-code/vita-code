@@ -403,7 +403,6 @@
     <string name="composer_remove_2">¿Quitar %1$s?</string>
     <string name="composer_it_leaves_the_project_list_files_that">Desaparece de la lista de proyectos. Los archivos ya clonados se quedan en %1$s.</string>
     <string name="composer_remove_3">Quitar</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s no tiene conexión. La tarea se enviará cuando vuelva.</string>
     <string name="composer_unpacking">Descomprimiendo…</string>
     <string name="composer_unpacking_2">Descomprimiendo: %1$s</string>
     <string name="composer_writing_files">Escribiendo archivos…</string>
@@ -427,6 +426,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">El teléfono no pudo transcribirlo. Inténtalo de nuevo.</string>
     <string name="composer_queue_paused">Cola en pausa</string>
     <string name="composer_waiting_to_be_sent">Esperando a enviarse</string>
+    <string name="composer_keep_open">Deja Vita Code abierto para enviar cuando %1$s vuelva a conectarse.</string>
     <string name="composer_nothing_is_waiting">No hay nada en espera.</string>
     <string name="composer_guest">Invitado</string>
     <string name="composer_automation">Automatización</string>

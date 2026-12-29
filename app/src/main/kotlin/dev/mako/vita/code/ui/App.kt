@@ -366,7 +366,7 @@ private suspend fun tellVault(graph: Graph, workspace: Workspace) {
         when {
             vault.tell(VaultNews.Lost) ->
                 workspace.toasts.show(text.getString(if (trouble.signIns(trouble.lost)) R.string.app_vault_lost_signins else R.string.app_vault_lost), null) {}
-            vault.tell(VaultNews.Unsaved) -> workspace.toasts.show(text.getString(R.string.app_vault_unsaved), null) {}
+            vault.tell(VaultNews.Unsaved) -> workspace.toasts.show(text.getString(R.string.app_vault_unsaved), text.getString(R.string.app_vault_try)) { graph.vault.retry() }
             vault.tell(VaultNews.Waiting) -> {
                 val words = text.getString(if (trouble.signIns(trouble.waiting)) R.string.app_vault_waiting_signins else R.string.app_vault_waiting)
                 waiting = words

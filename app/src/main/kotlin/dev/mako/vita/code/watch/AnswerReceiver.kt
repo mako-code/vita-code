@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.RemoteInput
+import dev.mako.vita.code.data.AnswerTarget
 import dev.mako.vita.code.data.DraftNote
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
@@ -61,22 +62,42 @@ class AnswerReceiver : BroadcastReceiver() {
             return
         }
         val answer = Answer.decode(intent.getStringExtra(Extra) ?: return) ?: return
-        val typed = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notices.ReplyKey)?.toString()?.trim()
+        val input = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notices.ReplyKey)?.toString()
+        val target = if (answer.requestId.isNotEmpty() && answer.questionId != null && answer.decision == null &&
+            answer.value == null && answer.action == null
+        ) AnswerTarget(answer.environmentId, answer.requestThreadId, answer.requestId, answer.questionId) else null
+        val typed = if (target != null) input else input?.trim()
         if (answer.action != null) {
             if (answer.finishedAt == null || answer.requestId.isNotEmpty() || typed != null || answer.decision != null || answer.value != null) return
-        } else if (answer.decision == null && answer.value == null && typed.isNullOrEmpty()) return
+        } else if (answer.decision == null && answer.value == null && typed.isNullOrBlank()) return
+        if (typed != null && (answer.decision != null || answer.value != null)) return
         val pending = goAsync()
         app.scope.launch {
             val notices = Notices(app, app.graph)
             val text = Language.resources
+            var saved = false
+            fun failed(reason: String) {
+                val line = if (saved) "$reason\n${text.getString(R.string.app_answer_saved)}" else reason
+                notices.answered(answer, line, failed = true)
+            }
             try {
-                // Android gives a broadcast ten seconds.
-                val problem = withTimeoutOrNull(9_000) { listOf(app.watch.answering { send(app.graph, answer, typed, text) }) } ?: throw IOException()
-                notices.answered(answer, problem.single() ?: said(answer, typed, text), failed = problem.single() != null)
+                // Android gives a broadcast ten seconds, including the first vault read.
+                var problem: String? = null
+                withTimeoutOrNull(9_000) {
+                    app.watch.answering {
+                        if (target != null && typed != null) {
+                            app.graph.drafts.answerFromNotification(target, typed) { kept ->
+                                saved = kept
+                                send(app.graph, answer, typed, text)
+                            }
+                        } else problem = send(app.graph, answer, typed, text)
+                    }
+                } ?: throw IOException()
+                problem?.let(::failed) ?: notices.answered(answer, said(answer, typed, text), failed = false)
             } catch (error: RpcException) {
-                notices.answered(answer, error.message ?: text.getString(R.string.app_already_answered), failed = true)
+                failed(error.message ?: text.getString(R.string.app_already_answered))
             } catch (_: IOException) {
-                notices.answered(answer, app.graph.environments.find(answer.environmentId)?.saved?.label?.let { text.getString(R.string.app_not_sent, it) } ?: text.getString(R.string.app_not_sent_computer), failed = true)
+                failed(app.graph.environments.find(answer.environmentId)?.saved?.label?.let { text.getString(R.string.app_not_sent, it) } ?: text.getString(R.string.app_not_sent_computer))
             } finally {
                 pending.finish()
             }

@@ -12,15 +12,19 @@ import dev.mako.vita.code.data.Alertness
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.followQuestions
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.watch.Answer
 import dev.mako.vita.code.watch.AnswerReceiver
 import dev.mako.vita.protocol.OrchestrationProtocolVersion
+import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,8 +51,9 @@ abstract class ShadeAnswer {
     internal fun Phone.shade(): String? = app.getSystemService(NotificationManager::class.java).activeNotifications
         .firstOrNull { it.tag == "${StandInMac.Id}/a" }?.notification?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
 
-    internal fun Phone.answer(decision: String? = null, typed: String? = null) {
-        val answer = Answer(StandInMac.Id, "a", "a", if (decision == null) "" else "q1", "Task a", "Run npm test?", decision = decision)
+    internal fun Phone.answer(decision: String? = null, typed: String? = null, question: String? = null, owner: String = "a") {
+        val request = if (decision == null && question == null) "" else "q1"
+        val answer = Answer(StandInMac.Id, "a", owner, request, "Task a", "Run npm test?", questionId = question, decision = decision)
         val intent = Intent(AnswerReceiver.Act, null, app, AnswerReceiver::class.java).putExtra(AnswerReceiver.Extra, answer.encode())
         if (typed != null) RemoteInput.addResultsToIntent(arrayOf(RemoteInput.Builder("reply").build()), intent, Bundle().apply { putCharSequence("reply", typed) })
         app.sendBroadcast(intent)
@@ -102,6 +107,45 @@ class ReplyTakenTest : ShadeAnswer() {
         mac.answers["message.dispatch"] = { throw Refusal("OrchestrationDispatchError", "This thread is busy elsewhere.") }
         answer(typed = "And on")
         until("the reason is told") { shade() == "This thread is busy elsewhere." }
+    }
+}
+
+class NotificationQuestionTest : ShadeAnswer() {
+    private fun Phone.openAfterQuestion(owner: String) = runBlocking {
+        graph.drafts.followQuestions(StandInMac.Id, owner, flowOf(ThreadState(sequence = 1, live = true)))
+        graph.drafts.open(Drafts.thread(StandInMac.Id, owner)).string
+    }
+
+    @Test fun `a child question answered from the parent notification keeps the exact text on refusal`() = phone { mac, host ->
+        mac.answers["runtime-request.respond"] = { throw Refusal("OrchestrationDispatchError", "Question closed") }
+        graph.drafts.open(Drafts.thread(host.id, "child")).setText("New draft")
+        answer(typed = "  Keep both\nlines", question = "choice", owner = "child")
+        until("the notice explains where to recover the answer") { shade()?.contains("saved in the chat") == true }
+        val call = mac.asked("runtime-request.respond").single()
+        assertEquals("child", call["threadId"].str())
+        assertEquals("  Keep both\nlines", call["answers"].obj()?.get("choice").str())
+        assertEquals("", openAfterQuestion("a"))
+        repeat(2) { assertEquals("New draft\n\n  Keep both\nlines", openAfterQuestion("child")) }
+        assertTrue(graph.outbox.entries.value.isEmpty())
+    }
+
+    @Test fun `a timeout keeps the answer without submitting it on reconnect`() = phone { mac, host ->
+        mac.away = true
+        until("the line is gone") { host.link.value != Link.Online }
+        answer(typed = "Indigo", question = "choice")
+        until("the saved answer", 12_000) { shade()?.contains("saved in the chat") == true }
+        mac.away = false
+        host.wake()
+        until("reconnected") { host.link.value == Link.Online }
+        assertEquals("Indigo", openAfterQuestion("a"))
+        assertTrue(mac.asked("runtime-request.respond").isEmpty())
+    }
+
+    @Test fun `a successful notification answer leaves no copy in the message draft`() = phone { mac, _ ->
+        answer(typed = "Yes please", question = "choice")
+        until("accepted") { shade()?.contains("Yes please") == true }
+        assertEquals("", openAfterQuestion("a"))
+        assertEquals(1, mac.asked("runtime-request.respond").size)
     }
 }
 

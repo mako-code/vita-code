@@ -69,7 +69,7 @@ open class VitaApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
-        graph = Graph(this, scope, ConnectConfig(BuildConfig.CLERK_FRONTEND_API, BuildConfig.CLERK_JWT_TEMPLATE, BuildConfig.RELAY_URL))
+        graph = Graph(this, scope, ConnectConfig(BuildConfig.CLERK_FRONTEND_API, BuildConfig.CLERK_JWT_TEMPLATE, BuildConfig.RELAY_URL), backgroundStart = true)
         watch = Watch(this, graph, scope).also { it.start() }
         widgets = WidgetFeed(this, graph, watch, scope).also { it.start() }
         if (packageName == "dev.mako.vita.code" && independent()) updates = Updater(this).also { it.start() }

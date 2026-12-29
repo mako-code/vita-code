@@ -107,6 +107,14 @@ object SettingsPages {
             "follow-ups" to Spot.FollowUp, "keyboard" to Spot.ReturnKey, "microphone" to Spot.Microphones,
         )
 
+    /** A restored page can be composed at a different position. Allocate the key at navigation
+     * time, independently of Compose and of any text supplied by an incoming link. */
+    fun route(page: String?, environmentId: String? = null): Route.Settings {
+        val path = page.orEmpty().substringBefore('#')
+        val newTask = path == "$Tasks/new" || path.startsWith("$Tasks/new/")
+        return Route.Settings(page, environmentId, if (newTask) java.util.UUID.randomUUID().toString() else null)
+    }
+
     /** The page [link] leads to. A row knows its page, whatever page an older link names. */
     fun named(link: String): String {
         val page = link.substringBefore('#')
@@ -127,7 +135,7 @@ fun openSettings(): (page: String, environmentId: String?, from: Rect?) -> Unit 
     val beside = LocalOpenSettings.current
     val navigator = LocalNavigator.current
     val corner = with(LocalDensity.current) { 16.dp.toPx() }
-    return remember(navigator, beside, corner) { { page, environmentId, from -> if (beside != null) beside(page, environmentId) else navigator.open(Route.Settings(page, environmentId), from, corner) } }
+    return remember(navigator, beside, corner) { { page, environmentId, from -> if (beside != null) beside(page, environmentId) else navigator.open(SettingsPages.route(page, environmentId), from, corner) } }
 }
 
 internal val LastPage = pref("settingsLastPage", SettingsPages.Computers)
@@ -139,7 +147,7 @@ fun SettingsScreen(route: Route.Settings) {
     // The archive is a screen of its own. A link that asks for it here goes on there.
     if (page == SettingsPages.Archive) return LaunchedEffect(Unit) { navigator.replace(Route.Archive(route.environmentId)) }
     if (page != null) {
-        SettingsPage(page, route.environmentId, navigator::back)
+        SettingsPage(page, route.environmentId, navigator::back, route.taskDraftId)
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -176,13 +184,13 @@ private fun WideSettings(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SettingsPage(link: String, environmentId: String?, onBack: (() -> Unit)?) {
+private fun SettingsPage(link: String, environmentId: String?, onBack: (() -> Unit)?, taskDraftId: String? = null) {
     val aim = remember(link) { SettingsPages.spot(link)?.let(::Aim) }
-    CompositionLocalProvider(LocalAim provides aim) { NamedPage(SettingsPages.named(link), environmentId, onBack) }
+    CompositionLocalProvider(LocalAim provides aim) { NamedPage(SettingsPages.named(link), environmentId, taskDraftId, onBack) }
 }
 
 @Composable
-internal fun NamedPage(page: String, environmentId: String?, onBack: (() -> Unit)?) {
+internal fun NamedPage(page: String, environmentId: String?, taskDraftId: String? = null, onBack: (() -> Unit)?) {
     when (page) {
         SettingsPages.Computers -> ComputersPage(onBack)
         SettingsPages.Connect -> ConnectSettings(onBack)
@@ -225,7 +233,7 @@ internal fun NamedPage(page: String, environmentId: String?, onBack: (() -> Unit
             when (page.substringBefore('/').takeIf { one.isNotEmpty() }) {
                 SettingsPages.Computers -> EnvironmentScreen(Route.Environment(one), onBack)
                 SettingsPages.Relay -> RelayPage(one, onBack)
-                SettingsPages.Tasks -> TaskEditorPage(one, environmentId, onBack)
+                SettingsPages.Tasks -> TaskEditorPage(one, environmentId, taskDraftId, onBack)
                 SettingsPages.Tools -> ToolFormPage(one, environmentId, onBack)
                 SettingsPages.Projects -> ProjectPage(one, onBack)
                 SettingsPages.Licenses -> LicensesPage(one, onBack)

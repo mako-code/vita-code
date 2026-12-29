@@ -1,6 +1,7 @@
 package dev.mako.vita.code.data
 
 import android.app.Application
+import android.os.Looper
 import java.io.IOException
 import java.security.ProviderException
 import java.util.concurrent.CountDownLatch
@@ -21,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
@@ -109,11 +111,16 @@ class OutboxKeptTest {
     }
 
     @Test
-    fun `a task whose question was open when the app ended waits for no answer`() = runBlocking {
+    fun `an interrupted confirmation leaves an editable draft after a restart`() = runBlocking {
         val before = start()
         before.hold(before.write("Delete me?").id, true)
-        val next = start()
-        until("it is there") { next.words == listOf("Delete me?") }
-        assertEquals(listOf(false), next.entries.value.map { it.held })
+        scopes.forEach { it.cancel() }
+        val next = Graph(RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it })
+        next.outbox.awaitLoaded()
+        until("returned instead of released to the sender") {
+            shadowOf(Looper.getMainLooper()).idle()
+            next.outbox.idle
+        }
+        assertEquals("Delete me?", next.drafts.open(Drafts.thread("mac", "t")).string)
     }
 }

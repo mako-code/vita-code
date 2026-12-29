@@ -164,6 +164,7 @@
     <string name="app_not_sent">Not sent. %1$s isn’t connected.</string>
     <string name="app_not_sent_computer">Not sent. The computer isn’t connected.</string>
     <string name="app_reply_waits">Not sent yet. It goes out once %1$s is connected.</string>
+    <string name="app_answer_saved">Your answer is saved in the chat.</string>
 
     <!-- Widgets -->
     <string name="app_widget_connect">Connect a computer</string>

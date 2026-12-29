@@ -542,7 +542,7 @@ internal class HomeStore private constructor(val graph: Graph) {
             HomeMachine(machine.id, threads.rows, machine.hiddenTags)
         }
         val all = homeThreads(rows, lastListed)
-        val queued = world.outbox.filter { it.message != null && !it.startsThread }.mapTo(HashSet()) { threadKey(it.environmentId, it.threadId) }
+        val queued = world.outbox.filter { it.returning == null && it.message != null && !it.startsThread }.mapTo(HashSet()) { threadKey(it.environmentId, it.threadId) }
 
         val mode = when (choices.grouping) {
             ProjectGrouping.Repository -> ProjectGroupMode.Repository
@@ -834,7 +834,7 @@ private fun unsentRows(world: World, machines: Map<String, Machine>, launching: 
         val failed = draft.notes.any { it.failure || it.kind == DraftNote.Kind.ThreadDeleted }
         UnsentRow(key, draft = true, messageTitle(draft.text, draft.files.map { it.name }), project, machine, say(if (failed) R.string.home_unsent_failed else R.string.home_unsent_draft), failed = failed)
     }
-    val waiting = world.outbox.filter { it.startsThread && threadKey(it.environmentId, it.threadId) !in launching }
+    val waiting = world.outbox.filter { it.returning == null && it.startsThread && threadKey(it.environmentId, it.threadId) !in launching }
         .filter { inScope(it.environmentId, it.message?.place?.projectId.orEmpty()) }.sortedByDescending { it.createdAt }.map { entry ->
             val message = checkNotNull(entry.message)
             val (project, machine) = place(entry.environmentId, message.place?.projectId)

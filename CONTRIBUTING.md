@@ -27,6 +27,7 @@ tools/github/ci.sh app
 - Every pull request runs the repository and relay tests. Documentation-only changes can skip the Android jobs. If the remaining changes are all under individual modules’ `src/test/` directories, CI runs the usual jobs for those modules, including every shard of each selected suite. App code changes, shared test fixtures, unknown paths and pushes to `main` run all the regular jobs. If the checked-out merge doesn't match the pull request, CI runs them all too.
 - CI splits each of `ui`, `thread`, `composer` and `settings` into two jobs. Run `tools/github/ci.sh thread-1/2` to reproduce the first half, or `tools/github/ci.sh thread` to run both halves locally.
 - `tools/github/ci.sh full` runs the full app unit suite with a longer timeout. CI runs it nightly and on manual dispatch in 12 parallel jobs. Reproduce one job with `tools/github/ci.sh full-3/12`. Tests that need a live server or a picture directory skip when these are absent.
+- App jobs compare JUnit results with the compiled test methods, including inherited tests. [Release builds](docs/RELEASING.md) require a recorded full run on the same Git tree.
 - To time folded and expanded histories on the same machine, run `VITA_MEASURE_FOLDING=1 ./gradlew :protocol:test --tests '*TurnFoldsTest' --rerun --info`. The test checks the rows and amount of work independently of machine speed.
 - Classes that only render pictures skip Android startup unless `VITA_PICTURES` points to an output folder. To draw the permission menu, create a fresh folder with `out="$(mktemp -d)"` and run `VITA_PICTURES="$out" ./gradlew :feature:composer:testDebugUnitTest --tests '*AccessDarkPictures' --rerun`. Look in `$out` for the frames. Tests that check on-screen pixels still run by default.
 - To check a chat transition, run `out="$(mktemp -d)"` and `VITA_PICTURES="$out" ./gradlew :app:testDebugUnitTest --tests '*TurnEndsBelowTest' --rerun`. Open `$out/ends-fast-8.png` and inspect the frames just after the steps collapse. Compare the [old fade](docs/images/turn-end-fade.webp) with the [clean transition](docs/images/turn-end-clean.webp). The final frame alone would miss the extra text under the reply.
@@ -34,9 +35,9 @@ tools/github/ci.sh app
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
 
-## Updating the terminal font
+## Updating the fonts
 
-Use the original MesloLGS NF Regular TTF linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-meslo.py /path/to/original.ttf`. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
+Use the original TTF from the project linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-font.py /path/to/original.ttf geist`. Choose `geist`, `geist_mono` or `meslo_nerd` to match the source. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
 
 ## Measuring frame timing
 
@@ -72,6 +73,27 @@ Add `-e vitaMemory true` to measure peak memory. Collect energy separately on a
 phone with power rails using `-e vitaEnergy true` and a long scroll run. AndroidX
 needs multiple samples per rail, which short traces can lack. Energy includes
 the whole device. Compare the same gesture duration, brightness and charging state.
+
+To measure first use, install the new trial APK over an existing paired trial with
+`adb install --no-incremental -r app/build/outputs/apk/trial/app-trial.apk`. Leave it closed
+until the benchmark starts. Use the same on-screen thread and display mode for each run.
+
+```sh
+adb shell am instrument -w -e class 'dev.mako.vita.code.benchmark.FrameTiming#firstUse' \
+  -e vitaVariant trial -e vitaCompilation installed -e vitaStart update -e runs 1 \
+  -e threadTitle "'A long investigation'" -e vitaMemory true \
+  dev.mako.vita.code.benchmark/androidx.test.runner.AndroidJUnitRunner
+```
+
+Repeat the installation for each first-use sample. `update` requires one run with `installed`.
+It stops the trial process without resetting compilation or clearing shader and kernel
+caches. AndroidX's `cold` preset clears both caches. Compare `cold` with `warm` under a
+fixed `vitaCompilation` mode of `none`, `profile` or `full` to separate startup from
+compilation. The trace marks the
+tap through the appearance of the thread header and scrollable content as `vitaOpenThread`,
+then records `vitaFirstScroll` separately. Report `vitaDrag` intervals separately from
+pauses and the initial wait. The combined first-use measurement includes returning to
+Home for the next sample. Use the individual trace sections to isolate each action.
 
 The check requires all four workloads and at least two iterations of 100 frames each.
 Use `--only scrollConversation` for a diagnostic comparison. Investigate a CPU p95 increase

@@ -17,6 +17,7 @@ import dev.mako.vita.protocol.str
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -159,7 +160,7 @@ class SendStaysTest : SendStays() {
         Hand(this).tap(onSend()); turn(1_500); type("And a second thought"); turn(300); Hand(this).tap(onSend()); turn(900)
         fun editFirst() = stops().filter { it.says() == "Edit this message" }.minByOrNull { it.boundsInRoot.top }
         until("both messages are queued and the first can be edited") { graph.outbox.entries.value.size == 2 && editFirst()?.clicks == true }
-        editFirst()!!.config[SemanticsActions.OnClick].action!!()
+        assertTrue("The editor accepted the tap", editFirst()!!.config[SemanticsActions.OnClick].action!!())
         until("both messages are in the editor") { hears("What should happen?") && spoken().any { "Taken back" in it && "And a second thought" in it } }
         shot("send-taken-back")
         mac.away = false; host.wake(); until("it is back") { host.link.value == Link.Online }; turn(2_500)
@@ -278,7 +279,11 @@ class SendRefusedMeanwhileTest : SendStays() {
             if (late >= 0) { refuses.countDown(); repeat(late) { frame() } }
             Hand(this).tap(at)
             if (late < 0) { repeat(-late) { frame() }; refuses.countDown() }
-            until("it says so, $late") { hears("This task didn’t start") }; animate(700)
+            until("the rejected task is editable, $late") {
+                assertFalse("lost the pending message at $late", hears("No conversation yet"))
+                hears("This task didn’t start") && hears("Edit task")
+            }
+            animate(700)
             if (app.watch.openThread != chat) wrong += "$late: $chat was in front, then ${workspace.front}"
             else {
                 tap("Edit task"); animate(700)

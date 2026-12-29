@@ -49,6 +49,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.Modifier
@@ -86,6 +92,8 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.CatalogModel
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.code.data.ScheduledDraft
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.arr
@@ -105,24 +113,44 @@ import kotlinx.serialization.json.put
 import java.util.UUID
 
 private const val WebhookPrompt = "Handle this webhook:\n{{body}}"
-private val Modes = listOf("approval-required", "auto-accept-edits", "auto", "full-access")
+private val Machine.modeCeiling: String? get() = policy?.limits?.get("maxRuntimeMode").str()
 
-/** Creates or changes a scheduled task. [path] is `new`, `new/<template>` or `edit/<task id>`. */
+/** Creates, resumes or changes a task. [path] is `new`, `new/<template>`, `draft/<command id>` or `edit/<task id>`. */
 @Composable
-fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) {
+fun TaskEditorPage(path: String, environmentId: String?, taskDraftId: String?, onBack: (() -> Unit)?) {
     val scope = rememberSettingsScope()
     val state by scope.observe()
     val open = openSettings()
     val leave: () -> Unit = onBack ?: { open(SettingsPages.Tasks, null, null) }
     val editing = path.startsWith("edit/")
-    var place by remember { mutableStateOf(environmentId) }
-    // It stays while the connection is lost, with everything in it.
+    val local = LocalGraph.current.scheduledDrafts
+    val loaded by produceState(editing || local.all.value != null, local, editing) {
+        if (!value) {
+            local.all.filterNotNull().first()
+            value = true
+        }
+    }
+    // A reply can be lost after creation. Retrying with the original id updates the same task.
+    val resuming = path.startsWith("draft/")
+    val commandId = when {
+        resuming -> path.removePrefix("draft/")
+        taskDraftId != null -> taskDraftId
+        else -> rememberSaveable(path, environmentId) { UUID.randomUUID().toString() }
+    }
+    // A switch changes the owner of the saved draft but not the original navigation entry.
+    // Wait for that exact pairing, even when another computer is ready first.
+    var owner by remember(commandId, loaded) {
+        mutableStateOf(if (editing) null else local.all.value?.firstOrNull { it.commandId == commandId }?.pairing)
+    }
     val machine = when {
-        place != null -> state.machines.find { it.id == place && it.config != null }
+        owner != null -> state.machines.find { it.connection.saved.pairing == owner && it.config != null }
+        environmentId != null -> state.machines.find { it.id == environmentId && it.config != null }
         editing -> state.available.firstOrNull()
         else -> state.available.firstOrNull { it.may(Scope.OrchestrationOperate) } ?: state.available.firstOrNull()
     }
-    LaunchedEffect(machine?.id) { if (place == null) place = machine?.id }
+    LaunchedEffect(machine?.connection, loaded) {
+        if (loaded && owner == null) owner = machine?.connection?.saved?.pairing
+    }
     // But it begins only once the computer is there, with the projects and models it has now.
     val begun = remember(machine?.id) { booleanArrayOf(false) }
     if (machine?.ready == true) begun[0] = true
@@ -132,14 +160,12 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     // The task as it was opened. The live one may change, or go, while the form is open.
     var opened by remember { mutableStateOf<JsonObject?>(null) }
     LaunchedEffect(list) { if (editing && opened == null) opened = list?.getOrNull()?.tasks?.find { it["id"].str() == id } }
-    // The answer can be lost although the task is there. Under the same id another try changes that one.
-    val commandId = rememberSaveable(path) { UUID.randomUUID().toString() }
     val title = stringResource(if (editing) R.string.settings_task_edit else R.string.settings_task_new)
-    if (machine == null || !begun[0] || (editing && opened == null)) {
+    if (!loaded || machine == null || !begun[0] || (editing && opened == null)) {
         SettingPage(title, leave) {
             item {
                 when {
-                    state.pending || (machine?.ready == true && list == null) -> Rows { LoadingRows(5) }
+                    !loaded || state.pending || (machine?.ready == true && list == null) -> Rows { LoadingRows(5) }
                     machine?.ready != true -> Empty(stringResource(R.string.settings_usage_offline), stringResource(R.string.settings_task_offline))
                     list?.isFailure == true -> Rows { TaskLoadFailure { retry++ } }
                     else -> Empty(stringResource(R.string.settings_task_gone_title), stringResource(R.string.settings_task_gone))
@@ -149,8 +175,21 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
         return
     }
     val template = TaskTemplate.entries.find { path == "new/${it.id}" }
-    // Another computer has other projects and models, so its form starts over.
-    androidx.compose.runtime.key(machine.id) { TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, { place = it }, leave) }
+    androidx.compose.runtime.key(machine.connection, path) {
+        val pairing = machine.connection.saved.pairing
+        // The local record is updated synchronously on a switch and on every edit.
+        // Recreate from the latest edits if the destination reconnects.
+        val fields = remember(commandId, pairing) {
+            local.all.value?.firstOrNull { it.commandId == commandId && it.pairing == pairing }?.reopen()
+        }
+        if (resuming && fields == null) {
+            SettingPage(title, leave) { item { Empty(title, stringResource(R.string.settings_task_draft_missing)) } }
+        } else TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, fields, { destination, portable ->
+            val next = destination.connection.saved.pairing
+            local.keep(portable.portable(destination.modeCeiling).local(next, commandId))
+            owner = next
+        }, leave)
+    }
 }
 
 private fun startDraft(machine: Machine, state: ScopeState, template: TaskTemplate?, resources: Resources): TaskDraft {
@@ -170,21 +209,33 @@ private fun startModel(machine: Machine, projectId: String?): ModelSelection? {
 }
 
 @Composable
-private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: JsonObject?, list: TaskList?, template: TaskTemplate?, commandId: String, onMachine: (String) -> Unit, leave: () -> Unit) {
+private fun TaskForm(
+    title: String, machine: Machine, state: ScopeState, task: JsonObject?, list: TaskList?,
+    template: TaskTemplate?, commandId: String, restored: TaskDraft?,
+    onMachine: (Machine, TaskDraft) -> Unit, leave: () -> Unit,
+) {
     val navigator = LocalNavigator.current
     val resources = LocalResources.current
     val context = LocalContext.current
     val view = LocalView.current
     val work = rememberCoroutineScope()
     var first by remember { mutableStateOf((task?.let(TaskDraft::of) ?: startDraft(machine, state, template, resources)).ahead(Instant.now())) }
-    var draft by remember { mutableStateOf(first) }
+    var draft by remember { mutableStateOf(restored?.portable(machine.modeCeiling)?.ahead(Instant.now()) ?: first) }
+    val permission = draft.allowedMode(machine.modeCeiling)
+    // Remember a tighter limit even if the policy later changes or we switch back.
+    LaunchedEffect(permission) {
+        if (permission != null && draft.runtimeMode != permission) {
+            if (draft.runtimeMode == first.runtimeMode) first = first.copy(runtimeMode = permission)
+            draft = draft.copy(runtimeMode = permission)
+        }
+    }
     val focus = LocalFocusManager.current
     var dialing by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     // What is said goes into a draft of its own, and from there into the form.
     val graph = LocalGraph.current
-    val spoken = remember { graph.drafts.scratch(first.prompt) }
+    val spoken = remember { graph.drafts.scratch(draft.prompt) }
     LaunchedEffect(spoken) { snapshotFlow { spoken.string }.collect { if (it != draft.prompt) draft = draft.copy(prompt = it) } }
     // While somebody writes, the time of a single run may pass. It moves on in the form itself, so what the dial shows is what is saved.
     if (draft.schedule.kind == TaskWhen.Once) WhileSeen(draft.schedule.runAt) {
@@ -205,13 +256,45 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
     val base = draft.baseRef.trim().ifEmpty { refs?.getOrNull()?.let { all -> defaultBranch(all) } ?: "main" }
     val live = list?.tasks?.find { it["id"].str() == task?.get("id").str() }
     val gone = task != null && list != null && live == null
-    val offersOnce = machine.config.can("oneTimeSchedules") || first.schedule.kind == TaskWhen.Once
+    val offersOnce = machine.config.can("oneTimeSchedules") || (task != null && first.schedule.kind == TaskWhen.Once)
     val threadModes = machine.config.can("scheduledTaskThreadModes")
     val gates = machine.config.can("scheduledTaskGateScripts")
     val denied = machine.policy?.takeIf { it.limits["webhookTasks"].bool() == false }?.organization
     val operates = machine.may(Scope.OrchestrationOperate)
 
-    val ways = rememberWays(draft != first, saving, leave)
+    val local = graph.scheduledDrafts
+    val pairing = machine.connection.saved.pairing
+    var attempted by remember { mutableStateOf(false) }
+    fun edited() = draft != first || restored != null || attempted
+    var closed by remember { mutableStateOf(false) }
+    if (task == null) {
+        fun capture() = if (edited()) draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId) else null
+        fun persist(fields: ScheduledDraft?) {
+            if (closed) return
+            if (fields == null) local.remove(pairing, commandId) else local.keep(fields)
+        }
+        val fields = remember(draft, edited(), permission) { capture() }
+        SideEffect { persist(fields) }
+        // Android can dismiss the keyboard without taking focus away from the dial.
+        // Commit its input before the activity stops, even when there is no next frame.
+        LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+            if (dialing && !closed) {
+                focus.clearFocus(force = true)
+                persist(capture())
+            }
+        }
+        LifecycleStartEffect(local, commandId) {
+            onStopOrDispose { local.finishWriting() }
+        }
+    }
+    fun clear() {
+        closed = true
+        if (task == null) local.remove(pairing, commandId)
+    }
+    val ways = rememberWays(
+        edited(), saving, leave, onDiscard = { clear() },
+        discardDetail = if (task == null) stringResource(R.string.settings_task_discard_local) else null,
+    )
 
     fun save() {
         // Whoever still types a time or a number is done with it, and what was typed counts.
@@ -221,9 +304,7 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
         val request = try {
             if (chosen == null || catalog.model(chosen) == null && draft.threadId == null) throw TaskProblemException(TaskProblem.Incomplete)
             if (project == null) { problem = resources.getString(R.string.settings_task_project_gone); return Haptics.reject(view).let { } }
-            val ceiling = machine.policy?.limits?.get("maxRuntimeMode").str()
-            // A mode above the administrator's limit comes down to it, as the row already shows.
-            val mode = if (ceiling != null && Modes.indexOf(draft.runtimeMode) > Modes.indexOf(ceiling)) ceiling else draft.runtimeMode
+            val mode = draft.allowedMode(machine.modeCeiling) ?: return
             taskRequest(draft, task, live, catalog.normalize(chosen), mode, base, threadModes, gates, commandId)
         } catch (error: TaskProblemException) {
             Haptics.reject(view)
@@ -237,8 +318,15 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
             return
         }
         saving = true
+        if (task == null) {
+            // A template can be submitted without typing. Keep the ID even in that case.
+            attempted = true
+            local.keep(draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId))
+        }
         work.launch {
+            if (task == null) local.flush()
             attempt { machine.connection.call("scheduledTasks.upsert", request) }.onSuccess {
+                clear()
                 Haptics.commit(view)
                 saving = false
                 ways.done()
@@ -257,7 +345,10 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
         !machine.ready -> stringResource(R.string.settings_task_offline)
         !operates -> stringResource(R.string.settings_task_denied)
         draft.schedule.kind == TaskWhen.Once && !offersOnce -> stringResource(R.string.settings_task_once_old)
-        else -> refusal
+        refusal != null -> refusal
+        permission == null -> stringResource(R.string.settings_task_review_access)
+        restored != null && project == null -> stringResource(R.string.settings_task_project_gone)
+        else -> null
     }
     // The model of a thread is the thread's own matter.
     val lacking = if (draft.threadId != null || model == null) null else catalog.problem(model) ?: if (catalog.model(model) == null) stringResource(R.string.setup_task_model, machine.label) else null
@@ -288,14 +379,21 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
             }
             DictationStatus(spoken)
             val machines = state.machines.filter { it.ready || it.id == machine.id }
-            if (task == null && machines.size > 1) PickRow(stringResource(R.string.settings_machine), machines.map { Choice(it.id, it.label) }, machine.id) { onMachine(it) }
+            if (task == null && machines.size > 1) PickRow(
+                stringResource(R.string.settings_machine), machines.map { Choice(it.id, it.label) }, machine.id, enabled = !saving,
+            ) { id ->
+                if (!saving && id != machine.id) {
+                    focus.clearFocus(force = true)
+                    onMachine(machines.first { it.id == id }, draft.portable(machine.modeCeiling))
+                }
+            }
             val projects = machine.projects.values.filter { it.archivedAt == null || it.id == draft.projectId }.sortedBy { it.title.lowercase() }
             ValueRow(stringResource(R.string.settings_scope_project), project?.title ?: stringResource(R.string.settings_task_choose)) {
                 navigator.sheet { close ->
                     SearchPicker(resources.getString(R.string.settings_scope_project), projects.map { Choice(it.id, it.title, it.workspaceRoot) }, draft.projectId) { chosen ->
                         val next = draft.inProject(chosen, first.takeIf { task != null })
                         // A model nobody chose follows the project.
-                        draft = if (task == null && draft.model == startModel(machine, draft.projectId)) next.copy(model = startModel(machine, chosen)) else next
+                        draft = if (task == null && (draft.model == null || draft.model == startModel(machine, draft.projectId))) next.copy(model = startModel(machine, chosen)) else next
                         close()
                     }
                 }
@@ -305,8 +403,19 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
                 if (draft.threadId != null) stringResource(R.string.settings_task_model_thread) else null, enabled = draft.threadId == null,
             ) { navigator.sheet { close -> TaskModelSheet(catalog, draft.model, { draft = draft.copy(model = it) }, close) } }
             val policies = listOfNotNull(machine.policy)
-            val ceiling = machine.policy?.limits?.get("maxRuntimeMode").str()
-            PickRow(stringResource(R.string.settings_agents_may), runtimeChoices(policies, resources), if (ceiling != null && Modes.indexOf(draft.runtimeMode) > Modes.indexOf(ceiling)) ceiling else draft.runtimeMode) { if (it != null) draft = draft.copy(runtimeMode = it) }
+            val choices = runtimeChoices(policies, resources)
+            if (permission == null) {
+                // PickRow disables a sole choice. Here the user must still confirm it.
+                choices.filter { option ->
+                    option.refusal == null && option.value?.let { mode ->
+                        draft.copy(runtimeMode = mode).allowedMode(machine.modeCeiling) == mode
+                    } == true
+                }.forEach { option ->
+                    ChoiceRow(option.title, false, option.detail) { draft = draft.copy(runtimeMode = checkNotNull(option.value)) }
+                }
+            } else PickRow(stringResource(R.string.settings_agents_may), choices, permission) {
+                if (it != null) draft = draft.copy(runtimeMode = it)
+            }
         }
         section("when", resources.getString(R.string.settings_task_when)) {
             When(draft, first, list, denied, offersOnce, resources, context, { dialing = it }) {
@@ -340,6 +449,7 @@ private fun TaskForm(title: String, machine: Machine, state: ScopeState, task: J
             }
         }
         if (draft.schedule.kind == TaskWhen.Webhook) section("webhook", resources.getString(R.string.settings_task_requests), resources.getString(R.string.settings_task_prompt_values)) {
+            if (restored?.schedule?.kind == TaskWhen.Webhook) Explain(stringResource(R.string.settings_task_review_webhook))
             Webhook(machine, live, draft.schedule) { draft = draft.copy(schedule = it) }
         }
         if (gates && draft.schedule.kind != TaskWhen.Webhook) section("gate", note = resources.getString(R.string.settings_task_gate_note)) {
@@ -376,7 +486,9 @@ private fun NextRuns(draft: TaskDraft, zone: String?, known: String?, machine: S
 private fun When(draft: TaskDraft, first: TaskDraft, list: TaskList?, denied: String?, offersOnce: Boolean, resources: Resources, context: android.content.Context, onDialing: (Boolean) -> Unit, onChange: (TaskDraft) -> Unit) {
     val schedule = draft.schedule
     val dial = Modifier.onFocusChanged { onDialing(it.hasFocus) }
-    val kinds = TaskWhen.entries.filter { (it != TaskWhen.Once || offersOnce) && (it != TaskWhen.Webhook || denied == null || first.schedule.kind == TaskWhen.Webhook) }
+    val kinds = TaskWhen.entries.filter {
+        it == schedule.kind || ((it != TaskWhen.Once || offersOnce) && (it != TaskWhen.Webhook || denied == null || first.schedule.kind == TaskWhen.Webhook))
+    }
     fun set(next: TaskSchedule) = onChange(draft.copy(schedule = next))
     fun choose(kind: TaskWhen) {
         val next = schedule.copy(kind = kind)

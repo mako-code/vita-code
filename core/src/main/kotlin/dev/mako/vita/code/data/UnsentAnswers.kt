@@ -5,6 +5,10 @@ import dev.mako.vita.protocol.Message
 import dev.mako.vita.protocol.RuntimeRequest
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.newestRun
+import dev.mako.vita.protocol.str
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -16,15 +20,28 @@ import kotlinx.coroutines.flow.filter
  */
 suspend fun Drafts.followQuestions(environmentId: String, threadId: String, states: Flow<ThreadState>) {
     awaitLoaded()
-    var open = emptyMap<String, RuntimeRequest>()
-    states.distinctUntilChanged { a, b -> a.requests === b.requests && a.sequence < 0 == b.sequence < 0 }.collect { state ->
-        if (state.sequence < 0) return@collect
-        val asked = state.requests.filter { it.kind == "user_input" }
-        val known = asked.mapTo(HashSet()) { it.id }
-        // A computer can forget a question altogether once it is over.
-        val forgotten = open.values.filter { it.id !in known }
-        for (request in (asked.filter { it.status != "pending" } + forgotten).sortedBy { it.createdAt }) settle(environmentId, threadId, state, request)
-        open = asked.filter { it.status == "pending" }.associateBy { it.id }
+    coroutineScope {
+        var latest: ThreadState? = null
+        // A notification can fail while this question is already on screen, with no further server events.
+        val changes = launch(start = CoroutineStart.UNDISPATCHED) {
+            notificationChanges.collect { latest?.let { recoverNotifications(environmentId, threadId, it) } }
+        }
+        var open = emptyMap<String, RuntimeRequest>()
+        try {
+            states.distinctUntilChanged { a, b -> a.requests === b.requests && (a.sequence < 0) == (b.sequence < 0) && a.live == b.live }.collect { state ->
+                if (state.sequence < 0) return@collect
+                latest = state
+                recoverNotifications(environmentId, threadId, state)
+                val asked = state.requests.filter { it.kind == "user_input" }
+                val known = asked.mapTo(HashSet()) { it.id }
+                // A computer can forget a question altogether once it is over.
+                val forgotten = open.values.filter { it.id !in known }
+                for (request in (asked.filter { it.status != "pending" } + forgotten).sortedBy { it.createdAt }) settle(environmentId, threadId, state, request)
+                open = asked.filter { it.status == "pending" }.associateBy { it.id }
+            }
+        } finally {
+            changes.cancel()
+        }
     }
 }
 
@@ -37,9 +54,9 @@ private fun Drafts.settle(environmentId: String, threadId: String, state: Thread
         val answer = open(key)
         // What the agent had filled in by itself is nobody's words.
         val typed = !answer.blank && answer.string != questions.find { it.id == question }?.initialAnswer.orEmpty()
-        if (request.answers == null && typed) message.takeIn(answer)
-        // The card may still show it on its way out.
-        release(key)
+        // An answer from another device can differ from an unsent local edit.
+        if (typed && request.answers?.get(question).str() != answer.string) returnAnswer(answer, message)
+        else release(key)
     }
 }
 

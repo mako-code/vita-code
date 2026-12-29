@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
@@ -44,6 +45,13 @@ class PreferencePagesTest {
     private val manager get() = app.getSystemService(NotificationManager::class.java)
     private val relay = RelayNow("https://relay.example.com")
 
+    // Most page fixtures deliberately disable networking. These two pages need an enabled
+    // computer as well as a connection, so publish that record on the simulated line.
+    private fun dev.mako.vita.code.data.Graph.alertComputer() {
+        settledMac()
+        environments.connections.value!!.single().run { set("_record", saved.copy(enabled = true)) }
+    }
+
     @Test fun `the first thing in the way of alerts is the one that is told`() {
         val waiting = Delivery(alerts = true, allowed = true, push = true, relay = relay, offered = true)
         assertEquals(Reach.Waiting, waiting.reach)
@@ -59,6 +67,14 @@ class PreferencePagesTest {
         assertEquals(Reach.Blocked, all.copy(allowed = false).reach)
         assertEquals("nobody needs a relay", Reach.Connected, all.copy(relay = null).reach)
         assertEquals(Reach.Connected, all.copy(push = false).reach)
+        val restricted = all.copy(push = false, restricted = true)
+        assertEquals(Reach.Restricted, restricted.reach)
+        assertEquals(Reach.NoComputer, restricted.copy(computers = 0).reach)
+        assertEquals(Reach.Off, restricted.copy(alerts = false).reach)
+        assertEquals(Reach.Blocked, restricted.copy(allowed = false).reach)
+        assertEquals(Reach.Pushed, all.copy(restricted = true).reach)
+        assertEquals(Reach.Failed, all.copy(restricted = true, delivery = PushDelivery.Failed).reach)
+        assertEquals(Reach.Trouble, all.copy(restricted = true, offered = false).reach)
         assertEquals(Reach.Trouble, all.copy(relay = relay.copy(trouble = RelayTrouble.TooOld)).reach)
         assertEquals(Reach.Partly, all.copy(without = listOf("Laptop")).reach)
     }
@@ -85,19 +101,29 @@ class PreferencePagesTest {
     @Test fun `a test notification is posted once, and never into a channel that is missing`() {
         assertFalse(sendTest(app, silent = false))
         manager.createNotificationChannel(NotificationChannel(AlertChannel, "Alerts", NotificationManager.IMPORTANCE_HIGH))
-        val page = StrandPage(prepare = { settledMac(); prefs[AlertPrefs.alerts] = true }) { Settings(SettingsPages.Notifications) }
+        val page = StrandPage(prepare = { alertComputer(); prefs[AlertPrefs.alerts] = true }) { Settings(SettingsPages.Notifications) }
         page.ready(); page.turn(30)
         assertTrue(page.says("Alerts arrive while this phone is connected"))
         page.press("Send a test notification"); page.turn(20)
         assertTrue(page.says("Sent. Look among your notifications."))
         assertEquals(1, shadowOf(manager).size())
         page.shot("delivery")
+        val activity = shadowOf(page.root.context.getSystemService(ActivityManager::class.java))
+        page.away { activity.setBackgroundRestricted(true) }
+        assertTrue(page.says("Android restricts Vita Code in the background"))
+        assertTrue(page.says("Open Android settings"))
+        page.away { activity.setBackgroundRestricted(false) }
+        assertTrue(page.says("Alerts arrive while this phone is connected"))
+        assertFalse(page.says("Android restricts Vita Code in the background"))
+        page.graph.environments.connections.value!!.single().run { set("_record", saved.copy(enabled = false)) }
+        page.ready()
+        assertTrue(page.says("Add or enable a computer"))
         page.end()
     }
 
     @Test fun `the relay page leads to what stops a push`() {
         val page = StrandPage(prepare = {
-            settledMac(); prefs[AlertPrefs.alerts] = false; prefs[AlertPrefs.push] = true
+            alertComputer(); prefs[AlertPrefs.alerts] = false; prefs[AlertPrefs.push] = true
             PushOffer.of(this).run { relay.value = this@PreferencePagesTest.relay; available.value = true }
         }) { Settings(SettingsPages.Relay) }
         page.ready(); page.turn(30)

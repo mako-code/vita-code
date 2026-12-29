@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">Meldungen können auch ankommen, wenn dieses Handy nicht verbunden ist.</string>
     <string name="audit_delivery_partly">Manche Computer können dieses Handy nur erreichen, solange es verbunden ist.</string>
     <string name="audit_delivery_connected">Meldungen kommen an, solange dieses Handy mit deinen Computern verbunden ist.</string>
+    <string name="audit_delivery_restricted">Android schränkt Vita Code im Hintergrund ein. Benachrichtigungen kommen möglicherweise erst beim Öffnen der App an.</string>
     <string name="audit_delivery_trouble">Mit dem Relay stimmt etwas nicht. Bis dahin kommen Meldungen nur an, solange dieses Handy verbunden ist.</string>
     <string name="audit_test">Testbenachrichtigung senden</string>
     <string name="audit_test_about">Kommt von diesem Handy. Kein Agent läuft, und das Relay wird nicht geprüft.</string>

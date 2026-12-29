@@ -391,7 +391,6 @@
     <string name="composer_remove_2">%1$s entfernen?</string>
     <string name="composer_it_leaves_the_project_list_files_that">Es verschwindet aus der Projektliste. Bereits geklonte Dateien bleiben auf %1$s.</string>
     <string name="composer_remove_3">Entfernen</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s ist nicht verbunden. Die Aufgabe wird gesendet, sobald er wieder da ist.</string>
     <string name="composer_unpacking">Wird entpackt…</string>
     <string name="composer_unpacking_2">Wird entpackt: %1$s</string>
     <string name="composer_writing_files">Dateien werden geschrieben…</string>
@@ -415,6 +414,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">Das Handy konnte das nicht transkribieren. Versuche es erneut.</string>
     <string name="composer_queue_paused">Warteschlange pausiert</string>
     <string name="composer_waiting_to_be_sent">Wartet auf den Versand</string>
+    <string name="composer_keep_open">Lass Vita Code geöffnet, um zu senden, sobald %1$s wieder verbunden ist.</string>
     <string name="composer_nothing_is_waiting">Nichts wartet.</string>
     <string name="composer_guest">Gast</string>
     <string name="composer_automation">Automatisierung</string>

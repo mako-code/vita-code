@@ -1,6 +1,8 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.ScheduledDraft
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
@@ -159,6 +161,30 @@ data class TaskDraft(
     val sendMode: String = "queue",
     val gate: String = "",
 ) {
+    /** Apply both ends' limits when moving a task. An unknown mode needs a new choice,
+     * and an unfamiliar policy can only be used with the most restrictive choice. */
+    internal fun allowedMode(ceiling: String?): String? {
+        val modes = RuntimeModeChoice.all
+        val chosen = modes.indexOfFirst { it.mode == runtimeMode }
+        if (chosen < 0) return null
+        if (ceiling == null) return runtimeMode
+        val limit = modes.indexOfFirst { it.mode == ceiling }
+        if (limit < 0) return runtimeMode.takeIf { chosen == 0 }
+        return modes[minOf(chosen, limit)].mode
+    }
+
+    /** Only user-authored text, timing and permission follow an explicit computer change.
+     * A fresh project selection binds the model and workspace on the destination. */
+    internal fun portable(ceiling: String?): TaskDraft = TaskDraft(
+        title = title, prompt = prompt, enabled = enabled, runtimeMode = allowedMode(ceiling).orEmpty(),
+        schedule = with(schedule) { TaskSchedule(kind, time, days, runAt, minutes) },
+    )
+
+    internal fun local(pairing: String, commandId: String): ScheduledDraft = ScheduledDraft(
+        pairing, commandId, title, prompt, enabled, runtimeMode, schedule.kind.wire,
+        schedule.time, schedule.days, schedule.runAt?.toString(), schedule.minutes,
+    )
+
     /** A task that leaves its thread also leaves the shared checkout, so its new threads don't collide there. */
     fun unbound(): TaskDraft = if (threadId == null) this else copy(threadId = null, place = if (place == TaskPlaceKind.Project) TaskPlaceKind.Worktree else place, fromRemote = place == TaskPlaceKind.Project || fromRemote)
 
@@ -190,6 +216,17 @@ data class TaskDraft(
             )
         }
     }
+}
+
+/** A local draft is never a server task. Opening it still requires a destination and a tap on Create. */
+internal fun ScheduledDraft.reopen(): TaskDraft? {
+    val type = TaskWhen.entries.find { it.wire == kind } ?: return null
+    if (days.isEmpty() || days.any { it !in 0..6 }) return null
+    val instant = runAt?.let { runCatching { Instant.parse(it) }.getOrNull() ?: return null }
+    return TaskDraft(
+        title = title, prompt = prompt, enabled = enabled, runtimeMode = runtimeMode,
+        schedule = TaskSchedule(type, time, days, instant, minutes),
+    )
 }
 
 /** The request that saves [draft]. [task] is the task as it was opened, [live] as it is now. A new one sent again with the same [commandId] is still one task. */

@@ -1001,6 +1001,11 @@
     <string name="settings_task_runs_go">Запуски идут в</string>
     <string name="settings_task_incomplete">Добавьте название, промпт, проект, модель и время. Для другой рабочей копии нужен ещё и путь.</string>
     <string name="settings_task_project_gone">Выберите проект на этом компьютере.</string>
+    <string name="settings_task_review_access">Выберите, что агенту разрешено делать на этом компьютере.</string>
+    <string name="settings_task_continue_draft">Продолжить черновик</string>
+    <string name="settings_task_draft_missing">Этот черновик больше недоступен для этого компьютера.</string>
+    <string name="settings_task_discard_local">Черновик будет удалён с этого телефона.</string>
+    <string name="settings_task_review_webhook">Проверьте фильтры и обработку повторных запросов. Настройки вебхука не сохраняются в черновике.</string>
     <string name="settings_task_bad_interval">Введите не меньше 1 минуты.</string>
     <string name="settings_task_bad_age">Возраст — целое число минут от 1 до %1$d или пусто.</string>
     <string name="settings_task_bad_filter">Для условия %1$d нужны путь в body, headers или query и значение.</string>

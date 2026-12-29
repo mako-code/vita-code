@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -56,6 +57,7 @@ internal data class Delivery(
     val without: List<String> = emptyList(),
     val computers: Int = 1,
     val delivery: PushDelivery = PushDelivery.Waiting,
+    val restricted: Boolean = false,
 )
 
 /** How far alerts come. The first thing in the way decides. */
@@ -63,14 +65,18 @@ internal enum class Reach(val words: Int) {
     Off(R.string.audit_delivery_off), Blocked(Words.string.connect_held_back), Trouble(R.string.audit_delivery_trouble),
     Partly(R.string.audit_delivery_partly), Pushed(R.string.audit_delivery_push), Connected(R.string.audit_delivery_connected),
     Waiting(R.string.audit_delivery_waiting), Restart(R.string.audit_delivery_restart), NoComputer(R.string.audit_hop_none),
-    Failed(R.string.audit_delivery_failed), Away(R.string.audit_delivery_away),
+    Failed(R.string.audit_delivery_failed), Away(R.string.audit_delivery_away), Restricted(R.string.audit_delivery_restricted),
 }
 
 internal val Delivery.reach: Reach
     get() = when {
         !alerts -> Reach.Off
         !allowed -> Reach.Blocked
-        !push || relay == null -> Reach.Connected
+        !push || relay == null -> when {
+            computers == 0 -> Reach.NoComputer
+            restricted -> Reach.Restricted
+            else -> Reach.Connected
+        }
         relay.trouble != null || !offered -> Reach.Trouble
         computers == 0 || delivery == PushDelivery.NoComputer -> Reach.NoComputer
         delivery == PushDelivery.Restart -> Reach.Restart
@@ -127,13 +133,18 @@ internal fun rememberDelivery(): Delivery {
     val status = remember(desk) { desk?.delivery ?: flowOf(PushDelivery.Waiting) }
     val delivery by status.collectAsStateWithLifecycle(PushDelivery.Waiting)
     val without by offer.without.collectAsStateWithLifecycle()
-    val computers by graph.environments.connections.collectAsStateWithLifecycle()
+    val computers by graph.environments.enabledIds.collectAsStateWithLifecycle(null)
+    val manager = remember(context) { context.getSystemService(ActivityManager::class.java) }
     var allowed by remember { mutableStateOf(alertsAllowed(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = alertsAllowed(context) }
-    // The answer of Android's own question changes the switch, and what is allowed with it.
+    var restricted by remember { mutableStateOf(manager.isBackgroundRestricted) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        allowed = alertsAllowed(context)
+        restricted = manager.isBackgroundRestricted
+    }
+    // Android can answer the permission request without restarting the screen.
     LaunchedEffect(alerts) { allowed = alertsAllowed(context) }
-    // Null until the saved computers are read.
-    return Delivery(alerts, allowed, push, relay, offered, without, computers?.size ?: 1, delivery)
+    val enabled = computers?.size
+    return Delivery(alerts, allowed, push, relay, offered, without, enabled ?: 1, delivery, restricted && enabled != null)
 }
 
 @Composable
@@ -174,7 +185,7 @@ internal fun DeliverySummary() {
             Text(
                 stringResource(now.reach.words), Vita.type.body, Modifier.padding(top = 4.dp, bottom = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 color = when (now.reach) {
-                    Reach.Blocked, Reach.Trouble, Reach.Partly, Reach.Restart, Reach.Failed -> Vita.colors.amber
+                    Reach.Blocked, Reach.Trouble, Reach.Partly, Reach.Restart, Reach.Failed, Reach.Restricted -> Vita.colors.amber
                     else -> Vita.colors.ink
                 },
             )
@@ -193,7 +204,7 @@ internal fun DeliverySummary() {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             ) { sent = sendTest(context, silent = quiet == true) }
             else ValueRow(stringResource(Words.string.connect_open_android)) { openAlertSettings(context) }
-            if (now.reach == Reach.Restart) ValueRow(stringResource(Words.string.connect_open_android)) { context.openAppSettings() }
+            if (now.reach == Reach.Restart || now.reach == Reach.Restricted) ValueRow(stringResource(Words.string.connect_open_android)) { context.openAppSettings() }
         }
     }
 }

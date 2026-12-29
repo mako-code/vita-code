@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 · 2026-12-29
+
+- If an answer typed in a notification fails to send, recover it in the chat that asked the question. Vita won’t resubmit it automatically.
+- Recalled or refused messages keep their text and attachments through an interrupted return to drafts.
+- Queued text in existing chats can resume in the background when Android allows it. Open Vita Code to finish new tasks and uploads. Notification settings now flag Android background restrictions.
+- Changing computers while scheduling a task keeps the name, prompt, timing and access limits. Choose a project on the destination computer before saving.
+- Resume unfinished drafts from Scheduled tasks. Vita stores them encrypted on this phone and leaves out webhook settings, scripts and computer-specific details.
+
 ## 0.21.2 · 2026-12-29
 
 - Returning to Home keeps live progress visible under pinned and working chats. The last message no longer flashes in its place.

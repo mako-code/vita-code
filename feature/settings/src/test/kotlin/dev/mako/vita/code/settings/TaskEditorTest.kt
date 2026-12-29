@@ -8,9 +8,15 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.Refusal
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.Shell
+import kotlinx.serialization.json.JsonObject
+import dev.mako.vita.code.data.pairing
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,6 +96,65 @@ class TaskEditorTest {
             assertTrue(row("New task") == null)
             assertFalse(says("Couldn’t load the tasks") || says("Check again"))
             assertEquals(2, heard(method).size)
+        }
+    }
+
+    @Test fun `a new task keeps edits across computers and explains an unsupported schedule`() {
+        StandInMac(id = "laptop", label = "Laptop").use { other ->
+            mac.config = JsonObject(mac.config + ("environment" to json("""{"capabilities":{"oneTimeSchedules":true}}""")))
+            other.streams += "scheduledTasks.subscribe"
+            other.answers["scheduledTasks.subscribe"] = { json("""{"timeZone":"UTC","tasks":[]}""") }
+            stage = ToolStage("/${SettingsPages.Tasks}/new/dependency-check", tool, more = { follows(other, "Laptop", append = true) }, environmentId = mac.id)
+            with(stage) {
+                val words = "Keep the changes to the report"
+                assertEquals(TaskTemplate.Dependencies.prompt, typed(prompt))
+                type("Name", "Check tonight")
+                type(prompt, words)
+                touch("Once")
+                touch("Laptop")
+                until("the other computer cannot run a task once") { says("Update T3 Code on this computer") }
+                assertEquals("Check tonight", typed("Name"))
+                assertEquals(words, typed(prompt))
+                val revised = "Include the second release too"
+                type(prompt, revised)
+                // Recreate the form when the destination's configuration becomes available again.
+                val destination = checkNotNull(page.graph.environments.find(other.id))
+                val config = checkNotNull(destination.config.value)
+                destination.set("_config", null)
+                until("the form is waiting for its computer") { field(prompt) == null }
+                destination.set("_config", config)
+                until("the form is ready again") { field(prompt) != null }
+                assertEquals(revised, typed(prompt))
+                touch("Studio Mac")
+                until("the schedule works again") { !says("Update T3 Code on this computer") && says("Choose a project on this computer") }
+                assertEquals(revised, typed(prompt))
+                assertEquals("Check tonight", typed("Name"))
+                assertTrue(heard("scheduledTasks.upsert").isEmpty() && other.asked("scheduledTasks.upsert").isEmpty())
+            }
+        }
+    }
+
+    @Test fun `a local draft requires a new destination and explicit discard removes only this draft`() {
+        val edited = TaskDraft(
+            title = "Test the build", prompt = "Review ".repeat(300), runtimeMode = "approval-required",
+            schedule = TaskSchedule(TaskWhen.Interval, minutes = "73"), projectId = "previous",
+        )
+        stage = ToolStage("/${SettingsPages.Tasks}/draft/id", tool, more = {
+            runBlocking { scheduledDrafts.all.filterNotNull().first() }
+            val key = environments.connections.value!!.single().saved.pairing
+            scheduledDrafts.keep(edited.local(key, "id"))
+            scheduledDrafts.keep(edited.copy(title = "Other draft").local(key, "second"))
+        })
+        with(stage) {
+            assertEquals(edited.title, typed("Name"))
+            assertEquals(edited.prompt, typed(prompt))
+            assertTrue(says("Choose a project on this computer"))
+            assertTrue(heard("scheduledTasks.upsert").isEmpty())
+            page.back()
+            assertTrue(says("Discard"))
+            touch("Discard")
+            assertEquals(listOf("second"), page.graph.scheduledDrafts.all.value!!.map { it.commandId })
+            assertTrue(heard("scheduledTasks.upsert").isEmpty())
         }
     }
 

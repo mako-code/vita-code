@@ -1001,6 +1001,11 @@
     <string name="settings_task_runs_go">Uruchomienia trafiają do</string>
     <string name="settings_task_incomplete">Dodaj nazwę, prompt, projekt, model i czas. Inny checkout wymaga też ścieżki.</string>
     <string name="settings_task_project_gone">Wybierz projekt na tym komputerze.</string>
+    <string name="settings_task_review_access">Wybierz, co agent może robić na tym komputerze.</string>
+    <string name="settings_task_continue_draft">Wróć do szkicu</string>
+    <string name="settings_task_draft_missing">Ten szkic nie jest już dostępny na tym komputerze.</string>
+    <string name="settings_task_discard_local">Szkic zostanie usunięty z tego telefonu.</string>
+    <string name="settings_task_review_webhook">Sprawdź filtry i sposób obsługi powtórzonych żądań. Szkic nie zawiera ustawień webhooka.</string>
     <string name="settings_task_bad_interval">Podaj co najmniej 1 minutę.</string>
     <string name="settings_task_bad_age">Wiek to pełne minuty od 1 do %1$d albo puste pole.</string>
     <string name="settings_task_bad_filter">Warunek %1$d wymaga ścieżki w body, headers lub query oraz wartości.</string>

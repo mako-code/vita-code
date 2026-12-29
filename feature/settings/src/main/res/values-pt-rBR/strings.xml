@@ -990,6 +990,11 @@
     <string name="settings_task_runs_go">As execuções vão para</string>
     <string name="settings_task_incomplete">Adicione um nome, um prompt, um projeto, um modelo e um horário. Outro checkout também precisa do caminho.</string>
     <string name="settings_task_project_gone">Escolha um projeto neste computador.</string>
+    <string name="settings_task_review_access">Escolha o que o agente pode fazer neste computador.</string>
+    <string name="settings_task_continue_draft">Continuar rascunho</string>
+    <string name="settings_task_draft_missing">Este rascunho não está mais disponível para este computador.</string>
+    <string name="settings_task_discard_local">O rascunho será removido deste celular.</string>
+    <string name="settings_task_review_webhook">Confira os filtros e o tratamento de solicitações repetidas. Os rascunhos não salvam as configurações do webhook.</string>
     <string name="settings_task_bad_interval">Digite pelo menos 1 minuto.</string>
     <string name="settings_task_bad_age">A idade deve ser em minutos inteiros de 1 a %1$d, ou ficar vazia.</string>
     <string name="settings_task_bad_filter">A condição %1$d precisa de um caminho em body, headers ou query e de um valor.</string>

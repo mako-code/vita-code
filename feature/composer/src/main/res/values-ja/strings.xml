@@ -379,7 +379,6 @@
     <string name="composer_remove_2">%1$s を削除しますか？</string>
     <string name="composer_it_leaves_the_project_list_files_that">プロジェクトの一覧から削除されます。クローン済みのファイルは %1$s に残ります。</string>
     <string name="composer_remove_3">削除</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s が接続されていません。復帰するとタスクが送信されます。</string>
     <string name="composer_unpacking">展開中…</string>
     <string name="composer_unpacking_2">展開中: %1$s</string>
     <string name="composer_writing_files">ファイルを書き込み中…</string>
@@ -403,6 +402,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">スマートフォンで文字起こしできませんでした。もう一度お試しください。</string>
     <string name="composer_queue_paused">キューは一時停止中</string>
     <string name="composer_waiting_to_be_sent">送信待ち</string>
+    <string name="composer_keep_open">%1$s が再接続したら送信できるように、Vita Code を開いたままにしてください。</string>
     <string name="composer_nothing_is_waiting">待機中のものはありません。</string>
     <string name="composer_guest">ゲスト</string>
     <string name="composer_automation">自動化</string>

@@ -108,6 +108,7 @@
     <string name="app_not_sent">Nie wysłano. Komputer %1$s nie jest połączony.</string>
     <string name="app_not_sent_computer">Nie wysłano. Komputer nie jest połączony.</string>
     <string name="app_reply_waits">Jeszcze nie wysłano. Wyjdzie, gdy komputer %1$s będzie połączony.</string>
+    <string name="app_answer_saved">Odpowiedź zapisano w czacie.</string>
     <string name="app_widget_connect">Połącz komputer</string>
     <string name="app_widget_connect_about">Agenci pojawią się tu po jego skonfigurowaniu.</string>
     <string name="app_widget_quiet">Cisza i spokój</string>

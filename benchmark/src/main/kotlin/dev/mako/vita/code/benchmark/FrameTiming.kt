@@ -2,9 +2,12 @@ package dev.mako.vita.code.benchmark
 
 import android.graphics.Rect
 import android.os.SystemClock
+import android.os.Trace
 import android.view.InputDevice
 import android.view.MotionEvent
+import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
+import androidx.benchmark.macro.ExperimentalMacrobenchmarkApi
 import androidx.benchmark.macro.ExperimentalMetricApi
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
@@ -14,6 +17,8 @@ import androidx.benchmark.macro.PowerCategory
 import androidx.benchmark.macro.PowerCategoryDisplayLevel
 import androidx.benchmark.macro.PowerMetric
 import androidx.benchmark.macro.StartupMode
+import androidx.benchmark.macro.StartupTimingMetric
+import androidx.benchmark.macro.TraceSectionMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -24,6 +29,7 @@ import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +71,70 @@ class FrameTiming {
 
     // A decorative animation can continue while every control is ready.
     @Before fun neverWaitForStillness() { Configurator.getInstance().waitForIdleTimeout = 0 }
+
+    /** The first interaction after installing over an existing trial pairing.
+     * The update case leaves ART and both caches as the installer left them. AndroidX's
+     * COLD preset deliberately drops shader and kernel caches for a separate experiment. */
+    @OptIn(ExperimentalMetricApi::class, ExperimentalMacrobenchmarkApi::class)
+    @Test fun firstUse() {
+        assumeTrue("First-use measurements require the isolated trial", app.endsWith(".trial"))
+        val compilation = when (arguments.getString("vitaCompilation", "installed")) {
+            "installed" -> CompilationMode.Ignore()
+            "none" -> CompilationMode.None()
+            "profile" -> CompilationMode.Partial(BaselineProfileMode.Require, warmupIterations = 0)
+            "full" -> CompilationMode.Full()
+            else -> error("vitaCompilation must be installed, none, profile or full")
+        }
+        val samples = count("runs", 1, 1..20)
+        val mode = when (arguments.getString("vitaStart", "cold")) {
+            "update" -> {
+                require(samples == 1 && compilation is CompilationMode.Ignore) {
+                    "Run one update measurement per installation with vitaCompilation installed"
+                }
+                null
+            }
+            "cold" -> StartupMode.COLD
+            "warm" -> StartupMode.WARM
+            else -> error("vitaStart must be update, cold or warm")
+        }
+        rule.measureRepeated(
+            packageName = app,
+            metrics = metrics() + listOf(
+                StartupTimingMetric(),
+                TraceSectionMetric("vitaOpenThread", TraceSectionMetric.Mode.First, "openThread", false),
+            ),
+            compilationMode = compilation,
+            startupMode = mode,
+            iterations = samples,
+            setupBlock = {
+                pressHome()
+                // An update receiver may already have started the process.
+                if (mode == null) killProcess()
+            },
+        ) {
+            startActivityAndWait()
+            waitForHome()
+            val row = waitFor(By.pkg(app).clazz("android.widget.Button").desc(threadLabel), "the first thread")
+            phase("vitaOpenThread") {
+                row.click()
+                waitFor(By.pkg(app).desc("Back"), "the thread header")
+                waitFor(By.pkg(app).scrollable(true), "the conversation")
+            }
+            Thread.sleep(800)
+            phase("vitaFirstScroll") { scroll(up = true) }
+            // A warm start can restore the top activity. Leave the same Home screen for
+            // the next sample. Keep this reset outside the thread and gesture markers.
+            phase("vitaResetHome") {
+                device.pressBack()
+                waitForHome()
+            }
+        }
+    }
+
+    private inline fun phase(name: String, action: () -> Unit) {
+        Trace.beginSection(name)
+        try { action() } finally { Trace.endSection() }
+    }
 
     @Test fun scrollThreads() = measure({
         waitFor(By.pkg(app).scrollable(true), "a scrollable thread list")
@@ -146,8 +216,10 @@ class FrameTiming {
             val towardsEnd = (turn % 2 == 0) != up
             val start = if (towardsEnd) low else high
             val end = if (towardsEnd) high else low
-            if (touchHz != 0) pacedSwipe(x, start, end)
-            else check(device.swipe(x, start, x, end, swipeSteps)) { "Scroll gesture ${turn + 1} was not delivered" }
+            phase("vitaDrag") {
+                if (touchHz != 0) pacedSwipe(x, start, end)
+                else check(device.swipe(x, start, x, end, swipeSteps)) { "Scroll gesture ${turn + 1} was not delivered" }
+            }
             Thread.sleep(pauseMs)
         }
     }

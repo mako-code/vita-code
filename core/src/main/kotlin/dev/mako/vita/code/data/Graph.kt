@@ -30,11 +30,12 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
 /** The app's long-lived parts, made once per process. */
-class Graph private constructor(context: Context, val scope: CoroutineScope, connectConfig: ConnectConfig, example: ExampleWorld?, look: JsonObject) {
+class Graph private constructor(context: Context, val scope: CoroutineScope, connectConfig: ConnectConfig, example: ExampleWorld?, look: JsonObject, backgroundStart: Boolean = false) {
     /** Only for looking around: the one computer is an [ExampleWorld]. */
     val examples: Boolean = example != null
 
-    constructor(context: Context, scope: CoroutineScope, connectConfig: ConnectConfig = ConnectConfig()) : this(context.applicationContext, scope, connectConfig, null, JsonObject(emptyMap()))
+    constructor(context: Context, scope: CoroutineScope, connectConfig: ConnectConfig = ConnectConfig(), backgroundStart: Boolean = false) :
+        this(context.applicationContext, scope, connectConfig, null, JsonObject(emptyMap()), backgroundStart)
 
     val context: Context = context.applicationContext.also {
         // Before everything that is built below, or a crash in it would not be known at the next start.
@@ -71,14 +72,20 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     /** Who works and who waits for the user, for the chats and the wave. Nothing runs before somebody looks. */
     val liveChats by lazy { environments.liveChats().stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList()) }
     val connect get() = environments.connect
-    val drafts = Drafts(vault, AttachmentFiles(File(context.filesDir, "attachments")), scope, environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null))
+    val drafts = Drafts(
+        vault, AttachmentFiles(File(context.filesDir, "attachments")), scope,
+        environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null),
+        editor = kotlinx.coroutines.Dispatchers.Main.immediate,
+    )
     val uploads = Uploads(environments, drafts.files, scope)
-    val outbox = Outbox(vault, environments, scope, drafts, uploads, growth)
+    val outbox = Outbox(vault, environments, scope, drafts, uploads, growth, backgroundStart)
     val moves = PendingMoves(vault, environments, outbox, scope)
     val assets = Assets(environments)
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
     val asked = AskedCards(prefs)
-    val marks = MarkExcerpts(prefs) { pairing -> environments.connections.value.orEmpty().any { it.saved.pairing == pairing } }
+    private fun paired(key: String) = environments.connections.value.orEmpty().any { it.saved.pairing == key }
+    val marks = MarkExcerpts(prefs, ::paired)
+    val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
     val limits = LimitReadings(File(context.filesDir, "limits.json"))
     val voice = VoiceChoice(vault, prefs)
@@ -101,7 +108,10 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
         scope.launch {
             // Also what the app had no time to clear away before it ended, and what an earlier pairing with the same computer left.
             combine(environments.connections, environments.whole) { all, whole -> all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing } }
-                .filterNotNull().distinctUntilChanged().collect { marks.retain(it) }
+                .filterNotNull().distinctUntilChanged().collect { paired ->
+                    marks.retain(paired)
+                    scheduledDrafts.retain(paired)
+                }
         }
         limits.follow(environments, scope)
     }

@@ -391,7 +391,6 @@
     <string name="composer_remove_2">Ta bort %1$s?</string>
     <string name="composer_it_leaves_the_project_list_files_that">Projektet försvinner från projektlistan. Filer som redan har klonats finns kvar på %1$s.</string>
     <string name="composer_remove_3">Ta bort</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s är inte ansluten. Uppgiften skickas när den är tillbaka.</string>
     <string name="composer_unpacking">Packar upp…</string>
     <string name="composer_unpacking_2">Packar upp: %1$s</string>
     <string name="composer_writing_files">Skriver filer…</string>
@@ -415,6 +414,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">Telefonen kunde inte transkribera det. Försök igen.</string>
     <string name="composer_queue_paused">Kön är pausad</string>
     <string name="composer_waiting_to_be_sent">Väntar på att skickas</string>
+    <string name="composer_keep_open">Håll Vita Code öppet för att skicka när %1$s ansluter igen.</string>
     <string name="composer_nothing_is_waiting">Inget väntar.</string>
     <string name="composer_guest">Gäst</string>
     <string name="composer_automation">Automatisering</string>

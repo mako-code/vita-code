@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">이 휴대폰이 연결되지 않아도 알림을 받을 수 있습니다.</string>
     <string name="audit_delivery_partly">일부 컴퓨터의 알림은 이 휴대폰이 연결된 동안에만 옵니다.</string>
     <string name="audit_delivery_connected">이 휴대폰이 컴퓨터에 연결된 동안 알림이 옵니다.</string>
+    <string name="audit_delivery_restricted">Android에서 Vita Code의 백그라운드 활동을 제한하고 있어요. 앱을 열 때까지 알림이 지연될 수 있어요.</string>
     <string name="audit_delivery_trouble">릴레이를 확인해야 합니다. 그때까지는 이 휴대폰이 연결된 동안에만 알림이 옵니다.</string>
     <string name="audit_test">테스트 알림 보내기</string>
     <string name="audit_test_about">이 휴대폰에서 보냅니다. 에이전트는 실행되지 않으며 릴레이는 테스트하지 않습니다.</string>

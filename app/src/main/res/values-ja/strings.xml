@@ -105,6 +105,7 @@
     <string name="app_not_sent">送信できませんでした。%1$s が接続されていません。</string>
     <string name="app_not_sent_computer">送信できませんでした。コンピューターが接続されていません。</string>
     <string name="app_reply_waits">まだ送信されていません。%1$s が接続されると送信されます。</string>
+    <string name="app_answer_saved">回答はチャットに保存されました。</string>
     <string name="app_widget_connect">コンピューターを接続</string>
     <string name="app_widget_connect_about">設定すると、ここにエージェントが表示されます。</string>
     <string name="app_widget_quiet">作業なし</string>

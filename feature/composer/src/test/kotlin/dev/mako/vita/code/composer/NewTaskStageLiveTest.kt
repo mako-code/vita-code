@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.SavedEnvironment
 import dev.mako.vita.code.ui.Route
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.isTriage
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.reference
@@ -122,6 +123,13 @@ class OfflineStageLiveTest : StageTest() {
             until("the place") { sees("Project: demo-shop") }
             tap("Project:", exact = false); until("the projects") { sees("No project") }; tap("No project")
             until("no project") { graph.drafts.open(graph.drafts.onScreen!!).place?.projectId.let { host.shell.value.projects[it]?.isScratch == true } }
+            // A previous run can leave the question or approval fixture as the default.
+            // This chat must accept a follow-up without first asking for a decision.
+            fun chooseConversation() {
+                graph.drafts.open(checkNotNull(graph.drafts.onScreen)).model = ModelSelection("devReplay", "multi-turn")
+                until("the conversation model") { sees("Multi turn") }
+            }
+            chooseConversation()
             type("Just a question"); tap("Send")
             val asked = started(host)
             assertTrue(host.shell.value.projects[host.shell.value.threads[asked]!!.projectId]!!.isScratch)
@@ -130,7 +138,8 @@ class OfflineStageLiveTest : StageTest() {
             val before = host.shell.value.threads.keys.toSet()
             host.link(Link.Connecting)
             show { NewThreadScreen(Route.NewThread(host.id, project)) }
-            until("it says so") { sees("The task is sent once it is back.") }
+            until("it says so") { sees("Keep Vita Code open to send") }
+            chooseConversation()
             type("Later, please"); tap("Queue")
             until("the saved task opens in its chat") {
                 val queued = graph.outbox.entries.value.singleOrNull()

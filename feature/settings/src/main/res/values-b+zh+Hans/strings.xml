@@ -968,6 +968,11 @@
     <string name="settings_task_runs_go">运行结果发送到</string>
     <string name="settings_task_incomplete">请添加名称、提示词、项目、模型和时间。其他工作副本还需要填写路径。</string>
     <string name="settings_task_project_gone">请选择此电脑上的项目。</string>
+    <string name="settings_task_review_access">请选择允许智能体在这台电脑上执行的操作。</string>
+    <string name="settings_task_continue_draft">继续编辑草稿</string>
+    <string name="settings_task_draft_missing">此电脑已无法使用该草稿。</string>
+    <string name="settings_task_discard_local">草稿将从此手机中删除。</string>
+    <string name="settings_task_review_webhook">请检查筛选条件和重复请求的处理方式。草稿不保存 Webhook 设置。</string>
     <string name="settings_task_bad_interval">请至少输入 1 分钟。</string>
     <string name="settings_task_bad_age">时限须为 1 到 %1$d 的整数分钟，或留空。</string>
     <string name="settings_task_bad_filter">条件 %1$d 需要填写 body、headers 或 query 下的路径以及一个值。</string>

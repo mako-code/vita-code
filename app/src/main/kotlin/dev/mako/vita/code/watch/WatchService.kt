@@ -1,5 +1,6 @@
 package dev.mako.vita.code.watch
 
+import android.app.ActivityManager
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -28,14 +29,7 @@ class WatchService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val watch = vita.watch
         val notices = Notices(this, vita.graph)
-        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        try {
-            ServiceCompat.startForeground(this, Notices.OngoingId, notices.ongoing(watch.ongoing.value), type)
-        } catch (_: IllegalStateException) {
-            // A restart by the system can come when Android doesn't allow this. The app tries again when opened.
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        if (!promote(watch, notices)) return START_NOT_STICKY
         if (watch.wanted) hold(watch, notices)
         else if (intent == null) {
             // Android ended the app and brings its service back. The computers are not even read yet, and once it has
@@ -51,12 +45,37 @@ class WatchService : Service() {
         return START_STICKY
     }
 
+    private fun promote(watch: Watch, notices: Notices): Boolean {
+        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        try {
+            ServiceCompat.startForeground(this, Notices.OngoingId, notices.ongoing(watch.ongoing.value), type)
+        } catch (_: IllegalStateException) {
+            // A restart by the system can come when Android doesn't allow this. The app tries again when opened.
+            stopSelf()
+            return false
+        }
+        return true
+    }
+
     private fun hold(watch: Watch, notices: Notices) {
         running = true
         stopping = false
         if (holding) return
         holding = true
         watch.serving.value = true
+        // Android can demote us when background usage is restricted without destroying
+        // the service. When the user returns with access restored, keep the same connection.
+        scope.launch(Dispatchers.Main.immediate) {
+            watch.onReturn {
+                if (stopping) return@onReturn
+                val held = if (Build.VERSION.SDK_INT >= 34) {
+                    foregroundServiceType and ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE != 0
+                } else notices.hasForegroundNotification()
+                if (!held && watch.wanted && !getSystemService(ActivityManager::class.java).isBackgroundRestricted) {
+                    promote(watch, notices)
+                }
+            }
+        }
         scope.launch { watch.ongoing.collect { state -> synchronized(WatchService) { if (running) notices.showOngoing(state) } } }
     }
 

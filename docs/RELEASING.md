@@ -15,15 +15,18 @@ Add the date and user-visible changes to [the changelog](../CHANGELOG.md). Check
 
 ```sh
 tools/github/ci.sh tools
-tools/github/ci.sh full
 tools/github/ci.sh release
 git add app/build.gradle.kts CHANGELOG.md
 git commit -m "Prepare Vita Code $VERSION"
+SUITE=$(mktemp -d)
+python3 tools/github/full_suite.py run "$SUITE"
 git push -u origin "release/$VERSION"
 gh pr create --base main --web
 ```
 
 Review the diff, resolve conversations and squash-merge on GitHub after **CI passed** succeeds. Record the full squash commit ID from the merged pull request. Never push a release commit directly to `main`.
+
+Keep the test record with the release. A PR checks a subset of app tests. The release requires a complete run for the same Git tree, so a squash that keeps the contents can reuse the result. If the contents change, rerun the full suite in a new directory. Alternatively, download the 12 full-suite artifacts from a successful scheduled or manual CI run for that tree and extract them under `$SUITE`. Review the skipped tests in the JSON records.
 
 ## Build and sign
 
@@ -36,6 +39,7 @@ git switch --detach "$RELEASE_COMMIT"
 git merge-base --is-ancestor HEAD origin/main
 test -z "$(git status --porcelain)"
 grep -F "versionName = \"$VERSION\"" app/build.gradle.kts
+python3 tools/github/full_suite.py check "$SUITE"
 ./gradlew clean :app:assembleRelease
 python3 tools/check-apk-size.py
 python3 tools/test-apk-size.py
@@ -75,7 +79,7 @@ Check the commit and all assets before pushing the signed tag. Version tags cann
 ```bash
 test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
 test -z "$(git status --porcelain)"
-git tag -s "v$VERSION" -m "Vita Code $VERSION" "$RELEASE_COMMIT"
+python3 tools/github/full_suite.py tag "$SUITE" "$VERSION" "$RELEASE_COMMIT"
 git tag -v "v$VERSION"
 git push origin "refs/tags/v$VERSION"
 gh release create "v$VERSION" --verify-tag --draft --title "Vita Code $VERSION" \

@@ -20,7 +20,7 @@ internal class UnknownRightsTest : StandInTest() {
 
     private fun queue(text: String) = with(stage) {
         show { NewThreadScreen(Route.NewThread(host.id, "p")) }
-        until("it says so") { sees("The task is sent once it is back.") }
+        until("it says so") { sees("Keep Vita Code open to send") }
         type(text); tap("Queue")
         until("it is kept") { graph.outbox.entries.value.size == 1 }
     }

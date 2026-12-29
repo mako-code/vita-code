@@ -30,6 +30,7 @@
     <string name="audit_delivery_push">このスマートフォンが未接続でもアラートを受け取れます。</string>
     <string name="audit_delivery_partly">一部のコンピューターからは、接続中にのみアラートが届きます。</string>
     <string name="audit_delivery_connected">アラートは、このスマートフォンがコンピューターに接続している間に届きます。</string>
+    <string name="audit_delivery_restricted">Android が Vita Code のバックグラウンド動作を制限しています。アプリを開くまで通知が届かない場合があります。</string>
     <string name="audit_delivery_trouble">リレーの確認が必要です。それまでアラートは接続中にのみ届きます。</string>
     <string name="audit_test">テスト通知を送信</string>
     <string name="audit_test_about">このスマートフォンから送信します。エージェントは動かず、リレーもテストしません。</string>

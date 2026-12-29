@@ -16,6 +16,43 @@ import org.junit.Test
 
 class TaskDraftTest {
     private val model = ModelSelection("codex", "small")
+
+    @Test fun `changing computers carries the schedule and can only reduce access`() {
+        val timing = TaskSchedule(TaskWhen.Once, "05:57", setOf(0, 3), Instant.parse("2032-03-04T05:57:00Z"), "15,5")
+        val original = TaskDraft(
+            title = "Run on Tuesday", prompt = "Review ".repeat(1200), schedule = timing, enabled = false,
+            model = model, projectId = "p", threadId = "previous", thread = TaskThread.Continue,
+            place = TaskPlaceKind.Checkout, checkoutPath = "/previous", fromRemote = false,
+            baseRef = "other", sendMode = "auto", gate = "do something", runtimeMode = "auto",
+        )
+        val there = original.portable("auto-accept-edits")
+        val back = there.portable(null)
+        assertEquals(TaskDraft(
+            title = original.title, prompt = original.prompt, schedule = timing,
+            enabled = false, runtimeMode = "auto-accept-edits",
+        ), back)
+        assertEquals("approval-required", original.copy(runtimeMode = "approval-required").portable("full-access").runtimeMode)
+        assertNull(original.copy(runtimeMode = "unknown").allowedMode("auto"))
+        assertNull(original.allowedMode("new policy"))
+        assertEquals("approval-required", original.copy(runtimeMode = "approval-required").allowedMode("new policy"))
+    }
+
+    @Test fun `the request type can move but no signing options, deduplication keys or filters do`() {
+        val task = TaskDraft.of(hook)
+        val moved = task.portable(null)
+        assertEquals(TaskSchedule(kind = TaskWhen.Webhook), moved.schedule)
+        assertEquals(task.prompt, moved.prompt)
+        assertNull(moved.projectId)
+        assertNull(moved.model)
+        val restored = task.local("machine/pair", "retry").reopen()
+        assertEquals(moved, restored)
+        val later = Instant.parse("2032-03-04T05:57:00Z")
+        val timed = moved.copy(schedule = TaskSchedule(TaskWhen.Once, "05:57", setOf(4), later, "33"))
+        assertEquals(timed, timed.local("a", "retry").reopen())
+        assertNull(timed.local("a", "retry").copy(kind = "unsupported").reopen())
+        assertThrows(TaskProblemException::class.java) { request(moved) }
+    }
+
     private val hook = json(
         """{"id":"t","title":"Hook","prompt":"Do","enabled":true,"projectId":"p","threadId":"th","threadMode":"fresh_session","runtimeMode":"auto","interactionMode":"plan","creationSource":"web",
         "workspaceStrategy":{"type":"root"},"schedule":{"type":"webhook","signature":{"header":"x-sig","encoding":"hex","prefix":""},"maxDeliveryAgeMinutes":5,

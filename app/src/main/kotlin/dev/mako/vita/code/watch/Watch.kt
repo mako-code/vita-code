@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.onStart
 import dev.mako.vita.code.connect.activityCard
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
-import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.protocol.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,16 +62,11 @@ import dev.mako.vita.code.push.push
 import dev.mako.vita.code.vita
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.withIndex
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 
 /** An alert on its way into the shade. [stands] is over once it is there, and [job] once it says all it will say. */
 internal class Telling(val alert: Alert, val job: Job, val stands: Job)
-
-/**
- * Whether anything here can go out by itself. What the user still decides about holds up whatever was written for the same thread
- * after it, and a computer that is not among [used] is not connected at all. Those are null while nobody knows them.
- */
-internal fun List<Outgoing>.canLeave(used: Set<String>?): Boolean = filter { it.refusal == null && (used == null || it.environmentId in used) }
-    .distinctBy { it.environmentId to it.threadId }.any { !it.held }
 
 /** What the ongoing notification shows. A null card means there is only the connection itself to mention. */
 data class OngoingState(
@@ -124,10 +118,20 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     private class Front(val there: Boolean)
 
     private val front = MutableStateFlow(Front(false))
+    private val userPresent = CompletableDeferred<Unit>()
+
+    /** Collected only for the lifetime of a service that is already holding the connection. */
+    internal suspend fun onReturn(check: () -> Unit) {
+        front.drop(1).collect { if (it.there) check() }
+    }
 
     var inFront: Boolean
         get() = front.value.there
         set(value) {
+            if (value) {
+                graph.outbox.screenShown()
+                userPresent.complete(Unit)
+            }
             front.value = Front(value)
             held.inFront(value)
             if (value) keepAlive(needed.value)
@@ -244,24 +248,52 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
 
     /** Sends what somebody answered in the shade. The phone may sleep by then, so the line is held until [send] is through. */
     suspend fun <T> answering(send: suspend () -> T): T {
+        userPresent.complete(Unit)
         answers.update { it + 1 }
         try { return send() } finally { answers.update { it - 1 } }
     }
 
     /** The computers that are switched on. Null before they were read, when nobody knows. */
-    private val used: Flow<Set<String>?> = graph.environments.connections.flatMapLatest { all ->
-        if (all.isNullOrEmpty()) flowOf(all?.let { emptySet<String>() }) else combine(all.map { it.record }) { saved -> saved.filter { it.enabled }.mapTo(HashSet()) { it.id } }
+    private val used = graph.environments.enabledIds
+
+    /** A waiting message should not keep sockets open to unrelated computers. A headless
+     * retry takes its own temporary hold in OutboxWork, released even on cancellation. */
+    private suspend fun listenForSends() {
+        userPresent.await()
+        combine(graph.outbox.entries, used.filterNotNull()) { entries, enabled ->
+            entries.sendableHeads(enabled).map { it.environmentId }.toSet()
+        }.distinctUntilChanged().collectLatest { ids ->
+            if (ids.isNotEmpty()) graph.environments.whileListeningTo(ids) { awaitCancellation() }
+        }
     }
 
-    private val sending: Flow<Boolean> = combine(graph.outbox.entries, used) { entries, used -> entries.canLeave(used) }.distinctUntilChanged()
+    internal val wakeComputers = combine(graph.outbox.entries, used.filterNotNull()) { entries, enabled ->
+        entries.wakeComputers(enabled)
+    }.distinctUntilChanged()
+
+    private suspend fun scheduleDelivery() {
+        // A worker-only process must not renew its own retry budget.
+        userPresent.await()
+        graph.outbox.awaitLoaded()
+        var scheduled = false
+        combine(front, wakeComputers) { front, waiting -> front.there to waiting.isNotEmpty() }
+            .distinctUntilChanged().collectLatest { (visible, needed) ->
+                // The normal case is a quick acknowledgement, with no scheduler or disk work at all.
+                if (needed && visible) delay(3_000)
+                if (needed || scheduled) {
+                    OutboxWork.schedule(app, needed)
+                    scheduled = needed
+                }
+            }
+    }
 
     /** Shared reasons to stay connected. A push holds only the computers it names. */
     private val around: Flow<Around> = combine(untilPushed(), push.pushed, answers.map { it > 0 }, followed) { around, pushed, answering, followed ->
         around.copy(pushed = pushed && !followed, owed = around.owed || answering)
     }.distinctUntilChanged()
 
-    private fun untilPushed(): Flow<Around> = combine(prefs.flow(AlertPrefs.alerts), prefs.flow(AlertPrefs.keep), busy, sending, AloudService.running) { alerts, keep, busy, sending, reading ->
-        Around(inFront = false, alerts = alerts, working = busy, always = keep == Keep.Always, owed = reading || sending)
+    private fun untilPushed(): Flow<Around> = combine(prefs.flow(AlertPrefs.alerts), prefs.flow(AlertPrefs.keep), busy, AloudService.running) { alerts, keep, busy, reading ->
+        Around(inFront = false, alerts = alerts, working = busy, always = keep == Keep.Always, owed = reading)
     }
 
     /** Whether the service has to hold the process. What is only owed never needed it. */
@@ -272,6 +304,8 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     fun start() {
         notices.makeChannels()
         scope.launch { notices.clearPassing() }
+        scope.launch { listenForSends() }
+        scope.launch { scheduleDelivery() }
         // Android shows the names of the channels, so they are given again in a new language.
         scope.launch { Language.locales.drop(1).collect { notices.makeChannels() } }
         // The process also starts without a screen, after a restart of the phone or for a widget. It listens until it knows more.

@@ -1,3 +1,6 @@
+import java.lang.reflect.Modifier
+import javax.xml.parsers.DocumentBuilderFactory
+
 // Partition compiled classes, including inherited tests and classes without a Test suffix.
 // Keep nested classes together. Never filter directories during Gradle's traversal.
 class OutsideShard implements Spec<FileTreeElement>, Serializable {
@@ -8,6 +11,51 @@ class OutsideShard implements Spec<FileTreeElement>, Serializable {
         if (file.directory || !file.path.endsWith('.class')) return false
         def name = file.path.substring(0, file.path.length() - 6).split('\\$', 2)[0]
         return Math.floorMod(name.hashCode(), count) != index
+    }
+}
+
+// Check what JUnit actually reported against the compiled tests. Source filenames aren't
+// test classes and many of the concrete classes inherit their tests. Load without initializing.
+class CheckAppTests implements Action<Task>, Serializable {
+    List<String> smoke
+    OutsideShard outside
+
+    void execute(Task task) {
+        Test tests = (Test) task
+        def urls = tests.classpath.files.collect { it.toURI().toURL() } as URL[]
+        Set<String> missing = new TreeSet<>()
+        Set<String> named = new TreeSet<>(smoke)
+        new URLClassLoader(urls, ClassLoader.platformClassLoader).withCloseable { loader ->
+            Class annotation = loader.loadClass('org.junit.Test')
+            tests.testClassesDirs.asFileTree.visit { file ->
+                if (file.directory || !file.path.endsWith('.class') || file.path.contains('$')) return
+                if (outside?.isSatisfiedBy(file)) return
+                String name = file.path.dropRight(6).replace('/', '.')
+                if (smoke && !(name in smoke || name.startsWith('dev.mako.vita.code.push.') ||
+                        name.startsWith('dev.mako.vita.code.update.'))) return
+                Class type = loader.loadClass(name)
+                if (Modifier.isAbstract(type.modifiers)) return
+                for (method in type.methods) {
+                    if (method.isAnnotationPresent(annotation)) {
+                        named.remove(name)
+                        missing.add(name + '#' + method.name)
+                    }
+                }
+            }
+        }
+        if (named || !missing) throw new GradleException("Missing app test classes: $named")
+        int expected = missing.size()
+        def parser = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        tests.reports.junitXml.outputLocation.get().asFile.eachFileMatch(~/TEST-.*\.xml/) { report ->
+            def rows = parser.parse(report).getElementsByTagName('testcase')
+            for (int i = 0; i < rows.length; i++) {
+                def row = rows.item(i)
+                missing.remove(row.getAttribute('classname') + '#' + row.getAttribute('name'))
+            }
+        }
+        if (missing) throw new GradleException("Missing ${missing.size()} app tests: ${missing.take(10)}")
+        if (!smoke) tests.reports.junitXml.outputLocation.file('verified-count').get().asFile.text = expected.toString()
+        tests.logger.lifecycle("Verified JUnit reports for $expected app tests")
     }
 }
 
@@ -31,27 +79,34 @@ gradle.projectsEvaluated {
                 }
             }
             def shard = module.providers.gradleProperty('testShard').orNull
+            OutsideShard outside = null
             if (shard != null) {
                 if (!(shard ==~ /[1-9][0-9]*\/[1-9][0-9]*/)) throw new GradleException("Invalid testShard: $shard")
                 def (part, total) = shard.split('/').collect { it.toInteger() }
                 if (part > total) throw new GradleException("Invalid testShard: $shard")
                 task.inputs.property('testShard', shard)
-                task.exclude(new OutsideShard(index: part - 1, count: total))
+                outside = new OutsideShard(index: part - 1, count: total)
+                task.exclude(outside)
             }
             if (module.path == ':app') {
                 boolean full = module.providers.gradleProperty('fullAppTests').isPresent()
+                List<String> smoke = []
                 if (module.providers.gradleProperty('appSmoke').isPresent()) {
                     if (full || shard != null) throw new GradleException("Smoke selection cannot be combined with a full suite or shard")
                     // Filter the class files before Gradle allocates isolated Robolectric workers.
                     // Keep the entire push and update packages, including tests without a Test suffix.
                     for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
                                         'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
-                                        'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest']) {
+                                        'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest', 'ChatProgressTest',
+                                        'ReplyRefusedLaterTest', 'ReplyTakenTest', 'NotificationQuestionTest', 'AllowFromColdTest', 'DecisionWakesLineTest',
+                                        'ReplyWakesLineTest', 'SendStaysTest', 'SendRefusedMeanwhileTest', 'OutboxWorkTest', 'TaskFormTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")
+                        smoke.add("dev.mako.vita.code." + name)
                     }
                     task.include("dev/mako/vita/code/push/**")
                     task.include("dev/mako/vita/code/update/**")
                 }
+                if (full || smoke) task.doLast(new CheckAppTests(smoke: smoke, outside: outside))
                 task.timeout = java.time.Duration.ofMinutes(!full ? 20 : (shard == null ? 240 : 45))
             }
         }

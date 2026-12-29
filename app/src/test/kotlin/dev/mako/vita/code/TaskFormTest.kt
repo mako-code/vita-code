@@ -22,6 +22,35 @@ class TaskFormTest {
     private val save = "scheduledTasks.upsert"
 
     @Test
+    fun `Android can stop a new task before the keyboard accepts the interval`() = StandInMac().use { mac ->
+        with(Phone()) {
+            mac.streams += "scheduledTasks.subscribe"
+            mac.answers["scheduledTasks.subscribe"] = { json("""{"tasks":[]}""") }
+            join(mac)
+            follow("vitacode://settings/scheduled-tasks")
+            until("new task") { sees("New task") }
+            tap("New task", wait = 600)
+            until("the form") { sees("Create task") && sees("Runs") }
+            val prompt = "Collect the daily build notes"
+            type(prompt)
+            tap("Interval", wait = 600)
+            tap("Minutes between runs")
+            type("45")
+            // No IME action or tap outside the field before the activity stops.
+            kill()
+            val stored = graph.scheduledDrafts.all.value!!.single()
+            assertEquals(prompt, stored.prompt)
+            assertEquals("45", stored.minutes)
+            until("the same draft, waiting for a project") {
+                sees(prompt) && sees("Every 45 minutes") && sees("Choose a project on this computer")
+            }
+            assertEquals(stored, graph.scheduledDrafts.all.value!!.single())
+            assertEquals(0, mac.asked(save).size)
+            end()
+        }
+    }
+
+    @Test
     fun `a typed number counts for the button, and another try makes no second task`() = StandInMac().use { mac ->
         with(Phone()) {
             val host = join(mac)
@@ -31,9 +60,13 @@ class TaskFormTest {
             tap("Minutes between runs"); type("45"); shot("task-typed")
             mac.answers[save] = { mac.away = true; json("{}") }
             tap("Create task"); until("it is asked") { mac.asked(save).size == 1 }; until("the line is gone") { host.link.value != Link.Online }
+            val stored = graph.scheduledDrafts.all.value!!.single()
+            assertEquals("45", stored.minutes)
+            assertEquals(mac.asked(save).single()["commandId"].str(), stored.commandId)
             mac.away = false; mac.answers[save] = { json("{}") }
             until("it is back", 40_000) { host.link.value == Link.Online }
             tap("Create task"); until("it is asked again") { mac.asked(save).size == 2 }
+            until("the saved draft is removed") { graph.scheduledDrafts.all.value?.isEmpty() == true }
             val (one, two) = mac.asked(save)
             assertEquals("as it was typed", 45 * 60_000L, one["schedule"].obj()!!["everyMs"].long())
             assertNotNull(one["commandId"].str()); assertEquals("the same task", one["commandId"].str(), two["commandId"].str())

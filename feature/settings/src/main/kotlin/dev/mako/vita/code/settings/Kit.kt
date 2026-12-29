@@ -430,13 +430,19 @@ internal class Ways(val back: () -> Unit, val done: () -> Unit)
 
 /** Nothing leads away from a form that is [busy], and nothing without a question from one that is [changed]. */
 @Composable
-internal fun rememberWays(changed: Boolean, busy: Boolean, leave: () -> Unit): Ways {
+internal fun rememberWays(
+    changed: Boolean, busy: Boolean, leave: () -> Unit,
+    onDiscard: () -> Unit = {}, discardDetail: String? = null,
+): Ways {
     val navigator = LocalNavigator.current
     val resources = LocalResources.current
     val leaving = LocalLeaving.current
     val ask by rememberUpdatedState<(() -> Unit) -> Unit> { go ->
         if (busy) Unit else if (!changed) go()
-        else navigator.confirm(resources.getString(R.string.settings_discard_title), resources.getString(R.string.settings_discard_detail), resources.getString(R.string.settings_discard)) { go() }
+        else navigator.confirm(resources.getString(R.string.settings_discard_title), discardDetail ?: resources.getString(R.string.settings_discard_detail), resources.getString(R.string.settings_discard)) {
+            onDiscard()
+            go()
+        }
     }
     val out by rememberUpdatedState(leave)
     DisposableEffect(leaving) {

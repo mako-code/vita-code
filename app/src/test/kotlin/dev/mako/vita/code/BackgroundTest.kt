@@ -1,8 +1,11 @@
 package dev.mako.vita.code
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.Service
+import android.os.Build
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.compose.ui.unit.DpSize
@@ -21,7 +24,7 @@ import dev.mako.vita.code.watch.Notices
 import dev.mako.vita.code.watch.OngoingLine
 import dev.mako.vita.code.watch.OngoingState
 import dev.mako.vita.code.watch.WatchService
-import dev.mako.vita.code.watch.canLeave
+import dev.mako.vita.code.watch.sendableHeads
 import dev.mako.vita.code.widget.AgentsWidget
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -29,7 +32,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -166,6 +171,53 @@ class BackgroundTest {
     }
 
     @Test
+    fun `returning after lifting a restriction restores foreground status`() = restoreForeground()
+
+    @Test
+    @Config(sdk = [32])
+    fun `an untyped service can recover foreground status on Android 12`() = restoreForeground()
+
+    private fun restoreForeground() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            graph.prefs[AlertPrefs.keep] = Keep.Always
+            join(mac)
+            until("it is asked for") { asksForService() }
+            val controller = org.robolectric.Robolectric.buildService(WatchService::class.java).create()
+            val service = controller.get()
+            val manager = shadowOf(app.getSystemService(ActivityManager::class.java))
+            val state = shadowOf(service)
+            try {
+                service.onStartCommand(android.content.Intent(), 0, 1)
+                until("it holds the line") { app.watch.serving.value }
+                leave()
+                // Android can demote a running service without calling onDestroy. Robolectric
+                // removes the notification but keeps the old type until we clear it here.
+                manager.setBackgroundRestricted(true)
+                service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                if (Build.VERSION.SDK_INT >= 34) {
+                    org.robolectric.util.ReflectionHelpers.setField(state, "foregroundServiceType", 0)
+                }
+                come()
+                assertFalse("a restriction must be respected", state.isLastForegroundNotificationAttached)
+                leave()
+                manager.setBackgroundRestricted(false)
+                come()
+                until("the existing service is in the foreground again", 5_000) { state.isLastForegroundNotificationAttached }
+                // A healthy service must not be restarted on every app switch.
+                val previous = state.lastForegroundNotification
+                leave()
+                come()
+                assertSame("the active notification stayed in place", previous, state.lastForegroundNotification)
+            } finally {
+                manager.setBackgroundRestricted(false)
+                controller.destroy()
+                end()
+            }
+        }
+    }
+
+    @Test
     fun `a service that is wanted again before it is gone is asked for anew`() = StandInMac().use { mac ->
         with(Phone()) {
             allow()
@@ -235,7 +287,14 @@ class BackgroundTest {
                 leave()
                 until("the phone sleeps") { graph.environments.alertness == dev.mako.vita.code.data.Alertness.Asleep }
                 assertEquals("it still waits", 1, graph.outbox.entries.value.size)
+                laptop.away = true
                 wait { graph.environments.setEnabled(laptop.id, true) }
+                until("only the recipient stays connected") {
+                    graph.environments.find(laptop.id)?.alertness == dev.mako.vita.code.data.Alertness.Listening &&
+                        graph.environments.find(mac.id)?.alertness == dev.mako.vita.code.data.Alertness.Asleep
+                }
+                laptop.away = false
+                graph.environments.find(laptop.id)!!.wake()
                 until("it goes out once it can") { laptop.asked("message.dispatch").size == 1 }
                 until("and the phone sleeps again") { graph.outbox.entries.value.isEmpty() && graph.environments.alertness == dev.mako.vita.code.data.Alertness.Asleep }
                 end()
@@ -247,7 +306,7 @@ class BackgroundTest {
     fun `only what can go out by itself needs a connection`() {
         fun entry(environment: String, thread: String, held: Boolean = false, refusal: String? = null) =
             dev.mako.vita.code.data.Outgoing(environmentId = environment, threadId = thread, method = "m", payload = kotlinx.serialization.json.JsonObject(emptyMap()), held = held, refusal = refusal)
-        fun leaves(vararg entries: dev.mako.vita.code.data.Outgoing, used: Set<String>? = setOf("on")) = entries.toList().canLeave(used)
+        fun leaves(vararg entries: dev.mako.vita.code.data.Outgoing, used: Set<String>? = setOf("on")) = entries.toList().sendableHeads(used).any()
         assertEquals(true, leaves(entry("on", "a")))
         assertEquals("switched off", false, leaves(entry("off", "a")))
         assertEquals("nobody knows yet", true, leaves(entry("off", "a"), used = null))
