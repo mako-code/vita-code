@@ -73,6 +73,26 @@ class DockRoomTest {
     }
 
     @Test
+    fun `a composer measured before the page moves reserves its final height throughout the transition`() {
+        for (estimate in listOf(142, 640)) {
+            var progress = 0f
+            val slot = DockSlot(guess = estimate) { progress }
+            slot.own.form = DockForm.Write { }
+            slot.measured(0)
+            assertEquals(null, slot.correction)
+            slot.measured(254)
+            assertFalse(slot.correctsHeight)
+            for (step in 0..10) {
+                progress = step / 10f
+                assertEquals(254 + gap, slot.px(density))
+                assertEquals(0, slot.correction)
+            }
+            slot.measured(320)
+            assertEquals(320 + gap, slot.px(density))
+        }
+    }
+
+    @Test
     fun `a return row does not make an unfinished composer ready`() = runBlocking {
         val slot = DockSlot(guess = 142)
         slot.own.form = DockForm.Write { }
