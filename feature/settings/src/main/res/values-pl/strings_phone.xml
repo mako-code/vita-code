@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">Włączono %1$d z %2$d</string>
     <string name="phone_enter_send">Enter wysyła</string>
     <string name="phone_enter_break">Enter zaczyna nowy wiersz</string>
+    <string name="phone_style">Fala i zwierzak</string>
+    <string name="phone_all_waves">Wszystkie kolory i ustawienia ruchu</string>
+    <string name="phone_all_pets">Wszystkie zwierzaki i świętowanie</string>
+    <string name="phone_no_pet">Bez zwierzaka</string>
 </resources>

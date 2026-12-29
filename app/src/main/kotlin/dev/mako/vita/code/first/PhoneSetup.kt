@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,8 +62,10 @@ import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.light.sceneRoom
 import dev.mako.vita.code.ui.motion.Springs
+import dev.mako.vita.code.ui.motion.takesTouches
 import dev.mako.vita.code.ui.press
 import dev.mako.vita.code.ui.softEnds
+import dev.mako.vita.code.ui.strand.light
 import dev.mako.vita.code.ui.theme.Vita
 
 /** Edits use the same local preferences as Settings. Only the current section needs saving. */
@@ -70,67 +73,102 @@ import dev.mako.vita.code.ui.theme.Vita
 internal fun PhoneSetup(
     position: SetupPosition, replay: Boolean, active: Boolean, change: (SetupPosition?) -> Unit, finish: (Rect) -> Unit,
 ) {
-    val section = position.section
     val rect = remember { arrayOf(Rect.Zero) }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun back() { if (active) change(position.back()) }
     BackHandler(enabled = active) { back() }
-
+    val action = when {
+        position.reviewing -> if (replay) R.string.first_review_notifications else R.string.first_connect
+        position.editing -> SettingsR.string.settings_done
+        position.section == PhoneSection.Helpers -> R.string.first_review_short
+        else -> CoreR.string.core_tour_next
+    }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        val wide = maxWidth >= 720.dp && maxWidth > maxHeight
         val short = maxHeight < 320.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() }
-        val roomy = maxHeight >= 520.dp
-        val title = stringResource(section.title)
-        val outer = rememberScrollState()
-        val frame = Modifier.widthIn(max = 560.dp).fillMaxSize()
-        Column(if (short) frame.verticalScroll(outer) else frame) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = if (roomy) sceneRoom else 0.dp)
-                    .background(Vita.colors.ground).padding(horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = { back() })
-                if (!position.reviewing) {
-                    Progress(section.ordinal + 1, Modifier.weight(1f))
-                    if (!position.editing && section != PhoneSection.Helpers) Box(
-                        Modifier.heightIn(min = 48.dp).widthIn(max = 156.dp).press { if (active) change(position.review()) }.padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text(stringResource(R.string.first_review_short), Vita.type.label) }
-                }
-            }
-            val space = if (short) Modifier else Modifier.weight(1f)
-            AnimatedContent(
-                section, modifier = space.fillMaxWidth().clipToBounds(), label = "preferences",
-                transitionSpec = {
-                    val direction = if ((targetState.ordinal > initialState.ordinal) != rtl) 1 else -1
-                    (fadeIn(Springs.settle()) + slideInHorizontally(Springs.passage()) { direction * it / 7 })
-                        .togetherWith(fadeOut(Springs.quick()) + slideOutHorizontally(Springs.spatial()) { -direction * it / 9 })
-                        .using(null)
-                },
-            ) { page ->
-                val scroll = rememberScrollState()
-                val inner = if (short) Modifier else Modifier.fillMaxSize().softEnds(Vita.colors.ground, scroll).verticalScroll(scroll)
-                val shown = if (page == section) Modifier.semantics { paneTitle = title } else Modifier.clearAndSetSemantics { }
-                Column(inner.then(shown).padding(top = 6.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(page.title), Vita.type.headline.copy(lineBreak = Phrases), Modifier.padding(horizontal = 24.dp).semantics { heading() })
-                    PhonePreferences(page, navigation = { NavigationPreview() }) { edit ->
-                        if (active && position.reviewing) change(position.edit(edit))
+        val room = if (short && !wide) 0.dp else sceneRoom
+        val frame = Modifier.widthIn(max = if (wide) 960.dp else 560.dp).fillMaxSize().padding(top = room)
+        @Composable fun controls() = StepHeader(position, { back() }) { if (active) change(position.review()) }
+        @Composable fun next() = Button(
+            stringResource(action),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp)
+                .onGloballyPositioned { rect[0] = it.boundsInRoot() },
+            enabled = active,
+        ) { if (position.reviewing) finish(rect[0]) else change(position.next()) }
+        @Composable fun choices(modifier: Modifier) = StepChoices(position.section, wide, short && !wide, modifier) {
+            if (active && position.reviewing) change(position.edit(it))
+        }
+        // Keep the entire height available for the controls on a phone turned sideways.
+        if (wide) {
+            Row(frame.padding(horizontal = 12.dp)) {
+                Column(Modifier.weight(0.39f)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        controls()
+                        AnimatedContent(
+                            position.section, transitionSpec = { fadeIn(Springs.settle()).togetherWith(fadeOut(Springs.quick())) },
+                            label = "preference title",
+                        ) { page -> StepTitle(page) }
                     }
+                    next()
                 }
+                choices(Modifier.weight(0.61f))
             }
-            val action = when {
-                position.reviewing -> if (replay) R.string.first_review_notifications else R.string.first_connect
-                position.editing -> SettingsR.string.settings_done
-                section == PhoneSection.Helpers -> R.string.first_review_short
-                else -> CoreR.string.core_tour_next
+        } else {
+            // In a split window the buttons scroll too, so no combination of text size and insets traps the user.
+            val scroll = rememberScrollState()
+            LaunchedEffect(position.section) { scroll.scrollTo(0) }
+            Column(if (short) frame.background(Vita.colors.ground).verticalScroll(scroll) else frame) {
+                controls()
+                choices(if (short) Modifier else Modifier.weight(1f))
+                next()
             }
-            Button(
-                stringResource(action),
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (roomy) 20.dp else 8.dp)
-                    .onGloballyPositioned { rect[0] = it.boundsInRoot() },
-                enabled = active,
-            ) {
-                if (position.reviewing) finish(rect[0]) else change(position.next())
+        }
+    }
+}
+
+@Composable
+private fun StepHeader(position: SetupPosition, back: () -> Unit, review: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = back)
+        if (!position.reviewing) {
+            Progress(position.section.ordinal + 1, Modifier.weight(1f))
+            if (!position.editing && position.section != PhoneSection.Helpers) {
+                Box(
+                    Modifier.heightIn(min = 48.dp).widthIn(max = 144.dp).press { review() }.padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(stringResource(R.string.first_review_short), Vita.type.label) }
             }
+        }
+    }
+}
+
+@Composable
+private fun StepTitle(section: PhoneSection) =
+    Text(stringResource(section.title), Vita.type.headline.copy(lineBreak = Phrases), Modifier.padding(horizontal = 24.dp).semantics { heading() })
+
+@Composable
+private fun StepChoices(
+    section: PhoneSection, wide: Boolean, scrollsTogether: Boolean, modifier: Modifier, edit: (PhoneSection) -> Unit,
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    AnimatedContent(
+        section, modifier = modifier.fillMaxWidth().clipToBounds(), label = "preferences",
+        transitionSpec = {
+            val direction = if ((targetState.ordinal > initialState.ordinal) != rtl) 1 else -1
+            (fadeIn(Springs.settle()) + slideInHorizontally(Springs.passage()) { direction * it / 7 })
+                .togetherWith(fadeOut(Springs.quick()) + slideOutHorizontally(Springs.spatial()) { -direction * it / 9 })
+                .using(null)
+        },
+    ) { page ->
+        val scroll = rememberScrollState()
+        val inner = if (scrollsTogether) Modifier else Modifier.fillMaxSize().softEnds(Vita.colors.ground, scroll).verticalScroll(scroll)
+        val title = stringResource(page.title)
+        val shown = if (page == section) Modifier.semantics { paneTitle = title } else Modifier.clearAndSetSemantics { }
+        Box {
+            Column(inner.then(shown).padding(top = 6.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!wide) StepTitle(page)
+                PhonePreferences(page, navigation = { NavigationPreview() }, edit = edit)
+            }
+            if (page != section) Box(Modifier.matchParentSize().takesTouches())
         }
     }
 }
@@ -159,6 +197,7 @@ private fun NavigationPreview() {
 private fun Progress(position: Int, modifier: Modifier) {
     val total = PhoneSection.Review.ordinal
     val colors = Vita.colors
+    val accent = Vita.light.body
     val at by animateFloatAsState(position.toFloat(), Springs.settle(), label = "setup progress")
     Row(modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(CoreR.string.core_tour_count, position, total), Vita.type.small, color = colors.muted)
@@ -173,7 +212,7 @@ private fun Progress(position: Int, modifier: Modifier) {
                 fun end(part: Float) = Offset(x(start + part * (track - size.height)), center.y)
                 drawLine(colors.lifted, from, end(1f), size.height, StrokeCap.Round)
                 val fraction = (at - index).coerceIn(0f, 1f)
-                if (fraction > 0f) drawLine(colors.mint, from, end(fraction), size.height, StrokeCap.Round)
+                if (fraction > 0f) drawLine(accent, from, end(fraction), size.height, StrokeCap.Round)
             }
         }
     }

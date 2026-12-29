@@ -168,12 +168,40 @@ private fun Places(apart: Boolean, place: WavePlace, onApart: (Boolean) -> Unit,
     Reveal(apart) { Segments(WavePlace.entries.map { stringResource(it.title) }, place.ordinal, Modifier.padding(top = 8.dp)) { onPlace(WavePlace.entries[it]) } }
 }
 
+/** A small palette for setup. Always include a returning user's own colors in the same position. */
+@Composable
+internal fun PhoneWave() {
+    val prefs = LocalGraph.current.prefs
+    val waves by prefs.state(WavePrefs.waves)
+    val rate by prefs.state(WavePrefs.rate)
+    val choice = waves.at(WavePlace.Home)
+    val options = remember {
+        val first = listOf(WaveSet.Mako, WaveSet.Tide, WaveSet.Orchid, WaveSet.Rose, WaveSet.Ember)
+        first + if (choice.set in first) WaveSet.Prism else choice.set
+    }
+    val open = openSettings()
+    val title = if (waves.apart) R.string.settings_wave_home else R.string.settings_page_wave
+    Sets(
+        choice, waves.byDay, previewing(waves, WavePlace.Home, rate), title = stringResource(title),
+        colors = if (choice.set in options) options else options.dropLast(1) + choice.set,
+    ) { set ->
+        val latest = prefs[WavePrefs.waves]
+        prefs[WavePrefs.waves] = latest.with(WavePlace.Home, latest.at(WavePlace.Home).copy(set = set)).copy(byDay = false)
+    }
+    OpenRow(stringResource(R.string.phone_all_waves), if (waves.byDay) stringResource(R.string.settings_wave_day) else null) {
+        open(SettingsPages.Wave, null, it)
+    }
+}
+
 /** Every set as it looks, three to a row. The chosen one flows. */
 @Composable
-private fun Sets(choice: WaveChoice, byDay: Boolean, moving: Boolean, modifier: Modifier = Modifier.spot(Spot.Wave), title: String? = stringResource(R.string.settings_wave_colors), onChoose: (WaveSet) -> Unit) {
+private fun Sets(
+    choice: WaveChoice, byDay: Boolean, moving: Boolean, modifier: Modifier = Modifier.spot(Spot.Wave),
+    title: String? = stringResource(R.string.settings_wave_colors), colors: List<WaveSet> = WaveSet.entries, onChoose: (WaveSet) -> Unit,
+) {
     val context = LocalContext.current
     val dark = Vita.colors.dark
-    Tiles(title, WaveSet.entries, if (byDay) null else choice.set, { stringResource(it.title) }, modifier, { onChoose(it) }) { set, on ->
+    Tiles(title, colors, if (byDay) null else choice.set, { stringResource(it.title) }, modifier, { onChoose(it) }) { set, on ->
         val look = remember(set, dark, choice.own) { waveLook(context, WaveChoice(set, choice.own), dark) }
         // Each at another moment of its way, or they would all be the same picture.
         val moment = 5f + set.ordinal * 11.3f

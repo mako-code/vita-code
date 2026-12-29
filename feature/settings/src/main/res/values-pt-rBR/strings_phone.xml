@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%1$d de %2$d ativados</string>
     <string name="phone_enter_send">Enter para enviar</string>
     <string name="phone_enter_break">Enter para pular linha</string>
+    <string name="phone_style">Onda e mascote</string>
+    <string name="phone_all_waves">Todas as cores e animações</string>
+    <string name="phone_all_pets">Todas as mascotes e comemorações</string>
+    <string name="phone_no_pet">Sem mascote</string>
 </resources>

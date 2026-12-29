@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%2$d 件中 %1$d 件が有効</string>
     <string name="phone_enter_send">Enter で送信</string>
     <string name="phone_enter_break">Enter で改行</string>
+    <string name="phone_style">ウェーブとペット</string>
+    <string name="phone_all_waves">すべての色と動きの設定</string>
+    <string name="phone_all_pets">すべてのペットとお祝い</string>
+    <string name="phone_no_pet">ペットなし</string>
 </resources>

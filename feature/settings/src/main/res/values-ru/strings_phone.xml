@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">Включено %1$d из %2$d</string>
     <string name="phone_enter_send">Enter отправляет</string>
     <string name="phone_enter_break">Enter переносит строку</string>
+    <string name="phone_style">Волна и питомец</string>
+    <string name="phone_all_waves">Все цвета и настройки анимации</string>
+    <string name="phone_all_pets">Все питомцы и праздники</string>
+    <string name="phone_no_pet">Без питомца</string>
 </resources>

@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">已启用 %1$d 项，共 %2$d 项</string>
     <string name="phone_enter_send">回车发送</string>
     <string name="phone_enter_break">回车换行</string>
+    <string name="phone_style">波形和宠物</string>
+    <string name="phone_all_waves">所有颜色和动效设置</string>
+    <string name="phone_all_pets">所有宠物和庆祝效果</string>
+    <string name="phone_no_pet">无宠物</string>
 </resources>

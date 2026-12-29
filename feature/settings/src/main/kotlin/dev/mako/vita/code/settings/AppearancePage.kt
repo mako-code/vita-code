@@ -108,7 +108,7 @@ internal fun PhoneAppearance() {
     val pulled = remember { Pulled() }
     Follow(pulled) {
         Rows { LanguageRow() }
-        Rows { Look(pulled) }
+        Rows { Look(pulled, includeExtras = false) }
         Rows {
             Unfolding(stringResource(R.string.settings_text), null, stringResource(R.string.settings_code_and_terminal)) {
                 Sizes(Reading.entries)
@@ -248,7 +248,7 @@ private fun Sample(about: Reading, look: Appearance, size: Float) {
 
 /** Both looks as small pictures of Home, to be touched, and the grays the app is made of. */
 @Composable
-private fun Look(pulled: Pulled) {
+private fun Look(pulled: Pulled, includeExtras: Boolean = true) {
     val prefs = LocalGraph.current.prefs
     val context = LocalContext.current
     val mode by prefs.state(AppearancePrefs.mode)
@@ -272,6 +272,7 @@ private fun Look(pulled: Pulled) {
             prefs[AppearancePrefs.darkTint] = it
         }
     }
+    if (!includeExtras) return
     val open = openSettings()
     val waves by prefs.state(WavePrefs.waves)
     OpenRow(stringResource(R.string.settings_page_wave), stringResource(if (waves.apart) R.string.settings_wave_apart else if (waves.byDay) R.string.settings_wave_day else waves.all.set.title)) { open(SettingsPages.Wave, null, it) }

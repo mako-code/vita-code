@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%1$d sur %2$d activés</string>
     <string name="phone_enter_send">Entrée pour envoyer</string>
     <string name="phone_enter_break">Entrée pour aller à la ligne</string>
+    <string name="phone_style">Vague et compagnon</string>
+    <string name="phone_all_waves">Couleurs et animations de la vague</string>
+    <string name="phone_all_pets">Tous les compagnons et célébrations</string>
+    <string name="phone_no_pet">Aucun compagnon</string>
 </resources>

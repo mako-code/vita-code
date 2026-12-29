@@ -145,9 +145,9 @@ abstract class FirstPictures {
             fun shot(name: String) { if (mirrored && activity.window.decorView.layoutDirection != View.LAYOUT_DIRECTION_RTL) { activity.window.decorView.layoutDirection = View.LAYOUT_DIRECTION_RTL; turn(400) }; this@with.shot(name) }
             until("the first page") { hears(word(R.string.first_look)) }; turn(900); shot("$name-1-first")
             tap(word(R.string.first_setup), wait = 900)
-            repeat(5) { step ->
+            repeat(6) { step ->
                 shot("$name-preferences-${step + 1}")
-                tap(word(if (step == 4) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
+                tap(word(if (step == 5) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
             }
             shot("$name-review")
             tap(word(R.string.first_connect), wait = 1_800); shot("$name-2-connect")

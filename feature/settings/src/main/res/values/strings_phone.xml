@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%1$d of %2$d enabled</string>
     <string name="phone_enter_send">Enter to send</string>
     <string name="phone_enter_break">Enter for a new line</string>
+    <string name="phone_style">Wave and pet</string>
+    <string name="phone_all_waves">All colors and motion settings</string>
+    <string name="phone_all_pets">All pets and celebrations</string>
+    <string name="phone_no_pet">No pet</string>
 </resources>

@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%1$d av %2$d på</string>
     <string name="phone_enter_send">Retur skickar</string>
     <string name="phone_enter_break">Retur ger ny rad</string>
+    <string name="phone_style">Våg och husdjur</string>
+    <string name="phone_all_waves">Alla färger och rörelseinställningar</string>
+    <string name="phone_all_pets">Alla husdjur och firanden</string>
+    <string name="phone_no_pet">Inget husdjur</string>
 </resources>

@@ -15,4 +15,8 @@
     <string name="phone_helpers_count">%1$d von %2$d aktiv</string>
     <string name="phone_enter_send">Eingabe sendet</string>
     <string name="phone_enter_break">Eingabe für neue Zeile</string>
+    <string name="phone_style">Welle und Haustier</string>
+    <string name="phone_all_waves">Alle Farben und Animationen</string>
+    <string name="phone_all_pets">Alle Haustiere und Feiern</string>
+    <string name="phone_no_pet">Kein Haustier</string>
 </resources>

@@ -14,11 +14,17 @@ import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.ReturnKey
 import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.data.WritingHelp
+import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.kit.Rows
 import dev.mako.vita.code.ui.kit.ToggleRow
+import dev.mako.vita.code.ui.play.PlayPrefs
+import dev.mako.vita.code.ui.sign.TilePrefs
 import dev.mako.vita.code.ui.theme.AppearancePrefs
+import dev.mako.vita.code.ui.theme.WavePlace
+import dev.mako.vita.code.ui.theme.WavePrefs
 import dev.mako.vita.code.ui.theme.Vita
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -26,6 +32,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class PhoneSection(@StringRes val title: Int) {
     @SerialName("appearance") Appearance(R.string.settings_page_appearance),
+    @SerialName("style") Style(R.string.phone_style),
     @SerialName("home") Home(R.string.settings_wave_home),
     @SerialName("chat") Chat(R.string.settings_page_chat),
     @SerialName("writing") Writing(R.string.settings_chat_helpers),
@@ -41,6 +48,10 @@ fun PhonePreferences(section: PhoneSection, navigation: @Composable () -> Unit, 
             Intro(R.string.phone_local)
             PhoneAppearance()
         }
+        PhoneSection.Style -> {
+            Rows { PhoneWave() }
+            Rows { PhonePet() }
+        }
         PhoneSection.Home -> HomeChoices(navigation)
         PhoneSection.Chat -> ChatChoices()
         PhoneSection.Writing -> WritingChoices()
@@ -55,10 +66,12 @@ private fun Intro(@StringRes text: Int) =
 
 @Composable
 private fun HomeChoices(navigation: @Composable () -> Unit) {
-    val byProject by LocalGraph.current.prefs.state(DevicePrefs.groupByProject)
+    val prefs = LocalGraph.current.prefs
+    val byProject by prefs.state(DevicePrefs.groupByProject)
+    val tile by prefs.state(TilePrefs.show)
     Rows {
         Setting(Spot.Order)
-        Setting(Spot.ByProject)
+        Setting(Spot.ByProject, stringResource(R.string.settings_experiment) + ". " + stringResource(R.string.settings_labs_by_project_detail))
         Reveal(byProject) {
             Column {
                 Setting(Spot.GroupTint)
@@ -72,6 +85,7 @@ private fun HomeChoices(navigation: @Composable () -> Unit) {
     }
     Rows {
         Unfolding(stringResource(R.string.settings_swipes), null, null) { SwipeChoices() }
+        Unfolding(stringResource(R.string.settings_tile), stringResource(tile.title), null) { TileChoices() }
         Setting(Spot.TilePictures)
     }
 }
@@ -168,6 +182,8 @@ private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
     val prefs = LocalGraph.current.prefs
     val language by prefs.state(DevicePrefs.language)
     val mode by prefs.state(AppearancePrefs.mode)
+    val waves by prefs.state(WavePrefs.waves)
+    val pet by prefs.state(PlayPrefs.pet)
     val byTime by prefs.state(DevicePrefs.workingSection)
     val byProject by prefs.state(DevicePrefs.groupByProject)
     val bubbles by prefs.state(DevicePrefs.chatBubbles)
@@ -179,8 +195,15 @@ private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
     Rows {
         fun words(first: String, second: String) = "$first · $second"
         @Composable fun selection(section: PhoneSection, note: String) =
-            OpenRow(stringResource(section.title), note = note) { edit(section) }
+            OpenRow(
+                stringResource(section.title), note = note,
+                trailing = { Icon(Icons.Next, size = 18.dp, color = Vita.colors.muted) },
+            ) { edit(section) }
         selection(PhoneSection.Appearance, words(languageName(language), stringResource(mode.title)))
+        selection(PhoneSection.Style, words(
+            stringResource(if (waves.byDay) R.string.settings_wave_day else waves.at(WavePlace.Home).set.title),
+            pet?.title ?: stringResource(R.string.phone_no_pet),
+        ))
         selection(PhoneSection.Home, stringResource(when {
             byProject -> R.string.settings_labs_by_project
             byTime -> R.string.settings_order_new
