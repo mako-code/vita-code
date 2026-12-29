@@ -1,8 +1,11 @@
 package dev.mako.vita.code
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.Service
+import android.os.Build
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import androidx.compose.ui.unit.DpSize
@@ -29,7 +32,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -162,6 +167,53 @@ class BackgroundTest {
             assertEquals(false, shadowOf(again.get()).isStoppedBySelf)
             again.destroy()
             end()
+        }
+    }
+
+    @Test
+    fun `returning after lifting a restriction restores foreground status`() = restoreForeground()
+
+    @Test
+    @Config(sdk = [32])
+    fun `an untyped service can recover foreground status on Android 12`() = restoreForeground()
+
+    private fun restoreForeground() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            graph.prefs[AlertPrefs.keep] = Keep.Always
+            join(mac)
+            until("it is asked for") { asksForService() }
+            val controller = org.robolectric.Robolectric.buildService(WatchService::class.java).create()
+            val service = controller.get()
+            val manager = shadowOf(app.getSystemService(ActivityManager::class.java))
+            val state = shadowOf(service)
+            try {
+                service.onStartCommand(android.content.Intent(), 0, 1)
+                until("it holds the line") { app.watch.serving.value }
+                leave()
+                // Android can demote a running service without calling onDestroy. Robolectric
+                // removes the notification but keeps the old type until we clear it here.
+                manager.setBackgroundRestricted(true)
+                service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                if (Build.VERSION.SDK_INT >= 34) {
+                    org.robolectric.util.ReflectionHelpers.setField(state, "foregroundServiceType", 0)
+                }
+                come()
+                assertFalse("a restriction must be respected", state.isLastForegroundNotificationAttached)
+                leave()
+                manager.setBackgroundRestricted(false)
+                come()
+                until("the existing service is in the foreground again", 5_000) { state.isLastForegroundNotificationAttached }
+                // A healthy service must not be restarted on every app switch.
+                val previous = state.lastForegroundNotification
+                leave()
+                come()
+                assertSame("the active notification stayed in place", previous, state.lastForegroundNotification)
+            } finally {
+                manager.setBackgroundRestricted(false)
+                controller.destroy()
+                end()
+            }
         }
     }
 

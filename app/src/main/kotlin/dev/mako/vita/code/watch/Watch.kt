@@ -120,6 +120,11 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
     private val front = MutableStateFlow(Front(false))
     private val userPresent = CompletableDeferred<Unit>()
 
+    /** Collected only for the lifetime of a service that is already holding the connection. */
+    internal suspend fun onReturn(check: () -> Unit) {
+        front.drop(1).collect { if (it.there) check() }
+    }
+
     var inFront: Boolean
         get() = front.value.there
         set(value) {

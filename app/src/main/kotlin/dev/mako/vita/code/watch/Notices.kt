@@ -265,6 +265,14 @@ class Notices(
         if (mayPost) manager.notify(OngoingId, ongoing(state))
     }
 
+    // On Android 12 and 13 this service has no type to query. Check the system flag
+    // on its notification. Leave the service alone if the system cannot tell us.
+    internal fun hasForegroundNotification(): Boolean = runCatching {
+        manager.activeNotifications.any {
+            it.id == OngoingId && it.tag == null && it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+        }
+    }.getOrDefault(true)
+
     fun clearOngoing() = manager.cancel(OngoingId)
 
     fun ongoing(state: OngoingState): Notification {
