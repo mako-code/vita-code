@@ -12,7 +12,7 @@ internal fun Shell.withSideChatNews(): Shell {
     val news = HashMap(threads)
     for (chat in chats) {
         news[chat.id] = chat.copy(lineage = chat.lineage.copy(sideChat = false), pendingRuntimeRequest = null, pendingBackgroundTasks = chat.pendingBackgroundTasks.map { it.copy(needsUserAction = false) })
-        if (chat.pendingRuntimeRequest != null) news["${chat.id} asks"] = chat.copy(lineage = chat.lineage.copy(sideChat = false, relationshipToParent = "subagent", rootThreadId = chat.lineage.parentThreadId))
+        if (chat.pendingRuntimeRequest != null || chat.pendingBackgroundTasks.any { it.needsUserAction }) news["${chat.id} asks"] = chat.copy(lineage = chat.lineage.copy(sideChat = false, relationshipToParent = "subagent", rootThreadId = chat.lineage.parentThreadId))
     }
     return copy(threads = news)
 }

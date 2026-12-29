@@ -127,4 +127,14 @@ class HeldAlertsTest {
         held.inFront(false); clock.pass(4_000)
         assertEquals(listOf("q1", "q2"), told)
     }
+
+    @Test
+    fun `what a removed computer asked is told to nobody`() {
+        held.inFront(true)
+        held.hold(one, "q1"); held.hold("other" to "one", "q2")
+        held.forget("mac")
+        held.inFront(false)
+        clock.pass(4_000)
+        assertEquals(listOf("q2"), told)
+    }
 }

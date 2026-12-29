@@ -3,6 +3,9 @@ package dev.mako.vita.code.connect
 import android.content.res.Resources
 import dev.mako.vita.code.data.pref
 import dev.mako.vita.code.data.ThreadAlerts
+import dev.mako.vita.protocol.BackgroundTask
+import dev.mako.vita.protocol.ChildRequest
+import dev.mako.vita.protocol.PendingRequest
 import dev.mako.vita.protocol.threadKey
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadShell
@@ -58,14 +61,35 @@ enum class Phase(val priority: Int) {
     val finished: Boolean get() = this == Completed || this == Failed
 }
 
+/** What a thread wants of the user. A task it left running, such as a sign-in, can ask without a [request]. */
+private class Ask(val phase: Phase, val id: String, val at: Long?, val request: PendingRequest? = null)
+
+private fun ThreadShell.requestAsk(): Ask? = pendingRuntimeRequest?.takeIf { it.kind != "auth_refresh" }?.let {
+    Ask(if (it.kind == "user_input") Phase.Input else Phase.Approval, it.id, it.createdAt, it)
+}
+
+/** The task that has waited longest, whatever order the computer names them in. */
+private fun ThreadShell.taskAsk(): Ask? {
+    if (pendingBackgroundTasks.isEmpty()) return null
+    val task = pendingBackgroundTasks.asSequence().filter { it.needsUserAction }
+        .minWithOrNull(compareBy<BackgroundTask>({ it.needsUserActionAt ?: Long.MAX_VALUE }, { it.taskId }))
+        ?: return null
+    return Ask(Phase.Input, "task/${task.taskId}", task.needsUserActionAt)
+}
+
+private fun ThreadShell.ownAsk(): Ask? = requestAsk() ?: taskAsk()
+
+/** The same of a child. Its request no longer counts when nobody waits for the answer, but a task of it still can. */
+private fun ThreadShell.childAsk(): Ask? = when (subagentAsk()) {
+    null -> null
+    ChildRequest.Approval, ChildRequest.Input -> requestAsk()
+    ChildRequest.UserOnlyInput -> requestAsk()?.takeIf { it.request?.userOnly == true } ?: taskAsk()
+}
+
 /** What an agent is doing, for alerts. Null when there is nothing to tell. With [mainSession] what it has started and still runs does not count. */
 fun phaseOf(thread: ThreadShell, child: ThreadShell? = null, mainSession: Boolean = false): Phase? {
-    val pending = thread.pendingRuntimeRequest
-    if (pending?.kind == "user_input") return Phase.Input
-    if (pending != null && pending.kind != "auth_refresh") return Phase.Approval
-    if (thread.pendingBackgroundTasks.any { it.needsUserAction }) return Phase.Input
     // A parent can finish its own turn while an agent it started waits for the user.
-    child?.pendingRuntimeRequest?.let { return if (it.kind == "user_input") Phase.Input else Phase.Approval }
+    (thread.ownAsk() ?: child?.childAsk())?.let { return it.phase }
     return when (thread.activityRunStatus ?: thread.status) {
         "preparing", "starting" -> Phase.Starting
         "running", "waiting" -> Phase.Running
@@ -86,6 +110,8 @@ data class Alert(
     val requestId: String? = null,
     /** The thread that holds the request, which can be an agent this thread started. */
     val requestThreadId: String = threadId,
+    /** Tells one question from the next, also where a task asks and there is no request to answer. */
+    val asks: String? = requestId,
 ) {
     /** Push wakes the same watcher. A child's question belongs to the thread shown in the alert. */
     fun allowed(settings: Map<String, ThreadAlerts>) =
@@ -102,8 +128,11 @@ sealed interface AlertChange {
 /** What an alert says that was posted before the app was ended and still stands. */
 data class StandingAlert(val threadId: String, val phase: Phase, val requestId: String?, val at: Long)
 
-/** With [helped] the turn itself is over and only what it has started still runs. */
-private data class Seen(val phase: Phase?, val requestId: String?, val finishedAt: Long?, val visitedAt: Long?, val helped: Boolean = false)
+/**
+ * With [helped] the turn itself is over and only what it has started still runs. [over] is the end of the turn that was
+ * already seen as done, which stays so while something else is asked in between.
+ */
+private data class Seen(val phase: Phase?, val requestId: String?, val finishedAt: Long?, val visitedAt: Long?, val helped: Boolean = false, val over: Long? = null)
 
 /**
  * Turns thread lists into alerts. Only a change is news: what was already so when a machine was first
@@ -122,6 +151,9 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
     /** When the last turn of each thread ended and what it asks, as far as T3 Code tells of that by itself. */
     private val marks = HashMap<String, Map<String, Pair<Long?, String?>>>()
     private val moved = HashSet<String>()
+
+    /** When each computer's list was last read. */
+    private val heard = HashMap<String, Long>()
     val shown: List<String> get() = shownIds.toList()
     val untold: List<String> get() = synchronized(untoldIds) { untoldIds.toList() }
 
@@ -132,6 +164,8 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
         saved.remove(environmentId)
         before.remove(environmentId)
         marks.remove(environmentId)
+        heard.remove(environmentId)
+        moved -= environmentId
     }
 
     /**
@@ -169,18 +203,26 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
             val seen = seenOf(thread, child, mainSession)
             val phase = seen.phase
             val holder = holderOf(thread, child)
-            val request = holder.pendingRuntimeRequest?.takeIf { phase?.needsUser == true }
-            next[thread.id] = seen
+            val ask = askOf(thread, child)
+            val request = ask?.request
+            val earlier = previous?.get(thread.id)
             val stood = left[thread.id]
-            val since = kept != null && changed(kept.threads[thread.id]?.let { seenOf(it, keptChildren[it.id], mainSession) }, seen, now)
+            val keptSeen = kept?.threads?.get(thread.id)?.let { seenOf(it, keptChildren[it.id], mainSession) }
+            next[thread.id] = seen.copy(over = if (phase?.finished == true) seen.finishedAt else earlier?.over ?: keptSeen?.finishedAt?.takeIf { keptSeen.phase?.finished == true })
+            val since = kept != null && changed(keptSeen, seen, now)
             // Whether this phone itself knows that there is something new, without anybody having said so.
             val known = stood != null || since || late.any { it.startsWith("$environmentId/${thread.id}/") }
-            val old = previous?.get(thread.id) ?: stood?.let { Seen(it.phase, it.requestId, it.at.takeIf { seen.finishedAt != null }, thread.lastVisitedAt?.takeIf { read -> read < it.at }) } ?: Seen(null, null, null, null).takeIf { previous == null && (newsSince != null || known) }
+            // An alert of an earlier version did not say which task asked.
+            val old = earlier ?: stood?.let { Seen(it.phase, it.requestId ?: seen.requestId.takeIf { _ -> it.phase == Phase.Input && phase == Phase.Input }, it.at.takeIf { seen.finishedAt != null }, thread.lastVisitedAt?.takeIf { read -> read < it.at }) } ?: keptSeen?.takeIf { since && it.helped } ?: Seen(null, null, null, null).takeIf { previous == null && (newsSince != null || known) }
             if (old != null && settled(old, seen)) changes += AlertChange.Clear(environmentId, thread.id)
             if (previous == null && newsSince == null && !known || phase == null || phase.needsUser && !whenNeeded) continue
             val at = when {
-                phase.needsUser -> if (old != null && old.phase?.needsUser == true && old.requestId == seen.requestId) continue else request?.createdAt ?: now
-                !phase.finished || old == null || old.phase?.finished == true && old.finishedAt == seen.finishedAt -> continue
+                phase.needsUser -> if (old != null && old.phase?.needsUser == true && old.requestId == seen.requestId) continue else ask?.at ?: now
+                !phase.finished -> continue
+                // It began and ended between two lists. One that ended before the last of them only came back, as from the archive.
+                old == null -> if ((seen.finishedAt ?: 0) > (heard[environmentId] ?: Long.MAX_VALUE) && !(phase == Phase.Completed && (onlyWhenNeeded || thread.latestRunQuiet))) seen.finishedAt!! else continue
+                // Its end was known before something else was asked, and that was answered since.
+                old.over != null && old.over == seen.finishedAt || old.phase?.finished == true && old.finishedAt == seen.finishedAt -> continue
                 phase == Phase.Completed && (onlyWhenNeeded || thread.latestRunQuiet) -> continue
                 else -> thread.latestRunCompletedAt ?: now
             }
@@ -188,9 +230,9 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
             // Whoever read a turn while its helpers still ran, and not since, has not read that all of it is over.
             val unread = (thread.lastVisitedAt ?: 0) < at || old?.helped == true && old.finishedAt == seen.finishedAt && old.visitedAt == seen.visitedAt
             val announced = newsSince != null && at >= newsSince
-            if (phase.finished && now - at > FreshMs && !(unread && (announced || now - at <= AwayMs))) continue
-            if (previous == null && (!known && at < newsSince!! || phase.finished && (thread.lastVisitedAt ?: 0) >= at)) continue
-            val id = "$environmentId/${thread.id}/$phase/${request?.id ?: at}"
+            if (phase.finished && (!unread || !announced && now - at > AwayMs)) continue
+            if (previous == null && !known && at < newsSince!!) continue
+            val id = "$environmentId/${thread.id}/$phase/${request?.id ?: ask?.let { "${it.id}/$at" } ?: at}"
             if (id in shownIds) {
                 if (id !in late) continue
             } else {
@@ -202,13 +244,14 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
                 while (untoldIds.size > RememberedIds) untoldIds.remove(untoldIds.first())
             }
             changes += AlertChange.Post(
-                Alert(id, environmentId, thread.id, phase, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), at, request?.id, holder.id),
+                Alert(id, environmentId, thread.id, phase, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), at, request?.id, holder.id, ask?.id),
             )
         }
         // What was answered or read since needs no telling any more.
         if (late.isNotEmpty()) (late - changes.mapNotNull { (it as? AlertChange.Post)?.alert?.id }.toSet()).forEach(::told)
         (previous ?: left).keys.filter { it !in next }.forEach { changes += AlertChange.Clear(environmentId, it) }
         before[environmentId] = next
+        heard[environmentId] = now
         val told = shell.threads.values.filter { it.lineage.relationshipToParent != "subagent" }
         val marked = told.associate { it.id to (it.latestRunCompletedAt to it.pendingRuntimeRequest?.takeIf { asked -> asked.kind != "auth_refresh" }?.id) }
         val earlier = marks.put(environmentId, marked)
@@ -218,26 +261,29 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
         return changes
     }
 
-    private fun holderOf(thread: ThreadShell, child: ThreadShell?) = if (thread.pendingRuntimeRequest != null || child == null) thread else child
+    private fun holderOf(thread: ThreadShell, child: ThreadShell?) = if (thread.ownAsk() != null || child?.childAsk() == null) thread else child
+
+    private fun askOf(thread: ThreadShell, child: ThreadShell?) = thread.ownAsk() ?: child?.childAsk()
 
     private fun seenOf(thread: ThreadShell, child: ThreadShell?, mainSession: Boolean): Seen {
         val phase = phaseOf(thread, child, mainSession)
-        val request = holderOf(thread, child).pendingRuntimeRequest?.takeIf { phase?.needsUser == true }
-        return Seen(phase, request?.id, thread.latestRunCompletedAt, thread.lastVisitedAt, helped = phase == Phase.Running && (thread.activityRunStatus ?: thread.status) == "completed")
+        return Seen(phase, askOf(thread, child)?.id, thread.latestRunCompletedAt, thread.lastVisitedAt, helped = phase == Phase.Running && (thread.activityRunStatus ?: thread.status) == "completed")
     }
 
     /** Whether [seen] is news to somebody who has only the list from before a restart, where the thread was as [kept] says. */
     private fun changed(kept: Seen?, seen: Seen, now: Long): Boolean = when {
         seen.phase?.needsUser == true -> kept?.phase?.needsUser != true || kept.requestId != seen.requestId
         // An agent that waits for the user stays blocked however long that takes. What ended long ago is history.
-        seen.phase?.finished == true -> kept?.phase?.finished == false && seen.finishedAt != null && now - seen.finishedAt <= FreshMs
+        seen.phase?.finished == true -> kept?.phase?.finished == false && seen.finishedAt != null &&
+            // Its helpers were still at work, however long ago the turn itself ended.
+            now - seen.finishedAt <= if (kept.helped && kept.finishedAt == seen.finishedAt) AwayMs else FreshMs
         else -> false
     }
 
     private fun settled(old: Seen, now: Seen): Boolean =
         (old.phase?.needsUser == true && (now.phase?.needsUser != true || now.requestId != old.requestId)) ||
             // Read on another device, or a new turn began.
-            (old.phase?.finished == true && (now.phase != old.phase || now.visitedAt != old.visitedAt))
+            (old.phase?.finished == true && (now.phase != old.phase || now.visitedAt != old.visitedAt && (now.visitedAt ?: 0) >= (now.finishedAt ?: 0)))
 
     private companion object {
         const val RememberedIds = 64
@@ -249,9 +295,9 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
 }
 
 private fun childRequests(shell: Shell): Map<String, ThreadShell> {
-    val waiting = shell.threads.values.filter { it.lineage.relationshipToParent == "subagent" && it.pendingRuntimeRequest != null && it.subagentAsk() != null }
+    val waiting = shell.threads.values.filter { it.lineage.relationshipToParent == "subagent" && it.childAsk() != null }
     if (waiting.isEmpty()) return emptyMap()
-    return waiting.sortedByDescending { it.pendingRuntimeRequest!!.createdAt }.associateBy { it.lineage.rootThreadId ?: it.lineage.parentThreadId.orEmpty() }
+    return waiting.sortedByDescending { it.childAsk()?.at ?: Long.MAX_VALUE }.associateBy { it.lineage.rootThreadId ?: it.lineage.parentThreadId.orEmpty() }
 }
 
 data class ActivityRow(val environmentId: String, val threadId: String, val title: String, val project: String, val phase: Phase, val since: Long?, val runId: String? = null)

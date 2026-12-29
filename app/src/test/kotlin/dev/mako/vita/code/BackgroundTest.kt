@@ -504,4 +504,74 @@ class BackgroundTest {
             end()
         }
     }
+
+    @Test
+    fun `a late confirmation of a reply never covers the end of the turn it began`() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            val now = System.currentTimeMillis() / 1_000 * 1_000
+            mac.turn("a", "running", now - 60_000, null)
+            join(mac)
+            leave()
+            mac.turn("a", "completed", now, "The second turn.")
+            until("its end") { alert("a")?.said == "The second turn." }
+            fun replied(to: Long, line: String, failed: Boolean) =
+                Notices(app, graph).answered(Answer(mac.id, "a", "a", "", "Task a", "Before", finishedAt = to), line, failed)
+            replied(now - 30_000, "You: Go on", failed = false)
+            assertEquals("The second turn.", alert("a")?.said)
+            replied(now - 30_000, "Not sent", failed = true)
+            assertEquals("words that did not get through matter more", "Not sent", alert("a")?.said)
+            end()
+        }
+    }
+
+    @Test
+    fun `a reply to the end that still stands is confirmed in its place`() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            val now = System.currentTimeMillis() / 1_000 * 1_000
+            mac.turn("a", "running", now - 60_000, null)
+            join(mac)
+            leave()
+            mac.turn("a", "completed", now, "Done.")
+            until("its end") { alert("a")?.said == "Done." }
+            Notices(app, graph).answered(Answer(mac.id, "a", "a", "", "Task a", "Done.", finishedAt = now), "You: Go on", failed = false)
+            assertEquals("You: Go on", alert("a")?.said)
+            end()
+        }
+    }
+
+    @Test
+    fun `alerts turned off while the words are read are not shown`() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            mac.asking("a", null)
+            join(mac)
+            leave()
+            mac.asking("a", "q1")
+            until("the request is on its way") { graph.prefs[AlertPrefs.untold].isNotEmpty() }
+            assertNull(alert("a"))
+            graph.prefs[AlertPrefs.alerts] = false
+            until("it is let go") { graph.prefs[AlertPrefs.untold].isEmpty() }
+            mac.asking("a", "q1", mapOf("q1" to "Run npm test?"))
+            turn(1_500)
+            assertNull(alert("a"))
+            end()
+        }
+    }
+
+    @Test
+    fun `a computer that is removed takes its alerts along`() = StandInMac().use { mac ->
+        with(Phone()) {
+            allow()
+            mac.asking("a", null)
+            join(mac)
+            leave()
+            mac.asking("a", "q1", mapOf("q1" to "Run npm test?"))
+            until("the request") { alert("a") != null }
+            wait { graph.environments.remove(mac.id) }
+            until("nothing is left of it") { alert("a") == null }
+            end()
+        }
+    }
 }

@@ -163,7 +163,7 @@ class Notices(
             .setLargeIcon(picture?.small ?: sign)
             .setColor(if (alert.phase.needsUser) Teal else if (alert.phase == Phase.Failed) Rose else Color.TRANSPARENT)
             .setWhen(alert.at).setShowWhen(true)
-            .addExtras(Bundle().apply { putString(Post, post.id); putString(Said, alert.phase.name); putString(Asked, alert.requestId); putLong(At, alert.at) }).setOnlyAlertOnce(again).setSilent(again || graph.quietNow())
+            .addExtras(Bundle().apply { putString(Post, post.id); putString(Said, alert.phase.name); putString(Asked, alert.asks); putLong(At, alert.at) }).setOnlyAlertOnce(again).setSilent(again || graph.quietNow())
             .setCategory(if (alert.phase.needsUser) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
         words.answers.forEach { answer ->
             val request = Answer(alert.environmentId, alert.threadId, alert.requestThreadId, alert.requestId.orEmpty(), alert.title, words.text, answer.questionId, answer.value, answer.decision)
@@ -175,7 +175,7 @@ class Notices(
         }
         if (words.opens != null) builder.addAction(0, words.opens, open(alert.environmentId, alert.threadId))
         if (words.reply != null) {
-            val request = Answer(alert.environmentId, alert.threadId, alert.requestThreadId, alert.requestId.orEmpty(), alert.title, words.text, words.reply.questionId)
+            val request = Answer(alert.environmentId, alert.threadId, alert.requestThreadId, alert.requestId.orEmpty(), alert.title, words.text, words.reply.questionId, finishedAt = alert.at.takeIf { alert.phase.finished })
             builder.addAction(
                 NotificationCompat.Action.Builder(0, text.getString(R.string.app_reply), answerIntent(request, mutable = true))
                     .addRemoteInput(RemoteInput.Builder(ReplyKey).setLabel(words.reply.hint).build())
@@ -236,6 +236,8 @@ class Notices(
             // The agent can ask the next thing before the computer has said that it has this answer. Only words that did not get through matter more.
             val current = standing(answer.environmentId).find { it.threadId == answer.threadId }
             if (answer.action != null && current != null && (!current.phase.finished || answer.finishedAt != current.at)) return
+            // A short turn can be over before its message is known to have arrived. Its end is the news then.
+            if (!failed && answer.requestId.isEmpty() && answer.finishedAt != null && current?.phase?.finished == true && current.at != answer.finishedAt) return
             val next = current != null && current.requestId.orEmpty() != answer.requestId
             if (next && (!failed || answer.requestId.isNotEmpty())) return
             manager.notify(tag(answer.environmentId, answer.threadId), AlertId, notice)
@@ -256,6 +258,11 @@ class Notices(
         // old run retires its alert, but must not take away the receiver’s explanation of a failed action.
         if (fromUpdate && standing().any { it.tag == tag && it.notification.extras.getBoolean(FinishedResult) }) return@synchronized
         manager.cancel(tag, AlertId)
+    }
+
+    /** Takes away all that stands about a computer the user has removed. Nothing in it leads anywhere any more. */
+    fun forget(environmentId: String) = synchronized(Notices) {
+        standing().filter { it.tag.startsWith(tag(environmentId, "")) }.forEach { manager.cancel(it.tag, it.id) }
     }
 
     // The ongoing card
