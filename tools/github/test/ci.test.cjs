@@ -16,6 +16,15 @@ function run(t, job, { cpus = 4, memory = 16e9, exit = 0, script = '' } = {}) {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   mkdirSync(join(dir, 'tools/github'), { recursive: true })
   mkdirSync(join(dir, 'bin'))
+  mkdirSync(join(dir, 'jdk/include'), { recursive: true })
+  writeFileSync(join(dir, 'bin/c++'), `#!/bin/sh
+case "$*" in *feature/live/src/main/cpp/loopback.cpp*) ;; *) exit 2 ;; esac
+while [ "$#" -gt 1 ]; do
+  if [ "$1" = -o ]; then printf 'JNI' > "$2"; exit; fi
+  shift
+done
+exit 2
+`, { mode: 0o755 })
   copyFileSync('tools/github/ci.sh', join(dir, 'tools/github/ci.sh'))
   chmodSync(join(dir, 'tools/github/ci.sh'), 0o755)
   writeFileSync(join(dir, 'gradlew'), `#!/bin/sh\nprintf '%s\\n' "$@"\n${script}\nexit ${exit}\n`, { mode: 0o755 })
@@ -29,10 +38,21 @@ case "$1" in
 esac
 `, { mode: 0o755 })
   const result = spawnSync(join(dir, 'tools/github/ci.sh'), [job], {
-    encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true', PATH: join(dir, 'bin') + ':' + process.env.PATH },
+    encoding: 'utf8', env: {
+      ...process.env, GITHUB_ACTIONS: 'true', PATH: join(dir, 'bin') + ':' + process.env.PATH,
+      JAVA_HOME: join(dir, 'jdk'), VITA_TERMINAL_LIB: '', VITA_LOOPBACK_LIB: '',
+    },
   })
   return { ...result, args: result.stdout.trim().split('\n') }
 }
+
+test('review supplies the host loopback library to Gradle and removes it afterwards', t => {
+  const result = run(t, 'review', { script: 'test -s "$VITA_LOOPBACK_LIB" || exit 1; echo "$VITA_LOOPBACK_LIB"' })
+  assert.equal(result.status, 0, result.stderr)
+  const library = result.args.at(-1)
+  assert.match(library, /loopback\.so$/)
+  assert.ok(!existsSync(library))
+})
 
 // The two events run different matrices. A job in one cannot cover a gap in the other.
 test('CI runs each suite once, with complete partitions for every sharded suite', () => {
