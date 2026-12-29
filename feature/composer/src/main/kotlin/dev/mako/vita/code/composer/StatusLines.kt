@@ -349,6 +349,7 @@ internal fun StatusLines(
     refused: Boolean = false,
     onBackgroundStop: (() -> Unit)? = null,
     onDismissRefusal: () -> Unit = {},
+    needsScreen: Boolean = false,
 ) {
     val colors = Vita.colors
     val queued = control.queue.size
@@ -391,7 +392,10 @@ internal fun StatusLines(
             queued > 0 && control.held -> StatusLine(pluralStringResource(R.plurals.composer_queue_paused_messages_wait, queued, queued), stringResource(R.string.composer_show_2), onAction = onQueue)
         }
         val (unsent, online) = waiting
-        if (unsent > 0 && !online) StatusLine(pluralStringResource(R.plurals.composer_messages_are_sent_once_is_back, unsent, unsent, machine))
+        if (unsent > 0 && !online) StatusLine(
+            if (needsScreen) stringResource(R.string.composer_keep_open, machine)
+            else pluralStringResource(R.plurals.composer_messages_are_sent_once_is_back, unsent, unsent, machine),
+        )
         if (draft.freshSession) StatusLine(stringResource(R.string.composer_your_next_message_starts_a_fresh_session), stringResource(R.string.composer_keep_it), colors.ink) { draft.freshSession = false }
         // It only matters to somebody who writes. Whoever just reads is not asked.
         if (compactTokens != null) {

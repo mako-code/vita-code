@@ -886,6 +886,7 @@ private fun ThreadComposer(connection: EnvironmentConnection, threadId: String, 
                 refused = refusedRun != null && !dismissed,
                 onBackgroundStop = if (canStopBackground && blocked != null) ({ askToStopBackground(blocked) }) else null,
                 onDismissRefusal = { dismissed = true },
+                needsScreen = unseen.any { it.taken == null && !it.backgroundMessage },
             )
         }
 

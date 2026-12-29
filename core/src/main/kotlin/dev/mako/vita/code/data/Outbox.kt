@@ -127,8 +127,14 @@ data class Outgoing(
     /** Where the computer wrote it down, once it has taken it. */
     @Transient val taken: LogPlace? = null,
     @Transient val saving: Boolean = false,
+    @Transient internal val needsScreen: Boolean = false,
 ) {
-    val blocked: Boolean get() = held || saving || returning != null
+    val blocked: Boolean get() = held || saving || returning != null || needsScreen
+
+    /** A background wake can resume ordinary text. No launches, uploads, agent commands or explicit compaction. */
+    val backgroundMessage: Boolean get() = message != null && message.restorable && message.place == null &&
+        message.files.isEmpty() && message.records.isEmpty() && !message.compactFirst &&
+        message.text.isNotBlank() && !message.text.trimStart().startsWith("/")
     val type: String get() = if (message != null) "message.dispatch" else payload["type"].str() ?: method
     val startsThread: Boolean get() = message?.place != null
 }
@@ -194,9 +200,10 @@ class Outbox internal constructor(
     /** A machine as long as it is saved, and the new one when it is added again. */
     private val current: (String) -> Flow<EnvironmentConnection?> = { id -> flow { while (true) { emit(find(id)); delay(1_000) } }.distinctUntilChanged() },
     private val growth: GrowthStore? = null,
+    backgroundStart: Boolean = false,
 ) {
-    constructor(vault: Vault, environments: Environments, scope: CoroutineScope, drafts: Drafts, uploads: Uploads, growth: GrowthStore) :
-        this(VaultOutboxStore(vault), environments::find, scope, drafts, uploads, { id -> environments.connections.map { all -> all?.find { it.id == id } }.distinctUntilChanged() }, growth)
+    constructor(vault: Vault, environments: Environments, scope: CoroutineScope, drafts: Drafts, uploads: Uploads, growth: GrowthStore, backgroundStart: Boolean) :
+        this(VaultOutboxStore(vault), environments::find, scope, drafts, uploads, { id -> environments.connections.map { all -> all?.find { it.id == id } }.distinctUntilChanged() }, growth, backgroundStart)
 
     private val _entries = MutableStateFlow<List<Outgoing>>(emptyList())
     private val _sending = MutableStateFlow<Set<String>>(emptySet())
@@ -208,6 +215,14 @@ class Outbox internal constructor(
 
     /** Messages a server took that its thread has not shown yet. */
     val delivered: StateFlow<List<Outgoing>> = _delivered.asStateFlow()
+
+    @Volatile private var waitingForScreen = backgroundStart
+
+    /** A worker or a widget can start the process long before an activity. */
+    fun screenShown() {
+        waitingForScreen = false
+        _entries.update { list -> if (list.none { it.needsScreen }) list else list.map { it.copy(needsScreen = false) } }
+    }
 
     private val writes = Mutex()
     private val returns = Mutex()
@@ -244,7 +259,9 @@ class Outbox internal constructor(
         for (old in saved.filter { it.held && it.returning == null && it.message != null }) {
             saved = saved.markReturn(old, DraftReturn(old.id, DraftNote(DraftNote.Kind.MessageReturned), old.startsThread, old.message?.place))
         }
-        _entries.update { now -> saved.filter { old -> now.none { it.id == old.id } } + now }
+        val restored = if (waitingForScreen) saved.map { it.copy(needsScreen = !it.backgroundMessage) } else saved
+        _entries.update { now -> restored.filter { old -> now.none { it.id == old.id } } + now }
+        if (!waitingForScreen) screenShown()
         returns.withLock {
             loaded.complete(Unit)
             if (previous == saved || persist()) drafts.trimReceipts(entries.value)
@@ -432,8 +449,8 @@ class Outbox internal constructor(
      */
     private suspend fun ready(entry: Outgoing): EnvironmentConnection = current(entry.environmentId).flatMapLatest { machine ->
         val needsAccount = entry.message?.let { it.model != null || it.place != null } == true
-        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes, machine.configReady) { link, scopes, ready ->
-            machine.takeIf { link == Link.Online && (!needsAccount || ready) && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
+        if (machine == null) flowOf(null) else combine(machine.link, machine.scopes, machine.configReady, machine.record) { link, scopes, ready, record ->
+            machine.takeIf { record.enabled && link == Link.Online && (!needsAccount || ready) && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
         }
     }.filterNotNull().first()
 
@@ -451,7 +468,7 @@ class Outbox internal constructor(
             // It can still be taken back until then.
             if (open != null) offered(environmentId)
             val acquired = synchronized(claim) {
-                val available = _entries.value.any { it.id == next.id && !it.blocked }
+                val available = connection.saved.enabled && _entries.value.any { it.id == next.id && !it.blocked }
                 if (available) _sending.update { it + next.id }
                 available
             }

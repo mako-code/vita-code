@@ -415,7 +415,6 @@
     <string name="composer_remove_2">Usunąć %1$s?</string>
     <string name="composer_it_leaves_the_project_list_files_that">Zniknie z listy projektów. Już sklonowane pliki zostaną na %1$s.</string>
     <string name="composer_remove_3">Usuń</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">Komputer %1$s nie jest połączony. Zadanie zostanie wysłane, gdy wróci.</string>
     <string name="composer_unpacking">Rozpakowywanie…</string>
     <string name="composer_unpacking_2">Rozpakowywanie: %1$s</string>
     <string name="composer_writing_files">Zapisywanie plików…</string>
@@ -439,6 +438,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">Telefon nie mógł tego transkrybować. Spróbuj ponownie.</string>
     <string name="composer_queue_paused">Kolejka wstrzymana</string>
     <string name="composer_waiting_to_be_sent">Czekające na wysłanie</string>
+    <string name="composer_keep_open">Pozostaw Vita Code otwarte, aby wysłać po ponownym połączeniu z %1$s.</string>
     <string name="composer_nothing_is_waiting">Nic nie czeka.</string>
     <string name="composer_guest">Gość</string>
     <string name="composer_automation">Automatyzacja</string>

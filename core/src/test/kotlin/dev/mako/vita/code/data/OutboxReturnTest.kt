@@ -42,12 +42,12 @@ class OutboxReturnTest {
     }
 
     private class Phone(val folder: File, val disk: Disk) {
-        suspend fun start(use: suspend (Outbox, Drafts) -> Unit) {
+        suspend fun start(background: Boolean = false, use: suspend (Outbox, Drafts) -> Unit) {
             val job = SupervisorJob()
             try {
                 val scope = CoroutineScope(job + Dispatchers.Default)
                 val drafts = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
-                val box = Outbox(disk, { null }, scope, drafts, null)
+                val box = Outbox(disk, { null }, scope, drafts, null, backgroundStart = background)
                 box.awaitLoaded()
                 box.retryReturns()
                 use(box, drafts)
@@ -127,6 +127,23 @@ class OutboxReturnTest {
         start { box, drafts ->
             assertTrue(box.idle)
             assertEquals("Edited instead", drafts.open(own).string)
+        }
+    }
+
+    @Test fun `a worker-only restart keeps launches, uploads and commands for the app`() = phone {
+        start { box, _ ->
+            box.send("a", "t", OutgoingMessage(text = "Continue"))
+            box.send("a", "launch", OutgoingMessage(text = "New", place = place))
+            box.send("a", "compact", OutgoingMessage(text = "/compact"))
+            box.command("a", "other", "thread.pin", JsonObject(emptyMap()))
+            box.send("a", "upload", OutgoingMessage(text = "Image", files = listOf(
+                DraftFile(name = "shot", mimeType = "image/png", sizeBytes = 5, file = "photo.png"),
+            )))
+        }
+        start(background = true) { box, _ ->
+            assertEquals(listOf("t"), box.entries.value.filterNot { it.blocked }.map { it.threadId })
+            box.screenShown()
+            assertTrue(box.entries.value.none { it.blocked })
         }
     }
 

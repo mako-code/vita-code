@@ -574,7 +574,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
                         }
                     }
                     if (lost && place == null) StatusLine(stringResource(R.string.composer_project_is_gone), color = Vita.colors.ink)
-                    if (!online) StatusLine(stringResource(R.string.composer_isnt_connected_the_task_is_sent_once, connection.saved.label))
+                    if (!online) StatusLine(stringResource(R.string.composer_keep_open, connection.saved.label))
                     else if (block != null && !starting && place != null && (must || catalog.providers.isNotEmpty())) StatusLine(block, color = Vita.colors.ink)
                     if (compact) SetupLine(rows, ready)
                 }

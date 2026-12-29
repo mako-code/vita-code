@@ -403,7 +403,6 @@
     <string name="composer_remove_2">Retirer %1$s ?</string>
     <string name="composer_it_leaves_the_project_list_files_that">Il quitte la liste des projets. Les fichiers déjà clonés restent sur %1$s.</string>
     <string name="composer_remove_3">Retirer</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s n’est pas connecté. La tâche sera envoyée à son retour.</string>
     <string name="composer_unpacking">Décompression…</string>
     <string name="composer_unpacking_2">Décompression : %1$s</string>
     <string name="composer_writing_files">Écriture des fichiers…</string>
@@ -427,6 +426,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">Le téléphone n’a pas pu transcrire cela. Réessayez.</string>
     <string name="composer_queue_paused">File d’attente en pause</string>
     <string name="composer_waiting_to_be_sent">En attente d’envoi</string>
+    <string name="composer_keep_open">Laissez Vita Code ouvert pour envoyer dès que %1$s se reconnecte.</string>
     <string name="composer_nothing_is_waiting">Rien n’est en attente.</string>
     <string name="composer_guest">Invité</string>
     <string name="composer_automation">Automatisation</string>

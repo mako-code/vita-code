@@ -518,7 +518,6 @@
     <string name="composer_it_leaves_the_project_list_files_that">It leaves the project list. Files that were already cloned stay on %1$s.</string>
     <string name="composer_remove_3">Remove</string>
     <!-- %1$s is a computer's name. -->
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s isn’t connected. The task is sent once it is back.</string>
     <string name="composer_unpacking">Unpacking…</string>
     <!-- %1$s is a share such as 40%. -->
     <string name="composer_unpacking_2">Unpacking: %1$s</string>
@@ -556,6 +555,7 @@
     <!-- Messages that wait until the agent is done. -->
     <string name="composer_queue_paused">Queue paused</string>
     <string name="composer_waiting_to_be_sent">Waiting to be sent</string>
+    <string name="composer_keep_open">Keep Vita Code open to send when %1$s reconnects.</string>
     <string name="composer_nothing_is_waiting">Nothing is waiting.</string>
     <string name="composer_guest">Guest</string>
     <string name="composer_automation">Automation</string>

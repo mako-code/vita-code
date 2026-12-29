@@ -379,7 +379,6 @@
     <string name="composer_remove_2">%1$s을(를) 제거할까요?</string>
     <string name="composer_it_leaves_the_project_list_files_that">프로젝트 목록에서 제거됩니다. 이미 복제된 파일은 %1$s에 남습니다.</string>
     <string name="composer_remove_3">제거</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s이(가) 연결되어 있지 않습니다. 다시 연결되면 작업을 보냅니다.</string>
     <string name="composer_unpacking">압축을 푸는 중…</string>
     <string name="composer_unpacking_2">압축을 푸는 중: %1$s</string>
     <string name="composer_writing_files">파일을 쓰는 중…</string>
@@ -403,6 +402,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">휴대폰에서 음성을 텍스트로 변환할 수 없습니다. 다시 시도하세요.</string>
     <string name="composer_queue_paused">대기열 일시 중지됨</string>
     <string name="composer_waiting_to_be_sent">전송 대기 중</string>
+    <string name="composer_keep_open">%1$s에 다시 연결되면 전송할 수 있도록 Vita Code를 열어 두세요.</string>
     <string name="composer_nothing_is_waiting">대기 중인 메시지가 없습니다.</string>
     <string name="composer_guest">게스트</string>
     <string name="composer_automation">자동화</string>

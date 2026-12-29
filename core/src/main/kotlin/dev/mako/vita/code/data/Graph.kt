@@ -30,11 +30,12 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
 /** The app's long-lived parts, made once per process. */
-class Graph private constructor(context: Context, val scope: CoroutineScope, connectConfig: ConnectConfig, example: ExampleWorld?, look: JsonObject) {
+class Graph private constructor(context: Context, val scope: CoroutineScope, connectConfig: ConnectConfig, example: ExampleWorld?, look: JsonObject, backgroundStart: Boolean = false) {
     /** Only for looking around: the one computer is an [ExampleWorld]. */
     val examples: Boolean = example != null
 
-    constructor(context: Context, scope: CoroutineScope, connectConfig: ConnectConfig = ConnectConfig()) : this(context.applicationContext, scope, connectConfig, null, JsonObject(emptyMap()))
+    constructor(context: Context, scope: CoroutineScope, connectConfig: ConnectConfig = ConnectConfig(), backgroundStart: Boolean = false) :
+        this(context.applicationContext, scope, connectConfig, null, JsonObject(emptyMap()), backgroundStart)
 
     val context: Context = context.applicationContext.also {
         // Before everything that is built below, or a crash in it would not be known at the next start.
@@ -73,7 +74,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val connect get() = environments.connect
     val drafts = Drafts(vault, AttachmentFiles(File(context.filesDir, "attachments")), scope, environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null))
     val uploads = Uploads(environments, drafts.files, scope)
-    val outbox = Outbox(vault, environments, scope, drafts, uploads, growth)
+    val outbox = Outbox(vault, environments, scope, drafts, uploads, growth, backgroundStart)
     val moves = PendingMoves(vault, environments, outbox, scope)
     val assets = Assets(environments)
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }

@@ -130,7 +130,7 @@ class OfflineStageLiveTest : StageTest() {
             val before = host.shell.value.threads.keys.toSet()
             host.link(Link.Connecting)
             show { NewThreadScreen(Route.NewThread(host.id, project)) }
-            until("it says so") { sees("The task is sent once it is back.") }
+            until("it says so") { sees("Keep Vita Code open to send") }
             type("Later, please"); tap("Queue")
             until("the saved task opens in its chat") {
                 val queued = graph.outbox.entries.value.singleOrNull()

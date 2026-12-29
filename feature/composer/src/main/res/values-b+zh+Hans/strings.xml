@@ -379,7 +379,6 @@
     <string name="composer_remove_2">移除 %1$s？</string>
     <string name="composer_it_leaves_the_project_list_files_that">它会从项目列表中移除。已克隆的文件仍保留在 %1$s 上。</string>
     <string name="composer_remove_3">移除</string>
-    <string name="composer_isnt_connected_the_task_is_sent_once">%1$s 未连接。恢复连接后会发送此任务。</string>
     <string name="composer_unpacking">正在解包…</string>
     <string name="composer_unpacking_2">正在解包：%1$s</string>
     <string name="composer_writing_files">正在写入文件…</string>
@@ -403,6 +402,7 @@
     <string name="composer_the_phone_could_not_transcribe_that_try">手机无法转写该内容。请重试。</string>
     <string name="composer_queue_paused">队列已暂停</string>
     <string name="composer_waiting_to_be_sent">等待发送</string>
+    <string name="composer_keep_open">请保持 Vita Code 开启，以便在 %1$s 重新连接后发送。</string>
     <string name="composer_nothing_is_waiting">没有等待中的消息。</string>
     <string name="composer_guest">访客</string>
     <string name="composer_automation">自动化</string>
