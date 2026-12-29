@@ -36,10 +36,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
+import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.first.film.FilmMoment
 import dev.mako.vita.code.first.film.FilmPrefs
@@ -60,7 +60,7 @@ internal fun Opening(light: FirstLight, replay: Boolean, onSetUp: () -> Unit) {
     val navigator = LocalNavigator.current
     LaunchedEffect(Unit) { if (!replay) prefs[FilmPrefs.seen] = true }
     val round = 27 * LocalDensity.current.density
-    FirstWords(
+    Welcome(
         light, stringResource(if (replay) R.string.first_review else R.string.first_setup), { onSetUp() },
         stringResource(R.string.first_connect), { navigator.open(Route.Pair(), it, round) },
         onSample = {
@@ -74,7 +74,11 @@ internal fun Opening(light: FirstLight, replay: Boolean, onSetUp: () -> Unit) {
 @Composable
 fun FilmAgain() {
     val navigator = LocalNavigator.current
-    FilmPage(rememberFirstLight(film = true), stringResource(R.string.film_done), { navigator.back() })
+    val light = rememberFirstLight(film = true)
+    Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
+        LightGround(light, { true })
+        Welcome(light, stringResource(CoreR.string.core_close), { navigator.back() })
+    }
 }
 
 /** Without animations, and for somebody who hears the screen, the last picture is there at once. */
@@ -85,17 +89,10 @@ internal fun rememberFilmClock(plays: Boolean): FilmClock {
     return remember { FilmClock(plays && !still && context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled != true) }
 }
 
-/** The film with the page it ends in, and nothing after it. */
+/** Lay out the welcome screen behind the animation so the wave lands in position. Tap anywhere to skip. */
 @Composable
-fun FilmPage(light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String? = null, onSecond: (Rect) -> Unit = {}, corner: Float? = null) = Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
-    LightGround(light, { true }, corner)
-    FirstWords(light, main, onMain, second, onSecond)
-}
-
-/** What the film says, and then the words and buttons of the first page. While it runs a touch anywhere leads to its end. */
-@Composable
-internal fun FirstWords(
-    light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String?, onSecond: (Rect) -> Unit,
+private fun Welcome(
+    light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String? = null, onSecond: (Rect) -> Unit = {},
     onSample: ((Rect) -> Unit)? = null,
 ) {
     val clock = light.clock
@@ -106,6 +103,7 @@ internal fun FirstWords(
     val (width, height) = with(density) { window.width.toDp() to window.height.toDp() }
     val aside = width > height && height < 720.dp
     val playing by remember(clock) { derivedStateOf { !clock.over } }
+    val visible = if (playing) Modifier.clearAndSetSemantics { } else Modifier
     val place = Modifier.fillMaxWidth().onGloballyPositioned { light.wave = it.boundsInRoot() }
     Box(
         Modifier.fillMaxSize().pointerInput(clock) {
@@ -115,7 +113,7 @@ internal fun FirstWords(
         },
     ) {
         val words = @Composable {
-            Column(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp)) {
+            Column(visible.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp)) {
                 fun Modifier.comes(part: (FilmMoment) -> Float) = graphicsLayer {
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                     alpha = part(now())
@@ -126,16 +124,16 @@ internal fun FirstWords(
                 Button(main, Modifier.fillMaxWidth().onGloballyPositioned { light.button = it.boundsInRoot() }.comes {
                     // It is what the next page grows out of, and that is drawn with the light.
                     it.button * (1f - 7f * light.risen()).coerceAtLeast(0f)
-                }) { onMain(light.button) }
+                }) { if (clock.over) onMain(light.button) }
                 if (second != null) {
                     val at = remember { arrayOf(Rect.Zero) }
-                    Button(second, Modifier.padding(top = 8.dp).fillMaxWidth().onGloballyPositioned { at[0] = it.boundsInRoot() }.comes { it.second }, Tone.Quiet) { onSecond(at[0]) }
+                    Button(second, Modifier.padding(top = 8.dp).fillMaxWidth().onGloballyPositioned { at[0] = it.boundsInRoot() }.comes { it.second }, Tone.Quiet) { if (clock.over) onSecond(at[0]) }
                 }
                 if (onSample != null) {
                     val at = remember { arrayOf(Rect.Zero) }
                     Box(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).onGloballyPositioned { at[0] = it.boundsInRoot() }
-                            .comes { it.second }.press { onSample(at[0]) }.padding(vertical = 8.dp),
+                            .comes { it.second }.press { if (clock.over) onSample(at[0]) }.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) { Text(stringResource(R.string.first_look), Vita.type.label) }
                 }
@@ -151,38 +149,8 @@ internal fun FirstWords(
             }
             Box(Modifier.heightIn(max = height * 0.72f).verticalScroll(rememberScrollState()).safeDrawingPadding().padding(bottom = 24.dp)) { words() }
         }
-        if (playing) Titles { now() }
     }
 }
-
-/** The two short lines of the film. They take turns in one place, near the thumb, where the button will be, both as large as lets either stand in one line. */
-@Composable
-private fun Titles(now: () -> FilmMoment) = Box(Modifier.fillMaxSize().clearAndSetSemantics { }.safeDrawingPadding().padding(horizontal = 24.dp)) {
-    Text(stringResource(R.string.film_skip), Vita.type.small,
-        Modifier.align(Alignment.TopEnd).padding(top = 16.dp).graphicsLayer {
-            val frame = now()
-            alpha = (1f - frame.pill) * ((frame.written - 0.75f) * 2f).coerceIn(0f, 1f)
-        }, color = Vita.colors.muted)
-    val lines = listOf<Pair<String, (FilmMoment) -> Float>>(stringResource(R.string.film_there) to { it.there }, stringResource(R.string.film_here) to { it.here })
-    val style = Vita.type.headline.copy(lineBreak = Phrases)
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val room = LocalWindowInfo.current.containerSize.width - with(density) { 48.dp.toPx() }
-    val fits = remember(lines.map { it.first }, style, room, density) {
-        (room / lines.maxOf { measurer.measure(it.first, style, softWrap = false, maxLines = 1).size.width }).coerceIn(Smallest, 1f)
-    }
-    for ((line, seen) in lines) Text(
-        line, style.copy(fontSize = style.fontSize * fits, lineHeight = style.lineHeight * fits),
-        Modifier.align(Alignment.BottomStart).padding(bottom = 112.dp).graphicsLayer {
-            compositingStrategy = CompositingStrategy.ModulateAlpha
-            alpha = seen(now())
-            translationY = 16.dp.toPx() * (1f - alpha)
-        },
-    )
-}
-
-/** Smaller than this share a line of the film would rather break. */
-private const val Smallest = 0.6f
 
 /** Japanese breaks between phrases, not inside a word. */
 internal val Phrases = LineBreak.Heading.copy(wordBreak = LineBreak.WordBreak.Phrase)

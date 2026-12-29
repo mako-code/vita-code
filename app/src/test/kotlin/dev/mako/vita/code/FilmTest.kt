@@ -50,7 +50,7 @@ class FilmTest {
         assertTrue(skip.over)
     }
 
-    private fun FilmMoment.all() = listOf(written, caret, near, whole, computers, code, pulled, wave, settled, waveTime, lift, edge, edgeLight, pill, grown, there, here, headline, about, button, second)
+    private fun FilmMoment.all() = listOf(written, caret, near, whole, computers, code, pulled, wave, settled, waveTime, lift, edge, edgeLight, pill, grown, headline, about, button, second)
 
     /** How white the button of the first page is. It is there only at the end, and unlike words it is white over its whole width. */
     private fun Phone.white(): Float {
@@ -101,8 +101,10 @@ class FilmTest {
         with(Phone()) {
             join(mac)
             until("Home") { on("Home") }
-            workspace.fromOutside.open(Route.Film); until("its page is open") { hears(activity.getString(R.string.first_welcome_about)) && workspace.main.layers.single().progress.value == 1f }
+            workspace.fromOutside.open(Route.Film)
+            until("its page is open") { workspace.front == Route.Film && workspace.main.layers.singleOrNull()?.progress?.value == 1f }
             assertTrue("it runs: ${white()}", white() < 0.2f)
+            assertFalse(hears(activity.getString(R.string.first_welcome_about)))
             touch(); turn(1_500)
             assertTrue("${white()}", white() > 0.9f)
             tap("Close", wait = 900)

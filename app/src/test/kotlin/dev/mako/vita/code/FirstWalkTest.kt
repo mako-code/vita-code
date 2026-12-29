@@ -69,13 +69,14 @@ class FirstWalkTest {
     @Test
     fun `from the film to Home and through the tour, in one go`() = workday().takesCode().use { mac ->
         with(Phone(fresh = true, film = true)) {
-            // The film runs, a touch leads to its end, and its words are not for the ear.
+            // Welcome controls become available after the animation or a tap to skip.
             turn(300)
             assertTrue(graph.prefs[FilmPrefs.seen])
+            assertFalse(word(R.string.first_setup) in spoken())
             val now = SystemClock.uptimeMillis()
             for (what in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(now, now, what, 500f, 700f, 0).let { activity.dispatchTouchEvent(it); it.recycle() }
             turn(1_000); welcomed()
-            assertFalse(word(R.string.film_there) in spoken())
+            assertTrue(word(R.string.first_setup) in spoken())
 
             tap(word(R.string.first_connect)); scans()
             // Everything that adds a computer is one touch away.

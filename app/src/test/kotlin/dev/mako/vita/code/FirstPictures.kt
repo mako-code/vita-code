@@ -1,41 +1,24 @@
 package dev.mako.vita.code
 
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Picture
-import android.net.Uri
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalResources
 import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.core.R as CoreR
-import dev.mako.vita.code.first.FilmPage
-import dev.mako.vita.code.first.FirstLight
-import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.testing.StandInMac
-import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
-import dev.mako.vita.code.ui.theme.VitaTheme
 import mockwebserver3.MockResponse
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -46,7 +29,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Duration
-import java.util.Locale
 
 /**
  * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, preferences, connecting, alerts and the
@@ -222,34 +204,4 @@ class FirstStillPictures : FirstPictures() {
 class FirstFilms : FirstPictures() {
     @Test @Config(sdk = [33], qualifiers = "w412dp-h915dp-420dpi") fun dark() = film("first-dark", light = false)
     @Test @Config(sdk = [34], qualifiers = "w412dp-h915dp-420dpi") fun light() = film("first-light", light = true)
-}
-
-/** The two lines of the film in every language, on a usual phone and on a narrow one. */
-@RunWith(PicturesOnRequest::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class FilmTitlePictures {
-    private fun titles(name: String) {
-        assumeTrue(System.getenv("VITA_FILM") == null && System.getenv("VITA_PICTURES") != null)
-        with(Phone()) {
-            var shown by mutableStateOf("en" to 3.2f)
-            (activity as ComponentActivity).setContent {
-                CompositionLocalProvider(LocalGraph provides graph) {
-                    VitaTheme(graph.prefs) {
-                        val (language, at) = shown
-                        val there = remember(language) { activity.createConfigurationContext(Configuration(activity.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }) }
-                        CompositionLocalProvider(LocalResources provides there.resources, LocalConfiguration provides there.resources.configuration) {
-                            key(shown) { FilmPage(remember { FirstLight(FilmClock(plays = true).apply { put(at) }, still = true) }, "", {}) }
-                        }
-                    }
-                }
-            }
-            for (language in listOf("en", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "sv", "zh-Hans")) for ((which, at) in listOf("a" to 3.2f, "b" to 8.0f)) {
-                shown = language to at; turn(40); shot("title-$name-$language-$which")
-            }
-            end()
-        }
-    }
-
-    @Test @Config(sdk = [33], qualifiers = "w411dp-h891dp-420dpi") fun usual() = titles("411")
-    @Test @Config(sdk = [34], qualifiers = "w320dp-h640dp-xhdpi") fun narrow() = titles("320")
 }
