@@ -99,7 +99,7 @@ gradle.projectsEvaluated {
                                         'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
                                         'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest', 'ChatProgressTest',
                                         'ReplyRefusedLaterTest', 'ReplyTakenTest', 'NotificationQuestionTest', 'AllowFromColdTest', 'DecisionWakesLineTest',
-                                        'ReplyWakesLineTest', 'SendStaysTest', 'SendRefusedMeanwhileTest', 'BackgroundTest', 'TaskFormTest']) {
+                                        'ReplyWakesLineTest', 'SendStaysTest', 'SendRefusedMeanwhileTest', 'OutboxWorkTest', 'TaskFormTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")
                         smoke.add("dev.mako.vita.code." + name)
                     }
