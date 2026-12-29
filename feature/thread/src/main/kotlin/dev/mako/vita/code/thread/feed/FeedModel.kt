@@ -32,6 +32,7 @@ import dev.mako.vita.protocol.LiveActivityRowId
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.MdWhole
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.SendMode
@@ -238,11 +239,28 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         var shown = DirectiveText("", emptyMap())
             private set
 
-        fun lines(id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
+        /** A return parses the live page again. Match an unchanged file once, before
+         * its slices are used for either layout or Copy. The previous whole owns the
+         * expansion and horizontal scroll, even when the answer's actions change. */
+        private fun retainFiles(id: String, previous: IndexedLines, parsed: List<MdBlock>): List<MdBlock> {
+            if (previous.isEmpty() || parsed.none { it is MdBlock.Code }) return parsed
+            var retained: MdWhole? = null
+            return parsed.mapIndexed { index, block ->
+                if (block !is MdBlock.Code) return@mapIndexed block
+                if (block.first) {
+                    val old = (previous["$id#$index"] as? Line.Block)?.block as? MdBlock.Code
+                    retained = old?.takeIf { it.first && it.language == block.language && it.whole == block.whole }?.whole
+                }
+                retained?.let { block.copy(whole = it) } ?: block
+            }
+        }
+
+        fun lines(previous: IndexedLines, id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
             if (next != text || finished != done) {
                 val reader = stream ?: MarkdownStream(options).also { stream = it }
                 shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
-                blocks = reader.update(shown.text, finished)
+                val parsed = reader.update(shown.text, finished)
+                blocks = if (finished && text == null) retainFiles(id, previous, parsed) else parsed
                 text = next
                 done = finished
                 if (finished) {
@@ -721,7 +739,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val own = options.copy(document = id)
         val reply = texts[id]?.takeIf { it.options == own } ?: Reply(own)
         replies[id] = reply
-        return reply.lines(id, text, finished, sizes, leads, offers)
+        return reply.lines(before, id, text, finished, sizes, leads, offers)
     }
 
     private fun sent(entry: FeedEntry.Message, previous: FeedEntry?, next: FeedEntry?, opening: Boolean, newest: Boolean): Line.Sent {

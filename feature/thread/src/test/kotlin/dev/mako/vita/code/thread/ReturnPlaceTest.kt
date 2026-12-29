@@ -4,6 +4,7 @@ import android.app.Application
 import dev.mako.vita.code.data.ReadLine
 import dev.mako.vita.code.data.ReadPlace
 import dev.mako.vita.code.data.ThreadPhase
+import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.forNextTime
@@ -83,6 +84,45 @@ class ReturnToPlaceTest : ReturnStage() {
         assertEquals(2, seen.size)
         collect.join()
         assertEquals(page.sequence + 3, seen.last())
+    }
+
+    @Test fun `returning to an expanded file keeps it open when the next answer finishes`() = with(stage) {
+        val code = (1..800).joinToString("\n") { "val row$it = $it" }
+        fun example(complete: Boolean, file: String = code) = Script(ReturnBegan).apply {
+            turn("Code")
+            say("```kotlin\n$file\n```")
+            done()
+            turn("Compare the examples")
+            say("The second example", streaming = !complete)
+            if (complete) done()
+        }.state()
+
+        val running = example(false)
+        show(Script.shell(), running)
+        assertTrue(sees("Show all 800 lines"))
+        tap("Show all 800 lines")
+        assertTrue(sees("Show less"))
+        scroll(-2_000f)
+        val line = words().first { "val row" in it }
+        val y = places(line).single().top
+        reopen()
+        assertTrue(sees(line))
+        phase(ThreadPhase.Live)
+        state(running)
+        assertTrue("the live page keeps the expanded file", line in words())
+        assertEquals(y, places(line).single().top, 2f)
+        state(example(true).copy(sequence = 2))
+        assertTrue("finishing the next answer keeps the previous file open", line in words())
+        assertEquals(y, places(line).single().top, 2f)
+
+        // A replacement may differ only outside the visible slice. Copy must use the new whole file.
+        val changed = code.replace("val row800 = 800", "val row800 = 801")
+        reopen()
+        phase(ThreadPhase.Live)
+        state(example(true, changed).copy(sequence = 3))
+        val blocks = FeedModel(host).view.value.lines.filterIsInstance<Line.Block>()
+        val first = blocks.first { it.block is MdBlock.Code }.block as MdBlock.Code
+        assertEquals(changed, first.whole.text)
     }
 
     @Test fun `returning to the middle of an expanded file reopens it before landing`() = with(stage) {
