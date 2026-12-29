@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -33,12 +36,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -50,6 +58,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -64,6 +74,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -840,7 +851,9 @@ internal fun SecretCard(connection: EnvironmentConnection, item: TurnItem, enabl
         }
     }
     val read = remember(chat, item) { chat?.reading(item) ?: ReadThrough() }
-    RequestPanel(stringResource(R.string.composer_secret), item.label.orEmpty(), read = read, body = {
+    // The full label stays in the form. Above it show which computer will receive the value.
+    val topic = if (chat?.folded == false) connection.saved.label else item.label.orEmpty()
+    RequestPanel(stringResource(R.string.composer_secret), topic, read = read, form = true, body = {
         // The single field already says its own name.
         val label = (item.label ?: stringResource(R.string.composer_the_agent_needs_a_secret)).takeUnless { chat != null && item.fields.isEmpty() }
         if (label != null || !item.reason.isNullOrBlank()) Ask(label, item.reason, reading = true)
@@ -855,16 +868,22 @@ internal fun SecretCard(connection: EnvironmentConnection, item: TurnItem, enabl
         SecretPicker(sources, entry, answering)
         key(entry, source) {
             if (source != null) ReferenceInput(source, entry, busy)
-            else fields.forEach { field ->
-                val title = if (field.optional) stringResource(R.string.composer_optional_field, field.label) else field.label
-                SecretInput(values[field.name].orEmpty(), { if (!busy) values[field.name] = it }, title, field.placeholder.orEmpty(), field.secret)
+            else {
+                val targets = remember(fields.size) { List(fields.size) { FocusRequester() } }
+                fields.forEachIndexed { index, field ->
+                    val title = if (field.optional) stringResource(R.string.composer_optional_field, field.label) else field.label
+                    SecretInput(
+                        values[field.name].orEmpty(), { if (!busy) values[field.name] = it }, title, field.placeholder.orEmpty(), field.secret,
+                        target = targets[index], next = targets.getOrNull(index + 1),
+                    )
+                }
             }
         }
         Text(
             if (item.delivery == "file") stringResource(R.string.composer_kept_out_of_the_chat_in_a) else stringResource(R.string.composer_stored_on_and_never_shown_to_the, connection.saved.label),
             Vita.type.small, Modifier.padding(horizontal = RequestInset.current), color = colors.muted,
         )
-        Problem(answering)
+        Problem(answering, reveal = true)
     }, actions = {
         if (LocalLifted.current) return@RequestPanel
         val complete = read.whole && access != null && if (source == null) {
@@ -896,20 +915,49 @@ internal fun SecretCard(connection: EnvironmentConnection, item: TurnItem, enabl
 
 /** A value that stays covered until its owner wants to check it, and that keyboards are told not to learn. */
 @Composable
-internal fun SecretInput(value: String, onChange: (String) -> Unit, label: String, hint: String, secret: Boolean = true) {
+internal fun SecretInput(
+    value: String, onChange: (String) -> Unit, label: String, hint: String, secret: Boolean = true,
+    target: FocusRequester? = null, next: FocusRequester? = null,
+) {
     val colors = Vita.colors
-    var shown by remember(secret) { mutableStateOf(!secret) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, Vita.type.label, Modifier.padding(horizontal = RequestInset.current), color = colors.muted)
+    val folded = LocalRequestDock.current?.chat?.folded == true
+    var shown by remember(secret, folded) { mutableStateOf(!secret) }
+    var focused by remember { mutableStateOf(false) }
+    val field = remember { BringIntoViewRequester() }
+    // Text input normally scrolls just the caret into view. Include the label and Show/Hide.
+    if (focused) {
+        val ime = WindowInsets.ime
+        val density = LocalDensity.current
+        val window = LocalWindowInfo.current
+        LaunchedEffect(field, density, window) {
+            snapshotFlow { window.containerSize to ime.getBottom(density) }.collectLatest {
+                withFrameNanos { }
+                field.bringIntoView()
+            }
+        }
+    }
+    Column(Modifier.bringIntoViewRequester(field), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, Vita.type.label, Modifier.padding(horizontal = RequestInset.current), color = if (focused) colors.ink else colors.muted)
         Row(Modifier.fillMaxWidth().background(colors.lifted, Shapes.field).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicTextField(
-                value, onChange, Modifier.weight(1f).padding(vertical = 14.dp).semantics { contentDescription = label },
+                value, onChange,
+                Modifier.weight(1f).then(if (target != null) Modifier.focusRequester(target) else Modifier)
+                    .onFocusChanged { focused = it.isFocused }.padding(vertical = 14.dp).semantics { contentDescription = label },
                 textStyle = Vita.type.body.copy(color = colors.ink), singleLine = true, cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.accent),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false, keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text,
+                    imeAction = if (next != null) ImeAction.Next else ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onNext = { next?.requestFocus() }),
                 visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
                 decorationBox = { field -> Box { if (value.isEmpty()) Text(hint, Vita.type.body, color = colors.faint, maxLines = 1); field() } },
             )
-            if (secret) Text(if (shown) stringResource(R.string.composer_hide) else stringResource(R.string.composer_show), Vita.type.label, Modifier.press { shown = !shown }.padding(horizontal = 14.dp, vertical = 15.dp), color = colors.muted)
+            if (secret) Text(
+                stringResource(if (shown) R.string.composer_hide else R.string.composer_show), Vita.type.label,
+                Modifier.press { shown = !shown }
+                    .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 15.dp),
+                color = colors.ink,
+            )
         }
     }
 }

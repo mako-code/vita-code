@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -71,6 +72,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -206,6 +208,8 @@ internal fun RequestPanel(
     topic: String,
     page: String = "",
     read: ReadThrough? = null,
+    /** A form needs space for the label and the whole input, even when the keyboard is up. */
+    form: Boolean = false,
     back: (@Composable () -> Unit)? = null,
     /** Where the buttons stand one below the other and not all of them fit, the last one is in sight and not the first. It is the one that declines. */
     lastFirst: Boolean = false,
@@ -272,7 +276,9 @@ internal fun RequestPanel(
                 ) { current ->
                     val scroll = remember(chat, current) { chat.pages.getOrPut(current) { ScrollState(0) } }
                     val previous = remember(current) { body }
-                    Box(Modifier.fillMaxWidth().softEdges(scroll, colors.sheet).nestedScroll(fold).verticalScroll(scroll)) {
+                    // Gradients belong over reading material. Keep fields and their controls at full contrast.
+                    val edges = if (form) Modifier.formScroll(scroll, colors.muted) else Modifier.softEdges(scroll, colors.sheet)
+                    Box(Modifier.fillMaxWidth().then(edges).nestedScroll(fold).verticalScroll(scroll)) {
                         Column(
                             Modifier.fillMaxWidth().readThrough(read.takeIf { current == page }),
                             verticalArrangement = Arrangement.spacedBy(8.dp), content = if (current == page) body else previous,
@@ -293,7 +299,10 @@ internal fun RequestPanel(
         val room = window.containerSize.height - below.getBottom(this) - top.getTop(this) - 72.dp.roundToPx()
         // A landscape phone has room beside the question. Keep this arrangement while the keyboard moves.
         val across = constraints.maxWidth >= 520.dp.roundToPx() && window.containerSize.height <= 540.dp.roundToPx()
-        val limit = maxOf(room / 2 - bar.returnHeight, (if (across) 108.dp else 158.dp).roundToPx()).coerceAtMost(constraints.maxHeight)
+        // Keep the usual half-screen ceiling for reading. Let a form keep up to two labelled
+        // fields, the delivery note and the buttons together as the keyboard moves into place.
+        val budget = if (form) maxOf(room / 2, minOf(room, 368.dp.roundToPx())) else room / 2
+        val limit = maxOf(budget - bar.returnHeight, (if (across) 108.dp else 158.dp).roundToPx()).coerceAtMost(constraints.maxHeight)
         val gap = 8.dp.roundToPx()
         val width = (constraints.maxWidth - 2 * gap).coerceAtLeast(0)
         val inside = (limit - head.height - gap).coerceAtLeast(0)
@@ -303,7 +312,11 @@ internal fun RequestPanel(
         val reserve = if (across) 0 else minOf(48.dp.roundToPx() + gap, available / 2)
         val actions = parts[2].measure(Constraints.fixedWidth(actionWidth).copy(maxHeight = available - reserve))
         val readingWidth = if (across) width - actionWidth - gap else width
-        val readingHeight = if (across) inside else (maxOf(inside - actions.height, reserve) - gap).coerceAtLeast(0)
+        val readingHeight = if (across) inside else {
+            // Reserve enough for the actions even in a short split window.
+            val remaining = (available - actions.height).coerceAtLeast(0)
+            (maxOf(inside - actions.height, reserve).coerceAtMost(remaining) - gap).coerceAtLeast(0)
+        }
         val reader = parts[1].measure(Constraints.fixedWidth(readingWidth).copy(maxHeight = readingHeight))
         val cardHeight = gap + if (across) maxOf(reader.height, actions.height) else reader.height + gap + actions.height
         val message = parts[3].measure(loose.copy(maxHeight = (constraints.maxHeight - head.height).coerceAtLeast(0)))
@@ -335,6 +348,23 @@ internal fun Modifier.leavesRoom(): Modifier {
         val limit = maxOf(room * 2 / 3, 158.dp.roundToPx()).coerceAtMost(constraints.maxHeight)
         val placed = measurable.measure(constraints.copy(minHeight = 0, maxHeight = limit))
         layout(placed.width, placed.height) { placed.placeRelative(0, 0) }
+    }
+}
+
+/** A small thumb in the trailing margin shows that more fields or the delivery note are below. */
+private fun Modifier.formScroll(scroll: ScrollState, color: Color) = drawWithCache {
+    val ink = color.copy(alpha = 0.6f)
+    val weight = 2.dp.toPx()
+    val x = if (layoutDirection == LayoutDirection.Ltr) size.width - weight else weight
+    val track = (size.height - 2 * weight).coerceAtLeast(0f)
+    onDrawWithContent {
+        drawContent()
+        val end = scroll.maxValue
+        if (end in 1 until Int.MAX_VALUE && track > 0) {
+            val thumb = (track * size.height / (size.height + end)).coerceIn(minOf(16.dp.toPx(), track), track)
+            val top = weight + (track - thumb) * scroll.value / end
+            drawLine(ink, Offset(x, top), Offset(x, top + thumb), weight, StrokeCap.Round)
+        }
     }
 }
 
