@@ -22,6 +22,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -351,6 +352,11 @@ class FoldedTurnsCostTest {
                 val updated = build(next)
                 val end = bytes()
                 val folded = after == FoldTurns.Hour
+                if (folded) {
+                    val ids = updated.lines.filterIsInstance<Line.Turn>().mapTo(HashSet()) { it.turn.id }
+                    assertSame("reopening a folded history keeps its index", updated, updated.folding(ids))
+                    assertSame("syncing identical rows preserves the list", updated.lines, build(next).lines)
+                }
                 for (view in listOf(first, updated)) {
                     assertEquals(if (folded) 300 else 0, view.lines.count { it is Line.Turn && !it.open })
                     val replies = view.lines.filterIsInstance<Line.Block>().map { it.messageId }.toSet()

@@ -15,6 +15,11 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.mako.vita.code.ui.motion.LocalOnTop
+import dev.mako.vita.code.ui.opening.Beneath
+import dev.mako.vita.code.ui.opening.LocalOpening
+import dev.mako.vita.code.ui.opening.Opening
+import dev.mako.vita.code.ui.opening.TabLife
+import dev.mako.vita.code.ui.opening.pageWorkOwner
 import dev.mako.vita.code.ui.strand.flows
 import dev.mako.vita.code.ui.strand.rememberFlow
 import org.junit.Assert.assertEquals
@@ -30,6 +35,35 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [32], application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FlowTest {
+    @Test
+    fun `a thread can load under the launch wave without waking hidden tabs or a background window`() {
+        val window = object : LifecycleOwner { override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED } }
+        val opening = Opening().apply { life.calm = true }
+        lateinit var page: Lifecycle
+        lateinit var thread: Lifecycle
+        lateinit var hidden: Lifecycle
+        val room = Showroom {
+            CompositionLocalProvider(LocalLifecycleOwner provides window, LocalOpening provides opening) {
+                Beneath(opening) {
+                    page = LocalLifecycleOwner.current.lifecycle
+                    thread = pageWorkOwner().lifecycle
+                    TabLife(selected = false) { hidden = pageWorkOwner().lifecycle }
+                }
+            }
+        }
+        try {
+            room.frames(2)
+            assertEquals(Lifecycle.State.CREATED, page.currentState)
+            assertEquals(Lifecycle.State.RESUMED, thread.currentState)
+            assertEquals(Lifecycle.State.CREATED, hidden.currentState)
+            opening.life.calm = false
+            assertEquals(Lifecycle.State.RESUMED, page.currentState)
+            assertEquals(Lifecycle.State.CREATED, hidden.currentState)
+            window.lifecycle.currentState = Lifecycle.State.CREATED
+            assertEquals(Lifecycle.State.CREATED, thread.currentState)
+        } finally { room.end() }
+    }
+
     @Test
     fun `no frame is worked out for what nobody sees`() {
         var steps = 0

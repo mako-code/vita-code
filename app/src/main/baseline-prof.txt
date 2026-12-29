@@ -1,0 +1,24 @@
+# Home to chat. These methods run after startup, while the page is moving.
+# Keep the rest of the composer out of the installation profile.
+HPLdev/mako/vita/code/ui/motion/GentlyKt**->**(**)**
+HPLdev/mako/vita/code/ui/motion/Arrival**->**(**)**
+HPLdev/mako/vita/code/ui/motion/Stage**->**(**)**
+HPLdev/mako/vita/code/ui/motion/Layer**->**(**)**
+HPLdev/mako/vita/code/ui/motion/Opening**->**(**)**
+HPLdev/mako/vita/code/ui/motion/WaveKt**->**(**)**
+HPLdev/mako/vita/code/ui/dock/DockHostKt**->**(**)**
+HPLdev/mako/vita/code/ui/dock/DockSlot**->**(**)**
+HPLdev/mako/vita/code/thread/ThreadScreenKt**->**(**)**
+HPLdev/mako/vita/code/thread/ThreadHost**->**(**)**
+HPLdev/mako/vita/code/thread/FeedListKt**->**(**)**
+HPLdev/mako/vita/code/thread/FeedModel**->**(**)**
+HPLdev/mako/vita/code/thread/FeedScroll**->**(**)**
+HPLdev/mako/vita/code/thread/LinesKt**->**(**)**
+HPLdev/mako/vita/code/thread/FeedView**->**(**)**
+HPLdev/mako/vita/code/data/ThreadSession**->**(**)**
+HPLdev/mako/vita/code/ui/MarkdownHostKt**->**(**)**
+HPLdev/mako/vita/code/ui/MarkdownWordsKt**->**(**)**
+HPLdev/mako/vita/code/ui/MarkdownCodeKt**->**(**)**
+HPLdev/mako/vita/code/composer/DockKt**->**(**)**
+HPLdev/mako/vita/code/composer/ThreadComposerKt;->ThreadComposer(**)**
+HPLdev/mako/vita/code/composer/MessageComposerKt;->MessageComposer(**)**

@@ -77,7 +77,8 @@ class RibbonMeshTest {
         dots.getPixels(out, 0, 4, 0, 0, 4, 1)
         fun byte(dot: Int, shift: Int) = out[dot] shr shift and 255
         fun place(dot: Int) = (byte(dot, 16) + byte(dot, 8) / 255f) / 255f * Span - Off
-        return Corner(place(0), place(1), byte(2, 16) / 255f, byte(2, 8) / 255f, byte(2, 0) / 255f, byte(3, 16) / 255f)
+        // Compare in screen coordinates, after the mesh canvas translation.
+        return Corner(place(0) + RibbonMesh.OriginX, place(1), byte(2, 16) / 255f, byte(2, 8) / 255f, byte(2, 0) / 255f, byte(3, 16) / 255f)
     }
 
     private fun Ribbon.corner(i: Int): Corner {

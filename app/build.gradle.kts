@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mako.vita.code"
         minSdk = 31
         targetSdk = 37
-        versionCode = 50
-        versionName = "0.22.0"
+        versionCode = 51
+        versionName = "0.22.1"
         // Public identifiers of T3's own sign-in service, as their build configuration publishes them.
         buildConfigField("String", "CLERK_FRONTEND_API", "\"https://clerk.t3.codes\"")
         buildConfigField("String", "CLERK_JWT_TEMPLATE", "\"t3-relay\"")
@@ -150,9 +150,7 @@ dependencies {
 }
 
 
-// Shorten only our translated text names in release resource tables. Android looks them up by ID.
-// Keep every library, manifest, launcher, widget and drawable name for calls that resolve them by name.
-abstract class CompactTextResources @javax.inject.Inject constructor(private val commands: ExecOperations) {
+abstract class ReleaseResources @javax.inject.Inject constructor(private val commands: ExecOperations) {
     private fun run(tool: File, vararg args: String): String {
         val output = ByteArrayOutputStream()
         commands.exec {
@@ -162,7 +160,9 @@ abstract class CompactTextResources @javax.inject.Inject constructor(private val
         return output.toString("UTF-8")
     }
 
-    fun apply(tool: File, sources: FileCollection, table: File, work: File) {
+    // Shorten only our translated text names. Android looks them up by ID.
+    // Keep library, manifest, launcher, widget and drawable names for lookup by name.
+    fun compactText(tool: File, sources: FileCollection, table: File, work: File) {
         val translated = Regex("""<(string|plurals)\s+name="([a-zA-Z0-9_]+)"\s*>""")
         val own = sources.flatMap { file ->
             translated.findAll(file.readText()).map { it.groupValues[1] + "/" + it.groupValues[2] }
@@ -178,9 +178,15 @@ abstract class CompactTextResources @javax.inject.Inject constructor(private val
             "--resources-config-path", rules.path, "-o", result.path, table.path)
         result.copyTo(table, overwrite = true)
     }
+
+    fun compressDiagram(tool: File, archive: File, work: File) {
+        val result = work.resolve(archive.name)
+        run(tool, "-f", "-z", "4", archive.path, result.path)
+        if (result.length() < archive.length()) result.copyTo(archive, overwrite = true)
+    }
 }
 
-val compactTextResources = objects.newInstance<CompactTextResources>()
+val releaseResources = objects.newInstance<ReleaseResources>()
 val releaseAapt = androidComponents.sdkComponents.aapt2.flatMap { it.executable }
 val localStrings = rootProject.fileTree(rootDir) {
     include("app/src/main/res/values/*.xml", "core/src/main/res/values/*.xml", "feature/*/src/main/res/values/*.xml")
@@ -190,10 +196,25 @@ tasks.matching { it.name == "optimizeReleaseResources" }.configureEach {
     inputs.files(localStrings).withPathSensitivity(PathSensitivity.RELATIVE)
     val tool = releaseAapt
     val definitions = localStrings
-    val optimizer = compactTextResources
+    val optimizer = releaseResources
     doLast {
         val packages = outputs.files.asFileTree.matching { include("**/*.ap_") }
         check(!packages.isEmpty) { "Missing release resource packages" }
-        packages.forEach { optimizer.apply(tool.get().asFile, definitions, it, temporaryDir) }
+        packages.forEach { optimizer.compactText(tool.get().asFile, definitions, it, temporaryDir) }
+    }
+}
+
+// Run Zopfli once on the large Mermaid script, before AGP shares it across signed APKs.
+// Both the packaged script and its file name stay identical to the vendored asset.
+val aligner = if (System.getProperty("os.name").startsWith("Windows")) "zipalign.exe" else "zipalign"
+val alignerPath = "build-tools/${android.buildToolsVersion}/$aligner"
+val releaseZipalign = androidComponents.sdkComponents.sdkDirectory.map { it.file(alignerPath) }
+tasks.matching { it.name == "compressReleaseAssets" }.configureEach {
+    val tool = releaseZipalign
+    val optimizer = releaseResources
+    inputs.file(tool).withPathSensitivity(PathSensitivity.NONE)
+    doLast {
+        val diagram = outputs.files.asFileTree.matching { include("**/markdown/mermaid.min.js.jar") }.singleFile
+        optimizer.compressDiagram(tool.get().asFile, diagram, temporaryDir)
     }
 }

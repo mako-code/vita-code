@@ -183,7 +183,11 @@ suspend fun prepareMarkdown(context: Context, blocks: List<MdBlock>, colors: Vit
     val ink = colors.ink.toArgb()
     suspend fun prepare(spans: List<MdSpan>) = spans.forEach { if (it.math) Formulas.load(context, it.text, it.display, ink) }
     for (block in blocks) when (block) {
-        is MdBlock.Code -> CodeShared.of(block).run { if (quick(block) == null) find(block) }
+        is MdBlock.Code -> CodeShared.of(block).run {
+            // Later slices are hidden until expanded. Asking for the last one would
+            // make the lexer walk the entire file just to establish its start state.
+            if ((block.first || open) && quick(block) == null) find(block)
+        }
         is MdBlock.Math -> if (block.closed) Formulas.load(context, block.tex, true, ink)
         is MdBlock.Paragraph -> prepare(block.text)
         is MdBlock.Heading -> prepare(block.text)

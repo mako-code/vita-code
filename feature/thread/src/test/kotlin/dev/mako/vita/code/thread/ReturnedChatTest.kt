@@ -33,7 +33,9 @@ class ReturnedChatTest {
     /** One turn that says [text], or has said it. */
     private fun chat(text: String?, over: Boolean = false) = Script(began).apply { turn("Go on"); if (text != null) say(text, streaming = !over); if (over) done() }
 
-    private fun ThreadStage.view() = FeedModel(host).view.value
+    // Observe the active conversation. Constructing another model here opens
+    // a cached preview, which stays offline until that model starts syncing.
+    private fun ThreadStage.view() = checkNotNull(host.requestMap).model.view.value
     private fun ThreadStage.until(what: String, ready: (FeedView) -> Boolean) {
         val end = System.currentTimeMillis() + 15_000
         while (!ready(view()) && System.currentTimeMillis() < end) turn(30)
@@ -43,7 +45,9 @@ class ReturnedChatTest {
 
     @Test fun `work that ended while the app was away is not felt, and the next is`() = with(stage) {
         show(Script.shell(), chat("It begins").state())
-        until("the work") { it.working }
+        until("the work") { it.live && it.working }
+        val preview = FeedModel(host).view.value
+        assertTrue("cached words can be shown without replaying activity", preview.loaded && !preview.live && preview.late)
         leave()
         state(chat("It begins").state().copy(live = false), wait = 0)
         comeBack()

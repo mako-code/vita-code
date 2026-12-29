@@ -448,7 +448,7 @@ private fun Slot(stage: Stage<*>, slot: DockSlot, layer: Layer<*>?, shape: DockS
     }
     LaunchedEffect(slot) {
         snapshotFlow { slot.measured }.first { it }
-        slot.right.animateTo(1f, Springs.spatial())
+        if (slot.correctsHeight) slot.right.animateTo(1f, Springs.spatial())
     }
     // Only a bar that sets out by a guess has its size before it has anything to hold.
     if (slot.guessed) LaunchedEffect(slot) {

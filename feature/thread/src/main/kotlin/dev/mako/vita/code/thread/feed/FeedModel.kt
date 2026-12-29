@@ -14,6 +14,7 @@ import dev.mako.vita.code.data.Spare
 import dev.mako.vita.code.data.ThreadPhase
 import dev.mako.vita.code.data.providers
 import dev.mako.vita.code.thread.withWakes
+import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.prepareMarkdown
 import dev.mako.vita.code.ui.theme.VitaColors
 import dev.mako.vita.protocol.DirectiveStream
@@ -31,6 +32,7 @@ import dev.mako.vita.protocol.LiveActivityRowId
 import dev.mako.vita.protocol.MarkdownStream
 import dev.mako.vita.protocol.MdBlock
 import dev.mako.vita.protocol.MdOptions
+import dev.mako.vita.protocol.MdWhole
 import dev.mako.vita.protocol.MediaSize
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.SendMode
@@ -54,7 +56,6 @@ import dev.mako.vita.protocol.failedRuns
 import dev.mako.vita.protocol.feedRun
 import dev.mako.vita.protocol.foldHiding
 import dev.mako.vita.protocol.foldTurns
-import dev.mako.vita.protocol.folds
 import dev.mako.vita.protocol.goingWords
 import dev.mako.vita.protocol.handoffTo
 import dev.mako.vita.protocol.mergeWaits
@@ -88,6 +89,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -186,8 +188,20 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     /** The keys of the lines on the screen. */
     var inSight: () -> List<Any> = { emptyList() }
-    private val _view = MutableStateFlow(lately[host.session]?.let { it.folding(foldedOf(it.turns, host.graph.prefs[DevicePrefs.foldTurns], opened.value, held.value.keys + unread(it.turns))) } ?: FeedView())
+    private val _view = MutableStateFlow(lately[host.session]?.let { previous ->
+        val folds = foldedOf(previous.turns, host.graph.prefs[DevicePrefs.foldTurns], opened.value, held.value.keys + unread(previous.turns))
+        // Reuse the rows immediately. The new session still has to sync before
+        // live actions and animations can be enabled again.
+        previous.folding(folds).copy(live = false, late = true)
+    } ?: FeedView())
     val view: StateFlow<FeedView> = _view.asStateFlow()
+
+    // A previous visit can still contain the exact paragraph above the disk cache's cutoff.
+    // This bookmark holds line keys and offsets, without keeping the old conversation alive.
+    private val restoredPlace = returns?.reads?.takeIf { place ->
+        _view.value.loaded && place.lines.any { _view.value.indexOf(it.key) != null }
+    }
+    val restoredFromMemory = restoredPlace != null
 
     /** Counts the turns that ended, each a moment before their work folds. */
     val folds = MutableStateFlow(0)
@@ -202,7 +216,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     private var language: LocaleList? = null
     private val listens = host.graph.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
     private var texts: Map<String, Reply> = emptyMap()
-    private var before = IndexedLines()
+    private var before = _view.value.lines as? IndexedLines ?: IndexedLines()
     private var plans: ThreadPlans? = null
     @Volatile private var feed: List<FeedEntry> = emptyList()
     /** [feed] is there. What a chat showed the last time stands before it. */
@@ -225,11 +239,28 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         var shown = DirectiveText("", emptyMap())
             private set
 
-        fun lines(id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
+        /** A return parses the live page again. Match an unchanged file once, before
+         * its slices are used for either layout or Copy. The previous whole owns the
+         * expansion and horizontal scroll, even when the answer's actions change. */
+        private fun retainFiles(id: String, previous: IndexedLines, parsed: List<MdBlock>): List<MdBlock> {
+            if (previous.isEmpty() || parsed.none { it is MdBlock.Code }) return parsed
+            var retained: MdWhole? = null
+            return parsed.mapIndexed { index, block ->
+                if (block !is MdBlock.Code) return@mapIndexed block
+                if (block.first) {
+                    val old = (previous["$id#$index"] as? Line.Block)?.block as? MdBlock.Code
+                    retained = old?.takeIf { it.first && it.language == block.language && it.whole == block.whole }?.whole
+                }
+                retained?.let { block.copy(whole = it) } ?: block
+            }
+        }
+
+        fun lines(previous: IndexedLines, id: String, next: String, finished: Boolean, sizes: Map<String, MediaSize>?, leads: Boolean, offers: Boolean): List<Line> {
             if (next != text || finished != done) {
                 val reader = stream ?: MarkdownStream(options).also { stream = it }
                 shown = (directives ?: DirectiveStream().also { directives = it }).update(next, finished)
-                blocks = reader.update(shown.text, finished)
+                val parsed = reader.update(shown.text, finished)
+                blocks = if (finished && text == null) retainFiles(id, previous, parsed) else parsed
                 text = next
                 done = finished
                 if (finished) {
@@ -313,21 +344,39 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         var last = 0
         // Lines from before are here already, so the reader comes back, to this page or to the app.
         var returning = _view.value.loaded
+        var waitingForHistory = restoredPlace
+        var bookmark = returns?.reads
         // One that begins beneath a page, as after the process was ended, is read once, or nothing would stand there on the way back.
         combine(snapshotFlow(covered), _view.map { it.loaded }) { lies, loaded -> lies && loaded }.distinctUntilChanged().flatMapLatest { hidden ->
             val time = times++
             if (hidden) emptyFlow() else combine(host.paced, combine(opened, held, ::Pair), around(), host.session.history, host.session.phase) { _, (opened, held), around, history, phase ->
                 // The newest there is: the outbox lets go of a message as soon as the conversation has it, which can be told here first.
-                time to build(host.states.value, opened, held, around, history, phase)
+                val state = host.states.value
+                val page = build(state, opened, held, around, history, phase)
+                // A shorter disk copy or an intermediate history page must not displace
+                // the paragraph we just restored. Use this exact snapshot, even if the
+                // session advanced while formatting it. Live data always takes precedence.
+                val place = waitingForHistory
+                if (state.live || phase == ThreadPhase.Missing) waitingForHistory = null
+                else if (place != null && state.partial && place.lines.none { page.indexOf(it.key) != null }) return@combine null
+                time to page
             }
         }
-            .conflate().collect { (time, made) ->
+            .filterNotNull().conflate().collect { (time, made) ->
                 val again = time != last
                 last = time
                 if (again) returning = true
                 val next = if (returning) made.copy(late = true) else made
                 // Until the computer says that this is how things are, more of what was missed can come.
                 if (made.live) returning = false
+                // Each parse has its own expansion state. Restore a saved continuation
+                // before publishing the rows, including when a live page replaces disk.
+                bookmark?.let { place ->
+                    val anchor = place.lines.firstNotNullOfOrNull { next.indexOf(it.key) }
+                    val block = anchor?.let { next.lines[it] as? Line.Block }?.block
+                    if (block is MdBlock.Code && !block.first) MarkdownFolds.reveal(block)
+                    if (next.live && anchor != null) bookmark = null
+                }
                 if (!prepared && next.loaded) {
                     // Colors and formulas of what is seen first are ready before it is.
                     val visible = next.lines.takeLast(60).mapNotNull { (it as? Line.Block)?.block }
@@ -363,8 +412,16 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
 
     /** The open turns on the screen, and whether each had been a row. Whoever comes back finds open what they had in sight, and a row is still a row. */
     fun openInSight(): Map<String, Boolean> {
-        val lines = _view.value.lines.filterIsInstance<Line.Turn>().associate { it.turn.id to it.open }
-        return inSight().mapNotNull { turnAt(it.toString())?.id }.filter { lines[it] != false }.associateWith { it in lines }
+        val view = _view.value
+        return buildMap {
+            for (key in inSight()) {
+                val at = view.indexOf(key.toString()) ?: continue
+                val id = view.turnOf(view.lines[at])?.id ?: continue
+                if (id in this) continue
+                val row = view.turnRow(id)
+                if (row?.open != false) put(id, row != null)
+            }
+        }
     }
 
     private fun unread(turns: List<FeedTurn>): Set<String> = returns?.unread(turns).orEmpty()
@@ -598,12 +655,15 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
                 else -> line
             }
         }
+        // Disk and live snapshots often contain identical rows. Preserve the list
+        // itself so UI observers can skip comparing the entire history again.
+        var unchanged = sameOrder
         for (index in shown.indices) {
             val line = shown[index]
             val known = if (sameOrder) before[index] else before[line.key]
-            if (known != null && known == line) shown[index] = known
+            if (known != null && known == line) shown[index] = known else unchanged = false
         }
-        val indexed = IndexedLines(shown, positions)
+        val indexed = if (unchanged) before else IndexedLines(shown, positions)
         before = indexed
         for (line in shown.takeLast(ReadyTurns)) if (line is Line.Turn && !line.open) line.turn.run { asked; said }
         // The server can finish a reply between two UI samples. Keep the final text in
@@ -624,7 +684,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         return FeedView(
             indexed, loaded = state.sequence >= 0 || phase == ThreadPhase.Missing, live = state.live, working = since != null, latest = latest, providerRoot = providerRoot, plans = progress,
             earlierSteps = earlierSteps,
-            visibility = around.visibility, hasFolds = shown.any { it is Line.Block && (it.block is MdBlock.Fold || it.block.folds.isNotEmpty()) },
+            visibility = around.visibility, hasFolds = shown.any { it is Line.Block && MarkdownFolds.canHide(it.block) },
             lastSentKey = shown.lastOrNull { it is Line.Sent && it.attribution == null || it.isAsked }?.key, streamingId = streaming, reply = reply,
             doing = if (since == null) null else doing(rows, progress.active?.current?.text), since = since, waitsForUser = display.waitsForUser, arrived = arrived, turns = turns,
         )
@@ -679,7 +739,7 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
         val own = options.copy(document = id)
         val reply = texts[id]?.takeIf { it.options == own } ?: Reply(own)
         replies[id] = reply
-        return reply.lines(id, text, finished, sizes, leads, offers)
+        return reply.lines(before, id, text, finished, sizes, leads, offers)
     }
 
     private fun sent(entry: FeedEntry.Message, previous: FeedEntry?, next: FeedEntry?, opening: Boolean, newest: Boolean): Line.Sent {

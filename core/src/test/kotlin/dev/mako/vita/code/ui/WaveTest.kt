@@ -247,8 +247,14 @@ class WaveTest {
         // Budget the mesh builder's CPU work. Wall time on a shared worker also includes
         // time the JVM spends waiting for other test processes to give up a core.
         repeat(2_500) { advance(it); ribbon.build(full, stage) }
-        val times = LongArray(400) {
-            advance(it)
+        // Replay the same busy stretch so a brief change in host CPU speed or JIT compilation
+        // does not decide the result. Every frame from every pass counts toward the median.
+        val initial = WavePose().apply { take(full) }
+        val frames = 400
+        val times = LongArray(5 * frames) { index ->
+            val frame = index % frames
+            if (frame == 0) full.take(initial)
+            advance(frame)
             val start = threads.currentThreadCpuTime
             ribbon.build(full, stage)
             threads.currentThreadCpuTime - start
@@ -259,9 +265,10 @@ class WaveTest {
         val before = threads.currentThreadAllocatedBytes
         repeat(500) { full.flow(1 / 60f); ribbon.build(full, stage) }
         val each = (threads.currentThreadAllocatedBytes - before) / 500
-        println("Ribbon CPU ns median $median p95 $p95, $each bytes/frame, ${ribbon.size} vertices")
-        assertTrue("median $median ns of CPU per mesh", median in 1L until 600_000L)
-        assertTrue("$each bytes a frame", each < 64)
+        val report = "Ribbon CPU ns median $median p95 $p95 over ${times.size} frames, $each bytes/frame, ${ribbon.size} vertices"
+        println(report)
+        assertTrue("$report (limit 600000 ns)", median in 1L until 600_000L)
+        assertTrue("$report (limit 64 bytes/frame)", each < 64)
     }
 
     @Test

@@ -24,6 +24,12 @@ import java.nio.ByteOrder
 internal object RibbonMesh {
     private const val Columns = Ribbon.Columns
 
+    // A stationary Home page otherwise uses an identity transform. Its first
+    // movement can compile a second mesh pipeline on the render thread. Keep
+    // both draws translated by moving the local origin one repeating texture
+    // tile across. The vertex shader compensates, including in mirrored layouts.
+    internal const val OriginX = Ribbon.GrainSide * 1f
+
     /** Numbers of a corner: its part (0 the body, 1 a thread, 2 a particle, 3 a blurred one), then what [Points] reads for it. */
     internal const val Floats = 12
 
@@ -38,7 +44,13 @@ internal object RibbonMesh {
         values(pose, stage, course, count, mesh::setFloatUniform)
         mesh.setFloatUniform("heads", course.heads)
         mesh.setFloatUniform("dyes", pose.dyes)
-        canvas.drawMesh(mesh, BlendMode.MODULATE, paint)
+        val saved = canvas.save()
+        try {
+            canvas.translate(OriginX, 0f)
+            canvas.drawMesh(mesh, BlendMode.MODULATE, paint)
+        } finally {
+            canvas.restoreToCount(saved)
+        }
         return true
     }
 
@@ -104,7 +116,7 @@ internal object RibbonMesh {
         repeat(Ribbon.Room) { square(first, first + 2); first += 4 }
         order.rewind()
         // It reaches beyond every screen, so nothing of it is left out.
-        return Mesh(shape(), Mesh.TRIANGLES, points, count, order, RectF(-4_000f, -4_000f, 8_000f, 8_000f))
+        return Mesh(shape(), Mesh.TRIANGLES, points, count, order, RectF(-4_000f - OriginX, -4_000f, 8_000f - OriginX, 8_000f))
     }
 
     internal fun shape(): MeshSpecification = MeshSpecification.make(
@@ -274,7 +286,7 @@ internal object RibbonMesh {
                 }
             }
             if (run.w > 0.5) { p.x = size.x - p.x; }
-            v.position = p;
+            v.position = p - float2($OriginX, 0.0);
             return v;
         }
     """

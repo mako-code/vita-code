@@ -155,41 +155,46 @@ private class Viewing(val host: ThreadHost, val call: GalleryCall, val chats: Se
 
 /** What the wall and the viewer over it share. */
 @Stable
-private class Scene(val graph: Graph, val navigator: Navigator, val scope: CoroutineScope, private val make: (ThreadKey) -> ThreadHost?, val leaveFor: (WallPicture) -> Unit) : WallActs {
+private class Scene(val graph: Graph, val navigator: Navigator, val scope: CoroutineScope, private val make: (ThreadKey) -> ThreadHost?, val leaveFor: (WallPicture) -> Unit) {
     private val hosts = HashMap<ThreadKey, ThreadHost?>()
     lateinit var menus: Menus
-    var wall: Wall? = null
     var call by mutableStateOf<Viewing?>(null)
     val made: List<ThreadHost> get() = hosts.values.filterNotNull()
     var count by mutableIntStateOf(0)
         private set
 
     fun of(key: ThreadKey): ThreadHost? = hosts.getOrPut(key) { make(key)?.also { it.menus = menus; count++ } }
+}
 
-    override fun host(picture: WallPicture): ThreadHost? = of(picture.thread)
+/**
+ * The lazy list can see a new wall before the parent recomposes. A tap must use the exact
+ * snapshot that produced the row, including when a cached picture appears on the first frame.
+ */
+private class GalleryActions(private val scene: Scene, private val wall: Wall) : WallActs {
+    override fun host(picture: WallPicture): ThreadHost? = scene.of(picture.thread)
 
     private fun note(picture: WallPicture, earlier: WallPicture?): PictureNote? = host(picture)?.let { host ->
-        PictureNote(host, host.shell?.title?.ifEmpty { null } ?: host.machine, PictureCopy(graph, picture.thread, picture.picture), earlier?.let { note(it, null) }) { leaveFor(picture) }
+        PictureNote(host, host.shell?.title?.ifEmpty { null } ?: host.machine, PictureCopy(scene.graph, picture.thread, picture.picture), earlier?.let { note(it, null) }) { scene.leaveFor(picture) }
     }
 
     override fun open(picture: WallPicture, origin: Rect) {
         val owner = host(picture) ?: return
-        val current = wall ?: return
         // Do not create a chat session or a media player for every item on the wall.
-        val images = WallPages(current, { host(it)?.held(it.picture) == false }) { one, earlier ->
+        val images = WallPages(wall, { host(it)?.held(it.picture) == false }) { one, earlier ->
             GalleryImage(one.picture.target(one.thread.environmentId)).also { it.note = note(one, earlier) }
         }
         val at = images.position(picture)
         if (at < 0) return
         picture.picture.size?.let { owner.mediaParts.sizes[images[at].target.key] = it }
-        call = Viewing(owner, GalleryCall(images, at, origin.takeIf { it.width > 1f && it.height > 1f }), current.chats)
+        scene.call = Viewing(owner, GalleryCall(images, at, origin.takeIf { it.width > 1f && it.height > 1f }), wall.chats)
     }
 
     override fun menu(picture: WallPicture, origin: Origin) {
         val host = host(picture) ?: return
         val target = picture.picture.target(picture.thread.environmentId)
         val menu = host.mediaMenu(MenuHead(target.name.ifEmpty { say(R.string.thread_image) }, picture.picture.said), target)
-        menus.open(Menu(menu.head, menu.strip, listOf(listOf(Act(say(R.string.thread_gallery_in_chat), icon = Icons.InChat) { leaveFor(picture) })) + menu.groups, menu.second, menu.hint), origin)
+        val inChat = Act(say(R.string.thread_gallery_in_chat), icon = Icons.InChat) { scene.leaveFor(picture) }
+        scene.menus.open(Menu(menu.head, menu.strip, listOf(listOf(inChat)) + menu.groups, menu.second, menu.hint), origin)
     }
 }
 
@@ -339,7 +344,6 @@ private fun AllPictures(onBack: (() -> Unit)?, list: LazyListState = rememberLaz
                 if (!onTop || all == null) emptyFlow() else wallsOf(all, connections, layout, room, restoring)
             }.collectAsStateWithLifecycle(null)
         }
-        scene.wall = wall
         val left by produceState(0, connections, known, looking, looked, away) {
             value = if (!looked || looking) 0 else shelf.unread(connections, recent = false).count
         }
@@ -473,7 +477,6 @@ private fun ChatPictures(key: ThreadKey, title: String) {
             if (!examined && key !in all) return@produceState
             value = withContext(Dispatchers.Default) { layout.ofChat(all.filterKeys { it.environmentId == key.environmentId && rootOf(it, all) == key }.flatMap { (thread, of) -> of.shown.map { WallPicture(thread, it, of.isLost(it.id)) } }, asked, room) }
         }
-        scene.wall = wall
         Page(say(dev.mako.vita.code.core.R.string.core_gallery), navigator::back, widest = Widest) {
             if (title.isNotEmpty()) item(key = "chat", contentType = "chat title") { Quiet(title) }
             if (link is Link.Retrying || link is Link.Blocked || link == Link.Off) item(key = "away", contentType = "away") { Quiet(say(R.string.thread_gallery_away, connection.saved.label)) }
@@ -536,7 +539,7 @@ private fun LazyListScope.wall(wall: Wall, scene: Scene, layout: WallLayout, gra
         is WallItem.Day -> Text(dayName(item.day), Vita.type.title, Modifier.fillMaxWidth().semantics { heading() }.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 4.dp))
         is WallItem.Chat -> ChatHead(item, scene, graph, timeBelow)
         is WallItem.Turn -> TurnHead(item, timeBelow)
-        is WallItem.Row -> WallRow(item, scene, layout::seen)
+        is WallItem.Row -> WallRow(item, remember(scene, wall) { GalleryActions(scene, wall) }, layout::seen)
         is WallItem.Said -> SaidLine(item, scene)
         is WallItem.Lost -> LostLine(item, scene, layout, graph)
         is WallItem.All -> More(many(R.plurals.thread_gallery_all, item.count), Icons.Next) { openChat(scene, item.thread, null) }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -177,6 +178,7 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
 
     /** The initial estimate, only when the first body needs a correction. */
     private var correctionFrom by mutableIntStateOf(0)
+    internal val correctsHeight: Boolean get() = correctionFrom != 0
     internal val right = Animatable(0f)
 
     internal var edge: WindowInsets? by mutableStateOf(null)
@@ -227,7 +229,11 @@ class DockSlot internal constructor(internal val floats: Boolean = false, guess:
         // Gently reports zero while building a form, even with a return row beside it.
         if (now < 0 || now == 0 && form !== justReturns) return
         if (now == 0) correctionFrom = 0
-        else if (!measured && guessed && now != bodyHeight) correctionFrom = bodyHeight
+        else if (!measured && guessed && now != bodyHeight) {
+            // At zero coverage the previous bar is still on screen. Grow straight to the
+            // measured height instead of resizing the whole conversation on every frame.
+            if (Snapshot.withoutReadObservation { cover() } > 0f) correctionFrom = bodyHeight
+        }
         measured = true
         if (now == bodyHeight) return
         bodyHeight = now

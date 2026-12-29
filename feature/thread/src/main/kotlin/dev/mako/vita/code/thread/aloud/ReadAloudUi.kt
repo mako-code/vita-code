@@ -17,17 +17,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.MarkdownFolds
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.menu.Act
@@ -61,6 +62,7 @@ import dev.mako.vita.protocol.ThreadStatus
 import dev.mako.vita.protocol.action
 import dev.mako.vita.protocol.aloudAway
 import dev.mako.vita.protocol.aloudFollow
+import dev.mako.vita.protocol.folds
 import java.text.NumberFormat
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -182,20 +184,32 @@ private class Seen(val index: Int?, val span: AloudSpan?, val view: Float, val a
 
 /**
  * Keeps the word being read in view. The user's own scrolling pauses that, and the bar then offers the way back.
- * [indexOf] finds the list item that shows a block of a message.
  */
 @Composable
-fun FollowReadAloud(host: ThreadHost, list: LazyListState, indexOf: (messageId: String, block: MdBlock) -> Int?) {
+internal fun FollowReadAloud(host: ThreadHost, scroll: FeedScroll, page: State<FeedView>) {
     val aloud = host.graph.aloud
-    val find by rememberUpdatedState(indexOf)
+    val list = scroll.list
     val scope = rememberCoroutineScope()
     val touched = remember(host) { longArrayOf(0) }
+
+    // Speech parses the answer separately. Open the copy the feed actually
+    // displays, then let its list publish the new indices before following it.
+    fun row(id: String, block: MdBlock) = page.value.lines.find {
+        it is Line.Block && it.messageId == id && it.block.source == block.source && it.block.javaClass == block.javaClass
+    } as? Line.Block
+
+    suspend fun revealSpoken() {
+        val block = aloud.block ?: return
+        if (block !is MdBlock.Code && block.folds.isEmpty()) return
+        val target = row(aloud.messageId ?: return, block) ?: return
+        if (MarkdownFolds.reveal(target.block)) repeat(2) { withFrameNanos { } }
+    }
 
     fun look(): Seen {
         val nothing = Seen(null, null, 0f, null)
         val id = aloud.messageId ?: return nothing
         val block = aloud.block ?: return nothing
-        val index = find(id, block) ?: return nothing
+        val index = row(id, block)?.let { scroll.indexOf(it.key) } ?: return nothing
         val info = list.layoutInfo
         val view = (info.viewportEndOffset - info.viewportStartOffset).toFloat()
         val item = info.visibleItemsInfo.find { it.index == index }
@@ -223,12 +237,13 @@ fun FollowReadAloud(host: ThreadHost, list: LazyListState, indexOf: (messageId: 
     }
     LaunchedEffect(aloud.messageId) { touched[0] = 0 }
     LaunchedEffect(list, host, aloud) {
-        snapshotFlow { look().away.takeIf { aloud.isFrom(host) } }.collect { aloud.away = it }
+        snapshotFlow { if (aloud.isFrom(host)) look().away else null }.collect { aloud.away = it }
     }
     LaunchedEffect(list, host, aloud) {
         snapshotFlow { aloud.block to aloud.word }.collectLatest { (block, _) ->
             if (block == null || !aloud.isFrom(host)) return@collectLatest
             val since = if (touched[0] == 0L) null else System.currentTimeMillis() - touched[0]
+            if (since == null) revealSpoken()
             val seen = look()
             if (seen.span == null) {
                 if (since == null) show(seen)
@@ -242,7 +257,7 @@ fun FollowReadAloud(host: ThreadHost, list: LazyListState, indexOf: (messageId: 
     DisposableEffect(list, host, aloud) {
         val back = {
             touched[0] = 0
-            scope.launch { show(look()) }
+            scope.launch { revealSpoken(); show(look()) }
             Unit
         }
         aloud.jumpBack = back
