@@ -112,6 +112,28 @@ class SavedFromTheStartTest {
     }
 
     @Test
+    fun `clearing a task after the installer saves it still counts before the next frame`() {
+        PhoneKeys.install()
+        val writing = drafts()
+        disk.scheduler.runCurrent()
+        val key = Drafts.task("review")
+        val draft = writing.open(key)
+        draft.setText("Review the changes")
+        runBlocking { assertTrue(writing.saveBeforeUpdate()) }
+        val format = MapSerializer(String.serializer(), SavedDraft.serializer())
+        fun onDisk() = Vault(folder).read("drafts", format)?.get(key)?.text
+        assertEquals("Review the changes", onDisk())
+
+        // The installer was cancelled. The editor is blank again by the time the
+        // observer first runs, though the on-disk draft is no longer blank.
+        draft.setText("")
+        Snapshot.sendApplyNotifications()
+        observer.scheduler.runCurrent()
+        disk.scheduler.advanceTimeBy(500)
+        assertEquals(null, onDisk())
+    }
+
+    @Test
     fun `a draft discarded just after an update save stays gone on restart`() {
         PhoneKeys.install()
         val writing = drafts()
