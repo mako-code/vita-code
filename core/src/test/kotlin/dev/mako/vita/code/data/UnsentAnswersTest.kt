@@ -8,6 +8,7 @@ import dev.mako.vita.protocol.RuntimeRequest
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.TurnItem
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -23,6 +25,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -125,6 +128,102 @@ class UnsentAnswersTest {
         assertTrue(message.string, message.string.startsWith("See "))
         assertEquals(listOf("f1"), message.liveFiles().map { it.id })
         assertEquals("its chip has something behind it", 1, message.liveRecords().size)
+    }
+
+    private val alert = AnswerTarget("mac", "t", "a", "q1")
+
+    private suspend fun Drafts.refused(words: String, anotherEdit: () -> Unit = {}) {
+        try {
+            answerFromNotification(alert, words) { saved ->
+                assertTrue(saved)
+                anotherEdit()
+                throw IOException("offline")
+            }
+        } catch (_: IOException) {}
+    }
+
+    @Test
+    fun `a failed answer is restored on screen without a new server event and later edits survive a different answer`() = told { drafts, states ->
+        val items = listOf(item("a", question("q1")))
+        states.value = state(request("a", "pending"), items = items).copy(live = true)
+        yield()
+        drafts.refused("Navy")
+        yield()
+        assertEquals("Navy", drafts.answer("a", "q1").string)
+        drafts.answer("a", "q1").setText("Dark navy")
+        states.value = state(request("a", "resolved", answered = true), items = items).copy(live = true)
+        yield()
+        assertEquals("Dark navy", drafts.message().string)
+    }
+
+    @Test
+    fun `notification drafts are independent of simultaneous edits`() = told { drafts, states ->
+        states.value = state(request("a", "pending"), items = listOf(item("a", question("q1"))))
+        yield()
+        drafts.message().setText("Also")
+        drafts.refused("Green") { drafts.answer("a", "q1").setText("Blue") }
+        yield()
+        assertEquals("Blue", drafts.answer("a", "q1").string)
+        assertEquals("Also\n\nGreen", drafts.message().string)
+        drafts.answerFromNotification(alert, "Purple") { drafts.answer("a", "q1").setText("Teal") }
+        assertEquals("Teal", drafts.answer("a", "q1").string)
+        assertEquals("Also\n\nGreen", drafts.message().string)
+    }
+
+    @Test
+    fun `the saved answer survives death during dispatch, a forgotten request and a lost acknowledgement`() {
+        PhoneKeys.install()
+        val folder = Files.createTempDirectory("notification").toFile()
+        val files = AttachmentFiles(File(folder, "files"))
+        val pending = state(request("a", "pending"), items = listOf(item("a", question("q1")))).copy(live = true)
+        val closed = state(items = emptyList()).copy(live = true)
+        fun restart(block: suspend (Drafts) -> Unit) = runBlocking {
+            val process = SupervisorJob()
+            try {
+                block(Drafts(Vault(folder), files, CoroutineScope(process + Dispatchers.Default)).also { it.awaitLoaded() })
+            } finally {
+                process.cancel()
+                process.join()
+            }
+        }
+        try {
+            restart { it.refused("Blue") }
+            restart {
+                it.followQuestions("mac", "other", flowOf(closed))
+                it.followQuestions("other", "t", flowOf(closed))
+                assertTrue(it.open(Drafts.thread("other", "t")).blank)
+                assertTrue(it.open(Drafts.thread("mac", "other")).blank)
+                it.followQuestions("mac", "t", flowOf(pending))
+                assertEquals("Blue", it.answer("a", "q1").string)
+                assertTrue(it.saveBeforeUpdate())
+            }
+            restart {
+                it.followQuestions("mac", "t", flowOf(closed))
+                assertEquals("Blue", it.message().string)
+                assertTrue(it.saveBeforeUpdate())
+            }
+            restart {
+                it.followQuestions("mac", "t", flowOf(closed))
+                assertEquals("Blue", it.message().string)
+                it.refused("Red")
+            }
+            restart {
+                val resolved = state(request("a", "resolved", answered = true), items = pending.items).copy(live = true)
+                it.followQuestions("mac", "t", flowOf(resolved))
+                assertEquals("Blue", it.message().string)
+                assertTrue(it.answer("a", "q1").blank)
+                assertTrue(it.saveBeforeUpdate())
+            }
+            restart {
+                it.followQuestions("mac", "t", flowOf(closed))
+                assertEquals("Blue", it.message().string)
+                folder.setWritable(false)
+                it.answerFromNotification(alert, "Green") { saved -> assertFalse(saved) }
+            }
+        } finally {
+            folder.setWritable(true)
+            folder.deleteRecursively()
+        }
     }
 
     private fun said(id: String, text: String, role: String = "assistant") = Message(id, role, text, createdAt = 1, updatedAt = 1)

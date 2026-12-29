@@ -226,7 +226,11 @@ class Notices(
         }
         // After a restart it is taken away like the question it is about.
         if (failed && answer.requestId.isNotEmpty()) about.apply { putString(Said, (if (answer.decision != null) Phase.Approval else Phase.Input).name); putString(Asked, answer.requestId) }
-        val notice = alertBase(answer.environmentId, answer.threadId, answer.title).setContentText(line).setStyle(NotificationCompat.BigTextStyle().bigText(whole))
+        val notice = alertBase(answer.environmentId, answer.threadId, answer.title).apply {
+            if (failed && answer.questionId != null && answer.requestThreadId != answer.threadId) {
+                setContentIntent(open(answer.environmentId, answer.requestThreadId))
+            }
+        }.setContentText(line).setStyle(NotificationCompat.BigTextStyle().bigText(whole))
             .addExtras(about).setSilent(true).setColor(if (failed) Rose else Color.TRANSPARENT).build()
         synchronized(Notices) {
             // The agent can ask the next thing before the computer has said that it has this answer. Only words that did not get through matter more.

@@ -107,6 +107,7 @@
     <string name="app_not_sent">No enviado. %1$s no tiene conexión.</string>
     <string name="app_not_sent_computer">No enviado. El equipo no tiene conexión.</string>
     <string name="app_reply_waits">Aún sin enviar. Se enviará cuando %1$s tenga conexión.</string>
+    <string name="app_answer_saved">Tu respuesta se ha guardado en el chat.</string>
     <string name="app_widget_connect">Conectar un equipo</string>
     <string name="app_widget_connect_about">Los agentes aparecen aquí cuando configuras uno.</string>
     <string name="app_widget_quiet">Todo tranquilo</string>

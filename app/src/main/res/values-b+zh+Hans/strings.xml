@@ -105,6 +105,7 @@
     <string name="app_not_sent">未发送。%1$s 未连接。</string>
     <string name="app_not_sent_computer">未发送。电脑未连接。</string>
     <string name="app_reply_waits">尚未发送。%1$s 连接后会自动发送。</string>
+    <string name="app_answer_saved">你的回答已保存在聊天中。</string>
     <string name="app_widget_connect">连接电脑</string>
     <string name="app_widget_connect_about">设置好电脑后，智能体会显示在这里。</string>
     <string name="app_widget_quiet">一切安静</string>

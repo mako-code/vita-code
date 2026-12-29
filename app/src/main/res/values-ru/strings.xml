@@ -108,6 +108,7 @@
     <string name="app_not_sent">Не отправлено. %1$s не на связи.</string>
     <string name="app_not_sent_computer">Не отправлено. Компьютер не на связи.</string>
     <string name="app_reply_waits">Ещё не отправлено. Уйдёт, когда %1$s будет на связи.</string>
+    <string name="app_answer_saved">Ответ сохранён в чате.</string>
     <string name="app_widget_connect">Подключите компьютер</string>
     <string name="app_widget_connect_about">После этого здесь появятся агенты.</string>
     <string name="app_widget_quiet">Всё спокойно</string>

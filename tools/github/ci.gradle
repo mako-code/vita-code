@@ -98,7 +98,7 @@ gradle.projectsEvaluated {
                     for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
                                         'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
                                         'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest', 'ChatProgressTest',
-                                        'ReplyRefusedLaterTest', 'ReplyTakenTest', 'AllowFromColdTest', 'DecisionWakesLineTest',
+                                        'ReplyRefusedLaterTest', 'ReplyTakenTest', 'NotificationQuestionTest', 'AllowFromColdTest', 'DecisionWakesLineTest',
                                         'ReplyWakesLineTest', 'SendStaysTest', 'BackgroundTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")
                         smoke.add("dev.mako.vita.code." + name)

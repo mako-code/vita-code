@@ -107,6 +107,7 @@
     <string name="app_not_sent">Não enviada. %1$s não está conectado.</string>
     <string name="app_not_sent_computer">Não enviada. O computador não está conectado.</string>
     <string name="app_reply_waits">Ainda não enviada. Será enviada quando %1$s estiver conectado.</string>
+    <string name="app_answer_saved">Sua resposta foi salva na conversa.</string>
     <string name="app_widget_connect">Conecte um computador</string>
     <string name="app_widget_connect_about">Os agentes aparecem aqui depois que você configurar um.</string>
     <string name="app_widget_quiet">Tudo tranquilo</string>

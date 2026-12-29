@@ -26,6 +26,7 @@ import dev.mako.vita.protocol.Gap
 import dev.mako.vita.protocol.Gapped
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectMember
+import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.TaskPlace
 import dev.mako.vita.protocol.attachmentRecord
 import dev.mako.vita.protocol.contextReferences
@@ -86,6 +87,10 @@ data class DraftFile(
 @Serializable
 data class QueuedChange(val text: String, val attachments: List<Attachment>, val model: ModelSelection? = null, val stay: List<Attachment> = attachments)
 
+/** The owner can be a child of the thread that posted the notification. */
+@Serializable
+data class AnswerTarget(val computer: String, val thread: String, val request: String, val question: String)
+
 @Serializable
 data class SavedDraft(
     val text: String = "",
@@ -110,6 +115,7 @@ data class SavedDraft(
     val updatedAt: Long = 0,
     /** Where in [text] something is still the user's to decide. The text itself is plain words. */
     val gaps: List<Gap> = emptyList(),
+    val notification: AnswerTarget? = null,
 ) {
     /** What the user should know about it, in the language of now. */
     val notice: String? get() = notes.joinToString("\n\n") { it.text }.ifEmpty { null }
@@ -184,6 +190,7 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
     var change by mutableStateOf(saved.change)
     var chosen by mutableStateOf(saved.chosen)
     var page by mutableStateOf(saved.page)
+    internal var notification by mutableStateOf(saved.notification)
 
     /** Whether a queued message has other words or files than before. */
     val rewritten: Boolean get() = change?.let { string != it.text || files.isNotEmpty() || it.stay.size != it.attachments.size } == true
@@ -269,7 +276,7 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
     }
     val blank: Boolean get() = text.text.isBlank() && files.isEmpty()
 
-    internal fun snapshot() = SavedDraft(string, records, files, model, runtimeMode, plan, freshSession, place, notes, later, change, chosen, page, planId, gaps = gaps)
+    internal fun snapshot() = SavedDraft(string, records, files, model, runtimeMode, plan, freshSession, place, notes, later, change, chosen, page, planId, gaps = gaps, notification = notification)
 
     /** Keep the selection, edit history and the current text field when a checkout goes away. */
     internal fun retarget(next: SavedDraft) = Snapshot.withMutableSnapshot {
@@ -293,6 +300,7 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
         change = saved.change
         chosen = saved.chosen
         page = saved.page
+        notification = saved.notification
         planId = saved.planId
         notes = saved.notes
     }
@@ -560,6 +568,7 @@ class Drafts(
         }
         if (complete) removedBeforeLoad.clear()
         whole = complete
+        if (kept.values.any { it.notification != null }) notificationChanges.update { it + 1 }
     }
 
     suspend fun awaitLoaded() = loaded.await()
@@ -608,6 +617,78 @@ class Drafts(
         // Settings alone are worth keeping for a thread, but never make a task of their own.
         val keep = !next.empty || next.change != null || next.chosen.isNotEmpty() || next.page > 0 || (key(key) == "thread" && next != SavedDraft())
         return if (keep) this + (key to next.copy(updatedAt = System.currentTimeMillis())) else this - key
+    }
+
+    // Publish the editor and its bookkeeping together, before the next snapshot observation.
+    // Called with live locked. No file I/O while holding the editor lock.
+    private fun capture(draft: Draft, remove: Set<String> = emptySet()) {
+        val record = watched.first { it.current && it.draft.get() === draft }
+        val next = Snapshot.withMutableSnapshot {
+            record.revision++
+            draft.snapshot()
+        }
+        draft.touched = true
+        saved.update { it.withDraft(draft.key, next) - remove }
+    }
+
+    private val sendingAnswers = mutableSetOf<String>()
+    internal val notificationChanges = MutableStateFlow(0L)
+
+    /** Only for a typed answer. Never put decisions, secret requests or retries here. */
+    suspend fun answerFromNotification(target: AnswerTarget, text: String, send: suspend (saved: Boolean) -> Unit) {
+        awaitLoaded()
+        val key = "notice:${target.computer}/${target.thread}/${UUID.randomUUID()}"
+        synchronized(live) {
+            sendingAnswers += key
+            saved.update { it + (key to SavedDraft(text, notification = target)) }
+        }
+        var delivered = false
+        try {
+            send(withContext(io) { whole && save() })
+            delivered = true
+        } finally {
+            synchronized(live) {
+                sendingAnswers -= key
+                if (delivered) saved.update { it - key } else notificationChanges.update { it + 1 }
+            }
+            if (delivered) withContext(io) { if (whole) save() }
+        }
+    }
+
+    /** Offer an unconfirmed answer once. A live response with the same words also confirms a lost acknowledgement. */
+    internal fun recoverNotifications(computer: String, threadId: String, state: ThreadState) = synchronized(live) {
+        if (notificationChanges.value == 0L) return@synchronized
+        for ((key, draft) in saved.value) {
+            val target = draft.notification ?: continue
+            if (target.computer != computer || target.thread != threadId || key in sendingAnswers) continue
+            val request = state.requests.find { it.kind == "user_input" && it.id == target.request }
+            val field = question(computer, threadId, target.request, target.question)
+            if (key == field) {
+                // A failed answer was restored earlier. Do not lose edits if a restart also lost the request.
+                if (request == null && state.live) returnAnswer(open(field), open(thread(computer, threadId)))
+                continue
+            }
+            if (request?.answers?.get(target.question).str() == draft.text) {
+                saved.update { it - key }
+                continue
+            }
+            val question = if (request?.status == "pending") open(field) else null
+            val destination = if (question != null && question.chosen.isEmpty() && (question.blank || question.string == draft.text)) {
+                question.notification = target
+                question
+            } else open(thread(computer, threadId))
+            if (destination.string != draft.text) {
+                destination.setText(if (destination.string.isEmpty()) draft.text else destination.string + "\n\n" + draft.text)
+            }
+            capture(destination, setOf(key))
+        }
+    }
+
+    /** Removing the source and keeping the destination must be one vault snapshot. */
+    internal fun returnAnswer(answer: Draft, message: Draft) = synchronized(live) {
+        if (!answer.blank) message.takeIn(answer)
+        giveUp(answer.key)?.ended = true
+        capture(message, setOf(answer.key))
     }
 
     /** Package replacement can end this process before the next snapshot notification or the 200 ms save. */

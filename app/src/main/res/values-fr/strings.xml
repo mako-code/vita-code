@@ -107,6 +107,7 @@
     <string name="app_not_sent">Non envoyé. %1$s n’est pas connecté.</string>
     <string name="app_not_sent_computer">Non envoyé. L’ordinateur n’est pas connecté.</string>
     <string name="app_reply_waits">Pas encore envoyé. Partira dès que %1$s sera connecté.</string>
+    <string name="app_answer_saved">Votre réponse est enregistrée dans le chat.</string>
     <string name="app_widget_connect">Connecter un ordinateur</string>
     <string name="app_widget_connect_about">Les agents apparaissent ici dès qu’un ordinateur est configuré.</string>
     <string name="app_widget_quiet">Tout est calme</string>
