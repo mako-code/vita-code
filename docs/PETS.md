@@ -106,6 +106,7 @@ A grown or dressed pet needs more room than a young one. Whoever finds it a seat
 
 ## On the message box
 
+- The pet sits over the buttons at the trailing edge of the composer. As messages and tool calls change, it can peek or duck to make room. Its horizontal position stays fixed unless the composer changes size or the pet deliberately walks.
 - The seat, the place for a finger and the room above the edge come from `Pet.room(look)`. `SceneTest` measures every look in all that it does there against the free place, from 320 dp on and from right to left, and `PlayGrownTest` compares pictures of a real conversation.
 - What is worn runs along with the pet. What lies or stands on the edge stays at its seat.
 - A habit that needs more height than is free is left out, and what flies around a pet comes only where nothing is above the edge.
