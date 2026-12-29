@@ -1,5 +1,6 @@
 package dev.mako.vita.code.data
 
+import dev.mako.vita.code.ServerOnRequest
 import dev.mako.vita.protocol.ClientIdentity
 import dev.mako.vita.protocol.EnvironmentApi
 import dev.mako.vita.protocol.ModelSelection
@@ -16,11 +17,12 @@ import java.nio.file.Files
 import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -33,12 +35,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /** Sends whole messages through the outbox to a real server when VITA_TEST_URL and VITA_TEST_CODES are set. */
+@RunWith(ServerOnRequest::class)
+@Config(sdk = [35])
 class OutboxMessageLiveTest {
     private val url = System.getenv("VITA_TEST_URL")
     private val code = System.getenv("VITA_TEST_CODES").orEmpty().split(',').lastOrNull { it.isNotBlank() }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> if ("not mocked" !in error.message.orEmpty()) error.printStackTrace() })
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val http = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
     private val folder = Files.createTempDirectory("vita").toFile()
 
@@ -55,6 +61,8 @@ class OutboxMessageLiveTest {
     @Test
     fun `a task starts, takes files, queues, and hands a refused message back`() = runBlocking {
         assumeTrue(url != null && code != null)
+        // A refusal only leaves the queue once the encrypted draft is durable.
+        PhoneKeys.install()
         val key = SoftwareDpopKey.generate()
         val client = ClientIdentity("Vita outbox test", "0.0.1", false)
         val api = EnvironmentApi(http, url!!.toHttpUrl(), key)
@@ -78,7 +86,11 @@ class OutboxMessageLiveTest {
         val threadId = UUID.randomUUID().toString()
         val model = ModelSelection("devReplay", "showcase")
 
-        suspend fun settled(entry: Outgoing) = withTimeout(30_000) { outbox.entries.first { list -> list.none { it.id == entry.id } } }
+        suspend fun settled(entry: Outgoing) = withTimeout(30_000) {
+            outbox.entries.first { list -> list.none { it.id == entry.id } }
+            // The sender finishes persisting the removal before it releases the entry.
+            outbox.sending.first { entry.id !in it }
+        }
         suspend fun state(until: (ThreadState) -> Boolean): ThreadState = withTimeout(90_000) { connection.thread(threadId).first { it.live && until(it) } }
 
         val launch = outbox.send(id, threadId, OutgoingMessage(text = "Outbox check", model = model, runtimeMode = "full-access", place = TaskPlace(id, project.id)))
@@ -126,5 +138,15 @@ class OutboxMessageLiveTest {
 
         connection.dispatch("thread.delete") { put("threadId", threadId) }
         connection.stop()
+        scope.coroutineContext.job.cancelAndJoin()
+
+        val restart = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val reopened = Drafts(Vault(folder), files, restart)
+            withTimeout(10_000) { reopened.awaitWhole() }
+            assertEquals("Keep me", reopened.open(Drafts.task(refused.messageId)).string)
+        } finally {
+            restart.coroutineContext.job.cancelAndJoin()
+        }
     }
 }
