@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">波浪的帧率</string>
     <string name="settings_wave_rate_auto">自动</string>
-    <string name="settings_wave_rate_auto_detail">操作时跟随屏幕刷新率。静止时为每秒 %1$d 帧，8 秒后或开启省电模式时降至每秒 %2$d 帧。连续 30 秒无活动后暂停。</string>
+    <string name="settings_wave_rate_auto_detail">操作时跟随屏幕刷新率。静止时为每秒 %1$d 帧，8 秒后或开启省电模式时降至每秒 %2$d 帧。连续 12 秒无活动后暂停。</string>
     <string name="settings_wave_rate_of">每秒 %1$d 帧</string>
     <string name="settings_wave_rate_least">最低持续帧率。</string>
     <string name="settings_wave_rate_most">最流畅，也最耗电。</string>

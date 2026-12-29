@@ -198,7 +198,7 @@ class BeatTest {
             time += after * 1_000_000
             return beat.waveSpeed(quiet = true)
         }
-        assertEquals(1f, quiet(29_000), 0f)
+        assertEquals(1f, quiet(11_000), 0f)
         assertEquals(0.5f, quiet(500), 0.001f)
         assertEquals(0f, quiet(500), 0f)
         assertTrue(beat.wavePaused)
@@ -207,20 +207,20 @@ class BeatTest {
         beat.touch()
         assertTrue(!beat.wavePaused)
         assertEquals(1f, quiet(10_000), 0f)
-        assertEquals(0f, quiet(20_000), 0f)
+        assertEquals(0f, quiet(2_000), 0f)
         assertEquals(1f, beat.waveSpeed(quiet = false), 0f)
         assertTrue(!beat.wavePaused)
-        assertEquals(1f, quiet(15_000), 0f)
-        assertEquals(0f, quiet(15_000), 0f)
+        assertEquals(1f, quiet(6_000), 0f)
+        assertEquals(0f, quiet(6_000), 0f)
         beat.resume()
         assertTrue(!beat.wavePaused)
-        assertEquals(0f, quiet(30_000), 0f)
+        assertEquals(0f, quiet(12_000), 0f)
         beat.choose(30, saving = true)
         assertTrue(!beat.wavePaused)
         assertEquals(1f, quiet(120_000), 0f)
         beat.choose(0, saving = true)
         assertEquals(1f, quiet(1_000), 0f)
-        assertEquals(0f, quiet(29_000), 0f)
+        assertEquals(0f, quiet(11_000), 0f)
     }
 
     @Test

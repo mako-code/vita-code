@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Частота кадров волны</string>
     <string name="settings_wave_rate_auto">Автоматически</string>
-    <string name="settings_wave_rate_auto_detail">Во время работы частота волны совпадает с частотой экрана. В покое она составляет %1$d кадров в секунду, а через 8 секунд или в режиме энергосбережения снижается до %2$d. После 30 секунд бездействия волна замирает.</string>
+    <string name="settings_wave_rate_auto_detail">Во время работы частота волны совпадает с частотой экрана. В покое она составляет %1$d кадров в секунду, а через 8 секунд или в режиме энергосбережения снижается до %2$d. После 12 секунд бездействия волна замирает.</string>
     <string name="settings_wave_rate_of">%1$d в секунду</string>
     <string name="settings_wave_rate_least">Минимальная постоянная частота кадров.</string>
     <string name="settings_wave_rate_most">Самая плавная. Больше всего расходует батарею.</string>

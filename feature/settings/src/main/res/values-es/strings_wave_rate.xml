@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Fotogramas de la ola</string>
     <string name="settings_wave_rate_auto">Automático</string>
-    <string name="settings_wave_rate_auto_detail">La onda sigue la pantalla durante el uso. En reposo baja a %1$d fps y, tras 8 segundos o con el ahorro de batería, a %2$d. Se pausa tras 30 segundos sin actividad.</string>
+    <string name="settings_wave_rate_auto_detail">La onda sigue la pantalla durante el uso. En reposo baja a %1$d fps y, tras 8 segundos o con el ahorro de batería, a %2$d. Se pausa tras 12 segundos sin actividad.</string>
     <string name="settings_wave_rate_of">%1$d por segundo</string>
     <string name="settings_wave_rate_least">La frecuencia continua más baja.</string>
     <string name="settings_wave_rate_most">La más fluida. Es la que más batería gasta.</string>

@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Liczba klatek fali</string>
     <string name="settings_wave_rate_auto">Automatycznie</string>
-    <string name="settings_wave_rate_auto_detail">Podczas obsługi fala nadąża za ekranem. W spoczynku wyświetla %1$d kl./s, po 8 sekundach lub w trybie oszczędzania baterii %2$d kl./s. Po 30 sekundach bez aktywności zatrzymuje się.</string>
+    <string name="settings_wave_rate_auto_detail">Podczas obsługi fala nadąża za ekranem. W spoczynku wyświetla %1$d kl./s, po 8 sekundach lub w trybie oszczędzania baterii %2$d kl./s. Po 12 sekundach bez aktywności zatrzymuje się.</string>
     <string name="settings_wave_rate_of">%1$d na sekundę</string>
     <string name="settings_wave_rate_least">Najniższa stała liczba klatek na sekundę.</string>
     <string name="settings_wave_rate_most">Najpłynniej. Zużywa najwięcej baterii.</string>

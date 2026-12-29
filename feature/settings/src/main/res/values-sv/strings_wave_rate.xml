@@ -1,7 +1,7 @@
 <resources>
     <string name="settings_wave_rate">Vågens bildfrekvens</string>
     <string name="settings_wave_rate_auto">Automatiskt</string>
-    <string name="settings_wave_rate_auto_detail">Vågen följer skärmen under användning. I vila visas %1$d bilder per sekund och efter 8 sekunder eller i batterisparläge %2$d. Efter 30 sekunder utan aktivitet stannar vågen.</string>
+    <string name="settings_wave_rate_auto_detail">Vågen följer skärmen under användning. I vila visas %1$d bilder per sekund och efter 8 sekunder eller i batterisparläge %2$d. Efter 12 sekunder utan aktivitet stannar vågen.</string>
     <string name="settings_wave_rate_of">%1$d per sekund</string>
     <string name="settings_wave_rate_least">Lägsta kontinuerliga bildfrekvens.</string>
     <string name="settings_wave_rate_most">Mjukast. Drar mest batteri.</string>
