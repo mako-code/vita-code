@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +57,7 @@ import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Place
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Icons
@@ -73,6 +75,7 @@ import dev.mako.vita.code.ui.theme.Vita
 internal fun PhoneSetup(
     position: SetupPosition, replay: Boolean, active: Boolean, change: (SetupPosition?) -> Unit, finish: (Rect) -> Unit,
 ) {
+    val navigator = LocalNavigator.current
     val rect = remember { arrayOf(Rect.Zero) }
     fun back() { if (active) change(position.back()) }
     BackHandler(enabled = active) { back() }
@@ -87,7 +90,10 @@ internal fun PhoneSetup(
         val short = maxHeight < 320.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() }
         val room = if (short && !wide) 0.dp else sceneRoom
         val frame = Modifier.widthIn(max = if (wide) 960.dp else 560.dp).fillMaxSize().padding(top = room)
-        @Composable fun controls() = StepHeader(position, { back() }) { if (active) change(position.review()) }
+        @Composable fun controls() = StepHeader(
+            position, back = { back() }, review = { if (active) change(position.review()) },
+            close = if (replay) ({ if (active) navigator.back() }) else null,
+        )
         @Composable fun next() = Button(
             stringResource(action),
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp)
@@ -126,7 +132,7 @@ internal fun PhoneSetup(
 }
 
 @Composable
-private fun StepHeader(position: SetupPosition, back: () -> Unit, review: () -> Unit) {
+private fun StepHeader(position: SetupPosition, back: () -> Unit, review: () -> Unit, close: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = back)
         if (!position.reviewing) {
@@ -137,7 +143,8 @@ private fun StepHeader(position: SetupPosition, back: () -> Unit, review: () -> 
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.first_review_short), Vita.type.label) }
             }
-        }
+        } else Spacer(Modifier.weight(1f))
+        if (close != null) IconButton(Icons.Close, stringResource(CoreR.string.core_close), onClick = close)
     }
 }
 

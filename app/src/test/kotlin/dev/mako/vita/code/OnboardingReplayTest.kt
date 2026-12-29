@@ -53,6 +53,11 @@ class OnboardingReplayTest {
                 turn(900)
             }
             welcome()
+            touch("Review my preferences")
+            touch("Next")
+            tap("Close", wait = 900)
+            assertTrue("leave setup from any step", hears(replay) && workspace.front is Route.Settings)
+            welcome()
             tap("Connect a computer", wait = 900)
             assertTrue(hears("Sharing & access"))
             back(900)

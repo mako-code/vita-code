@@ -75,11 +75,12 @@ private val Words = Handover()
 @Composable
 internal fun OnboardingAgain() {
     val navigator = LocalNavigator.current
-    val light = rememberFirstLight(film = true)
-    val onTop = LocalOnTop.current
-    val ready by remember(light) { derivedStateOf { light.clock.over } }
     var setup by rememberSaveable { mutableStateOf<SetupPosition?>(null) }
     var notices by rememberSaveable { mutableStateOf(false) }
+    // A locale or configuration change can recreate the activity in the middle of replay.
+    val light = rememberFirstLight(film = setup == null && !notices)
+    val onTop = LocalOnTop.current
+    val ready by remember(light) { derivedStateOf { light.clock.over } }
     val rise by animateFloatAsState(if (notices || setup != null) 1f else 0f, Springs.settle(), label = "setup")
     fun back() { if (notices) notices = false else navigator.back() }
     PageDock(DockForm.Hidden)
