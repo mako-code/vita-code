@@ -3,6 +3,7 @@
 ## 0.21.2 · 2026-12-29
 
 - Returning to Home keeps live progress visible under pinned and working chats. The last message no longer flashes in its place.
+- The wave uses less CPU when drawn in software, including in widgets.
 
 ## 0.21.1 · 2026-12-29
 

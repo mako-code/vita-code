@@ -37,8 +37,8 @@ class Ribbon internal constructor(private val corners: Corners) {
     // The renderer takes a copy, and only the main thread draws, so all waves on the screen share one mesh.
     constructor() : this(Corners.shared)
 
-    private val vertices get() = corners.vertices
-    private val shades get() = corners.shades
+    private lateinit var vertices: FloatArray
+    private lateinit var shades: IntArray
     private val paint = Paint().apply { isAntiAlias = false }
     private val bare by lazy(LazyThreadSafetyMode.NONE) { Paint().apply { isAntiAlias = false } }
     private var at = 0
@@ -64,8 +64,8 @@ class Ribbon internal constructor(private val corners: Corners) {
     internal val size get() = at
     internal val shown get() = flying
     internal val crestNow get() = course.axis
-    internal val places get() = vertices
-    internal val colors get() = shades
+    internal val places get() = corners.vertices
+    internal val colors get() = corners.shades
 
     fun draw(canvas: Canvas, pose: WavePose, stage: StrandStage) {
         if (paint.shader == null) paint.shader = Grain
@@ -93,6 +93,9 @@ class Ribbon internal constructor(private val corners: Corners) {
     }
 
     internal fun build(pose: WavePose, stage: StrandStage) {
+        // The hardware renderer does not need these. Resolve the software buffers once per mesh.
+        vertices = corners.vertices
+        shades = corners.shades
         at = 0
         flying = 0
         dark = stage.dark
