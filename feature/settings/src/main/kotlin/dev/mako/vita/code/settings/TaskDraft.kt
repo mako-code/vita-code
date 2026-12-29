@@ -1,6 +1,7 @@
 package dev.mako.vita.code.settings
 
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.protocol.RuntimeModeChoice
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.arr
 import dev.mako.vita.protocol.bool
@@ -159,6 +160,25 @@ data class TaskDraft(
     val sendMode: String = "queue",
     val gate: String = "",
 ) {
+    /** Apply both ends' limits when moving a task. An unknown mode needs a new choice,
+     * and an unfamiliar policy can only be used with the most restrictive choice. */
+    internal fun allowedMode(ceiling: String?): String? {
+        val modes = RuntimeModeChoice.all
+        val chosen = modes.indexOfFirst { it.mode == runtimeMode }
+        if (chosen < 0) return null
+        if (ceiling == null) return runtimeMode
+        val limit = modes.indexOfFirst { it.mode == ceiling }
+        if (limit < 0) return runtimeMode.takeIf { chosen == 0 }
+        return modes[minOf(chosen, limit)].mode
+    }
+
+    /** Only user-authored text, timing and permission follow an explicit computer change.
+     * A fresh project selection binds the model and workspace on the destination. */
+    internal fun portable(ceiling: String?): TaskDraft = TaskDraft(
+        title = title, prompt = prompt, enabled = enabled, runtimeMode = allowedMode(ceiling).orEmpty(),
+        schedule = with(schedule) { TaskSchedule(kind, time, days, runAt, minutes) },
+    )
+
     /** A task that leaves its thread also leaves the shared checkout, so its new threads don't collide there. */
     fun unbound(): TaskDraft = if (threadId == null) this else copy(threadId = null, place = if (place == TaskPlaceKind.Project) TaskPlaceKind.Worktree else place, fromRemote = place == TaskPlaceKind.Project || fromRemote)
 

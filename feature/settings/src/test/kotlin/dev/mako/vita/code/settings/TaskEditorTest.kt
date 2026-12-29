@@ -8,9 +8,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.Refusal
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.Shell
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,6 +92,31 @@ class TaskEditorTest {
             assertTrue(row("New task") == null)
             assertFalse(says("Couldn’t load the tasks") || says("Check again"))
             assertEquals(2, heard(method).size)
+        }
+    }
+
+    @Test fun `a new task keeps edits across computers and explains an unsupported schedule`() {
+        StandInMac(id = "laptop", label = "Laptop").use { other ->
+            mac.config = JsonObject(mac.config + ("environment" to json("""{"capabilities":{"oneTimeSchedules":true}}""")))
+            other.streams += "scheduledTasks.subscribe"
+            other.answers["scheduledTasks.subscribe"] = { json("""{"timeZone":"UTC","tasks":[]}""") }
+            stage = ToolStage("/${SettingsPages.Tasks}/new/dependency-check", tool, more = { follows(other, "Laptop", append = true) }, environmentId = mac.id)
+            with(stage) {
+                val words = "Keep the changes to the report"
+                assertEquals(TaskTemplate.Dependencies.prompt, typed(prompt))
+                type("Name", "Check tonight")
+                type(prompt, words)
+                touch("Once")
+                touch("Laptop")
+                until("the other computer cannot run a task once") { says("Update T3 Code on this computer") }
+                assertEquals("Check tonight", typed("Name"))
+                assertEquals(words, typed(prompt))
+                touch("Studio Mac")
+                until("the schedule works again") { !says("Update T3 Code on this computer") && says("Choose a project on this computer") }
+                assertEquals(words, typed(prompt))
+                assertEquals("Check tonight", typed("Name"))
+                assertTrue(heard("scheduledTasks.upsert").isEmpty() && other.asked("scheduledTasks.upsert").isEmpty())
+            }
         }
     }
 

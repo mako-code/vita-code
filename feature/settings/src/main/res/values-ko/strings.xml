@@ -968,6 +968,7 @@
     <string name="settings_task_runs_go">실행 대상</string>
     <string name="settings_task_incomplete">이름, 프롬프트, 프로젝트, 모델, 시간을 추가하세요. 다른 체크아웃을 사용하려면 경로도 필요합니다.</string>
     <string name="settings_task_project_gone">이 컴퓨터의 프로젝트를 선택하세요.</string>
+    <string name="settings_task_review_access">이 컴퓨터에서 에이전트가 할 수 있는 작업을 선택하세요.</string>
     <string name="settings_task_bad_interval">1분 이상을 입력하세요.</string>
     <string name="settings_task_bad_age">최대 경과 시간은 1~%1$d분의 정수로 입력하거나 비워 두세요.</string>
     <string name="settings_task_bad_filter">조건 %1$d에는 body, headers 또는 query 아래의 경로와 값이 필요합니다.</string>

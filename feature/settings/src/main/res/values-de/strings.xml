@@ -979,6 +979,7 @@
     <string name="settings_task_runs_go">Ausführungen gehen an</string>
     <string name="settings_task_incomplete">Füge einen Namen, einen Prompt, ein Projekt, ein Modell und eine Zeit hinzu. Ein anderer Checkout braucht außerdem seinen Pfad.</string>
     <string name="settings_task_project_gone">Wähle ein Projekt auf diesem Computer.</string>
+    <string name="settings_task_review_access">Wähle, was der Agent auf diesem Computer tun darf.</string>
     <string name="settings_task_bad_interval">Gib mindestens 1 Minute ein.</string>
     <string name="settings_task_bad_age">Das Alter ist in ganzen Minuten von 1 bis %1$d anzugeben oder leer.</string>
     <string name="settings_task_bad_filter">Bedingung %1$d braucht einen Pfad unter body, headers oder query und einen Wert.</string>
