@@ -105,11 +105,15 @@ internal class ComposerScenario : StandInTest() {
         pressBack()
 
         // Drafts come back after the app was gone, each with its own.
-        type("Unfinished business"); draft().runtimeMode = "auto"; awaitSaved("Unfinished business", "auto")
+        val key = Drafts.thread(host.id, "t")
+        type("Unfinished business")
+        draft().runtimeMode = "auto"
+        awaitSaved(key) { it.text == "Unfinished business" && it.runtimeMode == "auto" }
         val again = Graph(RuntimeEnvironment.getApplication(), scope)
-        wait { while (again.drafts.open(Drafts.thread(host.id, "t")).string.isEmpty()) kotlinx.coroutines.delay(50) }
-        assertEquals("Unfinished business", again.drafts.open(Drafts.thread(host.id, "t")).string)
-        assertEquals("auto", again.drafts.open(Drafts.thread(host.id, "t")).runtimeMode)
+        wait { again.drafts.awaitLoaded() }
+        val restored = again.drafts.open(key)
+        assertEquals("Unfinished business", restored.string)
+        assertEquals("auto", restored.runtimeMode)
         assertEquals("", again.drafts.open(Drafts.thread(host.id, "sub")).string)
 
         // A computer with nothing on it yet.

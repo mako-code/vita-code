@@ -50,11 +50,14 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.SavedDraft
 import dev.mako.vita.code.data.SavedEnvironment
+import dev.mako.vita.code.data.Vault
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
@@ -322,13 +325,18 @@ class Stage(private val helper: dev.mako.vita.code.data.Smart? = null, look: Str
     }
 
     /** Exercise the real debounced vault write before simulating a fresh process. */
-    fun awaitSaved(text: String, mode: String? = null, prefix: String = "") {
-        val serializer = MapSerializer(String.serializer(), dev.mako.vita.code.data.SavedDraft.serializer())
+    fun awaitSaved(key: String, matches: (SavedDraft) -> Boolean) {
+        val serializer = MapSerializer(String.serializer(), SavedDraft.serializer())
         until("the draft in the vault") {
-            graph.vault.read("drafts", serializer)?.any { (key, saved) ->
-                key.startsWith(prefix) && saved.text == text && (mode == null || saved.runtimeMode == mode)
-            } == true
+            graph.vault.read("drafts", serializer)?.get(key)?.let(matches) == true
         }
+    }
+
+    fun reopenDrafts(): Drafts {
+        val fresh = Drafts(Vault(File(graph.context.filesDir, "vault")), graph.drafts.files, scope)
+        wait { fresh.awaitLoaded() }
+        check(fresh.whole) { "Could not read the draft vault" }
+        return fresh
     }
 
     fun <T> wait(work: suspend () -> T): T {

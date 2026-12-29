@@ -3,13 +3,11 @@ package dev.mako.vita.code.composer
 import android.view.KeyEvent
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.ThreadKey
-import dev.mako.vita.code.data.Vault
 import dev.mako.vita.code.data.VoiceDestination
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.protocol.readGaps
 import dev.mako.vita.protocol.str
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,11 +24,16 @@ internal class LeftGapTest : GapTest() {
     fun `half an answer stays open to go on with, also over the end of the app`() = with(stage) {
         val finished = "{${StandInMac.Finished}}"
         chat(); drafted("Send it to [which customer? | Miller | Novak] and close the ticket.")
-        type("Mil", into = "Something else"); assertEquals("Send it to Mil and close the ticket.", draft().string)
+        val partial = "Send it to Mil and close the ticket."
+        type("Mil", into = "Something else")
+        assertEquals(partial, draft().string)
         leave()
-        // The app could end now, and the next one would still know.
-        turn(700); val next = Drafts(Vault(File(graph.context.filesDir, "vault")), graph.drafts.files, scope); wait { next.awaitLoaded() }
-        next.open(reply).let { kept -> assertEquals("Send it to Mil and close the ticket.", kept.string); assertTrue(kept.gaps.single().marked) }
+
+        // The save runs on a worker with its own clock. Reopen only after this edit reaches disk.
+        awaitSaved(reply) { it.text == partial }
+        val kept = reopenDrafts().open(reply)
+        assertEquals(partial, kept.string)
+        assertTrue(kept.gaps.single().marked)
 
         open(parts = finished); turn(700)
         assertFalse("nothing comes up by itself", sees("Something else")); assertEquals(listOf("Mil"), stands())
