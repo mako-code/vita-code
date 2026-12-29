@@ -348,7 +348,11 @@ private fun swipeOf(thread: HomeThread, section: ThreadSection, machine: Machine
     val shell = thread.shell
     val archive = RowAction.Archive.takeIf { machine.mayOperate }
     val works = !shell.canArchive
-    if (shell.isSnoozed(context.now, thread.child)) return RowSwipe(RowAction.Wake, null, archive, works)
+    if (shell.isSnoozed(context.now, thread.child)) {
+        // Keep Wake on a full swipe. Settle is a separate choice and sends no intermediate wake.
+        val settle = RowAction.Settle.takeIf { machine.can("threadSettlement") }
+        return RowSwipe(RowAction.Wake, settle, archive, works)
+    }
     val settle = if (!machine.can("threadSettlement")) archive else if (section == ThreadSection.Settled) RowAction.Unsettle else RowAction.Settle
     val snooze = RowAction.Snooze.takeIf { machine.can("threadSnooze") && shell.snoozeRefusal(context.now, thread.child) == null }
     fun resolve(action: SwipeAction): RowAction? = when (action) {

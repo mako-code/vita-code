@@ -156,11 +156,17 @@ class ThreadMenu(
 
     /** The four done most, always in this order. */
     private fun standing(): List<Entry> {
+        val settle = if (listed && !settled && can("threadSettlement")) {
+            Act(say(R.string.core_menu_settle), icon = Icons.Settle) {
+                graph.prefs[DevicePrefs.menuSettled] = true
+                acts.settle()
+            }
+        } else null
         val first = when {
             !listed -> null
             asleep -> Act(say(R.string.core_menu_wake), icon = Icons.Wake) { acts.wake() }
             settled -> Act(say(R.string.core_menu_reopen), icon = Icons.Reopen) { acts.reopen() }
-            can("threadSettlement") -> Act(say(R.string.core_menu_settle), icon = Icons.Settle) { graph.prefs[DevicePrefs.menuSettled] = true; acts.settle() }
+            settle != null -> settle
             else -> Act(say(R.string.core_menu_archive), icon = Icons.Archive, enabled = busy == null, note = busy) { acts.archive() }
         }
         val refused = shell.snoozeRefusal(now, child)
@@ -173,7 +179,7 @@ class ThreadMenu(
         val rename = Act(say(R.string.core_menu_rename), icon = Icons.Rename) {
             navigator.askText(say(R.string.core_menu_rename_ask), say(R.string.core_menu_title), shell.title, say(R.string.core_menu_rename)) { if (it != shell.title) acts.rename(it) }
         }.takeIf { operates }
-        return listOfNotNull(first, snooze, pin, rename)
+        return listOfNotNull(first, if (asleep) settle else snooze, pin, rename)
     }
 
     /** What Settle and Snooze mean, until somebody has used them. */
