@@ -425,10 +425,12 @@ class Ribbon internal constructor(private val corners: Corners) {
 
         private val sizes = FloatArray(Room) { 0.85f + 0.6f * seed(it, 2) + 1.6f * seed(it, 1).pow(9) }
 
+        internal const val GrainSide = 128
+
         /** A trace of paper in the light, without which the steps between two dark colors would show as bands. */
         internal val Grain by lazy {
             val random = Random(11)
-            val side = 128
+            val side = GrainSide
             val dots = IntArray(side * side) { val v = 255 - random.nextInt(16); (255 shl 24) or (v shl 16) or (v shl 8) or v }
             BitmapShader(Bitmap.createBitmap(dots, side, side, Bitmap.Config.ARGB_8888), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
         }
