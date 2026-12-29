@@ -14,10 +14,10 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 
 ## What you can do
 
-- **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Read saved conversations and queue messages while offline.
+- **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Tap the chat avatar to switch between pinned chats, active work and conversations that need you. Read saved conversations and queue messages while offline.
 - **Gallery** · Choose **Gallery** from the navigation menu to browse pictures across chats. The picture icon in a chat shows only that conversation. Compare pictures, check older chats or jump back to the original message.
 - **Sharing** · Send text, pictures and files from other apps to a thread.
-- **Code review** · Browse files and diffs, comment on lines, see what changed since your last review, review pull requests and follow issues.
+- **Code review** · Browse files and diffs, hide whitespace changes in a turn, comment on lines and see what changed since your last review. Watch a linked pull request from the Git menu or follow issues.
 - **Tools** · Open a terminal on your computer, preview local web pages and check the usage limits of your accounts.
 - **Agents** · Install and update supported providers, configure agents from the Agent Client Protocol (ACP) registry and open existing agent sessions.
 - **Computers** · See threads from all your computers in one list or filter by computer. Manage access and choose which computers receive an agent configuration.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 · 2026-12-29
+
+- Tap the avatar in a chat header to switch to a chat that needs you, is running or is pinned. Back takes you to Home.
+- The Agents panel keeps child agents with their parent and distinguishes questions, running work, waiting and completed tasks.
+- Prompt Polish keeps fenced code from your draft. Progress and recap helpers spend less of their input on repeated steps.
+- Watch a linked pull request, stop watching or unlink it from the chat. Turn on **Ignore whitespace** when reviewing a turn’s changes.
+- Vita limits how much history it keeps in memory for quick returns. Folded code previews avoid copying the whole file to count lines.
+
 ## 0.22.2 · 2026-12-29
 
 - New tasks use the default model set for the project or computer. If an account you chose disappears before an offline task can start, Vita returns the task to drafts.
