@@ -90,12 +90,14 @@ fun CodePage(onBack: (() -> Unit)?) {
             OpenRow(stringResource(R.string.settings_hosts), every.where(), note = stringResource(R.string.settings_about_hosts)) { open(SettingsPages.Hosts, null, it) }
             OpenRow(stringResource(R.string.settings_trackers), every.where(), note = stringResource(R.string.settings_about_trackers)) { open(SettingsPages.Trackers, null, it) }
         }
-        onComputers(state, scope, setOf("defaultAutoPull", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions")) {
+        onComputers(state, scope, setOf("defaultAutoPull", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions") + WritingKeys) {
             section("behaviour", resources.getString(R.string.settings_branches)) {
                 Setting(Spot.AutoPull, state, scope)
+                MergeMethodRow(state, scope)
                 Setting(Spot.Credits, state, scope)
                 BranchNames(state, scope)
             }
+            writing(resources, state, scope)
             advanced { Section(state.where()) {
                 BaseFolderSetting(state, scope)
                 Setting(Spot.HostFolders, state, scope)
@@ -238,6 +240,7 @@ private fun HostSheet(machine: Machine, host: JsonObject, setup: HostSetup?, onS
             }
             if (host["status"].str() == "available") RepositoryCheck(live, kind)
             if (!writes) Text(stringResource(R.string.settings_read_only), Vita.type.small, Modifier.padding(horizontal = 12.dp), color = Vita.colors.muted)
+            if (host["status"].str() == "available") LoginTools[kind]?.let { HostAccounts(live, kind, it, host["auth"].obj(), writes && !busy, onSaved) }
             if (setup != null) {
                 if (host["appSignIn"].bool() == true && setup.app != null && setup.host != null) AppSignIn(live, kind, setup, saved, writes && !busy, { patch, then -> save(patch, then) }) { onSaved() }
                 if (setup.newToken != null && setup.host != null) {

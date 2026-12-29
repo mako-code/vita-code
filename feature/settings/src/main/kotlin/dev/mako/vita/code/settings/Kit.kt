@@ -338,10 +338,14 @@ internal fun MenuRow(
 }
 
 fun <T> Navigator.pick(title: String, choices: List<Choice<T>>, chosen: Choice<T>?, onPick: (T) -> Unit) = sheet { close ->
-    fun pick(choice: Choice<T>) {
-        if (choice != chosen) onPick(choice.value)
+    SheetChoices(title, choices, chosen) {
+        if (it != chosen) onPick(it.value)
         close()
     }
+}
+
+@Composable
+internal fun <T> SheetChoices(title: String, choices: List<Choice<T>>, chosen: Choice<T>?, pick: (Choice<T>) -> Unit) {
     if (choices.size > MostInMenu) SearchPicker(title, choices.mapIndexed { index, it -> Choice("$index", it.title, it.detail) }, choices.indexOf(chosen).toString()) { pick(choices[it.toInt()]) }
     else SettingSheet(title) {
         Column(Modifier.verticalScroll(rememberScrollState())) {

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Mettre à jour T3 Code sur tous les ordinateurs</string>
+    <string name="bulk_progress">%1$d sur %2$d terminés</string>
+    <string name="bulk_none">Il n’y a rien à mettre à jour pour le moment.</string>
+    <string name="bulk_left_out">Non inclus</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Mettre à jour %1$d ordinateur</item>
+        <item quantity="many">Mettre à jour %1$d d’ordinateurs</item>
+        <item quantity="other">Mettre à jour %1$d ordinateurs</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Mettre à jour T3 Code sur %1$d ordinateur ?</item>
+        <item quantity="many">Mettre à jour T3 Code sur %1$d d’ordinateurs ?</item>
+        <item quantity="other">Mettre à jour T3 Code sur %1$d ordinateurs ?</item>
+    </plurals>
+    <string name="bulk_ask_detail">Cela redémarre T3 Code sur %1$s, ce qui peut interrompre des fils en cours.</string>
+    <string name="bulk_goes_on">Vous pouvez fermer ce panneau. Gardez l’app ouverte jusqu’à la fin des mises à jour.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">%1$d ordinateur a été mis à jour.</item>
+        <item quantity="many">%1$d d’ordinateurs ont été mis à jour.</item>
+        <item quantity="other">%1$d ordinateurs ont été mis à jour.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%1$d ordinateur n’a pas été mis à jour.</item>
+        <item quantity="many">%1$d d’ordinateurs n’ont pas été mis à jour.</item>
+        <item quantity="other">%1$d ordinateurs n’ont pas été mis à jour.</item>
+    </plurals>
+    <string name="bulk_skipped">Ignoré</string>
+    <string name="bulk_away">Non connecté.</string>
+    <string name="bulk_loading">Sa version n’est pas encore connue.</string>
+    <string name="bulk_too_old">Trop ancien pour cette app. Mettez-le à jour depuis sa propre page.</string>
+    <string name="bulk_unsure">Les droits de ce téléphone sur cet ordinateur ne sont pas encore confirmés.</string>
+    <string name="bulk_busy">Mise à jour déjà en cours.</string>
+    <string name="bulk_stable_only">%1$s n’autorise que les versions stables.</string>
+    <string name="bulk_refused">Cet ordinateur refuse cette version.</string>
+    <string name="bulk_changed">Cet ordinateur a été retiré ou associé à nouveau.</string>
+</resources>

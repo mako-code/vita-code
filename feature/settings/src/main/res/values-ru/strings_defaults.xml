@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Модель по умолчанию</string>
+    <string name="settings_default_model_detail">С неё начинаются новые треды.</string>
+    <string name="settings_default_fallback">Резервная модель</string>
+    <string name="settings_default_fallback_detail">Заменяет модель по умолчанию, когда лимит её аккаунта исчерпан.</string>
+    <string name="settings_default_titles_group">Названия тредов</string>
+    <string name="settings_default_text">Текстовая модель</string>
+    <string name="settings_default_text_detail">Пишет названия тредов и другие короткие тексты.</string>
+    <string name="settings_default_titles">Инструкции для названий</string>
+    <string name="settings_default_titles_hint">Добавляются в промпт при создании и повторной генерации названий тредов.</string>
+    <string name="settings_default_inherit">Как на компьютере</string>
+    <string name="settings_default_kept">Недоступно на %1$s. Выбор там не изменился.</string>
+    <string name="settings_default_base">Базовая папка проектов</string>
+    <string name="settings_default_base_hint">Добавление проекта начинается с этой папки. Оставьте поле пустым, чтобы использовать ~/.</string>
+    <string name="settings_settle_keep">Не разбирать треды с открытым пул-реквестом</string>
+    <string name="settings_settle_keep_detail">Пока он не будет слит или закрыт.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Nombre del equipo</string>
+    <string name="computer_name_hint">Este nombre aparece en todos los dispositivos. Bórralo para usar el nombre propio del equipo.</string>
+    <string name="computer_icon">Icono del equipo</string>
+    <string name="computer_server">Servidor</string>
+    <string name="computer_cloud">VM en la nube</string>
+    <string name="computer_desktop">Sobremesa</string>
+    <string name="computer_laptop">Portátil</string>
+    <string name="computer_mini">Mini PC</string>
+    <string name="computer_workstation">Estación de trabajo</string>
+    <string name="computer_mcp">Dirección MCP</string>
+    <string name="computer_read_only">Este teléfono no puede cambiar los ajustes de este equipo.</string>
+    <string name="computer_save_failed">No se pudieron guardar los cambios en %1$s.</string>
+</resources>

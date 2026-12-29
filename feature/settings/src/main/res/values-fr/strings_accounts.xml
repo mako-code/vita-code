@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Utiliser cet hébergeur</string>
+    <string name="accounts_default">Compte par défaut</string>
+    <string name="accounts_active">Compte %1$s actif</string>
+    <string name="accounts_active_as">Compte %1$s actif (%2$s)</string>
+    <string name="accounts_use_active">Utiliser le compte actif</string>
+    <string name="accounts_stale">Le compte choisi est déconnecté, le compte %1$s actif est donc utilisé.</string>
+    <string name="accounts_variable">%1$s est définie sur l’ordinateur et prévaut sur ce choix.</string>
+    <string name="accounts_broken">Inutilisable</string>
+    <string name="accounts_broken_detail">%1$s signale que cette connexion n’est pas valide.</string>
+    <string name="accounts_scan">Rechercher à nouveau</string>
+    <string name="accounts_scan_detail">Exécutez d’abord %1$s sur %2$s.</string>
+    <string name="accounts_overrides">Exceptions</string>
+    <string name="accounts_overrides_on">Exceptions · %1$s</string>
+    <string name="accounts_overrides_detail">Utilisez un autre compte pour un propriétaire ou un dépôt. Un dépôt prévaut sur son propriétaire.</string>
+    <string name="accounts_override_add">Ajouter une exception</string>
+    <string name="accounts_override_none">Aucun projet de cet ordinateur ne provient de cet hébergeur.</string>
+    <string name="accounts_override_remove">Supprimer l’exception</string>
+    <string name="accounts_override_stale">Déconnecté. Utilise le compte par défaut.</string>
+    <string name="accounts_owner">Propriétaire</string>
+    <string name="accounts_repository">Dépôt</string>
+</resources>

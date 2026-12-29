@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Udostępnione rozmowy</string>
+    <string name="shared_none">Nie ma aktywnych linków gościa.</string>
+    <string name="shared_unread">Nie udało się wczytać udostępnionych rozmów.</string>
+    <string name="shared_offline">Brak połączenia, więc nie sprawdzono: %1$s</string>
+    <string name="shared_outdated">Zaktualizuj T3 Code, aby zobaczyć linki gościa: %1$s</string>
+    <string name="shared_denied">Ten telefon nie może wyświetlać rozmów na: %1$s</string>
+    <string name="shared_untitled">Rozmowa bez tytułu</string>
+    <string name="shared_unused">Link gościa nie był jeszcze używany</string>
+    <string name="shared_guest">%1$s jest gościem</string>
+    <string name="shared_open">Otwórz rozmowę</string>
+    <string name="shared_stop">Przestań udostępniać</string>
+    <string name="shared_stop_ask">Przestać udostępniać?</string>
+    <string name="shared_stop_detail">„%1$s” na %2$s\n\nGość straci dostęp, a link przestanie działać.</string>
+    <string name="shared_stopping">Kończenie udostępniania…</string>
+    <string name="shared_stopped">Zakończono udostępnianie</string>
+    <string name="shared_changed">Link lub dostęp tego telefonu się zmienił, więc niczego nie zakończono. Sprawdź listę i spróbuj ponownie.</string>
+    <string name="shared_unconfirmed">Nie udało się potwierdzić zakończenia udostępniania „%1$s” na %2$s. Sprawdź listę przed kolejną próbą.</string>
+    <string name="shared_read_only">Ten telefon nie może zakończyć udostępniania na tym komputerze.</string>
+    <string name="linked_details">Szczegóły: %1$s</string>
+    <string name="linked_unread">Nie udało się wczytać połączonych komputerów</string>
+    <string name="linked_forget">Zapomnij</string>
+    <string name="linked_forget_ask">Zapomnieć %1$s?</string>
+    <string name="linked_forget_detail">Agenci na %1$s nie będą już mogli pracować na %2$s. Własne połączenia tego telefonu się nie zmienią.</string>
+    <string name="linked_forgetting">Usuwanie połączenia…</string>
+    <string name="linked_forgotten">Usunięto połączenie z %1$s</string>
+    <string name="linked_forgotten_here">%1$s: nie potwierdzono zakończenia tamtejszej sesji. Aby ją zakończyć, otwórz „Udostępnianie i dostęp” dla %1$s i wyloguj urządzenie, którego nazwa zaczyna się od „T3 Code ·”.</string>
+    <string name="linked_forget_changed">Połączenie lub dostęp tego telefonu się zmienił, więc niczego nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
+    <string name="linked_forget_gone">Tego połączenia już nie było.</string>
+    <string name="linked_forget_unconfirmed">Nie udało się potwierdzić usunięcia połączenia z %1$s. Sprawdź listę przed kolejną próbą.</string>
+</resources>

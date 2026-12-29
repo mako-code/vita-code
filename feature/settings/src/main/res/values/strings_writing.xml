@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A heading above how these texts are written -->
+    <string name="writing_group">Commits and pull requests</string>
+    <string name="writing_style">Writing style</string>
+    <string name="writing_style_project">Like the project</string>
+    <string name="writing_style_project_detail">Commit messages and pull requests read like those already in the project.</string>
+    <!-- The name of a public standard for commit messages, conventionalcommits.org -->
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Prefixes such as feat: and fix:, with short titles and descriptions.</string>
+    <string name="writing_style_custom">Your instructions</string>
+    <string name="writing_style_custom_detail">Commit messages and pull requests are written as you describe.</string>
+    <string name="writing_instructions">Writing instructions</string>
+    <string name="writing_instructions_hint">For example: Keep commit subjects under 60 characters.</string>
+    <!-- Shown where the chosen computers or checkouts have different writing styles -->
+    <string name="writing_instructions_mixed">The style differs now. What you write here will be used everywhere above.</string>
+    <string name="writing_templates">Use pull request templates</string>
+    <string name="writing_templates_detail">Descriptions follow the template of the repository, if it has one.</string>
+    <string name="writing_model">Writing model</string>
+    <string name="writing_model_detail">Writes commit messages and pull requests.</string>
+    <!-- "Text model" is settings_default_text -->
+    <string name="writing_model_unset">Same as the text model</string>
+    <string name="writing_guides_group">Review guides</string>
+    <string name="writing_guides">Offer review guides</string>
+    <string name="writing_guides_detail">An agent explains a pull request and points out what needs a closer look.</string>
+    <string name="writing_guide_model">Guide model</string>
+    <string name="writing_guide_model_detail">Reads the code and writes the guide.</string>
+    <!-- "Writing model" is writing_model -->
+    <string name="writing_guide_model_unset">Same as the writing model</string>
+    <string name="writing_guide_instructions">Guide instructions</string>
+    <string name="writing_guide_instructions_hint">For example: Skip test files unless they change behavior.</string>
+    <string name="writing_merge">Merge method</string>
+    <string name="writing_merge_last">Last used</string>
+    <string name="writing_merge_last_detail">The one you picked last on this phone.</string>
+</resources>

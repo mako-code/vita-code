@@ -42,6 +42,7 @@ import dev.mako.vita.code.ui.theme.WavePrefs
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.WaveSettings
 import dev.mako.vita.protocol.ComposerWords
+import dev.mako.vita.protocol.review.mergeMethodLabel
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.str
@@ -246,6 +247,14 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             Choice("custom", text.getString(R.string.settings_branch_custom), text.getString(R.string.settings_branch_custom_detail)),
         )
     }, old = listOf(R.string.settings_branch_prefix, R.string.settings_branch_instructions)),
+    MergeMethod(SettingsPages.Code, "behaviour", R.string.writing_merge),
+    WritingStyle(SettingsPages.Code, "commits", R.string.writing_style, old = listOf(R.string.writing_group) + StyleMode.entries.map { it.title }),
+    WritingInstructions(SettingsPages.Code, "commits", R.string.writing_instructions),
+    WritingTemplates(SettingsPages.Code, "commits", R.string.writing_templates),
+    WritingModel(SettingsPages.Code, "commits", R.string.writing_model),
+    Guides(SettingsPages.Code, "guides", R.string.writing_guides, R.string.writing_guides_detail, Kind.ServerToggle(GuidesKey), listOf(R.string.writing_guides_group)),
+    GuideModel(SettingsPages.Code, "guides", R.string.writing_guide_model),
+    GuideInstructions(SettingsPages.Code, "guides", R.string.writing_guide_instructions),
     BaseFolder(SettingsPages.Code, Advanced, R.string.settings_default_base),
     HostFolders(SettingsPages.Code, Advanced, R.string.settings_ghq, R.string.settings_ghq_detail, Kind.ServerToggle("ghqCloneLayout")),
 
@@ -348,6 +357,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             // Its choices speak the language of the app only.
             Permissions -> object : ComposerWords { }.run { listOf(modeAsks(), modeEdits(), modeAuto(), modeFull()) }
             ShowUsed -> text.getString(R.string.settings_terms_limits).split(',')
+            MergeMethod -> MergeMethods.map(::mergeMethodLabel) + text.getString(R.string.writing_merge_last)
             HelpPace -> dev.mako.vita.code.data.WritingHelp.ProgressPaces.map { paceText(it, text) }
             Dictation -> listOf(text.getString(R.string.settings_microphone_allow))
             Transcribe -> listOf(R.string.settings_voice_by_android, R.string.settings_model_local, R.string.settings_cloud_provider).map(text::getString)
@@ -381,6 +391,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         TextModel -> state.know(ModelSetting.Text.key)
         TitleInstructions -> state.know(TitleInstructionsKey)
         BaseFolder -> state.know(BaseFolderKey)
+        MergeMethod, WritingStyle, WritingInstructions, WritingTemplates, WritingModel, Guides, GuideModel, GuideInstructions -> state.offersWriting(this)
         Approvals -> toolApprovals(state).isNotEmpty()
         Reports -> !state.projectSelected && state.selected.any { it.config.can("agentFeedback") }
         ThreadGroups -> state.available.any { it.config.can("threadGroups") }
@@ -579,6 +590,7 @@ private fun Spot.ownValue(state: ScopeState): String? {
         Spot.TextModel -> state.modelValue(ModelSetting.Text)
         Spot.TitleInstructions -> state.titlesValue()
         Spot.BaseFolder -> state.baseFolderValue()
+        in WritingSpots -> writingValue(state)
         Spot.Scope -> state.where()
         Spot.Alerts -> onOff(prefs.state(AlertPrefs.alerts).value)
         Spot.WhenNeeded -> onOff(prefs.state(AlertPrefs.whenNeeded).value)

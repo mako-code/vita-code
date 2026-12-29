@@ -18,7 +18,7 @@ internal fun Entry.reach(state: ScopeState): ScopeState? = when (this) {
     else -> null
 }?.takeIf { it.available.isNotEmpty() }
 
-private val DefaultSpots = setOf(Spot.DefaultModel, Spot.FallbackModel, Spot.TextModel, Spot.TitleInstructions, Spot.BaseFolder, Spot.SettleKeepPulls)
+private val DefaultSpots = setOf(Spot.DefaultModel, Spot.FallbackModel, Spot.TextModel, Spot.TitleInstructions, Spot.BaseFolder, Spot.SettleKeepPulls) + WritingSpots
 
 /** The same for a single setting. One on the page of a computer already stands below its name. */
 internal fun Spot.reach(state: ScopeState): ScopeState? = when {

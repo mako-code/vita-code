@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Atualizar o T3 Code em todos os computadores</string>
+    <string name="bulk_progress">%1$d de %2$d concluídos</string>
+    <string name="bulk_none">Não há nada para atualizar agora.</string>
+    <string name="bulk_left_out">Não incluídos</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Atualizar %1$d computador</item>
+        <item quantity="many">Atualizar %1$d computadores</item>
+        <item quantity="other">Atualizar %1$d computadores</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Atualizar o T3 Code em %1$d computador?</item>
+        <item quantity="many">Atualizar o T3 Code em %1$d computadores?</item>
+        <item quantity="other">Atualizar o T3 Code em %1$d computadores?</item>
+    </plurals>
+    <string name="bulk_ask_detail">Isso reinicia o T3 Code em %1$s, o que pode interromper threads em execução.</string>
+    <string name="bulk_goes_on">Você pode fechar esta tela. Mantenha o app aberto até que as atualizações terminem.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">%1$d computador foi atualizado.</item>
+        <item quantity="many">%1$d computadores foram atualizados.</item>
+        <item quantity="other">%1$d computadores foram atualizados.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%1$d computador não foi atualizado.</item>
+        <item quantity="many">%1$d computadores não foram atualizados.</item>
+        <item quantity="other">%1$d computadores não foram atualizados.</item>
+    </plurals>
+    <string name="bulk_skipped">Ignorado</string>
+    <string name="bulk_away">Não conectado.</string>
+    <string name="bulk_loading">A versão ainda não é conhecida.</string>
+    <string name="bulk_too_old">Antigo demais para este app. Atualize-o na página dele.</string>
+    <string name="bulk_unsure">Ainda não foi confirmado o que este celular pode fazer lá.</string>
+    <string name="bulk_busy">Já está sendo atualizado.</string>
+    <string name="bulk_stable_only">%1$s só permite versões estáveis.</string>
+    <string name="bulk_refused">Este computador recusa esta versão.</string>
+    <string name="bulk_changed">Este computador foi removido ou pareado de novo.</string>
+</resources>

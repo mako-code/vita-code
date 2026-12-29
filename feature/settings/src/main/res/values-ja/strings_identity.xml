@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">コンピューター名</string>
+    <string name="computer_name_hint">この名前はすべてのデバイスに表示されます。空欄にすると、コンピューター本来の名前を使います。</string>
+    <string name="computer_icon">コンピューターのアイコン</string>
+    <string name="computer_server">サーバー</string>
+    <string name="computer_cloud">クラウド VM</string>
+    <string name="computer_desktop">デスクトップ</string>
+    <string name="computer_laptop">ノートパソコン</string>
+    <string name="computer_mini">ミニ PC</string>
+    <string name="computer_workstation">ワークステーション</string>
+    <string name="computer_mcp">MCP アドレス</string>
+    <string name="computer_read_only">このスマートフォンでは、このコンピューターの設定を変更できません。</string>
+    <string name="computer_save_failed">%1$s で変更を保存できませんでした。</string>
+</resources>

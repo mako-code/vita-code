@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">Commits und Pull Requests</string>
+    <string name="writing_style">Schreibstil</string>
+    <string name="writing_style_project">Wie im Projekt</string>
+    <string name="writing_style_project_detail">Commit-Nachrichten und Pull Requests lesen sich wie die bereits im Projekt vorhandenen.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Präfixe wie feat: und fix:, mit kurzen Titeln und Beschreibungen.</string>
+    <string name="writing_style_custom">Deine Anweisungen</string>
+    <string name="writing_style_custom_detail">Commit-Nachrichten und Pull Requests werden so geschrieben, wie du es beschreibst.</string>
+    <string name="writing_instructions">Anweisungen zum Schreiben</string>
+    <string name="writing_instructions_hint">Zum Beispiel: Halte Commit-Betreffzeilen unter 60 Zeichen.</string>
+    <string name="writing_instructions_mixed">Der Stil ist derzeit nicht überall gleich. Was du hier schreibst, wird für alles oben Genannte verwendet.</string>
+    <string name="writing_templates">Pull-Request-Vorlagen verwenden</string>
+    <string name="writing_templates_detail">Beschreibungen folgen der Vorlage des Repositorys, falls es eine hat.</string>
+    <string name="writing_model">Schreibmodell</string>
+    <string name="writing_model_detail">Schreibt Commit-Nachrichten und Pull Requests.</string>
+    <string name="writing_model_unset">Wie das Textmodell</string>
+    <string name="writing_guides_group">Review-Leitfäden</string>
+    <string name="writing_guides">Review-Leitfäden anbieten</string>
+    <string name="writing_guides_detail">Ein Agent erklärt einen Pull Request und zeigt, was du dir genauer ansehen solltest.</string>
+    <string name="writing_guide_model">Leitfadenmodell</string>
+    <string name="writing_guide_model_detail">Liest den Code und schreibt den Leitfaden.</string>
+    <string name="writing_guide_model_unset">Wie das Schreibmodell</string>
+    <string name="writing_guide_instructions">Anweisungen für Leitfäden</string>
+    <string name="writing_guide_instructions_hint">Zum Beispiel: Überspringe Testdateien, sofern sie kein Verhalten ändern.</string>
+    <string name="writing_merge">Merge-Methode</string>
+    <string name="writing_merge_last">Zuletzt verwendet</string>
+    <string name="writing_merge_last_detail">Die Methode, die du auf diesem Handy zuletzt gewählt hast.</string>
+</resources>

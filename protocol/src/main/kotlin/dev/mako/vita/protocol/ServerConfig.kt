@@ -88,6 +88,8 @@ data class ServerProvider(
     val hasRuntimePaths: Boolean = false,
     val nativeSessions: NativeSessions? = null,
     val configurableProviders: Boolean = false,
+    /** Whether it can read a checkout while it writes a text, which review guides need. Older servers don't say. */
+    val investigatesCheckout: Boolean = true,
 ) {
     data class Auth(
         val status: String? = null,
@@ -371,6 +373,7 @@ private class KnownParts(private val before: ServerConfig?) {
             },
             update = row["updateState"].obj()?.let { ServerProvider.Update(it["status"].str(), it["message"].str()) },
             supportsTextGeneration = row["supportsTextGeneration"].bool() != false,
+            investigatesCheckout = row["investigatesCheckout"].bool() != false,
             toolFailures = row["mcpStartupFailures"].arr().orEmpty().mapNotNull { it.obj() }.mapNotNull {
                 ServerProvider.ToolFailure(it["name"].str() ?: return@mapNotNull null, it["definedBy"].str(), it["projectId"].str(), it["canDisable"].bool() == true, it["signIn"].obj()?.get("threadId").str())
             },

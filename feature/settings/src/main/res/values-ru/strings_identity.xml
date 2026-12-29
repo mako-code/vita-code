@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Имя компьютера</string>
+    <string name="computer_name_hint">Это имя видно на всех устройствах. Очистите его, чтобы использовать собственное имя компьютера.</string>
+    <string name="computer_icon">Значок компьютера</string>
+    <string name="computer_server">Сервер</string>
+    <string name="computer_cloud">Облачная ВМ</string>
+    <string name="computer_desktop">Настольный компьютер</string>
+    <string name="computer_laptop">Ноутбук</string>
+    <string name="computer_mini">Мини-ПК</string>
+    <string name="computer_workstation">Рабочая станция</string>
+    <string name="computer_mcp">Адрес MCP</string>
+    <string name="computer_read_only">Этому телефону нельзя менять настройки на этом компьютере.</string>
+    <string name="computer_save_failed">Не удалось сохранить изменения на %1$s.</string>
+</resources>

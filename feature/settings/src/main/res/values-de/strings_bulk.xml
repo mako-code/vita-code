@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">T3 Code auf allen Computern aktualisieren</string>
+    <string name="bulk_progress">%1$d von %2$d fertig</string>
+    <string name="bulk_none">Derzeit gibt es nichts zu aktualisieren.</string>
+    <string name="bulk_left_out">Nicht einbezogen</string>
+    <plurals name="bulk_start">
+        <item quantity="one">%1$d Computer aktualisieren</item>
+        <item quantity="other">%1$d Computer aktualisieren</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">T3 Code auf %1$d Computer aktualisieren?</item>
+        <item quantity="other">T3 Code auf %1$d Computern aktualisieren?</item>
+    </plurals>
+    <string name="bulk_ask_detail">Das startet T3 Code auf %1$s neu, was laufende Threads unterbrechen kann.</string>
+    <string name="bulk_goes_on">Du kannst dieses Fenster schließen. Lass die App geöffnet, bis die Updates fertig sind.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">%1$d Computer wurde aktualisiert.</item>
+        <item quantity="other">%1$d Computer wurden aktualisiert.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%1$d Computer wurde nicht aktualisiert.</item>
+        <item quantity="other">%1$d Computer wurden nicht aktualisiert.</item>
+    </plurals>
+    <string name="bulk_skipped">Übersprungen</string>
+    <string name="bulk_away">Nicht verbunden.</string>
+    <string name="bulk_loading">Die Version ist noch nicht bekannt.</string>
+    <string name="bulk_too_old">Zu alt für diese App. Aktualisiere T3 Code auf der Seite dieses Computers.</string>
+    <string name="bulk_unsure">Was dieses Handy dort darf, ist noch nicht bestätigt.</string>
+    <string name="bulk_busy">Wird bereits aktualisiert.</string>
+    <string name="bulk_stable_only">%1$s erlaubt nur stabile Versionen.</string>
+    <string name="bulk_refused">Dieser Computer lehnt diese Version ab.</string>
+    <string name="bulk_changed">Dieser Computer wurde entfernt oder neu gekoppelt.</string>
+</resources>

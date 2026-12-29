@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Diesen Host verwenden</string>
+    <string name="accounts_default">Standardkonto</string>
+    <string name="accounts_active">Aktives %1$s-Konto</string>
+    <string name="accounts_active_as">Aktives %1$s-Konto (%2$s)</string>
+    <string name="accounts_use_active">Aktives Konto verwenden</string>
+    <string name="accounts_stale">Das gewählte Konto ist abgemeldet, daher wird das aktive %1$s-Konto verwendet.</string>
+    <string name="accounts_variable">%1$s ist auf dem Computer gesetzt und hat Vorrang vor dieser Auswahl.</string>
+    <string name="accounts_broken">Nicht verwendbar</string>
+    <string name="accounts_broken_detail">%1$s meldet diese Anmeldung als ungültig.</string>
+    <string name="accounts_scan">Erneut suchen</string>
+    <string name="accounts_scan_detail">Führe zuerst %1$s auf %2$s aus.</string>
+    <string name="accounts_overrides">Ausnahmen</string>
+    <string name="accounts_overrides_on">Ausnahmen · %1$s</string>
+    <string name="accounts_overrides_detail">Verwende für einen Inhaber oder ein Repository ein anderes Konto. Ein Repository hat Vorrang vor seinem Inhaber.</string>
+    <string name="accounts_override_add">Ausnahme hinzufügen</string>
+    <string name="accounts_override_none">Kein Projekt auf diesem Computer stammt von diesem Host.</string>
+    <string name="accounts_override_remove">Ausnahme entfernen</string>
+    <string name="accounts_override_stale">Abgemeldet. Verwendet das Standardkonto.</string>
+    <string name="accounts_owner">Inhaber</string>
+    <string name="accounts_repository">Repository</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktrees</string>
+    <string name="worktrees_about">Onde ficam e quando são excluídos</string>
+    <string name="worktrees_terms">local dos worktrees,pasta,diretório,caminho,limpeza,limpar,excluir worktrees,armazenamento,espaço em disco,mesclado,inativa,concluída,alterações sem commit</string>
+    <string name="worktrees_location">Novos worktrees</string>
+    <string name="worktrees_folder">Local</string>
+    <string name="worktrees_folder_hint">Um caminho completo no computador, como ~/worktrees. Deixe em branco para usar a pasta do próprio T3. Os worktrees existentes não são movidos e continuam incluídos na limpeza.</string>
+    <string name="worktrees_outdated">Precisa de atualização</string>
+    <string name="worktrees_outdated_detail">Não disponível com a versão do T3 Code em %1$s.</string>
+    <string name="worktrees_delete">Excluir worktrees</string>
+    <string name="worktrees_now">O que vale agora</string>
+    <string name="worktrees_never">Nenhum worktree é excluído automaticamente.</string>
+    <string name="worktrees_rules">Regras de limpeza</string>
+    <string name="worktrees_inherit_detail">Usa as regras do computador.</string>
+    <string name="worktrees_off_detail">Nunca exclui automaticamente os worktrees deste projeto.</string>
+    <string name="worktrees_custom">Personalizadas</string>
+    <string name="worktrees_custom_detail">Dá a este projeto regras próprias, a partir das que estão em vigor.</string>
+    <string name="worktrees_on_delete">Ao excluir a thread</string>
+    <string name="worktrees_on_merge">Após o merge</string>
+    <string name="worktrees_unchanged">Sem alterações</string>
+    <string name="worktrees_inactive">Thread inativa</string>
+    <string name="worktrees_settled">Thread concluída</string>
+    <string name="worktrees_right_away">Na hora</string>
+    <string name="worktrees_other">Outro…</string>
+    <string name="worktrees_days">Dias até a exclusão</string>
+    <string name="worktrees_days_range">Digite um número inteiro de %1$s a %2$s.</string>
+    <string name="worktrees_keep">Manter se tiver</string>
+    <string name="worktrees_keep_any">Qualquer arquivo local</string>
+    <string name="worktrees_keep_any_detail">Inclui arquivos ignorados, exceto node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Alterações sem commit</string>
+    <string name="worktrees_keep_uncommitted_detail">Mantém edições e arquivos não rastreados. Exclui arquivos ignorados, inclusive .env.</string>
+    <string name="worktrees_keep_tracked">Arquivos rastreados editados</string>
+    <string name="worktrees_keep_tracked_detail">Exclui arquivos não rastreados e ignorados, inclusive .env.</string>
+    <string name="worktrees_kept">Os branches e o histórico das threads são mantidos.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Excluir worktrees automaticamente?</string>
+    <string name="worktrees_confirm_yes">Aplicar regras</string>
+    <string name="worktrees_all_projects">Vale para todos os projetos de lá que usam as regras do computador.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d projeto tem regras próprias e não é afetado.</item>
+        <item quantity="many">%1$d projetos têm regras próprias e não são afetados.</item>
+        <item quantity="other">%1$d projetos têm regras próprias e não são afetados.</item>
+    </plurals>
+    <string name="worktrees_warning">As pastas de worktrees que atendem às regras são excluídas sem perguntar de novo, inclusive as que você já tem. Isso não pode ser desfeito. Os branches e o histórico das threads são mantidos.</string>
+</resources>

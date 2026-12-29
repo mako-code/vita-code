@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Udostępnianie i dostęp</string>
-    <string name="settings_sharing_terms">parowanie,urządzenia,klienci,sesje,uprawnienia,wyloguj,linki</string>
+    <string name="settings_sharing_terms">parowanie,urządzenia,klienci,sesje,uprawnienia,wyloguj,linki,gość,udostępnione rozmowy,przestań udostępniać</string>
     <string name="settings_sharing_about">Zarządzaj urządzeniami i linkami do parowania</string>
     <string name="settings_sharing_missing">Ten telefon nie ma uprawnień do sprawdzania, kto ma dostęp.</string>
     <string name="settings_sharing_offline">Połącz się ponownie z %1$s, aby zarządzać dostępem.</string>

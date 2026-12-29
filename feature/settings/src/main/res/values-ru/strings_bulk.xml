@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Обновить T3 Code на всех компьютерах</string>
+    <string name="bulk_progress">Завершено %1$d из %2$d</string>
+    <string name="bulk_none">Сейчас обновлять нечего.</string>
+    <string name="bulk_left_out">Не включены</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Обновить %1$d компьютер</item>
+        <item quantity="few">Обновить %1$d компьютера</item>
+        <item quantity="many">Обновить %1$d компьютеров</item>
+        <item quantity="other">Обновить %1$d компьютера</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Обновить T3 Code на %1$d компьютере?</item>
+        <item quantity="few">Обновить T3 Code на %1$d компьютерах?</item>
+        <item quantity="many">Обновить T3 Code на %1$d компьютерах?</item>
+        <item quantity="other">Обновить T3 Code на %1$d компьютерах?</item>
+    </plurals>
+    <string name="bulk_ask_detail">T3 Code перезапустится на %1$s, это может прервать работающие треды.</string>
+    <string name="bulk_goes_on">Эту панель можно закрыть. Не закрывайте приложение, пока обновления не завершатся.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">Обновлён %1$d компьютер.</item>
+        <item quantity="few">Обновлено %1$d компьютера.</item>
+        <item quantity="many">Обновлено %1$d компьютеров.</item>
+        <item quantity="other">Обновлено %1$d компьютера.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">Не обновлён %1$d компьютер.</item>
+        <item quantity="few">Не обновлено %1$d компьютера.</item>
+        <item quantity="many">Не обновлено %1$d компьютеров.</item>
+        <item quantity="other">Не обновлено %1$d компьютера.</item>
+    </plurals>
+    <string name="bulk_skipped">Пропущен</string>
+    <string name="bulk_away">Нет связи.</string>
+    <string name="bulk_loading">Его версия пока неизвестна.</string>
+    <string name="bulk_too_old">Версия слишком старая для этого приложения. Обновите её на странице компьютера.</string>
+    <string name="bulk_unsure">Пока не подтверждено, что этому телефону можно там делать.</string>
+    <string name="bulk_busy">Уже обновляется.</string>
+    <string name="bulk_stable_only">%1$s разрешает только стабильные версии.</string>
+    <string name="bulk_refused">Этот компьютер не принимает эту версию.</string>
+    <string name="bulk_changed">Этот компьютер удалён или сопряжён заново.</string>
+</resources>

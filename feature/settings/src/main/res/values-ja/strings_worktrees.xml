@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">ワークツリー</string>
+    <string name="worktrees_about">保存場所と削除のタイミング</string>
+    <string name="worktrees_terms">ワークツリーの場所,フォルダー,ディレクトリ,パス,クリーンアップ,整理,ワークツリーを削除,ストレージ,ディスク容量,マージ済み,アクティビティなし,対応済み,未コミットの変更,worktree</string>
+    <string name="worktrees_location">新しいワークツリー</string>
+    <string name="worktrees_folder">場所</string>
+    <string name="worktrees_folder_hint">~/worktrees など、コンピューター上のフルパスです。空欄にすると T3 のフォルダーを使います。既存のワークツリーは移動されず、引き続きクリーンアップの対象になります。</string>
+    <string name="worktrees_outdated">更新が必要です</string>
+    <string name="worktrees_outdated_detail">%1$s の T3 Code のバージョンでは利用できません。</string>
+    <string name="worktrees_delete">ワークツリーを削除</string>
+    <string name="worktrees_now">現在の適用内容</string>
+    <string name="worktrees_never">ワークツリーは自動で削除されません。</string>
+    <string name="worktrees_rules">クリーンアップのルール</string>
+    <string name="worktrees_inherit_detail">コンピューターのルールを使います。</string>
+    <string name="worktrees_off_detail">このプロジェクトのワークツリーを自動で削除しません。</string>
+    <string name="worktrees_custom">カスタム</string>
+    <string name="worktrees_custom_detail">現在有効なルールをもとに、このプロジェクト独自のルールを設定します。</string>
+    <string name="worktrees_on_delete">スレッドの削除時</string>
+    <string name="worktrees_on_merge">マージ後</string>
+    <string name="worktrees_unchanged">変更がない場合</string>
+    <string name="worktrees_inactive">スレッドのアクティビティなし</string>
+    <string name="worktrees_settled">スレッドが対応済み</string>
+    <string name="worktrees_right_away">すぐに</string>
+    <string name="worktrees_other">その他…</string>
+    <string name="worktrees_days">削除までの日数</string>
+    <string name="worktrees_days_range">%1$s〜%2$s の整数を入力してください。</string>
+    <string name="worktrees_keep">残す条件</string>
+    <string name="worktrees_keep_any">何らかのローカルファイル</string>
+    <string name="worktrees_keep_any_detail">node_modules を除き、Git で無視されるファイルも含みます。</string>
+    <string name="worktrees_keep_uncommitted">未コミットの変更</string>
+    <string name="worktrees_keep_uncommitted_detail">編集内容と未追跡のファイルを残します。.env など、Git で無視されるファイルは削除します。</string>
+    <string name="worktrees_keep_tracked">編集された追跡対象ファイル</string>
+    <string name="worktrees_keep_tracked_detail">.env を含め、未追跡のファイルと Git で無視されるファイルを削除します。</string>
+    <string name="worktrees_kept">ブランチとスレッドの履歴は残ります。</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">ワークツリーを自動で削除しますか？</string>
+    <string name="worktrees_confirm_yes">ルールを適用</string>
+    <string name="worktrees_all_projects">このコンピューターのルールを使うすべてのプロジェクトに適用されます。</string>
+    <plurals name="worktrees_apart">
+        <item quantity="other">独自のルールがある %1$d 件のプロジェクトには影響しません。</item>
+    </plurals>
+    <string name="worktrees_warning">条件に一致するワークツリーのフォルダーは、既存のものも含め、再確認なしで削除されます。この操作は元に戻せません。ブランチとスレッドの履歴は残ります。</string>
+</resources>

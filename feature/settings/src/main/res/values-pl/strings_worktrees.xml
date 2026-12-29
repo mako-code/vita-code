@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktree</string>
+    <string name="worktrees_about">Gdzie powstają i kiedy są usuwane</string>
+    <string name="worktrees_terms">lokalizacja worktree,folder,katalog,ścieżka,czyszczenie,wyczyść,usuń worktree,pamięć,miejsce na dysku,scalone,nieaktywne,dokończone,niezacommitowane zmiany</string>
+    <string name="worktrees_location">Nowe worktree</string>
+    <string name="worktrees_folder">Lokalizacja</string>
+    <string name="worktrees_folder_hint">Pełna ścieżka na komputerze, na przykład ~/worktrees. Pozostaw puste, aby używać folderu T3. Istniejące worktree nie zostaną przeniesione, ale czyszczenie nadal je obejmuje.</string>
+    <string name="worktrees_outdated">Wymaga aktualizacji</string>
+    <string name="worktrees_outdated_detail">Niedostępne w wersji T3 Code na %1$s.</string>
+    <string name="worktrees_delete">Usuwaj worktree</string>
+    <string name="worktrees_now">Co teraz obowiązuje</string>
+    <string name="worktrees_never">Żadne worktree nie są usuwane automatycznie.</string>
+    <string name="worktrees_rules">Reguły czyszczenia</string>
+    <string name="worktrees_inherit_detail">Używa reguł komputera.</string>
+    <string name="worktrees_off_detail">Nigdy nie usuwa automatycznie worktree tego projektu.</string>
+    <string name="worktrees_custom">Własne</string>
+    <string name="worktrees_custom_detail">Nadaje temu projektowi własne reguły, początkowo takie jak obowiązujące.</string>
+    <string name="worktrees_on_delete">Razem z usuniętymi wątkami</string>
+    <string name="worktrees_on_merge">Po scaleniu</string>
+    <string name="worktrees_unchanged">Bez zmian w plikach</string>
+    <string name="worktrees_inactive">Wątek nieaktywny</string>
+    <string name="worktrees_settled">Wątek dokończony</string>
+    <string name="worktrees_right_away">Od razu</string>
+    <string name="worktrees_other">Inna wartość…</string>
+    <string name="worktrees_days">Dni do usunięcia</string>
+    <string name="worktrees_days_range">Wpisz liczbę całkowitą od %1$s do %2$s.</string>
+    <string name="worktrees_keep">Zachowaj, jeśli zawiera</string>
+    <string name="worktrees_keep_any">Dowolne pliki lokalne</string>
+    <string name="worktrees_keep_any_detail">Także pliki ignorowane, z wyjątkiem node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Niezacommitowane zmiany</string>
+    <string name="worktrees_keep_uncommitted_detail">Zachowuje zmiany i pliki nieśledzone. Usuwa pliki ignorowane, w tym .env.</string>
+    <string name="worktrees_keep_tracked">Zmienione pliki śledzone</string>
+    <string name="worktrees_keep_tracked_detail">Usuwa pliki nieśledzone i ignorowane, w tym .env.</string>
+    <string name="worktrees_kept">Gałęzie i historia wątków pozostają.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Usuwać worktree automatycznie?</string>
+    <string name="worktrees_confirm_yes">Zastosuj reguły</string>
+    <string name="worktrees_all_projects">Dotyczy wszystkich tamtejszych projektów, które używają reguł komputera.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d projekt ma własne reguły i ta zmiana go nie obejmuje.</item>
+        <item quantity="few">%1$d projekty mają własne reguły i ta zmiana ich nie obejmuje.</item>
+        <item quantity="many">%1$d projektów ma własne reguły i ta zmiana ich nie obejmuje.</item>
+        <item quantity="other">%1$d projektu ma własne reguły i ta zmiana ich nie obejmuje.</item>
+    </plurals>
+    <string name="worktrees_warning">Foldery worktree spełniające reguły są usuwane bez ponownego pytania, także te już istniejące. Nie można tego cofnąć. Gałęzie i historia wątków pozostają.</string>
+</resources>

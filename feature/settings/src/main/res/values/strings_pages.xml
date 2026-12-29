@@ -97,7 +97,7 @@
     <string name="settings_task_checkout_detail">Changes show up in the project’s own files.</string>
     <string name="settings_task_folder_detail">A folder you name, such as a worktree you already have.</string>
     <!-- Words people may search for, separated by commas. Not shown. -->
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,sign in,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,sign in,git,account,override,repository,owner</string>
     <string name="settings_terms_trackers">linear,jira,issues,tickets</string>
     <!-- Words people may search for, separated by commas. Not shown. -->
     <string name="settings_terms_limits">usage bars,used,remaining,percent</string>

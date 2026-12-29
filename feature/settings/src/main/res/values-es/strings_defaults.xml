@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Modelo predeterminado</string>
+    <string name="settings_default_model_detail">Los hilos nuevos empiezan con él.</string>
+    <string name="settings_default_fallback">Modelo alternativo</string>
+    <string name="settings_default_fallback_detail">Entra en acción cuando la cuenta del modelo predeterminado ha agotado su límite.</string>
+    <string name="settings_default_titles_group">Títulos de los hilos</string>
+    <string name="settings_default_text">Modelo de texto</string>
+    <string name="settings_default_text_detail">Escribe los títulos de los hilos y otros textos breves.</string>
+    <string name="settings_default_titles">Instrucciones para los títulos</string>
+    <string name="settings_default_titles_hint">Se añaden al prompt de los títulos de hilos nuevos y regenerados.</string>
+    <string name="settings_default_inherit">Igual que el equipo</string>
+    <string name="settings_default_kept">No disponible en %1$s. Allí se mantiene la opción que había.</string>
+    <string name="settings_default_base">Carpeta base de los proyectos</string>
+    <string name="settings_default_base_hint">Al añadir un proyecto se empieza en esta carpeta. Déjalo vacío para usar ~/.</string>
+    <string name="settings_settle_keep">Conservar los hilos con una pull request abierta</string>
+    <string name="settings_settle_keep_detail">Hasta que se fusione o se cierre.</string>
+</resources>

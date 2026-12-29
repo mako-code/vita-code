@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">Commity i pull requesty</string>
+    <string name="writing_style">Styl pisania</string>
+    <string name="writing_style_project">Jak w projekcie</string>
+    <string name="writing_style_project_detail">Opisy commitów i pull requesty są pisane tak jak te, które już są w projekcie.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Prefiksy takie jak feat: i fix: oraz krótkie tytuły i opisy.</string>
+    <string name="writing_style_custom">Twoje instrukcje</string>
+    <string name="writing_style_custom_detail">Opisy commitów i pull requesty są pisane według Twoich wskazówek.</string>
+    <string name="writing_instructions">Instrukcje pisania</string>
+    <string name="writing_instructions_hint">Na przykład: Tytuły commitów krótsze niż 60 znaków.</string>
+    <string name="writing_instructions_mixed">Style są teraz różne. To, co tu wpiszesz, będzie używane wszędzie powyżej.</string>
+    <string name="writing_templates">Używaj szablonów pull requestów</string>
+    <string name="writing_templates_detail">Opisy są zgodne z szablonem repozytorium, jeśli go ma.</string>
+    <string name="writing_model">Model do pisania</string>
+    <string name="writing_model_detail">Pisze opisy commitów i pull requesty.</string>
+    <string name="writing_model_unset">Taki sam jak model tekstowy</string>
+    <string name="writing_guides_group">Przewodniki do przeglądu</string>
+    <string name="writing_guides">Proponuj przewodniki do przeglądu</string>
+    <string name="writing_guides_detail">Agent objaśnia pull request i wskazuje, czemu warto przyjrzeć się bliżej.</string>
+    <string name="writing_guide_model">Model przewodnika</string>
+    <string name="writing_guide_model_detail">Czyta kod i pisze przewodnik.</string>
+    <string name="writing_guide_model_unset">Taki sam jak model do pisania</string>
+    <string name="writing_guide_instructions">Instrukcje dla przewodnika</string>
+    <string name="writing_guide_instructions_hint">Na przykład: Pomijaj pliki testów, chyba że zmieniają działanie.</string>
+    <string name="writing_merge">Metoda scalania</string>
+    <string name="writing_merge_last">Ostatnio używana</string>
+    <string name="writing_merge_last_detail">Metoda ostatnio wybrana na tym telefonie.</string>
+</resources>

@@ -59,10 +59,10 @@ fun WorktreesPage(onBack: (() -> Unit)?) {
             } else {
                 section("cleanup", text.getString(R.string.worktrees_delete)) {
                     ValueRow(stringResource(R.string.worktrees_now), null, Modifier.spot(Spot.WorktreeCleanup), note = summary(text, state, state.targets.map { it.cleanupRules }))
-                    if (state.projectSelected) ProjectMode(state, ::change)
+                    if (state.projectSelected) ProjectMode(state) { change(it) }
                 }
                 if (!state.projectSelected || state.targets.all { it.cleanupMode == CleanupMode.Custom }) {
-                    section("rules", text.getString(R.string.worktrees_rules), text.getString(R.string.worktrees_kept)) { Rules(state, navigator, ::change) }
+                    section("rules", text.getString(R.string.worktrees_rules), text.getString(R.string.worktrees_kept)) { Rules(state, navigator) { change(it) } }
                 }
             }
         }
@@ -196,7 +196,7 @@ private fun CleanupRules.lines(text: Resources, state: ScopeState): String {
     return listOfNotNull(
         text.getString(CleanupRule.OnDelete.title).takeIf { onDelete }, text.getString(CleanupRule.OnMerge.title).takeIf { onMerge },
         text.getString(CleanupRule.Unchanged.title).takeIf { unchanged }, days(CleanupRule.Inactive, inactiveDays), days(CleanupRule.Settled, settledDays),
-        way?.let { "${text.getString(R.string.worktrees_line, text.getString(CleanupRule.Keep.title), text.getString(it.title))}. ${text.getString(it.detail)}" },
+        way?.let { "${text.getString(R.string.worktrees_line, text.getString(CleanupRule.Keep.title), text.getString(it.title))}\n${text.getString(it.detail)}" },
     ).joinToString("\n")
 }
 

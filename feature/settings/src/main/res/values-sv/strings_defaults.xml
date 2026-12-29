@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Standardmodell</string>
+    <string name="settings_default_model_detail">Nya trådar startar med den.</string>
+    <string name="settings_default_fallback">Reservmodell</string>
+    <string name="settings_default_fallback_detail">Tar över när standardmodellens konto har nått sin gräns.</string>
+    <string name="settings_default_titles_group">Trådtitlar</string>
+    <string name="settings_default_text">Textmodell</string>
+    <string name="settings_default_text_detail">Skriver trådtitlar och andra korta texter.</string>
+    <string name="settings_default_titles">Titelinstruktioner</string>
+    <string name="settings_default_titles_hint">Läggs till i prompten för nya och omskapade trådtitlar.</string>
+    <string name="settings_default_inherit">Samma som datorn</string>
+    <string name="settings_default_kept">Inte tillgängligt på %1$s. Valet där är oförändrat.</string>
+    <string name="settings_default_base">Basmapp för projekt</string>
+    <string name="settings_default_base_hint">När du lägger till ett projekt börjar du i den här mappen. Lämna tomt för ~/.</string>
+    <string name="settings_settle_keep">Behåll trådar med en öppen pull request</string>
+    <string name="settings_settle_keep_detail">Tills den har mergats eller stängts.</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">分享的对话</string>
+    <string name="shared_none">没有有效的访客链接。</string>
+    <string name="shared_unread">无法加载分享的对话。</string>
+    <string name="shared_offline">未连接，因此未检查：%1$s</string>
+    <string name="shared_outdated">请更新 T3 Code 以查看访客链接：%1$s</string>
+    <string name="shared_denied">此手机无法查看以下电脑上的对话：%1$s</string>
+    <string name="shared_untitled">未命名对话</string>
+    <string name="shared_unused">访客链接尚未使用</string>
+    <string name="shared_guest">%1$s 是访客</string>
+    <string name="shared_open">打开对话</string>
+    <string name="shared_stop">停止分享</string>
+    <string name="shared_stop_ask">停止分享？</string>
+    <string name="shared_stop_detail">%2$s 上的“%1$s”\n\n访客将失去访问权限，链接也会失效。</string>
+    <string name="shared_stopping">正在停止…</string>
+    <string name="shared_stopped">已停止分享</string>
+    <string name="shared_changed">链接或此手机的访问权限已更改，因此未停止任何分享。请检查列表后重试。</string>
+    <string name="shared_unconfirmed">无法确认 %2$s 上的“%1$s”是否已停止分享。请先检查列表再重试。</string>
+    <string name="shared_read_only">此手机无法停止此电脑上的分享。</string>
+    <string name="linked_details">%1$s 的详细信息</string>
+    <string name="linked_unread">无法加载关联的电脑</string>
+    <string name="linked_forget">取消关联</string>
+    <string name="linked_forget_ask">取消关联 %1$s？</string>
+    <string name="linked_forget_detail">%1$s 上的智能体将无法再在 %2$s 上工作。此手机自身的连接不会改变。</string>
+    <string name="linked_forgetting">正在取消关联…</string>
+    <string name="linked_forgotten">已取消关联 %1$s</string>
+    <string name="linked_forgotten_here">%1$s 未确认那里的会话已结束。若要结束，请打开 %1$s 的“共享与访问”，让名称以“T3 Code ·”开头的设备退出登录。</string>
+    <string name="linked_forget_changed">关联或此手机的访问权限已更改，因此未取消任何关联。请检查列表后重试。</string>
+    <string name="linked_forget_gone">此关联已不存在。</string>
+    <string name="linked_forget_unconfirmed">无法确认与 %1$s 的关联是否已移除。请先检查列表再重试。</string>
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Partage et accès</string>
-    <string name="settings_sharing_terms">association,appareils,clients,sessions,autorisations,déconnexion,liens</string>
+    <string name="settings_sharing_terms">association,appareils,clients,sessions,autorisations,déconnexion,liens,invité,conversations partagées,arrêter le partage</string>
     <string name="settings_sharing_about">Gérer les appareils et les liens d’association</string>
     <string name="settings_sharing_missing">Ce téléphone ne peut pas voir qui a accès à cet ordinateur.</string>
     <string name="settings_sharing_offline">Reconnectez-vous à %1$s pour gérer les accès.</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Delning och åtkomst</string>
-    <string name="settings_sharing_terms">parkoppling,enheter,klienter,sessioner,behörigheter,logga ut,länkar</string>
+    <string name="settings_sharing_terms">parkoppling,enheter,klienter,sessioner,behörigheter,logga ut,länkar,gäst,delade konversationer,sluta dela</string>
     <string name="settings_sharing_about">Hantera enheter och parkopplingslänkar</string>
     <string name="settings_sharing_missing">Den här telefonen saknar behörighet att se vem som har åtkomst.</string>
     <string name="settings_sharing_offline">Anslut till %1$s igen för att hantera åtkomst.</string>

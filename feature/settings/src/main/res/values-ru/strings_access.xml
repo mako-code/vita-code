@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Общий доступ</string>
-    <string name="settings_sharing_terms">сопряжение,устройства,клиенты,сеансы,разрешения,выход,ссылки</string>
+    <string name="settings_sharing_terms">сопряжение,устройства,клиенты,сеансы,разрешения,выход,ссылки,гость,общие беседы,прекратить общий доступ</string>
     <string name="settings_sharing_about">Управление устройствами и ссылками для подключения</string>
     <string name="settings_sharing_missing">У этого телефона нет прав на просмотр списка устройств.</string>
     <string name="settings_sharing_offline">Для управления доступом подключитесь к %1$s ещё раз.</string>

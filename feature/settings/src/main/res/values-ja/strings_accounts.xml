@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">このホストを使用</string>
+    <string name="accounts_default">デフォルトのアカウント</string>
+    <string name="accounts_active">%1$s の有効なアカウント</string>
+    <string name="accounts_active_as">%1$s の有効なアカウント (%2$s)</string>
+    <string name="accounts_use_active">有効なアカウントを使用</string>
+    <string name="accounts_stale">選択したアカウントはサインアウトしているため、%1$s の有効なアカウントを使用します。</string>
+    <string name="accounts_variable">コンピューターで %1$s が設定されているため、この選択より優先されます。</string>
+    <string name="accounts_broken">使用不可</string>
+    <string name="accounts_broken_detail">%1$s によると、このサインインは無効です。</string>
+    <string name="accounts_scan">再検索</string>
+    <string name="accounts_scan_detail">先に %2$s で %1$s を実行してください。</string>
+    <string name="accounts_overrides">個別設定</string>
+    <string name="accounts_overrides_on">個別設定 · %1$s</string>
+    <string name="accounts_overrides_detail">特定の所有者やリポジトリに別のアカウントを使います。リポジトリの設定は所有者の設定より優先されます。</string>
+    <string name="accounts_override_add">個別設定を追加</string>
+    <string name="accounts_override_none">このコンピューターに、このホストのプロジェクトはありません。</string>
+    <string name="accounts_override_remove">個別設定を削除</string>
+    <string name="accounts_override_stale">サインアウトしています。デフォルトを使用します。</string>
+    <string name="accounts_owner">所有者</string>
+    <string name="accounts_repository">リポジトリ</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Nom de l’ordinateur</string>
+    <string name="computer_name_hint">Ce nom apparaît sur tous les appareils. Effacez-le pour utiliser le nom propre de l’ordinateur.</string>
+    <string name="computer_icon">Icône de l’ordinateur</string>
+    <string name="computer_server">Serveur</string>
+    <string name="computer_cloud">VM cloud</string>
+    <string name="computer_desktop">Ordinateur de bureau</string>
+    <string name="computer_laptop">Portable</string>
+    <string name="computer_mini">Mini PC</string>
+    <string name="computer_workstation">Station de travail</string>
+    <string name="computer_mcp">Adresse MCP</string>
+    <string name="computer_read_only">Ce téléphone ne peut pas modifier les réglages de cet ordinateur.</string>
+    <string name="computer_save_failed">Impossible d’enregistrer les modifications sur %1$s.</string>
+</resources>

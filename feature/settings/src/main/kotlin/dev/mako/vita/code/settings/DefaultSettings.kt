@@ -20,6 +20,7 @@ import dev.mako.vita.protocol.HelperModels
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ServerConfig
+import dev.mako.vita.protocol.ServerProvider
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.long
@@ -38,10 +39,15 @@ internal const val BaseFolderKey = "addProjectBaseDirectory"
 internal const val KeepPullsKey = "sidebarAutoSettleKeepPullRequests"
 
 /** The models a computer starts from. A project can have its own, except for the fallback. */
-internal enum class ModelSetting(val key: String, val title: Int, val detail: Int, val unset: Int, val spot: Spot) {
+/** [writes] is for models that write a text apart from a thread, and [services] for those a text service can write as well. */
+internal enum class ModelSetting(val key: String, val title: Int, val detail: Int, val unset: Int, val spot: Spot, val writes: Boolean = false, val services: Boolean = false) {
     Default("defaultModelSelection", R.string.settings_default_model, R.string.settings_default_model_detail, R.string.settings_help_automatic, Spot.DefaultModel),
     Fallback("fallbackModelSelection", R.string.settings_default_fallback, R.string.settings_default_fallback_detail, R.string.settings_help_none, Spot.FallbackModel),
-    Text("textGenerationModelSelection", R.string.settings_default_text, R.string.settings_default_text_detail, R.string.settings_help_automatic, Spot.TextModel),
+    Text("textGenerationModelSelection", R.string.settings_default_text, R.string.settings_default_text_detail, R.string.settings_help_automatic, Spot.TextModel, writes = true, services = true),
+    Writer("sourceControlWriterModelSelection", R.string.writing_model, R.string.writing_model_detail, R.string.writing_model_unset, Spot.WritingModel, writes = true, services = true),
+
+    /** Reads the checkout over many steps, which a text service can't do, nor every agent. */
+    Guide("reviewGuideModelSelection", R.string.writing_guide_model, R.string.writing_guide_model_detail, R.string.writing_guide_model_unset, Spot.GuideModel, writes = true),
 }
 
 private const val AutomaticAgent = "codex"
@@ -75,8 +81,9 @@ internal class ModelPlace(val target: SettingsTarget, val machine: Machine) {
     private val project = target.projectId?.let { machine.projects[it] }
     private val all by lazy { ModelCatalog.of(machine.config, target.projectId, project?.workspaceRoot) }
     private val writers by lazy { ModelCatalog.of(machine.config?.writing(), target.projectId, project?.workspaceRoot) }
+    private val guides by lazy { ModelCatalog.of(machine.config?.writing { it.investigatesCheckout }, target.projectId, project?.workspaceRoot) }
 
-    fun catalog(setting: ModelSetting): ModelCatalog = if (setting == ModelSetting.Text) writers else all
+    fun catalog(setting: ModelSetting): ModelCatalog = if (setting == ModelSetting.Guide) guides else if (setting.writes) writers else all
 
     fun owns(setting: ModelSetting): Boolean = setting.key in target.overrides
 
@@ -92,7 +99,7 @@ internal class ModelPlace(val target: SettingsTarget, val machine: Machine) {
     fun services(): List<RemoteService> = machine.settings.services(ServiceGroup.Writing)
 
     fun service(setting: ModelSetting, id: String?): RemoteService? =
-        if (setting == ModelSetting.Text) services().find { it.id == id } else null
+        if (setting.services) services().find { it.id == id } else null
 
     fun name(setting: ModelSetting, selection: ModelSelection): String =
         if (service(setting, selection.instanceId) != null) selection.model.substringAfterLast('/')
@@ -133,7 +140,7 @@ internal class ModelPlace(val target: SettingsTarget, val machine: Machine) {
 }
 
 /** Only the agents and models that can write a text apart from a thread. */
-private fun ServerConfig.writing(): ServerConfig = copy(providers = providers.filter(HelperModels::canGenerate).map { provider ->
+private fun ServerConfig.writing(able: (ServerProvider) -> Boolean = { true }): ServerConfig = copy(providers = providers.filter { HelperModels.canGenerate(it) && able(it) }.map { provider ->
     provider.copy(
         models = provider.models.filter { it.writesText },
         folders = provider.folders.map { folder -> folder.copy(models = folder.models?.filter { it.writesText }) },
@@ -209,21 +216,21 @@ private fun ModelSettingSheet(setting: ModelSetting, places: List<ModelPlace>, s
     val project = shown.target.projectId != null
     val extras = buildList {
         if (project && places.any { it.owns(setting) }) add(ModelExtra(stringResource(R.string.settings_default_inherit)) {
-            // Null is a default of its own for a project, so giving that one up is a request apart.
-            if (setting != ModelSetting.Default) write(JsonNull)
+            // Except for the text model null is a value of its own for a project, so giving that one up is a request apart.
+            if (setting == ModelSetting.Text) write(JsonNull)
             else if (!scope.holds(places) || !scope.reset(setOf(setting.key))) navigator.toast(changed)
         })
         val unset = !mixed && saved == null
         if (setting != ModelSetting.Text) add(ModelExtra(stringResource(setting.unset), chosen = unset) { write(JsonNull) })
         else if (!project && places.all { it.canBeAutomatic() }) add(ModelExtra(stringResource(setting.unset), chosen = unset) { write(AutomaticText) })
-        if (setting == ModelSetting.Text) shown.services().filter { it.enabled && shown.machine.canEdit(it.group, it.id) }.forEach { service ->
+        if (setting.services) shown.services().filter { it.enabled && shown.machine.canEdit(it.group, it.id) }.forEach { service ->
             val current = saved?.takeIf { it.instanceId == service.id }
             add(ModelExtra(service.name, service.host.takeIf { it != service.name }, current != null) {
                 navigator.sheet { done -> WritingServiceModels(shown.machine, service, current?.model) { done(); pick(ModelSelection(service.id, it)) } }
             })
         }
     }
-    TaskModelSheet(shown.catalog(setting), saved, ::pick, close, stringResource(setting.title), extras)
+    TaskModelSheet(shown.catalog(setting), saved, { pick(it) }, close, stringResource(setting.title), extras)
 }
 
 /** What a text service offers. Its models are asked for by the computer, never by the phone. */

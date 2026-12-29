@@ -24,7 +24,9 @@ internal fun Graph.settledMac(cleanup: Boolean = false) {
         "settings":{"projectSettingsFolded":true,"projectSettingsOverrides":{},"defaultModelSelection":null,"fallbackModelSelection":null,"threadTitleInstructions":"","addProjectBaseDirectory":"","sidebarAutoSettleKeepPullRequests":false,
         "usageLimitSources":{},"textGenerators":{},"defaultRuntimeMode":"full-access","defaultThreadEnvMode":"worktree","responseStreamingMode":"paragraph","enableAgentBrowserAccess":true,"promptSuggestionsEnabled":false,
         "autoResumeLimitedThreads":true,"snoozeLimitedThreads":false,"sidebarAutoSettleOnMerge":true,"sidebarAutoSettleAfterDays":14,"newWorktreesStartFromOrigin":true,"worktreeSubmodules":"recursive",
-        "branchNamingMode":"static","branchNamePrefix":"sam","defaultAutoPull":true,"removeAgentCreditsOnMerge":false,"keepAwakeWhileAgentsWork":true,"enableProviderUpdateChecks":true,
+        "branchNamingMode":"static","branchNamePrefix":"sam","pullRequestMergeMethod":"squash",
+        "sourceControlWritingStyle":{"mode":"custom","customInstructions":"Short subjects.","followChangeRequestTemplates":true},"sourceControlWriterModelSelection":null,
+        "reviewGuidesEnabled":true,"reviewGuideModelSelection":null,"reviewGuideInstructions":"","defaultAutoPull":true,"removeAgentCreditsOnMerge":false,"keepAwakeWhileAgentsWork":true,"enableProviderUpdateChecks":true,
         "codexMcpToolApprovals":[{"tool":"create_issue","instanceId":"codex","projectId":"p"},{"tool":"search","instanceId":"codex","projectId":"p"}]}}""",
     ).obj()!!
     val settled = ServerConfig.of(more)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">电脑名称</string>
+    <string name="computer_name_hint">此名称会显示在所有设备上。清空则使用电脑自身的名称。</string>
+    <string name="computer_icon">电脑图标</string>
+    <string name="computer_server">服务器</string>
+    <string name="computer_cloud">云虚拟机</string>
+    <string name="computer_desktop">台式电脑</string>
+    <string name="computer_laptop">笔记本电脑</string>
+    <string name="computer_mini">迷你主机</string>
+    <string name="computer_workstation">工作站</string>
+    <string name="computer_mcp">MCP 地址</string>
+    <string name="computer_read_only">此手机无法更改此电脑上的设置。</string>
+    <string name="computer_save_failed">无法在 %1$s 上保存更改。</string>
+</resources>

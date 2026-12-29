@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">Commits y pull requests</string>
+    <string name="writing_style">Estilo de escritura</string>
+    <string name="writing_style_project">Como en el proyecto</string>
+    <string name="writing_style_project_detail">Los mensajes de commit y las pull requests siguen el estilo de los que ya hay en el proyecto.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Prefijos como feat: y fix:, con títulos y descripciones breves.</string>
+    <string name="writing_style_custom">Tus instrucciones</string>
+    <string name="writing_style_custom_detail">Los mensajes de commit y las pull requests se escriben según tu descripción.</string>
+    <string name="writing_instructions">Instrucciones de escritura</string>
+    <string name="writing_instructions_hint">Por ejemplo: Usa menos de 60 caracteres en el asunto de los commits.</string>
+    <string name="writing_instructions_mixed">El estilo no es el mismo en todos ahora. Lo que escribas aquí se usará en todo lo indicado arriba.</string>
+    <string name="writing_templates">Usar plantillas de pull request</string>
+    <string name="writing_templates_detail">Las descripciones siguen la plantilla del repositorio, si tiene una.</string>
+    <string name="writing_model">Modelo de escritura</string>
+    <string name="writing_model_detail">Escribe los mensajes de commit y las pull requests.</string>
+    <string name="writing_model_unset">Igual que el modelo de texto</string>
+    <string name="writing_guides_group">Guías de revisión</string>
+    <string name="writing_guides">Ofrecer guías de revisión</string>
+    <string name="writing_guides_detail">Un agente explica una pull request y señala qué conviene mirar con más atención.</string>
+    <string name="writing_guide_model">Modelo de las guías</string>
+    <string name="writing_guide_model_detail">Lee el código y escribe la guía.</string>
+    <string name="writing_guide_model_unset">Igual que el modelo de escritura</string>
+    <string name="writing_guide_instructions">Instrucciones para las guías</string>
+    <string name="writing_guide_instructions_hint">Por ejemplo: Omite los archivos de prueba salvo que cambien el comportamiento.</string>
+    <string name="writing_merge">Método de merge</string>
+    <string name="writing_merge_last">Último usado</string>
+    <string name="writing_merge_last_detail">El último que elegiste en este teléfono.</string>
+</resources>

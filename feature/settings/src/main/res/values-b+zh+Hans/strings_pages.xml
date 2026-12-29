@@ -84,7 +84,7 @@
     <string name="settings_shorten">提前压缩长会话</string>
     <string name="settings_task_checkout_detail">更改会出现在项目自己的文件里。</string>
     <string name="settings_task_folder_detail">你指定的文件夹，例如已有的工作树。</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,令牌,登录,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,令牌,登录,git,账号,覆盖,仓库,所有者</string>
     <string name="settings_terms_trackers">linear,jira,issues,工单</string>
     <string name="settings_terms_limits">用量进度条,已用,剩余,百分比</string>
     <plurals name="settings_connected">

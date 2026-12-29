@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Geteilte Unterhaltungen</string>
+    <string name="shared_none">Es sind keine Gastlinks aktiv.</string>
+    <string name="shared_unread">Geteilte Unterhaltungen konnten nicht geladen werden.</string>
+    <string name="shared_offline">Nicht verbunden und daher nicht geprüft: %1$s</string>
+    <string name="shared_outdated">Aktualisiere T3 Code, um Gastlinks zu sehen: %1$s</string>
+    <string name="shared_denied">Dieses Handy darf Unterhaltungen hier nicht sehen: %1$s</string>
+    <string name="shared_untitled">Unbenannte Unterhaltung</string>
+    <string name="shared_unused">Gastlink noch nicht verwendet</string>
+    <string name="shared_guest">%1$s ist Gast</string>
+    <string name="shared_open">Unterhaltung öffnen</string>
+    <string name="shared_stop">Freigabe beenden</string>
+    <string name="shared_stop_ask">Freigabe beenden?</string>
+    <string name="shared_stop_detail">„%1$s“ auf %2$s\n\nDer Gast verliert den Zugriff und der Link funktioniert nicht mehr.</string>
+    <string name="shared_stopping">Wird beendet…</string>
+    <string name="shared_stopped">Freigabe beendet</string>
+    <string name="shared_changed">Der Link oder der Zugriff dieses Handys hat sich geändert, daher wurde nichts beendet. Prüfe die Liste und versuche es erneut.</string>
+    <string name="shared_unconfirmed">Es ließ sich nicht bestätigen, dass die Freigabe von „%1$s“ auf %2$s beendet wurde. Prüfe die Liste, bevor du es erneut versuchst.</string>
+    <string name="shared_read_only">Dieses Handy darf Freigaben auf diesem Computer nicht beenden.</string>
+    <string name="linked_details">Details zu %1$s</string>
+    <string name="linked_unread">Verknüpfte Computer konnten nicht geladen werden</string>
+    <string name="linked_forget">Entfernen</string>
+    <string name="linked_forget_ask">%1$s entfernen?</string>
+    <string name="linked_forget_detail">Agenten auf %1$s können dann nicht mehr auf %2$s arbeiten. Die eigenen Verbindungen dieses Handys ändern sich nicht.</string>
+    <string name="linked_forgetting">Wird entfernt…</string>
+    <string name="linked_forgotten">Verknüpfung mit %1$s entfernt</string>
+    <string name="linked_forgotten_here">%1$s hat nicht bestätigt, dass die Sitzung dort beendet wurde. Um sie zu beenden, öffne „Freigabe und Zugriff“ für %1$s und melde das Gerät ab, dessen Name mit „T3 Code ·“ beginnt.</string>
+    <string name="linked_forget_changed">Die Verknüpfung oder der Zugriff dieses Handys hat sich geändert, daher wurde nichts entfernt. Prüfe die Liste und versuche es erneut.</string>
+    <string name="linked_forget_gone">Diese Verknüpfung war bereits entfernt.</string>
+    <string name="linked_forget_unconfirmed">Es ließ sich nicht bestätigen, dass die Verknüpfung mit %1$s entfernt wurde. Prüfe die Liste, bevor du es erneut versuchst.</string>
+</resources>
