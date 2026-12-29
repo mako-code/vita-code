@@ -234,6 +234,7 @@ class Outbox internal constructor(
     private val returns = Mutex()
     private val claim = Any()
     private val senders = ConcurrentHashMap.newKeySet<Pair<String, String>>()
+    private val refused = ConcurrentHashMap<String, String>()
     private val loaded = CompletableDeferred<Unit>()
     suspend fun awaitLoaded() = loaded.await()
     val idle: Boolean get() = loaded.isCompleted && entries.value.isEmpty() && _sending.value.isEmpty()
@@ -315,8 +316,6 @@ class Outbox internal constructor(
     /** In a new log everything from the one before was said. */
     private fun ThreadState.passed(place: LogPlace): Boolean =
         partial && if (eventLogId == place.log) sequence >= place.sequence else live && eventLogId != null && place.log != null
-
-    private val refused = ConcurrentHashMap<String, String>()
 
     /** Why the message of the entry [id] was refused in this run. It has left the outbox by then, and is back in its draft. */
     fun refusalOf(id: String): String? = refused[id]

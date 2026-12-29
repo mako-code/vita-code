@@ -180,7 +180,10 @@ class UnsentAnswersTest {
         fun restart(block: suspend (Drafts) -> Unit) = runBlocking {
             val process = SupervisorJob()
             try {
-                block(Drafts(Vault(folder), files, CoroutineScope(process + Dispatchers.Default)).also { it.awaitLoaded() })
+                // Let the initial vault read finish before the constructor returns.
+                val drafts = Drafts(Vault(folder), files, CoroutineScope(process + Dispatchers.Default), io = Dispatchers.Unconfined)
+                kotlinx.coroutines.withTimeout(5_000) { drafts.awaitLoaded() }
+                block(drafts)
             } finally {
                 process.cancel()
                 process.join()

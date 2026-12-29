@@ -490,6 +490,8 @@ class Drafts(
     private val loaded = CompletableDeferred<Unit>()
     private val completeRead = CompletableDeferred<Unit>()
     private val removedBeforeLoad = mutableListOf<Removal>()
+    private val sendingAnswers = mutableSetOf<String>()
+    internal val notificationChanges = MutableStateFlow(0L)
 
     private data class Removal(val computer: String, val project: String? = null, val destination: TaskPlace? = null) {
         fun matches(key: String, place: TaskPlace?): Boolean {
@@ -683,9 +685,6 @@ class Drafts(
         // Even a retry with a receipt in memory must confirm that the file is on disk.
         return draft to withContext(io) { whole && save() }
     }
-
-    private val sendingAnswers = mutableSetOf<String>()
-    internal val notificationChanges = MutableStateFlow(0L)
 
     /** Only for a typed answer. Never put decisions, secret requests or retries here. */
     suspend fun answerFromNotification(target: AnswerTarget, text: String, send: suspend (saved: Boolean) -> Unit) {
