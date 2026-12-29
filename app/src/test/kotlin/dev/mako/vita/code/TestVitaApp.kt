@@ -3,6 +3,7 @@
 package dev.mako.vita.code
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
 import android.os.Looper
@@ -14,6 +15,7 @@ import coil3.SingletonImageLoader
 import dev.mako.vita.code.data.CrashLog
 import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.testing.prepareTestWindow
+import dev.mako.vita.code.testing.withTestWindows
 import dev.mako.vita.code.watch.WatchService
 import dev.mako.vita.protocol.Twice
 import java.time.Duration
@@ -23,6 +25,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowInstrumentation
 
@@ -129,4 +133,17 @@ internal fun VitaApp.endWork() {
     main.idle()
     check(windows.value.isEmpty()) { "${windows.value.size} Compose windows outlived their test" }
     check(job.isCompleted) { "Application work outlived its test: ${job.children.toList()}" }
+}
+
+/** A plain Application has no TestVitaApp lifecycle callbacks. Close its activity on the same
+ * looper that created it, even when a test fails midway through a transition. */
+internal fun withTestActivity(block: (ComponentActivity) -> Unit) = withTestWindows {
+    val app = RuntimeEnvironment.getApplication()
+    shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+    try {
+        Robolectric.buildActivity(ComponentActivity::class.java).use { block(it.setup().get()) }
+    } finally {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(240))
+    }
+    check(Recomposer.runningRecomposers.value.isEmpty()) { "A test window is still running" }
 }

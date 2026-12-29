@@ -62,8 +62,8 @@
   {
     "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/feed/FeedList.kt",
     "rule": "own timing",
-    "count": 2,
-    "why": "When a turn ends its steps have to be gone before the answer lands on their place, and the line with the time waits until it has. A spring knows no wait and no end."
+    "count": 1,
+    "why": "Delay the timestamp and actions until the final reply has moved into place."
   },
   {
     "file": "feature/thread/src/main/kotlin/dev/mako/vita/code/thread/feed/SentRow.kt",

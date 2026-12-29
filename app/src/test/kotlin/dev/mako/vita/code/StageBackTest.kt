@@ -1,9 +1,7 @@
 package dev.mako.vita.code
 
 import android.app.Application
-import android.content.ComponentName
 import android.os.Looper
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.snapshots.Snapshot
 import dev.mako.vita.code.ui.motion.Stage
@@ -14,9 +12,7 @@ import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
@@ -25,12 +21,9 @@ import org.robolectric.shadows.ShadowChoreographer
 @Config(sdk = [35], application = Application::class)
 class StageBackTest {
     @Test
-    fun `each press of the Back button closes one screen`() {
+    fun `each press of the Back button closes one screen`() = withTestActivity { activity ->
         ShadowChoreographer.setPaused(true)
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         lateinit var stage: Stage<String>
         activity.setContent { VitaTheme { stage = rememberStage(); StageHost(stage, root = {}) { } } }
         fun frames(count: Int = 60) = repeat(count) {

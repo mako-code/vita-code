@@ -1,7 +1,6 @@
 package dev.mako.vita.code
 
 import android.app.Application
-import android.content.ComponentName
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -27,9 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
@@ -57,10 +54,9 @@ class SheetHoldTest {
         settle()
     }
 
-    private fun open() {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+    private fun withSheet(held: Boolean, block: () -> Unit) = withTestActivity { window ->
+        busy = held
+        activity = window
         activity.actionBar?.hide()
         activity.setContent { VitaTheme { SheetHost(sheets) } }
         sheets.show { _ ->
@@ -68,6 +64,7 @@ class SheetHoldTest {
             Box(Modifier.fillMaxWidth().height(400.dp))
         }
         settle()
+        block()
     }
 
     private val ways: List<Pair<String, (View) -> Unit>> = listOf(
@@ -78,9 +75,7 @@ class SheetHoldTest {
 
     @Test
     fun `a busy sheet stays, and closes once the work is done`() {
-        for ((name, way) in ways) {
-            busy = true
-            open()
+        for ((name, way) in ways) withSheet(held = true) {
             val root = activity.window.decorView
             way(root)
             assertTrue("$name must not close it while busy", sheets.open)
@@ -88,7 +83,6 @@ class SheetHoldTest {
             settle()
             way(root)
             assertFalse("$name closes it afterwards", sheets.open)
-            activity.finish()
         }
     }
 
@@ -96,9 +90,7 @@ class SheetHoldTest {
     fun `Back reaches the first sheet while its confirmation is leaving`() {
         ShadowChoreographer.setPaused(true)
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
-        busy = false
-        open()
-        try {
+        withSheet(held = false) {
             var confirming = false
             lateinit var confirm: () -> Unit
             sheets.show { close ->
@@ -116,8 +108,6 @@ class SheetHoldTest {
             activity.onBackPressedDispatcher.onBackPressed()
             settle()
             assertFalse("Back was lost to the outgoing confirmation", sheets.open)
-        } finally {
-            activity.finish()
         }
     }
 }

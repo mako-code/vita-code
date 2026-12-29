@@ -1,7 +1,6 @@
 package dev.mako.vita.code
 
 import android.app.Application
-import android.content.ComponentName
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,7 +19,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
@@ -29,7 +27,6 @@ import org.robolectric.shadows.ShadowChoreographer
 @Config(sdk = [35], application = Application::class)
 class StageReplaceTest {
     private lateinit var stage: Stage<String>
-    private lateinit var activity: ComponentActivity
     private val button = Rect(10f, 20f, 72f, 82f)
 
     private fun frames(count: Int) = repeat(count) {
@@ -46,10 +43,7 @@ class StageReplaceTest {
 
     @After fun rushAgain() = ShadowChoreographer.setPaused(false)
 
-    private fun start() {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+    private fun start(activity: ComponentActivity) {
         activity.setContent { VitaTheme { stage = rememberStage(); StageHost(stage, root = {}) { } } }
         frames(5)
         stage.push("new task", button, 20f)
@@ -57,8 +51,8 @@ class StageReplaceTest {
     }
 
     @Test
-    fun `a screen turns into another and still closes into the button`() {
-        start()
+    fun `a screen turns into another and still closes into the button`() = withTestActivity { activity ->
+        start(activity)
         stage.replace("thread")
         assertEquals("nothing of it shows before the first frame", 0f, stage.layers.last().appear.value, 0f)
         assertEquals("thread", stage.top)

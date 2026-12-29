@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.SemanticsActions
 import android.app.Application
-import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -29,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.ui.Home
 import dev.mako.vita.code.ui.LocalGraph
@@ -51,16 +51,12 @@ import dev.mako.vita.code.widget.Usage
 import java.io.File
 import java.time.Duration
 import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import org.junit.After
+import kotlinx.coroutines.plus
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -74,19 +70,12 @@ class AppPictures {
     private val folder = System.getenv("VITA_PICTURES")?.let(::File)
 
     private val began = System.nanoTime()
-    private val shown = ArrayList<ComponentActivity>()
 
     @Before fun wanted() {
         assumeTrue(folder != null)
         // By default a frame lasts a millisecond and the wave never rests, so every picture would draw a thousand of them.
         ShadowChoreographer.setPaused(true)
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
-    }
-
-    /** The wave always asks for one more frame. Compose has one clock for the whole process, and a frame that never comes stops it for the next test. */
-    @After fun still() {
-        shown.forEach { it.setContent { } }
-        settle()
     }
 
     private fun lay(view: View) {
@@ -110,13 +99,6 @@ class AppPictures {
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
 
-    private fun activity(): ComponentActivity {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-        return Robolectric.buildActivity(ComponentActivity::class.java).setup().get().also { it.actionBar?.hide(); shown += it }
-    }
-
-    /** What a screen reader is told does [what]. A screen after others in the same process takes a while to be complete. */
     private fun button(activity: ComponentActivity, what: String): () -> Boolean {
         fun roots(view: View): List<RootForTest> = (if (view is RootForTest) listOf(view) else emptyList()) + if (view is ViewGroup) (0 until view.childCount).flatMap { roots(view.getChildAt(it)) } else emptyList()
         fun find() = roots(activity.window.decorView).flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = true) }.mapNotNull { it.config.getOrNull(SemanticsActions.OnClick) }.find { it.label == what }?.action
@@ -129,9 +111,9 @@ class AppPictures {
         settle(activity.window.decorView)
     }
 
-    private fun home(name: String, room: Room, dark: Boolean = true, font: Float = 1f, side: Boolean = false, tab: Place = Place.Home, grown: Boolean = false, over: Boolean = false, hinge: Dp? = null, places: Boolean = false) {
-        val activity = activity()
-        val graph = Graph(activity, CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> }))
+    private fun home(name: String, room: Room, dark: Boolean = true, font: Float = 1f, side: Boolean = false, tab: Place = Place.Home, grown: Boolean = false, over: Boolean = false, hinge: Dp? = null, places: Boolean = false) = withTestActivity { activity ->
+        activity.actionBar?.hide()
+        val graph = Graph(activity, activity.lifecycleScope + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
         activity.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalGraph provides graph, LocalDensity provides Density(density.density, font)) {
@@ -202,8 +184,8 @@ class AppPictures {
     /** All rows of the bar in every language, with the longest value each may have. */
     @Test @Config(sdk = [32], qualifiers = "w360dp-h640dp-xhdpi")
     fun placesEverywhere() {
-        for (tag in listOf("en", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "sv", "zh-Hans")) {
-            val activity = activity()
+        for (tag in listOf("en", "de", "es", "fr", "ja", "ko", "pl", "pt-BR", "ru", "sv", "zh-Hans")) withTestActivity { activity ->
+            activity.actionBar?.hide()
             val here = activity.createConfigurationContext(android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag(tag)) })
             val words = here.resources
             activity.setContent {
