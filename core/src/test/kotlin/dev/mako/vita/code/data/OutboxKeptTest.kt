@@ -1,6 +1,7 @@
 package dev.mako.vita.code.data
 
 import android.app.Application
+import android.os.Looper
 import java.io.IOException
 import java.security.ProviderException
 import java.util.concurrent.CountDownLatch
@@ -21,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
@@ -115,7 +117,10 @@ class OutboxKeptTest {
         scopes.forEach { it.cancel() }
         val next = Graph(RuntimeEnvironment.getApplication(), CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it })
         next.outbox.awaitLoaded()
-        until("returned instead of released to the sender") { next.outbox.idle }
+        until("returned instead of released to the sender") {
+            shadowOf(Looper.getMainLooper()).idle()
+            next.outbox.idle
+        }
         assertEquals("Delete me?", next.drafts.open(Drafts.thread("mac", "t")).string)
     }
 }

@@ -72,7 +72,11 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     /** Who works and who waits for the user, for the chats and the wave. Nothing runs before somebody looks. */
     val liveChats by lazy { environments.liveChats().stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList()) }
     val connect get() = environments.connect
-    val drafts = Drafts(vault, AttachmentFiles(File(context.filesDir, "attachments")), scope, environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null))
+    val drafts = Drafts(
+        vault, AttachmentFiles(File(context.filesDir, "attachments")), scope,
+        environments.connections.map { all -> all?.mapTo(HashSet()) { it.id } }.stateIn(scope, SharingStarted.Eagerly, null),
+        editor = kotlinx.coroutines.Dispatchers.Main.immediate,
+    )
     val uploads = Uploads(environments, drafts.files, scope)
     val outbox = Outbox(vault, environments, scope, drafts, uploads, growth, backgroundStart)
     val moves = PendingMoves(vault, environments, outbox, scope)

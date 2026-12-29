@@ -41,7 +41,6 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -100,7 +99,14 @@ data class OutgoingMessage(
 
 /** Every entry in a return shares the first entry's ID and destination. */
 @Serializable
-data class DraftReturn(val id: String, val reason: DraftNote?, val task: Boolean, val place: TaskPlace?)
+data class DraftReturn(
+    val id: String,
+    val reason: DraftNote?,
+    val task: Boolean,
+    val place: TaskPlace?,
+    /** The editor already has the words, but the vault is still retrying its write. */
+    @Transient internal val inEditor: Boolean = false,
+)
 
 @Serializable
 data class Outgoing(
@@ -227,7 +233,7 @@ class Outbox internal constructor(
     private val writes = Mutex()
     private val returns = Mutex()
     private val claim = Any()
-    private val senders = HashMap<String, Job>()
+    private val senders = ConcurrentHashMap.newKeySet<Pair<String, String>>()
     private val loaded = CompletableDeferred<Unit>()
     suspend fun awaitLoaded() = loaded.await()
     val idle: Boolean get() = loaded.isCompleted && entries.value.isEmpty() && _sending.value.isEmpty()
@@ -275,7 +281,11 @@ class Outbox internal constructor(
     fun unseen(environmentId: String, threadId: String): Flow<List<Outgoing>> = combine(entries, delivered) { _, _ ->
         // One that is taken is in both for a moment. Read in this order it is never in neither.
         val waiting = entries.value
-        (delivered.value + waiting).filter { it.environmentId == environmentId && it.threadId == threadId && it.message != null && it.returning == null }
+        // Reserving a return blocks the sender immediately, but the chat must still have its
+        // first message until the draft exists. Otherwise it can open an empty task mid-write.
+        (delivered.value + waiting).filter {
+            it.environmentId == environmentId && it.threadId == threadId && it.message != null && it.returning?.inEditor != true
+        }
     }.distinctUntilChanged()
 
     /**
@@ -438,21 +448,37 @@ class Outbox internal constructor(
     }
 
     private fun ensureSender(lane: Pair<String, String>) {
-        val key = "${lane.first}/${lane.second}"
-        if (senders[key]?.isActive == true) return
-        senders[key] = scope.launch { deliver(lane.first, lane.second) }
+        if (!senders.add(lane)) return
+        scope.launch {
+            try {
+                deliver(lane.first, lane.second)
+            } finally {
+                senders.remove(lane)
+            }
+            // An enqueue can race the last empty read. StateFlow may have skipped the
+            // empty list, or its collector may have found this sender still running.
+            if (entries.value.any { it.environmentId == lane.first && it.threadId == lane.second && it.refusal == null }) {
+                ensureSender(lane)
+            }
+        }
     }
 
     /**
      * Waits for a machine that is saved, connected and lets this phone act. A computer that was signed
      * out and comes back is a new connection, so the old one is not waited on.
      */
-    private suspend fun ready(entry: Outgoing): EnvironmentConnection = current(entry.environmentId).flatMapLatest { machine ->
+    private suspend fun ready(entry: Outgoing): EnvironmentConnection? = entries
+        .map { list -> list.any { it.id == entry.id && !it.blocked } }
+        .distinctUntilChanged()
+        .flatMapLatest { waiting -> if (waiting) available(entry) else flowOf(null) }
+        .first()
+
+    private fun available(entry: Outgoing): Flow<EnvironmentConnection> = current(entry.environmentId).flatMapLatest { machine ->
         val needsAccount = entry.message?.let { it.model != null || it.place != null } == true
         if (machine == null) flowOf(null) else combine(machine.link, machine.scopes, machine.configReady, machine.record) { link, scopes, ready, record ->
             machine.takeIf { record.enabled && link == Link.Online && (!needsAccount || ready) && (scopes == null || Scope.OrchestrationOperate.wire in scopes) }
         }
-    }.filterNotNull().first()
+    }.filterNotNull()
 
     private suspend fun deliver(environmentId: String, threadId: String) {
         var failures = 0
@@ -462,7 +488,7 @@ class Outbox internal constructor(
                 entries.first { list -> list.none { it.id == next.id && it.blocked } }
                 continue
             }
-            val connection = ready(next)
+            val connection = ready(next) ?: continue
             if (next.seen != null && !confirm(connection, next, next.seen)) continue
             val open = next.message?.takeIf { it.place != null && (it.unsettled || it.model == null) }
             // It can still be taken back until then.
@@ -752,6 +778,10 @@ class Outbox internal constructor(
         if (saved) {
             _entries.update { list -> list.filterNot { it.returning?.id == id } }
             if (persist()) drafts.trimReceipts(entries.value)
+        } else if (!plan.inEditor) {
+            // Keep the journal blocked and recoverable without showing the same text twice.
+            val visible = plan.copy(inEditor = true)
+            _entries.update { list -> list.map { if (it.returning?.id == id) it.copy(returning = visible) else it } }
         }
         return draft
     }

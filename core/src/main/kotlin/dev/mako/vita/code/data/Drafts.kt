@@ -465,6 +465,7 @@ class Drafts(
     private val machines: StateFlow<Set<String>?> = MutableStateFlow(null),
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val observe: CoroutineDispatcher = Dispatchers.Default,
+    private val editor: CoroutineDispatcher = Dispatchers.Default,
 ) {
     /** The drafts opened last. Every chat that is opened has one, so the others stay only while something shows them. */
     private val live = LinkedHashMap<String, Draft>(16, 0.75f, true)
@@ -659,21 +660,25 @@ class Drafts(
         source: String?,
         fill: (Draft) -> Unit,
     ): Pair<Draft, Boolean> {
-        val draft = synchronized(live) {
-            val result = open(destination)
-            if (!wasReturned(entries.first())) {
-                Snapshot.withMutableSnapshot {
-                    fill(result)
-                    if (source != null) {
-                        val pending = open(source)
-                        if (!pending.blank) result.takeIn(pending)
-                        pending.clear()
+        // A refusal can arrive on a network thread during a tap or an IME edit. Make
+        // the transfer on the same dispatcher as the editor, keeping both disk writes off it.
+        val draft = withContext(editor) {
+            synchronized(live) {
+                val result = open(destination)
+                if (!wasReturned(entries.first())) {
+                    Snapshot.withMutableSnapshot {
+                        fill(result)
+                        if (source != null) {
+                            val pending = open(source)
+                            if (!pending.blank) result.takeIn(pending)
+                            pending.clear()
+                        }
                     }
+                    if (source != null) giveUp(source)?.ended = true
+                    capture(result, setOfNotNull(source), entries.mapTo(hashSetOf(), ::receipt))
                 }
-                if (source != null) giveUp(source)?.ended = true
-                capture(result, setOfNotNull(source), entries.mapTo(hashSetOf(), ::receipt))
+                result
             }
-            result
         }
         // Even a retry with a receipt in memory must confirm that the file is on disk.
         return draft to withContext(io) { whole && save() }

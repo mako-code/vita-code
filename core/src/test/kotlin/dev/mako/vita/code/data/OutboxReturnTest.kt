@@ -9,7 +9,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,12 +45,14 @@ class OutboxReturnTest {
     }
 
     private class Phone(val folder: File, val disk: Disk) {
+        val machine = MutableStateFlow<EnvironmentConnection?>(null)
+
         suspend fun start(background: Boolean = false, use: suspend (Outbox, Drafts) -> Unit) {
             val job = SupervisorJob()
             try {
                 val scope = CoroutineScope(job + Dispatchers.Default)
                 val drafts = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
-                val box = Outbox(disk, { null }, scope, drafts, null, backgroundStart = background)
+                val box = Outbox(disk, { null }, scope, drafts, null, current = { machine }, backgroundStart = background)
                 box.awaitLoaded()
                 box.retryReturns()
                 use(box, drafts)
@@ -89,6 +94,10 @@ class OutboxReturnTest {
                 if (stop == Stop.AfterMark || stop == Stop.AfterDraft) {
                     assertEquals(3, disk.saved.size)
                     assertTrue(disk.saved.all { it.blocked && it.returning?.id == first.id })
+                    if (stop == Stop.AfterMark) {
+                        // ThreadScreen uses the first message until it can open the returned draft.
+                        assertEquals(first.id, box.unseen("a", "t").first().firstOrNull()?.id)
+                    }
                 }
                 disk.stop = null
             }
@@ -113,6 +122,7 @@ class OutboxReturnTest {
                 assertEquals("Waiting", box.recall(entry.id)?.string)
                 assertTrue(disk.saved.single().blocked)
                 assertTrue(box.entries.value.single().blocked)
+                assertTrue(box.unseen("a", "t").first().isEmpty())
                 assertFalse(drafts.storage.value.unsaved.isEmpty())
                 drafts.open(own).setText("Edited instead")
                 box.hold(entry.id, false)
@@ -127,6 +137,19 @@ class OutboxReturnTest {
         start { box, drafts ->
             assertTrue(box.idle)
             assertEquals("Edited instead", drafts.open(own).string)
+        }
+    }
+
+    @Test fun `recalling the only message releases an offline wait and a new send gets one listener`() = phone {
+        start { box, _ ->
+            withTimeout(5_000) {
+                repeat(3) {
+                    val entry = box.send("a", "t", OutgoingMessage(text = "Waiting $it"))
+                    machine.subscriptionCount.first { count -> count == 1 }
+                    assertTrue(box.recall(entry.id) != null)
+                    machine.subscriptionCount.first { count -> count == 0 }
+                }
+            }
         }
     }
 
