@@ -35,9 +35,9 @@ tools/github/ci.sh app
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
 
-## Updating the terminal font
+## Updating the fonts
 
-Use the original MesloLGS NF Regular TTF linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-meslo.py /path/to/original.ttf`. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
+Use the original TTF from the project linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-font.py /path/to/original.ttf geist`. Choose `geist`, `geist_mono` or `meslo_nerd` to match the source. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
 
 ## Measuring frame timing
 
@@ -73,6 +73,25 @@ Add `-e vitaMemory true` to measure peak memory. Collect energy separately on a
 phone with power rails using `-e vitaEnergy true` and a long scroll run. AndroidX
 needs multiple samples per rail, which short traces can lack. Energy includes
 the whole device. Compare the same gesture duration, brightness and charging state.
+
+To measure first use, install the new trial APK over an existing paired trial with
+`adb install --no-incremental -r app/build/outputs/apk/trial/app-trial.apk`. Leave it closed
+until the benchmark starts. Use the same on-screen thread and display mode for each run.
+
+```sh
+adb shell am instrument -w -e class 'dev.mako.vita.code.benchmark.FrameTiming#firstUse' \
+  -e vitaVariant trial -e vitaCompilation installed -e vitaStart cold -e runs 1 \
+  -e threadTitle "'A long investigation'" -e vitaMemory true \
+  dev.mako.vita.code.benchmark/androidx.test.runner.AndroidJUnitRunner
+```
+
+Repeat the installation for each first-use sample. `installed` leaves Android's compilation
+state alone. Compare `cold` with `warm` under a fixed `vitaCompilation` mode of `none`,
+`profile` or `full` to separate process startup from compilation. The trace marks the
+tap through the appearance of the thread header and scrollable content as `vitaOpenThread`,
+then records `vitaFirstScroll` separately. Report `vitaDrag` intervals separately from
+pauses and the initial wait. The combined first-use measurement includes returning to
+Home for the next sample. Use the individual trace sections to isolate each action.
 
 The check requires all four workloads and at least two iterations of 100 frames each.
 Use `--only scrollConversation` for a diagnostic comparison. Investigate a CPU p95 increase
