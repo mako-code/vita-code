@@ -276,7 +276,7 @@ private fun TaskForm(
         if (task == null) local.remove(pairing, commandId)
     }
     val ways = rememberWays(
-        changed, saving, leave, onDiscard = ::clear,
+        changed, saving, leave, onDiscard = { clear() },
         discardDetail = if (task == null) stringResource(R.string.settings_task_discard_local) else null,
     )
 

@@ -17,6 +17,7 @@ import dev.mako.vita.protocol.str
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -278,7 +279,11 @@ class SendRefusedMeanwhileTest : SendStays() {
             if (late >= 0) { refuses.countDown(); repeat(late) { frame() } }
             Hand(this).tap(at)
             if (late < 0) { repeat(-late) { frame() }; refuses.countDown() }
-            until("it says so, $late") { hears("This task didn’t start") }; animate(700)
+            until("the rejected task is editable, $late") {
+                assertFalse("lost the pending message at $late", hears("No conversation yet"))
+                hears("This task didn’t start") && hears("Edit task")
+            }
+            animate(700)
             if (app.watch.openThread != chat) wrong += "$late: $chat was in front, then ${workspace.front}"
             else {
                 tap("Edit task"); animate(700)
