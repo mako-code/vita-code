@@ -11,7 +11,10 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.provider.Settings
 import android.text.format.DateFormat
+import dev.mako.vita.code.core.R as CoreR
+import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.ui.motion.waveStill
+import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
 import dev.mako.vita.code.ui.theme.WaveChoice
@@ -89,6 +92,41 @@ class ReadmePictures : HeaderPictures() {
         return Bitmap.createScaledBitmap(image, 720, image.height * 720 / image.width, true)
     }
 
+    private fun savePhones(name: String, screens: List<Bitmap>) {
+        val stride = screens.first().width + 56
+        val group = Bitmap.createBitmap(stride * screens.size - 56, screens.first().height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(group)
+        screens.forEachIndexed { index, screen -> canvas.drawBitmap(screen, (index * stride).toFloat(), 0f, null) }
+        group.save(name)
+    }
+
+    /** Actual phone setup in a fresh, unpaired app. */
+    @Test fun setup() {
+        val settings = RuntimeEnvironment.getApplication().contentResolver
+        Settings.System.putString(settings, Settings.System.TIME_12_24, "24")
+        Settings.Global.putFloat(settings, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        Phone(fresh = true).use { phone ->
+            with(phone) {
+                val time = Date()
+                until("welcome") { hears(word(R.string.first_setup)) }
+                tap(word(R.string.first_setup))
+                tap(word(SettingsR.string.settings_mode_dark))
+                tap(word(CoreR.string.core_tour_next))
+                tap(word(SettingsR.string.settings_wave_orchid))
+                tap(Pet.Kelp.title)
+                val style = readmeFrame(time)
+                tap(word(CoreR.string.core_tour_next))
+                tap(word(CoreR.string.core_tour_next))
+                val chat = readmeFrame(time)
+                tap(word(CoreR.string.core_tour_next))
+                tap(word(SettingsR.string.settings_queue))
+                tap(word(R.string.first_review_short))
+                val review = readmeFrame(time)
+                savePhones("setup", listOf(style, chat, review))
+            }
+        }
+    }
+
     @Test
     fun pictures() {
         val settings = RuntimeEnvironment.getApplication().contentResolver
@@ -147,13 +185,8 @@ class ReadmePictures : HeaderPictures() {
                 until("pull requests") { sees("Fix offline search") }
                 val pulls = readmeFrame(time)
                 end()
-                for ((name, screens) in listOf("phones" to listOf(home, thread, pulls), "phones-small" to listOf(home, thread))) {
-                    val stride = home.width + 56
-                    val group = Bitmap.createBitmap(stride * screens.size - 56, home.height, Bitmap.Config.ARGB_8888)
-                    val canvas = Canvas(group)
-                    screens.forEachIndexed { index, screen -> canvas.drawBitmap(screen, (index * stride).toFloat(), 0f, null) }
-                    group.save(name)
-                }
+                savePhones("phones", listOf(home, thread, pulls))
+                savePhones("phones-small", listOf(home, thread))
             }
         }
     }

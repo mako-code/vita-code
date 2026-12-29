@@ -32,9 +32,18 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 
 Vita Code requires Android 12 or later. Choose **Set up Vita Code** to personalize the app before pairing. Your choices save on this phone as you go. Review them before connecting, or choose **Connect a computer** on the welcome screen to keep the defaults.
 
-Your projects, accounts, models and other T3 Code settings come from your paired computers. After connecting, choose which notifications to receive and set quiet hours. **Try a sample workspace** is available separately if you want to explore offline.
+Choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
+
+Your projects, accounts, models and other T3 Code settings come from your paired computers. After connecting, choose which notifications to receive and set quiet hours. **Try a sample workspace** lets you explore offline with your display and helper preferences. Changes in the sample stay there.
 
 To revisit your current preferences and notifications, open **Settings → About → Getting started → Replay onboarding**. Choose **Chat tour** to practice the controls in a sample workspace. Your paired computers and drafts stay in place.
+
+<details>
+<summary>Preview the setup screens</summary>
+
+![Wave and pet selection, chat preview and editable preferences in Vita Code](docs/images/setup.png)
+
+</details>
 
 - **APK** · Download the APK from [Releases](https://github.com/mako-code/vita-code/releases/latest) and open it on your phone. Use the smaller `arm64` file for a 64-bit ARM device or `armeabi-v7a` for a 32-bit ARM device. If unsure, choose the APK without an architecture suffix.
 - **Obtainium** · In [Obtainium](https://github.com/ImranR98/Obtainium), select **Add app** and enter `https://github.com/mako-code/vita-code`. Choose the same APK variant for future updates.

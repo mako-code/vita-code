@@ -24,6 +24,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import dev.mako.vita.code.connect.R as ConnectR
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.first.FilmPage
 import dev.mako.vita.code.first.FirstLight
@@ -31,6 +32,7 @@ import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.settings.R as SettingsR
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.theme.AppearancePrefs
 import dev.mako.vita.code.ui.theme.ThemeMode
 import dev.mako.vita.code.ui.theme.VitaTheme
@@ -47,7 +49,7 @@ import java.time.Duration
 import java.util.Locale
 
 /**
- * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, connecting, the question and the
+ * The whole first start in the real app, picture by picture, into VITA_PICTURES: film, preferences, connecting, alerts and the
  * tour in one piece. VITA_FILM says how many pictures a second. Every picture is one frame of the app, so the film is as
  * smooth as the app is drawn and not as fast as this computer is.
  */
@@ -105,20 +107,48 @@ abstract class FirstPictures {
 
     protected fun film(name: String, light: Boolean) {
         assumeTrue(rate != null && System.getenv("VITA_PICTURES") != null)
-        (RuntimeEnvironment.getApplication() as VitaApp).graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
+        val app = RuntimeEnvironment.getApplication() as VitaApp
+        app.graph.prefs[AppearancePrefs.mode] = if (light) ThemeMode.Light else ThemeMode.Dark
+        // The JVM has no Android permission dialog. Consent is tested separately in FirstBugsTest.
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         val mac = workday().apply { pages["/oauth/token"] = { MockResponse(body = """{"access_token":"t","token_type":"Bearer","expires_in":3600}""") } }
         shadowOf(RuntimeEnvironment.getApplication().packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY, true)
         with(Phone(fresh = true, film = true)) {
             org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
             fun word(id: Int) = activity.getString(id)
             with(Camera(this, name)) {
+                fun choose(chapter: String, id: Int, seconds: Double = 1.8) {
+                    scene(chapter)
+                    tap(word(id), wait = 0)
+                    roll(seconds)
+                }
                 scene("film"); roll(11.6)
+                choose("appearance", R.string.first_setup, 2.4)
+                choose("theme", if (light) SettingsR.string.settings_mode_dark else SettingsR.string.settings_mode_light)
+                choose("theme back", if (light) SettingsR.string.settings_mode_light else SettingsR.string.settings_mode_dark, 1.2)
+                choose("style", CoreR.string.core_tour_next)
+                choose("wave", SettingsR.string.settings_wave_orchid, 1.4)
+                scene("pet"); tap(Pet.Kelp.title, wait = 0); roll(1.6)
+                choose("navigation", CoreR.string.core_tour_next, 2.2)
+                choose("gallery", CoreR.string.core_gallery, 1.4)
+                choose("chat", CoreR.string.core_tour_next)
+                choose("reply", SettingsR.string.settings_sample_play, 2.6)
+                choose("bubbles", SettingsR.string.settings_chat_bubbles)
+                choose("writing", CoreR.string.core_tour_next)
+                choose("queue", SettingsR.string.settings_queue)
+                choose("helpers", CoreR.string.core_tour_next, 2.4)
+                choose("helpers off", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("review", R.string.first_review_short, 3.0)
+                choose("edit", SettingsR.string.settings_page_chat, 1.2)
+                choose("restore bubbles", SettingsR.string.settings_chat_bubbles, 1.4)
+                choose("confirm", SettingsR.string.settings_done, 2.0)
                 scene("connect"); tap(word(R.string.first_connect), wait = 0); roll(3.2)
                 scene("read"); clip("${mac.url}/pair#token=GOODCODE"); tap(word(SettingsR.string.settings_pair_paste), wait = 0); roll(1.8)
                 scene("connecting"); tap(word(SettingsR.string.settings_pair_connect), wait = 0); until { hears(activity.getString(R.string.first_met, StandInMac.Label)) }
                 scene("met"); until { hears(word(R.string.first_notices)) }
-                scene("notices"); roll(3.0)
-                scene("home"); tap(word(R.string.first_not_now), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
+                scene("notices"); roll(2.4)
+                choose("session", ConnectR.string.connect_main_session)
+                scene("home"); tap(word(R.string.first_notices_on), wait = 0); until { hears(word(R.string.first_tour_take)) }; roll(2.4)
                 scene("tour"); tap(word(R.string.first_tour_take), wait = 0); until { hears(word(CoreR.string.core_tour_bar)) }; roll(3.0)
                 for (step in 2..6) { scene("tour $step"); tap(word(CoreR.string.core_tour_next), wait = 0); roll(3.0) }
                 scene("end"); tap(word(CoreR.string.core_tour_done), wait = 0); roll(2.0); develop()
