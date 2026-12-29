@@ -22,7 +22,9 @@ class Arrival internal constructor(private val opening: Opening? = null) {
     internal var step by mutableIntStateOf(0)
     internal val shown = Animatable(0f)
 
-    private var waited = opening?.held == true
+    // Rows supplied with a screen can be revealed with its edge. An asynchronous
+    // page that turns up after measurement mustn't restart the wait for that edge.
+    private var waited = opening?.let { it.held && !it.built } == true
 
     init { if (waited) opening?.expect() }
 
@@ -30,12 +32,16 @@ class Arrival internal constructor(private val opening: Opening? = null) {
         while (step < Steps) {
             withFrameNanos { }
             // With nothing on the move yet a frame may take longer, and the page sets out sooner.
-            step = minOf(step + if (opening?.held == true) 2 else 1, Steps)
+            step = minOf(step + if (waited && opening?.held == true) 2 else 1, Steps)
         }
+        // The last step fills the viewport. Only a page waiting for these rows
+        // needs a frame to place them before releasing its edge.
         if (opening?.held == true) shown.snapTo(1f)
-        withFrameNanos { }
-        leave()
-        shown.animateTo(1f, tween(130))
+        if (waited) {
+            withFrameNanos { }
+            leave()
+        }
+        if (shown.value < 1f) shown.animateTo(1f, tween(110))
     }
 
     /** The page no longer has to wait for this. */

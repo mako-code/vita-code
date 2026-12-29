@@ -53,9 +53,9 @@ internal fun Gently(modifier: Modifier = Modifier, whole: Boolean = true, fades:
         var made = false
         var built: SubcomposeLayoutState.PrecomposedSlotHandle? = null
         while (built == null) built = withFrameNanos { frame ->
-            // The first page measurement and the first composer slice can each cost most
-            // of a frame. Let the bar start on the next tick if its page used this one.
-            if (!whole && opening?.measuredAt == frame) return@withFrameNanos null
+            // The first measurement and the initial batch of cached rows can each
+            // consume a frame. Let the bar start as soon as the page is free.
+            if (!whole && opening != null && (opening.measuredAt == frame || opening.preparingRows)) return@withFrameNanos null
             if (began == 0L) began = frame
             val late = frame - began > PatienceNanos
             if (!build.isComplete) {

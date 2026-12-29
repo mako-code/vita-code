@@ -477,9 +477,9 @@ private fun Late(after: Long, content: @Composable () -> Unit) {
     if (late) content()
 }
 
-/** The shape of a conversation, for the moment before it is there. */
+/** Give a local page the opening window before flashing a loading placeholder over it. */
 @Composable
-private fun Waiting() = Late(150) {
+private fun Waiting() = Late(240) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Skeleton(Modifier.align(Alignment.End).fillMaxWidth(0.62f).height(46.dp))
         for (share in listOf(0.4f, 0.96f, 0.9f, 0.98f, 0.7f)) Skeleton(Modifier.fillMaxWidth(share).height(16.dp))
