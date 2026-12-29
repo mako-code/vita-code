@@ -918,7 +918,7 @@
   "license": "Apache License 2.0",
   "file": "Apache-2.0.txt",
   "source": "https://github.com/romkatv/powerlevel10k-media",
-  "notice": "Meslo LG by André Berg, a customization of Apple’s Menlo. See Nerd Fonts glyphs for the added symbols."
+  "notice": "Meslo LG by André Berg, a customization of Apple’s Menlo. Vita Code omits PostScript glyph names. See Nerd Fonts glyphs for the added symbols."
  },
  {
   "name": "Nerd Fonts glyphs",
