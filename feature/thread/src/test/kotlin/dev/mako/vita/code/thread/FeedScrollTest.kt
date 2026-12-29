@@ -465,6 +465,24 @@ class FeedScrollTest {
         assertTrue(scroll.following); assertTrue(ends()); assertTrue("it went up to $before", before < 0)
     }
 
+    @Test fun `a burst of steps that folds at once cannot send the prompt off screen and back`() {
+        show()
+        send()
+        val before = rows
+        val burst = before + List(48) { Row("step $it", 80) } + Row("answer", 240)
+        rows = burst
+        val positions = mutableListOf<Int?>()
+        frames(4) { positions += top("sent") }
+        rows = before + Row("summary", 60) + Row("answer", 240)
+        frames(50) { positions += top("sent") }
+        assertTrue("the prompt disappeared or moved back down: $positions",
+            positions.zipWithNext().all { (a, b) -> a != null && b != null && b <= a })
+        assertTrue(scroll.following)
+        rows = burst
+        frames(80)
+        assertTrue("the page follows a sustained stream", scroll.following && ends())
+    }
+
     /** The answer fills the page by [over] pixels, [wait] pictures later the page gets [taller], and then the answer goes on. */
     private fun fills(over: Int, wait: Int, taller: Int, step: Int): String? {
         // A chat opens without the keyboard.

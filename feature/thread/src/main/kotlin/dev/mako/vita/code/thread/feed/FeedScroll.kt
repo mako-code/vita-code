@@ -643,6 +643,9 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     /** To the end, but with the message never below its place, and back only as far as the page may come down again. */
     private fun untilFull(): Float? {
         val left = maxOf(untilLast() ?: return null, seen(anchor)?.offset?.toFloat() ?: Float.NEGATIVE_INFINITY)
+        // A burst of tool calls can put the estimated end several pages away for just a frame.
+        // Keep gliding until the prompt leaves the viewport, even if the shortcut in near() would apply.
+        if (hasIn(0) && left > height) return height.toFloat()
         return if (left >= 0f) left else maxOf(left, -comesDown())
     }
 

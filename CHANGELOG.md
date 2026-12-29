@@ -3,6 +3,7 @@
 ## 0.21.1 · 2026-12-29
 
 - See when each message was sent and when each tool call started. Expand a group to see individual start times alongside durations. Open a message menu or hold a tool call for the date and time down to the second.
+- Keep your place when a burst of tool calls folds into a summary as the reply arrives.
 - Keep the pet above the composer buttons as the last line of chat changes. It ducks when space is tight.
 - Keep bubble color controls below their label while opening or closing them in Settings and setup. Turning reply bubbles off closes their color picker and preserves the chosen color.
 
