@@ -93,15 +93,39 @@ class GalleryMembershipTest : GalleryScene() {
         assertSame(index, graph.environments.pictures.known.value)
     }
 
+    /** Tap as soon as the tile is offered, without waiting for another refresh of the gallery. */
+    private fun ThreadStage.openCached() {
+        until { all -> all.any { it.startsWith("cached-0.png") } }
+        tap(words().first { it.startsWith("cached-0.png") }, wait = 0)
+        until { "Save" in it }
+    }
+
+    @Test fun `the first tap in a chat gallery opens the displayed set of pictures`() = with(stage()) {
+        cached(shells().copy(live = false), days = 2)
+        link(Link.Off)
+        val key = ThreadKey(host.environmentId, "u")
+        over = { PicturesScreen(Route.Pictures(key.environmentId, key.threadId, "")) }
+        openCached()
+        assertTrue("1 of 2" in words())
+        goBack()
+        until { all -> "Save" !in all && all.any { it.startsWith("cached-1.png") } }
+        runBlocking {
+            graph.environments.pictures.update(key) { before ->
+                before?.copy(pictures = before.pictures.takeLast(1))
+            }
+        }
+        until { all -> all.none { it.startsWith("cached-1.png") } }
+        openCached()
+        assertFalse("1 of 2" in words())
+    }
+
     @Test fun `disabling a computer closes the viewer and hides its cached pictures in both galleries`() = with(stage()) {
         val saved = shells().copy(live = false)
         cached(saved)
         link(Link.Off)
         val computers = graph.environments.connections.value
         over = { PicturesScreen(Route.Pictures()) }
-        until { all -> all.any { it.startsWith("cached-0.png") } }
-        tap(words().first { it.startsWith("cached-0.png") })
-        until { "Save" in it }
+        openCached()
         runBlocking { graph.environments.setEnabled(host.environmentId, false) }
         // The stage supplies the cached shell directly, bypassing the connection's reducer.
         set(saved)
