@@ -9,7 +9,7 @@
     <string name="phone_context">コンテキスト</string>
     <string name="phone_usage">モデルの使用量</string>
     <string name="phone_helpers">ヘルパーは接続先のモデルのトークンを消費し、料金が発生する場合があります。使用量と概算費用は「設定」→「ヘルパー」で確認できます。</string>
-    <string name="phone_plain">テキストのみ</string>
+    <string name="phone_plain">吹き出しなし</string>
     <string name="phone_haptics">振動あり</string>
     <string name="phone_silent">振動なし</string>
     <string name="phone_helpers_count">%2$d 件中 %1$d 件が有効</string>
@@ -19,4 +19,19 @@
     <string name="phone_all_waves">すべての色と動きの設定</string>
     <string name="phone_all_pets">すべてのペットとお祝い</string>
     <string name="phone_no_pet">ペットなし</string>
+    <string name="phone_order">スレッドの順序</string>
+    <string name="phone_messages">追加のメッセージ</string>
+    <string name="phone_key">Enter キー</string>
+    <string name="phone_break">改行</string>
+    <string name="phone_voices">音声と速度</string>
+    <string name="phone_manual">手動</string>
+    <string name="phone_project">プロジェクト別</string>
+    <string name="phone_order_time">新しいチャットから日付別にまとめます。</string>
+    <string name="phone_order_manual">並べ替え画面でスレッドを好きな順にドラッグできます。</string>
+    <string name="phone_order_projects">プロジェクト別にグループ化し、固定したチャットは上部に表示します。試験機能です。</string>
+    <string name="phone_key_line">Shift + Enter で改行します。</string>
+    <string name="phone_key_send">Ctrl + Enter で送信します。</string>
+    <string name="phone_steer">エージェントの作業中に現在のタスクへ指示を追加します。</string>
+    <string name="phone_queue">次のメッセージは今のタスクの完了を待って送信します。</string>
+    <string name="phone_hidden_tabs">%1$sを非表示</string>
 </resources>

@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Обновите T3 Code на компьютерах, чтобы подключить issue-трекер.</string>
     <string name="settings_gateway_turn_on">Шлюз MCP выключен. Включите его выше, чтобы использовать здесь входы.</string>
     <string name="settings_language_phone">Как в телефоне</string>
-    <string name="settings_places">Разделы на панели</string>
+    <string name="settings_places">Панель навигации</string>
     <string name="settings_places_detail">Главная и Настройки остаются всегда.</string>
-    <string name="settings_places_all">Показать все разделы</string>
+    <string name="settings_places_all">Показать все вкладки</string>
     <string name="settings_code_and_terminal">Код и терминал</string>
     <string name="settings_fast_copies">Быстрые копии для агентов</string>
     <string name="settings_shorten">Заранее сокращать длинные треды</string>

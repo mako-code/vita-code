@@ -88,9 +88,9 @@
     <!-- The app speaks the language of the phone -->
     <string name="settings_language_phone">As the phone</string>
     <!-- The bar at the bottom opens into the places of the app -->
-    <string name="settings_places">Places in the bar</string>
+    <string name="settings_places">Navigation bar</string>
     <string name="settings_places_detail">Home and Settings always stay.</string>
-    <string name="settings_places_all">Show all places</string>
+    <string name="settings_places_all">Show all tabs</string>
     <string name="settings_code_and_terminal">Code and terminal</string>
     <string name="settings_fast_copies">Fast copies for agents</string>
     <string name="settings_shorten">Shorten long threads ahead of time</string>

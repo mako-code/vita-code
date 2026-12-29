@@ -66,15 +66,40 @@ fun PhonePreferences(section: PhoneSection, navigation: @Composable () -> Unit, 
 private fun Intro(@StringRes text: Int) =
     Text(stringResource(text), Vita.type.body, Modifier.padding(horizontal = 24.dp), color = Vita.colors.muted)
 
+private enum class ThreadOrder(@StringRes val title: Int, @StringRes val detail: Int) {
+    Newest(R.string.settings_order_new, R.string.phone_order_time),
+    Manual(R.string.phone_manual, R.string.phone_order_manual),
+    Project(R.string.phone_project, R.string.phone_order_projects),
+}
+
+@Composable
+private fun threadOrder(): ThreadOrder {
+    val prefs = LocalGraph.current.prefs
+    val byProject by prefs.state(DevicePrefs.groupByProject)
+    val newest by prefs.state(DevicePrefs.workingSection)
+    return when {
+        byProject -> ThreadOrder.Project
+        newest -> ThreadOrder.Newest
+        else -> ThreadOrder.Manual
+    }
+}
+
 @Composable
 private fun HomeChoices(navigation: @Composable () -> Unit) {
     val prefs = LocalGraph.current.prefs
-    val byProject by prefs.state(DevicePrefs.groupByProject)
+    val order = threadOrder()
     val tile by prefs.state(TilePrefs.show)
     Rows {
-        Setting(Spot.Order)
-        Setting(Spot.ByProject, stringResource(R.string.settings_experiment) + ". " + stringResource(R.string.settings_labs_by_project_detail))
-        Reveal(byProject) {
+        PickRow(
+            stringResource(R.string.phone_order),
+            ThreadOrder.entries.map { Choice(it, stringResource(it.title)) },
+            order, note = stringResource(order.detail),
+        ) { choice ->
+            // The project view takes precedence and remembers the previous flat order.
+            if (choice != ThreadOrder.Project) prefs[DevicePrefs.workingSection] = choice == ThreadOrder.Newest
+            prefs[DevicePrefs.groupByProject] = choice == ThreadOrder.Project
+        }
+        Reveal(order == ThreadOrder.Project) {
             Column {
                 Setting(Spot.GroupTint)
                 Setting(Spot.Grouping)
@@ -132,9 +157,20 @@ private fun ChatChoices() {
 private fun WritingChoices() {
     val prefs = LocalGraph.current.prefs
     val aloud by prefs.state(DevicePrefs.readAloud)
+    val followUp by prefs.state(DevicePrefs.followUp)
+    val enter by prefs.state(DevicePrefs.returnKey)
+    val open = openSettings()
     Rows {
-        Setting(Spot.FollowUp)
-        Setting(Spot.ReturnKey)
+        PickRow(
+            stringResource(R.string.phone_messages),
+            listOf(Choice(FollowUp.Steer, stringResource(R.string.settings_steer)), Choice(FollowUp.Queue, stringResource(R.string.settings_queue))),
+            followUp, note = stringResource(if (followUp == FollowUp.Steer) R.string.phone_steer else R.string.phone_queue),
+        ) { prefs[DevicePrefs.followUp] = it }
+        PickRow(
+            stringResource(R.string.phone_key),
+            listOf(Choice(ReturnKey.Send, stringResource(R.string.settings_send)), Choice(ReturnKey.NewLine, stringResource(R.string.phone_break))),
+            enter, note = stringResource(if (enter == ReturnKey.Send) R.string.phone_key_line else R.string.phone_key_send),
+        ) { prefs[DevicePrefs.returnKey] = it }
         Setting(Spot.LastProject)
         Setting(Spot.ResizeImages)
     }
@@ -150,11 +186,14 @@ private fun WritingChoices() {
                 if (provider != aloud.provider) prefs[DevicePrefs.readAloud] = aloud.copy(provider = provider, environmentId = null, model = "", voice = "")
             }
         } else {
-            val open = openSettings()
-            OpenRow(stringResource(R.string.settings_read_aloud), speechCompany(aloud.provider)) { open(SettingsPages.ReadAloud, null, it) }
+            val source = if (aloud.provider == "local") stringResource(R.string.settings_group_machines) else speechCompany(aloud.provider)
+            OpenRow(stringResource(R.string.settings_read_aloud), source) { open(SettingsPages.ReadAloud, null, it) }
         }
         Reveal(aloud.provider != "off") {
             Column {
+                if (aloud.provider == "system") OpenRow(stringResource(R.string.phone_voices), speedText(aloud.speed)) {
+                    open(SettingsPages.ReadAloud, null, it)
+                }
                 ToggleRow(stringResource(R.string.settings_aloud_skip_code), aloud.skipCodeBlocks) {
                     prefs[DevicePrefs.readAloud] = prefs[DevicePrefs.readAloud].copy(skipCodeBlocks = it)
                 }
@@ -180,7 +219,7 @@ private fun HelperChoices() {
     Reveal(help.on) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Rows(title = stringResource(R.string.settings_help_asked)) { RequestedHelpers(help) { set(it) } }
-            Rows(title = stringResource(R.string.settings_help_itself)) { AutomaticHelpers(help, { set(it) }) }
+            Rows(title = stringResource(R.string.settings_help_automatic)) { AutomaticHelpers(help, { set(it) }) }
             Rows { DefaultEffort(help) { set(it) } }
         }
     }
@@ -193,8 +232,7 @@ private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
     val mode by prefs.state(AppearancePrefs.mode)
     val waves by prefs.state(WavePrefs.waves)
     val pet by prefs.state(PlayPrefs.pet)
-    val byTime by prefs.state(DevicePrefs.workingSection)
-    val byProject by prefs.state(DevicePrefs.groupByProject)
+    val hidden by prefs.state(DevicePrefs.hiddenTabs)
     val bubbles by prefs.state(DevicePrefs.chatBubbles)
     val haptics by prefs.state(DevicePrefs.streamingHaptics)
     val followUp by prefs.state(DevicePrefs.followUp)
@@ -213,11 +251,11 @@ private fun ReviewChoices(edit: (PhoneSection) -> Unit) {
             stringResource(if (waves.byDay) R.string.settings_wave_day else waves.at(WavePlace.Home).set.title),
             pet?.title ?: stringResource(R.string.phone_no_pet),
         ))
-        selection(PhoneSection.Home, stringResource(when {
-            byProject -> R.string.settings_labs_by_project
-            byTime -> R.string.settings_order_new
-            else -> R.string.settings_order_hand
-        }))
+        val order = stringResource(threadOrder().title)
+        val missing = NavigationTabs.filter { it.first in hidden }.map { stringResource(it.second.title) }
+        selection(PhoneSection.Home, if (missing.isEmpty()) order else words(
+            order, stringResource(R.string.phone_hidden_tabs, missing.joinToString(", ")),
+        ))
         selection(PhoneSection.Chat, words(
             stringResource(if (bubbles) R.string.settings_chat_bubbles else R.string.phone_plain),
             stringResource(if (haptics) R.string.phone_haptics else R.string.phone_silent),

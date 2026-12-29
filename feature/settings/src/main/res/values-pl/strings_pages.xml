@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Zaktualizuj T3 Code na komputerach, aby połączyć tracker zgłoszeń.</string>
     <string name="settings_gateway_turn_on">Brama MCP jest wyłączona. Włącz ją powyżej, aby używać tu logowania.</string>
     <string name="settings_language_phone">Jak w telefonie</string>
-    <string name="settings_places">Miejsca na pasku</string>
+    <string name="settings_places">Pasek nawigacji</string>
     <string name="settings_places_detail">Start i Ustawienia zawsze zostają.</string>
-    <string name="settings_places_all">Pokaż wszystkie miejsca</string>
+    <string name="settings_places_all">Pokaż wszystkie karty</string>
     <string name="settings_code_and_terminal">Kod i terminal</string>
     <string name="settings_fast_copies">Szybkie kopie dla agentów</string>
     <string name="settings_shorten">Skracaj długie wątki z wyprzedzeniem</string>

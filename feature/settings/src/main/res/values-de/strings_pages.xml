@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Aktualisiere T3 Code auf deinen Computern, um einen Issue-Tracker zu verbinden.</string>
     <string name="settings_gateway_turn_on">Das MCP-Gateway ist aus. Schalte es oben ein, um Anmeldungen hier zu nutzen.</string>
     <string name="settings_language_phone">Wie das Telefon</string>
-    <string name="settings_places">Orte in der Leiste</string>
+    <string name="settings_places">Navigationsleiste</string>
     <string name="settings_places_detail">Start und Einstellungen bleiben immer.</string>
-    <string name="settings_places_all">Alle Orte anzeigen</string>
+    <string name="settings_places_all">Alle Tabs anzeigen</string>
     <string name="settings_code_and_terminal">Code und Terminal</string>
     <string name="settings_fast_copies">Schnelle Kopien für Agenten</string>
     <string name="settings_shorten">Lange Threads im Voraus kürzen</string>

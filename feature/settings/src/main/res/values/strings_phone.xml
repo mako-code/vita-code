@@ -9,7 +9,7 @@
     <string name="phone_context">Context</string>
     <string name="phone_usage">Model usage</string>
     <string name="phone_helpers">Helpers use tokens from your connected model and may cost money. Check token usage and estimated costs in Settings → Helpers.</string>
-    <string name="phone_plain">Plain text</string>
+    <string name="phone_plain">No reply bubbles</string>
     <string name="phone_haptics">Vibration on</string>
     <string name="phone_silent">Vibration off</string>
     <string name="phone_helpers_count">%1$d of %2$d enabled</string>
@@ -19,4 +19,19 @@
     <string name="phone_all_waves">All colors and motion settings</string>
     <string name="phone_all_pets">All pets and celebrations</string>
     <string name="phone_no_pet">No pet</string>
+    <string name="phone_order">Thread order</string>
+    <string name="phone_messages">Follow-up messages</string>
+    <string name="phone_key">Enter key</string>
+    <string name="phone_break">New line</string>
+    <string name="phone_voices">Voice and speed</string>
+    <string name="phone_manual">Manual</string>
+    <string name="phone_project">By project</string>
+    <string name="phone_order_time">Sort recent chats into Today, Yesterday and Earlier.</string>
+    <string name="phone_order_manual">Use Arrange threads to drag chats into the order you want.</string>
+    <string name="phone_order_projects">Group chats by project and keep pinned chats at the top. Experimental.</string>
+    <string name="phone_key_line">Shift + Enter adds a new line.</string>
+    <string name="phone_key_send">Ctrl + Enter sends your message.</string>
+    <string name="phone_steer">Update the current task while the agent works.</string>
+    <string name="phone_queue">Your next message waits until this task finishes.</string>
+    <string name="phone_hidden_tabs">%1$s hidden</string>
 </resources>

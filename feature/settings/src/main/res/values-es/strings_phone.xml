@@ -9,7 +9,7 @@
     <string name="phone_context">Contexto</string>
     <string name="phone_usage">Uso del modelo</string>
     <string name="phone_helpers">Los asistentes consumen tokens del modelo conectado y pueden generar gastos. Consulta el consumo y el coste estimado en Ajustes → Asistentes.</string>
-    <string name="phone_plain">Texto sin formato</string>
+    <string name="phone_plain">Sin burbujas</string>
     <string name="phone_haptics">Con vibración</string>
     <string name="phone_silent">Sin vibración</string>
     <string name="phone_helpers_count">%1$d de %2$d activos</string>
@@ -19,4 +19,19 @@
     <string name="phone_all_waves">Todos los colores y ajustes de movimiento</string>
     <string name="phone_all_pets">Todas las mascotas y celebraciones</string>
     <string name="phone_no_pet">Sin mascota</string>
+    <string name="phone_order">Orden de los chats</string>
+    <string name="phone_messages">Mensajes de seguimiento</string>
+    <string name="phone_key">Tecla Intro</string>
+    <string name="phone_break">Nueva línea</string>
+    <string name="phone_voices">Voz y velocidad</string>
+    <string name="phone_manual">Manual</string>
+    <string name="phone_project">Por proyecto</string>
+    <string name="phone_order_time">Agrupa los chats recientes en Hoy, Ayer y Anteriores.</string>
+    <string name="phone_order_manual">Arrastra los chats para cambiar su orden en Ordenar hilos.</string>
+    <string name="phone_order_projects">Agrupa los chats por proyecto. Los fijados siguen arriba. Experimental.</string>
+    <string name="phone_key_line">Mayús + Intro añade una línea.</string>
+    <string name="phone_key_send">Ctrl + Intro envía tu mensaje.</string>
+    <string name="phone_steer">Actualiza la tarea mientras el agente trabaja.</string>
+    <string name="phone_queue">El mensaje espera hasta que termine la tarea en curso.</string>
+    <string name="phone_hidden_tabs">Se oculta %1$s</string>
 </resources>

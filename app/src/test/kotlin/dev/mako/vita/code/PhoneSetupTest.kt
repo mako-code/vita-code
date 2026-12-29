@@ -1,10 +1,14 @@
 package dev.mako.vita.code
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.HomeTab
+import dev.mako.vita.code.data.ReturnKey
 import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.first.FirstPrefs
 import dev.mako.vita.code.first.Step
@@ -58,6 +62,14 @@ class PhoneSetupTest {
             shot("setup-style-chosen")
             touch("Next")
             shot("setup-2")
+            touch("Manual")
+            assertFalse(graph.prefs[DevicePrefs.workingSection])
+            touch("By project")
+            assertTrue(graph.prefs[DevicePrefs.groupByProject])
+            assertFalse(graph.prefs[DevicePrefs.workingSection])
+            touch("Newest first")
+            assertTrue(graph.prefs[DevicePrefs.workingSection])
+            assertFalse(graph.prefs[DevicePrefs.groupByProject])
             touch("Gallery")
             assertTrue(HomeTab.Gallery in graph.prefs[DevicePrefs.hiddenTabs])
             touch("Next")
@@ -67,8 +79,7 @@ class PhoneSetupTest {
             assertFalse(graph.prefs[DevicePrefs.chatBubbles])
             touch("Next")
             shot("setup-4")
-            touch("While the agent works")
-            touch("When it is done")
+            touch("Queue")
             assertEquals(FollowUp.Queue, graph.prefs[DevicePrefs.followUp])
             assertEquals(PhoneSection.Writing, graph.prefs[FirstPrefs.setup]?.section)
             kill()
@@ -84,6 +95,7 @@ class PhoneSetupTest {
             touch("Review")
             shot("setup-6")
             assertTrue(hears("Your preferences") && hears("Connect a computer"))
+            assertTrue(hears("Newest first · Gallery hidden"))
             touch("Chat")
             touch("Chat bubbles")
             touch("Done")
@@ -128,6 +140,78 @@ class PhoneSetupTest {
             back(900)
             assertTrue(hears("Midnight · Soot"))
             assertTrue(graph.environments.connections.value.orEmpty().isEmpty())
+        }
+    }
+
+    @Test fun `a local voice and keyboard settings work without a paired computer`() = Phone(fresh = true).use { phone ->
+        with(phone) {
+            startSetup()
+            touch("Review")
+            touch("Voice and writing")
+            touch("New line")
+            assertEquals(ReturnKey.NewLine, graph.prefs[DevicePrefs.returnKey])
+            tap("Read aloud", wait = 500)
+            tap("This phone", wait = 700)
+            assertEquals("system", graph.prefs[DevicePrefs.readAloud].provider)
+            tap("Skip code blocks")
+            tap("Voice and speed", wait = 900)
+            assertTrue("the full voice page ${spoken()}", hears("Speed") && hears("Voices from"))
+            back(900)
+            touch("Done")
+            assertTrue(hears("Enter for a new line"))
+            assertFalse(graph.prefs[DevicePrefs.readAloud].skipCodeBlocks)
+            assertFalse(graph.prefs[AlertPrefs.alerts])
+        }
+    }
+
+    @Test fun `a split window with large type can still advance through setup and pair`() = Phone(fresh = true).use { phone ->
+        with(phone) {
+            startSetup()
+            fold("w350dp-h260dp-land-xhdpi")
+            text(1.7f)
+            fun reach(label: String) {
+                views().flatMap { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }
+                    .firstNotNullOf { it.config.getOrNull(SemanticsActions.ScrollBy)?.action }(0f, 20_000f)
+                turn(900)
+                val rect = places(label).last()
+                val height = activity.window.decorView.height
+                assertTrue("reach $label at $rect within $height", rect.top >= 0 && rect.bottom <= height && rect.height > 0)
+                touch(label)
+            }
+            reach("Next")
+            assertTrue(hears("2 of 6"))
+            touch("Review")
+            assertTrue(hears("Your preferences"))
+            reach("Connect a computer")
+            assertTrue(hears("Connect your computer"))
+            back(900)
+            assertTrue(hears("Your preferences"))
+        }
+    }
+
+    @Test fun `the setup follows a change of language and never starts pairing on rotation`() = Phone(fresh = true).use { phone ->
+        with(phone) {
+            startSetup()
+            touch("Language")
+            // Choosing a locale intentionally recreates the activity on Android 12.
+            remakes = true
+            tap("Deutsch", wait = 900)
+            remakes = false
+            assertEquals("de", graph.prefs[DevicePrefs.language])
+            until("settings switched to German") { hears("Darstellung") }
+            touch("Weiter")
+            fold("de-w891dp-h411dp-land-xhdpi")
+            turn(800)
+            assertTrue("still on the wave ${spoken()}", hears("Welle und Haustier"))
+            shot("setup-de-rotated")
+            back(800)
+            assertTrue(hears("Darstellung"))
+            tap("Sprache", wait = 700)
+            remakes = true
+            tap("English", wait = 900)
+            remakes = false
+            until("English again") { hears("Appearance") }
+            assertEquals(Step.Welcome, graph.prefs[FirstPrefs.step])
         }
     }
 

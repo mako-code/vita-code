@@ -160,7 +160,7 @@ class FirstLevelTest {
     @Test fun `a hidden Threads place of an earlier version counts for nothing`() {
         val page = open(Spot.PullsTab.link) { settledMac(); prefs[DevicePrefs.hiddenTabs] = setOf(HomeTab.Threads) }
         assertEquals("On", page.value("Pull requests"))
-        assertEquals("there is nothing to bring back", null, page.row("Show all places"))
+        assertEquals("there is nothing to bring back", null, page.row("Show all tabs"))
         page.end()
     }
 

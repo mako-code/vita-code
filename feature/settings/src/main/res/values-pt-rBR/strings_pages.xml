@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Atualize o T3 Code nos seus computadores para conectar um rastreador de issues.</string>
     <string name="settings_gateway_turn_on">O gateway MCP está desativado. Ative-o acima para usar os logins aqui.</string>
     <string name="settings_language_phone">Como no telefone</string>
-    <string name="settings_places">Lugares na barra</string>
+    <string name="settings_places">Barra de navegação</string>
     <string name="settings_places_detail">Início e Configurações sempre ficam.</string>
-    <string name="settings_places_all">Mostrar todos os lugares</string>
+    <string name="settings_places_all">Mostrar todas as abas</string>
     <string name="settings_code_and_terminal">Código e terminal</string>
     <string name="settings_fast_copies">Cópias rápidas para os agentes</string>
     <string name="settings_shorten">Encurtar threads longas com antecedência</string>

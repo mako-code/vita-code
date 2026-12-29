@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">请更新电脑上的 T3 Code，以连接 issue 跟踪器。</string>
     <string name="settings_gateway_turn_on">MCP 网关已关闭。请在上方开启，以便在此使用登录。</string>
     <string name="settings_language_phone">与手机一致</string>
-    <string name="settings_places">栏中的位置</string>
+    <string name="settings_places">导航栏</string>
     <string name="settings_places_detail">主页和设置始终保留。</string>
-    <string name="settings_places_all">显示所有位置</string>
+    <string name="settings_places_all">显示所有标签页</string>
     <string name="settings_code_and_terminal">代码和终端</string>
     <string name="settings_fast_copies">供智能体使用的快速副本</string>
     <string name="settings_shorten">提前压缩长会话</string>

@@ -99,8 +99,8 @@ fun AppearancePage(onBack: (() -> Unit)?) {
 internal fun NavigationChoices() {
     val prefs = LocalGraph.current.prefs
     val hidden by prefs.state(DevicePrefs.hiddenTabs)
-    Places.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
-    Reveal(Places.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
+    NavigationTabs.forEach { (tab, spot) -> ToggleRow(stringResource(spot.title), tab !in hidden, Modifier.spot(spot)) { prefs[DevicePrefs.hiddenTabs] = if (it) hidden - tab else hidden + tab } }
+    Reveal(NavigationTabs.any { it.first in hidden }) { ValueRow(stringResource(R.string.settings_places_all)) { prefs[DevicePrefs.hiddenTabs] = emptySet() } }
 }
 
 @Composable
@@ -119,7 +119,7 @@ internal fun PhoneAppearance() {
 }
 
 /** What can be taken out of the bar. Home and Settings always stay. */
-private val Places = listOf(
+internal val NavigationTabs = listOf(
     HomeTab.PullRequests to Spot.PullsTab,
     HomeTab.Issues to Spot.IssuesTab,
     HomeTab.Gallery to Spot.GalleryTab,

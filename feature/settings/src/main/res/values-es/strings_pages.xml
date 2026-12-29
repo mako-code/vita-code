@@ -76,9 +76,9 @@
     <string name="settings_trackers_old">Actualiza T3 Code en tus equipos para conectar un gestor de issues.</string>
     <string name="settings_gateway_turn_on">La pasarela MCP está desactivada. Actívala arriba para usar los inicios de sesión aquí.</string>
     <string name="settings_language_phone">Como el teléfono</string>
-    <string name="settings_places">Lugares en la barra</string>
+    <string name="settings_places">Barra de navegación</string>
     <string name="settings_places_detail">Inicio y Ajustes siempre se quedan.</string>
-    <string name="settings_places_all">Mostrar todos los lugares</string>
+    <string name="settings_places_all">Mostrar todas las pestañas</string>
     <string name="settings_code_and_terminal">Código y terminal</string>
     <string name="settings_fast_copies">Copias rápidas para los agentes</string>
     <string name="settings_shorten">Acortar los hilos largos por adelantado</string>

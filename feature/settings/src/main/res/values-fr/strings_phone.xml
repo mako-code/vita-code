@@ -9,7 +9,7 @@
     <string name="phone_context">Contexte</string>
     <string name="phone_usage">Utilisation du modèle</string>
     <string name="phone_helpers">Les assistants consomment des jetons du modèle connecté et peuvent entraîner des frais. Consultez la consommation et le coût estimé dans Paramètres → Assistants.</string>
-    <string name="phone_plain">Texte simple</string>
+    <string name="phone_plain">Sans bulles</string>
     <string name="phone_haptics">Vibrations activées</string>
     <string name="phone_silent">Vibrations désactivées</string>
     <string name="phone_helpers_count">%1$d sur %2$d activés</string>
@@ -19,4 +19,19 @@
     <string name="phone_all_waves">Couleurs et animations de la vague</string>
     <string name="phone_all_pets">Tous les compagnons et célébrations</string>
     <string name="phone_no_pet">Aucun compagnon</string>
+    <string name="phone_order">Ordre des discussions</string>
+    <string name="phone_messages">Messages de suivi</string>
+    <string name="phone_key">Touche Entrée</string>
+    <string name="phone_break">Nouvelle ligne</string>
+    <string name="phone_voices">Voix et débit</string>
+    <string name="phone_manual">Manuel</string>
+    <string name="phone_project">Par projet</string>
+    <string name="phone_order_time">Regroupez les discussions par date, de la plus récente à la plus ancienne.</string>
+    <string name="phone_order_manual">Faites glisser les discussions pour les réorganiser dans Organiser les fils.</string>
+    <string name="phone_order_projects">Regroupez les discussions par projet en gardant les discussions épinglées en haut. Expérimental.</string>
+    <string name="phone_key_line">Maj + Entrée ajoute une ligne.</string>
+    <string name="phone_key_send">Ctrl + Entrée envoie votre message.</string>
+    <string name="phone_steer">Modifiez la tâche en cours pendant que l’agent travaille.</string>
+    <string name="phone_queue">Le prochain message attend la fin de la tâche en cours.</string>
+    <string name="phone_hidden_tabs">Masqué · %1$s</string>
 </resources>
