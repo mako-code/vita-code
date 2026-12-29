@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mako.vita.code"
         minSdk = 31
         targetSdk = 37
-        versionCode = 49
-        versionName = "0.21.2"
+        versionCode = 50
+        versionName = "0.22.0"
         // Public identifiers of T3's own sign-in service, as their build configuration publishes them.
         buildConfigField("String", "CLERK_FRONTEND_API", "\"https://clerk.t3.codes\"")
         buildConfigField("String", "CLERK_JWT_TEMPLATE", "\"t3-relay\"")
@@ -100,7 +100,14 @@ android {
 androidComponents {
     onVariants { variant ->
         val release = variant.buildType == "release"
-        if (release) variant.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**")
+        if (release) {
+            variant.packaging.jniLibs.excludes.addAll("lib/x86/**", "lib/x86_64/**")
+            // Firebase ships its source schemas alongside the compiled messages. The coroutine
+            // debugger also bundles a class for attaching to a JVM. Neither runs in a release APK.
+            variant.packaging.resources.excludes.addAll(
+                "/client_analytics.proto", "/messaging_event.proto", "/messaging_event_extension.proto", "/DebugProbesKt.bin",
+            )
+        }
         for (output in variant.outputs) {
             val abi = output.filters.singleOrNull()?.identifier
             if (abi == null) {
