@@ -38,7 +38,7 @@ After pairing, choose which notifications to receive and set quiet hours, or tap
 
 The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
 
-To revisit your current preferences and notifications, open **Settings → About → Getting started → Replay onboarding**. Choose **Chat tour** to practice the controls in a sample workspace. Your paired computers and drafts stay in place.
+To revisit your current preferences and notifications, open **Settings → About → Getting started → Replay onboarding**. Choose **Chat tour** to practice reviewing commands, polishing a draft, sending a follow-up and changing models. Try **Undo rewrite** to get your original draft back. The tour works offline, uses no tokens and leaves your paired computers and drafts in place.
 
 <details>
 <summary>Preview the setup screens</summary>
