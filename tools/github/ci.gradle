@@ -62,6 +62,8 @@ class CheckAppTests implements Action<Task>, Serializable {
 gradle.projectsEvaluated {
     rootProject.allprojects { module ->
         module.tasks.withType(Test).configureEach { task ->
+            // The console is the only CI record for most shards. Preserve assertion messages and measurements.
+            task.testLogging { exceptionFormat 'full' }
             // On a four-worker runner, leave a CPU for Gradle and the tests' loopback servers.
             if (module.path != ':protocol') task.maxParallelForks = Math.min(3, gradle.startParameter.maxWorkerCount)
             // Amortize Robolectric startup across the smaller feature tests. Keep the app's
