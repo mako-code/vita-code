@@ -92,15 +92,22 @@ test('workers follow the CPUs and memory of the runner', t => {
   assert.equal(workers({ cpus: 12, memory: 0 }), '--max-workers=2')
 })
 
-test('only a Maven Central rate limit gets one retry, with the original shard', t => {
+test('only Maven Central rate limits get bounded retries, with the original shard', t => {
   const limited = "Could not GET 'https://repo.maven.apache.org/maven2/group/module.pom'.\nReceived status code 429 from server: Too Many Requests"
   const first = `if [ ! -f attempted ]; then touch attempted; echo "${limited}"; exit 1; fi`
   const recovered = run(t, 'settings-1/2', { script: first })
   assert.equal(recovered.status, 0)
   assert.equal(recovered.args.filter(arg => arg === '-PtestShard=1/2').length, 2)
+  const twice = first + `\nif [ ! -f retried ]; then touch retried; echo "${limited}"; exit 1; fi`
+  const cold = run(t, 'composer-2/2', { script: twice })
+  assert.equal(cold.status, 0)
+  assert.equal(cold.args.filter(arg => arg === '-PtestShard=2/2').length, 3)
+  const regression = run(t, 'data', { script: first + '\necho "There were failing tests"', exit: 5 })
+  assert.equal(regression.status, 5)
+  assert.equal(regression.args.filter(arg => arg === '-PcoreSuite=data').length, 2)
   const persistent = run(t, 'home', { script: `echo "${limited}"`, exit: 7 })
   assert.equal(persistent.status, 7)
-  assert.equal(persistent.args.filter(arg => arg === ':feature:connect:testDebugUnitTest').length, 2)
+  assert.equal(persistent.args.filter(arg => arg === ':feature:connect:testDebugUnitTest').length, 3)
   for (const error of [limited + '\n10 tests completed, 1 failed', limited.replace('429', '404'),
     limited.replace('repo.maven.apache.org', 'example.org'), 'There were failing tests']) {
     const failed = run(t, 'app', { script: `echo "${error}"`, exit: 1 })
