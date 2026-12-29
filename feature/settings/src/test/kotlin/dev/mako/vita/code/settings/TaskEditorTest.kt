@@ -115,9 +115,19 @@ class TaskEditorTest {
                 until("the other computer cannot run a task once") { says("Update T3 Code on this computer") }
                 assertEquals("Check tonight", typed("Name"))
                 assertEquals(words, typed(prompt))
+                val revised = "Include the second release too"
+                type(prompt, revised)
+                // Recreate the form when the destination's configuration becomes available again.
+                val destination = checkNotNull(page.graph.environments.find(other.id))
+                val config = checkNotNull(destination.config.value)
+                destination.set("_config", null)
+                until("the form is waiting for its computer") { field(prompt) == null }
+                destination.set("_config", config)
+                until("the form is ready again") { field(prompt) != null }
+                assertEquals(revised, typed(prompt))
                 touch("Studio Mac")
                 until("the schedule works again") { !says("Update T3 Code on this computer") && says("Choose a project on this computer") }
-                assertEquals(words, typed(prompt))
+                assertEquals(revised, typed(prompt))
                 assertEquals("Check tonight", typed("Name"))
                 assertTrue(heard("scheduledTasks.upsert").isEmpty() && other.asked("scheduledTasks.upsert").isEmpty())
             }

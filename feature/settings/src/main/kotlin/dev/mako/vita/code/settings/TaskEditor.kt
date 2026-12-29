@@ -128,7 +128,6 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
         }
     }
     var place by rememberSaveable(path, environmentId) { mutableStateOf(environmentId) }
-    var transfer by remember(path, environmentId) { mutableStateOf<Pair<String, TaskDraft>?>(null) }
     // It stays while the connection is lost, with everything in it.
     val machine = when {
         place != null -> state.machines.find { it.id == place && it.config != null }
@@ -167,17 +166,16 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     val template = TaskTemplate.entries.find { path == "new/${it.id}" }
     androidx.compose.runtime.key(machine.connection, path) {
         val pairing = machine.connection.saved.pairing
-        // Read once. New edits go into the form, never back from a delayed disk write.
+        // The local record is updated synchronously on a switch and on every edit.
+        // Recreate from the latest edits if the destination reconnects.
         val fields = remember(commandId, pairing) {
-            transfer?.takeIf { it.first == pairing }?.second
-                ?: local.all.value?.firstOrNull { it.commandId == commandId && it.pairing == pairing }?.reopen()
+            local.all.value?.firstOrNull { it.commandId == commandId && it.pairing == pairing }?.reopen()
         }
         if (resuming && fields == null) {
             SettingPage(title, leave) { item { Empty(title, stringResource(R.string.settings_task_draft_missing)) } }
         } else TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, fields, { destination, portable ->
             val owner = destination.connection.saved.pairing
             local.keep(portable.portable(destination.modeCeiling).local(owner, commandId))
-            transfer = owner to portable
             place = destination.id
         }, leave)
     }
@@ -202,7 +200,7 @@ private fun startModel(machine: Machine, projectId: String?): ModelSelection? {
 @Composable
 private fun TaskForm(
     title: String, machine: Machine, state: ScopeState, task: JsonObject?, list: TaskList?,
-    template: TaskTemplate?, commandId: String, transfer: TaskDraft?,
+    template: TaskTemplate?, commandId: String, restored: TaskDraft?,
     onMachine: (Machine, TaskDraft) -> Unit, leave: () -> Unit,
 ) {
     val navigator = LocalNavigator.current
@@ -211,7 +209,7 @@ private fun TaskForm(
     val view = LocalView.current
     val work = rememberCoroutineScope()
     var first by remember { mutableStateOf((task?.let(TaskDraft::of) ?: startDraft(machine, state, template, resources)).ahead(Instant.now())) }
-    var draft by remember { mutableStateOf(transfer?.portable(machine.modeCeiling)?.ahead(Instant.now()) ?: first) }
+    var draft by remember { mutableStateOf(restored?.portable(machine.modeCeiling)?.ahead(Instant.now()) ?: first) }
     val permission = draft.allowedMode(machine.modeCeiling)
     // Remember a tighter limit even if the policy later changes or we switch back.
     LaunchedEffect(permission) {
@@ -256,7 +254,7 @@ private fun TaskForm(
     val local = graph.scheduledDrafts
     val pairing = machine.connection.saved.pairing
     var attempted by remember { mutableStateOf(false) }
-    val changed = draft != first || transfer != null || attempted
+    val changed = draft != first || restored != null || attempted
     var closed by remember { mutableStateOf(false) }
     if (task == null) {
         val fields = remember(draft, changed, permission) {
@@ -331,7 +329,7 @@ private fun TaskForm(
         draft.schedule.kind == TaskWhen.Once && !offersOnce -> stringResource(R.string.settings_task_once_old)
         refusal != null -> refusal
         permission == null -> stringResource(R.string.settings_task_review_access)
-        transfer != null && project == null -> stringResource(R.string.settings_task_project_gone)
+        restored != null && project == null -> stringResource(R.string.settings_task_project_gone)
         else -> null
     }
     // The model of a thread is the thread's own matter.
@@ -433,7 +431,7 @@ private fun TaskForm(
             }
         }
         if (draft.schedule.kind == TaskWhen.Webhook) section("webhook", resources.getString(R.string.settings_task_requests), resources.getString(R.string.settings_task_prompt_values)) {
-            if (transfer?.schedule?.kind == TaskWhen.Webhook) Explain(stringResource(R.string.settings_task_review_webhook))
+            if (restored?.schedule?.kind == TaskWhen.Webhook) Explain(stringResource(R.string.settings_task_review_webhook))
             Webhook(machine, live, draft.schedule) { draft = draft.copy(schedule = it) }
         }
         if (gates && draft.schedule.kind != TaskWhen.Webhook) section("gate", note = resources.getString(R.string.settings_task_gate_note)) {
