@@ -22,6 +22,35 @@ class TaskFormTest {
     private val save = "scheduledTasks.upsert"
 
     @Test
+    fun `Android can stop a new task before the keyboard accepts the interval`() = StandInMac().use { mac ->
+        with(Phone()) {
+            mac.streams += "scheduledTasks.subscribe"
+            mac.answers["scheduledTasks.subscribe"] = { json("""{"tasks":[]}""") }
+            join(mac)
+            follow("vitacode://settings/scheduled-tasks")
+            until("new task") { sees("New task") }
+            tap("New task", wait = 600)
+            until("the form") { sees("Create task") && sees("Runs") }
+            val prompt = "Collect the daily build notes"
+            type(prompt)
+            tap("Interval", wait = 600)
+            tap("Minutes between runs")
+            type("45")
+            // No IME action or tap outside the field before the activity stops.
+            kill()
+            val stored = graph.scheduledDrafts.all.value!!.single()
+            assertEquals(prompt, stored.prompt)
+            assertEquals("45", stored.minutes)
+            until("the same draft, waiting for a project") {
+                sees(prompt) && sees("Every 45 minutes") && sees("Choose a project on this computer")
+            }
+            assertEquals(stored, graph.scheduledDrafts.all.value!!.single())
+            assertEquals(0, mac.asked(save).size)
+            end()
+        }
+    }
+
+    @Test
     fun `a typed number counts for the button, and another try makes no second task`() = StandInMac().use { mac ->
         with(Phone()) {
             val host = join(mac)

@@ -50,6 +50,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -90,6 +92,7 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.protocol.CatalogModel
 import dev.mako.vita.protocol.ModelCatalog
 import dev.mako.vita.protocol.ModelSelection
+import dev.mako.vita.code.data.ScheduledDraft
 import dev.mako.vita.code.data.pairing
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.WireJson
@@ -114,7 +117,7 @@ private val Machine.modeCeiling: String? get() = policy?.limits?.get("maxRuntime
 
 /** Creates, resumes or changes a task. [path] is `new`, `new/<template>`, `draft/<command id>` or `edit/<task id>`. */
 @Composable
-fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) {
+fun TaskEditorPage(path: String, environmentId: String?, taskDraftId: String?, onBack: (() -> Unit)?) {
     val scope = rememberSettingsScope()
     val state by scope.observe()
     val open = openSettings()
@@ -127,14 +130,27 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
             value = true
         }
     }
-    var place by rememberSaveable(path, environmentId) { mutableStateOf(environmentId) }
-    // It stays while the connection is lost, with everything in it.
+    // A reply can be lost after creation. Retrying with the original id updates the same task.
+    val resuming = path.startsWith("draft/")
+    val commandId = when {
+        resuming -> path.removePrefix("draft/")
+        taskDraftId != null -> taskDraftId
+        else -> rememberSaveable(path, environmentId) { UUID.randomUUID().toString() }
+    }
+    // A switch changes the owner of the saved draft but not the original navigation entry.
+    // Wait for that exact pairing, even when another computer is ready first.
+    var owner by remember(commandId, loaded) {
+        mutableStateOf(if (editing) null else local.all.value?.firstOrNull { it.commandId == commandId }?.pairing)
+    }
     val machine = when {
-        place != null -> state.machines.find { it.id == place && it.config != null }
+        owner != null -> state.machines.find { it.connection.saved.pairing == owner && it.config != null }
+        environmentId != null -> state.machines.find { it.id == environmentId && it.config != null }
         editing -> state.available.firstOrNull()
         else -> state.available.firstOrNull { it.may(Scope.OrchestrationOperate) } ?: state.available.firstOrNull()
     }
-    LaunchedEffect(machine?.id) { if (place == null) place = machine?.id }
+    LaunchedEffect(machine?.connection, loaded) {
+        if (loaded && owner == null) owner = machine?.connection?.saved?.pairing
+    }
     // But it begins only once the computer is there, with the projects and models it has now.
     val begun = remember(machine?.id) { booleanArrayOf(false) }
     if (machine?.ready == true) begun[0] = true
@@ -144,11 +160,6 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     // The task as it was opened. The live one may change, or go, while the form is open.
     var opened by remember { mutableStateOf<JsonObject?>(null) }
     LaunchedEffect(list) { if (editing && opened == null) opened = list?.getOrNull()?.tasks?.find { it["id"].str() == id } }
-    // The answer can be lost although the task is there. Under the same id another try changes that one.
-    val resuming = path.startsWith("draft/")
-    val commandId = rememberSaveable(path, environmentId) {
-        if (resuming) path.removePrefix("draft/") else UUID.randomUUID().toString()
-    }
     val title = stringResource(if (editing) R.string.settings_task_edit else R.string.settings_task_new)
     if (!loaded || machine == null || !begun[0] || (editing && opened == null)) {
         SettingPage(title, leave) {
@@ -174,9 +185,9 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
         if (resuming && fields == null) {
             SettingPage(title, leave) { item { Empty(title, stringResource(R.string.settings_task_draft_missing)) } }
         } else TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, fields, { destination, portable ->
-            val owner = destination.connection.saved.pairing
-            local.keep(portable.portable(destination.modeCeiling).local(owner, commandId))
-            place = destination.id
+            val next = destination.connection.saved.pairing
+            local.keep(portable.portable(destination.modeCeiling).local(next, commandId))
+            owner = next
         }, leave)
     }
 }
@@ -254,15 +265,22 @@ private fun TaskForm(
     val local = graph.scheduledDrafts
     val pairing = machine.connection.saved.pairing
     var attempted by remember { mutableStateOf(false) }
-    val changed = draft != first || restored != null || attempted
+    fun edited() = draft != first || restored != null || attempted
     var closed by remember { mutableStateOf(false) }
     if (task == null) {
-        val fields = remember(draft, changed, permission) {
-            if (changed) draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId) else null
+        fun capture() = if (edited()) draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId) else null
+        fun persist(fields: ScheduledDraft?) {
+            if (closed) return
+            if (fields == null) local.remove(pairing, commandId) else local.keep(fields)
         }
-        SideEffect {
-            if (!closed) {
-                if (fields == null) local.remove(pairing, commandId) else local.keep(fields)
+        val fields = remember(draft, edited(), permission) { capture() }
+        SideEffect { persist(fields) }
+        // Android can dismiss the keyboard without taking focus away from the dial.
+        // Commit its input before the activity stops, even when there is no next frame.
+        LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+            if (dialing && !closed) {
+                focus.clearFocus(force = true)
+                persist(capture())
             }
         }
         LifecycleStartEffect(local, commandId) {
@@ -274,7 +292,7 @@ private fun TaskForm(
         if (task == null) local.remove(pairing, commandId)
     }
     val ways = rememberWays(
-        changed, saving, leave, onDiscard = { clear() },
+        edited(), saving, leave, onDiscard = { clear() },
         discardDetail = if (task == null) stringResource(R.string.settings_task_discard_local) else null,
     )
 

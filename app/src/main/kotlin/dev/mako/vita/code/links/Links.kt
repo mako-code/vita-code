@@ -53,7 +53,7 @@ class LinkOpener(private val graph: Graph, private val navigator: Navigator, pri
             is LinkTarget.Home -> show(null)
             is LinkTarget.Tab -> show(target.tab)
             is LinkTarget.AddProject -> navigator.open(Route.AddProject())
-            is LinkTarget.Settings -> navigator.open(Route.Settings(target.page))
+            is LinkTarget.Settings -> navigator.open(SettingsPages.route(target.page))
             is LinkTarget.Refused -> refuse(target.reason)
             is LinkTarget.Pair -> pair(target.link)
             is LinkTarget.Relay -> relay(target)

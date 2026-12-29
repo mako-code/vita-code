@@ -32,7 +32,12 @@ sealed interface Route {
     /** [address] fills the form. [addTo] adds a route to a computer that is already saved. */
     @Serializable data class Pair(val link: String? = null, val address: String? = null, val addTo: String? = null) : Route
     @Serializable data class Environment(val environmentId: String) : Route
-    @Serializable data class Settings(val page: String? = null, val environmentId: String? = null) : Route
+    @Serializable data class Settings(
+        val page: String? = null,
+        val environmentId: String? = null,
+        /** Only the opaque key survives with this page. The scheduled task itself stays in the vault. */
+        val taskDraftId: String? = null,
+    ) : Route
     @Serializable data class Archive(val environmentId: String? = null, val query: String = "") : Route
     /** [url] is the link that was followed. Its anchor decides which part opens. */
     @Serializable data class PullRequest(
