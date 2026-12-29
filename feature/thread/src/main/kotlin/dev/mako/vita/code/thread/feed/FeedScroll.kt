@@ -210,7 +210,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     private var heldEnd = 0
     private var changed = false
 
-    /** The messages on screen that the next one joins, and how much lower one that has just become such a one gets: by its last line, which is less than half of it. */
+    /** A join can remove the bottom inset and shorten a wrapping delivery status. */
     private var joinedBefore = emptySet<String>()
     private var lowers = 0
 
@@ -363,7 +363,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
     }
 
     /** Called with every new state of the lines, before they are measured. */
-    fun onLines(lines: Int, index: (String) -> Int?, opens: (String) -> Boolean? = { null }, joined: (String) -> Boolean = { false }, gap: Int = 0, /** How high the last line of a message is, with the space around it. */ lastLine: Int = Int.MAX_VALUE) {
+    fun onLines(lines: Int, index: (String) -> Int?, opens: (String) -> Boolean? = { null }, joined: (String) -> Boolean = { false }, gap: Int = 0, joinReduction: Int = Int.MAX_VALUE) {
         count = lines
         endGap = gap
         find = index
@@ -374,7 +374,7 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
             if (!joined(key)) continue
             if (joins == null) joins = HashSet()
             joins.add(key)
-            if (key !in joinedBefore) lowers = maxOf(lowers, minOf(item.size / 2, lastLine))
+            if (key !in joinedBefore) lowers = maxOf(lowers, minOf(item.size / 2, joinReduction))
         }
         joinedBefore = joins.orEmpty()
         changed = true
@@ -450,9 +450,8 @@ internal class FeedScroll(val list: LazyListState, /** The message on its way ou
                 // As if all of them were of one height. Some join and take the room of one.
                 val less = if (gone.isEmpty()) 0 else gone.sumOf { it.size } * (gone.size - came) / gone.size
                 val left = aim.offset - less
-                // Joining consecutive messages also removes the first message's footer.
-                // If both changes would take the target past the top, pin it there.
-                // Keeping even part of the footer would bring the first message back down.
+                // If the smaller gap and the disappearing rows together would take
+                // the target past the top, pin it there.
                 if (left < lowers) offset = 0 else { held = above; offset = above.offset }
             }
         }
@@ -817,10 +816,11 @@ private data class FeedLayout(val info: LazyListLayoutInfo, val moving: Boolean,
 
 /** Keeps [scroll] informed about the lines of the list and what became of them. */
 @Composable
-internal fun KeepPlace(scroll: FeedScroll, lines: Int, opens: (String) -> Boolean? = { null }, /** Whether a line is a message that the next one joins, and so without its last line. */ joined: (String) -> Boolean = { false }, indexOf: (String) -> Int?) {
+internal fun KeepPlace(scroll: FeedScroll, lines: Int, opens: (String) -> Boolean? = { null }, joined: (String) -> Boolean = { false }, indexOf: (String) -> Int?) {
     val gap = with(LocalDensity.current) { FeedEnd.roundToPx() }
-    val lastLine = with(LocalDensity.current) { (SentEnd + SentGap).roundToPx() + Vita.type.small.lineHeight.roundToPx() }
-    SideEffect { scroll.onLines(lines, indexOf, opens, joined, gap, lastLine) }
+    // The clock stays. Allow for a delivery label shrinking as the message lands.
+    val joinReduction = with(LocalDensity.current) { (SentEnd + SentGap).roundToPx() + Vita.type.small.lineHeight.roundToPx() }
+    SideEffect { scroll.onLines(lines, indexOf, opens, joined, gap, joinReduction) }
     LaunchedEffect(scroll) {
         snapshotFlow { FeedLayout(scroll.list.layoutInfo, scroll.list.isScrollInProgress, scroll.resting, scroll.flies, scroll.dockCorrection) }
             .collect { scroll.onLaidOut() }

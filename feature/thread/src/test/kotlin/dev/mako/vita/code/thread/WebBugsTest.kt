@@ -34,11 +34,15 @@ class WebBugsTest {
         try {
             stage.show(Script.shell(), Script.working().state())
             val title = "Private files · Full workspace on the encrypted drive"
+            val at = System.currentTimeMillis()
             var opened = false
-            stage.over = { PreviewHeader(title, false, true, { error("Tapped title") }, { opened = true }) }
+            stage.over = { PreviewHeader(title, false, true, { error("Tapped title") }, { opened = true }, at = at) }
             stage.turn(500)
             stage.shot("preview-toolbar")
             assertEquals(true, stage.places(title).single().right < stage.places("Full screen").single().left)
+            val stamp = stage.places(timeLabel(at, clockOnly = true)).single()
+            assertFalse(stamp.overlaps(stage.places(title).single()))
+            assertTrue(stamp.right < stage.places("Full screen").single().left)
             stage.tap("Full screen")
             assertEquals(true, opened)
         } finally { stage.end() }
@@ -53,7 +57,7 @@ class WebBugsTest {
             var opens = 0
             stage.over = {
                 Column(Modifier.width(288.dp)) {
-                    PreviewHeader(title, folded.value, true, { folded.value = !folded.value }, { opens++ })
+                    PreviewHeader(title, folded.value, true, { folded.value = !folded.value }, { opens++ }, at = 1_000L)
                 }
             }
             stage.turn(500)

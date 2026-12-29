@@ -216,7 +216,12 @@ class FoldedTurnsTest {
         assertTrue(gone("It holds for long chats, too.")); assertTrue(words().any { it.startsWith("Worked for") })
         // Turns of this hour stay.
         show(Script.shell(), Script().apply { repeat(3) { turn("Question $it"); ran("true"); say("Answer $it."); done() } }.state())
-        assertTrue(sees("Question 0")); assertEquals(3, words().count { it.startsWith("Worked for") })
+        assertTrue(sees("Answer 2."))
+        assertEquals(words().toString(), 3, words().count { it.startsWith("Worked for") })
+        toStart()
+        assertTrue(sees("Question 0"))
+        assertTrue(sees("Answer 0."))
+        assertTrue("the first question is still open", told("Question 0").second != "Folded")
     }
 
     private fun ThreadStage.`nothing folds under the eyes of somebody who reads`() {

@@ -140,6 +140,7 @@ internal fun AgentRow(host: ThreadHost, item: TurnItem, rail: StepRail, modifier
         status = agent.pulse,
         driver = agent.driver,
         preview = agent.preview,
+        at = agent.startedAt ?: item.updatedAt,
         modifier = modifier,
         rail = rail,
         label = label,
@@ -154,7 +155,7 @@ internal fun AgentRow(host: ThreadHost, item: TurnItem, rail: StepRail, modifier
 internal fun AgentTile(
     title: String, detail: String, status: ThreadStatus, modifier: Modifier, rail: StepRail,
     label: String, onClick: (() -> Unit)?, driver: String? = null, spoken: String? = null,
-    preview: String? = null, trailing: @Composable () -> Unit = {},
+    preview: String? = null, at: Long? = null, trailing: @Composable () -> Unit = {},
 ) {
     val colors = Vita.colors
     val active = status == ThreadStatus.Working
@@ -191,11 +192,15 @@ internal fun AgentTile(
         if (compact) {
             Icon(icon, size = 16.dp, color = accent)
             Text(short, Vita.type.label, Modifier.weight(1f).then(described), color = colors.muted, maxLines = 1)
+            if (at != null) ChatTime(at, clockOnly = true)
         } else {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(described, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(sign?.path ?: Icons.Agents, size = 18.dp, color = sign?.color(colors.dark) ?: colors.muted)
-                    Text(short, Vita.type.label, Modifier.weight(1f), color = colors.ink, maxLines = 2)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.weight(1f).then(described), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(sign?.path ?: Icons.Agents, size = 18.dp, color = sign?.color(colors.dark) ?: colors.muted)
+                        Text(short, Vita.type.label, Modifier.weight(1f), color = colors.ink, maxLines = 2)
+                    }
+                    if (at != null) ChatTime(at, clockOnly = true)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (active) {

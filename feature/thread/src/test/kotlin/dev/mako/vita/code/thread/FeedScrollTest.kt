@@ -224,7 +224,7 @@ class FeedScrollTest {
         var at = 0
         frames(count) {
             val now = list.layoutInfo.visibleItemsInfo.filter { row ->
-                // The preceding bubble can come back into view when its footer disappears.
+                // The preceding bubble can come back into view when its footer shrinks.
                 // A row entirely above the content can still be in the list's top padding.
                 val key = row.key.toString()
                 key.startsWith("old") || key == "sent" || (key == "first" && row.offset + row.size > 0)
@@ -275,14 +275,15 @@ class FeedScrollTest {
 
     @Test fun `nothing comes down when a message above gets lower because the next one joins it`() {
         val old = List(12) { Row("old $it", 90) }
-        for (at in 1..30) {
+        // A normal join keeps its timestamp. A delivery change can shrink the row further.
+        for (reduction in listOf(SentEnd.value.toInt(), 60)) for (at in 1..30) {
             scroll.release()
             rows = old + Row("first", 130)
-            if (at == 1) show() else frames(30)
+            if (!::scope.isInitialized) show() else frames(30)
             scroll.toEnd(); frames(40)
             rows = old + Row("first", 130) + Row("sent", 70)
             scroll.rest("sent", animate = true)
-            climbs("joined after $at pictures") { if (it == at) rows = old + Row("first", 70, joined = true) + Row("sent", 70) }
+            climbs("joined after $at pictures, losing $reduction") { if (it == at) rows = old + Row("first", 130 - reduction, joined = true) + Row("sent", 70) }
         }
     }
 
@@ -329,7 +330,7 @@ class FeedScrollTest {
             rows = old + Row("first", 125) + Row(LiveActivityRowId, 60) + Row("sent", 70)
             scroll.rest("sent", animate = true)
             val way = ArrayList<Int>()
-            // The running step goes below the message, and the message before it gives up its last line in the same picture.
+            // The running step moves below the message while the preceding footer shrinks.
             climbs("joined after $at pictures") {
                 top("sent")?.let { now -> way += now }
                 if (it == at) rows = old + Row("first", 90, joined = true) + Row("sent", 70) + Row(LiveActivityRowId, 60)

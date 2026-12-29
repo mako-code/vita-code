@@ -5,7 +5,6 @@ import dev.mako.vita.code.ui.Action
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Menu
-import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.selectedWords
 import dev.mako.vita.protocol.FeedActivity
@@ -26,12 +25,12 @@ internal fun FeedModel.opening(messageId: String): String = view.value.lines.fir
 
 private var copying: Job? = null
 
-/** Copies a step with all it returned. What was left out is fetched first, but nobody waits longer than three seconds. */
 /** What a step offers when it is held. */
 internal fun ThreadHost.stepMenu(step: FeedActivity, title: String, from: Origin) = menus.open(
-    Menu(MenuHead(title), groups = listOf(listOf(Act(say(R.string.thread_copy), icon = Icons.Copy, done = say(R.string.thread_copied)) { copyStep(step) }))), from,
+    Menu(chatMenuHead(title, step.createdAt), groups = listOf(listOf(Act(say(R.string.thread_copy), icon = Icons.Copy, done = say(R.string.thread_copied)) { copyStep(step) }))), from,
 )
 
+/** Copies a step with all it returned. What was left out is fetched first, but nobody waits longer than three seconds. */
 private fun ThreadHost.copyStep(step: FeedActivity) {
     copying?.cancel()
     copying = scope.launch {

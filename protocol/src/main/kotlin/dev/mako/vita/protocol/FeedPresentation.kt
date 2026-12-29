@@ -426,7 +426,7 @@ private fun toolRows(
         val sourceKey = sourced?.toolSource?.get("key").str()
         val lastTool = steps.lastOrNull { it.toolLike }
         rows += FeedEntry.Toggle(
-            id, group.createdAt, group.runId, steps.last().item.ordinal, groupId, steps.size, open, summary,
+            id, steps.first().createdAt, group.runId, steps.last().item.ordinal, groupId, steps.size, open, summary,
             kind = toolGroupSummaryKind((if (live) listOf(latest) else steps).map { it.entry }),
             failed = lastTool != null && workEntryDisplayIndicatesToolFailure(lastTool.entry),
             live = live, shimmer = shimmer, thought = thought.takeUnless { waits },

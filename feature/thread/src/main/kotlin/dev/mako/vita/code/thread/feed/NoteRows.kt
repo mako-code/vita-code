@@ -1,6 +1,5 @@
 package dev.mako.vita.code.thread
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import dev.mako.vita.code.data.Language
 import dev.mako.vita.code.data.openLink
 import dev.mako.vita.code.ui.Action
 import dev.mako.vita.code.ui.Icon
@@ -342,7 +340,7 @@ private fun Notification(host: ThreadHost, step: FeedActivity, rail: StepRail, o
         }
         AgentTile(title, detail, state, modifier, rail,
             if (child == null && about.size != 1) say(R.string.thread_all_agents) else say(R.string.thread_open_this_agents_thread),
-            action, preview = step.item.detail)
+            action, preview = step.item.detail, at = step.createdAt)
         return
     }
     if (child != null) return Opens(step.summary, say(R.string.thread_open), modifier) { host.navigator.open(Route.Thread(host.environmentId, child)) }
@@ -451,15 +449,9 @@ internal fun WaitingRow(failed: Boolean, modifier: Modifier, onRetry: () -> Unit
 }
 
 @Composable
-internal fun WidgetRow(modifier: Modifier) = Aside(say(R.string.thread_the_agent_made_a_home_screen), modifier)
-
-private fun isToday(at: Long) = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate() == java.time.LocalDate.now()
-
-/** The same where a name needs the room: the time of day, and of an earlier day only its date. */
-internal fun shortTimeLabel(at: Long): String = if (isToday(at)) timeLabel(at) else DateUtils.formatDateTime(Language.context, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
-
-/** The time of day as the phone writes it, with the date once that is needed to tell. */
-internal fun timeLabel(at: Long): String {
-    val date = if (isToday(at)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
-    return DateUtils.formatDateTime(Language.context, at, DateUtils.FORMAT_SHOW_TIME or date)
+internal fun TimedAside(words: String, at: Long, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().padding(horizontal = Margin, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(words, Vita.type.small, Modifier.weight(1f), color = Vita.colors.faint)
+        ChatTime(at, clockOnly = true)
+    }
 }
