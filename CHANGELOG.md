@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.22.2 · 2026-12-29
+
+- New tasks use the default model set for the project or computer. If an account you chose disappears before an offline task can start, Vita returns the task to drafts.
+- Switching back to an account while a message is in flight keeps your choice for the next message. Refresh in All models checks the account you’re viewing.
+- Each new notification reply can retry delivery even if an earlier reply exhausted its retries.
+- If Vita can’t save a long paste as a file, it puts the text in the composer when it fits.
+- In Automatic mode the wave rests after 12 idle seconds. Touch the screen or start work to wake it.
+
+## 0.22.1 · 2026-12-29
+
+- Long chats keep your reading position while older messages load. Files you expanded stay open when another reply arrives.
+- Find shows matching code above the keyboard. Gallery opens the thumbnail you tapped even when the picture list changes.
+
 ## 0.22.0 · 2026-12-29
 
 - If an answer typed in a notification fails to send, recover it in the chat that asked the question. Vita won’t resubmit it automatically.
