@@ -79,7 +79,8 @@ internal class CodeShared(private val whole: MdWhole, private val lexer: CodeLex
     var open by mutableStateOf(false)
 
     /** How many lines there are, as far as they have arrived. */
-    var total by mutableIntStateOf(whole.text.count { it == '\n' } + 1)
+    // Keep Copy lazy. Opening a folded file should never materialize its entire contents.
+    var total by mutableIntStateOf(whole.lineCount)
     val long: Boolean get() = total > ShownLines + LinesToSpare
 
     /** Null follows the setting for all code. */
@@ -100,7 +101,12 @@ internal class CodeShared(private val whole: MdWhole, private val lexer: CodeLex
         val state = stateBefore(block.firstLine) ?: return null
         val lines = block.code.split('\n')
         val before = slices[block.firstLine]
-        val same = if (before == null || before.state != state) 0 else before.lines.indices.takeWhile { it < lines.size && before.lines[it] == lines[it] }.size
+        var same = 0
+        if (before != null && before.state == state) {
+            val end = minOf(lines.size, before.lines.size)
+            while (same < end && before.lines[same] == lines[same]) same++
+            if (same == end && before.lines.size == lines.size) return before.found
+        }
         if (lines.size - same > QuickLines || lines.drop(same).sumOf { it.length } > 600) return null
         return read(block.firstLine, state, lines, same)
     }
@@ -211,8 +217,9 @@ internal fun CodeBlock(block: MdBlock.Code, access: WordsAccess) {
     if (quick == null) LaunchedEffect(block.code, shared) { found = block.code to withContext(Dispatchers.Default) { shared.find(block) } }
     val lines = quick ?: found?.takeIf { it.first == block.code }?.second ?: emptyList()
     val words = remember(block.code, lines, colors, cut) {
-        val all = colored(block.code, lines, colors)
-        Words.of(if (cut) all.subSequence(0, block.code.lineEnd(ShownLines)) else all)
+        // Preserve the full lexer state for expansion, but build spans only for visible lines.
+        val code = if (cut) block.code.substring(0, block.code.lineEnd(ShownLines)) else block.code
+        Words.of(colored(code, if (cut) lines.take(ShownLines) else lines, colors))
     }
     val inks = remember(colors) { CodeColors.onCard(colors) }
     val isChange = shared.isChange

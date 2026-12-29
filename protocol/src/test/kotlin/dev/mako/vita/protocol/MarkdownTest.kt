@@ -107,6 +107,24 @@ class MarkdownTest {
         assertEquals("line 100".length, blocks[0].whole.longestLine)
     }
 
+    @Test fun codeLineCountTracksEmptyLinesAndReplacedPreviews() {
+        val whole = MdWhole()
+        assertEquals(1, whole.lineCount)
+        whole.preview(listOf("", "pending"))
+        assertEquals(2, whole.lineCount)
+        whole.add("")
+        assertEquals(1, whole.lineCount)
+        whole.preview(listOf("", "new tail"))
+        assertEquals(3, whole.lineCount)
+        whole.preview(listOf("replacement"))
+        assertEquals(2, whole.lineCount)
+        whole.settle()
+        assertEquals(1, whole.lineCount)
+        whole.add("final")
+        assertEquals(2, whole.lineCount)
+        assertEquals("\nfinal", whole.text)
+    }
+
     @Test fun fencesGrowAroundBackticks() = assertEquals("````md\n```\n````", fencedCode("```", "md"))
 
     @Test fun tables() {
