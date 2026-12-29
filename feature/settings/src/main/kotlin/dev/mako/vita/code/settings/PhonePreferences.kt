@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -13,6 +14,7 @@ import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.FollowUp
 import dev.mako.vita.code.data.ReturnKey
 import dev.mako.vita.code.data.SmartFeature
+import dev.mako.vita.code.data.ThreadRowLayout
 import dev.mako.vita.code.data.WritingHelp
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Icons
@@ -87,6 +89,10 @@ private fun HomeChoices(navigation: @Composable () -> Unit) {
         Unfolding(stringResource(R.string.settings_swipes), null, null) { SwipeChoices() }
         Unfolding(stringResource(R.string.settings_tile), stringResource(tile.title), null) { TileChoices() }
         Setting(Spot.TilePictures)
+        Unfolding(stringResource(R.string.settings_row_lines), null, null) {
+            val stored by prefs.state(DevicePrefs.threadRowLayout)
+            ThreadLayoutChoices(stored, remember(stored) { ThreadRowLayout.resolve(stored) })
+        }
     }
 }
 
@@ -112,6 +118,8 @@ private fun ChatChoices() {
     Rows(title = stringResource(R.string.settings_group_agents)) {
         Setting(Spot.PastAgents)
         Setting(Spot.CompactAgents)
+    }
+    Rows {
         PickRow(stringResource(R.string.phone_meter), listOf(
             Choice(false, stringResource(R.string.phone_context)),
             Choice(true, stringResource(R.string.phone_usage)),
@@ -173,6 +181,7 @@ private fun HelperChoices() {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Rows(title = stringResource(R.string.settings_help_asked)) { RequestedHelpers(help) { set(it) } }
             Rows(title = stringResource(R.string.settings_help_itself)) { AutomaticHelpers(help, { set(it) }) }
+            Rows { DefaultEffort(help) { set(it) } }
         }
     }
 }

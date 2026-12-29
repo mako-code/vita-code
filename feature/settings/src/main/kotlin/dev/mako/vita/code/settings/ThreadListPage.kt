@@ -95,11 +95,6 @@ fun ThreadListPage(onBack: (() -> Unit)?) {
     val corner = with(LocalDensity.current) { 16.dp.toPx() }
     val stored by prefs.state(DevicePrefs.threadRowLayout)
     val layout = remember(stored) { ThreadRowLayout.resolve(stored) }
-    fun save(next: Map<String, List<String>>) {
-        prefs[DevicePrefs.threadRowLayout] = next
-        // Never earlier than what an agent set, or a server with a fast clock would undo this edit.
-        prefs[DevicePrefs.threadRowLayoutSetAt] = maxOf(prefs[DevicePrefs.threadRowLayoutSetAt], Instant.now().toString())
-    }
     ServerPage(stringResource(R.string.settings_page_threads), onBack) { state, scope ->
         item(key = "sample") { Samples(layout, own = stored.isNotEmpty()) }
         section("order") {
@@ -122,13 +117,24 @@ fun ThreadListPage(onBack: (() -> Unit)?) {
         }
         advanced {
             Section(stringResource(R.string.settings_row_lines), if (stored.isEmpty()) null else stringResource(R.string.settings_row_lines_note)) {
-                RowLayout(stored, layout, onSave = { save(it) }) { own ->
-                    if (!own) prefs[OwnLayout] = stored
-                    save(if (own) prefs[OwnLayout].ifEmpty { ThreadRowLayout.Default.stored() } else emptyMap())
-                }
+                ThreadLayoutChoices(stored, layout)
             }
             Section { Setting(Spot.Grouping) }
         }
+    }
+}
+
+@Composable
+internal fun ThreadLayoutChoices(stored: Map<String, List<String>>, layout: ThreadRowLayout) {
+    val prefs = LocalGraph.current.prefs
+    fun save(next: Map<String, List<String>>) {
+        prefs[DevicePrefs.threadRowLayout] = next
+        // Never earlier than what an agent set, or a server with a fast clock would undo this edit.
+        prefs[DevicePrefs.threadRowLayoutSetAt] = maxOf(prefs[DevicePrefs.threadRowLayoutSetAt], Instant.now().toString())
+    }
+    RowLayout(stored, layout, onSave = { save(it) }) { own ->
+        if (!own) prefs[OwnLayout] = stored
+        save(if (own) prefs[OwnLayout].ifEmpty { ThreadRowLayout.Default.stored() } else emptyMap())
     }
 }
 

@@ -151,7 +151,7 @@ fun WritingHelpPage(onBack: (() -> Unit)?) {
             val apartFromT3 = if (helpers.any { it.machine.connection.textModel() != null }) listOf(resources.getString(R.string.settings_help_other_model)) else emptyList()
             section("model", note = (apartFromT3 + helpers.map { it.writers(help) }.warnings(resources)).joinToString("\n").ifEmpty { null }) {
                 ModelRow(null, help, helpers, Modifier.spot(Spot.HelpModel)) { key -> set { it.copy(model = key) } }
-                EffortRow(null, help, Modifier.spot(Spot.HelpEffort)) { effort -> set { it.copy(effort = effort ?: HelpEffort.Snappy) } }
+                DefaultEffort(help) { set(it) }
                 val apart = SmartFeature.entries.count { feature -> help.features[feature.key]?.let { it.model != null || it.effort != null } == true }
                 OpenRow(
                     stringResource(R.string.settings_help_each_model), if (apart == 0) stringResource(R.string.settings_help_each_same) else pluralStringResource(R.plurals.settings_help_each_apart, apart, apart), Modifier.spot(Spot.HelpEach),
@@ -299,6 +299,11 @@ private fun ModelRow(feature: SmartFeature?, help: WritingHelp, helpers: List<He
         title, shown ?: automatic, detail, offered.isNotEmpty() || own != null, modifier,
     ) { navigator.sheet { close -> SearchPicker(title, choices, own.orEmpty(), note) { onPick(it.ifEmpty { null }); close() } } }
     if (feature != null) Reveal(own != null) { ValueRow(stringResource(R.string.settings_help_reset_model), automatic) { onPick(null) } }
+}
+
+@Composable
+internal fun DefaultEffort(help: WritingHelp, set: ((WritingHelp) -> WritingHelp) -> Unit) {
+    EffortRow(null, help, Modifier.spot(Spot.HelpEffort)) { effort -> set { it.copy(effort = effort ?: HelpEffort.Snappy) } }
 }
 
 @Composable
