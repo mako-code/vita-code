@@ -1,5 +1,7 @@
 package dev.mako.vita.code.review
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import java.util.zip.ZipOutputStream
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okio.Buffer
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -78,20 +81,36 @@ class PrivatePreviewTest {
         }
     }
 
+    // Robolectric cannot open Android's native PDF decoder. Only replace the decoder.
+    @Config(shadows = [LongDocument::class, LongDocument.Sheet::class])
     @Test fun `an extracted document goes away on Back while the original local archive remains untouched`() {
         OnePage().use { page ->
             val source = File(page.app.cacheDir, "local.zip")
-            val bytes = archive("notes.pdf", "not a valid document".toByteArray())
+            val document = "archived notes".toByteArray()
+            val bytes = archive("notes.pdf", document)
             source.writeBytes(bytes)
-            page.show { ZipView("z", { error("local") }, source, source.name, null, null, null) {} }
-            page.until { "notes.pdf" in page.words() }
-            page.tap("notes.pdf")
-            page.until { page.files().isNotEmpty() }
-            assertTrue(page.files().isNotEmpty())
-            page.tap(say(R.string.review_zip_all_files))
-            page.until { page.files().isEmpty() }
-            assertTrue("a file from inside the archive was retained", page.files().isEmpty())
-            assertTrue(bytes.contentEquals(source.readBytes()))
+            lateinit var back: OnBackPressedDispatcher
+            page.show {
+                back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
+                ZipView("z", { error("local") }, source, source.name, null, null, null) {}
+            }
+            val allFiles = say(R.string.review_zip_all_files)
+            val firstPage = say(R.string.review_page_of, "1", "2")
+            fun openAndClose(close: () -> Unit) {
+                page.until { "notes.pdf" in page.words() }
+                page.tap("notes.pdf")
+                // A temporary file can appear before the copy finishes or the viewer opens.
+                page.until { firstPage in page.words() }
+                assertTrue(page.words().toString(), firstPage in page.words())
+                assertArrayEquals(document, page.files().single().readBytes())
+                close()
+                page.until { allFiles !in page.words() && page.files().isEmpty() }
+                assertTrue(page.words().toString(), allFiles !in page.words() && "notes.pdf" in page.words())
+                assertTrue("a file from inside the archive was retained", page.files().isEmpty())
+                assertArrayEquals(bytes, source.readBytes())
+            }
+            openAndClose { back.onBackPressed() }
+            openAndClose { page.tap(allFiles) }
         }
     }
 
