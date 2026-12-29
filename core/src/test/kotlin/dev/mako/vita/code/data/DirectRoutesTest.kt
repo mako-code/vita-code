@@ -128,7 +128,9 @@ internal class Gate(private val target: () -> Int) : AutoCloseable {
             if (read < 0) return
             if (from in lost) { swallowed.incrementAndGet(); continue }
             if (inbound) synchronized(heard) { heard.write(buffer, 0, minOf(read, 4096)) }
-            while (silent) Thread.sleep(20)
+            // A silent route drops traffic in both directions. Keep reading so closing the gate
+            // also stops this worker. Reopening the route always starts a new connection.
+            if (silent) continue
             to.getOutputStream().apply { write(buffer, 0, read); flush() }
         }
     }
@@ -531,6 +533,8 @@ class DirectRoutesTest {
         lan.silent = true
         phone.wake()
         assertTrue(phone.online(RouteKind.Tailnet) < 7_000)
+        lan.disconnect()
+        until("the silent route released its connections") { lan.carrying.get() == 0 }
     }
 
     @Test

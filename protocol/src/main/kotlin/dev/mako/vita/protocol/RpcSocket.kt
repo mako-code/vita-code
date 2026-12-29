@@ -11,6 +11,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -67,8 +69,8 @@ class RpcSocket private constructor(
 
     @Volatile private var lastInbound = 0L
 
-    /** Goes up with every frame. An answer can come within the same millisecond, so times can't be compared for it. */
-    private val inbound = AtomicLong()
+    /** Pong has no request ID. Concurrent probes can share the next reply. Null marks a closed socket. */
+    private val lastPong = MutableStateFlow<Long?>(0L)
 
     /** Nobody is looking, so signs of life are asked for rarely and the radio may rest between them. */
     @Volatile var quiet = false
@@ -134,26 +136,16 @@ class RpcSocket private constructor(
         }
     }
 
-    /** Asks the server for a sign of life now, instead of waiting for the next idle ping. */
-    suspend fun answers(withinMs: Long): Boolean {
-        val asked = clock()
-        val before = inbound.get()
-        if (ended.isCompleted || !socket.send(PingFrame)) return false
-        while (clock() - asked < withinMs) {
-            if (inbound.get() != before) return true
-            delay(20)
-        }
-        return false
-    }
+    /** Traffic queued before a network change can still arrive on a dead route. Wait for a Pong. */
+    suspend fun answers(withinMs: Long): Boolean = roundTrip(withinMs) != null
 
-    @Volatile private var pong: CompletableDeferred<Long>? = null
-
-    /** How long a word takes to the server and back now, in milliseconds. Null when it doesn't come back in time. */
+    /** Time to the server and back in milliseconds, or null if the probe fails. */
     suspend fun roundTrip(withinMs: Long): Int? {
+        val before = lastPong.value ?: return null
         val asked = System.nanoTime()
-        val answer = CompletableDeferred<Long>().also { pong = it }
         if (ended.isCompleted || !socket.send(PingFrame)) return null
-        return withTimeoutOrNull(withinMs) { ((answer.await() - asked) / 1_000_000).toInt().coerceAtLeast(1) }
+        val received = withTimeoutOrNull(withinMs) { lastPong.first { it != before } } ?: return null
+        return ((received - asked) / 1_000_000).toInt().coerceAtLeast(1)
     }
 
     private fun control(tag: String, id: String) = buildJsonObject {
@@ -167,7 +159,6 @@ class RpcSocket private constructor(
 
     private fun onText(text: String) {
         lastInbound = clock()
-        inbound.incrementAndGet()
         if (text.isNotEmpty() && text[0] == PartPrefix) {
             parts.append(text, 1, text.length)
             return
@@ -193,7 +184,7 @@ class RpcSocket private constructor(
                     call.events.trySend(Event.End(JsonNull, failure(call.method, exit?.get("cause").arr())))
                 }
             }
-            "Pong" -> pong?.complete(System.nanoTime())
+            "Pong" -> lastPong.value = System.nanoTime()
             "Defect" -> finish(SocketClosedException(ConnectWords.current.serverProtocol()))
         }
     }
@@ -209,6 +200,7 @@ class RpcSocket private constructor(
 
     private fun finish(reason: SocketClosedException) {
         if (!ended.complete(reason)) return
+        lastPong.value = null
         opened.completeExceptionally(reason)
         pinger?.cancel()
         calls.values.forEach { it.events.trySend(Event.End(JsonNull, reason)) }
