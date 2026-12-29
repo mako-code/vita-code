@@ -14,4 +14,5 @@
     <string name="core_chat_asks_guest">게스트가 메시지를 보냄</string>
     <string name="core_chat_working">작업 중</string>
     <string name="core_chat_now">작업 중인 에이전트</string>
+    <string name="core_switch_chat">채팅 전환</string>
 </resources>

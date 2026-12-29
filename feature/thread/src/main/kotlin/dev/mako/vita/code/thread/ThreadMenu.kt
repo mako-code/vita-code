@@ -7,6 +7,8 @@ import dev.mako.vita.code.composer.gitQuickStep
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.ui.Action
 import dev.mako.vita.code.ui.Icons
+import dev.mako.vita.code.ui.chats.switchMenu
+import dev.mako.vita.code.ui.sign.TileShow
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.kit.Fact
 import dev.mako.vita.code.ui.menu.Act
@@ -92,9 +94,13 @@ internal fun ThreadHost.threadMenu(
                 !it.lineage.sideChat && it.deletedAt == null && it.archivedAt == null
         }
     )
+    val current = dev.mako.vita.protocol.threadKey(environmentId, threadId)
     val here = listOfNotNull(
         if (nowHolds(shell, view.currentSteps)) Act(say(R.string.thread_now), doing?.text, Icons.Now) { openNowAfterMenu(from) } else null,
         steps,
+        if (graph.chatChoices.value.any { it.key != current }) Page(say(dev.mako.vita.code.core.R.string.core_switch_chat), icon = Icons.Switcher) {
+            switchMenu(graph.chatChoices.value, current, graph.tiles.look.show == TileShow.Nothing) { navigator.replace(it) }.groups
+        } else null,
         if (hasAgents) Act(say(R.string.thread_agents_2), agentCount, Icons.Agents) { openAgents() } else null,
         picturesAct(),
         requestMap?.takeIf { it.available }?.let { map ->

@@ -28,6 +28,8 @@ import dev.mako.vita.protocol.askedAt
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.homeBoard
 import dev.mako.vita.protocol.homeThreads
+import dev.mako.vita.protocol.ThreadSection
+import dev.mako.vita.protocol.section
 import dev.mako.vita.protocol.status
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.threadKey
@@ -45,7 +47,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
-/** A chat whose agent works or needs the user, as a sign and a few words show it. */
+/** A working, waiting or pinned chat. Only working and waiting chats join the swipe order. */
 @Immutable
 data class LiveChat(
     val environmentId: String, val threadId: String, val title: String, val project: TileProject?, val status: ThreadStatus, val agent: String?,
@@ -53,7 +55,9 @@ data class LiveChat(
     val asks: Int?,
     /** Since when it works or asks. */
     val since: Long?,
+    val machine: String = "",
 ) {
+    val live: Boolean get() = status.asksForUser || status.busy
     val key: String get() = threadKey(environmentId, threadId)
     val needsYou: Boolean get() = asks != null
     val route: Route.Thread get() = Route.Thread(environmentId, threadId, title)
@@ -61,27 +65,44 @@ data class LiveChat(
 
 private class Told(val connection: EnvironmentConnection, val shell: Shell, val link: Link, val config: ServerConfig?)
 
-/** Who needs the user and who works, on every computer, in the order Home has them: whoever asked first stands first. */
+/** One traversal of the Home board for both the switcher and the wave. */
 @OptIn(ExperimentalCoroutinesApi::class)
-fun Environments.liveChats(): Flow<List<LiveChat>> = connections.filterNotNull().flatMapLatest { all ->
+internal fun Environments.chatChoices(): Flow<List<LiveChat>> = connections.filterNotNull().flatMapLatest { all ->
     if (all.isEmpty()) return@flatMapLatest flowOf(emptyList())
     val known = HomeThreads()
     combine(all.map { one -> combine(one.shell, one.link, one.config) { shell, link, config -> Told(one, shell, link, config) } }) { it.toList() }.conflate().map { told ->
         val by = told.associateBy { it.connection.id }
         fun status(thread: HomeThread) = by.getValue(thread.environmentId).link.let { thread.shell.status(it == Link.Online, it == Link.Connecting, thread.child, thread.remoteWorking) }
         val threads = withoutMovedCopies(homeThreads(told.map { HomeMachine(it.connection.id, it.shell.threads, it.config.hiddenTags()) }, known))
-        homeBoard(threads, System.currentTimeMillis(), emptySet(), statusOf = ::status).everyone.mapNotNull { entry ->
-            val status = entry.status
-            // A computer that does not answer says nothing about its agents.
-            if (!status.asksForUser && !status.busy) return@mapNotNull null
-            val shell = entry.thread.shell
-            val from = by.getValue(entry.thread.environmentId)
+        fun choice(thread: HomeThread, status: ThreadStatus): LiveChat {
+            val shell = thread.shell
+            val from = by.getValue(thread.environmentId)
             val agent = if (shell.latestRunId != null) shell.providerInstanceId else shell.modelSelection.instanceId
-            LiveChat(
-                entry.thread.environmentId, shell.id, shell.title, from.shell.projects[shell.projectId]?.tile(entry.thread.environmentId), status,
-                from.config.providers().find { it.instanceId == agent }?.driver ?: agent, asked(status, entry.thread),
-                if (status.asksForUser) entry.thread.askedAt else shell.workingSince,
+            return LiveChat(
+                thread.environmentId, shell.id, shell.title, from.shell.projects[shell.projectId]?.tile(thread.environmentId), status,
+                from.config.providers().find { it.instanceId == agent }?.driver ?: agent, asked(status, thread),
+                when {
+                    status.asksForUser -> thread.askedAt
+                    status.busy -> shell.workingSince
+                    else -> null
+                },
+                from.connection.saved.label,
             )
+        }
+        val now = System.currentTimeMillis()
+        val board = homeBoard(threads, now, emptySet(), statusOf = ::status)
+        buildList {
+            // Preserve the order of the swipe targets, which only include active chats.
+            for (entry in board.everyone) {
+                val status = entry.status
+                if (status.asksForUser || status.busy) add(choice(entry.thread, status))
+            }
+            // The board drops quiet turns, new chats and old completions. Their pins still count.
+            for (thread in threads) {
+                if (thread.shell.pinnedAt == null || thread.shell.section(now, thread.child) != ThreadSection.Pinned) continue
+                val status = status(thread)
+                if (!status.asksForUser && !status.busy) add(choice(thread, status))
+            }
         }
     }
 }.distinctUntilChanged().flowOn(Dispatchers.Default)

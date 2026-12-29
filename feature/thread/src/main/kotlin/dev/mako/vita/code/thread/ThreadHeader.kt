@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +57,7 @@ import dev.mako.vita.code.data.asksForUser
 import dev.mako.vita.code.data.busy
 import dev.mako.vita.code.data.driver
 import dev.mako.vita.code.data.providers
+import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
@@ -64,6 +68,7 @@ import dev.mako.vita.code.ui.TileThread
 import dev.mako.vita.code.ui.chats.LocalChatsBeside
 import dev.mako.vita.code.ui.chats.key
 import dev.mako.vita.code.ui.chats.pushesChat
+import dev.mako.vita.code.ui.chats.switchMenu
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.LocalOrigin
 import dev.mako.vita.code.ui.menu.Menu
@@ -135,10 +140,19 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
     val menus = LocalMenus.current
     val ground = rememberOrigin(26.dp, 12.dp)
     val gallery = rememberOrigin(24.dp, 12.dp)
+    val switcher = rememberOrigin(24.dp, 12.dp)
+    val choices = host.graph.chatChoices.collectAsStateWithLifecycle()
+    val hasOthers by remember(choices, screen.key) { derivedStateOf { choices.value.any { it.key != screen.key } } }
     val sign = remember(project) { project?.tile(host.environmentId) }
     val agent = shell?.let { host.connection.driver(it) } ?: first?.model?.instanceId?.let { own -> host.connection.config.value.providers().find { it.instanceId == own }?.driver ?: own }
     val doing = if (shell == null && first == null) null else TileThread(status, agent, threadKey(host.environmentId, host.threadId))
     val bare = LocalGraph.current.tiles.look.show == TileShow.Nothing
+    fun switch() = switchMenu(choices.value, screen.key, bare) { host.navigator.replace(it) }
+    menus.Follow(switcher, confirmationKey = null) {
+        val rows = choices.value
+        if (!hasOthers) SideEffect { menus.close() }
+        remember(rows, bare, screen.key) { switch() }
+    }
     fun menu(): Menu {
         val tile: (@Composable () -> Unit)? = project?.let { { ThreadTile(sign, doing, 36.dp) } }
         return host.threadMenu(colors, MenuHead(name.ifEmpty { host.machine }, place.takeIf { name.isNotEmpty() }, host.facts(git, colors), tile = tile), shell, git, feed, ground, onFind)
@@ -152,7 +166,7 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
         remember(
             shell?.activeRunId, shell?.runtimeStatus, shell?.latestRunStopRequested, shell?.archivedAt,
             name, place, link, scopes, agents?.running, agents?.parked, agents?.people?.size, earlier, tasks?.runId, tasks?.done, tasks?.steps?.size,
-            host.doing?.text, host.holds,
+            host.doing?.text, host.holds, hasOthers,
         ) { menu() }
     }
     val chats = LocalChatsBeside.current
@@ -165,12 +179,14 @@ internal fun ThreadHeader(host: ThreadHost, screen: Route.Thread, shell: ThreadS
         menus.open(Menu(MenuHead(say(dev.mako.vita.code.core.R.string.core_chat_gallery)), content = { close ->
             HeaderGallery(host, close)
         }), gallery)
-    }, asked?.takeIf { quiet == null }?.let { { onAsked(it) } }, galleryOrigin = gallery, memory = { ContextMeter(now, it) }) { menus.open(menu(), ground) }
+    }, asked?.takeIf { quiet == null }?.let { { onAsked(it) } }, galleryOrigin = gallery,
+        switcher = switcher.takeIf { hasOthers }, onSwitch = { menus.open(switch(), switcher) },
+        memory = { ContextMeter(now, it) }) { menus.open(menu(), ground) }
 }
 
 /** The tile, the name and the line of a chat. All of it goes aside with a finger, and brings the chat beside it. */
 @Composable
-private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boolean, doing: TileThread?, ground: Origin, onBack: (() -> Unit)?, onPictures: () -> Unit, /** Where the line leads by itself. */ onLine: (() -> Unit)? = null, galleryOrigin: Origin? = null, /** How full the agent's memory is, told whether the name leaves it room. */ memory: @Composable (Boolean) -> Unit = {}, onOpen: () -> Unit): Unit = CompositionLocalProvider(LocalOrigin provides ground) {
+private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boolean, doing: TileThread?, ground: Origin, onBack: (() -> Unit)?, onPictures: () -> Unit, /** Where the line leads by itself. */ onLine: (() -> Unit)? = null, galleryOrigin: Origin? = null, switcher: Origin? = null, onSwitch: () -> Unit = {}, /** How full the agent's memory is, told whether the name leaves it room. */ memory: @Composable (Boolean) -> Unit = {}, onOpen: () -> Unit): Unit = CompositionLocalProvider(LocalOrigin provides ground) {
     val chats = LocalChatsBeside.current
     val ahead: @Composable (Route.Thread) -> Unit = { HeadAhead(it) }
     val ways = listOf(1 to R.string.thread_next_chat, -1 to R.string.thread_previous_chat).filter { chats?.beside(it.first) != null }
@@ -180,11 +196,23 @@ private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boole
         val roomy = maxWidth - HeadTaken >= NameRoom * LocalDensity.current.fontScale
         Row(Modifier.fillMaxWidth().tourSpot(TourSpot.Push, LightShape(26.dp, sides = 8.dp)).tourAccess(TourSpot.Push, name = name).pushesChat(chats, ahead).menuOrigin(ground).padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) IconButton(Icons.Back, say(R.string.thread_back), onClick = onBack) else Spacer(Modifier.width(16.dp))
+            val direct = tiled && roomy && switcher != null
+            if (direct) {
+                val label = say(dev.mako.vita.code.core.R.string.core_switch_chat)
+                Box(
+                    Modifier.size(48.dp).menuOrigin(switcher).touchRow(inset = 0.dp, onClick = onSwitch)
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ThreadTile(sign, doing, 34.dp, Modifier.menuPart(OriginPart.Tile), on = Vita.colors.ground)
+                    Icon(Icons.Chevron, Modifier.align(Alignment.BottomEnd).padding(2.dp).background(Vita.colors.ground, CircleShape), size = 16.dp)
+                }
+            }
             Row(
                 Modifier.weight(1f).touchRow(label = say(R.string.thread_details), inset = 0.dp) { onOpen() }.semantics { if (ways.isNotEmpty()) customActions = ways }.heightIn(min = 52.dp).padding(start = 6.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                if (tiled && roomy) ThreadTile(sign, doing, 34.dp, Modifier.menuPart(OriginPart.Tile), on = Vita.colors.ground)
+                if (tiled && roomy && !direct) ThreadTile(sign, doing, 34.dp, Modifier.menuPart(OriginPart.Tile), on = Vita.colors.ground)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(name, Vita.type.row.copy(fontWeight = FontWeight(600)), Modifier.menuPart(OriginPart.Title, weight = FontWeight(600)), maxLines = 1)
                     Box(if (onLine == null) Modifier else Modifier.leads(onLine)) { Sentence(line, Modifier.menuPart(OriginPart.Detail), color = Vita.colors.muted) }
