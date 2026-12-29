@@ -90,6 +90,7 @@ internal enum class Entry(val page: String, val title: Int, val terms: Int, val 
     Archive(SettingsPages.Archive, R.string.settings_page_archive, R.string.settings_terms_archive),
     Projects(SettingsPages.Projects, R.string.settings_page_projects, R.string.settings_terms_projects),
     Hosts(SettingsPages.Hosts, R.string.settings_hosts, R.string.settings_terms_hosts),
+    Worktrees(SettingsPages.Worktrees, R.string.worktrees_page, R.string.worktrees_terms),
     Trackers(SettingsPages.Trackers, R.string.settings_trackers, R.string.settings_terms_trackers),
     Wave(SettingsPages.Wave, R.string.settings_page_wave, R.string.settings_terms_wave),
     Play(SettingsPages.Play, R.string.settings_page_play, R.string.settings_terms_play, old = intArrayOf(CoreR.string.room_achievements, CoreR.string.growth_family_finds, R.string.room_wishes, R.string.room_outfits, R.string.room_name)),

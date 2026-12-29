@@ -68,6 +68,7 @@ object SettingsPages {
     /** With the key of a project behind it, that project. */
     const val Projects = "projects"
     const val Hosts = "code-hosts"
+    const val Worktrees = "worktree-storage"
     const val Trackers = "issue-trackers"
     const val Notifications = "notifications"
 
@@ -208,6 +209,7 @@ internal fun NamedPage(page: String, environmentId: String?, taskDraftId: String
         SettingsPages.Code -> CodePage(onBack)
         SettingsPages.Projects -> ProjectsPage(onBack)
         SettingsPages.Hosts -> HostsPage(onBack)
+        SettingsPages.Worktrees -> WorktreesPage(onBack)
         SettingsPages.Trackers -> TrackersPage(onBack)
         SettingsPages.Notifications -> NoticesPage(onBack)
         SettingsPages.Relay -> RelayPage(null, onBack)

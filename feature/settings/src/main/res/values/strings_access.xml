@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Sharing &amp; access</string>
-    <string name="settings_sharing_terms">pairing,devices,clients,sessions,permissions,sign out,links</string>
+    <string name="settings_sharing_terms">pairing,devices,clients,sessions,permissions,sign out,links,guest,shared conversations,stop sharing</string>
     <string name="settings_sharing_about">Manage devices and pairing links</string>
     <string name="settings_sharing_missing">This phone doesn’t have permission to see who has access.</string>
     <string name="settings_sharing_offline">Reconnect to %1$s to manage access.</string>

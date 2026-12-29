@@ -20,8 +20,9 @@ import kotlinx.serialization.json.JsonObject
 internal fun Graph.settledMac(cleanup: Boolean = false) {
     val connection = studioMac()
     val more = WireJson.parseToJsonElement(
-        """{"environment":{"serverVersion":"0.1.18","capabilities":{"agentFeedback":true,"threadGroups":true,"fastWorktreeCheckout":true,"scheduledTaskThreadModes":true,"oneTimeSchedules":true,"scheduledTaskGateScripts":true,"deleteOldToolCalls":true}},
-        "settings":{"usageLimitSources":{},"textGenerators":{},"defaultRuntimeMode":"full-access","defaultThreadEnvMode":"worktree","responseStreamingMode":"paragraph","enableAgentBrowserAccess":true,"promptSuggestionsEnabled":false,
+        """{"environment":{"serverVersion":"0.1.18","capabilities":{"environmentName":true,"environmentIcon":true,"agentFeedback":true,"threadGroups":true,"fastWorktreeCheckout":true,"scheduledTaskThreadModes":true,"oneTimeSchedules":true,"scheduledTaskGateScripts":true,"deleteOldToolCalls":true,"threadAutoSettlementScope":true}},
+        "settings":{"projectSettingsFolded":true,"projectSettingsOverrides":{},"defaultModelSelection":null,"fallbackModelSelection":null,"threadTitleInstructions":"","addProjectBaseDirectory":"","sidebarAutoSettleKeepPullRequests":false,
+        "usageLimitSources":{},"textGenerators":{},"defaultRuntimeMode":"full-access","defaultThreadEnvMode":"worktree","responseStreamingMode":"paragraph","enableAgentBrowserAccess":true,"promptSuggestionsEnabled":false,
         "autoResumeLimitedThreads":true,"snoozeLimitedThreads":false,"sidebarAutoSettleOnMerge":true,"sidebarAutoSettleAfterDays":14,"newWorktreesStartFromOrigin":true,"worktreeSubmodules":"recursive",
         "branchNamingMode":"static","branchNamePrefix":"sam","defaultAutoPull":true,"removeAgentCreditsOnMerge":false,"keepAwakeWhileAgentsWork":true,"enableProviderUpdateChecks":true,
         "codexMcpToolApprovals":[{"tool":"create_issue","instanceId":"codex","projectId":"p"},{"tool":"search","instanceId":"codex","projectId":"p"}]}}""",
@@ -34,7 +35,7 @@ internal fun Graph.settledMac(cleanup: Boolean = false) {
             capabilities = WireJson.parseToJsonElement("""{"freshContext":true}""").obj()!!,
         ))
         val model = WireJson.parseToJsonElement("""{"instanceId":"codex","model":"small"}""")
-        JsonObject(settled.settings + ("speechPostProcessingModelSelection" to model))
+        JsonObject(settled.settings + ("speechPostProcessingModelSelection" to model) + ("textGenerationModelSelection" to AutomaticText))
     }
     connection.set("_config", connection.config.value!!.copy(settings = settings, capabilities = settled.capabilities, serverVersion = settled.serverVersion))
     prefs[DevicePrefs.readAloud] = ReadAloudSettings(provider = "system")

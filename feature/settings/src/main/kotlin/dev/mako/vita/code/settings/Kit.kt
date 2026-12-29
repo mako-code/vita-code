@@ -515,9 +515,10 @@ internal fun NoMachine(state: ScopeState) {
 /**
  * The part of a page about settings that live on computers. It begins with what a change applies to, says when
  * there is nothing to show, and [content] draws only what is there. A project can have its own values for [keys].
+ * [onReset] gives them up, for a page that has to ask first.
  */
-internal fun LazyListScope.onComputers(state: ScopeState, scope: SettingsScope, keys: Set<String>, content: LazyListScope.() -> Unit) {
-    if (state.machines.isNotEmpty()) item(key = Applies, contentType = "applies") { AppliesTo(state, scope, keys) }
+internal fun LazyListScope.onComputers(state: ScopeState, scope: SettingsScope, keys: Set<String>, onReset: () -> Unit = { scope.reset(keys) }, content: LazyListScope.() -> Unit) {
+    if (state.machines.isNotEmpty()) item(key = Applies, contentType = "applies") { AppliesTo(state, scope, keys, onReset) }
     if (state.targets.isEmpty()) return item(key = "none") { NoMachine(state) }
     val told = state.targets.all { target -> state.selected.find { it.id == target.environmentId }?.granted != null }
     if (told && !state.mayWrite()) item(key = "read-only") { Note(stringResource(R.string.settings_read_only)) }

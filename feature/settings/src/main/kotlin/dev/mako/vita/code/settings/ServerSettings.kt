@@ -91,8 +91,10 @@ private fun List<SettingsTarget>.byComputer(entry: (SettingsTarget) -> JsonEleme
 /** [settings] as they will be once the server has taken [patch]. */
 fun applySettings(settings: JsonObject, patch: JsonObject): JsonObject = JsonObject(
     settings + patch.mapValues { (key, value) ->
+        if (key == WorktreeCleanup) return@mapValues cleanupAfter(settings, value)
         val old = settings[key].obj()
-        if (value is JsonObject && old != null) {
+        // A model is chosen as one. Options of the last one must not stay with the next.
+        if (value is JsonObject && old != null && !key.endsWith("ModelSelection")) {
             JsonObject((old + value).filterValues { key != ProjectOverrides || it !is JsonNull })
         } else {
             value

@@ -96,7 +96,10 @@ fun CodePage(onBack: (() -> Unit)?) {
                 Setting(Spot.Credits, state, scope)
                 BranchNames(state, scope)
             }
-            advanced { Section(state.where()) { Setting(Spot.HostFolders, state, scope) } }
+            advanced { Section(state.where()) {
+                BaseFolderSetting(state, scope)
+                Setting(Spot.HostFolders, state, scope)
+            } }
         }
         section("phone", resources.getString(R.string.audit_phone_group)) {
             OpenRow(stringResource(Spot.Grouping.title), Spot.Grouping.value(state), note = stringResource(R.string.audit_grouping_about)) { open(Spot.Grouping.link, null, it) }

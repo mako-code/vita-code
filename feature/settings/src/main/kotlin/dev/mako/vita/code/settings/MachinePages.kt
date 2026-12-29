@@ -80,6 +80,7 @@ fun ComputersPage(onBack: (() -> Unit)?) {
     val corner = with(LocalDensity.current) { 16.dp.toPx() }
     val account by graph.connect.account.collectAsStateWithLifecycle()
     val connector = rememberLinkedConnector()
+    val updates by remember(graph) { ServerUpdates.of(graph) }.state.collectAsStateWithLifecycle()
     ServerPage(stringResource(R.string.settings_group_machines), onBack) { state, scope ->
         item(key = "database") { DatabaseNotice(state.available.filter { it.config.can("databaseStorage") }) }
         section("computers") {
@@ -87,6 +88,7 @@ fun ComputersPage(onBack: (() -> Unit)?) {
             rememberLinkedElsewhere(state.machines).forEach { LinkedRow(it, connector) }
             OpenRow(stringResource(R.string.settings_add_machine)) { navigator.open(Route.Pair(), it, corner) }
         }
+        serverUpdates(state.machines, updates)
         section("connect") {
             val now = account
             val signIn = when (now) {

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -64,10 +65,12 @@ class MachineUpdates private constructor(private val graph: Graph) {
 
     private class Accepted(val version: String, val updateId: String?)
 
-    fun start(connection: EnvironmentConnection, version: String, outdated: Boolean) {
-        if (_states.value[connection.id]?.running == true) return
+    /** False when an update already runs there. Then nothing new begins. */
+    fun start(connection: EnvironmentConnection, version: String, outdated: Boolean): Boolean {
+        // In one step, since one computer and all of them can be updated from different places at once.
+        val before = _states.getAndUpdate { if (it[connection.id]?.running == true) it else it + (connection.id to UpdateState.Downloading) }
+        if (before[connection.id]?.running == true) return false
         fun show(state: UpdateState) = _states.update { it + (connection.id to state) }
-        show(UpdateState.Downloading)
         graph.scope.launch {
             try {
                 show(UpdateState.Done(if (outdated) updateOutdated(connection, version, ::show) else update(connection, version, ::show)))
@@ -79,6 +82,7 @@ class MachineUpdates private constructor(private val graph: Graph) {
                 show(UpdateState.Failed(error.message, version))
             }
         }
+        return true
     }
 
     private suspend fun update(connection: EnvironmentConnection, version: String, show: (UpdateState) -> Unit): String {

@@ -228,12 +228,13 @@ class SettingsScope private constructor(private val graph: Graph) {
     private fun currentSettings(connection: EnvironmentConnection): JsonObject =
         ahead.value[connection.id].orEmpty().fold(connection.config.value.settings(), ::applySettings)
 
-    /** Gives up the selected project's own values for [keys]. */
-    fun reset(keys: Set<String>) {
+    /** Gives up the selected project's own values for [keys]. False when that can't be done now. */
+    fun reset(keys: Set<String>): Boolean {
         val state = state.value
         // A change still on its way would bring the project's values straight back.
-        if (!state.mayWrite() || synchronized(queue) { sending }) return
+        if (!state.mayWrite() || synchronized(queue) { sending }) return false
         graph.scope.launch { send(planSettingsReset(state.targets, keys)) }
+        return true
     }
 
     /** Sends [patch] to one computer, for lists that show every computer's own value. */

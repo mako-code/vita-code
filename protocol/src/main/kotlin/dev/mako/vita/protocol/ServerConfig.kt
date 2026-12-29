@@ -46,6 +46,8 @@ data class ServerModel(
     val aliases: List<String> = emptyList(),
     /** Null when the provider says nothing about options. */
     val options: List<OptionDescriptor>? = null,
+    /** False for one that runs in threads but can't write titles and other short texts. */
+    val writesText: Boolean = true,
 )
 
 /** A coding agent's account on a server, with what it offers. */
@@ -138,6 +140,9 @@ data class ServerPolicy(val organization: String?, val supportUrl: String?, val 
 /** The last time the server stood still for long. */
 data class ServerStall(val durationMs: Long, val load: Double?, val cores: Long)
 
+/** A version of T3 Code this server won't install until it restarts, and why in its own words. */
+data class UpdateRefusal(val targetVersion: String, val reason: String)
+
 /**
  * What the app uses of a server's configuration. It is read once, and what the server sent is let go: as JSON it is
  * several megabytes for one computer. Take the part you need rather than the whole, since a part that did not change
@@ -163,6 +168,7 @@ data class ServerConfig(
     val secretRequestReferences: Boolean = false,
     /** Null on old hosts that advertised this only in the environment descriptor. */
     val pastedSecretReferences: Boolean? = null,
+    val refusedUpdates: List<UpdateRefusal> = emptyList(),
 ) {
     /** What usage and limits are read from. */
     val limits: LimitFacts get() = LimitFacts(providers, hubs)
@@ -237,6 +243,7 @@ data class ServerConfig(
                 hubs = if ("usageLimitSources" in sent) known.same(hubs(sent["usageLimitSources"])) else before?.hubs.orEmpty(),
                 stall = sent["lastEventLoopStall"].obj()?.let { ServerStall(it["durationMs"].long() ?: 0, (it["loadAverage"] as? JsonPrimitive)?.doubleOrNull, it["cpuCount"].long() ?: 1) },
                 profiles = profiles,
+                refusedUpdates = refusals(sent["refusedUpdates"]),
             ).let { if (it == before) before else it }
         }
     }
@@ -260,6 +267,7 @@ fun applyConfigEvent(current: ServerConfig?, event: JsonObject): ServerConfig? {
         "discoveryUpdated" -> current.copy(
             editors = if ("availableEditors" in payload) payload["availableEditors"].strings().orEmpty() else current.editors,
             endpoints = if ("directEndpoints" in payload) endpoints(payload["directEndpoints"]) else current.endpoints,
+            refusedUpdates = if ("refusedUpdates" in payload) refusals(payload["refusedUpdates"]) else current.refusedUpdates,
         )
         else -> current
     }.let { if (it == current) current else it }
@@ -385,6 +393,7 @@ private class KnownParts(private val before: ServerConfig?) {
                 slug, row["name"].str() ?: slug, row["shortName"].str(), row["subProvider"].str(), row["isDefault"].bool() == true, row["isLegacy"].bool() == true, row["isCustom"].bool() == true,
                 row["supportsAudioInput"].bool() == true, row["aliases"].strings().orEmpty(),
                 options = abilities?.let { profiles[it["optionProfileId"].str()] ?: same(options(it["optionDescriptors"])) },
+                writesText = row["supportsTextGeneration"].bool() != false,
             ))
         }.once("models") { it.slug })
     }
@@ -394,6 +403,8 @@ private val Nothing = JsonObject(emptyMap())
 internal val reasoningIds = setOf("reasoningEffort", "effort", "reasoning", "variant", "reasoning_effort", "thinking_level", "thought_level", "thinking")
 
 private inline fun <T : Any> rows(sent: JsonElement?, read: (JsonObject) -> T?): List<T> = sent.arr().orEmpty().mapNotNull { row -> row.obj()?.let(read) }
+
+private fun refusals(sent: JsonElement?): List<UpdateRefusal> = rows(sent) { UpdateRefusal(it["targetVersion"].str() ?: return@rows null, it["reason"].str() ?: return@rows null) }
 
 private fun JsonElement?.strings(): List<String>? = arr()?.mapNotNull { it.str() }
 

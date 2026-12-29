@@ -49,7 +49,7 @@ private val Days = 1..90
 
 fun change(key: String, value: JsonElement) = JsonObject(mapOf(key to value))
 
-private val AgentKeys = setOf("defaultThreadEnvMode", "defaultRuntimeMode", "responseStreamingMode", "enableAgentBrowserAccess", "newWorktreesStartFromOrigin", "worktreeSubmodules")
+private val AgentKeys = setOf("defaultThreadEnvMode", "defaultRuntimeMode", "responseStreamingMode", "enableAgentBrowserAccess", "newWorktreesStartFromOrigin", "worktreeSubmodules", ModelSetting.Default.key, ModelSetting.Text.key, TitleInstructionsKey)
 
 /** Who works for the user, what they may do and where, and what happens when a limit is reached. */
 @Composable
@@ -74,10 +74,16 @@ fun AgentsPage(onBack: (() -> Unit)?) {
                 val approvals = toolApprovals(state)
                 if (approvals.isNotEmpty()) ToolApprovals(approvals, state, scope)
             }
+            if (state.know(ModelSetting.Default.key) || state.know(ModelSetting.Fallback.key)) section("models", resources.getString(R.string.settings_models)) {
+                ModelSettingRow(ModelSetting.Default, state, scope)
+                ModelSettingRow(ModelSetting.Fallback, state, scope)
+            }
             section("more", resources.getString(R.string.setup_agents_runs)) {
                 Setting(Spot.Workspace, state, scope)
                 Setting(Spot.FromRemote, state, scope)
+                OpenRow(stringResource(R.string.worktrees_page), note = stringResource(R.string.worktrees_about)) { open(SettingsPages.Worktrees, null, it) }
             }
+            if (state.offersTitles()) section("titles", resources.getString(R.string.settings_default_titles_group)) { TitleSettings(state, scope) }
             if (!state.projectSelected) section("limits", resources.getString(R.string.settings_limit_reached)) {
                 Setting(Spot.AutoResume, state, scope)
                 Setting(Spot.SnoozeLimited, state, scope)
@@ -102,7 +108,7 @@ fun runtimeChoices(policies: List<ManagedPolicy>, text: Resources): List<Choice<
     Choice(one.mode, one.label, one.detail, limit)
 }
 
-internal val SettleKeys = setOf("sidebarAutoSettleOnMerge", "sidebarAutoSettleAfterDays")
+internal val SettleKeys = setOf("sidebarAutoSettleOnMerge", "sidebarAutoSettleAfterDays", KeepPullsKey)
 
 /** When threads are put aside by themselves. Where computers differ it says how, before one of them can be made the rule. */
 @Composable
@@ -140,6 +146,7 @@ internal fun AutoSettle(state: ScopeState, scope: SettingsScope) {
             describe = { say(it) }, onType = { dragged = it.roundToInt().coerceIn(Days) },
         ) { dragged = Days.first + it }
     }
+    KeepPullsRow(state, scope)
     val (different, patch) = remember(state) { autoSettleDifferences(state.targets) }
     Reveal(different.isNotEmpty()) {
         val first = state.targets.firstOrNull() ?: return@Reveal

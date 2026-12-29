@@ -104,7 +104,7 @@ internal fun rememberSharingTarget(host: Machine): SharingTarget {
     val session = remember(connection, account, kind, machine.ready, machine.granted, route) {
         if (machine.ready && machine.granted != null) connection.sharingSession() else null
     }
-    val target = remember(session, machine.label, machine.link, machine.granted, monitor, check) {
+    val target = remember(session, machine.label, machine.link, machine.granted, machine.config?.capabilities, monitor, check) {
         SharingTarget(machine, monitor, session, check)
     }
     if (visible && machine.ready && machine.maySeeAccess()) LaunchedEffect(owner, monitor, monitor.generation) {
@@ -237,6 +237,7 @@ internal fun SharedAccess(title: String, scope: SettingsScope, state: ScopeState
     val selected = state.machines.filter { state.selectedIds == null || it.id in state.selectedIds.orEmpty() }
     val targets = selected.map { machine -> key(machine.connection) { rememberSharingTarget(machine) } }
     val sharing = rememberSharing(targets)
+    val shared = rememberShared(targets)
     SettingPage(title, onBack) {
         if (state.machines.isEmpty()) item { NoMachine(state) }
         if (state.available.size > 1 || state.selectedIds != null) section("scope") {
@@ -247,6 +248,7 @@ internal fun SharedAccess(title: String, scope: SettingsScope, state: ScopeState
         }
         if (targets.isEmpty() && state.machines.isNotEmpty()) item { Note(stringResource(R.string.settings_scope_no_machine_title)) }
         sharingControls(sharing)
+        sharedConversations(shared, several = state.machines.size > 1)
         if (targets.isNotEmpty()) section("computers", resources.getString(R.string.settings_group_machines)) {
             targets.forEach { target ->
                 val machine = target.machine

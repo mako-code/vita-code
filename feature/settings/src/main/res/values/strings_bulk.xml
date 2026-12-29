@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Update T3 Code on all computers</string>
+    <string name="bulk_progress">%1$d of %2$d finished</string>
+    <string name="bulk_none">There is nothing to update now.</string>
+    <string name="bulk_left_out">Not included</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Update %1$d computer</item>
+        <item quantity="other">Update %1$d computers</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Update T3 Code on %1$d computer?</item>
+        <item quantity="other">Update T3 Code on %1$d computers?</item>
+    </plurals>
+    <string name="bulk_ask_detail">This restarts T3 Code on %1$s, which can interrupt running threads.</string>
+    <string name="bulk_goes_on">You can close this sheet. Keep the app open until the updates finish.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">%1$d computer was updated.</item>
+        <item quantity="other">%1$d computers were updated.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%1$d computer wasn’t updated.</item>
+        <item quantity="other">%1$d computers weren’t updated.</item>
+    </plurals>
+    <string name="bulk_skipped">Skipped</string>
+    <string name="bulk_away">Not connected.</string>
+    <string name="bulk_loading">Its version isn’t known yet.</string>
+    <string name="bulk_too_old">Too old for this app. Update it on its own page.</string>
+    <string name="bulk_unsure">What this phone may do there isn’t confirmed yet.</string>
+    <string name="bulk_busy">Already updating.</string>
+    <string name="bulk_stable_only">%1$s only allows stable versions.</string>
+    <string name="bulk_refused">This computer refuses this version.</string>
+    <string name="bulk_changed">This computer was removed or paired again.</string>
+</resources>
