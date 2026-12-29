@@ -159,6 +159,8 @@ class GalleryNavigationKeysTest {
             assertEquals(Route.Onboarding, outer.front)
             guarded()
             Hand(this).tap(Offset(500f, 740f)) // Skip the film.
+            // The unmerged tree contains the buttons throughout the opening animation.
+            until("the welcome actions are available") { hears(word(R.string.first_look)) }
             tap(word(R.string.first_look), wait = 900)
             until("the sample") { hears(word(R.string.first_leave)) && hears(word(R.string.first_examples)) }
             assertTrue(outer.front is Route.Examples)
