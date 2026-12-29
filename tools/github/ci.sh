@@ -2,12 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# Four workers need a standard public runner: 4 CPUs and 16 GB. Smaller machines keep two,
-# as do systems that do not report their memory here, such as macOS.
+# Four workers need a standard public runner: 4 CPUs and 16 GB. A computer with 8 CPUs and
+# 24 GB gets a fifth, so four test processes can run. Smaller or unknown machines keep two.
 workers=2
-pages=$(getconf _PHYS_PAGES 2>/dev/null) || pages=0
-memory=$((pages * $(getconf PAGE_SIZE)))
-if (($(getconf _NPROCESSORS_ONLN) >= 4 && memory >= 14000000000)); then workers=4; fi
+if pages=$(getconf _PHYS_PAGES 2>/dev/null); then
+  memory=$((pages * $(getconf PAGE_SIZE)))
+else
+  # macOS reports bytes instead of pages.
+  memory=$(sysctl -n hw.memsize 2>/dev/null) || memory=0
+fi
+cpus=$(getconf _NPROCESSORS_ONLN)
+if ((cpus >= 4 && memory >= 14000000000)); then workers=4; fi
+if ((cpus >= 8 && memory >= 24000000000)); then workers=5; fi
 
 # Back off on a cold runner only while Maven Central keeps returning 429. Never retry a failing test.
 with_maven_retry() (
@@ -29,7 +35,7 @@ with_maven_retry() (
 )
 
 gradle() {
-  with_maven_retry ./gradlew "--max-workers=$workers" -I tools/github/ci.gradle "$@"
+  with_maven_retry ./gradlew "--max-workers=$workers" -I tools/github/ci.gradle -PverifyTests "$@"
 }
 
 if [[ $# != 1 ]]; then echo "Usage: $0 job" >&2; exit 2; fi

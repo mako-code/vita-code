@@ -11,7 +11,7 @@ const full = jobsFor('schedule')
 const changes = jobsFor('push').filter(job => job !== 'tools')
 
 // Run the real script in an empty checkout with a controllable Gradle stub.
-function run(t, job, { cpus = 4, memory = 16e9, exit = 0, script = '' } = {}) {
+function run(t, job, { cpus = 4, memory = 16e9, mac = false, exit = 0, script = '' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'ci-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   mkdirSync(join(dir, 'tools/github'), { recursive: true })
@@ -32,10 +32,13 @@ exit 2
   writeFileSync(join(dir, 'bin/getconf'), `#!/bin/sh
 case "$1" in
   _NPROCESSORS_ONLN) echo ${cpus} ;;
-  _PHYS_PAGES) ${memory ? 'echo ' + Math.floor(memory / 4096) : 'exit 1'} ;;
+  _PHYS_PAGES) ${memory && !mac ? 'echo ' + Math.floor(memory / 4096) : 'exit 1'} ;;
   PAGE_SIZE) echo 4096 ;;
   *) exit 1 ;;
 esac
+`, { mode: 0o755 })
+  writeFileSync(join(dir, 'bin/sysctl'), `#!/bin/sh
+[ "$*" = '-n hw.memsize' ] && ${mac ? 'echo ' + memory : 'exit 1'}
 `, { mode: 0o755 })
   const result = spawnSync(join(dir, 'tools/github/ci.sh'), [job], {
     encoding: 'utf8', env: {
@@ -79,6 +82,8 @@ test('every module with unit tests runs, and a shard reaches Gradle unchanged', 
     assert.deepEqual(args.filter(arg => arg.startsWith('-PtestShard')),
       job.includes('-') ? ['-PtestShard=' + job.split('-')[1]] : [], job)
     for (const arg of args) if (/:test(DebugUnitTest)?$/.test(arg)) tasks.add(arg)
+    // Gradle then compares the JUnit reports with the compiled tests.
+    assert.ok(args.includes('-PverifyTests'), job)
     // Only the core module is split by package. A filter elsewhere would drop tests.
     assert.ok(!args.includes('--tests'), job)
     const filters = args.filter(arg => arg.startsWith('-PcoreSuite='))
@@ -104,11 +109,17 @@ test('core tests all belong to one of the two filtered suites', () => {
 test('workers follow the CPUs and memory of the runner', t => {
   const workers = options => run(t, 'home', options).args[0]
   assert.equal(workers({ cpus: 4, memory: 16e9 }), '--max-workers=4')
-  assert.equal(workers({ cpus: 64, memory: 256e9 }), '--max-workers=4')
+  assert.equal(workers({ cpus: 64, memory: 256e9 }), '--max-workers=5')
+  assert.equal(workers({ cpus: 8, memory: 16e9 }), '--max-workers=4')
+  assert.equal(workers({ cpus: 4, memory: 32e9 }), '--max-workers=4')
   assert.equal(workers({ cpus: 2, memory: 8e9 }), '--max-workers=2')
   assert.equal(workers({ cpus: 4, memory: 8e9 }), '--max-workers=2')
   assert.equal(workers({ cpus: 2, memory: 16e9 }), '--max-workers=2')
-  // macOS does not report its physical pages.
+  // macOS reports bytes through sysctl instead of physical pages.
+  assert.equal(workers({ cpus: 12, memory: 34359738368, mac: true }), '--max-workers=5')
+  assert.equal(workers({ cpus: 8, memory: 17179869184, mac: true }), '--max-workers=4')
+  assert.equal(workers({ cpus: 8, memory: 8589934592, mac: true }), '--max-workers=2')
+  // Nothing is assumed about a machine that reports neither.
   assert.equal(workers({ cpus: 12, memory: 0 }), '--max-workers=2')
 })
 
