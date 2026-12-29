@@ -42,6 +42,8 @@ import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.data.pairing
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.Scope
@@ -122,6 +124,8 @@ fun ScheduledTasksPage(environmentId: String?, onBack: (() -> Unit)?) {
 private fun LazyListScope.machineTasks(machine: Machine, state: ScopeState, resources: Resources) = item(key = "tasks:${machine.id}", contentType = "tasks") {
     val open = openSettings()
     var retry by remember(machine.connection) { mutableIntStateOf(0) }
+    val drafts by LocalGraph.current.scheduledDrafts.all.collectAsStateWithLifecycle()
+    val waiting = drafts.orEmpty().filter { it.pairing == machine.connection.saved.pairing }
     val answer = rememberTasks(machine, retry)
     val projects = if (state.projectSelected) state.targets.filter { it.environmentId == machine.id }.mapNotNull { it.projectId }.toSet() else null
     val list = answer?.getOrNull()
@@ -132,6 +136,11 @@ private fun LazyListScope.machineTasks(machine: Machine, state: ScopeState, reso
     }
     Column(Modifier.padding(bottom = 12.dp)) {
         Rows(title = machine.label.takeIf { state.available.size > 1 }) {
+            waiting.forEach { draft ->
+                OpenRow(stringResource(R.string.settings_task_continue_draft), draft.title.ifBlank { stringResource(R.string.settings_task_new) }) {
+                    open("${SettingsPages.Tasks}/draft/${draft.commandId}", machine.id, null)
+                }
+            }
             when {
                 answer == null -> LoadingRows(3)
                 answer.isFailure -> TaskLoadFailure { retry++ }

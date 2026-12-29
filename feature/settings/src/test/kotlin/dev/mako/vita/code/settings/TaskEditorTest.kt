@@ -13,6 +13,10 @@ import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.Shell
 import kotlinx.serialization.json.JsonObject
+import dev.mako.vita.code.data.pairing
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -117,6 +121,30 @@ class TaskEditorTest {
                 assertEquals("Check tonight", typed("Name"))
                 assertTrue(heard("scheduledTasks.upsert").isEmpty() && other.asked("scheduledTasks.upsert").isEmpty())
             }
+        }
+    }
+
+    @Test fun `a local draft requires a new destination and explicit discard removes only this draft`() {
+        val edited = TaskDraft(
+            title = "Test the build", prompt = "Review ".repeat(300), runtimeMode = "approval-required",
+            schedule = TaskSchedule(TaskWhen.Interval, minutes = "73"), projectId = "previous",
+        )
+        stage = ToolStage("/${SettingsPages.Tasks}/draft/id", tool, more = {
+            runBlocking { scheduledDrafts.all.filterNotNull().first() }
+            val key = environments.connections.value!!.single().saved.pairing
+            scheduledDrafts.keep(edited.local(key, "id"))
+            scheduledDrafts.keep(edited.copy(title = "Other draft").local(key, "second"))
+        })
+        with(stage) {
+            assertEquals(edited.title, typed("Name"))
+            assertEquals(edited.prompt, typed(prompt))
+            assertTrue(says("Choose a project on this computer"))
+            assertTrue(heard("scheduledTasks.upsert").isEmpty())
+            page.back()
+            assertTrue(says("Discard"))
+            touch("Discard")
+            assertEquals(listOf("second"), page.graph.scheduledDrafts.all.value!!.map { it.commandId })
+            assertTrue(heard("scheduledTasks.upsert").isEmpty())
         }
     }
 

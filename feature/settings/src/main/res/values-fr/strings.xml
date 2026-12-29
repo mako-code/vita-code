@@ -991,6 +991,10 @@
     <string name="settings_task_incomplete">Ajoutez un nom, un prompt, un projet, un modèle et une heure. Un autre checkout nécessite aussi son chemin.</string>
     <string name="settings_task_project_gone">Choisissez un projet sur cet ordinateur.</string>
     <string name="settings_task_review_access">Choisissez ce que l’agent peut faire sur cet ordinateur.</string>
+    <string name="settings_task_continue_draft">Reprendre le brouillon</string>
+    <string name="settings_task_draft_missing">Ce brouillon n’est plus disponible pour cet ordinateur.</string>
+    <string name="settings_task_discard_local">Le brouillon sera supprimé de ce téléphone.</string>
+    <string name="settings_task_review_webhook">Vérifiez les filtres et le traitement des requêtes répétées. Les brouillons ne conservent pas les réglages du webhook.</string>
     <string name="settings_task_bad_interval">Saisissez au moins 1 minute.</string>
     <string name="settings_task_bad_age">L’âge est un nombre entier de minutes de 1 à %1$d, ou vide.</string>
     <string name="settings_task_bad_filter">La condition %1$d nécessite un chemin sous body, headers ou query, et une valeur.</string>

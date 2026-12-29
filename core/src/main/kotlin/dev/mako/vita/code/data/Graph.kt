@@ -79,7 +79,9 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val assets = Assets(environments)
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
     val asked = AskedCards(prefs)
-    val marks = MarkExcerpts(prefs) { pairing -> environments.connections.value.orEmpty().any { it.saved.pairing == pairing } }
+    private fun paired(key: String) = environments.connections.value.orEmpty().any { it.saved.pairing == key }
+    val marks = MarkExcerpts(prefs, ::paired)
+    val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
     val limits = LimitReadings(File(context.filesDir, "limits.json"))
     val voice = VoiceChoice(vault, prefs)
@@ -102,7 +104,10 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
         scope.launch {
             // Also what the app had no time to clear away before it ended, and what an earlier pairing with the same computer left.
             combine(environments.connections, environments.whole) { all, whole -> all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing } }
-                .filterNotNull().distinctUntilChanged().collect { marks.retain(it) }
+                .filterNotNull().distinctUntilChanged().collect { paired ->
+                    marks.retain(paired)
+                    scheduledDrafts.retain(paired)
+                }
         }
         limits.follow(environments, scope)
     }

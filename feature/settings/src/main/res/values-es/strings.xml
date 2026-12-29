@@ -991,6 +991,10 @@
     <string name="settings_task_incomplete">Añade un nombre, un prompt, un proyecto, un modelo y una hora. Otro checkout también necesita su ruta.</string>
     <string name="settings_task_project_gone">Elige un proyecto de este equipo.</string>
     <string name="settings_task_review_access">Elige qué puede hacer el agente en este equipo.</string>
+    <string name="settings_task_continue_draft">Continuar borrador</string>
+    <string name="settings_task_draft_missing">Este borrador ya no está disponible para este equipo.</string>
+    <string name="settings_task_discard_local">Se eliminará el borrador de este teléfono.</string>
+    <string name="settings_task_review_webhook">Revisa los filtros y cómo se gestionan las solicitudes repetidas. Los borradores no guardan los ajustes del webhook.</string>
     <string name="settings_task_bad_interval">Introduce al menos 1 minuto.</string>
     <string name="settings_task_bad_age">La antigüedad son minutos enteros de 1 a %1$d, o vacía.</string>
     <string name="settings_task_bad_filter">La condición %1$d necesita una ruta dentro de body, headers o query, y un valor.</string>

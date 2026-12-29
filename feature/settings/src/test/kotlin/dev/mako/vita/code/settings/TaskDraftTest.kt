@@ -44,6 +44,12 @@ class TaskDraftTest {
         assertEquals(task.prompt, moved.prompt)
         assertNull(moved.projectId)
         assertNull(moved.model)
+        val restored = task.local("machine/pair", "retry").reopen()
+        assertEquals(moved, restored)
+        val later = Instant.parse("2032-03-04T05:57:00Z")
+        val timed = moved.copy(schedule = TaskSchedule(TaskWhen.Once, "05:57", setOf(4), later, "33"))
+        assertEquals(timed, timed.local("a", "retry").reopen())
+        assertNull(timed.local("a", "retry").copy(kind = "unsupported").reopen())
         assertThrows(TaskProblemException::class.java) { request(moved) }
     }
 

@@ -49,6 +49,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.Modifier
@@ -108,7 +112,7 @@ import java.util.UUID
 private const val WebhookPrompt = "Handle this webhook:\n{{body}}"
 private val Machine.modeCeiling: String? get() = policy?.limits?.get("maxRuntimeMode").str()
 
-/** Creates or changes a scheduled task. [path] is `new`, `new/<template>` or `edit/<task id>`. */
+/** Creates, resumes or changes a task. [path] is `new`, `new/<template>`, `draft/<command id>` or `edit/<task id>`. */
 @Composable
 fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) {
     val scope = rememberSettingsScope()
@@ -116,7 +120,14 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     val open = openSettings()
     val leave: () -> Unit = onBack ?: { open(SettingsPages.Tasks, null, null) }
     val editing = path.startsWith("edit/")
-    var place by remember(path, environmentId) { mutableStateOf(environmentId) }
+    val local = LocalGraph.current.scheduledDrafts
+    val loaded by produceState(editing || local.all.value != null, local, editing) {
+        if (!value) {
+            local.all.filterNotNull().first()
+            value = true
+        }
+    }
+    var place by rememberSaveable(path, environmentId) { mutableStateOf(environmentId) }
     var transfer by remember(path, environmentId) { mutableStateOf<Pair<String, TaskDraft>?>(null) }
     // It stays while the connection is lost, with everything in it.
     val machine = when {
@@ -135,13 +146,16 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     var opened by remember { mutableStateOf<JsonObject?>(null) }
     LaunchedEffect(list) { if (editing && opened == null) opened = list?.getOrNull()?.tasks?.find { it["id"].str() == id } }
     // The answer can be lost although the task is there. Under the same id another try changes that one.
-    val commandId = rememberSaveable(path) { UUID.randomUUID().toString() }
+    val resuming = path.startsWith("draft/")
+    val commandId = rememberSaveable(path, environmentId) {
+        if (resuming) path.removePrefix("draft/") else UUID.randomUUID().toString()
+    }
     val title = stringResource(if (editing) R.string.settings_task_edit else R.string.settings_task_new)
-    if (machine == null || !begun[0] || (editing && opened == null)) {
+    if (!loaded || machine == null || !begun[0] || (editing && opened == null)) {
         SettingPage(title, leave) {
             item {
                 when {
-                    state.pending || (machine?.ready == true && list == null) -> Rows { LoadingRows(5) }
+                    !loaded || state.pending || (machine?.ready == true && list == null) -> Rows { LoadingRows(5) }
                     machine?.ready != true -> Empty(stringResource(R.string.settings_usage_offline), stringResource(R.string.settings_task_offline))
                     list?.isFailure == true -> Rows { TaskLoadFailure { retry++ } }
                     else -> Empty(stringResource(R.string.settings_task_gone_title), stringResource(R.string.settings_task_gone))
@@ -152,9 +166,18 @@ fun TaskEditorPage(path: String, environmentId: String?, onBack: (() -> Unit)?) 
     }
     val template = TaskTemplate.entries.find { path == "new/${it.id}" }
     androidx.compose.runtime.key(machine.connection, path) {
-        val fields = transfer?.takeIf { it.first == machine.connection.saved.pairing }?.second
-        TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, fields, { destination, portable ->
-            transfer = destination.connection.saved.pairing to portable
+        val pairing = machine.connection.saved.pairing
+        // Read once. New edits go into the form, never back from a delayed disk write.
+        val fields = remember(commandId, pairing) {
+            transfer?.takeIf { it.first == pairing }?.second
+                ?: local.all.value?.firstOrNull { it.commandId == commandId && it.pairing == pairing }?.reopen()
+        }
+        if (resuming && fields == null) {
+            SettingPage(title, leave) { item { Empty(title, stringResource(R.string.settings_task_draft_missing)) } }
+        } else TaskForm(title, machine, state, opened, list?.getOrNull(), template, commandId, fields, { destination, portable ->
+            val owner = destination.connection.saved.pairing
+            local.keep(portable.portable(destination.modeCeiling).local(owner, commandId))
+            transfer = owner to portable
             place = destination.id
         }, leave)
     }
@@ -230,7 +253,32 @@ private fun TaskForm(
     val denied = machine.policy?.takeIf { it.limits["webhookTasks"].bool() == false }?.organization
     val operates = machine.may(Scope.OrchestrationOperate)
 
-    val ways = rememberWays(draft != first, saving, leave)
+    val local = graph.scheduledDrafts
+    val pairing = machine.connection.saved.pairing
+    var attempted by remember { mutableStateOf(false) }
+    val changed = draft != first || transfer != null || attempted
+    var closed by remember { mutableStateOf(false) }
+    if (task == null) {
+        val fields = remember(draft, changed, permission) {
+            if (changed) draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId) else null
+        }
+        SideEffect {
+            if (!closed) {
+                if (fields == null) local.remove(pairing, commandId) else local.keep(fields)
+            }
+        }
+        LifecycleStartEffect(local, commandId) {
+            onStopOrDispose { local.finishWriting() }
+        }
+    }
+    fun clear() {
+        closed = true
+        if (task == null) local.remove(pairing, commandId)
+    }
+    val ways = rememberWays(
+        changed, saving, leave, onDiscard = ::clear,
+        discardDetail = if (task == null) stringResource(R.string.settings_task_discard_local) else null,
+    )
 
     fun save() {
         // Whoever still types a time or a number is done with it, and what was typed counts.
@@ -254,8 +302,15 @@ private fun TaskForm(
             return
         }
         saving = true
+        if (task == null) {
+            // A template can be submitted without typing. Keep the ID even in that case.
+            attempted = true
+            local.keep(draft.copy(runtimeMode = permission.orEmpty()).local(pairing, commandId))
+        }
         work.launch {
+            if (task == null) local.flush()
             attempt { machine.connection.call("scheduledTasks.upsert", request) }.onSuccess {
+                clear()
                 Haptics.commit(view)
                 saving = false
                 ways.done()
@@ -378,6 +433,7 @@ private fun TaskForm(
             }
         }
         if (draft.schedule.kind == TaskWhen.Webhook) section("webhook", resources.getString(R.string.settings_task_requests), resources.getString(R.string.settings_task_prompt_values)) {
+            if (transfer?.schedule?.kind == TaskWhen.Webhook) Explain(stringResource(R.string.settings_task_review_webhook))
             Webhook(machine, live, draft.schedule) { draft = draft.copy(schedule = it) }
         }
         if (gates && draft.schedule.kind != TaskWhen.Webhook) section("gate", note = resources.getString(R.string.settings_task_gate_note)) {

@@ -980,6 +980,10 @@
     <string name="settings_task_incomplete">Lägg till ett namn, en prompt, ett projekt, en modell och en tid. En annan utcheckning behöver också sin sökväg.</string>
     <string name="settings_task_project_gone">Välj ett projekt på den här datorn.</string>
     <string name="settings_task_review_access">Välj vad agenten får göra på den här datorn.</string>
+    <string name="settings_task_continue_draft">Fortsätt med utkast</string>
+    <string name="settings_task_draft_missing">Utkastet är inte längre tillgängligt för den här datorn.</string>
+    <string name="settings_task_discard_local">Utkastet tas bort från den här telefonen.</string>
+    <string name="settings_task_review_webhook">Kontrollera filtren och hur upprepade förfrågningar hanteras. Webhook-inställningar sparas inte i utkast.</string>
     <string name="settings_task_bad_interval">Ange minst 1 minut.</string>
     <string name="settings_task_bad_age">Åldern ska vara hela minuter från 1 till %1$d, eller tom.</string>
     <string name="settings_task_bad_filter">Villkor %1$d behöver en sökväg under body, headers eller query, och ett värde.</string>

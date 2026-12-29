@@ -969,6 +969,10 @@
     <string name="settings_task_incomplete">이름, 프롬프트, 프로젝트, 모델, 시간을 추가하세요. 다른 체크아웃을 사용하려면 경로도 필요합니다.</string>
     <string name="settings_task_project_gone">이 컴퓨터의 프로젝트를 선택하세요.</string>
     <string name="settings_task_review_access">이 컴퓨터에서 에이전트가 할 수 있는 작업을 선택하세요.</string>
+    <string name="settings_task_continue_draft">초안 이어 쓰기</string>
+    <string name="settings_task_draft_missing">이 컴퓨터에서는 더 이상 이 초안을 열 수 없어요.</string>
+    <string name="settings_task_discard_local">이 휴대전화에서 초안이 삭제됩니다.</string>
+    <string name="settings_task_review_webhook">필터와 중복 요청 처리 방식을 확인하세요. 웹훅 설정은 초안에 저장되지 않아요.</string>
     <string name="settings_task_bad_interval">1분 이상을 입력하세요.</string>
     <string name="settings_task_bad_age">최대 경과 시간은 1~%1$d분의 정수로 입력하거나 비워 두세요.</string>
     <string name="settings_task_bad_filter">조건 %1$d에는 body, headers 또는 query 아래의 경로와 값이 필요합니다.</string>

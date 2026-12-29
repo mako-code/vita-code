@@ -969,6 +969,10 @@
     <string name="settings_task_incomplete">名前、プロンプト、プロジェクト、モデル、時刻を追加してください。別のチェックアウトを使う場合はパスも必要です。</string>
     <string name="settings_task_project_gone">このコンピューターのプロジェクトを選択してください。</string>
     <string name="settings_task_review_access">このコンピュータでエージェントに許可する操作を選んでください。</string>
+    <string name="settings_task_continue_draft">下書きを再開</string>
+    <string name="settings_task_draft_missing">このコンピュータではこの下書きを利用できなくなりました。</string>
+    <string name="settings_task_discard_local">このスマートフォンから下書きが削除されます。</string>
+    <string name="settings_task_review_webhook">フィルタと重複リクエストの処理を確認してください。Webhook の設定は下書きに保存されません。</string>
     <string name="settings_task_bad_interval">1 分以上を入力してください。</string>
     <string name="settings_task_bad_age">経過時間は 1〜%1$d の整数 (分) にするか、空欄にしてください。</string>
     <string name="settings_task_bad_filter">条件 %1$d には、body、headers、query のいずれかのパスと値が必要です。</string>
