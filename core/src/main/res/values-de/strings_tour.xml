@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Tour beenden</string>
     <string name="core_tour_next">Weiter</string>
     <string name="core_tour_done">Fertig</string>
+    <string name="core_tour_follow">Nachricht nachreichen</string>
+    <string name="core_tour_steer_line">Sende während der Arbeit eine Nachricht, um die aktuelle Aufgabe zu ändern.</string>
+    <string name="core_tour_queue_line">Deine nächste Nachricht kommt in die Warteschlange, bis die aktuelle Aufgabe beendet ist.</string>
 </resources>

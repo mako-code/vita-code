@@ -5,7 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import dev.mako.vita.code.core.R as CoreR
+import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.FollowUp
+import dev.mako.vita.code.data.SmartFeature
+import dev.mako.vita.code.data.pref
 import dev.mako.vita.code.first.FirstPrefs
+import dev.mako.vita.code.ui.play.Pet
+import dev.mako.vita.code.ui.play.PlayPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,6 +64,34 @@ class TourTest {
         } finally {
             phone.end()
         }
+    }
+
+    @Test
+    fun `a tour with helpers off teaches the chosen send behavior and preserves the polish hint`() = with(Phone()) {
+        val prefs = graph.prefs
+        val help = prefs[DevicePrefs.writingHelp]
+        val holdHint = pref("composerHoldHint", false)
+        prefs[PlayPrefs.pet] = Pet.Kelp
+        prefs[DevicePrefs.followUp] = FollowUp.Queue
+        prefs[DevicePrefs.writingHelp] = help.copy(on = false)
+        begins()
+        repeat(3) { touchButton("Next") }
+        until("queue reminder") { hears(word(CoreR.string.core_tour_queue_line)) }
+        assertTrue(hears(word(CoreR.string.core_tour_follow)))
+        assertFalse("the tour shows a disabled helper in ${spoken()}", hears(title(3)) || hears("Live progress"))
+        assertFalse(prefs[holdHint])
+        shot("tour-no-helpers")
+        touchButton("Leave the tour")
+        assertEquals(Pet.Kelp, prefs[PlayPrefs.pet])
+        assertEquals(help.copy(on = false), prefs[DevicePrefs.writingHelp])
+
+        prefs[FirstPrefs.tourGone] = false
+        prefs[DevicePrefs.followUp] = FollowUp.Steer
+        prefs[DevicePrefs.writingHelp] = help.with(SmartFeature.Polish) { it.copy(on = false) }
+        begins()
+        repeat(3) { touchButton("Next") }
+        until("steer reminder") { hears(word(CoreR.string.core_tour_steer_line)) }
+        assertFalse(hears(title(3)) || prefs[holdHint])
     }
 
     @Test

@@ -19,4 +19,7 @@
     <string name="core_tour_leave">Leave the tour</string>
     <string name="core_tour_next">Next</string>
     <string name="core_tour_done">Done</string>
+    <string name="core_tour_follow">Send a follow-up</string>
+    <string name="core_tour_steer_line">Send a message while the agent works to change the current task.</string>
+    <string name="core_tour_queue_line">Send a message now to queue it for when the current task ends.</string>
 </resources>

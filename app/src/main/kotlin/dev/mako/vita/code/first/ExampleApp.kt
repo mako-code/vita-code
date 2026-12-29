@@ -29,10 +29,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
 import dev.mako.vita.code.composer.polishShown
+import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.ExampleWorld
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Prefs
+import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Home
 import dev.mako.vita.code.ui.LocalGraph
@@ -132,7 +134,7 @@ fun ExampleApp(route: Route.Examples) {
     // Taken is taken, however far somebody goes.
     LaunchedEffect(led != null) { if (led != null) examples.refuseTour() }
     LaunchedEffect(led?.spot) {
-        if (led?.spot == TourSpot.Send) {
+        if (led?.spot == TourSpot.Send && around.graph.prefs[DevicePrefs.writingHelp].allows(SmartFeature.Polish)) {
             polishShown(around.graph.prefs)
             progress?.let(::polishShown)
         }

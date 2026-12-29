@@ -17,4 +17,7 @@
     <string name="core_tour_leave">退出导览</string>
     <string name="core_tour_next">下一步</string>
     <string name="core_tour_done">完成</string>
+    <string name="core_tour_follow">发送后续消息</string>
+    <string name="core_tour_steer_line">在助手工作时发送消息，可以调整当前任务。</string>
+    <string name="core_tour_queue_line">现在发送的消息会进入队列，等当前任务完成后再处理。</string>
 </resources>

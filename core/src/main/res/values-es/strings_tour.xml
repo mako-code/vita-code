@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Salir del recorrido</string>
     <string name="core_tour_next">Siguiente</string>
     <string name="core_tour_done">Listo</string>
+    <string name="core_tour_follow">Enviar otro mensaje</string>
+    <string name="core_tour_steer_line">Envía un mensaje mientras el agente trabaja para cambiar la tarea actual.</string>
+    <string name="core_tour_queue_line">Envía ahora un mensaje para que se procese cuando termine la tarea actual.</string>
 </resources>

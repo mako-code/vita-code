@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Закончить обзор</string>
     <string name="core_tour_next">Далее</string>
     <string name="core_tour_done">Готово</string>
+    <string name="core_tour_follow">Отправить ещё одно сообщение</string>
+    <string name="core_tour_steer_line">Отправьте сообщение во время работы агента, чтобы изменить текущую задачу.</string>
+    <string name="core_tour_queue_line">Отправьте сообщение сейчас. Агент получит его по завершении текущей задачи.</string>
 </resources>

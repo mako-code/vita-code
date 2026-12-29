@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Quitter la visite</string>
     <string name="core_tour_next">Suivant</string>
     <string name="core_tour_done">Terminé</string>
+    <string name="core_tour_follow">Envoyer un autre message</string>
+    <string name="core_tour_steer_line">Envoyez un message pendant que l’agent travaille pour modifier la tâche en cours.</string>
+    <string name="core_tour_queue_line">Envoyez votre message maintenant. L’agent le traitera à la fin de la tâche en cours.</string>
 </resources>

@@ -17,4 +17,7 @@
     <string name="core_tour_leave">ツアーを終了</string>
     <string name="core_tour_next">次へ</string>
     <string name="core_tour_done">完了</string>
+    <string name="core_tour_follow">追加のメッセージを送る</string>
+    <string name="core_tour_steer_line">作業中のエージェントにメッセージを送って、今のタスクに指示を追加できます。</string>
+    <string name="core_tour_queue_line">今メッセージを送るとキューに入り、現在のタスクの完了後に処理されます。</string>
 </resources>

@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Sair do tour</string>
     <string name="core_tour_next">Avançar</string>
     <string name="core_tour_done">Concluir</string>
+    <string name="core_tour_follow">Enviar outra mensagem</string>
+    <string name="core_tour_steer_line">Envie uma mensagem enquanto o agente trabalha para alterar a tarefa atual.</string>
+    <string name="core_tour_queue_line">Envie uma mensagem agora para que o agente a processe ao terminar a tarefa atual.</string>
 </resources>

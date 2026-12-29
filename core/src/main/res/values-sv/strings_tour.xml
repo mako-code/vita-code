@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Avsluta turen</string>
     <string name="core_tour_next">Nästa</string>
     <string name="core_tour_done">Klar</string>
+    <string name="core_tour_follow">Skicka ett till meddelande</string>
+    <string name="core_tour_steer_line">Skicka ett meddelande medan agenten arbetar för att ändra uppgiften.</string>
+    <string name="core_tour_queue_line">Skicka ett meddelande nu så hamnar det i kön tills uppgiften är klar.</string>
 </resources>

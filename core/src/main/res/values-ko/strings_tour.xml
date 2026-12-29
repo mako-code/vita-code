@@ -17,4 +17,7 @@
     <string name="core_tour_leave">둘러보기 끝내기</string>
     <string name="core_tour_next">다음</string>
     <string name="core_tour_done">완료</string>
+    <string name="core_tour_follow">추가 메시지 보내기</string>
+    <string name="core_tour_steer_line">에이전트가 작업하는 동안 메시지를 보내 현재 작업에 지시를 추가하세요.</string>
+    <string name="core_tour_queue_line">지금 메시지를 보내면 대기열에 추가되고 현재 작업이 끝난 후 처리됩니다.</string>
 </resources>

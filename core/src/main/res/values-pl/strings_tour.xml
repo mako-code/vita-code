@@ -17,4 +17,7 @@
     <string name="core_tour_leave">Zakończ pokaz</string>
     <string name="core_tour_next">Dalej</string>
     <string name="core_tour_done">Gotowe</string>
+    <string name="core_tour_follow">Wyślij kolejną wiadomość</string>
+    <string name="core_tour_steer_line">Wyślij wiadomość w trakcie pracy agenta, aby zmienić bieżące zadanie.</string>
+    <string name="core_tour_queue_line">Wyślij wiadomość teraz. Agent zajmie się nią po ukończeniu bieżącego zadania.</string>
 </resources>

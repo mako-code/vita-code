@@ -63,7 +63,7 @@ internal class ExampleComputer(private val words: Resources, private val scope: 
         sockets = object : OkHttpClient() {
             override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket = Line(request, listener).also { line -> inbox.trySend { line.open() } }
         },
-        smart = { within -> ScriptedSmart(within, { doing[it.threadId]?.let { id -> ProgressLine(say(id)) } }, ::write) },
+        smart = { help -> ScriptedSmart(scope, help, { doing[it.threadId]?.let { id -> ProgressLine(say(id)) } }, ::write) },
     )
 
     private val talks = LinkedHashMap<String, Talk>()
