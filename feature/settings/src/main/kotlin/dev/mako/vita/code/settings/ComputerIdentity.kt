@@ -149,7 +149,7 @@ internal fun ComputerIdentity(machine: Machine, routes: List<SavedRoute>, active
         }
         if (address != null) {
             val copy = rememberCopy()
-            ValueRow(stringResource(R.string.computer_mcp), stringResource(R.string.settings_copy), Modifier.spot(Spot.MachineAddress), note = address, noteBelow = true) {
+            ValueRow(stringResource(R.string.computer_mcp), stringResource(R.string.settings_copy), Modifier.spot(Spot.MachineAddress)) {
                 copy(address)
             }
         }

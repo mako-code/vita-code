@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import android.content.ClipboardManager
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.Credential
@@ -12,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -39,6 +41,13 @@ class ConnectNamesTest {
         assertTrue("$said", "Through T3 Connect" in said)
         assertEquals("$said", 1, said.count { it.startsWith("T3 Connect") })
         assertFalse("$said", said.any { "t3coderelay" in it })
+
+        val clipboard = RuntimeEnvironment.getApplication().getSystemService(ClipboardManager::class.java)
+        clipboard.clearPrimaryClip()
+        page.press("MCP address")
+        page.frame()
+        assertEquals("https://$host/mcp", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+
         page.press("T3 Connect")
         page.turn(4)
         assertEquals("its address is where it can be changed", host, page.menu!!.head.detail.toString())
