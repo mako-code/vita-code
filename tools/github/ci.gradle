@@ -16,9 +16,22 @@ class OutsideShard implements Spec<FileTreeElement>, Serializable {
 
 // Check what JUnit actually reported against the compiled tests. Source filenames aren't
 // test classes and many of the concrete classes inherit their tests. Load without initializing.
-class CheckAppTests implements Action<Task>, Serializable {
-    List<String> smoke
+class CheckTests implements Action<Task>, Serializable {
+    List<String> smoke = []
     OutsideShard outside
+    // The part of the class path a filtered suite covers, or everything when empty.
+    String folder = ''
+    boolean record
+
+    // Robolectric stand-ins can extend classes with hidden Android types, which only load in its sandbox.
+    // They are not tests. Static compilation keeps Groovy from linking the class to look at it.
+    @groovy.transform.CompileStatic
+    static boolean isShadow(Class<?> type) {
+        for (annotation in type.annotations) {
+            if (annotation.annotationType().name == 'org.robolectric.annotation.Implements') return true
+        }
+        return false
+    }
 
     void execute(Task task) {
         Test tests = (Test) task
@@ -29,12 +42,12 @@ class CheckAppTests implements Action<Task>, Serializable {
             Class annotation = loader.loadClass('org.junit.Test')
             tests.testClassesDirs.asFileTree.visit { file ->
                 if (file.directory || !file.path.endsWith('.class') || file.path.contains('$')) return
-                if (outside?.isSatisfiedBy(file)) return
+                if (!file.path.startsWith(folder) || outside?.isSatisfiedBy(file)) return
                 String name = file.path.dropRight(6).replace('/', '.')
                 if (smoke && !(name in smoke || name.startsWith('dev.mako.vita.code.push.') ||
                         name.startsWith('dev.mako.vita.code.update.'))) return
                 Class type = loader.loadClass(name)
-                if (Modifier.isAbstract(type.modifiers)) return
+                if (isShadow(type) || Modifier.isAbstract(type.modifiers)) return
                 for (method in type.methods) {
                     if (method.isAnnotationPresent(annotation)) {
                         named.remove(name)
@@ -43,7 +56,7 @@ class CheckAppTests implements Action<Task>, Serializable {
                 }
             }
         }
-        if (named || !missing) throw new GradleException("Missing app test classes: $named")
+        if (named || !missing) throw new GradleException("Missing test classes in $task.path: $named")
         int expected = missing.size()
         def parser = DocumentBuilderFactory.newInstance().newDocumentBuilder()
         tests.reports.junitXml.outputLocation.get().asFile.eachFileMatch(~/TEST-.*\.xml/) { report ->
@@ -53,9 +66,9 @@ class CheckAppTests implements Action<Task>, Serializable {
                 missing.remove(row.getAttribute('classname') + '#' + row.getAttribute('name'))
             }
         }
-        if (missing) throw new GradleException("Missing ${missing.size()} app tests: ${missing.take(10)}")
-        if (!smoke) tests.reports.junitXml.outputLocation.file('verified-count').get().asFile.text = expected.toString()
-        tests.logger.lifecycle("Verified JUnit reports for $expected app tests")
+        if (missing) throw new GradleException("Missing ${missing.size()} tests in $task.path: ${missing.take(10)}")
+        if (record) tests.reports.junitXml.outputLocation.file('verified-count').get().asFile.text = expected.toString()
+        tests.logger.lifecycle("Verified JUnit reports for $expected tests in $task.path")
     }
 }
 
@@ -64,20 +77,24 @@ gradle.projectsEvaluated {
         module.tasks.withType(Test).configureEach { task ->
             // The console is the only CI record for most shards. Preserve assertion messages and measurements.
             task.testLogging { exceptionFormat 'full' }
-            // On a four-worker runner, leave a CPU for Gradle and the tests' loopback servers.
-            if (module.path != ':protocol') task.maxParallelForks = Math.min(3, gradle.startParameter.maxWorkerCount)
+            // From three workers on, leave one for Gradle and the tests' loopback servers.
+            // Four test processes are also the app's own limit outside CI.
+            int workers = gradle.startParameter.maxWorkerCount
+            if (module.path != ':protocol') task.maxParallelForks = workers > 2 ? Math.min(4, workers - 1) : workers
             // Amortize Robolectric startup across the smaller feature tests. Keep the app's
             // native graphics tests and the terminal tests in their own shorter batches.
             if (module.path == ':feature:composer') task.forkEvery = 32
             if (module.path in [':feature:home', ':feature:thread', ':feature:settings', ':feature:review']) task.forkEvery = 18
             if (module.path == ':core') task.forkEvery = 20
+            String folder = ''
             if (module.path == ':core') {
                 // --tests alone can start a worker before JUnit discards the other package.
                 // Filter the class files first, including nested classes and inherited tests.
                 def suite = module.providers.gradleProperty('coreSuite').orNull
                 if (suite != null) {
                     if (!(suite in ['data', 'ui'])) throw new GradleException("Unknown core suite: $suite")
-                    task.include("dev/mako/vita/code/$suite/**")
+                    folder = "dev/mako/vita/code/$suite/"
+                    task.include(folder + '**')
                 }
             }
             def shard = module.providers.gradleProperty('testShard').orNull
@@ -108,8 +125,18 @@ gradle.projectsEvaluated {
                     task.include("dev/mako/vita/code/push/**")
                     task.include("dev/mako/vita/code/update/**")
                 }
-                if (full || smoke) task.doLast(new CheckAppTests(smoke: smoke, outside: outside))
+                // More classes per process start Android less often but retain more native graphics.
+                // Compare time and memory with ORG_GRADLE_PROJECT_appBatch before raising the default of 4.
+                def batch = module.providers.gradleProperty('appBatch').orNull
+                if (batch != null) {
+                    if (!(batch ==~ /[1-9]|[12][0-9]|3[0-2]/)) throw new GradleException("Invalid appBatch: $batch")
+                    task.forkEvery = batch.toInteger()
+                }
+                if (full || smoke) task.doLast(new CheckTests(smoke: smoke, outside: outside, record: full))
                 task.timeout = java.time.Duration.ofMinutes(!full ? 20 : (shard == null ? 240 : 45))
+            } else if (module.providers.gradleProperty('verifyTests').isPresent()) {
+                // Set by ci.sh, which never narrows a run with --tests.
+                task.doLast(new CheckTests(outside: outside, folder: folder))
             }
         }
     }

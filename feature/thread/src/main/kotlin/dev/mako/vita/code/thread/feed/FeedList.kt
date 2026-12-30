@@ -155,8 +155,19 @@ private fun GuardedList(host: ThreadHost, model: FeedModel, links: ThreadLinks, 
     val behind by remember(host) { derivedStateOf { host.doing?.takeIf { it.kind == NowLine.Kind.Working && it.since == null }?.text } }
     // The conversation can have one of its own already: as a turn begins, what runs behind is told to be over only a picture later.
     val lines = remember(said, behind) { behind?.takeIf { view.indexOf(LiveActivityRowId) == null }?.let { said + Line.Entry(LiveActivityRowId, FeedEntry.Thinking(LiveActivityRowId, 0, null, it), rail = StepRail(going = Going.Now)) } ?: said }
-    val places = remember(lines) { if (lines === view.lines) null else lines.withIndex().associate { it.value.key to it.index } }
-    val indexOf = { key: String -> if (places == null) view.indexOf(key) else places[key] }
+    // Appending a temporary activity row never moves an existing message.
+    val places = remember(said) {
+        if (said === view.lines) null else HashMap<String, Int>(said.size * 2).apply {
+            said.forEachIndexed { index, line -> put(line.key, index) }
+        }
+    }
+    val indexOf = { key: String ->
+        when {
+            key == LiveActivityRowId && lines.size > said.size -> said.size
+            places != null -> places[key]
+            else -> view.indexOf(key)
+        }
+    }
     // Read here, so that the page hears of a message that opens or closes. No line comes or goes with that.
     val open = opened
     KeepPlace(scroll, lines.size, { key ->

@@ -92,6 +92,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
         private set
     private var renewed = false
     private var crashed = false
+    private var openedIn: Any? = null
     var failedSession by mutableStateOf<Any?>(null)
         private set
     private var overflow = PageOverflow(x = false, y = false)
@@ -158,6 +159,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
 
     private suspend fun open(context: Context, renew: Boolean) {
         val session = host.connection.mediaSession.value
+        openedIn = session
         val ref = attachmentRef(host.environmentId, reference.attachmentId, htmlRenderFileName(reference.title), "text/html")
         val url = try {
             host.graph.assets.url(ref, renew).url
@@ -165,10 +167,7 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
             stage = Stage.Failed
             return
         } catch (_: IOException) {
-            // A socket can fail before the link label changes. Allow a manual retry
-            // in that case, and let a new connection recover the page by itself.
-            failedSession = session
-            stage = if (host.connection.link.value == Link.Online) Stage.Failed else Stage.Offline
+            lost(session)
             return
         }
         if (LocalRoute.held.value) return
@@ -185,12 +184,18 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
         page.loadUrl(url + theme?.fragment.orEmpty())
     }
 
-    /** The first failure may only mean that the address had run out, so it is signed again once. */
-    private fun failed(context: Context) {
+    /** A socket can fail before the link label changes. Allow a manual retry in that case, and let a new connection recover the page by itself. */
+    private fun lost(session: Any?) {
+        failedSession = session
+        stage = if (host.connection.link.value == Link.Online) Stage.Failed else Stage.Offline
+    }
+
+    /** The first failure may only mean that the address had run out, so it is signed again once. An [interrupted] transfer says nothing about the page. */
+    private fun failed(context: Context, interrupted: Boolean) {
         view?.end()
         view = null
         if (renewed) {
-            stage = Stage.Failed
+            if (interrupted) lost(openedIn) else stage = Stage.Failed
         } else if (!attached) {
             // It begins again when it is next seen.
             stage = Stage.Loading
@@ -254,11 +259,11 @@ internal class HtmlSession(private val host: ThreadHost, private val reference: 
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame && this@HtmlSession.view === page) failed(page.context.applicationContext)
+                if (request.isForMainFrame && this@HtmlSession.view === page) failed(page.context.applicationContext, interrupted = true)
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                if (request.isForMainFrame && this@HtmlSession.view === page) failed(page.context.applicationContext)
+                if (request.isForMainFrame && this@HtmlSession.view === page) failed(page.context.applicationContext, interrupted = false)
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

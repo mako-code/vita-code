@@ -5,6 +5,7 @@ import dev.mako.vita.code.connect.AlertChange
 import dev.mako.vita.code.connect.AlertRules
 import dev.mako.vita.code.connect.Phase
 import dev.mako.vita.code.watch.withSideChatNews
+import dev.mako.vita.protocol.BackgroundTask
 import dev.mako.vita.protocol.Lineage
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.PendingRequest
@@ -48,5 +49,14 @@ class SideChatNewsTest {
         assertEquals(emptyList<Alert>(), say(parent, done.copy(archivedAt = now)))
         val plain = Shell(1, threads = mapOf("parent" to parent))
         assertSame(plain, plain.withSideChatNews())
+    }
+
+    @Test
+    fun `a side chat that waits for a sign-in is told on the thread it hangs on`() {
+        say(parent, working)
+        val waits = working.copy(pendingBackgroundTasks = listOf(BackgroundTask(taskId = "t", needsUserAction = true, needsUserActionAt = now)))
+        val asks = say(parent, waits).single()
+        assertEquals(listOf("parent", "chat", "task/t"), listOf(asks.threadId, asks.requestThreadId, asks.asks))
+        assertEquals(emptyList<Alert>(), say(parent, waits))
     }
 }

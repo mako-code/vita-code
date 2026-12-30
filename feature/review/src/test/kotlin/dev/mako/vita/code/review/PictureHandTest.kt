@@ -75,6 +75,80 @@ class PictureHandTest {
         }
     }
 
+    /** A finger on the whole window. Each event takes one frame. */
+    private class Finger(private val page: OnePage) {
+        private val root = page.views().first()
+        private var since = 0L
+        private var x = 0f
+        private var y = 0f
+        private fun send(action: Int) {
+            MotionEvent.obtain(since, SystemClock.uptimeMillis(), action, x, y, 0).let { root.dispatchTouchEvent(it); it.recycle() }
+            page.frames(1)
+        }
+        fun down(atX: Float = root.width / 2f, atY: Float = root.height / 2f) { x = atX; y = atY; since = SystemClock.uptimeMillis(); send(MotionEvent.ACTION_DOWN) }
+        fun move(by: Float, down: Float) { x += by; y += down; send(MotionEvent.ACTION_MOVE) }
+        fun up() = send(MotionEvent.ACTION_UP)
+        fun doubleTap() { down(); up(); page.frames(4); down(); up(); page.frames(60) }
+    }
+
+    private fun OnePage.green(name: String) = File(app.cacheDir, name).also { file ->
+        val picture = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.GREEN) }
+        file.outputStream().use { assertTrue(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+
+    private fun OnePage.middle(): Int {
+        val root = views().first()
+        val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(pixel).apply { translate(-root.width / 2f, -root.height / 2f) })
+        return pixel.getPixel(0, 0)
+    }
+
+    @Test
+    fun `a zoomed picture stays on screen when the finger that moved it goes up`() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        OnePage().use { page ->
+            val file = page.green("zoomed.png")
+            try {
+                page.show { MediaHost { Gallery(listOf(GalleryItem(file.name, file)), 0) {} } }
+                page.until { page.middle() == Color.GREEN }
+                val finger = Finger(page)
+                finger.doubleTap()
+                assertEquals("zoomed in", Color.GREEN, page.middle())
+                finger.down(); repeat(5) { finger.move(12f, 8f) }; finger.up()
+                page.frames()
+                assertEquals("still there after the drag", Color.GREEN, page.middle())
+                finger.doubleTap()
+                assertEquals("and back at its own size", Color.GREEN, page.middle())
+            } finally { file.delete() }
+        }
+    }
+
+    @Test
+    fun `a zoomed picture that gets a new address does not hold the pager`() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        OnePage().use { page ->
+            val before = page.green("before.png")
+            val after = page.green("after.png")
+            val model = mutableStateOf(before)
+            try {
+                page.show { MediaHost { Gallery(listOf(GalleryItem("one", model.value), GalleryItem("two", after)), 0) {} } }
+                page.until { page.middle() == Color.GREEN }
+                val finger = Finger(page)
+                fun swipe() { finger.down(700f, 1_200f); repeat(12) { finger.move(-45f, 0f) }; finger.up(); page.frames(60) }
+                val second = say(R.string.review_position, "2", "2")
+                finger.doubleTap()
+                swipe()
+                assertFalse("a zoomed picture is moved, not turned", second in page.words())
+                model.value = after
+                page.frames()
+                swipe()
+                assertTrue("${page.words()}", second in page.words())
+            } finally { before.delete(); after.delete() }
+        }
+    }
+
     @Test
     fun `a swipe turns the page, a pull closes, and a hold opens the menu`() {
         val application = RuntimeEnvironment.getApplication()

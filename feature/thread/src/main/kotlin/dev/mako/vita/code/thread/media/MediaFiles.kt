@@ -18,7 +18,7 @@ import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.fileMenu
 import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.Scope
-import dev.mako.vita.protocol.await
+import dev.mako.vita.protocol.readResponse
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -48,9 +48,16 @@ private fun Graph.outgoing(name: String): File {
     return fileIn(folder, name)
 }
 
-/** Copies a file to this phone. A signed address that fails is signed again once. */
+/** Copies a file to this phone. A signed address that fails is signed again once. Half a file is not kept. */
 internal suspend fun Graph.fetch(target: MediaTarget): File = withContext(Dispatchers.IO) {
-    outgoing(target.name).also { fetchInto(target, it) }
+    val copy = outgoing(target.name)
+    try {
+        fetchInto(target, copy)
+        copy
+    } catch (error: Throwable) {
+        copy.parentFile?.deleteRecursively()
+        throw error
+    }
 }
 
 private suspend fun Graph.fetchInto(target: MediaTarget, copy: File) {
@@ -82,18 +89,16 @@ internal fun dataBytes(url: String): ByteArray? {
 private suspend fun Graph.download(url: String, into: File) {
     // Machines never redirect, but pictures on the web often do.
     val http = environments.http.newBuilder().followRedirects(true).build()
-    http.newCall(Request.Builder().url(url).build()).await().use { response ->
+    http.newCall(Request.Builder().url(url).build()).readResponse { response ->
         if (!response.isSuccessful) throw IOException(if (response.code == 404 || response.code == 410) say(R.string.thread_the_file_is_no_longer_there) else say(R.string.thread_the_file_could_not_be_loaded, response.code))
-        withContext(Dispatchers.IO) {
-            into.outputStream().use { out ->
-                val input = response.body.byteStream()
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    ensureActive()
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    out.write(buffer, 0, count)
-                }
+        into.outputStream().use { out ->
+            val input = response.body.byteStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                ensureActive()
+                val count = input.read(buffer)
+                if (count < 0) break
+                out.write(buffer, 0, count)
             }
         }
     }

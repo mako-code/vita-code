@@ -284,4 +284,121 @@ class AlertRulesTest {
         assertEquals(listOf("r1"), told("running", "user_input")); assertEquals(listOf("r1"), told("running", "command"))
         assertEquals(emptyList<String?>(), told("completed", "user_input"))
     }
+
+    private val asChild = Lineage(parentThreadId = "a", relationshipToParent = "subagent", rootThreadId = "a")
+    private fun signIn(id: String, at: Long? = now) = BackgroundTask(taskId = id, needsUserAction = true, needsUserActionAt = at)
+
+    @Test
+    fun `a subagent that waits for a sign-in is told on its parent, once, and goes when that is done`() {
+        val rules = AlertRules()
+        val parent = thread("a", "running")
+        val child = thread("c", "running", lineage = asChild)
+        val waits = child.copy(pendingBackgroundTasks = listOf(signIn("t")))
+        rules.update("e", shell(parent, child), now, false)
+        val alert = rules.update("e", shell(parent, waits), now, false).posts().single()
+        assertEquals(listOf("a", "c", null, "task/t"), listOf(alert.threadId, alert.requestThreadId, alert.requestId, alert.asks))
+        assertEquals(Phase.Input, alert.phase)
+        assertTrue(rules.update("e", shell(parent, waits), now + 1, false).isEmpty())
+        assertEquals(Phase.Input, activityCard(mapOf("e" to shell(parent, waits)), now)!!.lead.phase)
+        assertEquals(listOf(AlertChange.Clear("e", "a")), rules.update("e", shell(parent, child), now + 2, false))
+    }
+
+    @Test
+    fun `each task that needs the user is told, also one after the other and the same one again`() {
+        val rules = AlertRules()
+        fun hears(at: Long, vararg tasks: BackgroundTask) = rules.update("e", shell(thread("a", "running").copy(pendingBackgroundTasks = tasks.toList())), at, false).posts().map { it.asks }
+        assertEquals(emptyList<String?>(), hears(now))
+        assertEquals(listOf("task/one"), hears(now + 1, signIn("one", now + 1)))
+        assertEquals("the first still waits", emptyList<String?>(), hears(now + 2, signIn("two", now + 2), signIn("one", now + 1)))
+        assertEquals(listOf("task/two"), hears(now + 3, signIn("two", now + 2)))
+        assertEquals(emptyList<String?>(), hears(now + 4))
+        assertEquals("again, by a computer that names no time", listOf("task/two"), hears(now + 5, signIn("two", null)))
+        assertEquals(emptyList<String?>(), hears(now + 6, signIn("two", null)))
+    }
+
+    @Test
+    fun `after a start, a task that still waits is not told again, also when an earlier version told of it`() {
+        val waits = thread("a", "running").copy(pendingBackgroundTasks = listOf(signIn("t")))
+        for (asked in listOf("task/t", null)) {
+            assertEquals("$asked", emptyList<AlertChange>(), AlertRules().update("e", shell(waits), now, false) { listOf(StandingAlert("a", Phase.Input, asked, now)) })
+        }
+        assertEquals("another one", 1, AlertRules().update("e", shell(waits), now, false) { listOf(StandingAlert("a", Phase.Input, "task/before", now)) }.posts().size)
+    }
+
+    @Test
+    fun `a turn that was read a moment ago at the computer is not told when the phone is back`() {
+        val rules = AlertRules()
+        rules.update("e", shell(thread("a", "running")), now - 5 * 60_000L, false)
+        rules.update("e", shell(thread("a", "running"), live = false), now - 4 * 60_000L, false)
+        assertTrue(rules.update("e", shell(thread("a", "completed", now - 60_000).copy(lastVisitedAt = now - 30_000)), now, false).posts().isEmpty())
+    }
+
+    @Test
+    fun `only reading what is over takes its alert away`() {
+        val rules = AlertRules()
+        val done = thread("a", "completed", now)
+        rules.update("e", shell(thread("a", "running")), now - 1, false)
+        rules.update("e", shell(done), now, false)
+        assertTrue("a visit from before it ended", rules.update("e", shell(done.copy(lastVisitedAt = now - 1)), now + 1, false).isEmpty())
+        assertEquals(listOf(AlertChange.Clear("e", "a")), rules.update("e", shell(done.copy(lastVisitedAt = now + 1)), now + 2, false))
+    }
+
+    @Test
+    fun `a thread that began and ended while the phone was away is told, one that came back from the archive is not`() {
+        fun back(thread: ThreadShell, onlyWhenNeeded: Boolean = false) = AlertRules().run {
+            update("e", shell(thread("a", "running")), now, onlyWhenNeeded)
+            update("e", shell(thread("a", "running"), live = false), now + 1_000, onlyWhenNeeded)
+            val told = update("e", shell(thread("a", "running"), thread), now + 60_000, onlyWhenNeeded).posts().map { it.phase }
+            told to update("e", shell(thread("a", "running"), thread), now + 61_000, onlyWhenNeeded).posts().size
+        }
+        val none = emptyList<Phase>() to 0
+        assertEquals(listOf(Phase.Completed) to 0, back(thread("b", "completed", now + 30_000)))
+        assertEquals(none, back(thread("b", "completed", now - 30_000)))
+        assertEquals("read there", none, back(thread("b", "completed", now + 30_000).copy(lastVisitedAt = now + 40_000)))
+        assertEquals("only what needs the user", none, back(thread("b", "completed", now + 30_000), onlyWhenNeeded = true))
+        assertEquals(listOf(Phase.Failed) to 0, back(thread("b", "failed", now + 30_000), onlyWhenNeeded = true))
+    }
+
+    @Test
+    fun `an answered question does not bring an old end back`() {
+        val rules = AlertRules()
+        val old = thread("a", "completed", now - 3_600_000L)
+        val child = thread("c", "running", lineage = asChild)
+        rules.update("e", shell(old, child), now, false)
+        assertEquals(1, rules.update("e", shell(old, child.copy(pendingRuntimeRequest = ask("r1"))), now + 1, false).posts().size)
+        assertEquals(listOf(AlertChange.Clear("e", "a")), rules.update("e", shell(old, child), now + 2, false))
+        rules.update("e", shell(thread("a", "running", now - 3_600_000L), child), now + 3, false)
+        assertEquals("the next turn is", 1, rules.update("e", shell(thread("a", "completed", now + 4)), now + 4, false).posts().size)
+    }
+
+    @Test
+    fun `helpers that end after a restart complete their turn, however long they took`() {
+        val done = thread("a", "completed", now - 3_600_000L).copy(lastVisitedAt = now - 3_000_000L)
+        val helped = done.copy(pendingBackgroundTasks = listOf(BackgroundTask(taskId = "t", kind = "subagent")))
+        val rules = AlertRules()
+        rules.update("e", shell(helped, live = false), now, false)
+        assertEquals(listOf(Phase.Completed), rules.update("e", shell(done), now, false).posts().map { it.phase })
+        assertTrue(rules.update("e", shell(done), now + 1, false).isEmpty())
+    }
+
+    @Test
+    fun `cycles of asking, answering and finishing are each told once, through every reconnect`() {
+        val rules = AlertRules()
+        val told = ArrayList<String>()
+        fun hears(at: Long, thread: ThreadShell) = repeat(2) {
+            rules.update("e", shell(thread, live = false), at, false)
+            rules.update("e", shell(thread), at, false).posts().forEach { told += "${it.phase} ${it.requestId ?: it.at}" }
+        }
+        var ended: Long? = null
+        val expected = (1..3).flatMap { round ->
+            val at = now + round * 60_000L
+            hears(at, thread("a", "running", ended))
+            hears(at + 1, thread("a", "running", ended, ask("r$round")))
+            hears(at + 2, thread("a", "running", ended))
+            ended = at + 3
+            hears(at + 3, thread("a", "completed", ended))
+            listOf("Approval r$round", "Completed ${at + 3}")
+        }
+        assertEquals(expected, told)
+    }
 }

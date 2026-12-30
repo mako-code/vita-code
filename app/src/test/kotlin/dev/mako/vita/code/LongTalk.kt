@@ -210,7 +210,25 @@ internal const val DockOverlapDp = 44
 
 /** What a reader would call a jump, found by looking at every picture: where each marked text is, and where it was in the one before. */
 internal class Still(private val phone: Phone) {
-    class Look(val top: Float, val height: Float, val marks: Map<String, Float>, /** Where each of them ends. */ val lower: Map<String, Float>, /** Nothing more is below, not even empty space. */ val ends: Boolean)
+    class Look(
+        val top: Float,
+        val height: Float,
+        val marks: Map<String, Float>,
+        val lower: Map<String, Float>,
+        /** Nothing more is below, not even empty space. */ val ends: Boolean,
+        /** The prompt may still be laid out just behind the header. Keep its actual bottom edge. */
+        val clippedPrompt: Pair<String, Float>? = null,
+    ) {
+        fun replacesWork(before: Look, goes: (String) -> Boolean): Boolean {
+            if (marks.isEmpty() || before.marks.keys.none(goes)) return false
+            return before.marks.all { (key, start) ->
+                // The last sliver of the prompt can leave the viewport in the frame that
+                // folds the work. Require a measured, continuous exit, not a missing row.
+                goes(key) || (clippedPrompt != null && key == clippedPrompt.first && start < before.top &&
+                    before.lower.getValue(key) - clippedPrompt.second in 0f..height / 3)
+            }
+        }
+    }
 
     /** The message on its way out of the box moves by itself. */
     var flying: String? = null
@@ -261,12 +279,14 @@ internal class Still(private val phone: Phone) {
         val height = (list.size.height - covered).coerceAtLeast(0f)
         val marks = HashMap<String, Float>()
         val lower = HashMap<String, Float>()
+        var clippedPrompt: Pair<String, Float>? = null
         fun into(node: SemanticsNode) {
             for (text in node.config.getOrNull(SemanticsProperties.Text).orEmpty()) Mark.find(text.text)?.let { mark ->
                 // A just-placed paragraph can still report the slot's old origin. Measure the actual
                 // transformed box, including the part past the clip, to compare the same edges.
                 if (node.layoutInfo.isPlaced) {
                     val bounds = root.localBoundingBoxOf(node.layoutInfo.coordinates, clipBounds = false)
+                    if (mark.value == sent && bounds.height > 0f && bounds.bottom <= top) clippedPrompt = mark.value to bounds.bottom
                     if (bounds.top < top + height && bounds.bottom > top && marks.putIfAbsent(mark.value, bounds.top) == null) {
                         lower[mark.value] = bounds.bottom
                     }
@@ -275,7 +295,7 @@ internal class Still(private val phone: Phone) {
             node.children.forEach(::into)
         }
         into(list)
-        return Look(top, height, marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() })
+        return Look(top, height, marks, lower, list.config[SemanticsProperties.VerticalScrollAxisRange].let { it.value() >= it.maxValue() }, clippedPrompt)
     }
 
     /**
@@ -327,7 +347,7 @@ internal class Still(private val phone: Phone) {
         fun newest(marks: Map<String, Float>) = marks.keys.filter { it != flying }.maxOfOrNull { mark -> mark.drop(1).split('x').let { it[0].toInt() * 1_000 + (it.getOrNull(1)?.toInt()?.plus(1) ?: 0) } } ?: Int.MAX_VALUE
         if (hop && newest(next.marks) > newest(before.marks) && (both.isEmpty() || both.all { next.marks.getValue(it) < before.marks.getValue(it) - next.height / 3 })) { hop = false; return }
         if (both.isEmpty()) {
-            if (next.marks.isNotEmpty() && before.marks.keys.all(goes)) return
+            if (next.replacesWork(before, goes)) return
             // The message can be all there is while it flies.
             if (flying.let { it in before.marks && it in next.marks }) return
             if (before.marks.keys.any { it != flying } && next.marks.keys.any { it != flying }) tell("nothing stayed")

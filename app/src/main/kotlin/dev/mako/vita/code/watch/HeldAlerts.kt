@@ -49,6 +49,10 @@ internal class HeldAlerts<T : Any>(
     @Synchronized
     fun remove(thread: Pair<String, String>): T? = held.remove(thread)
 
+    /** Lets go of all that a computer asked which is the user's no more. */
+    @Synchronized
+    fun forget(environmentId: String) { held.keys.removeAll { it.first == environmentId } }
+
     /** One at a time, so what is answered while another is told is still let go. A wait that was ended gets nothing, however late it notices. */
     private fun CoroutineScope.next(): T? = synchronized(this@HeldAlerts) {
         if (!isActive) return null

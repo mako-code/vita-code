@@ -5,6 +5,7 @@ import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.testing.Refusal
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
+import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.control
 import dev.mako.vita.protocol.obj
@@ -23,14 +24,14 @@ private const val Steer = "Steer the agent with this"
 /** What a computer needs to say so that the agent can be steered. */
 private const val Steerable = """"providerSessions":[{"id":"s","status":"running","capabilities":{"turns":{"supportsActiveSteering":true}}}],"providerTurns":[{"id":"pt","runAttemptId":"a1","status":"running"}]"""
 
-/** Messages that wait, each as its run, its words and whatever else its message has. */
-internal class Waiting(val run: String, val text: String, val more: String = "", val message: String = "m-$run")
+/** Messages that wait, each as its run, its words and whatever else its message has. [model] is the selection its run was given. */
+internal class Waiting(val run: String, val text: String, val more: String = "", val message: String = "m-$run", val model: String? = null)
 
 /** A thread with [waiting] behind a turn that [runs], or that was stopped with the queue [held]. */
 internal fun line(vararg waiting: Waiting, runs: Boolean = true, held: Boolean = false): String {
     val end = if (runs) "null" else "\"$Then\""
     val first = """{"id":"r1","ordinal":1,"status":"${if (runs) "running" else "interrupted"}","userMessageId":"u1","activeAttemptId":"a1","requestedAt":"$Then","startedAt":"$Then","completedAt":$end}"""
-    val queued = waiting.mapIndexed { at, one -> """{"id":"${one.run}","ordinal":${at + 2},"status":"queued","userMessageId":"${one.message}","queuePosition":${at + 1},"queueHeld":$held,"requestedAt":"$Then"}""" }
+    val queued = waiting.mapIndexed { at, one -> """{"id":"${one.run}","ordinal":${at + 2},"status":"queued","userMessageId":"${one.message}","queuePosition":${at + 1},"queueHeld":$held,"requestedAt":"$Then"${one.model?.let { ",\"modelSelection\":$it" }.orEmpty()}}""" }
     val said = waiting.map { """{"id":"${it.message}","role":"user","createdBy":"user","text":"${it.text}","createdAt":"$Then","updatedAt":"$Then"${it.more}}""" }
     return """{"runs":[${(listOf(first) + queued).joinToString(",")}],"messages":[${(listOf("""{"id":"u1","role":"user","text":"Hello","createdAt":"$Then","updatedAt":"$Then"}""") + said).joinToString(",")}],$Steerable}"""
 }
@@ -206,6 +207,28 @@ internal class QueueUndoToBoxTest : QueueUndoBase() {
         tap("Undo"); until("it is said") { sees(inBox) }
         assertEquals("Second of them\n\nMy own words", draft().string); assertEquals(listOf("screen.png"), draft().liveFiles().map { it.name })
         assertTrue("nothing goes out by itself", mac.asked("message.dispatch").isEmpty())
+    }
+}
+
+internal class QueueUndoAccountTest : QueueUndoBase() {
+    private val home = ModelSelection("home", "m")
+    private fun undo() = with(stage) {
+        remove(Waiting("r3", "Second of them", model = """{"instanceId":"home","model":"m"}"""))
+        mac.thread("t", parts = line(first, last, runs = false, held = true)); turn(300)
+        tap("Undo"); until("it is said") { sees(inBox) }
+        assertEquals("Second of them", draft().string)
+    }
+
+    @Test
+    fun `in the message box it keeps the account it waited for`() {
+        undo(); assertEquals(home, draft().model)
+    }
+
+    @Test
+    fun `an account picked for the next message stands`() {
+        val picked = ModelSelection("third", "m")
+        draft().model = picked
+        undo(); assertEquals(picked, draft().model)
     }
 }
 

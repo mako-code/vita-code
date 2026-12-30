@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.1 · 2026-12-30
+
+- Keep the account you picked for your next message when an earlier send fails or a queued edit returns to the composer.
+- Get alerts for short turns that finish between updates and for background tasks that need input. A late reply confirmation no longer replaces a newer completion alert.
+- Keep zoomed pictures on screen when you lift your fingers. Swiping works again when a picture reloads.
+- Retry interrupted HTML previews when the computer reconnects and discard partial downloads.
+- Avoid rebuilding long conversations when a thread title, preview or snooze changes.
+
 ## 0.23.0 · 2026-12-29
 
 - Tap the avatar in a chat header to switch to a chat that needs you, is running or is pinned. Back takes you to Home.

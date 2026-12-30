@@ -5,6 +5,8 @@ import dev.mako.vita.code.testing.StandInMac
 import java.io.File
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -87,6 +89,22 @@ private fun fifty(seed: Int, chats: Int = 3, sends: Int = 5) = StandInMac().use 
     println("seed $seed: ${sent - 1_000} sent, $pictures pictures, ${wrong.size} jumps")
     System.getenv("VITA_PICTURES")?.let { File(it).mkdirs(); File(it, "jumps-$seed.txt").writeText(wrong.joinToString("\n")) }
     assertEquals("seed $seed, ${wrong.size} jumps in $pictures pictures:\n${wrong.take(10).joinToString("\n") { it.take(700) }}\n", 0, wrong.size)
+}
+
+class SendFoldFrameTest {
+    @Test fun `a prompt leaving the top as work folds needs a measured exit`() {
+        // At the last visible frame only 11 pixels of the prompt are below the header.
+        val before = Still.Look(222f, 803f, mapOf("s1" to 179f, "a1x0" to 416f), mapOf("s1" to 233f, "a1x0" to 602f), false)
+        fun folded(prompt: Pair<String, Float>?, workEnded: Boolean = true): Boolean {
+            val next = Still.Look(222f, 809f, mapOf("a1x1" to 591f), mapOf("a1x1" to 1004f), false, prompt)
+            return next.replacesWork(before) { workEnded && it == "a1x0" }
+        }
+        assertTrue(folded("s1" to 218f))
+        assertFalse(folded(null))
+        assertFalse(folded("s2" to 218f))
+        assertFalse(folded("s1" to -100f))
+        assertFalse(folded("s1" to 218f, workEnded = false))
+    }
 }
 
 private val first = System.getenv("VITA_SEED")?.toInt() ?: 1

@@ -64,6 +64,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import dev.mako.vita.code.push.PushNotice
 
 /** An alert on its way into the shade. [stands] is over once it is there, and [job] once it says all it will say. */
 internal class Telling(val alert: Alert, val job: Job, val stands: Job)
@@ -329,10 +332,17 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
             }
         }
         scope.launch(lane) {
+            var known = emptySet<String>()
             graph.environments.connections.filterNotNull().collectLatest { all ->
+                val now = all.mapTo(HashSet()) { it.id }
+                val gone = known - now
+                known = now
+                if (gone.isNotEmpty()) withContext(NonCancellable) { gone.forEach { forget(it) } }
                 coroutineScope { all.forEach { connection -> launch { follow(connection) } } }
             }
         }
+        // Alerts can be turned off while the words of one are still read.
+        scope.launch(lane) { prefs.flow(AlertPrefs.alerts).collect { on -> if (!on) stopTelling { true } } }
         scope.launch { needed.collect(::keepAlive) }
         push.start()
         // Whoever opens the app has a network and a phone that is awake, which costs least.
@@ -341,13 +351,31 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
         scope.launch { prefs.flow(AlertPrefs.ongoing).collect { if (!it) hidden.value = emptySet() } }
     }
 
+    private suspend fun stopTelling(which: (Pair<String, String>) -> Boolean) {
+        for (thread in telling.keys.filter(which)) telling.remove(thread)?.let { giveUp(it) }
+    }
+
+    /** The user has removed this computer. What it said last must not stand there for good. */
+    private suspend fun forget(environmentId: String) {
+        held.forget(environmentId)
+        stopTelling { it.first == environmentId }
+        rules.forget(environmentId)
+        rules.untold.filter { it.startsWith("$environmentId/") }.forEach(rules::told)
+        saveUntold()
+        notices.forget(environmentId)
+        PushNotice(app).clear(environmentId)
+    }
+
     private suspend fun follow(connection: EnvironmentConnection): Nothing = connection.shell.collect { shell ->
         val news = push.newsSince(connection.id)
-        val now = System.currentTimeMillis()
-        val changes = rules.update(connection.id, shell.withSideChatNews(), now, prefs[AlertPrefs.onlyWhenNeeded], prefs[AlertPrefs.whenNeeded], news?.let { it - PushLateMs + connection.serverNow() - now }, prefs[AlertPrefs.mainSession]) { notices.standing(connection.id) }
+        // The previous list and turn timestamps must use the same clock, including after a reconnect.
+        val now = connection.serverNow()
+        val since = news?.let { it - PushLateMs + now - System.currentTimeMillis() }
+        val changes = rules.update(connection.id, shell.withSideChatNews(), now, prefs[AlertPrefs.onlyWhenNeeded], prefs[AlertPrefs.whenNeeded], since, prefs[AlertPrefs.mainSession]) { notices.standing(connection.id) }
         // Before anything is told, so that an end of the app in between loses nothing. It also lets go of what a restart found answered.
         if (prefs[AlertPrefs.untold] != rules.untold) saveUntold()
-        for (change in changes) when (change) {
+        // The rules know of these now and never name them again, so a change to the list of computers must not end this halfway.
+        if (changes.isNotEmpty()) withContext(NonCancellable) { for (change in changes) when (change) {
             is AlertChange.Clear -> (change.environmentId to change.threadId).let { thread -> held.remove(thread)?.let { told(it.second) }; settle(thread, fromUpdate = true) }
             is AlertChange.Post -> {
                 prefs[AlertPrefs.shown] = rules.shown
@@ -359,7 +387,7 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
                 // Whoever left since [reading] was asked does not see it any more.
                 else if (!reading || !held.hold(thread, connection to alert)) tell(connection, alert)
             }
-        }
+        } }
         if (shell.live) push.told(connection.id, news, rules.moved(connection.id), telling.values.filter { it.alert.environmentId == connection.id && it.stands.isActive }.map { it.stands })
     }
 
