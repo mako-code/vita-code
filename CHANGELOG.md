@@ -8,6 +8,7 @@
 - Pick a GitHub account for a host, owner or repository. Scan again after signing in on the computer.
 - Rename a computer, change its icon, copy its MCP address or forget a linked computer. Review and update supported computers together.
 - Settle a snoozed conversation without waking it first. You can undo the change.
+- Check for missed notifications if the phone sleeps through a subscription renewal.
 
 ## 0.23.1 · 2026-12-30
 

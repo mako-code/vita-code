@@ -10,6 +10,7 @@ import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.play.Pet
 import dev.mako.vita.code.ui.play.PlayPrefs
+import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.play.Count
 import dev.mako.vita.protocol.play.How
 import dev.mako.vita.protocol.play.get
@@ -32,6 +33,16 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class SendStays {
+    /** Keep the refusal blocked until the launch reached the computer and this exact draft is on screen. */
+    internal fun Phone.awaitLaunch(mac: StandInMac, text: String): Pair<String, String> {
+        until("open the pending thread for $text") {
+            val launch = mac.asked("orchestration.launchThread").lastOrNull() ?: return@until false
+            launch["initialMessage"].obj()?.get("text").str() == text &&
+                app.watch.openThread == (mac.id to launch["threadId"].str())
+        }
+        return checkNotNull(app.watch.openThread)
+    }
+
     internal fun phone(block: Phone.(StandInMac, Talks) -> Unit) = StandInMac().use { mac ->
         val talks = Talks(mac)
         talks.talk("t", "Smooth chats list").apply { turn("What is slow here?", "The list."); tell() }
@@ -144,7 +155,7 @@ class SendStaysTest : SendStays() {
         val refuses = CountDownLatch(1)
         mac.answers["orchestration.launchThread"] = { refuses.await(20, TimeUnit.SECONDS); throw Refusal("OrchestrationDispatchError", "This branch is gone.") }
         writeNew("Work on the branch"); Hand(this).tap(onSend()); turn(900)
-        assertNotNull(app.watch.openThread); val chat = app.watch.openThread
+        val chat = awaitLaunch(mac, "Work on the branch")
         type("And the tests"); turn(300); Hand(this).tap(onSend()); refuses.countDown()
         until("it says so") { hears("This task didn’t start") }; turn(900); shot("send-refused")
         assertEquals(chat, app.watch.openThread); assertTrue("${spoken()}", hears("This branch is gone.")); assertEquals("${spoken()}", null, sendButton())
@@ -274,7 +285,7 @@ class SendRefusedMeanwhileTest : SendStays() {
             val refuses = CountDownLatch(1)
             mac.answers["orchestration.launchThread"] = { refuses.await(20, TimeUnit.SECONDS); throw Refusal("OrchestrationDispatchError", "This branch is gone.") }
             writeNew("Branch $round"); Hand(this).tap(onSend()); animate(700)
-            val chat = app.watch.openThread
+            val chat = awaitLaunch(mac, "Branch $round")
             type("And tests $round"); animate(300); val at = onSend()
             if (late >= 0) { refuses.countDown(); repeat(late) { frame() } }
             Hand(this).tap(at)

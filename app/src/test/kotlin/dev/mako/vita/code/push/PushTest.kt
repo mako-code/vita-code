@@ -970,6 +970,34 @@ class PushTest {
     }
 
     @Test
+    fun `a week passes before the last subscription reply arrives and the gap still gets checked`() = StandInMac().use { mac ->
+        val events = StandInEvents(mac)
+        val respond = mac.pages.getValue("/mcp")
+        val asked = now
+        mac.pages["/mcp"] = { request ->
+            respond(request).also {
+                // Android suspended the client after the computer accepted all three subscriptions.
+                if (now == asked && events.leases.size == 3) {
+                    events.ended += events.leases.map { it.url }
+                    events.restart()
+                    now += 7 * 24 * LeaseMs
+                }
+            }
+        }
+        withTestPhone {
+            joinPrivately(mac)
+            val push = push()
+            turnOn(push)
+            until("the computer restarted and the original subscriptions expired") { now > asked }
+            wait { push.tend() }
+            assertTrue(reaches(push))
+            assertEquals(3, events.leases.size)
+            assertEquals("check from before suspension", asked, push.newsSince(mac.id))
+            assertTrue("scheduled a check for missed alerts", looksAsked > 0)
+        }
+    }
+
+    @Test
     fun `after a week in a drawer it works again once the app was opened`() = StandInMac().use { mac ->
         val events = StandInEvents(mac)
         with(Phone()) {
