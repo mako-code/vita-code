@@ -31,4 +31,5 @@
     <string name="bulk_stable_only">%1$s only allows stable versions.</string>
     <string name="bulk_refused">This computer refuses this version.</string>
     <string name="bulk_changed">This computer was removed or paired again.</string>
+    <string name="bulk_desktop_restart">The desktop app closes and reopens on %1$s.</string>
 </resources>

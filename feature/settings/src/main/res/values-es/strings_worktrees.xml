@@ -43,4 +43,5 @@
         <item quantity="other">%1$d proyectos tienen sus propias reglas y no se ven afectados.</item>
     </plurals>
     <string name="worktrees_warning">Las carpetas de worktrees que cumplan las reglas se eliminan sin volver a preguntar, incluidas las que ya tienes. Esto no se puede deshacer. Las ramas y el historial de los hilos se conservan.</string>
+    <string name="worktrees_unknown_keep">Vita Code no puede determinar qué archivos protege esta regla.</string>
 </resources>

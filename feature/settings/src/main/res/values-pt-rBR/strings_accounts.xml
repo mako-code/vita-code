@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Sem login. Usa a conta padrão.</string>
     <string name="accounts_owner">Proprietário</string>
     <string name="accounts_repository">Repositório</string>
+    <string name="accounts_token_priority">O token salvo tem prioridade sobre as contas escolhidas.</string>
+    <string name="accounts_app_priority">O login pelo aplicativo tem prioridade sobre as contas escolhidas.</string>
 </resources>

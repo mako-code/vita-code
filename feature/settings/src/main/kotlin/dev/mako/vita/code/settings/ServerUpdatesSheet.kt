@@ -71,9 +71,12 @@ private fun Offered(offer: BulkUpdate.Offer, bulk: ServerUpdates, close: () -> U
     Rows(Modifier.padding(top = 12.dp)) {
         // Another offer needs another answer.
         if (count > 0) key(offer) {
+            val desktops = offer.plan.filter { it.desktop }.map { it.label }
+            val warning = stringResource(R.string.bulk_ask_detail, listed(offer.plan.map { it.label }))
             AskRow(
                 pluralStringResource(R.plurals.bulk_start, count, count), pluralStringResource(R.plurals.bulk_ask, count, count), stringResource(R.string.settings_update),
-                detail = stringResource(R.string.bulk_ask_detail, listed(offer.plan.map { it.label })), danger = false,
+                detail = if (desktops.isEmpty()) warning else warning + "\n\n" + stringResource(R.string.bulk_desktop_restart, listed(desktops)),
+                danger = false,
             ) { bulk.start(offer) }
         }
         ValueRow(stringResource(R.string.settings_check_again)) { bulk.look() }

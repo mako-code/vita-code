@@ -42,4 +42,5 @@
         <item quantity="other">%1$d Projekte haben eigene Regeln und sind nicht betroffen.</item>
     </plurals>
     <string name="worktrees_warning">Passende Worktree-Ordner werden ohne weitere Nachfrage gelöscht, auch bereits vorhandene. Das lässt sich nicht rückgängig machen. Branches und Thread-Verläufe bleiben erhalten.</string>
+    <string name="worktrees_unknown_keep">Vita Code kann nicht erkennen, welche Dateien diese Regel schützt.</string>
 </resources>

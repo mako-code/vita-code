@@ -197,7 +197,7 @@ fun LinkedMachines(machine: Machine) {
     }
 }
 
-private suspend fun readLinks(connection: EnvironmentConnection): Result<List<JsonObject>> =
+internal suspend fun readLinks(connection: EnvironmentConnection): Result<List<JsonObject>> =
     attempt { connection.call("peerLinks.list").obj()?.get("links").arr().orEmpty().mapNotNull { it.obj() } }
 
 private sealed interface Outcome {

@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">サインアウトしています。デフォルトを使用します。</string>
     <string name="accounts_owner">所有者</string>
     <string name="accounts_repository">リポジトリ</string>
+    <string name="accounts_token_priority">ここで選んだアカウントよりも保存済みのトークンが優先されます。</string>
+    <string name="accounts_app_priority">ここで選んだアカウントよりもアプリでのサインインが優先されます。</string>
 </resources>

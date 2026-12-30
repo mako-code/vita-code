@@ -102,12 +102,22 @@ class LinkedForgetTest {
             until("the link") { row(dots) != null }
             touch(dots)
             touch("Forget")
-            val before = mac.asked(list).size
-            page.away { lists(link(at = "2026-12-30T09:00:00.000Z")) }
-            until("read again") { mac.asked(list).size > before }
-            page.turn(20)
+            // The page stays in the foreground and still has the original list.
+            lists(link(at = "2026-12-30T09:00:00.000Z"))
             touch("Forget")
             until("told") { Nowhere.said.any { "nothing was forgotten" in it } }
+            assertTrue(mac.asked(unlink).isEmpty())
+        }
+    }
+
+    @Test fun `a failed refresh cannot unlink from stale details`() {
+        with(open()) {
+            until("listed") { row(dots) != null }
+            touch(dots)
+            touch("Forget")
+            mac.answers[list] = { throw Refusal("PeerLinkError", "Offline") }
+            touch("Forget")
+            until("explained") { Nowhere.said.any { "nothing was forgotten" in it } }
             assertTrue(mac.asked(unlink).isEmpty())
         }
     }

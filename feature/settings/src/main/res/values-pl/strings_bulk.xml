@@ -39,4 +39,5 @@
     <string name="bulk_stable_only">%1$s zezwala tylko na wersje stabilne.</string>
     <string name="bulk_refused">Ten komputer odrzuca tę wersję.</string>
     <string name="bulk_changed">Ten komputer został usunięty lub sparowany ponownie.</string>
+    <string name="bulk_desktop_restart">Aplikacja komputerowa zamknie się i otworzy ponownie na %1$s.</string>
 </resources>

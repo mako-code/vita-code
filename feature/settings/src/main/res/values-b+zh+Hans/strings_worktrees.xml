@@ -41,4 +41,5 @@
         <item quantity="other">%1$d 个项目有自己的规则，不受影响。</item>
     </plurals>
     <string name="worktrees_warning">符合条件的工作树文件夹会直接删除，不再询问，包括现有的工作树。此操作无法撤销。分支和会话历史记录会保留。</string>
+    <string name="worktrees_unknown_keep">Vita Code 无法确定此规则会保护哪些文件。</string>
 </resources>

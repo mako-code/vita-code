@@ -33,6 +33,12 @@ class HostLoginsTest {
         assertEquals(other, nextHosts(off, "github.com") { it.withEnabled(true).withAccount(null) })
     }
 
+    @Test fun `a disabled host can be turned back on after its last sign-out`() {
+        val disabled = choices("""{"github.com":{"enabled":false}}""", auth = json("""{"accounts":[]}""")).single()
+        assertFalse(disabled.enabled)
+        assertEquals("github.com", disabled.login.host)
+    }
+
     @Test fun `rules are saved in lower case, outlive other changes and go one by one`() {
         val ruled = nextHosts(none, "github.com") { it.withRule(RuleKind.Owner, "Acme", "work").withRule(RuleKind.Repository, "Acme/Handbook", "docs") }
         val pinned = nextHosts(ruled, "github.com") { it.withAccount("personal") }

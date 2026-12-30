@@ -35,4 +35,5 @@
     <string name="bulk_stable_only">%1$s n’autorise que les versions stables.</string>
     <string name="bulk_refused">Cet ordinateur refuse cette version.</string>
     <string name="bulk_changed">Cet ordinateur a été retiré ou associé à nouveau.</string>
+    <string name="bulk_desktop_restart">L’application de bureau se fermera puis se rouvrira sur %1$s.</string>
 </resources>

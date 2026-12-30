@@ -92,7 +92,11 @@ private fun spellings(kind: String, host: String, projects: Collection<Repositor
 /** Every address of a code host. One nobody is signed in to stays while it has rules, so that they can be removed. */
 internal fun hostChoices(kind: String, overrides: Boolean, hosts: JsonObject, auth: JsonObject?, projects: Collection<RepositoryIdentity?>): List<HostChoice> {
     val found = loginHosts(auth)
-    val left = hosts.filter { (host, choice) -> found.none { it.host == host } && RuleKind.entries.any { choice.obj()?.rules(it).orEmpty().isNotEmpty() } }
+    val left = hosts.filter { (host, choice) ->
+        // Keep the switch reachable even when the last account on a disabled host signs out.
+        found.none { it.host == host } && (choice.obj()?.get("enabled").bool() == false ||
+            RuleKind.entries.any { choice.obj()?.rules(it).orEmpty().isNotEmpty() })
+    }
     return (found + left.keys.map { LoginHost(it) }).map { login ->
         val saved = hosts[login.host].obj() ?: Nothing
         val names = spellings(kind, login.host, if (overrides) projects else emptyList())

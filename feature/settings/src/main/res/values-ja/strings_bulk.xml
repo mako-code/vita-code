@@ -27,4 +27,5 @@
     <string name="bulk_stable_only">%1$s は安定版のみを許可しています。</string>
     <string name="bulk_refused">このコンピューターはこのバージョンを受け付けません。</string>
     <string name="bulk_changed">このコンピューターは削除されたか、ペアリングし直されました。</string>
+    <string name="bulk_desktop_restart">%1$s でデスクトップアプリがいったん終了し、再び開きます。</string>
 </resources>

@@ -39,4 +39,5 @@
     <string name="bulk_stable_only">%1$s разрешает только стабильные версии.</string>
     <string name="bulk_refused">Этот компьютер не принимает эту версию.</string>
     <string name="bulk_changed">Этот компьютер удалён или сопряжён заново.</string>
+    <string name="bulk_desktop_restart">На %1$s приложение для компьютера закроется и откроется снова.</string>
 </resources>

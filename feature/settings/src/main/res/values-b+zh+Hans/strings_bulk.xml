@@ -27,4 +27,5 @@
     <string name="bulk_stable_only">%1$s 仅允许稳定版本。</string>
     <string name="bulk_refused">此电脑拒绝此版本。</string>
     <string name="bulk_changed">此电脑已被移除或重新配对。</string>
+    <string name="bulk_desktop_restart">%1$s 上的桌面应用将关闭并重新打开。</string>
 </resources>

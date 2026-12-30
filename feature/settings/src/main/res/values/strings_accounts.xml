@@ -35,4 +35,6 @@
     <!-- Whoever a repository belongs to: a person or an organization -->
     <string name="accounts_owner">Owner</string>
     <string name="accounts_repository">Repository</string>
+    <string name="accounts_token_priority">The saved token takes priority over these account choices.</string>
+    <string name="accounts_app_priority">The app sign-in takes priority over these account choices.</string>
 </resources>

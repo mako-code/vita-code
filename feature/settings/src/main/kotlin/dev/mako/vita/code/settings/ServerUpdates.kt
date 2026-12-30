@@ -34,7 +34,7 @@ internal data class UpdateSkip(val why: Why, val detail: String? = null) {
 }
 
 /** One computer that can be updated: from [version], which it runs, to [target], the newest on its own channel. */
-internal data class ServerUpdate(val connection: EnvironmentConnection, val label: String, val version: String, val target: String) {
+internal data class ServerUpdate(val connection: EnvironmentConnection, val label: String, val version: String, val target: String, val desktop: Boolean) {
     val id: String get() = connection.id
 }
 
@@ -98,6 +98,8 @@ internal fun Machine.updateSkip(target: String, busy: Boolean): UpdateSkip? {
     return config?.refusedUpdates?.firstOrNull { it.targetVersion == target }?.let { UpdateSkip(UpdateSkip.Why.Refused, it.reason) }
 }
 
+private val Machine.desktopManaged: Boolean get() = config.capabilities()["serverSelfUpdate"].str() == "desktop-managed"
+
 private sealed interface Look {
     data class Newer(val version: String) : Look
     data object Newest : Look
@@ -133,7 +135,7 @@ internal suspend fun findServerUpdates(machines: List<Machine>, busy: (String) -
         when (val found = looks.getValue(version).await()) {
             Look.Newest -> Unit
             is Look.Failed -> leave(UpdateSkip(found.why))
-            is Look.Newer -> machine.updateSkip(found.version, busy(machine.id))?.let(::leave) ?: plan.add(ServerUpdate(machine.connection, machine.label, version, found.version))
+            is Look.Newer -> machine.updateSkip(found.version, busy(machine.id))?.let(::leave) ?: plan.add(ServerUpdate(machine.connection, machine.label, version, found.version, machine.desktopManaged))
         }
     }
     BulkUpdate.Offer(plan, issues)
@@ -182,6 +184,7 @@ internal class ServerUpdates private constructor(private val graph: Graph) {
         val machine = one.connection.now()
         if (machine.ready && machine.config?.serverVersion?.let { compareVersions(it, one.target) >= 0 } == true) return UpdateEnd.Already
         machine.updateSkip(one.target, busy(one.id))?.let { return UpdateEnd.Skipped(it) }
+        if (machine.desktopManaged != one.desktop) return UpdateEnd.Skipped(UpdateSkip(UpdateSkip.Why.Changed))
         if (!updates.start(one.connection, one.target, outdated = false)) return UpdateEnd.Skipped(UpdateSkip(UpdateSkip.Why.Busy))
         return updates.states.mapNotNull {
             when (val state = it[one.id]) {

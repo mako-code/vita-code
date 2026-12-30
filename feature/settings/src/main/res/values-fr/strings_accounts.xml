@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Déconnecté. Utilise le compte par défaut.</string>
     <string name="accounts_owner">Propriétaire</string>
     <string name="accounts_repository">Dépôt</string>
+    <string name="accounts_token_priority">Le jeton enregistré est prioritaire sur les comptes choisis.</string>
+    <string name="accounts_app_priority">La connexion via l’application est prioritaire sur les comptes choisis.</string>
 </resources>

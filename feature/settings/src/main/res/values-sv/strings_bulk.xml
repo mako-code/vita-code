@@ -31,4 +31,5 @@
     <string name="bulk_stable_only">%1$s tillåter bara stabila versioner.</string>
     <string name="bulk_refused">Datorn nekar den här versionen.</string>
     <string name="bulk_changed">Datorn har tagits bort eller parkopplats igen.</string>
+    <string name="bulk_desktop_restart">Datorappen stängs och öppnas igen på %1$s.</string>
 </resources>

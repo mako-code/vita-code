@@ -44,7 +44,11 @@ fun WorktreesPage(onBack: (() -> Unit)?) {
             val shown = state.targets
             val apart = state.projectsApart()
             fun send() {
-                val now = scope.state.value.stillAs(shown, apart, change) ?: return navigator.toast(text.getString(R.string.settings_cleanup_changed))
+                val current = scope.state.value
+                val now = current.stillAs(shown, apart, change)
+                if (now == null || shown.any { current.knows(it, CleanupRule.Keep) != state.knows(it, CleanupRule.Keep) }) {
+                    return navigator.toast(text.getString(R.string.settings_cleanup_changed))
+                }
                 graph.scope.launch { scope.send(planCleanup(now, change)) }
             }
             val after = rulesAfter(shown, change)
@@ -188,15 +192,19 @@ private fun daysText(text: Resources, days: Int?): String = when (days) {
     else -> text.getQuantityString(R.plurals.settings_after_days, days, days)
 }
 
-/** The rules in effect, one on each line. [state] says which of them its computers know. */
-private fun CleanupRules.lines(text: Resources, state: ScopeState): String {
+/** Show each computer’s protection even when the selection has no common editor for it. */
+private fun CleanupRules.lines(text: Resources, supportsKeep: Boolean): String {
     if (!deletes) return text.getString(R.string.worktrees_never)
     fun days(rule: CleanupRule, days: Int?) = days?.let { text.getString(R.string.worktrees_line, text.getString(rule.title), daysText(text, it)) }
-    val way = KeepWhen.entries.find { it.wire == keep }?.takeIf { state.offers(CleanupRule.Keep) }
+    val protection = if (!supportsKeep) null else {
+        val way = KeepWhen.entries.find { it.wire == keep }
+        if (way == null) text.getString(R.string.worktrees_unknown_keep)
+        else text.getString(R.string.worktrees_line, text.getString(CleanupRule.Keep.title), text.getString(way.title)) + "\n" + text.getString(way.detail)
+    }
     return listOfNotNull(
         text.getString(CleanupRule.OnDelete.title).takeIf { onDelete }, text.getString(CleanupRule.OnMerge.title).takeIf { onMerge },
         text.getString(CleanupRule.Unchanged.title).takeIf { unchanged }, days(CleanupRule.Inactive, inactiveDays), days(CleanupRule.Settled, settledDays),
-        way?.let { "${text.getString(R.string.worktrees_line, text.getString(CleanupRule.Keep.title), text.getString(it.title))}\n${text.getString(it.detail)}" },
+        protection,
     ).joinToString("\n")
 }
 
@@ -211,10 +219,13 @@ private fun ScopeState.name(text: Resources, target: SettingsTarget): String {
 
 /** [rules] of all places in the scope. Places with the same ones are named together. */
 private fun summary(text: Resources, state: ScopeState, rules: List<CleanupRules>): String =
-    state.targets.zip(rules).groupBy({ it.second }, { state.name(text, it.first) }).entries.joinToString("\n\n") { (one, places) -> "${listed(places)}\n${one.lines(text, state)}" }
+    state.targets.zip(rules).groupBy(
+        { (target, rule) -> rule.lines(text, state.knows(target, CleanupRule.Keep)) },
+        { (target, _) -> state.name(text, target) },
+    ).entries.joinToString("\n\n") { (lines, places) -> "${listed(places)}\n$lines" }
 
 /** What somebody agrees to: where it applies, the rules as they will be, what stays out of it and what can't be taken back. */
-private fun consequences(text: Resources, state: ScopeState, after: List<CleanupRules>, apart: Int): String = listOfNotNull(
+internal fun consequences(text: Resources, state: ScopeState, after: List<CleanupRules>, apart: Int): String = listOfNotNull(
     summary(text, state, after),
     if (state.projectSelected) null else text.getString(R.string.worktrees_all_projects),
     if (apart == 0) null else text.getQuantityString(R.plurals.worktrees_apart, apart, apart),

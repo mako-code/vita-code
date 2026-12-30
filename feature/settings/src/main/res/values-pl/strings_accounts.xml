@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Wylogowano. Używane jest konto domyślne.</string>
     <string name="accounts_owner">Właściciel</string>
     <string name="accounts_repository">Repozytorium</string>
+    <string name="accounts_token_priority">Zapisany token ma pierwszeństwo przed wybranymi kontami.</string>
+    <string name="accounts_app_priority">Logowanie w aplikacji ma pierwszeństwo przed wybranymi kontami.</string>
 </resources>

@@ -122,6 +122,40 @@ class ServerUpdatesTest {
         assertEquals("each version is looked up once", asked.distinct(), asked)
     }
 
+    @Test fun `each computer discloses its own file protection in a mixed cleanup confirmation`() {
+        val graph = Graph(RuntimeEnvironment.getApplication(), scope)
+        val (first, second) = graph.both()
+        fun machine(connection: EnvironmentConnection, supported: Boolean) = Machine(
+            connection, Link.Online, ServerConfig.of(sent(can = """{"storageCleanup":true,"storageCleanupRun":$supported}""")), null, emptyMap(),
+        )
+        val state = ScopeState(listOf(machine(first, true), machine(second, false)))
+        assertFalse(state.offers(CleanupRule.Keep))
+        val rules = CleanupRules(false, true, false, null, null, "tracked-changes")
+        fun warning(rule: CleanupRules) = consequences(graph.context.resources, state, listOf(rule, rule), 0)
+        val words = warning(rules)
+        assertTrue(words, words.substringBefore("Tower Mac").contains("Deletes untracked and ignored files"))
+        assertTrue(words, words.contains("Tower Mac") && !words.substringAfter("Tower Mac").contains("Keep if it has"))
+        assertTrue(warning(rules.copy(keep = "future-rule")).contains("can’t tell which files"))
+    }
+
+    @Test fun `a removed computer or a new protocol ends the restart wait for everyone`() {
+        val graph = Graph(RuntimeEnvironment.getApplication(), scope)
+        val (first, second) = graph.both()
+        for (mac in listOf(one, two)) {
+            mac.updates()
+            mac.answers["subscribeServerLifecycle"] = { json("""{"type":"starting"}""") }
+        }
+        val bulk = graph.bulk()
+        bulk.start(offer(bulk))
+        until("both waiting for new versions") { listOf(first, second).all { MachineUpdates.of(graph).states.value[it.id] == UpdateState.Restarting } }
+        second.set("_link", blocked(LinkTrouble.AppOutdated))
+        runBlocking { graph.environments.remove(first.id) }
+        val run = result(bulk)
+        assertEquals(2, run.failed)
+        assertEquals(UpdateEnd.Failed("Update this app."), run.ends["two"])
+        assertFalse(MachineUpdates.of(graph).states.value.getValue(first.id).running)
+    }
+
     @Test fun `one that fails does not stop the others`() {
         val graph = Graph(RuntimeEnvironment.getApplication(), scope)
         graph.both()
@@ -175,6 +209,7 @@ class ServerUpdatesTest {
     @Test fun `nothing is sent before the question is answered, and the result names what failed`() {
         one.updates()
         two.answers["server.updateServer"] = { throw Refusal("ServerSelfUpdateError", "The disk is full") }
+        one.config = sent(can = """{"serverSelfUpdate":"desktop-managed","desktopAppUpdate":true}""")
         val page = StrandPage(prepare = { both(); bulk() }) { ComputersPage(null) }
         fun sent() = one.asked("server.updateServer").size + two.asked("server.updateServer").size
         try {
@@ -184,6 +219,7 @@ class ServerUpdatesTest {
             page.press("Update 2 computers")
             page.await("the question") { page.says("Update T3 Code on 2 computers?") }
             assertTrue("${page.spoken()}", page.says("Studio Mac and Tower Mac"))
+            assertTrue("${page.spoken()}", page.says("The desktop app closes and reopens on Studio Mac."))
             assertEquals(0, sent())
             // The question, not the sheet.
             page.nodes().first { node -> node.isButton("Cancel") }.click()

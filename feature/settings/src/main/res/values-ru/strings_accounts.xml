@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Вход не выполнен. Используется аккаунт по умолчанию.</string>
     <string name="accounts_owner">Владелец</string>
     <string name="accounts_repository">Репозиторий</string>
+    <string name="accounts_token_priority">Сохранённый токен имеет приоритет над выбранными аккаунтами.</string>
+    <string name="accounts_app_priority">Вход через приложение имеет приоритет над выбранными аккаунтами.</string>
 </resources>

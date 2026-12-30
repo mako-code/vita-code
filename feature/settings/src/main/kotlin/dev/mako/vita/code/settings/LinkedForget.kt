@@ -84,6 +84,14 @@ internal class LinkForgetter(private val graph: Graph, private val navigator: Na
         busy += link.id
         problem = null
         graph.scope.launch(Dispatchers.Main) {
+            // The sheet can stay open while a different client replaces this link.
+            val fresh = readLinks(connection).getOrNull()?.mapNotNull(MachineLink::of)?.singleOrNull { it.id == link.id }
+            if (fresh == null || fresh.linkedAt != link.linkedAt || !connection.mayForget()) {
+                busy -= link.id
+                navigator.toast(resources.getString(R.string.linked_forget_changed))
+                onDone(false)
+                return@launch
+            }
             val answer = attempt { connection.call("peerLinks.unlink", buildJsonObject { put("environmentId", link.id) }).obj() }
             busy -= link.id
             val removed = answer.getOrNull()?.get("removed").bool()

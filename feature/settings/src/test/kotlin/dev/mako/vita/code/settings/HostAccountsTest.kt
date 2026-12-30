@@ -11,6 +11,7 @@ import dev.mako.vita.protocol.obj
 import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -26,6 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HostAccountsTest {
     private val tokens = """"tokens":{"ghe.acme.test":{"redacted":true}}"""
+    private var login = "sam"
+    private var appSignIn = false
     private val tool = ToolMac(more = """{"sourceControlHosts":{"github":{$tokens}}}""")
     private var stage: ToolStage? = null
     private var accounts: String? = """[
@@ -37,7 +40,7 @@ class HostAccountsTest {
             """{"id":"g","title":"Garden","workspaceRoot":"/work/garden","repositoryIdentity":{"canonicalKey":"github.com/acme/garden","provider":"github","owner":"Acme","name":"garden"},"createdAt":"${StandInMac.Then}","updatedAt":"${StandInMac.Then}"}""",
         )
         tool.mac.answers["server.discoverSourceControl"] = {
-            json("""{"sourceControlProviders":[{"kind":"github","label":"GitHub","status":"available","auth":{"status":"authenticated","account":"sam"${accounts?.let { ",\"accounts\":$it" }.orEmpty()}}}]}""")
+            json("""{"sourceControlProviders":[{"kind":"github","label":"GitHub","status":"available","appSignIn":$appSignIn,"auth":{"status":"authenticated","account":"$login"${accounts?.let { ",\"accounts\":$it" }.orEmpty()}}}]}""")
         }
         tool.mac.answers["server.getConfig"] = { tool.mac.config }
         // Replaces the fields of a host that were sent and keeps the others, as the real one does.
@@ -151,6 +154,36 @@ class HostAccountsTest {
             assertNotNull(row("Offer this host"))
             assertNull(row("Use this host"))
             assertNull(row("Scan again"))
+        }
+    }
+
+    @Test fun `scan updates the open sheet and keeps the last usable list if the host goes missing`() {
+        val both = accounts
+        accounts = """[{"host":"github.com","account":"sam","active":true,"authenticated":true}]"""
+        with(open()) {
+            until("first account") { row("Use this host") != null }
+            assertNull(row("Default account"))
+            accounts = both
+            login = "sam-work"
+            touch("Scan again")
+            until("header and picker") { says("Signed in as sam-work") && row("Default account") != null && !isOff("Scan again") }
+            tool.mac.answers["server.discoverSourceControl"] = { json("""{"sourceControlProviders":[]}""") }
+            touch("Scan again")
+            until("error") { says("Couldn’t look for code hosts") }
+            assertNotNull(row("Default account"))
+            assertTrue(says("Signed in as sam-work"))
+        }
+    }
+
+    @Test fun `a saved token takes priority over an app sign-in and CLI selections`() {
+        appSignIn = true
+        tool.mac.config = JsonObject(tool.mac.config + json("""{"settings":{"sourceControlHosts":{"github":{"tokens":{"github.com":{"redacted":true}},"signIns":{"github.com":{"redacted":true}}}}}}"""))
+        with(open()) {
+            until("token note") { says("The saved token takes priority") }
+            assertFalse(says("The app sign-in takes priority"))
+            tool.mac.config = JsonObject(tool.mac.config + json("""{"settings":{"sourceControlHosts":{"github":{"signIns":{"github.com":{"redacted":true}}}}}}"""))
+            until("app note") { says("The app sign-in takes priority") }
+            assertFalse(says("The saved token takes priority"))
         }
     }
 

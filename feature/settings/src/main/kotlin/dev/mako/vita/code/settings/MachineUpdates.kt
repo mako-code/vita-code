@@ -3,6 +3,7 @@ package dev.mako.vita.code.settings
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.LinkTrouble
 import dev.mako.vita.protocol.EnvironmentApi
 import dev.mako.vita.protocol.EnvironmentDescriptor
 import dev.mako.vita.protocol.OrchestrationProtocolVersion
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
@@ -90,6 +92,15 @@ class MachineUpdates private constructor(private val graph: Graph) {
         val accepted = request(capabilities, version, connection::call, connection::stream, show)
         show(UpdateState.Restarting)
         return coroutineScope {
+            // The restart can outlive a sheet. Stop waiting if this particular connection cannot return.
+            val watch = launch {
+                combine(graph.environments.connections, connection.link) { connections, link ->
+                    if (connections.orEmpty().none { it === connection } || link == Link.Off) throw UpdateFailed(null)
+                    if (link is Link.Blocked && link.problem.trouble == LinkTrouble.AppOutdated) {
+                        throw UpdateFailed(graph.context.getString(R.string.settings_try_update_app))
+                    }
+                }.collect {}
+            }
             val nudge = launch {
                 while (true) {
                     delay(2_000)
@@ -105,6 +116,7 @@ class MachineUpdates private constructor(private val graph: Graph) {
                     ready["environment"].obj()?.get("serverVersion").str()?.takeIf { it == accepted.version }
                 }.first()
             }
+            watch.cancel()
             nudge.cancel()
             back ?: throw UpdateFailed(null)
         }

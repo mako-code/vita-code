@@ -43,4 +43,5 @@
         <item quantity="other">%1$d projets ont leurs propres règles et ne sont pas concernés.</item>
     </plurals>
     <string name="worktrees_warning">Les dossiers de worktrees correspondants sont supprimés sans autre confirmation, y compris ceux que vous avez déjà. Cette action est irréversible. Les branches et l’historique des fils sont conservés.</string>
+    <string name="worktrees_unknown_keep">Vita Code ne sait pas quels fichiers cette règle protège.</string>
 </resources>

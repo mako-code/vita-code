@@ -43,4 +43,5 @@
         <item quantity="other">%1$d projetos têm regras próprias e não são afetados.</item>
     </plurals>
     <string name="worktrees_warning">As pastas de worktrees que atendem às regras são excluídas sem perguntar de novo, inclusive as que você já tem. Isso não pode ser desfeito. Os branches e o histórico das threads são mantidos.</string>
+    <string name="worktrees_unknown_keep">O Vita Code não consegue determinar quais arquivos esta regra protege.</string>
 </resources>

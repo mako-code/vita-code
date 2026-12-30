@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Sesión no iniciada. Usa la cuenta predeterminada.</string>
     <string name="accounts_owner">Propietario</string>
     <string name="accounts_repository">Repositorio</string>
+    <string name="accounts_token_priority">El token guardado tiene prioridad sobre las cuentas elegidas.</string>
+    <string name="accounts_app_priority">El inicio de sesión en la aplicación tiene prioridad sobre las cuentas elegidas.</string>
 </resources>

@@ -42,4 +42,5 @@
         <item quantity="other">%1$d projekt har egna regler och påverkas inte.</item>
     </plurals>
     <string name="worktrees_warning">Worktree-mappar som matchar reglerna tas bort utan ytterligare fråga, även sådana du redan har. Det går inte att ångra. Grenar och trådhistorik behålls.</string>
+    <string name="worktrees_unknown_keep">Vita Code kan inte avgöra vilka filer som skyddas av den här regeln.</string>
 </resources>

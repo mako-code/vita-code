@@ -41,4 +41,5 @@
         <item quantity="other">独自のルールがある %1$d 件のプロジェクトには影響しません。</item>
     </plurals>
     <string name="worktrees_warning">条件に一致するワークツリーのフォルダーは、既存のものも含め、再確認なしで削除されます。この操作は元に戻せません。ブランチとスレッドの履歴は残ります。</string>
+    <string name="worktrees_unknown_keep">Vita Code ではこのルールでどのファイルが保護されるか判断できません。</string>
 </resources>

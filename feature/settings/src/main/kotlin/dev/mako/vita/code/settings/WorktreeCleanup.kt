@@ -165,7 +165,9 @@ private fun ScopeState.machine(target: SettingsTarget): Machine? = available.fin
 internal fun ScopeState.withoutCleanup(): List<SettingsTarget> = targets.filter { it.cleanupReadable.not() || machine(it)?.cleansFor(it.projectId) != true }
 
 /** A rule is only shown where every computer knows it. */
-internal fun ScopeState.offers(rule: CleanupRule): Boolean = targets.isNotEmpty() && targets.all { machine(it)?.knows(rule) == true }
+internal fun ScopeState.offers(rule: CleanupRule): Boolean = targets.isNotEmpty() && targets.all { knows(it, rule) }
+
+internal fun ScopeState.knows(target: SettingsTarget, rule: CleanupRule): Boolean = machine(target)?.knows(rule) == true
 
 /** The computers that always use T3's own folder. */
 internal fun ScopeState.withoutLocation(): List<SettingsTarget> = targets.filter { machine(it)?.config.can(WorktreesDirectory).not() }

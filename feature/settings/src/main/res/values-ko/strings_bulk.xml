@@ -27,4 +27,5 @@
     <string name="bulk_stable_only">%1$s에서 안정 버전만 허용합니다.</string>
     <string name="bulk_refused">이 컴퓨터에서 이 버전을 거부합니다.</string>
     <string name="bulk_changed">이 컴퓨터가 제거되었거나 다시 페어링되었습니다.</string>
+    <string name="bulk_desktop_restart">%1$s에서 데스크톱 앱이 닫혔다가 다시 열립니다.</string>
 </resources>

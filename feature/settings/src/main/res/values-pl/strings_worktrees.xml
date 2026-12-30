@@ -44,4 +44,5 @@
         <item quantity="other">%1$d projektu ma własne reguły i ta zmiana ich nie obejmuje.</item>
     </plurals>
     <string name="worktrees_warning">Foldery worktree spełniające reguły są usuwane bez ponownego pytania, także te już istniejące. Nie można tego cofnąć. Gałęzie i historia wątków pozostają.</string>
+    <string name="worktrees_unknown_keep">Vita Code nie może ustalić, które pliki chroni ta reguła.</string>
 </resources>

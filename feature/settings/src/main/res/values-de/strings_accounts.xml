@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Abgemeldet. Verwendet das Standardkonto.</string>
     <string name="accounts_owner">Inhaber</string>
     <string name="accounts_repository">Repository</string>
+    <string name="accounts_token_priority">Das gespeicherte Token hat Vorrang vor dieser Kontoauswahl.</string>
+    <string name="accounts_app_priority">Die Anmeldung über die App hat Vorrang vor dieser Kontoauswahl.</string>
 </resources>

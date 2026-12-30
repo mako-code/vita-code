@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">Utloggat. Använder standardkontot.</string>
     <string name="accounts_owner">Ägare</string>
     <string name="accounts_repository">Repo</string>
+    <string name="accounts_token_priority">Sparad token har företräde framför de valda kontona.</string>
+    <string name="accounts_app_priority">Inloggningen via appen har företräde framför de valda kontona.</string>
 </resources>

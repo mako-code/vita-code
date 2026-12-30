@@ -20,4 +20,6 @@
     <string name="accounts_override_stale">已退出登录。使用默认账户。</string>
     <string name="accounts_owner">所有者</string>
     <string name="accounts_repository">仓库</string>
+    <string name="accounts_token_priority">已保存的令牌优先于此处选择的账号。</string>
+    <string name="accounts_app_priority">应用登录优先于此处选择的账号。</string>
 </resources>

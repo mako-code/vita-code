@@ -35,4 +35,5 @@
     <string name="bulk_stable_only">%1$s solo permite versiones estables.</string>
     <string name="bulk_refused">Este equipo rechaza esta versión.</string>
     <string name="bulk_changed">Este equipo se eliminó o se volvió a vincular.</string>
+    <string name="bulk_desktop_restart">La aplicación de escritorio se cerrará y se volverá a abrir en %1$s.</string>
 </resources>

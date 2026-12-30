@@ -35,4 +35,5 @@
     <string name="bulk_stable_only">%1$s só permite versões estáveis.</string>
     <string name="bulk_refused">Este computador recusa esta versão.</string>
     <string name="bulk_changed">Este computador foi removido ou pareado de novo.</string>
+    <string name="bulk_desktop_restart">O aplicativo para computador será fechado e reaberto em %1$s.</string>
 </resources>
