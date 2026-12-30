@@ -765,4 +765,14 @@
         <item quantity="one">%1$s kommentar gäller rader som har ändrats sedan dess.</item>
         <item quantity="other">%1$s kommentarer gäller rader som har ändrats sedan dess.</item>
     </plurals>
+    <string name="review_no_remote">Inget kodförråd anslutet</string>
+    <string name="review_no_remote_pulls">Inget av dina projekt har en fjärr som GitHub. Lägg till en i ett projekts Git-mapp så visas dess pull requests här.</string>
+    <string name="review_no_remote_issues">Inget av dina projekt har en fjärr som GitHub. Lägg till en i ett projekts Git-mapp så visas dess ärenden här.</string>
+    <string name="review_search_names">Namn</string>
+    <string name="review_search_contents">Innehåll</string>
+    <string name="review_no_file_contains">Ingen fil innehåller det.</string>
+    <string name="review_undone">%1$s ångrad</string>
+    <string name="review_put_back">Återställ</string>
+    <string name="review_undo_moved">De här raderna har ändrats sedan dess, så inget ångrades.</string>
+    <string name="review_undo_request">Ångra det som ändrades i %1$s (%2$s). Behåll senare ändringar och låt alla andra filer vara som de är.</string>
 </resources>

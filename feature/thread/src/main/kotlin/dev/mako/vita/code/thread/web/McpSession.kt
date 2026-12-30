@@ -459,7 +459,7 @@ internal class McpSession(private val host: ThreadHost, val app: McpAppReference
             if (link is MdLink.Thread && (link.environmentId ?: host.environmentId) == host.environmentId) {
                 return parts.navigator.open(Route.Thread(host.environmentId, link.threadId))
             }
-            host.connection.localAddress(address)?.let { return parts.navigator.open(Route.LocalPreview(host.environmentId, it)) }
+            host.connection.localAddress(address)?.let { return parts.navigator.open(Route.LocalPreview(host.environmentId, it, host.threadId)) }
             if (!host.graph.context.browse(address)) throw McpRefusal("The link could not be opened.")
         }
 

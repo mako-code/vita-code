@@ -160,4 +160,8 @@
     <string name="connect_quiet_about">通知到达时没有声音和振动</string>
     <string name="connect_quiet_from">开始</string>
     <string name="connect_quiet_to">结束</string>
+    <string name="connect_sounds">声音和振动</string>
+    <string name="connect_sound_needed">提问和失败</string>
+    <string name="connect_sound_done">已完成的任务</string>
+    <string name="connect_sound_about">Android 会为每一类分别保存声音。</string>
 </resources>

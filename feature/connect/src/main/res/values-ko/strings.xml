@@ -160,4 +160,8 @@
     <string name="connect_quiet_about">알림이 소리와 진동 없이 도착합니다</string>
     <string name="connect_quiet_from">시작</string>
     <string name="connect_quiet_to">종료</string>
+    <string name="connect_sounds">소리 및 진동</string>
+    <string name="connect_sound_needed">질문 및 실패</string>
+    <string name="connect_sound_done">완료된 작업</string>
+    <string name="connect_sound_about">Android에서 각각 다른 소리를 설정할 수 있습니다.</string>
 </resources>

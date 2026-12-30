@@ -709,4 +709,21 @@
     <string name="thread_agent_brief">任务说明</string>
     <string name="thread_navigate">导航</string>
     <string name="thread_manage">管理</string>
+    <string name="thread_local_pages">正在运行的页面</string>
+    <string name="thread_local_this_chat">此聊天</string>
+    <string name="thread_local_none">localhost 上目前没有运行任何内容。请在终端中启动脚本，或输入地址。</string>
+    <string name="thread_local_address">端口或 localhost 地址</string>
+    <string name="thread_local_wrong">这不是 localhost 地址。请输入端口，例如 3000。</string>
+    <string name="thread_local_open">打开页面</string>
+    <string name="thread_tools">聊天工具</string>
+    <string name="thread_cost">目前费用</string>
+    <string name="thread_cost_worth">按 API 价格折算</string>
+    <string name="thread_cost_tokens">Token</string>
+    <string name="thread_cost_helpers">其中子智能体</string>
+    <string name="thread_cost_about">此为估算值，订阅用户不会被收取这笔费用。</string>
+    <string name="thread_cost_partly">至少为此金额，部分工作的价格未知。</string>
+    <string name="thread_cost_unknown">此电脑不知道这项工作的价格。</string>
+    <string name="thread_cost_none">智能体尚未提供此会话的用量。</string>
+    <string name="thread_cost_reading">正在汇总…</string>
+    <string name="thread_cost_failed">无法读取此会话的用量。</string>
 </resources>

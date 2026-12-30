@@ -219,4 +219,28 @@
     <string name="live_tool_installed_running">Zainstalowano %1$s, wymagana %2$s, działa %3$s.</string>
     <string name="live_tool_missing">Nie zainstalowano, wymagana %1$s.</string>
     <string name="live_tool_missing_running">Nie zainstalowano, wymagana %1$s, działa %2$s.</string>
+    <string name="live_show_agent">Pokaż agentowi</string>
+    <string name="live_show_picture">Obraz tej strony</string>
+    <string name="live_point">Wskaż element</string>
+    <string name="live_point_tap">Dotknij elementu, o który chodzi</string>
+    <string name="live_point_larger">Zaznacz szerzej</string>
+    <string name="live_point_use">Użyj tego elementu</string>
+    <string name="live_point_none">Nie można tu niczego zaznaczyć. Spróbuj w innym miejscu.</string>
+    <plurals name="live_page_errors">
+        <item quantity="one">%1$d błąd strony</item>
+        <item quantity="few">%1$d błędy strony</item>
+        <item quantity="many">%1$d błędów strony</item>
+        <item quantity="other">%1$d błędu strony</item>
+    </plurals>
+    <string name="live_errors_include">Dołącz błędy strony</string>
+    <string name="live_errors_hide">Ukryj błędy strony</string>
+    <string name="live_show_change">Co zmienić?</string>
+    <string name="live_show_draw">Rysuj na obrazie, aby zaznaczyć miejsce.</string>
+    <string name="live_show_undo">Cofnij znak</string>
+    <string name="live_show_new_task">Rozpocznij z tym nowe zadanie</string>
+    <string name="live_show_failed">Nie udało się zrobić obrazu. Spróbuj ponownie.</string>
+    <string name="live_show_preview">Obraz dla agenta. Rysuj, aby zaznaczyć miejsce.</string>
+    <string name="live_page_open">Otwórz stronę</string>
+    <string name="live_page_hide">Ukryj tę stronę</string>
+    <string name="live_open_streamed">Otwórz w przeglądarce strumieniowanej</string>
 </resources>

@@ -1,6 +1,7 @@
 package dev.mako.vita.code.data
 
 import dev.mako.vita.protocol.FoldTurns
+import dev.mako.vita.protocol.threadKey
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -58,6 +59,16 @@ enum class ThreadAlerts {
 
     fun allows(needsUser: Boolean) = this == All || this == Needed && needsUser
 }
+
+/** What was chosen for single threads and for whole projects, each by its computer and id. A thread's own choice counts before that of its project. */
+data class AlertChoice(val threads: Map<String, ThreadAlerts> = emptyMap(), val projects: Map<String, ThreadAlerts> = emptyMap()) {
+    fun of(environmentId: String, threadId: String, projectId: String?): ThreadAlerts =
+        threads[threadKey(environmentId, threadId)] ?: ofProject(environmentId, projectId)
+
+    fun ofProject(environmentId: String, projectId: String?): ThreadAlerts = projectId?.let { projects[threadKey(environmentId, it)] } ?: ThreadAlerts.All
+}
+
+val Prefs.alertChoice: AlertChoice get() = AlertChoice(this[DevicePrefs.threadAlerts], this[DevicePrefs.projectAlerts])
 
 @Serializable
 enum class SwipeAction {
@@ -274,7 +285,9 @@ object DevicePrefs {
     /** Stored form of [ThreadRowLayout]. Empty is the default layout. */
     val threadRowLayout = pref("threadRowLayout", emptyMap<String, List<String>>())
     val threadRowLayoutSetAt = pref("threadRowLayoutSetAt", "")
+    /** Only where it differs from the project of the thread. */
     val threadAlerts = pref("threadAlerts", emptyMap<String, ThreadAlerts>())
+    val projectAlerts = pref("projectAlerts", emptyMap<String, ThreadAlerts>())
     val swipeActions = pref("threadSwipes", SwipeActions())
 
     val dictation = pref("dictationEnabled", true)

@@ -83,6 +83,7 @@ import dev.mako.vita.code.ui.ScreenKey
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.edgeFade
+import dev.mako.vita.code.ui.kit.Segments
 import dev.mako.vita.code.ui.listCard
 import dev.mako.vita.code.ui.menu.Copying
 import dev.mako.vita.code.ui.menu.FileActs
@@ -119,16 +120,17 @@ internal fun folderIndent(depth: Int) = (minOf(depth, 10) * 16).dp
 fun FilesScreen(route: Route.Files) {
     val navigator = LocalNavigator.current
     var picked by rememberSaveable(route) { mutableStateOf<String?>(null) }
+    var line by rememberSaveable(route) { mutableStateOf<Int?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (maxWidth < 840.dp) {
-            Folder(route, null, Modifier.fillMaxSize()) { path, origin -> navigator.open(Route.File(route.environmentId, route.cwd, path, route.threadId), origin) }
+            Folder(route, null, Modifier.fillMaxSize()) { path, at, origin -> navigator.open(Route.File(route.environmentId, route.cwd, path, route.threadId, at), origin) }
         } else {
             var shown by rememberSaveable { mutableStateOf(true) }
             Row {
-                if (shown || picked == null) Folder(route, picked, Modifier.width(320.dp).fillMaxHeight()) { path, _ -> picked = path }
+                if (shown || picked == null) Folder(route, picked, Modifier.width(320.dp).fillMaxHeight()) { path, at, _ -> picked = path; line = at }
                 Box(Modifier.weight(1f)) {
                     val path = picked
-                    if (path != null) key(path) { FileScreen(Route.File(route.environmentId, route.cwd, path, route.threadId), onBack = { if (shown) shown = false else shown = true }, backIcon = Icons.Folder, backLabel = if (shown) say(R.string.review_hide_files) else say(R.string.review_show_files)) }
+                    if (path != null) key(path, line) { FileScreen(Route.File(route.environmentId, route.cwd, path, route.threadId, line), onBack = { if (shown) shown = false else shown = true }, backIcon = Icons.Folder, backLabel = if (shown) say(R.string.review_hide_files) else say(R.string.review_show_files)) }
                 }
             }
         }
@@ -136,7 +138,7 @@ fun FilesScreen(route: Route.Files) {
 }
 
 @Composable
-private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onOpen: (String, androidx.compose.ui.geometry.Rect) -> Unit) {
+private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onOpen: (path: String, line: Int?, origin: androidx.compose.ui.geometry.Rect) -> Unit) {
     val navigator = LocalNavigator.current
     val graph = LocalGraph.current
     val machine = connection(route.environmentId)
@@ -166,9 +168,9 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
     BackHandler(enabled = searching && LocalOnTop.current, onBack = { closeSearch() })
     OnScreenKey(ScreenKey.Find, enabled = LocalOnTop.current && route.cwd.isNotBlank()) { search(); asked++ }
     LaunchedEffect(model, machine, online) { if (online) model.renew(machine) }
-    LaunchedEffect(model, machine, online, model.query) {
+    LaunchedEffect(model, machine, online, model.query, model.inside) {
         if (!online) return@LaunchedEffect
-        if (model.query.isNotEmpty()) delay(200)
+        if (model.query.isNotEmpty()) delay(if (model.inside) 350 else 200)
         model.search(machine)
     }
     Box(modifier) {
@@ -178,6 +180,18 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
         ) {
             Column {
                 if (searching) SearchLine(model.query, say(R.string.review_search_files), { model.query = it }, {}, asked = asked, onClose = { closeSearch() })
+                if (searching) Segments(listOf(say(R.string.review_search_names), say(R.string.review_search_contents)), if (model.inside) 1 else 0, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { model.inside = it == 1 }
+                if (searching && model.inside && model.query.isNotBlank()) {
+                    val hits = model.hits.takeIf { model.hitsAnswered }
+                    when {
+                        hits != null && hits.matches.isEmpty() -> Text(say(R.string.review_no_file_contains), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)
+                        hits != null -> ContentHits(hits) { match, origin -> model.selected = match.path; onOpen(match.path, match.lineNumber, origin) }
+                        !online -> Text(sayNamed(R.string.review_files_wait, R.string.review_files_wait_unnamed, machine.saved.label), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)
+                        model.searchError != null -> Trouble(model.searchError!!.said()) { scope.launch { model.search(machine) } }
+                        else -> PullSkeletons()
+                    }
+                    return@Column
+                }
                 // Neither the whole folder nor the matches for other words are an answer to these.
                 val unanswered = model.query.isNotBlank() && !model.answered && (!online || model.searchError != null)
                 val rows = if (unanswered) emptyList() else model.rows
@@ -206,7 +220,7 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
                         if (model.searchError != null && model.query.isNotBlank()) item(key = "search-error") { Trouble(model.searchError!!.said(), action = null) }
                         itemsIndexed(rows, key = { _, row -> fileRowKey(row.entry.path) }, contentType = { _, row -> if (row.entry.folder) "folder" else "file" }) { index, row ->
                             Entry(row, model, reach, placeOf(index, rows.size), row.entry.path == current, onTouch = { if (!row.entry.folder && online) FileReads.start(machine, route.cwd, row.entry.path, graph.scope) }) { origin ->
-                                if (row.entry.folder) model.toggle(machine.takeIf { online }, row.entry.path, scope) else { model.selected = row.entry.path; onOpen(row.entry.path, origin) }
+                                if (row.entry.folder) model.toggle(machine.takeIf { online }, row.entry.path, scope) else { model.selected = row.entry.path; onOpen(row.entry.path, null, origin) }
                             }
                             model.errors[row.entry.path]?.takeIf { row.open }?.let { Trouble(it.said(), Modifier.padding(start = folderIndent(row.depth))) { scope.launch { model.fill(machine) } } }
                         }

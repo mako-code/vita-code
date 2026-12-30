@@ -277,6 +277,7 @@ fun ReviewScreen(route: Route.Review) {
         ),
     )
     val room = dockPadding(32.dp)
+    val undo = rememberFileUndo(model)
     val find = remember(route) { PageFind() }
     FindInCode(find, files, state, ink) { fold(it.path, false) }
     CodePage(
@@ -349,7 +350,7 @@ fun ReviewScreen(route: Route.Review) {
                             },
                         ) { section ->
                             val path = section.file.path
-                            FileHead(section, path in folded, model.viewed(path), { fold(path, path !in folded) }, changed = model.changedSince(path), onTick = { on ->
+                            FileHead(section, path in folded, model.viewed(path), { fold(path, path !in folded) }, changed = model.changedSince(path), undo = undo, onTick = { on ->
                                 model.tick(path, on)
                                 fold(path, on)
                             })

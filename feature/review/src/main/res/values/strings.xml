@@ -940,4 +940,14 @@ Numbers and sizes that arrive as %1$s are already formatted.
         <item quantity="one">%1$s comment is about lines that have changed since.</item>
         <item quantity="other">%1$s comments are about lines that have changed since.</item>
     </plurals>
+    <string name="review_no_remote">No repository connected</string>
+    <string name="review_no_remote_pulls">None of your projects has a remote such as GitHub. Add one to a project’s Git folder, and its pull requests show up here.</string>
+    <string name="review_no_remote_issues">None of your projects has a remote such as GitHub. Add one to a project’s Git folder, and its issues show up here.</string>
+    <string name="review_search_names">Names</string>
+    <string name="review_search_contents">Contents</string>
+    <string name="review_no_file_contains">No file contains that.</string>
+    <string name="review_undone">%1$s undone</string>
+    <string name="review_put_back">Put back</string>
+    <string name="review_undo_moved">These lines have changed since, so nothing was undone.</string>
+    <string name="review_undo_request">Undo what was changed in %1$s (%2$s). Keep later edits, and leave every other file as it is.</string>
 </resources>

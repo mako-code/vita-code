@@ -170,4 +170,8 @@
     <string name="connect_quiet_about">Les alertes arrivent sans son ni vibration</string>
     <string name="connect_quiet_from">De</string>
     <string name="connect_quiet_to">À</string>
+    <string name="connect_sounds">Son et vibration</string>
+    <string name="connect_sound_needed">Questions et échecs</string>
+    <string name="connect_sound_done">Tâches terminées</string>
+    <string name="connect_sound_about">Android garde un son pour chacune.</string>
 </resources>

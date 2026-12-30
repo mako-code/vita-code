@@ -160,4 +160,8 @@
     <string name="connect_quiet_about">通知は音も振動もなしで届きます</string>
     <string name="connect_quiet_from">開始</string>
     <string name="connect_quiet_to">終了</string>
+    <string name="connect_sounds">音とバイブレーション</string>
+    <string name="connect_sound_needed">質問と失敗</string>
+    <string name="connect_sound_done">完了したタスク</string>
+    <string name="connect_sound_about">Android ではそれぞれに音を設定できます。</string>
 </resources>

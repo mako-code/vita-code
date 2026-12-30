@@ -1,5 +1,10 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
+import dev.mako.vita.code.data.MachineTurns
+import dev.mako.vita.code.data.ask
+import dev.mako.vita.code.data.sessions
 import android.content.res.Resources
 import dev.mako.vita.code.ui.name
 import dev.mako.vita.protocol.LimitAccount

@@ -55,8 +55,7 @@ class FirstStartTest {
             until("it goes on by itself") { hears(activity.getString(R.string.first_notices)) }; turn(900); shot("5-notices")
             assertFalse(graph.prefs[AlertPrefs.alerts])
             tap("Not now", wait = 800)
-            assertTrue(hears("Appearance") && hears("2 of 7"))
-            tap("Review", wait = 800)
+            assertTrue(hears("Helpers") && hears("2 of 2"))
             assertTrue("the paired computer stays", graph.environments.connections.value.orEmpty().isNotEmpty())
             tap("Go to Home")
             until("Home") { on("Home") && hears(activity.getString(R.string.first_tour_offer)) }; turn(900); shot("6-home")
@@ -103,11 +102,10 @@ class FirstStartTest {
             tap(activity.getString(R.string.first_notices_done))
             org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(activity.getString(R.string.first_notices_on))
-            until("preferences") { hears("Appearance") }
+            until("the helpers") { hears("Helpers") }
             kill()
-            assertTrue(hears("Appearance"))
+            assertTrue(hears("Helpers"))
             assertFalse(hears("Enable notifications"))
-            tap("Review", wait = 800)
             tap("Go to Home")
             until("Home") { on("Home") }
             assertTrue(graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.whenNeeded] && graph.prefs[AlertPrefs.onlyWhenNeeded] && graph.prefs[AlertPrefs.quiet])
@@ -180,12 +178,12 @@ class FirstStartTest {
             welcomed()
             tap(activity.getString(R.string.first_look)); until("the offer") { hears(activity.getString(R.string.first_tour_offer)) }
             tap(activity.getString(R.string.first_tour_take), wait = 900)
-            for (at in 1..6) { until("card $at") { hears("$at of 7") }; tap("Next", wait = 900) }
-            until("the last card") { hears("7 of 7") }
+            for (at in 1..7) { until("card $at") { hears("$at of 8") }; tap("Next", wait = 900) }
+            until("the last card") { hears("8 of 8") }
             assertFalse("the chat lies over Home", hears("Clean up the build folder"))
             tap("Done", wait = 1_500); shot("look-6-toured")
             assertTrue("${spoken()}", on("Home") && hears("Clean up the build folder") && hears("Connect a computer"))
-            assertFalse("${spoken()}", hears("7 of 7") || hears(activity.getString(R.string.first_tour_offer)))
+            assertFalse("${spoken()}", hears("8 of 8") || hears(activity.getString(R.string.first_tour_offer)))
             // The words of the tour still stand in the box, long enough to be polished.
             tap("Keep unsent drafts", wait = 1_500); shot("look-7-chat")
             assertTrue("${spoken()}", words().any { "draft" in it })
@@ -213,7 +211,7 @@ class FirstStartTest {
             computers(true); assertEquals(FirstPage.Met, page)
             met()
             assertEquals(FirstPage.Setup, page)
-            assertEquals(dev.mako.vita.code.settings.PhoneSection.Appearance, setup.section)
+            assertEquals(dev.mako.vita.code.settings.PhoneSection.Helpers, setup.section)
             done()
             assertEquals(FirstPage.App, page)
         }

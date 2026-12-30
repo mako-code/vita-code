@@ -1218,4 +1218,33 @@
     <string name="settings_quiet_bubbles">Bulles neutres</string>
     <string name="settings_close_replies">Réponses rapprochées</string>
     <string name="settings_large_replies">Agrandir le texte des réponses</string>
+    <string name="settings_carry_save">Enregistrer les prompts et réglages</string>
+    <string name="settings_carry_save_note">Un fichier pour un autre téléphone ou une réinstallation. Sans connexions ni discussions.</string>
+    <string name="settings_carry_load">Charger des prompts et réglages</string>
+    <string name="settings_carry_load_note">Depuis un fichier enregistré ici</string>
+    <string name="settings_carry_saved">Prompts et réglages enregistrés</string>
+    <string name="settings_carry_save_failed">Impossible d’écrire le fichier. Choisis un autre emplacement.</string>
+    <string name="settings_carry_wrong">Ce fichier ne contient ni prompts ni réglages de Vita Code.</string>
+    <string name="settings_carry_no_files">Ce téléphone n’a pas d’application pour choisir des fichiers.</string>
+    <string name="settings_carry_ask">Charger ce fichier ?</string>
+    <string name="settings_carry_ask_about">Les réglages remplacent les tiens. Les nouveaux prompts s’ajoutent, les tiens restent.</string>
+    <string name="settings_carry_yes">Charger</string>
+    <string name="settings_carry_loaded">Prompts et réglages chargés</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="many">%1$d de prompts</item>
+        <item quantity="other">%1$d prompts</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d réglage</item>
+        <item quantity="many">%1$d de réglages</item>
+        <item quantity="other">%1$d réglages</item>
+    </plurals>
+    <string name="settings_tile_new">Réglages rapides : nouveau fil</string>
+    <string name="settings_tile_new_note">Ajoute un bloc qui ouvre la zone de message</string>
+    <string name="settings_tile_speak">Réglages rapides : dicter un fil</string>
+    <string name="settings_tile_speak_note">Ajoute un bloc qui écoute aussitôt. C’est toi qui envoies le message.</string>
+    <string name="settings_tile_added">Bloc ajouté</string>
+    <string name="settings_tile_there">Ce bloc est déjà là.</string>
+    <string name="settings_tile_by_hand">Android ne l’a pas ajouté. Modifie les réglages rapides et fais glisser le bloc vers le haut.</string>
 </resources>

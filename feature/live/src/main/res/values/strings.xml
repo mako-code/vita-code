@@ -300,4 +300,26 @@
     <string name="live_tool_missing">Not installed, required %1$s.</string>
     <!-- Both are version numbers. -->
     <string name="live_tool_missing_running">Not installed, required %1$s, running %2$s.</string>
+    <string name="live_show_agent">Show the agent</string>
+    <string name="live_show_picture">Picture of this page</string>
+    <string name="live_point">Point at an element</string>
+    <string name="live_point_tap">Tap the element you mean</string>
+    <string name="live_point_larger">Select around it</string>
+    <string name="live_point_use">Use this element</string>
+    <string name="live_point_none">Nothing can be selected there. Try another spot.</string>
+    <plurals name="live_page_errors">
+        <item quantity="one">%1$d page error</item>
+        <item quantity="other">%1$d page errors</item>
+    </plurals>
+    <string name="live_errors_include">Include page errors</string>
+    <string name="live_errors_hide">Hide page errors</string>
+    <string name="live_show_change">What should change?</string>
+    <string name="live_show_draw">Draw on the picture to mark a spot.</string>
+    <string name="live_show_undo">Undo mark</string>
+    <string name="live_show_new_task">Start a new task with this</string>
+    <string name="live_show_failed">Couldn’t take a picture. Try again.</string>
+    <string name="live_show_preview">Picture for the agent. Draw to mark a spot.</string>
+    <string name="live_page_open">Open page</string>
+    <string name="live_page_hide">Hide this page</string>
+    <string name="live_open_streamed">Open in the streamed browser</string>
 </resources>

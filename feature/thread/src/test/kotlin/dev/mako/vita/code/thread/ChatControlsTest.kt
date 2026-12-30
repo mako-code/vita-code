@@ -22,13 +22,13 @@ class ChatControlsTest {
 
     private fun talk() = Script().apply { turn("Go on"); say("Done."); done() }
 
-    @Test fun `the memory stands beside the gallery and opens`() = with(stage) {
+    @Test fun `the memory stands beside the tools and opens`() = with(stage) {
         show(Script.shell(), talk().state())
         assertTrue("${words()}", sees(Memory)); shot("chat-controls")
         val ring = places(Memory).single()
-        val gallery = places("Chat gallery").last()
-        assertTrue("$ring before $gallery", ring.right <= gallery.left + 1)
-        assertEquals("on one line", gallery.center.y, ring.center.y, 1f)
+        val tools = places("Chat tools").last()
+        assertTrue("$ring before $tools", ring.right <= tools.left + 1)
+        assertEquals("on one line", tools.center.y, ring.center.y, 1f)
         tap(Memory)
         assertTrue("the usage card says it too: ${words()}", words().count { it == Memory } > 1)
     }
@@ -36,13 +36,17 @@ class ChatControlsTest {
     @Config(qualifiers = "w320dp-h640dp-420dpi")
     @Test fun `at 320 dp the name and both header controls fit without the decorative tile`() = with(stage) {
         show(Script.shell(), talk().state())
-        assertTrue(sees("Chat gallery") && sees("Smooth chats list"))
+        assertTrue(sees("Chat tools") && sees("Smooth chats list"))
+        // The gallery gives its place to the name, and is still among the tools.
+        assertTrue(!sees("Chat gallery"))
         val ring = places(Memory).single()
         val title = places("Smooth chats list").last()
-        val gallery = places("Chat gallery").last()
+        val tools = places("Chat tools").last()
         assertTrue("$title before $ring", title.width > 0 && title.right <= ring.left + 1)
-        assertTrue("$ring before $gallery", ring.right <= gallery.left + 1)
+        assertTrue("$ring before $tools", ring.right <= tools.left + 1)
         shot("chat-controls-small")
+        tap("Chat tools")
+        assertTrue("${words()}", "Gallery" in words())
     }
 
     @Test fun `the message box leads to the agents, also when they are done`() = with(stage) {

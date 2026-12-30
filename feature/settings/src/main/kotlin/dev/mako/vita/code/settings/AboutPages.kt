@@ -76,6 +76,7 @@ fun AboutPage(onBack: (() -> Unit)?) {
         section("app") {
             ValueRow(stringResource(R.string.settings_app_version), "${info.versionName} (${info.longVersionCode})", Modifier.spot(Spot.Version))
             OpenRow(stringResource(R.string.settings_storage), stored, Modifier.spot(Spot.Storage)) { open(SettingsPages.Storage, null, it) }
+            CarryRows()
             OpenRow(stringResource(R.string.settings_diagnostics), crashes?.let { number(it.toDouble()) }, Modifier.spot(Spot.Crashes)) { open(SettingsPages.Diagnostics, null, it) }
             OpenRow(stringResource(R.string.settings_page_experiments)) { open(SettingsPages.Labs, null, it) }
             OpenRow(stringResource(R.string.settings_licenses), null, Modifier.spot(Spot.Licenses)) { open(SettingsPages.Licenses, null, it) }

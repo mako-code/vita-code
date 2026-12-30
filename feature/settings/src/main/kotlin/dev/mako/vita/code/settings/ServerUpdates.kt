@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.EnvironmentConnection.PermissionCheck
 import dev.mako.vita.code.data.Graph

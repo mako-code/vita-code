@@ -426,6 +426,7 @@ private fun PullsEmpty(none: Boolean, serving: List<EnvironmentConnection>, conn
         connected.none { it } -> say(R.string.review_pulls_unreachable) to null
         model.errors.isNotEmpty() && !model.answered -> say(R.string.review_pulls_failed) to R.string.review_try_again
         model.signInNeeded.isNotEmpty() -> model.signInNeeded.first() to R.string.review_open_settings
+        !filtered && model.unhosted -> return Empty(say(R.string.review_no_remote), say(R.string.review_no_remote_pulls))
         model.claim == ListClaim.Unsure && connected.any { it } -> say(R.string.review_list_unsure) to R.string.review_try_again
         filtered -> return Empty(say(R.string.review_nothing_matches), say(R.string.review_pulls_filtered), action = say(R.string.review_reset_filters), onAction = onReset)
         else -> return Empty(say(R.string.review_nothing_open), say(R.string.review_pulls_empty))

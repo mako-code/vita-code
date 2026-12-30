@@ -216,4 +216,25 @@
     <string name="live_tool_installed_running">インストール済み %1$s、必要 %2$s、実行中 %3$s。</string>
     <string name="live_tool_missing">未インストール、必要 %1$s。</string>
     <string name="live_tool_missing_running">未インストール、必要 %1$s、実行中 %2$s。</string>
+    <string name="live_show_agent">エージェントに見せる</string>
+    <string name="live_show_picture">このページの画像</string>
+    <string name="live_point">要素を指定</string>
+    <string name="live_point_tap">対象の要素をタップ</string>
+    <string name="live_point_larger">外側を選択</string>
+    <string name="live_point_use">この要素を使う</string>
+    <string name="live_point_none">そこでは何も選択できません。別の場所をお試しください。</string>
+    <plurals name="live_page_errors">
+        <item quantity="other">ページエラー %1$d 件</item>
+    </plurals>
+    <string name="live_errors_include">ページエラーを含める</string>
+    <string name="live_errors_hide">ページエラーを隠す</string>
+    <string name="live_show_change">何を変えますか？</string>
+    <string name="live_show_draw">画像に描いて場所を示せます。</string>
+    <string name="live_show_undo">マークを元に戻す</string>
+    <string name="live_show_new_task">これで新しいタスクを始める</string>
+    <string name="live_show_failed">画像を取得できませんでした。もう一度お試しください。</string>
+    <string name="live_show_preview">エージェントに見せる画像。描いて場所を示せます。</string>
+    <string name="live_page_open">ページを開く</string>
+    <string name="live_page_hide">このページを隠す</string>
+    <string name="live_open_streamed">ストリーミングブラウザーで開く</string>
 </resources>

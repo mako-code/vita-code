@@ -89,8 +89,6 @@
 
     <!-- Notifications -->
     <!-- Name of a kind of notification in Android settings. -->
-    <string name="app_channel_alerts">Agent alerts</string>
-    <string name="app_channel_alerts_about">When an agent asks, finishes or fails</string>
     <!-- Name of a kind of notification in Android settings. -->
     <string name="app_channel_activity">Ongoing activity</string>
     <string name="app_channel_activity_about">One card for all working agents</string>
@@ -236,4 +234,9 @@
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
     </plurals>
+    <string name="app_channel_alerts">Questions and failures</string>
+    <string name="app_channel_alerts_about">When an agent asks or fails</string>
+    <string name="app_channel_finished">Finished tasks</string>
+    <string name="app_channel_finished_about">When an agent finishes its work</string>
+    <string name="app_tile_speak">Dictate a thread</string>
 </resources>

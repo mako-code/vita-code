@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">En alternativ Android-klient för T3 Code.\nStarta uppgifter, granska kodändringar och godkänn kommandon.</string>
     <string name="first_connect">Anslut en dator</string>
     <string name="first_look">Prova en exempelarbetsyta</string>
     <string name="first_met">%1$s är ansluten</string>
@@ -56,4 +55,7 @@
     <string name="first_notice_approval">Ett kommando behöver godkännas</string>
     <string name="first_notices_failures">Meddela mig bara vid fel</string>
     <string name="first_finish">Gå till startsidan</string>
+    <string name="first_personalize">Anpassa appen</string>
+    <string name="first_get_server">Hämta T3 Code</string>
+    <string name="first_welcome_about">En alternativ Android-klient för T3 Code, appen som kör kodagenter på din dator.\nStarta uppgifter, granska kodändringar och godkänn kommandon.</string>
 </resources>

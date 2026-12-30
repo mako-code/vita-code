@@ -24,4 +24,6 @@
     <string name="core_tour_polished">消息尚未发送。你可以编辑新草稿或撤销润色。</string>
     <string name="core_tour_try">试试润色</string>
     <string name="core_tour_restore">撤销润色</string>
+    <string name="core_tour_tools">打开聊天工具</string>
+    <string name="core_tour_tools_line">点按三个点可查看文件、更改、终端和 Git。</string>
 </resources>

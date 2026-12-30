@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">Alle</string>
     <string name="core_thread_alerts_needed">Nur wenn du gefragt bist</string>
     <string name="core_thread_muted">Benachrichtigungen aus</string>
+    <string name="core_project_alerts">Ganzes Projekt</string>
+    <string name="core_project_alerts_about">Für alle Chats in %1$s ohne eigene Einstellung</string>
 </resources>

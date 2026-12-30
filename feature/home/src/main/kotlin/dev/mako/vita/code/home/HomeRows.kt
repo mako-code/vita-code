@@ -8,6 +8,7 @@ import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.Spare
 import dev.mako.vita.code.data.SwipeAction
 import dev.mako.vita.code.data.SwipeActions
+import dev.mako.vita.code.data.AlertChoice
 import dev.mako.vita.code.data.ThreadAlerts
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.TileThread
@@ -205,7 +206,7 @@ internal class RowContext(
     /** Names of projects that lie on more than one computer. */
     val twofold: Set<String> = emptySet(),
     val replies: Map<String, String> = emptyMap(),
-    val alerts: Map<String, ThreadAlerts> = emptyMap(),
+    val alerts: AlertChoice = AlertChoice(),
     /** The list holds the threads of one project only. */
     val narrowed: Boolean = false,
 ) {
@@ -255,7 +256,7 @@ internal fun threadRow(
             status?.asks == true -> ago(thread.askedAt, now)
             else -> ago(at, now)
         },
-        alerts = context.alerts[thread.key] ?: ThreadAlerts.All,
+        alerts = context.alerts.of(thread.environmentId, shell.id, shell.projectId),
         draft = context.replies[Drafts.thread(thread.environmentId, shell.id)],
         note = excerpt ?: shell.lastError?.takeIf { kind == ThreadStatus.Failed || kind == ThreadStatus.Limited }?.lineSequence()?.firstOrNull { it.isNotBlank() },
         messageId = match?.messageId,

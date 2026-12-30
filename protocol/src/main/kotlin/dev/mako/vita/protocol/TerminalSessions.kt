@@ -132,6 +132,10 @@ data class TerminalLaunch(
     /** Typed once the shell has the size of this screen. */
     val input: String? = null,
     val stopOnSettle: Boolean? = null,
+    /** The page of the computer's own localhost that the script brings up. */
+    val preview: String? = null,
+    /** Whether that page comes up by itself once it answers. */
+    val opensPreview: Boolean = false,
 )
 
 /** What to do with an output event, in the order given. */

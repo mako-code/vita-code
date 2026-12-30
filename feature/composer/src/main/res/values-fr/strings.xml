@@ -817,4 +817,13 @@
     <string name="composer_record_over">Votre dernier enregistrement n’est encore dans aucun message. Un nouvel enregistrement le supprimera.</string>
     <string name="composer_insert_at_cursor">Insérer au curseur</string>
     <string name="composer_undo_access_changed">L’annulation n’a pas pu aboutir, car l’accès à ce chat a changé.</string>
+    <string name="composer_ideas">Idées pour une première tâche</string>
+    <string name="composer_idea_explain">Expliquer ce projet</string>
+    <string name="composer_idea_explain_text">Explique ce que fait ce projet et comment ses parties s’articulent. Ne modifie rien.</string>
+    <string name="composer_idea_bug">Corriger un bug</string>
+    <string name="composer_idea_bug_text">Trouve la cause de ce bug, corrige-le et vérifie que tout fonctionne :</string>
+    <string name="composer_idea_feature">Ajouter une fonctionnalité</string>
+    <string name="composer_idea_feature_text">Ajoute cette fonctionnalité et vérifie qu’elle fonctionne :</string>
+    <string name="composer_idea_look">Améliorer le design</string>
+    <string name="composer_idea_look_text">Améliore l’apparence de cette page et assure-toi qu’elle fonctionne sur téléphone :</string>
 </resources>

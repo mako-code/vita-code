@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The tour: six cards, each with a title, one line and what to try. -->
+    <!-- The tour: its cards, each with a title, one line and what to try. -->
     <string name="core_tour_bar">Switch sections</string>
     <string name="core_tour_bar_line">Tap Home to open the menu. Tap + to start a task.</string>
     <string name="core_tour_rail_line">Use the sidebar to switch sections. Tap + to start a task.</string>
@@ -26,4 +26,6 @@
     <string name="core_tour_polished">Nothing was sent. Edit the new draft or undo the rewrite.</string>
     <string name="core_tour_try">Try polish</string>
     <string name="core_tour_restore">Undo rewrite</string>
+    <string name="core_tour_tools">Open chat tools</string>
+    <string name="core_tour_tools_line">Tap the three dots for files, changes, the terminal and Git.</string>
 </resources>

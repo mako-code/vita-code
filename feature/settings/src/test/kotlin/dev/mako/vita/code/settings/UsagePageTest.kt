@@ -1,5 +1,8 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
 import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.compose.runtime.getValue

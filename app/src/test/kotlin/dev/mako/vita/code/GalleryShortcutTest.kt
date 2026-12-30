@@ -56,8 +56,11 @@ class GalleryShortcutTest {
                 until("the quiet chat") { sees(answer) }
                 turn(600)
                 shot("gallery-chat-narrow")
-                assertTrue(words().toString(), "Chat gallery" in words())
-                tap("Chat gallery")
+                // The name needs the room here, so the gallery is among the tools.
+                assertFalse("Chat gallery" in words())
+                tap("Chat tools")
+                until("the tools") { "Gallery" in words() }
+                tap("Gallery")
                 until("this chat only") { sees("No pictures yet") && sees(title) }
                 shot("gallery-empty-narrow")
                 back()

@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">Все</string>
     <string name="core_thread_alerts_needed">Только когда нужен ваш ответ</string>
     <string name="core_thread_muted">Уведомления выключены</string>
+    <string name="core_project_alerts">Весь проект</string>
+    <string name="core_project_alerts_about">Для всех чатов в %1$s без своей настройки</string>
 </resources>

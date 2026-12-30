@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 
 /** What the tour shows, in its order. */
 enum class TourSpot {
-    Bar, Thread, Answer, Polish, Send, Push, Model;
+    Bar, Thread, Answer, Polish, Send, Push, Tools, Model;
 
     /** Two lessons share one composer. Keep the same spotlight and accessibility target. */
     internal val target get() = if (this == Polish) Send else this
@@ -140,7 +140,7 @@ fun Modifier.tourSpot(spot: TourSpot, shape: LightShape = LightShape.Pill): Modi
     return when (spot) {
         TourSpot.Bar, TourSpot.Answer, TourSpot.Thread -> lit.tourAccess(spot)
         TourSpot.Polish, TourSpot.Send, TourSpot.Model -> lit.tourAccess(TourSpot.Send, TourSpot.Model)
-        TourSpot.Push -> lit
+        TourSpot.Push, TourSpot.Tools -> lit
     }
 }
 

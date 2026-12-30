@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.Ask

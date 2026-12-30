@@ -1,5 +1,10 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
+import dev.mako.vita.code.data.MachineTurns
+import dev.mako.vita.code.data.ThreadTurns
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link

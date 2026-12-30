@@ -90,8 +90,7 @@ class FirstWalkTest {
             until("the computer") { hears(word(R.string.first_met, StandInMac.Label)) }
             until("the question, by itself") { hears(word(R.string.first_notices)) }
             tap(word(R.string.first_not_now), wait = 700)
-            assertTrue(hears("Appearance") && !hears("Enable notifications"))
-            tap(word(R.string.first_review_short), wait = 700)
+            assertTrue(hears("Helpers") && !hears("Enable notifications"))
             tap(word(R.string.first_finish), wait = 0)
             until("Home") {
                 assertFalse("it is connected already: ${words()}", sees(word(HomeR.string.home_headline_connecting)))
@@ -101,7 +100,7 @@ class FirstWalkTest {
             assertFalse(graph.prefs[AlertPrefs.alerts])
 
             tap(word(R.string.first_tour_take), wait = 600)
-            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model).map { word(it) }
+            val titles = listOf(CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer, CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_tools, CoreR.string.core_tour_model).map { word(it) }
             titles.forEachIndexed { at, title ->
                 until("card ${at + 1}") { hears(title) && hears(word(CoreR.string.core_tour_count, at + 1, titles.size)) }
                 assertEquals("one card at a time: ${spoken()}", 1, titles.count { hears(it) })
@@ -157,8 +156,6 @@ class FirstWalkTest {
             steady("the question", ends = some(40))
             tap(word(R.string.first_not_now), wait = 0)
             steady("phone settings", ends = some(45))
-            tap(word(R.string.first_review_short), wait = 0)
-            steady("review", ends = some(45))
             tap(word(R.string.first_finish), wait = 0)
             steady("Home", ends = some(20))
             until("Home") { on("Home") }
@@ -247,15 +244,14 @@ class FirstWalkTest {
             shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
             tap(word(R.string.first_notices_on), wait = 0)
             until("what was chosen stays") { graph.prefs[AlertPrefs.alerts] && graph.prefs[AlertPrefs.onlyWhenNeeded] }
-            until("phone setup") { hears("Appearance") }
+            until("phone setup") { hears("Helpers") }
             turn(700)
-            tap(word(R.string.first_review_short), wait = 700)
             tap(word(R.string.first_finish), wait = 0)
             until("Home") { on("Home") && hears(word(R.string.first_tour_take)) }
             tap(word(R.string.first_tour_take), wait = 700)
             repeat(2) { tap(word(CoreR.string.core_tour_next), wait = 700) }
             kill()
-            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 7)) && hears(word(CoreR.string.core_tour_answer)) }
+            until("the third card again") { hears(word(CoreR.string.core_tour_count, 3, 8)) && hears(word(CoreR.string.core_tour_answer)) }
             tap(word(CoreR.string.core_tour_leave), wait = 900)
             kill(); turn(700)
             assertFalse("left is left", hears(word(CoreR.string.core_tour_leave)))

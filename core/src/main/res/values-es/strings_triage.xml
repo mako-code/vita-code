@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">Todos</string>
     <string name="core_thread_alerts_needed">Solo cuando te necesite</string>
     <string name="core_thread_muted">Avisos desactivados</string>
+    <string name="core_project_alerts">Todo el proyecto</string>
+    <string name="core_project_alerts_about">Para todos los chats de %1$s sin ajuste propio</string>
 </resources>

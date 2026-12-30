@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">T3 Code용 비공식 Android 클라이언트입니다.\n작업을 시작하고 코드 변경 사항을 검토하고 명령 실행을 승인할 수 있습니다.</string>
     <string name="first_connect">컴퓨터 연결</string>
     <string name="first_look">샘플 작업 공간 둘러보기</string>
     <string name="first_met">%1$s 연결됨</string>
@@ -56,4 +55,7 @@
     <string name="first_notice_approval">명령을 승인해 주세요</string>
     <string name="first_notices_failures">실패한 경우에만 알림 받기</string>
     <string name="first_finish">홈으로 이동</string>
+    <string name="first_personalize">앱 맞춤 설정</string>
+    <string name="first_get_server">T3 Code 받기</string>
+    <string name="first_welcome_about">컴퓨터에서 코딩 에이전트를 실행하는 앱인 T3 Code용 비공식 Android 클라이언트입니다.\n작업을 시작하고 코드 변경 사항을 검토하고 명령 실행을 승인할 수 있습니다.</string>
 </resources>

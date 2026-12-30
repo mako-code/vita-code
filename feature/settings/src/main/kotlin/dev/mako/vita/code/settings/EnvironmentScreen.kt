@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import android.content.res.Resources
 import android.icu.text.MeasureFormat
 import android.icu.util.MeasureUnit

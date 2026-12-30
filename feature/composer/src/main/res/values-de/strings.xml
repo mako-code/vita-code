@@ -797,4 +797,13 @@
     <string name="composer_record_over">Deine letzte Aufnahme steht noch in keiner Nachricht. Eine neue Aufnahme löscht sie.</string>
     <string name="composer_insert_at_cursor">An der Schreibmarke einfügen</string>
     <string name="composer_undo_access_changed">Das Rückgängigmachen wurde nicht abgeschlossen, weil sich der Zugriff auf diesen Chat geändert hat.</string>
+    <string name="composer_ideas">Ideen für eine erste Aufgabe</string>
+    <string name="composer_idea_explain">Projekt erklären</string>
+    <string name="composer_idea_explain_text">Erkläre, was dieses Projekt macht und wie seine Teile zusammenspielen. Ändere nichts.</string>
+    <string name="composer_idea_bug">Fehler beheben</string>
+    <string name="composer_idea_bug_text">Finde die Ursache dieses Fehlers, behebe ihn und prüfe, ob es funktioniert:</string>
+    <string name="composer_idea_feature">Funktion hinzufügen</string>
+    <string name="composer_idea_feature_text">Füge diese Funktion hinzu und prüfe, ob sie funktioniert:</string>
+    <string name="composer_idea_look">Design verbessern</string>
+    <string name="composer_idea_look_text">Verbessere das Aussehen dieser Seite und sorge dafür, dass sie auf dem Handy funktioniert:</string>
 </resources>

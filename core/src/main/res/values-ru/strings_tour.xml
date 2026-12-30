@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Сообщение не отправлено. Отредактируйте черновик или отмените правки.</string>
     <string name="core_tour_try">Попробовать</string>
     <string name="core_tour_restore">Отменить правки</string>
+    <string name="core_tour_tools">Откройте инструменты чата</string>
+    <string name="core_tour_tools_line">Коснитесь трёх точек, чтобы открыть файлы, изменения, терминал и Git.</string>
 </resources>

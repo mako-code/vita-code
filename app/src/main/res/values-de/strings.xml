@@ -56,8 +56,6 @@
     <string name="app_missing_add">Repository hinzufügen</string>
     <string name="app_missing_without">Ohne Projekt starten</string>
     <string name="app_cancel">Abbrechen</string>
-    <string name="app_channel_alerts">Meldungen von Agenten</string>
-    <string name="app_channel_alerts_about">Wenn ein Agent fragt, fertig wird oder scheitert</string>
     <string name="app_channel_activity">Laufende Aktivität</string>
     <string name="app_channel_activity_about">Eine Karte für alle arbeitenden Agenten</string>
     <string name="app_channel_quiet">Verbindung halten</string>
@@ -157,4 +155,9 @@
         <item quantity="one">%1$s und %2$d weitere</item>
         <item quantity="other">%1$s und %2$d weitere</item>
     </plurals>
+    <string name="app_channel_alerts">Fragen und Fehlschläge</string>
+    <string name="app_channel_alerts_about">Wenn ein Agent fragt oder scheitert</string>
+    <string name="app_channel_finished">Erledigte Aufgaben</string>
+    <string name="app_channel_finished_about">Wenn ein Agent fertig wird</string>
+    <string name="app_tile_speak">Thread diktieren</string>
 </resources>

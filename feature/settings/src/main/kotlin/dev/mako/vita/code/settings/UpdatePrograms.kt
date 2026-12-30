@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons

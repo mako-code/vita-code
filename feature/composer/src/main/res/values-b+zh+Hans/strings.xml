@@ -777,4 +777,13 @@
     <string name="composer_record_over">上一段录音尚未加入任何消息。重新录音会将其删除。</string>
     <string name="composer_insert_at_cursor">在光标处插入</string>
     <string name="composer_undo_access_changed">此聊天的访问权限已更改，无法完成撤销。</string>
+    <string name="composer_ideas">首个任务的灵感</string>
+    <string name="composer_idea_explain">讲解此项目</string>
+    <string name="composer_idea_explain_text">说明这个项目的作用以及各部分如何配合。不要更改任何内容。</string>
+    <string name="composer_idea_bug">修复 bug</string>
+    <string name="composer_idea_bug_text">找出这个 bug 的原因，修复它并确认可以正常工作：</string>
+    <string name="composer_idea_feature">添加功能</string>
+    <string name="composer_idea_feature_text">添加这个功能并确认可以正常工作：</string>
+    <string name="composer_idea_look">改进设计</string>
+    <string name="composer_idea_look_text">改进这个页面的外观，并确保它在手机上可用：</string>
 </resources>

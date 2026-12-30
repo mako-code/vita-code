@@ -837,4 +837,13 @@
     <string name="composer_record_over">Последней записи ещё нет ни в одном сообщении. Новая запись удалит её.</string>
     <string name="composer_insert_at_cursor">Вставить у курсора</string>
     <string name="composer_undo_access_changed">Не удалось завершить отмену: доступ к этому чату изменился.</string>
+    <string name="composer_ideas">Идеи для первой задачи</string>
+    <string name="composer_idea_explain">Объяснить проект</string>
+    <string name="composer_idea_explain_text">Объясни, что делает этот проект и как связаны его части. Ничего не меняй.</string>
+    <string name="composer_idea_bug">Исправить ошибку</string>
+    <string name="composer_idea_bug_text">Найди причину этой ошибки, исправь её и проверь, что всё работает:</string>
+    <string name="composer_idea_feature">Добавить функцию</string>
+    <string name="composer_idea_feature_text">Добавь эту функцию и проверь, что она работает:</string>
+    <string name="composer_idea_look">Улучшить дизайн</string>
+    <string name="composer_idea_look_text">Улучши внешний вид этой страницы и убедись, что она работает на телефоне:</string>
 </resources>

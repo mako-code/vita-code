@@ -15,7 +15,7 @@ import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.keep
 import dev.mako.vita.code.data.keptBytes
 import dev.mako.vita.code.settings.UsageBrief
-import dev.mako.vita.code.settings.UsageStore
+import dev.mako.vita.code.data.UsageStore
 import dev.mako.vita.code.settings.limitSources
 import dev.mako.vita.code.ui.sign.TilePrefs
 import dev.mako.vita.code.watch.Overview

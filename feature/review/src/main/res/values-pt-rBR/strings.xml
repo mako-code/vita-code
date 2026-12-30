@@ -799,4 +799,14 @@
         <item quantity="many">%1$s comentários são sobre linhas que mudaram desde então.</item>
         <item quantity="other">%1$s comentários são sobre linhas que mudaram desde então.</item>
     </plurals>
+    <string name="review_no_remote">Nenhum repositório conectado</string>
+    <string name="review_no_remote_pulls">Nenhum dos seus projetos tem um remoto como o GitHub. Adicione um à pasta Git de um projeto, e os pull requests dele aparecerão aqui.</string>
+    <string name="review_no_remote_issues">Nenhum dos seus projetos tem um remoto como o GitHub. Adicione um à pasta Git de um projeto, e as issues dele aparecerão aqui.</string>
+    <string name="review_search_names">Nomes</string>
+    <string name="review_search_contents">Conteúdo</string>
+    <string name="review_no_file_contains">Nenhum arquivo contém isso.</string>
+    <string name="review_undone">%1$s desfeito</string>
+    <string name="review_put_back">Restaurar</string>
+    <string name="review_undo_moved">Estas linhas mudaram desde então, então nada foi desfeito.</string>
+    <string name="review_undo_request">Desfaça o que foi alterado em %1$s (%2$s). Mantenha as edições posteriores e deixe os outros arquivos como estão.</string>
 </resources>

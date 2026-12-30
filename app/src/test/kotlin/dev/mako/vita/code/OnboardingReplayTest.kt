@@ -46,7 +46,7 @@ class OnboardingReplayTest {
                 tap(word(SettingsR.string.settings_pair_paste), wait = 650)
                 assertFalse("a link is never displayed in full", hears("GOODCODE"))
                 tap(word(SettingsR.string.settings_pair_connect), wait = 600)
-                until("notification preferences") { hears("1 of 7") && hears("Completed tasks") }
+                until("notification preferences") { hears("1 of 2") && hears("Completed tasks") }
                 assertEquals(2, graph.environments.connections.value?.size)
                 tap("Close", wait = 900)
                 assertTrue(hears(word(SettingsR.string.settings_onboarding)))
@@ -79,9 +79,9 @@ class OnboardingReplayTest {
             }
             welcome()
             touch("Review my preferences")
-            assertTrue(hears("1 of 7") && hears("Completed tasks"))
+            assertTrue(hears("1 of 2") && hears("Completed tasks"))
             touch("Not now")
-            touch("Next")
+            touch("Personalize the app")
             tap("Close", wait = 900)
             assertTrue("leave setup from any step", hears(replay) && workspace.front is Route.Settings)
             welcome()
@@ -91,7 +91,6 @@ class OnboardingReplayTest {
             touch("Review my preferences")
             tap("Completed tasks")
             touch("Not now")
-            touch("Review")
             touch("Done")
             until("back in Settings without a demo") { hears(replay) && workspace.front is Route.Settings }
             welcome()
@@ -99,7 +98,7 @@ class OnboardingReplayTest {
             until("a fresh tour offer in the sample") { hears("Take the tour") && hears("Back to Settings") }
             tap("Take the tour", wait = 1_200)
             touch("Next")
-            assertTrue(hears("2 of 7"))
+            assertTrue(hears("2 of 8"))
             touch("Leave the tour")
             assertTrue(hears("Back to Settings"))
             tap("Back to Settings", wait = 900)
@@ -109,6 +108,7 @@ class OnboardingReplayTest {
             welcome()
             touch("Review my preferences")
             touch("Not now")
+            touch("Personalize the app")
             touch("Review")
             touch("Notifications")
             back(900)
@@ -116,20 +116,22 @@ class OnboardingReplayTest {
             back(900)
             assertTrue(hears("Appearance"))
             back(900)
+            assertTrue(hears("Helpers"))
+            back(900)
             assertTrue(hears("Notifications"))
             back(900)
             tap("Close", wait = 900)
             assertTrue(workspace.front is Route.Settings)
             tap(tour, wait = 1_200)
             repeat(3) { touch("Next") }
-            until("the polish card") { hears(word(CoreR.string.core_tour_send)) && hears("4 of 7") }
+            until("the polish card") { hears(word(CoreR.string.core_tour_send)) && hears("4 of 8") }
             assertFalse(prefs[FirstPrefs.tourGone])
             assertFalse(prefs[holdHint])
 
             kill()
             until("About after restart") { hears(replay) && workspace.front is Route.Settings }
             tap(tour, wait = 1_200)
-            assertTrue(hears("1 of 7"))
+            assertTrue(hears("1 of 8"))
             touch("Leave the tour")
             assertTrue(hears(replay))
             back(900)

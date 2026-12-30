@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">Todos</string>
     <string name="core_thread_alerts_needed">Só quando precisar de você</string>
     <string name="core_thread_muted">Alertas desativados</string>
+    <string name="core_project_alerts">Projeto inteiro</string>
+    <string name="core_project_alerts_about">Para todas as conversas de %1$s sem ajuste próprio</string>
 </resources>

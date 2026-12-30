@@ -837,4 +837,13 @@
     <string name="composer_record_over">Ostatniego nagrania nie ma jeszcze w żadnej wiadomości. Ponowne nagranie je usunie.</string>
     <string name="composer_insert_at_cursor">Wstaw w miejscu kursora</string>
     <string name="composer_undo_access_changed">Nie udało się dokończyć cofania, bo zmienił się dostęp do tego czatu.</string>
+    <string name="composer_ideas">Pomysły na pierwsze zadanie</string>
+    <string name="composer_idea_explain">Wyjaśnij projekt</string>
+    <string name="composer_idea_explain_text">Wyjaśnij, co robi ten projekt i jak łączą się jego części. Niczego nie zmieniaj.</string>
+    <string name="composer_idea_bug">Napraw błąd</string>
+    <string name="composer_idea_bug_text">Znajdź przyczynę tego błędu, napraw go i sprawdź, czy wszystko działa:</string>
+    <string name="composer_idea_feature">Dodaj funkcję</string>
+    <string name="composer_idea_feature_text">Dodaj tę funkcję i sprawdź, czy działa:</string>
+    <string name="composer_idea_look">Popraw wygląd</string>
+    <string name="composer_idea_look_text">Popraw wygląd tej strony i zadbaj, aby działała na telefonie:</string>
 </resources>

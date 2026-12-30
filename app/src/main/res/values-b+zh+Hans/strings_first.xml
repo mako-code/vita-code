@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">一款第三方 T3 Code 安卓客户端。\n你可以发起任务、审查代码变更并批准命令。</string>
     <string name="first_connect">连接电脑</string>
     <string name="first_look">试用示例工作区</string>
     <string name="first_met">已连接 %1$s</string>
@@ -56,4 +55,7 @@
     <string name="first_notice_approval">有一条命令需要批准</string>
     <string name="first_notices_failures">仅在任务失败时通知我</string>
     <string name="first_finish">前往首页</string>
+    <string name="first_personalize">个性化应用</string>
+    <string name="first_get_server">获取 T3 Code</string>
+    <string name="first_welcome_about">T3 Code 的第三方安卓客户端。T3 Code 是在你的电脑上运行编程智能体的应用。\n你可以发起任务、审查代码变更并批准命令。</string>
 </resources>

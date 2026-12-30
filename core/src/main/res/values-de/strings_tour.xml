@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Nichts wurde gesendet. Bearbeite den Entwurf oder mache die Änderung rückgängig.</string>
     <string name="core_tour_try">Ausprobieren</string>
     <string name="core_tour_restore">Rückgängig</string>
+    <string name="core_tour_tools">Chat-Werkzeuge öffnen</string>
+    <string name="core_tour_tools_line">Tippe auf die drei Punkte für Dateien, Änderungen, das Terminal und Git.</string>
 </resources>

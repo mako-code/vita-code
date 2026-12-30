@@ -170,4 +170,8 @@
     <string name="connect_quiet_about">Os alertas chegam sem som nem vibração</string>
     <string name="connect_quiet_from">Das</string>
     <string name="connect_quiet_to">Até</string>
+    <string name="connect_sounds">Som e vibração</string>
+    <string name="connect_sound_needed">Perguntas e falhas</string>
+    <string name="connect_sound_done">Tarefas concluídas</string>
+    <string name="connect_sound_about">O Android guarda um som para cada tipo.</string>
 </resources>

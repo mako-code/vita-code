@@ -1218,4 +1218,33 @@
     <string name="settings_quiet_bubbles">Burbujas de color neutro</string>
     <string name="settings_close_replies">Menos espacio entre respuestas</string>
     <string name="settings_large_replies">Texto de respuesta más grande</string>
+    <string name="settings_carry_save">Guardar prompts y ajustes</string>
+    <string name="settings_carry_save_note">Un archivo para otro teléfono o una reinstalación. No incluye cuentas ni chats.</string>
+    <string name="settings_carry_load">Cargar prompts y ajustes</string>
+    <string name="settings_carry_load_note">Desde un archivo guardado aquí antes</string>
+    <string name="settings_carry_saved">Prompts y ajustes guardados</string>
+    <string name="settings_carry_save_failed">No se pudo escribir el archivo. Elige otro lugar.</string>
+    <string name="settings_carry_wrong">Este archivo no contiene prompts ni ajustes de Vita Code.</string>
+    <string name="settings_carry_no_files">Este teléfono no tiene una app para elegir archivos.</string>
+    <string name="settings_carry_ask">¿Cargar este archivo?</string>
+    <string name="settings_carry_ask_about">Los ajustes reemplazan los tuyos. Los prompts nuevos se añaden y los tuyos se conservan.</string>
+    <string name="settings_carry_yes">Cargar</string>
+    <string name="settings_carry_loaded">Prompts y ajustes cargados</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="many">%1$d de prompts</item>
+        <item quantity="other">%1$d prompts</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d ajuste</item>
+        <item quantity="many">%1$d de ajustes</item>
+        <item quantity="other">%1$d ajustes</item>
+    </plurals>
+    <string name="settings_tile_new">Ajustes rápidos: nuevo hilo</string>
+    <string name="settings_tile_new_note">Añade un botón que abre el cuadro de mensaje</string>
+    <string name="settings_tile_speak">Ajustes rápidos: dictar un hilo</string>
+    <string name="settings_tile_speak_note">Añade un botón que escucha al momento. Tú envías el mensaje.</string>
+    <string name="settings_tile_added">Botón añadido</string>
+    <string name="settings_tile_there">Este botón ya está añadido.</string>
+    <string name="settings_tile_by_hand">Android no lo añadió. Edita los ajustes rápidos y arrastra el botón hacia arriba.</string>
 </resources>

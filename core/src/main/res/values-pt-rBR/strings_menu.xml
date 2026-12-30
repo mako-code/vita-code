@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">Remover da mensagem</string>
     <string name="core_menu_on_github">No %1$s</string>
     <string name="core_menu_find">Buscar</string>
+    <string name="core_menu_undo_file">Desfazer alterações</string>
+    <string name="core_menu_undo_file_ask">Desfazer as alterações deste arquivo?</string>
+    <string name="core_menu_undo_file_yes">Desfazer</string>
+    <string name="core_menu_undo_file_note">Só este arquivo. As edições posteriores ficam.</string>
+    <string name="core_menu_undo_file_agent">Pedir ao agente para desfazer</string>
 </resources>

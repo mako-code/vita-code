@@ -18,6 +18,9 @@ class Copying(val name: Int, val alone: Int, val value: String? = null, val note
  * What can be done with a file, wherever it is: in a folder, on its page, named in a chat, attached or changed. Each
  * place gives what it can do, and leaves out the rest.
  */
+/** How a change to a file can be taken back: by the app itself, which asks first, or by the agent. */
+class FileUndoing(val run: (() -> Unit)?, val ask: (() -> Unit)?)
+
 class FileActs(
     val add: (() -> Unit)? = null, val save: (() -> Unit)? = null, val share: (() -> Unit)? = null,
     val changes: (() -> Unit)? = null, val changed: CharSequence? = null,
@@ -26,6 +29,7 @@ class FileActs(
     val openWith: (() -> Unit)? = null, val browser: (() -> Unit)? = null,
     val wraps: Boolean = false, val onWrap: ((Boolean) -> Unit)? = null,
     val find: (() -> Unit)? = null, val select: (() -> Unit)? = null, val reload: (() -> Unit)? = null, val remove: (() -> Unit)? = null,
+    val undo: FileUndoing? = null,
 )
 
 fun fileMenu(head: MenuHead, acts: FileActs): Menu {
@@ -48,5 +52,8 @@ fun fileMenu(head: MenuHead, acts: FileActs): Menu {
     )
     // Where copying is all there is, it needs no page of its own.
     val copies = if (acts.copies.size > 1 && (strip + before + after).isNotEmpty()) listOf(Page(say(R.string.core_menu_copy), icon = Icons.Copy) { listOf(acts.copies.map { copy(it, alone = false) }) }) else acts.copies.map { copy(it, alone = true) }
-    return Menu(head, strip, listOf(before + copies + after, listOfNotNull(acts.remove?.let { Act(say(R.string.core_menu_out_of_message), icon = Icons.Remove, danger = true, run = it) })))
+    val undo = acts.undo?.run?.let { run ->
+        Ask(say(R.string.core_menu_undo_file), say(R.string.core_menu_undo_file_ask), say(R.string.core_menu_undo_file_yes), icon = Icons.Revert, note = say(R.string.core_menu_undo_file_note), run = run)
+    } ?: act(R.string.core_menu_undo_file_agent, Icons.Revert, acts.undo?.ask)
+    return Menu(head, strip, listOf(before + copies + after, listOfNotNull(undo), listOfNotNull(acts.remove?.let { Act(say(R.string.core_menu_out_of_message), icon = Icons.Remove, danger = true, run = it) })))
 }

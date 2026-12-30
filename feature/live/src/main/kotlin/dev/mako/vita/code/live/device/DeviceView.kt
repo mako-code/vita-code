@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import dev.mako.vita.code.live.R
 import dev.mako.vita.code.live.RemoteInputConnection
 import dev.mako.vita.code.live.RemoteKeyboard
+import dev.mako.vita.code.live.picture
 
 /** The device's screen: video underneath, and a layer on top that takes touches and keys. */
 internal class DeviceView(context: Context, private val stream: DeviceStream, private val onUntypable: () -> Unit) : FrameLayout(context) {
@@ -38,6 +39,9 @@ internal class DeviceView(context: Context, private val stream: DeviceStream, pr
         addView(video, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(touch, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
+
+    /** What the device shows, as the video on the phone has it. */
+    suspend fun picture() = video.picture()
 
     fun showKeyboard() = touch.showKeyboard()
     fun hideKeyboard() = touch.hideKeyboard()

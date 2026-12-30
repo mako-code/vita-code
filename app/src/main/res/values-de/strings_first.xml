@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Ein alternativer Android-Client für T3 Code.\nStarte Aufgaben, prüfe Codeänderungen und gib Befehle frei.</string>
     <string name="first_connect">Computer verbinden</string>
     <string name="first_look">Beispielprojekt testen</string>
     <string name="first_met">%1$s ist verbunden</string>
@@ -56,4 +55,7 @@
     <string name="first_notice_approval">Ein Befehl wartet auf Freigabe</string>
     <string name="first_notices_failures">Nur bei Fehlern benachrichtigen</string>
     <string name="first_finish">Zur Startseite</string>
+    <string name="first_personalize">App anpassen</string>
+    <string name="first_get_server">T3 Code holen</string>
+    <string name="first_welcome_about">Ein alternativer Android-Client für T3 Code, die App, die Coding-Agenten auf deinem Computer ausführt.\nStarte Aufgaben, prüfe Codeänderungen und gib Befehle frei.</string>
 </resources>

@@ -102,6 +102,7 @@ private fun TourSpot.title(): Int = when (this) {
     TourSpot.Polish -> R.string.core_tour_send
     TourSpot.Send -> R.string.core_tour_follow
     TourSpot.Push -> R.string.core_tour_push
+    TourSpot.Tools -> R.string.core_tour_tools
     TourSpot.Model -> R.string.core_tour_model
 }
 private fun TourSpot.line(rail: Boolean, polish: Boolean, followUp: FollowUp): Int = when (this) {
@@ -111,6 +112,7 @@ private fun TourSpot.line(rail: Boolean, polish: Boolean, followUp: FollowUp): I
     TourSpot.Polish -> if (polish) R.string.core_tour_send_line else R.string.core_tour_polish_off
     TourSpot.Send -> if (followUp == FollowUp.Queue) R.string.core_tour_queue_line else R.string.core_tour_steer_line
     TourSpot.Push -> R.string.core_tour_push_line
+    TourSpot.Tools -> R.string.core_tour_tools_line
     TourSpot.Model -> R.string.core_tour_model_line
 }
 

@@ -282,5 +282,6 @@ private val NoticeRow.spot: Spot
         NoticeRow.Picture -> Spot.AlertPicture
         NoticeRow.Live -> Spot.LiveUpdate
         NoticeRow.Quiet -> Spot.QuietHours
+        NoticeRow.Sounds -> Spot.AlertSounds
         NoticeRow.Stay -> Spot.StayConnected
     }

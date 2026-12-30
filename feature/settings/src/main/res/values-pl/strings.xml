@@ -1239,4 +1239,35 @@
     <string name="settings_quiet_bubbles">Neutralny kolor dymków</string>
     <string name="settings_close_replies">Mniejsze odstępy między odpowiedziami</string>
     <string name="settings_large_replies">Większy tekst odpowiedzi</string>
+    <string name="settings_carry_save">Zapisz prompty i ustawienia</string>
+    <string name="settings_carry_save_note">Plik na inny telefon lub nową instalację. Bez danych logowania i czatów.</string>
+    <string name="settings_carry_load">Wczytaj prompty i ustawienia</string>
+    <string name="settings_carry_load_note">Z pliku zapisanego tutaj wcześniej</string>
+    <string name="settings_carry_saved">Zapisano prompty i ustawienia</string>
+    <string name="settings_carry_save_failed">Nie udało się zapisać pliku. Wybierz inne miejsce.</string>
+    <string name="settings_carry_wrong">Ten plik nie zawiera promptów ani ustawień z Vita Code.</string>
+    <string name="settings_carry_no_files">Ten telefon nie ma aplikacji do wybierania plików.</string>
+    <string name="settings_carry_ask">Wczytać ten plik?</string>
+    <string name="settings_carry_ask_about">Ustawienia zastąpią twoje. Nowe prompty zostaną dodane, a twoje pozostaną.</string>
+    <string name="settings_carry_yes">Wczytaj</string>
+    <string name="settings_carry_loaded">Wczytano prompty i ustawienia</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="few">%1$d prompty</item>
+        <item quantity="many">%1$d promptów</item>
+        <item quantity="other">%1$d promptu</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d ustawienie</item>
+        <item quantity="few">%1$d ustawienia</item>
+        <item quantity="many">%1$d ustawień</item>
+        <item quantity="other">%1$d ustawienia</item>
+    </plurals>
+    <string name="settings_tile_new">Szybkie ustawienia: nowy wątek</string>
+    <string name="settings_tile_new_note">Dodaje kafelek, który otwiera pole wiadomości</string>
+    <string name="settings_tile_speak">Szybkie ustawienia: podyktuj wątek</string>
+    <string name="settings_tile_speak_note">Dodaje kafelek, który od razu słucha. Wiadomość wysyłasz samodzielnie.</string>
+    <string name="settings_tile_added">Dodano kafelek</string>
+    <string name="settings_tile_there">Ten kafelek już tam jest.</string>
+    <string name="settings_tile_by_hand">Android go nie dodał. Edytuj szybkie ustawienia i przeciągnij kafelek w górę.</string>
 </resources>

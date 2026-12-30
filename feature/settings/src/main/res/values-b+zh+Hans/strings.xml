@@ -1176,4 +1176,29 @@
     <string name="settings_quiet_bubbles">中性气泡颜色</string>
     <string name="settings_close_replies">缩小回复间距</string>
     <string name="settings_large_replies">放大回复文字</string>
+    <string name="settings_carry_save">保存提示词和设置</string>
+    <string name="settings_carry_save_note">用于其他手机或重新安装的文件，不含登录信息和聊天。</string>
+    <string name="settings_carry_load">载入提示词和设置</string>
+    <string name="settings_carry_load_note">从之前在此保存的文件载入</string>
+    <string name="settings_carry_saved">提示词和设置已保存</string>
+    <string name="settings_carry_save_failed">无法写入文件，请选择其他位置。</string>
+    <string name="settings_carry_wrong">此文件不含 Vita Code 的提示词或设置。</string>
+    <string name="settings_carry_no_files">此手机没有可选择文件的应用。</string>
+    <string name="settings_carry_ask">要载入此文件吗？</string>
+    <string name="settings_carry_ask_about">这些设置会替换你的设置。新提示词会添加进来，原有的会保留。</string>
+    <string name="settings_carry_yes">载入</string>
+    <string name="settings_carry_loaded">提示词和设置已载入</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="other">%1$d 条提示词</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="other">%1$d 项设置</item>
+    </plurals>
+    <string name="settings_tile_new">快捷设置：新建会话</string>
+    <string name="settings_tile_new_note">添加一个可打开消息框的图块</string>
+    <string name="settings_tile_speak">快捷设置：语音新建会话</string>
+    <string name="settings_tile_speak_note">添加一个点按即开始聆听的图块，消息由你自己发送。</string>
+    <string name="settings_tile_added">图块已添加</string>
+    <string name="settings_tile_there">该图块已存在。</string>
+    <string name="settings_tile_by_hand">Android 未能添加。请编辑快捷设置并将图块拖到上方。</string>
 </resources>

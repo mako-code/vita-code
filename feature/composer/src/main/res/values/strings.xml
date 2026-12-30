@@ -1092,4 +1092,13 @@
     <string name="composer_record_over">Your last recording isn’t in a message yet. Recording again deletes it.</string>
     <string name="composer_insert_at_cursor">Insert at cursor</string>
     <string name="composer_undo_access_changed">Undo couldn’t finish because access to this chat changed.</string>
+    <string name="composer_ideas">Ideas for a first task</string>
+    <string name="composer_idea_explain">Explain this project</string>
+    <string name="composer_idea_explain_text">Explain what this project does and how its parts fit together. Don’t change anything.</string>
+    <string name="composer_idea_bug">Fix a bug</string>
+    <string name="composer_idea_bug_text">Find the cause of this bug, fix it and check that it works:</string>
+    <string name="composer_idea_feature">Add a feature</string>
+    <string name="composer_idea_feature_text">Add this feature and check that it works:</string>
+    <string name="composer_idea_look">Improve the design</string>
+    <string name="composer_idea_look_text">Improve how this page looks and make sure it works on a phone:</string>
 </resources>

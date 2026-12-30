@@ -763,4 +763,21 @@
     <string name="thread_agent_brief">Consignes de la tâche</string>
     <string name="thread_navigate">Naviguer</string>
     <string name="thread_manage">Gérer</string>
+    <string name="thread_local_pages">Pages en cours</string>
+    <string name="thread_local_this_chat">Cette discussion</string>
+    <string name="thread_local_none">Rien ne tourne sur localhost pour l’instant. Lancez un script dans le terminal ou saisissez une adresse.</string>
+    <string name="thread_local_address">Port ou adresse localhost</string>
+    <string name="thread_local_wrong">Ce n’est pas une adresse localhost. Saisissez un port, par exemple 3000.</string>
+    <string name="thread_local_open">Ouvrir la page</string>
+    <string name="thread_tools">Outils de la discussion</string>
+    <string name="thread_cost">Coût jusqu’ici</string>
+    <string name="thread_cost_worth">Valeur aux prix de l’API</string>
+    <string name="thread_cost_tokens">Tokens</string>
+    <string name="thread_cost_helpers">Dont sous-agents</string>
+    <string name="thread_cost_about">Une estimation. Un abonnement ne te facture pas ce montant.</string>
+    <string name="thread_cost_partly">Au moins ce montant. Une partie du travail n’a pas de prix connu.</string>
+    <string name="thread_cost_unknown">Cet ordinateur ne connaît pas le prix de ce travail.</string>
+    <string name="thread_cost_none">L’agent n’a pas indiqué ce que ce fil a consommé.</string>
+    <string name="thread_cost_reading">Calcul en cours…</string>
+    <string name="thread_cost_failed">Impossible de lire la consommation de ce fil.</string>
 </resources>

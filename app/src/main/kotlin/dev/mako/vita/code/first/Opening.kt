@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.R
 import dev.mako.vita.code.core.R as CoreR
+import dev.mako.vita.code.data.openLink
 import dev.mako.vita.code.first.film.FilmClock
 import dev.mako.vita.code.first.film.FilmMoment
 import dev.mako.vita.code.first.film.FilmPrefs
@@ -71,7 +72,7 @@ internal fun Opening(light: FirstLight, onPair: (() -> Unit)? = null, onReview: 
     }
     val pair = stringResource(R.string.first_connect)
     val trySample = stringResource(R.string.first_look)
-    if (onReview == null) Welcome(light, pair, connect, trySample, sample)
+    if (onReview == null) Welcome(light, pair, connect, trySample, sample, getsServer = true)
     else Welcome(light, stringResource(R.string.first_review), { onReview() }, pair, connect, sample)
 }
 
@@ -98,8 +99,9 @@ internal fun rememberFilmClock(plays: Boolean): FilmClock {
 @Composable
 private fun Welcome(
     light: FirstLight, main: String, onMain: (Rect) -> Unit, second: String? = null, onSecond: (Rect) -> Unit = {},
-    onSample: ((Rect) -> Unit)? = null,
+    onSample: ((Rect) -> Unit)? = null, getsServer: Boolean = false,
 ) {
+    val context = LocalContext.current
     val clock = light.clock
     val moment = remember { FilmMoment() }
     fun now(): FilmMoment { clock.lay(moment); return moment }
@@ -142,6 +144,11 @@ private fun Welcome(
                         contentAlignment = Alignment.Center,
                     ) { Text(stringResource(R.string.first_look), Vita.type.label) }
                 }
+                // Without it on a computer there is nothing to connect to.
+                if (getsServer) Box(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).comes { it.second }.press { if (clock.over) context.openLink(ServerSite) }.padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(stringResource(R.string.first_get_server), Vita.type.label, color = Vita.colors.muted) }
             }
         }
         // Wide and low, as a tablet on its side or half a window: the wave beside the words and not above them.
@@ -156,6 +163,9 @@ private fun Welcome(
         }
     }
 }
+
+/** Where T3 Code is, with how to install it. */
+private const val ServerSite = "https://github.com/pingdotgg/t3code"
 
 /** Japanese breaks between phrases, not inside a word. */
 internal val Phrases = LineBreak.Heading.copy(wordBreak = LineBreak.WordBreak.Phrase)

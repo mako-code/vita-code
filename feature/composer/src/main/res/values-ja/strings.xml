@@ -777,4 +777,13 @@
     <string name="composer_record_over">前回の録音はまだメッセージに入っていません。録音し直すと削除されます。</string>
     <string name="composer_insert_at_cursor">カーソル位置に挿入</string>
     <string name="composer_undo_access_changed">このチャットへのアクセスが変わったため、元に戻す操作を完了できませんでした。</string>
+    <string name="composer_ideas">最初のタスクのアイデア</string>
+    <string name="composer_idea_explain">プロジェクトを説明</string>
+    <string name="composer_idea_explain_text">このプロジェクトが何をするもので、各部分がどう組み合わさっているか説明してください。何も変更しないでください。</string>
+    <string name="composer_idea_bug">バグを修正</string>
+    <string name="composer_idea_bug_text">このバグの原因を見つけて修正し、動作を確認してください：</string>
+    <string name="composer_idea_feature">機能を追加</string>
+    <string name="composer_idea_feature_text">この機能を追加し、動作を確認してください：</string>
+    <string name="composer_idea_look">デザインを改善</string>
+    <string name="composer_idea_look_text">このページの見た目を改善し、スマートフォンでも使えるようにしてください：</string>
 </resources>

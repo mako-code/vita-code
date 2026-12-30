@@ -58,13 +58,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 
+/** Questions and failures. Before version 0.25 it had finished tasks as well. */
 const val AlertChannel = "agent-alerts"
+const val FinishedChannel = "agent-finished"
 const val ActivityChannel = "agent-activity"
+
+/** Whether Android lets any alert through. Somebody can have switched off only one kind of them. */
+fun NotificationManager.lets(): Boolean =
+    areNotificationsEnabled() && listOf(AlertChannel, FinishedChannel).any { getNotificationChannel(it)?.importance != NotificationManager.IMPORTANCE_NONE }
 
 /** What Android lets this app post, read again each time the screen comes back. */
 private class Allowance(context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
-    val alerts = manager.areNotificationsEnabled() && manager.getNotificationChannel(AlertChannel)?.importance != NotificationManager.IMPORTANCE_NONE
+    val alerts = manager.lets()
     val live = Build.VERSION.SDK_INT >= 36 && manager.canPostPromotedNotifications()
 }
 
@@ -77,6 +83,7 @@ enum class NoticeRow(val title: Int) {
     Picture(R.string.connect_picture),
     Live(if (Build.VERSION.SDK_INT >= 36) R.string.connect_live_update else R.string.connect_ongoing),
     Quiet(R.string.connect_quiet),
+    Sounds(R.string.connect_sounds),
     Stay(R.string.connect_stay_connected),
 }
 
@@ -217,6 +224,12 @@ fun NotificationSettings(onBack: (() -> Unit)? = LocalNavigator.current::back, m
             }
         }
         item(key = "quiet") { QuietHours(Modifier.padding(top = 12.dp), mark(NoticeRow.Quiet), on) }
+        item(key = "sounds") {
+            Rows(Modifier.padding(top = 12.dp).then(mark(NoticeRow.Sounds)), text.getString(R.string.connect_sounds)) {
+                ValueRow(text.getString(R.string.connect_sound_needed), enabled = on, note = text.getString(R.string.connect_sound_about)) { context.openChannel(AlertChannel) }
+                ValueRow(text.getString(R.string.connect_sound_done), enabled = on && !onlyNeeded) { context.openChannel(FinishedChannel) }
+            }
+        }
         if (more != null) item(key = "more") { more() }
         fun pushes() {
             if (offered || (relay != null && desk != null)) item(key = "push") {
@@ -303,6 +316,10 @@ private fun Context.activity(): Activity? = when (this) {
 
 private fun Context.openAlertSettings() {
     startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+}
+
+private fun Context.openChannel(channel: String) {
+    startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channel))
 }
 
 private fun Context.openLiveSettings(): Boolean = Build.VERSION.SDK_INT >= 36 && runCatching {

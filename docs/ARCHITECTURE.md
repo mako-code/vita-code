@@ -45,6 +45,11 @@
 - Words on a page of code are looked for through its `PageFind`: `CodePage(find = …)` shows the bar, `FindInCode` or `rememberFoundInText` says where the hits are. The key for it is `ScreenKey.Find`, which the page in front acts on. A search runs beside the main thread, looks only through files that are new to it, and a piece of code draws only its own hits.
 - Permissions: hide or disable what the session's scopes do not allow. The server stays the authority.
 - The local preview sends the app's web views into the computer's localhost, and Android has one such route for all of them. So every other web view that runs script ends before the route opens and comes back after it: `LocalRoute`, through `PageShelf` or `OffTheLocalRoute`.
+- What somebody shows the agent from a page or a device (`Sight`, `takeIn`) goes into a draft whole or not at all, and is never sent by itself. Errors are what the page itself wrote to its console. The script that finds the element somebody points at reads the page and changes nothing in it (`Picking`).
+- One file is undone by writing it (`withoutChange`), and only over the very text that was read (`ifRevisions`). Whatever that cannot do for certain is asked of the agent, in a draft.
+- `UsageStore` is in `core`, for the page about usage and for what one chat has cost (`costOf`). Both add up the same turns at the same prices, so their numbers agree. A model without a price has none and is never counted as free.
+- A file of settings (`CarriedFile`) holds what its list of names says and nothing else. A new setting stays on the phone until it is added there, and nothing that knows a sign-in, an address, a computer or a chat may be.
+- A tile that starts dictation says so inside the app (`SpeakNow`) and never in a link, or a web page could turn on the microphone.
 - A frame from another site inside the computer's own page still runs its script with that route, as it would in a browser on the computer itself. WebView names neither the kind of a request nor its frame, so such a frame cannot be told from the page's own requests and is not refused.
 
 ## The one bar

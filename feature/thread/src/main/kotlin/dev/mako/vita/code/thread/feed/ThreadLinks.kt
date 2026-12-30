@@ -210,7 +210,7 @@ internal class ThreadLinks(private val host: ThreadHost, private val model: Feed
             is MdLink.Web -> {
                 val local = host.connection.localAddress(target.url)
                 when {
-                    local != null -> host.navigator.open(Route.LocalPreview(host.environmentId, local))
+                    local != null -> host.navigator.open(Route.LocalPreview(host.environmentId, local, host.threadId))
                     target.pdf && webPdfAddress(target.url) != null -> host.navigator.open(Route.WebPdf(target.url))
                     else -> return openForge(target.url)
                 }

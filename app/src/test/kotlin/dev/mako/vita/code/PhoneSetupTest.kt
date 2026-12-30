@@ -39,7 +39,7 @@ class PhoneSetupTest {
         turn(800)
     }
 
-    private fun setupPhone(test: Phone.() -> Unit) = workday().use { mac ->
+    private fun setupPhone(personal: Boolean = true, test: Phone.() -> Unit) = workday().use { mac ->
         Phone(fresh = true).use { phone ->
             with(phone) {
                 until("the welcome") { hears("Connect a computer") }
@@ -47,10 +47,15 @@ class PhoneSetupTest {
                 shot("setup-0")
                 assertFalse(hears("Appearance"))
                 join(mac)
-                until("alerts before local preferences") { hears(word(R.string.first_notices_on)) && hears("1 of 7") }
+                until("alerts before local preferences") { hears(word(R.string.first_notices_on)) && hears("1 of 2") }
                 turn(700)
                 touch("Not now")
-                assertTrue("appearance in ${spoken()}", hears("Appearance") && hears("2 of 7"))
+                assertTrue("helpers in ${spoken()}", hears("Helpers") && hears("2 of 2") && hears("Go to Home"))
+                shot("setup-helpers")
+                if (personal) {
+                    touch("Personalize the app")
+                    assertTrue("appearance in ${spoken()}", hears("Appearance") && hears("1 of 5"))
+                }
                 test()
             }
         }
@@ -81,7 +86,7 @@ class PhoneSetupTest {
         touch("Gallery")
         assertTrue(HomeTab.Gallery in graph.prefs[DevicePrefs.hiddenTabs])
         touch("Next")
-        assertTrue(hears("5 of 7"))
+        assertTrue(hears("4 of 5"))
         shot("setup-3")
         touch("Your bubble color")
         touch("Custom")
@@ -108,16 +113,17 @@ class PhoneSetupTest {
         assertEquals(FollowUp.Queue, graph.prefs[DevicePrefs.followUp])
         assertEquals(PhoneSection.Writing, graph.prefs[FirstPrefs.setup]?.section)
         kill()
-        until("back at the writing choices") { hears("6 of 7") }
+        until("back at the writing choices") { hears("5 of 5") }
         turn(700)
         assertFalse(graph.prefs[DevicePrefs.chatBubbles])
         assertEquals(FollowUp.Queue, graph.prefs[DevicePrefs.followUp])
-        touch("Next")
+        touch("Review")
+        touch("Helpers")
         shot("setup-5")
         val choices = graph.prefs[DevicePrefs.writingHelp]
         touch("Enable helpers")
         assertEquals(choices.copy(on = false), graph.prefs[DevicePrefs.writingHelp])
-        touch("Review")
+        touch("Done")
         shot("setup-6")
         assertTrue(hears("Your preferences") && hears("Go to Home"))
         assertTrue(hears("Newest first · Gallery hidden"))
@@ -131,13 +137,20 @@ class PhoneSetupTest {
         assertEquals(choices, graph.prefs[DevicePrefs.writingHelp])
         touch("Done")
         touch("Notifications")
-        assertTrue(hears("1 of 7"))
+        assertTrue(hears("1 of 2"))
         touch("Not now")
         assertTrue(hears("Your preferences"))
         touch("Go to Home")
         until("home after setup") { on("Home") }
         assertEquals(1, graph.environments.connections.value.orEmpty().size)
         assertFalse(graph.prefs[AlertPrefs.alerts])
+        assertEquals(Step.Done, graph.prefs[FirstPrefs.step])
+        assertEquals(null, graph.prefs[FirstPrefs.setup])
+    }
+
+    @Test fun `two answers lead from a new computer to Home`() = setupPhone(personal = false) {
+        touch("Go to Home")
+        until("Home") { on("Home") }
         assertEquals(Step.Done, graph.prefs[FirstPrefs.step])
         assertEquals(null, graph.prefs[FirstPrefs.setup])
     }
@@ -149,7 +162,7 @@ class PhoneSetupTest {
         assertEquals(Step.Setup, graph.prefs[FirstPrefs.step])
         tap("Midnight", wait = 500)
         back(900)
-        assertTrue(hears("3 of 7") && hears("Midnight"))
+        assertTrue(hears("2 of 5") && hears("Midnight"))
         assertEquals(WaveSet.Midnight, graph.prefs[WavePrefs.waves].all.set)
         scroll(1_500f)
         turn(700)
@@ -157,7 +170,7 @@ class PhoneSetupTest {
         assertTrue("pet settings ${spoken()}", hears("Pets and celebrations"))
         tap("Soot", wait = 600)
         back(900)
-        assertTrue(hears("3 of 7") && hears("Soot"))
+        assertTrue(hears("2 of 5") && hears("Soot"))
         assertEquals(Pet.Soot, graph.prefs[PlayPrefs.pet])
         touch("Review")
         touch("Wave and pet")
@@ -199,7 +212,7 @@ class PhoneSetupTest {
             touch(label)
         }
         reach("Next")
-        assertTrue(hears("3 of 7"))
+        assertTrue(hears("2 of 5"))
         touch("Review")
         assertTrue(hears("Your preferences"))
         reach("Go to Home")
@@ -238,9 +251,11 @@ class PhoneSetupTest {
         back(800)
         assertTrue(hears("Your preferences"))
         back(800)
-        assertTrue(hears("2 of 7"))
+        assertTrue(hears("Appearance") && hears("1 of 5"))
         back(800)
-        assertTrue(hears("Notifications") && hears("1 of 7"))
+        assertTrue(hears("Helpers") && hears("2 of 2"))
+        back(800)
+        assertTrue(hears("Notifications") && hears("1 of 2"))
         assertEquals(null, graph.prefs[FirstPrefs.setup]?.section)
         assertEquals(Step.Setup, graph.prefs[FirstPrefs.step])
     }

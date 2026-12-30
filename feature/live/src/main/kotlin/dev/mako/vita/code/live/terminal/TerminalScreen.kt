@@ -237,6 +237,9 @@ private fun ActiveTerminal(
     }
 
     val asked = remember { access.take(threadId, terminalId) }
+    // The script is handed over once, and its page is wanted for as long as its terminal is shown.
+    val preview by rememberSaveable { mutableStateOf(asked?.preview) }
+    val opensPreview = rememberSaveable { asked?.opensPreview == true }
     // Resolved once. A terminal keeps its folder even if the thread moves to another one.
     var place by remember { mutableStateOf(asked) }
     if (place == null && listKnown) {
@@ -289,7 +292,7 @@ private fun ActiveTerminal(
                 override fun paste() = paste()
                 override fun copied(text: String) = context.copyText(text)
                 override fun measured(grid: TerminalGrid) = session.measured(grid)
-                override fun openLink(url: String) = openAddress(context, navigator, connection, url)
+                override fun openLink(url: String) = openAddress(context, navigator, connection, url, threadId)
                 override fun stepTextSize(steps: Int) = stepSize(steps)
             }
             onFill = { room.intValue = it }
@@ -417,32 +420,34 @@ private fun ActiveTerminal(
         val take by rememberUpdatedState { capture() }
         PageDock(remember(readOnly, attach) { DockForm.Actions(DockAct(readOnly, false) {}, DockAct(attach) { take() }, null) })
     } else PageDock {
-        val show = stringResource(R.string.live_show_keys)
-        FoldingBar(
-            open, !folded, show, { onFold(false) },
-            line = { Text(show, Vita.type.small, Modifier.padding(horizontal = 24.dp), color = Vita.colors.muted, maxLines = 1) },
-        ) {
-            KeyBar(
-                host, held, keyboardUp,
-                onHold = { held = if (held == it) null else it },
-                onKey = {
-                    view.forgetComposing()
-                    view.toEnd()
-                    input(it)
-                },
-                onClear = { clear() },
-                onPaste = {
-                    view.forgetComposing()
-                    paste()
-                },
-                onAttach = { capture() },
-                onKeyboard = { if (keyboardUp) view.hideKeyboard() else view.showKeyboard() },
-                onFold = {
-                    held = null
-                    view.hideKeyboard()
-                    onFold(true)
-                },
-            )
+        PageReady(connection, threadId, terminalId, preview, opensPreview, { navigator.open(Route.LocalPreview(connection.id, it, threadId)) }) {
+            val show = stringResource(R.string.live_show_keys)
+            FoldingBar(
+                open, !folded, show, { onFold(false) },
+                line = { Text(show, Vita.type.small, Modifier.padding(horizontal = 24.dp), color = Vita.colors.muted, maxLines = 1) },
+            ) {
+                KeyBar(
+                    host, held, keyboardUp,
+                    onHold = { held = if (held == it) null else it },
+                    onKey = {
+                        view.forgetComposing()
+                        view.toEnd()
+                        input(it)
+                    },
+                    onClear = { clear() },
+                    onPaste = {
+                        view.forgetComposing()
+                        paste()
+                    },
+                    onAttach = { capture() },
+                    onKeyboard = { if (keyboardUp) view.hideKeyboard() else view.showKeyboard() },
+                    onFold = {
+                        held = null
+                        view.hideKeyboard()
+                        onFold(true)
+                    },
+                )
+            }
         }
     }
 }

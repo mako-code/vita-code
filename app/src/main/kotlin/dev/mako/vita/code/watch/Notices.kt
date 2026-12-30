@@ -27,6 +27,7 @@ import dev.mako.vita.code.connect.ActivityCard
 import dev.mako.vita.code.connect.ActivityChannel
 import dev.mako.vita.code.connect.Alert
 import dev.mako.vita.code.connect.AlertChannel
+import dev.mako.vita.code.connect.FinishedChannel
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.Phase
 import dev.mako.vita.code.connect.StandingAlert
@@ -40,6 +41,7 @@ import dev.mako.vita.code.thread.mayLoadUnasked
 import dev.mako.vita.code.widget.night
 import dev.mako.vita.code.widget.stillSign
 import dev.mako.vita.code.data.Language
+import dev.mako.vita.code.data.alertChoice
 import dev.mako.vita.code.links.threadLink
 import java.time.LocalTime
 import java.util.UUID
@@ -64,11 +66,29 @@ class Notices(
     private val manager = NotificationManagerCompat.from(context)
     private val text get() = Language.resources
 
-    fun makeChannels() = context.getSystemService(NotificationManager::class.java).createNotificationChannels(
+    fun makeChannels() {
+        val shade = context.getSystemService(NotificationManager::class.java)
+        // Finished tasks had no channel of their own once. Whoever has changed the common one meant them as well.
+        val common = shade.getNotificationChannel(AlertChannel).takeIf { shade.getNotificationChannel(FinishedChannel) == null }
+        shade.createNotificationChannels(channels(common))
+    }
+
+    private fun channels(common: NotificationChannel?) =
         listOf(
             NotificationChannel(AlertChannel, text.getString(R.string.app_channel_alerts), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = text.getString(R.string.app_channel_alerts_about)
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            },
+            NotificationChannel(FinishedChannel, text.getString(R.string.app_channel_finished), common?.importance ?: NotificationManager.IMPORTANCE_HIGH).apply {
+                description = text.getString(R.string.app_channel_finished_about)
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+                if (common != null) {
+                    setSound(common.sound, common.audioAttributes)
+                    vibrationPattern = common.vibrationPattern
+                    enableVibration(common.shouldVibrate())
+                    enableLights(common.shouldShowLights())
+                    setShowBadge(common.canShowBadge())
+                }
             },
             NotificationChannel(ActivityChannel, text.getString(R.string.app_channel_activity), NotificationManager.IMPORTANCE_LOW).apply {
                 description = text.getString(R.string.app_channel_activity_about)
@@ -79,8 +99,7 @@ class Notices(
                 description = text.getString(R.string.app_channel_quiet_about)
                 setShowBadge(false)
             },
-        ),
-    )
+        )
 
     /** False when the user turned the app's notifications off, which leaves nothing to stay connected for. */
     val allowed: Boolean get() = manager.areNotificationsEnabled()
@@ -148,12 +167,12 @@ class Notices(
     private fun show(post: Standing, again: Boolean = false) {
         val alert = post.alert
         // Preferences can change while waiting for the reply, summary or picture.
-        if (!alert.allowed(graph.prefs[dev.mako.vita.code.data.DevicePrefs.threadAlerts])) return
+        if (!alert.allowed(graph.prefs.alertChoice)) return
         val words = post.words
         // Whoever has to answer needs the room for the question.
         val picture = post.picture.takeUnless { alert.phase.needsUser }
         val sign = post.sign
-        val builder = alertBase(alert.environmentId, alert.threadId, alert.title)
+        val builder = alertBase(alert.environmentId, alert.threadId, alert.title, alert.channel)
             .setContentText(words.text)
             .setStyle(
                 if (picture == null) NotificationCompat.BigTextStyle().bigText(words.text)
@@ -200,7 +219,7 @@ class Notices(
         }
     }
 
-    private fun alertBase(environmentId: String, threadId: String, title: String) = NotificationCompat.Builder(context, AlertChannel)
+    private fun alertBase(environmentId: String, threadId: String, title: String, channel: String = AlertChannel) = NotificationCompat.Builder(context, channel)
         .setSmallIcon(R.drawable.ic_notice)
         .setContentTitle(title.ifBlank { text.getString(R.string.app_thread) })
         .setContentIntent(open(environmentId, threadId))
@@ -210,7 +229,7 @@ class Notices(
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         .setPublicVersion(
-            NotificationCompat.Builder(context, AlertChannel).setSmallIcon(R.drawable.ic_notice).setContentTitle("Vita Code").setContentText(text.getString(R.string.app_news)).build(),
+            NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_notice).setContentTitle("Vita Code").setContentText(text.getString(R.string.app_news)).build(),
         )
 
     /** Says what became of an answer given from the shade. Quiet, because the user is looking at it. */

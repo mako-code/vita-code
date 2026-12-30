@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Nic nie wysłano. Zmień nowy szkic lub cofnij poprawki.</string>
     <string name="core_tour_try">Wypróbuj</string>
     <string name="core_tour_restore">Cofnij poprawki</string>
+    <string name="core_tour_tools">Otwórz narzędzia czatu</string>
+    <string name="core_tour_tools_line">Dotknij trzech kropek, aby otworzyć pliki, zmiany, terminal i Git.</string>
 </resources>

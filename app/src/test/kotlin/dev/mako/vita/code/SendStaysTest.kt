@@ -230,7 +230,7 @@ class SendTapsAwayTest : SendStays() {
         val gone = ArrayList<Int>()
         var met = 0
         fun pencil() = stops().filter { "Edit this message" in it.says() }.maxByOrNull { it.boundsInRoot.top }?.boundsInRoot
-        for (after in listOf(3, 6, 9, 12, 16, 20, 25, 30)) {
+        for (after in listOf(3, 6, 9, 12, 16, 20, 22, 25, 27, 30, 33, 36)) {
             val text = "Sent, and tapped after $after pictures"
             writeNew(text)
             Hand(this).tap(onSend())

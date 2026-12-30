@@ -113,7 +113,10 @@ abstract class FirstPictures {
                 scene("met"); until { hears(word(R.string.first_notices)) }
                 scene("notices"); roll(2.4)
                 choose("session", ConnectR.string.connect_main_session)
-                choose("appearance", R.string.first_notices_on, 2.4)
+                choose("helpers", R.string.first_notices_on, 2.4)
+                choose("helpers off", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("helpers on", SettingsR.string.settings_helpers_enable, 1.4)
+                choose("appearance", R.string.first_personalize, 2.4)
                 choose("theme", if (light) SettingsR.string.settings_mode_dark else SettingsR.string.settings_mode_light)
                 choose("theme back", if (light) SettingsR.string.settings_mode_light else SettingsR.string.settings_mode_dark, 1.2)
                 choose("style", CoreR.string.core_tour_next)
@@ -130,9 +133,6 @@ abstract class FirstPictures {
                 choose("bubbles", SettingsR.string.settings_chat_bubbles)
                 choose("writing", CoreR.string.core_tour_next)
                 choose("queue", SettingsR.string.settings_queue)
-                choose("helpers", CoreR.string.core_tour_next, 2.4)
-                choose("helpers off", SettingsR.string.settings_helpers_enable, 1.4)
-                choose("helpers on", SettingsR.string.settings_helpers_enable, 1.4)
                 choose("review", R.string.first_review_short, 3.0)
                 choose("edit", SettingsR.string.settings_page_chat, 1.2)
                 choose("restore bubbles", SettingsR.string.settings_chat_bubbles, 1.4)
@@ -197,9 +197,11 @@ abstract class FirstPictures {
             until("the computer") { hears(activity.getString(R.string.first_met, StandInMac.Label)) }; turn(700); shot("$name-6-met")
             until("the question") { hears(word(R.string.first_notices)) }; turn(1_600); shot("$name-7-notices")
             tap(word(R.string.first_not_now), wait = 900)
-            repeat(6) { step ->
+            shot("$name-helpers")
+            tap(word(R.string.first_personalize), wait = 900)
+            repeat(5) { step ->
                 shot("$name-preferences-${step + 1}")
-                tap(word(if (step == 5) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
+                tap(word(if (step == 4) R.string.first_review_short else CoreR.string.core_tour_next), wait = 900)
             }
             shot("$name-review")
             tap(word(R.string.first_finish), wait = 1_500); shot("$name-8-home")

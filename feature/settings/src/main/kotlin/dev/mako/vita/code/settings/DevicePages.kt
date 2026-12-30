@@ -43,6 +43,7 @@ fun ChatPage(onBack: (() -> Unit)?) {
             OpenRow(stringResource(R.string.settings_page_help), Spot.Help.value(state), note = stringResource(R.string.settings_about_help)) { open(SettingsPages.Help, null, it) }
             OpenRow(stringResource(R.string.settings_dictation), if (dictation) Spot.Transcribe.value(state) else onOff(false)) { open(SettingsPages.Voice, null, it) }
             OpenRow(stringResource(R.string.settings_read_aloud), aloudSource(aloud, state)) { open(SettingsPages.ReadAloud, null, it) }
+            TileRows()
         }
         advanced {
             Section {

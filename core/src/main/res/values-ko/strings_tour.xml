@@ -24,4 +24,6 @@
     <string name="core_tour_polished">아직 전송하지 않았어요. 새 초안을 편집하거나 원래대로 되돌릴 수 있어요.</string>
     <string name="core_tour_try">다듬기 체험</string>
     <string name="core_tour_restore">변경 취소</string>
+    <string name="core_tour_tools">채팅 도구 열기</string>
+    <string name="core_tour_tools_line">점 세 개를 탭하면 파일, 변경 사항, 터미널, Git이 열립니다.</string>
 </resources>

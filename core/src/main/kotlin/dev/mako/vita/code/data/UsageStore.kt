@@ -1,10 +1,5 @@
-package dev.mako.vita.code.settings
+package dev.mako.vita.code.data
 
-import dev.mako.vita.code.data.EnvironmentConnection
-import dev.mako.vita.code.data.ExampleWorld
-import dev.mako.vita.code.data.Graph
-import dev.mako.vita.code.data.UsageFiles
-import dev.mako.vita.code.data.settings
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.TurnUse
 import dev.mako.vita.protocol.UsageSpan
@@ -12,6 +7,7 @@ import dev.mako.vita.protocol.UsageSummary
 import dev.mako.vita.protocol.UsageWindow
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.arr
+import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.readTurns
 import java.time.Instant
@@ -30,7 +26,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -173,7 +171,7 @@ class UsageStore private constructor(private val graph: Graph) {
 
     /** A changed grant invalidates every cached time window for this computer. Leave
      * unrelated machines and the separately collected thread history alone. */
-    internal fun invalidateUsage(id: String) {
+    fun invalidateUsage(id: String) {
         graph.scope.launch(Dispatchers.Default) {
             lock("usage:$id").withLock {
                 known.await()
@@ -238,12 +236,6 @@ class UsageStore private constructor(private val graph: Graph) {
         }
         show { it.copy(loading = true, failed = false, done = 0, all = 0) }
         val read = java.util.concurrent.ConcurrentHashMap(before.threads)
-        suspend fun turnsOf(thread: String): List<TurnUse> =
-            readTurns(connection.call("orchestration.getThreadProjection", buildJsonObject {
-                put("threadId", thread)
-                putJsonArray("fields") { add("providerTurns"); add("providerThreads") }
-            }).obj() ?: throw java.io.IOException("No thread"))
-
         val asked = attempt {
             val rows = connection.shell.value.threads.values
             val archived = attempt { connection.archivedThreads() }.getOrDefault(emptyList())
@@ -251,25 +243,20 @@ class UsageStore private constructor(private val graph: Graph) {
             val (roots, helpers) = near.partition { it.lineage.relationshipToParent != "subagent" }
             val wanted = roots.sortedByDescending { it.changed }
             val taken = wanted.take(MostThreads)
-            val families = connection.config.value.can("shellThreadFamilies")
+            val families = connection.joinsFamilies
             val stale = taken.filter { read[it.id]?.stamp != it.changed }
             show { it.copy(all = stale.size) }
             val next = AtomicInteger()
             val children = if (families) emptyMap() else helpers.groupBy { it.lineage.rootThreadId }
             suspend fun loadFamily(root: ThreadShell) {
-                val family = if (families) {
-                    val response = connection.call("orchestration.getThreadFamily", buildJsonObject { put("threadId", root.id) })
-                    response.obj()?.get("threads").arr().orEmpty().mapNotNull { row ->
-                        runCatching { WireJson.decodeFromJsonElement(ThreadShell.serializer(), row) }.getOrNull()
-                    }
-                } else children[root.id].orEmpty()
+                val family = if (families) familyOf(connection, root.id) else children[root.id].orEmpty()
                 for (helper in family) {
                     if (helper.lineage.relationshipToParent != "subagent" || helper.lineage.rootThreadId != root.id) continue
                     if (read[helper.id]?.stamp != helper.changed) {
-                        read[helper.id] = ThreadTurns(helper.changed, root.id, root.projectId, root.title, turnsOf(helper.id))
+                        read[helper.id] = ThreadTurns(helper.changed, root.id, root.projectId, root.title, turnsOf(connection, helper.id))
                     }
                 }
-                read[root.id] = ThreadTurns(root.changed, root.id, root.projectId, root.title, turnsOf(root.id))
+                read[root.id] = ThreadTurns(root.changed, root.id, root.projectId, root.title, turnsOf(connection, root.id))
             }
             // Only keep as many workers and decoded families alive as can use the connection.
             coroutineScope {
@@ -293,6 +280,44 @@ class UsageStore private constructor(private val graph: Graph) {
         asked.onSuccess { left -> show { it.copy(threads = HashMap(read), since = minOf(since, before.since), loading = false, readAt = System.currentTimeMillis(), left = left) }; save(id) }
             .onFailure { show { it.copy(threads = HashMap(read), loading = false, failed = true) } }
     }
+
+    /**
+     * The same for one thread and its helpers, for whoever is in it. [threadId] can be a helper itself, and is then all there
+     * is. What has not changed since it was read is not asked for again, unless an agent is at work there.
+     */
+    suspend fun loadThread(connection: EnvironmentConnection, threadId: String): Map<String, ThreadTurns> {
+        known.await()
+        val rows = connection.shell.value.threads
+        val root = rows[threadId] ?: attempt { connection.archivedThreads() }.getOrNull()?.find { it.id == threadId } ?: throw java.io.IOException("No thread")
+        val helpers = if (root.lineage.relationshipToParent == "subagent") emptyList()
+        else (if (connection.joinsFamilies) familyOf(connection, root.id) else rows.values.toList())
+            .filter { it.id != root.id && it.lineage.relationshipToParent == "subagent" && it.lineage.rootThreadId == root.id }
+        val before = _turns.value[connection.id]?.threads.orEmpty()
+        val gate = Semaphore(AtOnce)
+        val read = coroutineScope {
+            (listOf(root) + helpers).map { thread ->
+                async {
+                    val had = before[thread.id]?.takeIf { it.stamp == thread.changed && thread.activeRunId == null }
+                    thread.id to (had ?: gate.withPermit { ThreadTurns(thread.changed, root.id, root.projectId, root.title, turnsOf(connection, thread.id)) })
+                }
+            }.awaitAll().toMap()
+        }
+        return read
+    }
+
+    private suspend fun turnsOf(connection: EnvironmentConnection, thread: String): List<TurnUse> =
+        readTurns(connection.call("orchestration.getThreadProjection", buildJsonObject {
+            put("threadId", thread)
+            putJsonArray("fields") { add("providerTurns"); add("providerThreads") }
+        }).obj() ?: throw java.io.IOException("No thread"))
+
+    private suspend fun familyOf(connection: EnvironmentConnection, root: String): List<ThreadShell> =
+        connection.call("orchestration.getThreadFamily", buildJsonObject { put("threadId", root) }).obj()?.get("threads").arr().orEmpty().mapNotNull { row ->
+            runCatching { WireJson.decodeFromJsonElement(ThreadShell.serializer(), row) }.getOrNull()
+        }
+
+    /** The computer tells a thread and its helpers in one answer. */
+    private val EnvironmentConnection.joinsFamilies: Boolean get() = config.value?.capabilities?.get("shellThreadFamilies").bool() == true
 
     private val ThreadShell.changed: Long get() = maxOf(latestRunStartedAt ?: 0, latestRunCompletedAt ?: 0).takeIf { it > 0 } ?: updatedAt
 

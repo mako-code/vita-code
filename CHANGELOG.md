@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.25.0 · 2026-12-30
+
+- Show the agent what you see. From a local preview or a device, take a picture, draw on it and attach it to your message. In a preview you can also point at a part of the page.
+- Page errors in a local preview are counted above the address bar. Tap the row to add them to your message.
+- When a script in the terminal starts a local page, Vita offers to open it as soon as it answers. **Running pages** in the chat menu lists the pages on your computer.
+- If this phone’s web view can’t open a local page, stream it from the computer’s browser instead.
+- Chat tools now have a button of their own in the chat header. On narrow phones, the gallery moves into its menu.
+- After pairing, setup asks only about notifications and helpers. Tap **Personalize the app** for the rest, or change it later in Settings.
+- Projects without chats offer ideas for a first task. They fill in the message and leave sending to you.
+- Search inside the files of a project.
+- Undo the changes to a single file from its menu. Later edits stay, and you can put the changes back.
+- Mute a project’s notifications, or only hear when it needs you. Finished tasks have their own sound in Android’s settings. A sound you chose earlier carries over.
+- See what a chat has used so far, including its subagents. A dash means the price is unknown.
+- Save your prompts and settings to a file and load them on another phone. The file has no sign-ins or chats.
+- Add Quick Settings tiles for a new thread or a dictated one.
+- Pull requests and issues say when no project has a remote repository, instead of showing an empty list.
+
 ## 0.24.0 · 2026-12-30
 
 - See shared conversations across connected computers and stop sharing from one place.

@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import androidx.compose.foundation.layout.fillMaxWidth
 import dev.mako.vita.code.ui.kit.ToggleRow
 import dev.mako.vita.code.ui.kit.ValueRow

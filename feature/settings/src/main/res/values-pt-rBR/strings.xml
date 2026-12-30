@@ -1218,4 +1218,33 @@
     <string name="settings_quiet_bubbles">Balões de cor neutra</string>
     <string name="settings_close_replies">Menor espaço entre respostas</string>
     <string name="settings_large_replies">Texto maior nas respostas</string>
+    <string name="settings_carry_save">Salvar prompts e configurações</string>
+    <string name="settings_carry_save_note">Um arquivo para outro celular ou uma nova instalação. Sem logins nem conversas.</string>
+    <string name="settings_carry_load">Carregar prompts e configurações</string>
+    <string name="settings_carry_load_note">De um arquivo salvo aqui antes</string>
+    <string name="settings_carry_saved">Prompts e configurações salvos</string>
+    <string name="settings_carry_save_failed">Não foi possível gravar o arquivo. Escolha outro lugar.</string>
+    <string name="settings_carry_wrong">Este arquivo não tem prompts nem configurações do Vita Code.</string>
+    <string name="settings_carry_no_files">Este celular não tem um app para escolher arquivos.</string>
+    <string name="settings_carry_ask">Carregar este arquivo?</string>
+    <string name="settings_carry_ask_about">As configurações substituem as suas. Novos prompts são adicionados, e os seus ficam.</string>
+    <string name="settings_carry_yes">Carregar</string>
+    <string name="settings_carry_loaded">Prompts e configurações carregados</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="many">%1$d de prompts</item>
+        <item quantity="other">%1$d prompts</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d configuração</item>
+        <item quantity="many">%1$d de configurações</item>
+        <item quantity="other">%1$d configurações</item>
+    </plurals>
+    <string name="settings_tile_new">Configurações rápidas: nova thread</string>
+    <string name="settings_tile_new_note">Adiciona um bloco que abre a caixa de mensagem</string>
+    <string name="settings_tile_speak">Configurações rápidas: ditar uma thread</string>
+    <string name="settings_tile_speak_note">Adiciona um bloco que ouve na hora. Você mesmo envia a mensagem.</string>
+    <string name="settings_tile_added">Bloco adicionado</string>
+    <string name="settings_tile_there">Este bloco já está lá.</string>
+    <string name="settings_tile_by_hand">O Android não adicionou. Edite as configurações rápidas e arraste o bloco para cima.</string>
 </resources>
