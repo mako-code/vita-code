@@ -2,6 +2,7 @@ package dev.mako.vita.code.settings
 
 import android.content.res.Resources
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,10 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -30,6 +35,8 @@ import dev.mako.vita.code.data.Environments
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.connectLinked
 import dev.mako.vita.code.ui.Button
+import dev.mako.vita.code.ui.IconButton
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
@@ -116,10 +123,21 @@ internal fun rememberLinkedConnector(): LinkedConnector {
     return remember(environments, navigator, resources) { LinkedConnector(environments, navigator, resources, scope, graph.scope) }
 }
 
+/** A touch connects this phone. With [onMore] there are three dots for the link itself. */
 @Composable
-internal fun LinkedRow(computer: LinkedElsewhere, connector: LinkedConnector) {
+internal fun LinkedRow(computer: LinkedElsewhere, connector: LinkedConnector, onMore: (() -> Unit)? = null) {
     val busy = computer.environmentId in connector.busy
-    ValueRow(computer.label, stringResource(if (busy) R.string.settings_linked_connecting else R.string.settings_linked_connect), enabled = !busy) { connector.connect(computer) }
+    val state = stringResource(if (busy) R.string.settings_linked_connecting else R.string.settings_linked_connect)
+    if (onMore == null) return ValueRow(computer.label, state, enabled = !busy) { connector.connect(computer) }
+    ValueRow(
+        computer.label, null, Modifier.semantics { stateDescription = state }, enabled = !busy,
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(state, Vita.type.value, Modifier.clearAndSetSemantics { }, color = if (busy) Vita.colors.faint else Vita.colors.muted)
+                IconButton(Icons.More, stringResource(R.string.linked_details, computer.label), Modifier.padding(start = 4.dp).slim(), tint = Vita.colors.muted, onClick = onMore)
+            }
+        },
+    ) { connector.connect(computer) }
 }
 
 internal val Machine.offersLinks: Boolean get() = config.can("peerLinks") && policy?.limits?.get("linkedEnvironments").bool() != false && may(Scope.AccessRead)
@@ -132,12 +150,18 @@ fun LinkedMachines(machine: Machine) {
     val navigator = LocalNavigator.current
     val resources = LocalResources.current
     val all by LocalGraph.current.environments.connections.collectAsStateWithLifecycle()
+    val forgetter = rememberLinkForgetter()
     var links by remember { mutableStateOf<List<JsonObject>?>(null) }
+    var unread by remember { mutableStateOf(false) }
     var reads by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reads++ }
-    LaunchedEffect(reads, machine.link) { readLinks(machine.connection).onSuccess { links = it } }
+    LaunchedEffect(reads, machine.link) {
+        val read = readLinks(machine.connection)
+        read.onSuccess { links = it }
+        unread = read.isFailure
+    }
     val canLink = machine.may(Scope.AccessWrite) && all.orEmpty().size > 2
-    if (links.isNullOrEmpty() && !canLink) return
+    if (links.isNullOrEmpty() && !canLink && !unread && forgetter.problem == null) return
     Rows(Modifier.padding(top = 12.dp).spot(Spot.MachineLinked), stringResource(R.string.settings_linked)) {
         links.orEmpty().forEach { link ->
             val days = link["expiresAt"].str()?.let { runCatching { Instant.parse(it) }.getOrNull() }?.let { ceil((it.toEpochMilli() - System.currentTimeMillis()) / 86_400_000.0).toInt() }
@@ -151,15 +175,29 @@ fun LinkedMachines(machine: Machine) {
                 else -> resources.getString(R.string.settings_linked_reachable)
             }
             val id = link["environmentId"].str()
+            val details: (() -> Unit)? = MachineLink.of(link)?.let { seen ->
+                {
+                    val forget = {
+                        forgetter.ask(machine, seen, listed = { links.orEmpty().mapNotNull { MachineLink.of(it) } }) { gone ->
+                            if (gone) links = links?.filterNot { one -> one["environmentId"].str() == seen.id }
+                            reads++
+                        }
+                    }
+                    navigator.linkDetails(seen, status, forget.takeIf { machine.may(Scope.AccessWrite) })
+                }
+            }
+            if (id in forgetter.busy) ValueRow(link["label"].str().orEmpty(), stringResource(R.string.linked_forgetting), enabled = false)
             // One that this phone does not know yet can be connected right here.
-            if (id != null && !expired && all.orEmpty().none { it.id == id }) LinkedRow(LinkedElsewhere(machine.connection, id, link["label"].str().orEmpty()), connector)
-            else ValueRow(link["label"].str().orEmpty(), status)
+            else if (id != null && !expired && all.orEmpty().none { it.id == id }) LinkedRow(LinkedElsewhere(machine.connection, id, link["label"].str().orEmpty()), connector, details)
+            else ValueRow(link["label"].str().orEmpty(), status, onClick = details)
         }
+        if (unread) ValueRow(stringResource(R.string.linked_unread), stringResource(R.string.settings_pair_retry)) { reads++ }
+        Problem(forgetter.problem)
         if (canLink) ValueRow(stringResource(R.string.settings_link_several)) { navigator.sheet { close -> LinkSheet(machine, close) { reads++ } } }
     }
 }
 
-private suspend fun readLinks(connection: EnvironmentConnection): Result<List<JsonObject>> =
+internal suspend fun readLinks(connection: EnvironmentConnection): Result<List<JsonObject>> =
     attempt { connection.call("peerLinks.list").obj()?.get("links").arr().orEmpty().mapNotNull { it.obj() } }
 
 private sealed interface Outcome {

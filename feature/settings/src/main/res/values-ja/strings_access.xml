@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">共有とアクセス</string>
-    <string name="settings_sharing_terms">ペアリング,デバイス,クライアント,セッション,権限,サインアウト,リンク</string>
+    <string name="settings_sharing_terms">ペアリング,デバイス,クライアント,セッション,権限,サインアウト,リンク,ゲスト,共有中の会話,共有を停止</string>
     <string name="settings_sharing_about">デバイスとペアリングリンクを管理</string>
     <string name="settings_sharing_missing">このスマートフォンにはアクセスできる人を確認する権限がありません。</string>
     <string name="settings_sharing_offline">アクセスを管理するには %1$s に再接続してください。</string>

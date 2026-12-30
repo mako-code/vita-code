@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Delade konversationer</string>
+    <string name="shared_none">Inga gästlänkar är öppna.</string>
+    <string name="shared_unread">Kunde inte läsa in delade konversationer.</string>
+    <string name="shared_offline">Inte anslutna och därför inte kontrollerade: %1$s</string>
+    <string name="shared_outdated">Uppdatera T3 Code för att se gästlänkar: %1$s</string>
+    <string name="shared_denied">Telefonen kan inte se konversationer på: %1$s</string>
+    <string name="shared_untitled">Namnlös konversation</string>
+    <string name="shared_unused">Gästlänken har inte använts än</string>
+    <string name="shared_guest">%1$s är gäst</string>
+    <string name="shared_open">Öppna konversationen</string>
+    <string name="shared_stop">Sluta dela</string>
+    <string name="shared_stop_ask">Sluta dela?</string>
+    <string name="shared_stop_detail">”%1$s” på %2$s\n\nGästen förlorar åtkomsten och länken slutar fungera.</string>
+    <string name="shared_stopping">Avslutar delningen…</string>
+    <string name="shared_stopped">Delningen har avslutats</string>
+    <string name="shared_changed">Länken eller telefonens åtkomst har ändrats, så inget avslutades. Kontrollera listan och försök igen.</string>
+    <string name="shared_unconfirmed">Kunde inte bekräfta att delningen av ”%1$s” på %2$s har avslutats. Kontrollera listan innan du försöker igen.</string>
+    <string name="shared_read_only">Telefonen kan inte avsluta delning på den här datorn.</string>
+    <string name="linked_details">Detaljer för %1$s</string>
+    <string name="linked_unread">Kunde inte läsa in länkade datorer</string>
+    <string name="linked_forget">Glöm</string>
+    <string name="linked_forget_ask">Glömma %1$s?</string>
+    <string name="linked_forget_detail">Agenter på %1$s kommer inte längre att kunna arbeta på %2$s. Telefonens egna anslutningar ändras inte.</string>
+    <string name="linked_forgetting">Glömmer…</string>
+    <string name="linked_forgotten">Länken till %1$s har glömts</string>
+    <string name="linked_forgotten_here">%1$s bekräftade inte att sessionen där har avslutats. Avsluta den genom att öppna Delning och åtkomst för %1$s och logga ut enheten som börjar med ”T3 Code ·”.</string>
+    <string name="linked_forget_changed">Länken eller telefonens åtkomst har ändrats, så inget glömdes. Kontrollera listan och försök igen.</string>
+    <string name="linked_forget_gone">Länken var redan borta.</string>
+    <string name="linked_forget_unconfirmed">Kunde inte bekräfta att länken till %1$s har tagits bort. Kontrollera listan innan du försöker igen.</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Shared conversations</string>
+    <string name="shared_none">No guest links are open.</string>
+    <string name="shared_unread">Couldn’t load shared conversations.</string>
+    <string name="shared_offline">Not connected, so not checked: %1$s</string>
+    <string name="shared_outdated">Update T3 Code to see guest links: %1$s</string>
+    <string name="shared_denied">This phone can’t see conversations on: %1$s</string>
+    <string name="shared_untitled">Untitled conversation</string>
+    <string name="shared_unused">Guest link not used yet</string>
+    <string name="shared_guest">%1$s is a guest</string>
+    <string name="shared_open">Open conversation</string>
+    <string name="shared_stop">Stop sharing</string>
+    <string name="shared_stop_ask">Stop sharing?</string>
+    <string name="shared_stop_detail">“%1$s” on %2$s\n\nThe guest loses access and the link stops working.</string>
+    <string name="shared_stopping">Stopping…</string>
+    <string name="shared_stopped">Sharing stopped</string>
+    <string name="shared_changed">The link or this phone’s access changed, so nothing was stopped. Check the list and try again.</string>
+    <string name="shared_unconfirmed">Couldn’t confirm that sharing “%1$s” on %2$s stopped. Check the list before trying again.</string>
+    <string name="shared_read_only">This phone can’t stop sharing on this computer.</string>
+    <string name="linked_details">Details for %1$s</string>
+    <string name="linked_unread">Couldn’t load linked computers</string>
+    <string name="linked_forget">Forget</string>
+    <string name="linked_forget_ask">Forget %1$s?</string>
+    <string name="linked_forget_detail">Agents on %1$s will no longer be able to work on %2$s. This phone’s own connections don’t change.</string>
+    <string name="linked_forgetting">Forgetting…</string>
+    <string name="linked_forgotten">Link to %1$s forgotten</string>
+    <string name="linked_forgotten_here">%1$s didn’t confirm that the session ended there. To end it, open Sharing &amp; access for %1$s and sign out the device that starts with “T3 Code ·”.</string>
+    <string name="linked_forget_changed">The link or this phone’s access changed, so nothing was forgotten. Check the list and try again.</string>
+    <string name="linked_forget_gone">This link was already gone.</string>
+    <string name="linked_forget_unconfirmed">Couldn’t confirm that the link to %1$s was removed. Check the list before trying again.</string>
+</resources>

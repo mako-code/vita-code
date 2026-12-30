@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
  * it stands whether a project has values of its own, and the way back to those of the computer.
  */
 @Composable
-internal fun AppliesTo(state: ScopeState, scope: SettingsScope, keys: Set<String>) = Column(Modifier.padding(bottom = 12.dp)) {
+internal fun AppliesTo(state: ScopeState, scope: SettingsScope, keys: Set<String>, onReset: () -> Unit = { scope.reset(keys) }) = Column(Modifier.padding(bottom = 12.dp)) {
     val title = stringResource(R.string.settings_scope_title)
     val choice = state.available.size > 1 || state.filtered || state.offered.isNotEmpty()
     BarRows(Modifier.padding(horizontal = 12.dp).fillMaxWidth().background(Vita.colors.lifted, Squircle(26.dp)).padding(vertical = 6.dp)) {
@@ -44,7 +44,7 @@ internal fun AppliesTo(state: ScopeState, scope: SettingsScope, keys: Set<String
     if (!state.projectSelected || state.targets.isEmpty()) return@Column
     val own = state.targets.any { target -> keys.any { it in target.overrides } }
     Note(stringResource(if (own) R.string.settings_project_own else R.string.settings_project_inherits))
-    Reveal(own) { Button(stringResource(R.string.settings_use_defaults), Modifier.padding(horizontal = 24.dp).padding(top = 4.dp), Tone.Quiet, enabled = state.mayWrite()) { scope.reset(keys) } }
+    Reveal(own) { Button(stringResource(R.string.settings_use_defaults), Modifier.padding(horizontal = 24.dp).padding(top = 4.dp), Tone.Quiet, enabled = state.mayWrite(), onClick = onReset) }
 }
 
 /** What the settings on a page apply to, in a few words that are never missing. */

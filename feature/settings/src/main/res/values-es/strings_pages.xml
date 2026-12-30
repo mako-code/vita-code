@@ -84,7 +84,7 @@
     <string name="settings_shorten">Acortar los hilos largos por adelantado</string>
     <string name="settings_task_checkout_detail">Los cambios aparecen en los archivos del propio proyecto.</string>
     <string name="settings_task_folder_detail">Una carpeta que indicas, como un worktree que ya tienes.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,iniciar sesión,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,iniciar sesión,git,cuenta,excepción,repositorio,propietario</string>
     <string name="settings_terms_trackers">linear,jira,issues,tickets,incidencias</string>
     <string name="settings_terms_limits">barras de uso,usado,restante,porcentaje</string>
     <plurals name="settings_connected">

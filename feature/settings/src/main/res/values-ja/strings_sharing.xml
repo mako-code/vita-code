@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">共有中の会話</string>
+    <string name="shared_none">有効なゲストリンクはありません。</string>
+    <string name="shared_unread">共有中の会話を読み込めませんでした。</string>
+    <string name="shared_offline">未接続のため確認できません: %1$s</string>
+    <string name="shared_outdated">ゲストリンクを表示するには T3 Code を更新してください: %1$s</string>
+    <string name="shared_denied">このスマートフォンでは次のコンピューターの会話を表示できません: %1$s</string>
+    <string name="shared_untitled">無題の会話</string>
+    <string name="shared_unused">ゲストリンクは未使用です</string>
+    <string name="shared_guest">%1$s がゲストとして参加中</string>
+    <string name="shared_open">会話を開く</string>
+    <string name="shared_stop">共有を停止</string>
+    <string name="shared_stop_ask">共有を停止しますか？</string>
+    <string name="shared_stop_detail">%2$s の「%1$s」\n\nゲストはアクセスできなくなり、リンクも使えなくなります。</string>
+    <string name="shared_stopping">停止しています…</string>
+    <string name="shared_stopped">共有を停止しました</string>
+    <string name="shared_changed">リンクまたはこのスマートフォンのアクセス権が変わったため、何も停止していません。一覧を確認してからもう一度お試しください。</string>
+    <string name="shared_unconfirmed">%2$s の「%1$s」の共有が停止したことを確認できませんでした。一覧を確認してからもう一度お試しください。</string>
+    <string name="shared_read_only">このスマートフォンでは、このコンピューターでの共有を停止できません。</string>
+    <string name="linked_details">%1$s の詳細</string>
+    <string name="linked_unread">リンクされたコンピューターを読み込めませんでした</string>
+    <string name="linked_forget">リンクを解除</string>
+    <string name="linked_forget_ask">%1$s とのリンクを解除しますか？</string>
+    <string name="linked_forget_detail">%1$s のエージェントは %2$s で作業できなくなります。このスマートフォン自体の接続は変わりません。</string>
+    <string name="linked_forgetting">リンクを解除中…</string>
+    <string name="linked_forgotten">%1$s とのリンクを解除しました</string>
+    <string name="linked_forgotten_here">%1$s でセッションが終了したことを確認できませんでした。終了するには、%1$s の「共有とアクセス」を開き、「T3 Code ·」で始まるデバイスをサインアウトしてください。</string>
+    <string name="linked_forget_changed">リンクまたはこのスマートフォンのアクセス権が変わったため、リンクは解除されていません。一覧を確認してからもう一度お試しください。</string>
+    <string name="linked_forget_gone">このリンクはすでに解除されています。</string>
+    <string name="linked_forget_unconfirmed">%1$s とのリンクが解除されたことを確認できませんでした。一覧を確認してからもう一度お試しください。</string>
+</resources>

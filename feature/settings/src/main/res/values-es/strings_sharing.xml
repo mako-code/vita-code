@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Conversaciones compartidas</string>
+    <string name="shared_none">No hay enlaces de invitado activos.</string>
+    <string name="shared_unread">No se pudieron cargar las conversaciones compartidas.</string>
+    <string name="shared_offline">Sin conexión, por lo que no se comprobó: %1$s</string>
+    <string name="shared_outdated">Actualiza T3 Code para ver los enlaces de invitado: %1$s</string>
+    <string name="shared_denied">Este teléfono no puede ver las conversaciones en: %1$s</string>
+    <string name="shared_untitled">Conversación sin título</string>
+    <string name="shared_unused">Enlace de invitado aún sin usar</string>
+    <string name="shared_guest">%1$s participa como invitado</string>
+    <string name="shared_open">Abrir conversación</string>
+    <string name="shared_stop">Dejar de compartir</string>
+    <string name="shared_stop_ask">¿Dejar de compartir?</string>
+    <string name="shared_stop_detail">“%1$s” en %2$s\n\nEl invitado perderá el acceso y el enlace dejará de funcionar.</string>
+    <string name="shared_stopping">Deteniendo…</string>
+    <string name="shared_stopped">Se dejó de compartir</string>
+    <string name="shared_changed">El enlace o el acceso de este teléfono cambió, así que no se detuvo nada. Revisa la lista e inténtalo de nuevo.</string>
+    <string name="shared_unconfirmed">No se pudo confirmar que “%1$s” se haya dejado de compartir en %2$s. Revisa la lista antes de volver a intentarlo.</string>
+    <string name="shared_read_only">Este teléfono no puede dejar de compartir en este equipo.</string>
+    <string name="linked_details">Detalles de %1$s</string>
+    <string name="linked_unread">No se pudieron cargar los equipos vinculados</string>
+    <string name="linked_forget">Olvidar</string>
+    <string name="linked_forget_ask">¿Olvidar %1$s?</string>
+    <string name="linked_forget_detail">Los agentes de %1$s ya no podrán trabajar en %2$s. Las conexiones propias de este teléfono no cambian.</string>
+    <string name="linked_forgetting">Olvidando…</string>
+    <string name="linked_forgotten">Vínculo con %1$s olvidado</string>
+    <string name="linked_forgotten_here">%1$s no confirmó que la sesión se cerrara allí. Para cerrarla, abre “Compartir y gestionar el acceso” de %1$s y cierra la sesión del dispositivo cuyo nombre empieza por “T3 Code ·”.</string>
+    <string name="linked_forget_changed">El vínculo o el acceso de este teléfono cambió, así que no se olvidó nada. Revisa la lista e inténtalo de nuevo.</string>
+    <string name="linked_forget_gone">Este vínculo ya no existía.</string>
+    <string name="linked_forget_unconfirmed">No se pudo confirmar que se eliminara el vínculo con %1$s. Revisa la lista antes de volver a intentarlo.</string>
+</resources>

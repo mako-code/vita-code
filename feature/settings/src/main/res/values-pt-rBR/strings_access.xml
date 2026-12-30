@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Compartilhamento e acesso</string>
-    <string name="settings_sharing_terms">pareamento,dispositivos,clientes,sessões,permissões,sair,links</string>
+    <string name="settings_sharing_terms">pareamento,dispositivos,clientes,sessões,permissões,sair,links,convidado,conversas compartilhadas,parar de compartilhar</string>
     <string name="settings_sharing_about">Gerencie dispositivos e links de pareamento</string>
     <string name="settings_sharing_missing">Este celular não tem permissão para ver quem tem acesso.</string>
     <string name="settings_sharing_offline">Reconecte-se a %1$s para gerenciar o acesso.</string>

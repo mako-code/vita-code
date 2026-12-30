@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Использовать этот хост</string>
+    <string name="accounts_default">Аккаунт по умолчанию</string>
+    <string name="accounts_active">Активный аккаунт %1$s</string>
+    <string name="accounts_active_as">Активный аккаунт %1$s (%2$s)</string>
+    <string name="accounts_use_active">Использовать активный аккаунт</string>
+    <string name="accounts_stale">В выбранный аккаунт не выполнен вход, поэтому используется активный аккаунт %1$s.</string>
+    <string name="accounts_variable">На компьютере задана переменная %1$s, она переопределяет этот выбор.</string>
+    <string name="accounts_broken">Нельзя использовать</string>
+    <string name="accounts_broken_detail">%1$s сообщает, что этот вход недействителен.</string>
+    <string name="accounts_scan">Сканировать снова</string>
+    <string name="accounts_scan_detail">Сначала выполните %1$s на %2$s.</string>
+    <string name="accounts_overrides">Исключения</string>
+    <string name="accounts_overrides_on">Исключения · %1$s</string>
+    <string name="accounts_overrides_detail">Используйте другой аккаунт для одного владельца или репозитория. Репозиторий важнее владельца.</string>
+    <string name="accounts_override_add">Добавить исключение</string>
+    <string name="accounts_override_none">На этом компьютере нет проектов с этого хоста.</string>
+    <string name="accounts_override_remove">Удалить исключение</string>
+    <string name="accounts_override_stale">Вход не выполнен. Используется аккаунт по умолчанию.</string>
+    <string name="accounts_owner">Владелец</string>
+    <string name="accounts_repository">Репозиторий</string>
+    <string name="accounts_token_priority">Сохранённый токен имеет приоритет над выбранными аккаунтами.</string>
+    <string name="accounts_app_priority">Вход через приложение имеет приоритет над выбранными аккаунтами.</string>
+</resources>

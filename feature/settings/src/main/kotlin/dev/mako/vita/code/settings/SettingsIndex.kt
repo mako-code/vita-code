@@ -13,16 +13,20 @@ private val EachComputer = setOf(Entry.Access, Entry.Accounts, Entry.Tasks, Entr
 
 /** The computers something on this page changes, or null when it stays on this phone. */
 internal fun Entry.reach(state: ScopeState): ScopeState? = when (this) {
-    Entry.Agents, Entry.Code -> state
+    Entry.Agents, Entry.Code, Entry.Worktrees -> state
     in EachComputer -> state.everywhere()
     else -> null
 }?.takeIf { it.available.isNotEmpty() }
 
+private val DefaultSpots = setOf(Spot.DefaultModel, Spot.FallbackModel, Spot.TextModel, Spot.TitleInstructions, Spot.BaseFolder, Spot.SettleKeepPulls) + WritingSpots
+
 /** The same for a single setting. One on the page of a computer already stands below its name. */
 internal fun Spot.reach(state: ScopeState): ScopeState? = when {
     kind is Kind.ServerToggle || kind is Kind.ServerOneOf -> state
+    this in DefaultSpots -> state
     this == Spot.Approvals || this == Spot.Reports || this == Spot.SettleMerged || this == Spot.SettleInactive -> state
     page == SettingsPages.Providers || page == SettingsPages.Tasks || page == SettingsPages.Tools || page == SettingsPages.Labs || this == Spot.HelpCleanup -> state.everywhere()
+    page == SettingsPages.Worktrees -> state
     else -> null
 }?.takeIf { it.available.isNotEmpty() }
 

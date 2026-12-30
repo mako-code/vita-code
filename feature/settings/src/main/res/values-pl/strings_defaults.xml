@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Model domyślny</string>
+    <string name="settings_default_model_detail">Od niego zaczynają nowe wątki.</string>
+    <string name="settings_default_fallback">Model zapasowy</string>
+    <string name="settings_default_fallback_detail">Zastępuje model domyślny, gdy jego konto wyczerpie limit.</string>
+    <string name="settings_default_titles_group">Tytuły wątków</string>
+    <string name="settings_default_text">Model tekstowy</string>
+    <string name="settings_default_text_detail">Pisze tytuły wątków i inne krótkie teksty.</string>
+    <string name="settings_default_titles">Instrukcje dla tytułów</string>
+    <string name="settings_default_titles_hint">Dodawane do promptu przy tworzeniu i ponownym generowaniu tytułów wątków.</string>
+    <string name="settings_default_inherit">Tak jak na komputerze</string>
+    <string name="settings_default_kept">Niedostępne na %1$s. Tamtejszy wybór pozostał bez zmian.</string>
+    <string name="settings_default_base">Folder bazowy projektów</string>
+    <string name="settings_default_base_hint">Dodawanie projektu zaczyna się w tym folderze. Pozostaw puste, aby używać ~/.</string>
+    <string name="settings_settle_keep">Zachowuj wątki z otwartym pull requestem</string>
+    <string name="settings_settle_keep_detail">Dopóki nie zostanie scalony lub zamknięty.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">Commits och pull requests</string>
+    <string name="writing_style">Skrivstil</string>
+    <string name="writing_style_project">Som i projektet</string>
+    <string name="writing_style_project_detail">Commit-meddelanden och pull requests skrivs i samma stil som de som redan finns i projektet.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Prefix som feat: och fix:, med korta titlar och beskrivningar.</string>
+    <string name="writing_style_custom">Dina instruktioner</string>
+    <string name="writing_style_custom_detail">Commit-meddelanden och pull requests skrivs som du beskriver.</string>
+    <string name="writing_instructions">Skrivinstruktioner</string>
+    <string name="writing_instructions_hint">Till exempel: Håll commit-rubriker under 60 tecken.</string>
+    <string name="writing_instructions_mixed">Stilen skiljer sig åt nu. Det du skriver här används överallt ovan.</string>
+    <string name="writing_templates">Använd mallar för pull requests</string>
+    <string name="writing_templates_detail">Beskrivningar följer repots mall, om det har en.</string>
+    <string name="writing_model">Skrivmodell</string>
+    <string name="writing_model_detail">Skriver commit-meddelanden och pull requests.</string>
+    <string name="writing_model_unset">Samma som textmodellen</string>
+    <string name="writing_guides_group">Granskningsguider</string>
+    <string name="writing_guides">Erbjud granskningsguider</string>
+    <string name="writing_guides_detail">En agent förklarar en pull request och pekar ut vad som behöver granskas närmare.</string>
+    <string name="writing_guide_model">Guidemodell</string>
+    <string name="writing_guide_model_detail">Läser koden och skriver guiden.</string>
+    <string name="writing_guide_model_unset">Samma som skrivmodellen</string>
+    <string name="writing_guide_instructions">Guideinstruktioner</string>
+    <string name="writing_guide_instructions_hint">Till exempel: Hoppa över testfiler om de inte ändrar beteendet.</string>
+    <string name="writing_merge">Mergemetod</string>
+    <string name="writing_merge_last">Senast använd</string>
+    <string name="writing_merge_last_detail">Den du senast valde på telefonen.</string>
+</resources>

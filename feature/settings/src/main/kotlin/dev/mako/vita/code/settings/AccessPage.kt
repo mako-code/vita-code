@@ -72,6 +72,7 @@ private fun ComputerAccess(title: String, host: Machine, onBack: (() -> Unit)?) 
     val target = rememberSharingTarget(host)
     val machine = target.machine
     val sharing = rememberSharing(listOf(target))
+    val shared = rememberShared(listOf(target))
     val monitor = target.monitor
     val work = rememberCoroutineScope()
     val ready = machine.ready && machine.maySeeAccess()
@@ -109,6 +110,7 @@ private fun ComputerAccess(title: String, host: Machine, onBack: (() -> Unit)?) 
             }
         }
         sharingControls(sharing)
+        if (machine.ready && machine.config.can(ListsGuestLinks)) sharedConversations(shared, several = false)
         when {
             machine.pending -> item { LoadingRows() }
             !machine.ready -> item { Note(stringResource(R.string.settings_sharing_offline, machine.label)) }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Använd den här värden</string>
+    <string name="accounts_default">Standardkonto</string>
+    <string name="accounts_active">Aktivt %1$s-konto</string>
+    <string name="accounts_active_as">Aktivt %1$s-konto (%2$s)</string>
+    <string name="accounts_use_active">Använd det aktiva kontot</string>
+    <string name="accounts_stale">Det valda kontot är utloggat, så det aktiva %1$s-kontot används.</string>
+    <string name="accounts_variable">%1$s är angiven på datorn och har företräde framför det här valet.</string>
+    <string name="accounts_broken">Kan inte användas</string>
+    <string name="accounts_broken_detail">%1$s rapporterar att inloggningen är ogiltig.</string>
+    <string name="accounts_scan">Sök igen</string>
+    <string name="accounts_scan_detail">Kör %1$s på %2$s först.</string>
+    <string name="accounts_overrides">Undantag</string>
+    <string name="accounts_overrides_on">Undantag · %1$s</string>
+    <string name="accounts_overrides_detail">Använd ett annat konto för en viss ägare eller ett visst repo. Ett repo går före sin ägare.</string>
+    <string name="accounts_override_add">Lägg till undantag</string>
+    <string name="accounts_override_none">Inget projekt på datorn kommer från den här värden.</string>
+    <string name="accounts_override_remove">Ta bort undantag</string>
+    <string name="accounts_override_stale">Utloggat. Använder standardkontot.</string>
+    <string name="accounts_owner">Ägare</string>
+    <string name="accounts_repository">Repo</string>
+    <string name="accounts_token_priority">Sparad token har företräde framför de valda kontona.</string>
+    <string name="accounts_app_priority">Inloggningen via appen har företräde framför de valda kontona.</string>
+</resources>

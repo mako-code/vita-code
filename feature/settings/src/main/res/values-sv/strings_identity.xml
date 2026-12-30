@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Datornamn</string>
+    <string name="computer_name_hint">Namnet visas på alla enheter. Rensa det för att använda datorns eget namn.</string>
+    <string name="computer_icon">Datorikon</string>
+    <string name="computer_server">Server</string>
+    <string name="computer_cloud">Virtuell dator i molnet</string>
+    <string name="computer_desktop">Stationär dator</string>
+    <string name="computer_laptop">Bärbar dator</string>
+    <string name="computer_mini">Minidator</string>
+    <string name="computer_workstation">Arbetsstation</string>
+    <string name="computer_mcp">MCP-adress</string>
+    <string name="computer_read_only">Telefonen kan inte ändra inställningar på den här datorn.</string>
+    <string name="computer_save_failed">Kunde inte spara ändringarna på %1$s.</string>
+</resources>

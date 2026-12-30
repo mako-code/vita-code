@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">工作树</string>
+    <string name="worktrees_about">存放位置和删除时机</string>
+    <string name="worktrees_terms">工作树位置,文件夹,目录,路径,清理,自动清理,删除工作树,存储,磁盘空间,已合并,不活跃,已搞定,未提交的更改,worktree</string>
+    <string name="worktrees_location">新工作树</string>
+    <string name="worktrees_folder">位置</string>
+    <string name="worktrees_folder_hint">电脑上的完整路径，例如 ~/worktrees。留空则使用 T3 自己的文件夹。现有工作树不会移动，但仍在清理范围内。</string>
+    <string name="worktrees_outdated">需要更新</string>
+    <string name="worktrees_outdated_detail">%1$s 上的 T3 Code 版本不支持此功能。</string>
+    <string name="worktrees_delete">删除工作树</string>
+    <string name="worktrees_now">当前生效的规则</string>
+    <string name="worktrees_never">不会自动删除任何工作树。</string>
+    <string name="worktrees_rules">清理规则</string>
+    <string name="worktrees_inherit_detail">使用电脑的规则。</string>
+    <string name="worktrees_off_detail">从不自动删除此项目的工作树。</string>
+    <string name="worktrees_custom">自定义</string>
+    <string name="worktrees_custom_detail">以当前生效的规则为起点，为此项目单独设置规则。</string>
+    <string name="worktrees_on_delete">删除会话时</string>
+    <string name="worktrees_on_merge">合并后</string>
+    <string name="worktrees_unchanged">没有更改时</string>
+    <string name="worktrees_inactive">会话不活跃</string>
+    <string name="worktrees_settled">会话已搞定</string>
+    <string name="worktrees_right_away">立即</string>
+    <string name="worktrees_other">其他…</string>
+    <string name="worktrees_days">删除前的天数</string>
+    <string name="worktrees_days_range">请输入 %1$s 到 %2$s 之间的整数。</string>
+    <string name="worktrees_keep">保留条件</string>
+    <string name="worktrees_keep_any">任何本地文件</string>
+    <string name="worktrees_keep_any_detail">包括被 Git 忽略的文件，但 node_modules 除外。</string>
+    <string name="worktrees_keep_uncommitted">未提交的更改</string>
+    <string name="worktrees_keep_uncommitted_detail">保留编辑内容和未跟踪的文件。删除被忽略的文件，包括 .env。</string>
+    <string name="worktrees_keep_tracked">已编辑的跟踪文件</string>
+    <string name="worktrees_keep_tracked_detail">删除未跟踪和被忽略的文件，包括 .env。</string>
+    <string name="worktrees_kept">分支和会话历史记录会保留。</string>
+    <string name="worktrees_line">%1$s：%2$s</string>
+    <string name="worktrees_confirm">自动删除工作树？</string>
+    <string name="worktrees_confirm_yes">应用规则</string>
+    <string name="worktrees_all_projects">适用于那里所有使用电脑规则的项目。</string>
+    <plurals name="worktrees_apart">
+        <item quantity="other">%1$d 个项目有自己的规则，不受影响。</item>
+    </plurals>
+    <string name="worktrees_warning">符合条件的工作树文件夹会直接删除，不再询问，包括现有的工作树。此操作无法撤销。分支和会话历史记录会保留。</string>
+    <string name="worktrees_unknown_keep">Vita Code 无法确定此规则会保护哪些文件。</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Nazwa komputera</string>
+    <string name="computer_name_hint">Ta nazwa jest widoczna na wszystkich urządzeniach. Wyczyść ją, aby używać własnej nazwy komputera.</string>
+    <string name="computer_icon">Ikona komputera</string>
+    <string name="computer_server">Serwer</string>
+    <string name="computer_cloud">Maszyna wirtualna w chmurze</string>
+    <string name="computer_desktop">Komputer stacjonarny</string>
+    <string name="computer_laptop">Laptop</string>
+    <string name="computer_mini">Mini PC</string>
+    <string name="computer_workstation">Stacja robocza</string>
+    <string name="computer_mcp">Adres MCP</string>
+    <string name="computer_read_only">Ten telefon nie może zmieniać ustawień na tym komputerze.</string>
+    <string name="computer_save_failed">Nie udało się zapisać zmian na %1$s.</string>
+</resources>

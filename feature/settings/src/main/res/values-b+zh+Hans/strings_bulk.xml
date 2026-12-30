@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">更新所有电脑上的 T3 Code</string>
+    <string name="bulk_progress">已完成 %1$d/%2$d 台</string>
+    <string name="bulk_none">目前没有需要更新的内容。</string>
+    <string name="bulk_left_out">未包含</string>
+    <plurals name="bulk_start">
+        <item quantity="other">更新 %1$d 台电脑</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="other">更新 %1$d 台电脑上的 T3 Code？</item>
+    </plurals>
+    <string name="bulk_ask_detail">%1$s 上的 T3 Code 将重启，这可能会中断正在运行的会话。</string>
+    <string name="bulk_goes_on">你可以关闭此面板。更新完成前，请保持应用打开。</string>
+    <plurals name="bulk_updated">
+        <item quantity="other">已更新 %1$d 台电脑。</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="other">%1$d 台电脑未能更新。</item>
+    </plurals>
+    <string name="bulk_skipped">已跳过</string>
+    <string name="bulk_away">未连接。</string>
+    <string name="bulk_loading">尚未获知其版本。</string>
+    <string name="bulk_too_old">版本过旧，与此应用不兼容。请在该电脑的页面中更新。</string>
+    <string name="bulk_unsure">尚未确认此手机在那里可以做什么。</string>
+    <string name="bulk_busy">已在更新。</string>
+    <string name="bulk_stable_only">%1$s 仅允许稳定版本。</string>
+    <string name="bulk_refused">此电脑拒绝此版本。</string>
+    <string name="bulk_changed">此电脑已被移除或重新配对。</string>
+    <string name="bulk_desktop_restart">%1$s 上的桌面应用将关闭并重新打开。</string>
+</resources>

@@ -18,6 +18,25 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeReadTest {
     @Test
+    fun `a snoozed conversation can settle without waking or opening it`() =
+        StandInMac("""{"threadSettlement":true,"threadSnooze":true}""").use { mac ->
+            val now = Instant.now()
+            mac.thread("later", """{"title":"Postponed work","status":"completed","snoozedAt":"${now.minusSeconds(30)}","snoozedUntil":"${now.plusSeconds(3600)}"}""")
+            HomeStage(mac) { HomePane(it) }.use { stage ->
+                stage.until("snoozed section") { stage.sees("Snoozed") }
+                if (!stage.sees("Postponed work")) stage.press("Snoozed")
+                stage.until("wake and settle swipe actions") {
+                    stage.offers("Postponed work").containsAll(listOf("Wake", "Settle"))
+                }
+                stage.menu("Postponed work")
+                stage.press("Settle")
+                stage.until("direct settle") { mac.asked("thread.settle").singleOrNull()?.get("threadId").str() == "later" }
+                assertTrue(mac.asked("thread.unsnooze").isEmpty())
+                assertTrue(stage.opened.isEmpty())
+            }
+        }
+
+    @Test
     fun `a visit from a row, a selection and a swipe never counts as opening`() = StandInMac().use { mac ->
         val now = Instant.now()
         for (id in listOf("Baskets", "Shipping", "Accounts", "Products")) {

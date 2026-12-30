@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">默认模型</string>
+    <string name="settings_default_model_detail">新会话开始时使用此模型。</string>
+    <string name="settings_default_fallback">备用模型</string>
+    <string name="settings_default_fallback_detail">默认模型的账户用完限额后，改用此模型。</string>
+    <string name="settings_default_titles_group">会话标题</string>
+    <string name="settings_default_text">文本模型</string>
+    <string name="settings_default_text_detail">撰写会话标题和其他短文本。</string>
+    <string name="settings_default_titles">标题说明</string>
+    <string name="settings_default_titles_hint">会添加到生成和重新生成会话标题的提示词中。</string>
+    <string name="settings_default_inherit">与电脑相同</string>
+    <string name="settings_default_kept">在 %1$s 上不可用。那里的选择保持不变。</string>
+    <string name="settings_default_base">项目的基础文件夹</string>
+    <string name="settings_default_base_hint">添加项目时从此文件夹开始。留空则使用 ~/。</string>
+    <string name="settings_settle_keep">保留有开放 PR 的会话</string>
+    <string name="settings_settle_keep_detail">直到 PR 合并或关闭。</string>
+</resources>

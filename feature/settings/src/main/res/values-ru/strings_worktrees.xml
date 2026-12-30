@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Рабочие деревья</string>
+    <string name="worktrees_about">Где создаются и когда удаляются</string>
+    <string name="worktrees_terms">расположение рабочих деревьев,worktree,папка,каталог,путь,очистка,очистить,удалить рабочие деревья,хранилище,место на диске,слито,неактивные,разобранные,незакоммиченные изменения</string>
+    <string name="worktrees_location">Новые рабочие деревья</string>
+    <string name="worktrees_folder">Расположение</string>
+    <string name="worktrees_folder_hint">Полный путь на компьютере, например ~/worktrees. Оставьте поле пустым, чтобы использовать папку T3. Существующие рабочие деревья не переместятся, но очистка по-прежнему их затрагивает.</string>
+    <string name="worktrees_outdated">Нужно обновление</string>
+    <string name="worktrees_outdated_detail">Недоступно в версии T3 Code на %1$s.</string>
+    <string name="worktrees_delete">Удалять рабочие деревья</string>
+    <string name="worktrees_now">Что действует сейчас</string>
+    <string name="worktrees_never">Рабочие деревья не удаляются автоматически.</string>
+    <string name="worktrees_rules">Правила очистки</string>
+    <string name="worktrees_inherit_detail">Использует правила компьютера.</string>
+    <string name="worktrees_off_detail">Никогда не удаляет рабочие деревья этого проекта автоматически.</string>
+    <string name="worktrees_custom">Свои</string>
+    <string name="worktrees_custom_detail">Задаёт проекту свои правила. За основу берутся действующие.</string>
+    <string name="worktrees_on_delete">Вместе с удалёнными тредами</string>
+    <string name="worktrees_on_merge">После слияния</string>
+    <string name="worktrees_unchanged">Без изменений в файлах</string>
+    <string name="worktrees_inactive">Тред неактивен</string>
+    <string name="worktrees_settled">Тред разобран</string>
+    <string name="worktrees_right_away">Сразу</string>
+    <string name="worktrees_other">Другое…</string>
+    <string name="worktrees_days">Дней до удаления</string>
+    <string name="worktrees_days_range">Введите целое число от %1$s до %2$s.</string>
+    <string name="worktrees_keep">Сохранять, если есть</string>
+    <string name="worktrees_keep_any">Любые локальные файлы</string>
+    <string name="worktrees_keep_any_detail">Включая игнорируемые файлы, кроме node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Незакоммиченные изменения</string>
+    <string name="worktrees_keep_uncommitted_detail">Сохраняет правки и неотслеживаемые файлы. Удаляет игнорируемые файлы, включая .env.</string>
+    <string name="worktrees_keep_tracked">Изменённые отслеживаемые файлы</string>
+    <string name="worktrees_keep_tracked_detail">Удаляет неотслеживаемые и игнорируемые файлы, включая .env.</string>
+    <string name="worktrees_kept">Ветки и история тредов сохраняются.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Удалять рабочие деревья автоматически?</string>
+    <string name="worktrees_confirm_yes">Применить правила</string>
+    <string name="worktrees_all_projects">Действует для всех проектов там, которые используют правила компьютера.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d проект со своими правилами не затрагивается.</item>
+        <item quantity="few">%1$d проекта со своими правилами не затрагиваются.</item>
+        <item quantity="many">%1$d проектов со своими правилами не затрагиваются.</item>
+        <item quantity="other">%1$d проекта со своими правилами не затрагиваются.</item>
+    </plurals>
+    <string name="worktrees_warning">Папки рабочих деревьев, подходящие под правила, удаляются без повторного запроса, включая уже существующие. Это нельзя отменить. Ветки и история тредов сохраняются.</string>
+    <string name="worktrees_unknown_keep">Vita Code не может определить, какие файлы защищает это правило.</string>
+</resources>

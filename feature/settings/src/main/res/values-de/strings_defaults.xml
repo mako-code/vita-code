@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Standardmodell</string>
+    <string name="settings_default_model_detail">Neue Threads starten damit.</string>
+    <string name="settings_default_fallback">Ersatzmodell</string>
+    <string name="settings_default_fallback_detail">Springt ein, wenn das Konto des Standardmodells sein Limit aufgebraucht hat.</string>
+    <string name="settings_default_titles_group">Thread-Titel</string>
+    <string name="settings_default_text">Textmodell</string>
+    <string name="settings_default_text_detail">Schreibt Thread-Titel und andere kurze Texte.</string>
+    <string name="settings_default_titles">Anweisungen für Titel</string>
+    <string name="settings_default_titles_hint">Wird dem Prompt für neue und neu erstellte Thread-Titel hinzugefügt.</string>
+    <string name="settings_default_inherit">Wie auf dem Computer</string>
+    <string name="settings_default_kept">Auf %1$s nicht verfügbar. Die Auswahl dort bleibt unverändert.</string>
+    <string name="settings_default_base">Basisordner für Projekte</string>
+    <string name="settings_default_base_hint">Beim Hinzufügen eines Projekts beginnst du in diesem Ordner. Leer lassen für ~/.</string>
+    <string name="settings_settle_keep">Threads mit offenem Pull Request behalten</string>
+    <string name="settings_settle_keep_detail">Bis er gemergt oder geschlossen ist.</string>
+</resources>

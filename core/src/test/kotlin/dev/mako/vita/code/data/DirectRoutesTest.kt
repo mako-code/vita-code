@@ -276,6 +276,25 @@ class DirectRoutesTest {
     private fun proofs(text: String) = Regex("(?im)^dpop: (\\S+)").findAll(text).map { json(String(Base64.getUrlDecoder().decode(it.groupValues[1].split('.')[1]))) }.toList()
 
     @Test
+    fun `a paired computer renews once and reuses the saved sign-in on the next connection`() = run {
+        lan.open()
+        val expiring = overLan.copy(credential = Credential.Dpop("test-session", System.currentTimeMillis() + 1_000))
+        val first = phone(expiring)
+        first.start()
+        first.online(RouteKind.Lan)
+        val routes = first.saved.routes
+        val renewed = routes.single { it.id == expiring.id }.credential as Credential.Dpop
+        assertEquals(Roads.MachineToken, renewed.token)
+        assertTrue(renewed.expiresAtMs > System.currentTimeMillis() + 60_000)
+        first.stop()
+
+        val again = phone(*routes.toTypedArray())
+        again.start()
+        again.online(RouteKind.Lan)
+        assertEquals("reuse the renewed sign-in", 1, mac.visits.count { it.url.encodedPath == "/oauth/token" })
+    }
+
+    @Test
     fun `a computer added through T3 Connect finds its direct ways, and signs in there itself`() = run {
         signIn()
         tunnel.open(); lan.open(); tail.open()

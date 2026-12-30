@@ -75,7 +75,7 @@ private fun JsonElement?.option(): String? = str() ?: obj()?.takeIf { it["_tag"]
 private val JsonObject?.filled: Boolean get() = this != null
 
 /** A secret is never sent back. A marker in its place says that one is saved. */
-private fun JsonElement?.isSaved(): Boolean = if (this is JsonPrimitive) !str().isNullOrEmpty() else obj().filled
+internal fun JsonElement?.isSaved(): Boolean = if (this is JsonPrimitive) !str().isNullOrEmpty() else obj().filled
 
 /** Projects, where their code and issues live, and what happens to branches. */
 @Composable
@@ -90,13 +90,18 @@ fun CodePage(onBack: (() -> Unit)?) {
             OpenRow(stringResource(R.string.settings_hosts), every.where(), note = stringResource(R.string.settings_about_hosts)) { open(SettingsPages.Hosts, null, it) }
             OpenRow(stringResource(R.string.settings_trackers), every.where(), note = stringResource(R.string.settings_about_trackers)) { open(SettingsPages.Trackers, null, it) }
         }
-        onComputers(state, scope, setOf("defaultAutoPull", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions")) {
+        onComputers(state, scope, setOf("defaultAutoPull", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions") + WritingKeys) {
             section("behaviour", resources.getString(R.string.settings_branches)) {
                 Setting(Spot.AutoPull, state, scope)
+                MergeMethodRow(state, scope)
                 Setting(Spot.Credits, state, scope)
                 BranchNames(state, scope)
             }
-            advanced { Section(state.where()) { Setting(Spot.HostFolders, state, scope) } }
+            writing(resources, state, scope)
+            advanced { Section(state.where()) {
+                BaseFolderSetting(state, scope)
+                Setting(Spot.HostFolders, state, scope)
+            } }
         }
         section("phone", resources.getString(R.string.audit_phone_group)) {
             OpenRow(stringResource(Spot.Grouping.title), Spot.Grouping.value(state), note = stringResource(R.string.audit_grouping_about)) { open(Spot.Grouping.link, null, it) }
@@ -141,23 +146,40 @@ private fun BranchNames(state: ScopeState, scope: SettingsScope) {
 private fun Machine.offers(kind: String): Boolean = settings["offeredSourceControlProviders"].obj()?.get(kind).bool() ?: (kind == "github")
 
 /** The hosts in use come first. All others wait behind one row, since most people never need them. */
+/** The page and its open sheet share one discovery result. A late reply cannot undo a newer scan. */
+private class HostDiscovery(private val machine: Machine) {
+    var result by mutableStateOf<Result<List<JsonObject>>?>(null)
+        private set
+    private var sequence = 0
+
+    fun current(host: JsonObject): JsonObject = result?.getOrNull()?.find { it.kind == host.kind } ?: host
+
+    suspend fun refresh(accountsFor: String? = null): Boolean {
+        val request = ++sequence
+        val read = attempt {
+            machine.connection.call("server.discoverSourceControl").obj()?.get("sourceControlProviders").arr().orEmpty().mapNotNull { it.obj() }
+        }
+        if (request != sequence) return true
+        if (accountsFor != null && read.getOrNull()?.find { it.kind == accountsFor }?.get("auth").obj()?.get("accounts").arr() == null) return false
+        if (read.isSuccess || result?.isSuccess != true) result = read
+        return read.isSuccess
+    }
+}
+
 @Composable
 private fun CodeHosts(machine: Machine, several: Boolean) {
     var reads by remember { mutableIntStateOf(0) }
-    var answer by remember { mutableStateOf<Result<List<JsonObject>>?>(null) }
-    LaunchedEffect(machine.id, machine.settings["sourceControlHosts"], reads) {
-        val read = attempt { machine.connection.call("server.discoverSourceControl").obj()?.get("sourceControlProviders").arr().orEmpty().mapNotNull { it.obj() } }
-        if (read.isSuccess || answer == null) answer = read
-    }
-    val result = answer
+    val discovery = remember(machine.connection) { HostDiscovery(machine) }
+    LaunchedEffect(discovery, machine.settings["sourceControlHosts"], reads) { discovery.refresh() }
+    val result = discovery.result
     // Which ones are in use is settled when the page opens, so that a host does not jump away under the finger.
     val used = remember(machine.id, result?.isSuccess) { result?.getOrNull().orEmpty().filter { machine.offers(it.kind) || it["auth"].obj()?.get("status").str() == "authenticated" }.map { it.kind }.toSet() }
     val (first, others) = result?.getOrNull().orEmpty().partition { it.kind in used }
     Section(machine.label.takeIf { several }, stringResource(R.string.settings_hosts_note)) {
         if (result == null) LoadingRows(2)
-        if (result?.isFailure == true) LinkRow(stringResource(R.string.settings_hosts_failed), detail = result.exceptionOrNull()?.message) { answer = null; reads++ }
-        first.forEach { HostRow(machine, it) { reads++ } }
-        if (others.isNotEmpty()) Unfolding(stringResource(R.string.settings_hosts_other), number(others.size.toDouble()), listed(others.map { it.label })) { others.forEach { HostRow(machine, it) { reads++ } } }
+        if (result?.isFailure == true) LinkRow(stringResource(R.string.settings_hosts_failed), detail = result.exceptionOrNull()?.message) { reads++ }
+        first.forEach { HostRow(machine, it, discovery) { reads++ } }
+        if (others.isNotEmpty()) Unfolding(stringResource(R.string.settings_hosts_other), number(others.size.toDouble()), listed(others.map { it.label })) { others.forEach { HostRow(machine, it, discovery) { reads++ } } }
     }
 }
 
@@ -165,9 +187,9 @@ private val JsonObject.kind: String get() = this["kind"].str().orEmpty()
 private val JsonObject.label: String get() = this["label"].str() ?: kind
 
 @Composable
-private fun HostRow(machine: Machine, host: JsonObject, onChanged: () -> Unit) {
+private fun HostRow(machine: Machine, host: JsonObject, discovery: HostDiscovery, onChanged: () -> Unit) {
     val navigator = LocalNavigator.current
-    ValueRow(host.label, onOff(machine.offers(host.kind)), note = "${host.standing()} · ${machine.label}") { navigator.sheet { HostSheet(machine, host, Setups[host.kind], onChanged) } }
+    ValueRow(host.label, onOff(machine.offers(host.kind)), note = "${host.standing()} · ${machine.label}") { navigator.sheet { HostSheet(machine, discovery.current(host), Setups[host.kind], discovery, onChanged) } }
 }
 
 /** How a host stands, in a few words. What has to be done about it is said on its own page. */
@@ -201,7 +223,7 @@ private fun JsonObject.summary(): String {
 private val Command = Regex("`([^`\\n]+)`")
 
 @Composable
-private fun HostSheet(machine: Machine, host: JsonObject, setup: HostSetup?, onSaved: () -> Unit) {
+private fun HostSheet(machine: Machine, host: JsonObject, setup: HostSetup?, discovery: HostDiscovery, onSaved: () -> Unit) {
     val kind = host["kind"].str().orEmpty()
     // The page behind may be older than what was saved here a moment ago, so this follows the computer itself.
     val scope = rememberScopeOf()
@@ -235,6 +257,9 @@ private fun HostSheet(machine: Machine, host: JsonObject, setup: HostSetup?, onS
             }
             if (host["status"].str() == "available") RepositoryCheck(live, kind)
             if (!writes) Text(stringResource(R.string.settings_read_only), Vita.type.small, Modifier.padding(horizontal = 12.dp), color = Vita.colors.muted)
+            if (host["status"].str() == "available") LoginTools[kind]?.let { tool ->
+                HostAccounts(live, kind, tool, host, writes && !busy) { discovery.refresh(kind) }
+            }
             if (setup != null) {
                 if (host["appSignIn"].bool() == true && setup.app != null && setup.host != null) AppSignIn(live, kind, setup, saved, writes && !busy, { patch, then -> save(patch, then) }) { onSaved() }
                 if (setup.newToken != null && setup.host != null) {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 · 2026-12-30
+
+- See shared conversations across connected computers and stop sharing from one place.
+- Choose where new worktrees live and when to clean them up. Before you enable automatic deletion, review the files each computer will keep.
+- Set default models for projects and computers, edit title and commit instructions, and choose a merge method.
+- Pick a GitHub account for a host, owner or repository. Scan again after signing in on the computer.
+- Rename a computer, change its icon, copy its MCP address or forget a linked computer. Review and update supported computers together.
+- Settle a snoozed conversation without waking it first. You can undo the change.
+- Check for missed notifications if the phone sleeps through a subscription renewal.
+
 ## 0.23.1 · 2026-12-30
 
 - Keep the account you picked for your next message when an earlier send fails or a queued edit returns to the composer.

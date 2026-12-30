@@ -7,11 +7,12 @@ import sys
 from zipfile import ZipFile
 
 RELEASE = Path(__file__).resolve().parents[1] / "app/build/outputs/apk/release"
-# Signed 0.17.0 bytes. Raise a baseline only after accounting for the new contents.
+# Signed 0.23.1 bytes, before the 0.24 settings additions. See docs/RELEASING.md.
+# Raise a baseline only after accounting for the new contents.
 BASELINES = {
-    "app-release.apk": 35_318_864,
-    "app-arm64-v8a-release.apk": 30_734_849,
-    "app-armeabi-v7a-release.apk": 29_989_391,
+    "app-release.apk": 35_904_373,
+    "app-arm64-v8a-release.apk": 31_324_454,
+    "app-armeabi-v7a-release.apk": 30_578_996,
 }
 
 
@@ -34,8 +35,9 @@ def check(path):
             parts[part(entry.filename)] += entry.compress_size
     size = path.stat().st_size
     parts["ZIP headers, alignment and signing"] = size - sum(parts.values())
-    limit = BASELINES[path.name] * 102 // 100
-    print(f"{path.name}  {size:,} bytes  (limit {limit:,})")
+    baseline = BASELINES[path.name]
+    limit = baseline * 102 // 100
+    print(f"{path.name}  {size:,} bytes  ({size - baseline:+,} vs baseline, limit {limit:,})")
     for name, count in parts.most_common():
         print(f"{count:>12,}  {name}")
     if size > limit:

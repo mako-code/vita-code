@@ -3,6 +3,7 @@ package dev.mako.vita.code.settings
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.LinkTrouble
 import dev.mako.vita.protocol.EnvironmentApi
 import dev.mako.vita.protocol.EnvironmentDescriptor
 import dev.mako.vita.protocol.OrchestrationProtocolVersion
@@ -20,8 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -64,10 +67,12 @@ class MachineUpdates private constructor(private val graph: Graph) {
 
     private class Accepted(val version: String, val updateId: String?)
 
-    fun start(connection: EnvironmentConnection, version: String, outdated: Boolean) {
-        if (_states.value[connection.id]?.running == true) return
+    /** False when an update already runs there. Then nothing new begins. */
+    fun start(connection: EnvironmentConnection, version: String, outdated: Boolean): Boolean {
+        // In one step, since one computer and all of them can be updated from different places at once.
+        val before = _states.getAndUpdate { if (it[connection.id]?.running == true) it else it + (connection.id to UpdateState.Downloading) }
+        if (before[connection.id]?.running == true) return false
         fun show(state: UpdateState) = _states.update { it + (connection.id to state) }
-        show(UpdateState.Downloading)
         graph.scope.launch {
             try {
                 show(UpdateState.Done(if (outdated) updateOutdated(connection, version, ::show) else update(connection, version, ::show)))
@@ -79,6 +84,7 @@ class MachineUpdates private constructor(private val graph: Graph) {
                 show(UpdateState.Failed(error.message, version))
             }
         }
+        return true
     }
 
     private suspend fun update(connection: EnvironmentConnection, version: String, show: (UpdateState) -> Unit): String {
@@ -86,6 +92,15 @@ class MachineUpdates private constructor(private val graph: Graph) {
         val accepted = request(capabilities, version, connection::call, connection::stream, show)
         show(UpdateState.Restarting)
         return coroutineScope {
+            // The restart can outlive a sheet. Stop waiting if this particular connection cannot return.
+            val watch = launch {
+                combine(graph.environments.connections, connection.link) { connections, link ->
+                    if (connections.orEmpty().none { it === connection } || link == Link.Off) throw UpdateFailed(null)
+                    if (link is Link.Blocked && link.problem.trouble == LinkTrouble.AppOutdated) {
+                        throw UpdateFailed(graph.context.getString(R.string.settings_try_update_app))
+                    }
+                }.collect {}
+            }
             val nudge = launch {
                 while (true) {
                     delay(2_000)
@@ -101,6 +116,7 @@ class MachineUpdates private constructor(private val graph: Graph) {
                     ready["environment"].obj()?.get("serverVersion").str()?.takeIf { it == accepted.version }
                 }.first()
             }
+            watch.cancel()
             nudge.cancel()
             back ?: throw UpdateFailed(null)
         }

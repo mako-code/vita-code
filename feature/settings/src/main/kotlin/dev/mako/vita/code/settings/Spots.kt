@@ -42,6 +42,7 @@ import dev.mako.vita.code.ui.theme.WavePrefs
 import dev.mako.vita.code.ui.theme.WaveSet
 import dev.mako.vita.code.ui.theme.WaveSettings
 import dev.mako.vita.protocol.ComposerWords
+import dev.mako.vita.protocol.review.mergeMethodLabel
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.long
 import dev.mako.vita.protocol.str
@@ -79,6 +80,9 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
 
     MachineWays(SettingsPages.Computer, "routes", R.string.settings_ways, old = listOf(R.string.settings_route_add, R.string.settings_route_change, R.string.settings_pair_again, R.string.settings_address)),
     MachineOn(SettingsPages.Computer, "use", R.string.settings_machine_on),
+    MachineName(SettingsPages.Computer, "identity", R.string.computer_name),
+    MachineIcon(SettingsPages.Computer, "identity", R.string.computer_icon),
+    MachineAddress(SettingsPages.Computer, "identity", R.string.computer_mcp),
     MachinePin(SettingsPages.Computer, "use", R.string.settings_machine_pin),
     MachineVersion(SettingsPages.Computer, "version", R.string.settings_check_version, old = listOf(R.string.settings_update, R.string.settings_updates)),
     MachineAgents(SettingsPages.Computer, "providers", R.string.settings_agent_versions, old = listOf(R.string.settings_page_providers, R.string.settings_updates)),
@@ -87,6 +91,10 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     MachineLinked(SettingsPages.Computer, "linked", R.string.settings_linked, old = listOf(R.string.settings_link_several, R.string.settings_link_title)),
     MachineRemove(SettingsPages.Computer, "remove", R.string.settings_machine_remove),
 
+    DefaultModel(SettingsPages.Agents, "models", R.string.settings_default_model),
+    FallbackModel(SettingsPages.Agents, "models", R.string.settings_default_fallback),
+    TextModel(SettingsPages.Agents, "titles", R.string.settings_default_text),
+    TitleInstructions(SettingsPages.Agents, "titles", R.string.settings_default_titles),
     Permissions(
         SettingsPages.Agents, "may", R.string.settings_agents_may, kind = Kind.ServerOneOf("defaultRuntimeMode") { text, state -> runtimeChoices(state.targets.mapNotNull { it.policy }, text) },
         old = listOf(ComposerR.string.composer_permissions, ComposerR.string.composer_mode_asks, ComposerR.string.composer_mode_edits, ComposerR.string.composer_mode_auto),
@@ -118,6 +126,11 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             Choice("none", text.getString(R.string.settings_submodules_none), text.getString(R.string.settings_submodules_none_detail)),
         )
     }, old = listOf(R.string.settings_inherit)),
+    WorktreeFolder(SettingsPages.Worktrees, "location", R.string.worktrees_folder, old = listOf(R.string.worktrees_location)),
+    WorktreeCleanup(
+        SettingsPages.Worktrees, "cleanup", R.string.worktrees_delete,
+        old = listOf(R.string.worktrees_now, R.string.worktrees_rules, R.string.worktrees_keep) + CleanupRule.entries.map { it.title },
+    ),
     AgentAdd(SettingsPages.Providers, "providers", R.string.agent_add),
     AgentEdit(SettingsPages.Providers, "providers", R.string.agent_edit),
     QuotaSource(SettingsPages.Providers, "usageLimitSources", R.string.service_add_limits, R.string.service_limits),
@@ -213,6 +226,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     TilePictures(SettingsPages.ThreadList, "tile", R.string.settings_tile_pictures, R.string.settings_tile_pictures_about, Kind.Toggle(TilePrefs.pictures)),
     SettleMerged(SettingsPages.ThreadList, "settle", R.string.settings_settle_merged, old = listOf(R.string.settings_settle_auto, R.string.settings_auto_settle)),
     SettleInactive(SettingsPages.ThreadList, "settle", R.string.settings_settle_idle, old = listOf(R.string.settings_settle_auto, R.string.settings_auto_settle, R.string.settings_settle_inactive)),
+    SettleKeepPulls(SettingsPages.ThreadList, "settle", R.string.settings_settle_keep, old = listOf(R.string.settings_settle_auto, R.string.settings_auto_settle)),
     RowLines(SettingsPages.ThreadList, Advanced, R.string.settings_row_lines),
     RowSpace(SettingsPages.ThreadList, Advanced, R.string.settings_add_spacer),
     SameHeight(SettingsPages.ThreadList, Advanced, R.string.settings_same_height),
@@ -233,6 +247,15 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             Choice("custom", text.getString(R.string.settings_branch_custom), text.getString(R.string.settings_branch_custom_detail)),
         )
     }, old = listOf(R.string.settings_branch_prefix, R.string.settings_branch_instructions)),
+    MergeMethod(SettingsPages.Code, "behaviour", R.string.writing_merge),
+    WritingStyle(SettingsPages.Code, "commits", R.string.writing_style, old = listOf(R.string.writing_group) + StyleMode.entries.map { it.title }),
+    WritingInstructions(SettingsPages.Code, "commits", R.string.writing_instructions),
+    WritingTemplates(SettingsPages.Code, "commits", R.string.writing_templates),
+    WritingModel(SettingsPages.Code, "commits", R.string.writing_model),
+    Guides(SettingsPages.Code, "guides", R.string.writing_guides, R.string.writing_guides_detail, Kind.ServerToggle(GuidesKey), listOf(R.string.writing_guides_group)),
+    GuideModel(SettingsPages.Code, "guides", R.string.writing_guide_model),
+    GuideInstructions(SettingsPages.Code, "guides", R.string.writing_guide_instructions),
+    BaseFolder(SettingsPages.Code, Advanced, R.string.settings_default_base),
     HostFolders(SettingsPages.Code, Advanced, R.string.settings_ghq, R.string.settings_ghq_detail, Kind.ServerToggle("ghqCloneLayout")),
 
     Alerts(SettingsPages.Notifications, "alerts", dev.mako.vita.code.connect.R.string.connect_alerts),
@@ -334,6 +357,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
             // Its choices speak the language of the app only.
             Permissions -> object : ComposerWords { }.run { listOf(modeAsks(), modeEdits(), modeAuto(), modeFull()) }
             ShowUsed -> text.getString(R.string.settings_terms_limits).split(',')
+            MergeMethod -> MergeMethods.map(::mergeMethodLabel) + text.getString(R.string.writing_merge_last)
             HelpPace -> dev.mako.vita.code.data.WritingHelp.ProgressPaces.map { paceText(it, text) }
             Dictation -> listOf(text.getString(R.string.settings_microphone_allow))
             Transcribe -> listOf(R.string.settings_voice_by_android, R.string.settings_model_local, R.string.settings_cloud_provider).map(text::getString)
@@ -361,18 +385,30 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         AloudVoice, AloudSpeed, AloudSample, AloudBackground, AloudSkipCode -> aloud
         Suggest, AutoResume, SnoozeLimited -> state.targets.isNotEmpty() && !state.projectSelected
         SettleMerged, SettleInactive -> state.targets.isNotEmpty()
+        SettleKeepPulls -> state.offersKeepPulls()
+        DefaultModel -> state.know(ModelSetting.Default.key)
+        FallbackModel -> state.know(ModelSetting.Fallback.key)
+        TextModel -> state.know(ModelSetting.Text.key)
+        TitleInstructions -> state.know(TitleInstructionsKey)
+        BaseFolder -> state.know(BaseFolderKey)
+        MergeMethod, WritingStyle, WritingInstructions, WritingTemplates, WritingModel, Guides, GuideModel, GuideInstructions -> state.offersWriting(this)
         Approvals -> toolApprovals(state).isNotEmpty()
         Reports -> !state.projectSelected && state.selected.any { it.config.can("agentFeedback") }
         ThreadGroups -> state.available.any { it.config.can("threadGroups") }
         FastCheckout -> state.available.any { it.config.can("fastWorktreeCheckout") }
         OldSteps -> state.available.any { it.config.can("deleteOldToolCalls") }
         Scope, TaskNew, Compaction, Gateway -> state.available.isNotEmpty()
+        WorktreeFolder -> state.targets.isNotEmpty() && !state.projectSelected
+        WorktreeCleanup -> state.targets.isNotEmpty()
         else -> (kind !is Kind.ServerToggle && kind !is Kind.ServerOneOf) || state.targets.isNotEmpty()
     }
 
     /** Whether the page of [machine] has a row for it now. */
     fun isOn(machine: Machine): Boolean = when (this) {
         MachineVersion, MachineAgents -> machine.ready
+        MachineName -> machine.ready && machine.hasNameSetting()
+        MachineIcon -> machine.ready && machine.hasIconSetting()
+        MachineAddress -> machine.connection.saved.routes.any { it.isRelay || it.url != null }
         MachineLinked -> machine.ready && machine.offersLinks
         else -> true
     }
@@ -548,6 +584,13 @@ private fun Spot.ownValue(state: ScopeState): String? {
         Spot.AloudSkipCode -> onOff(aloud.skipCodeBlocks)
         Spot.SettleMerged -> Shared.of(state.targets, "sidebarAutoSettleOnMerge").let { if (it.mixed) stringResource(R.string.settings_mixed) else onOff(it.value.bool() ?: true) }
         Spot.SettleInactive -> Shared.of(state.targets, "sidebarAutoSettleAfterDays").let { if (it.mixed) stringResource(R.string.settings_mixed) else it.value.long()?.toInt()?.let { days -> pluralStringResource(R.plurals.settings_after_days, days, days) } ?: onOff(false) }
+        Spot.SettleKeepPulls -> Shared.of(state.targets, KeepPullsKey).let { if (it.mixed) stringResource(R.string.settings_mixed) else onOff(it.value.bool() ?: false) }
+        Spot.DefaultModel -> state.modelValue(ModelSetting.Default)
+        Spot.FallbackModel -> state.modelValue(ModelSetting.Fallback)
+        Spot.TextModel -> state.modelValue(ModelSetting.Text)
+        Spot.TitleInstructions -> state.titlesValue()
+        Spot.BaseFolder -> state.baseFolderValue()
+        in WritingSpots -> writingValue(state)
         Spot.Scope -> state.where()
         Spot.Alerts -> onOff(prefs.state(AlertPrefs.alerts).value)
         Spot.WhenNeeded -> onOff(prefs.state(AlertPrefs.whenNeeded).value)

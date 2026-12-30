@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">デフォルトのモデル</string>
+    <string name="settings_default_model_detail">新しいスレッドで最初に使われます。</string>
+    <string name="settings_default_fallback">代替モデル</string>
+    <string name="settings_default_fallback_detail">デフォルトのモデルのアカウントが上限に達したときに使われます。</string>
+    <string name="settings_default_titles_group">スレッドのタイトル</string>
+    <string name="settings_default_text">テキストモデル</string>
+    <string name="settings_default_text_detail">スレッドのタイトルなどの短い文章を作成します。</string>
+    <string name="settings_default_titles">タイトルの指示</string>
+    <string name="settings_default_titles_hint">スレッドのタイトルを新しく生成または再生成するプロンプトに追加されます。</string>
+    <string name="settings_default_inherit">コンピューターと同じ</string>
+    <string name="settings_default_kept">%1$s では利用できません。そこでの選択は変更されていません。</string>
+    <string name="settings_default_base">プロジェクトの基準フォルダー</string>
+    <string name="settings_default_base_hint">プロジェクトの追加時に、このフォルダーから始まります。空欄にすると ~/ になります。</string>
+    <string name="settings_settle_keep">オープンなプルリクエストがあるスレッドを残す</string>
+    <string name="settings_settle_keep_detail">マージされるかクローズされるまで残します。</string>
+</resources>

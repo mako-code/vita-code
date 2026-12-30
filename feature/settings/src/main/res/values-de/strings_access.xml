@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Freigabe und Zugriff</string>
-    <string name="settings_sharing_terms">koppeln,geräte,clients,sitzungen,berechtigungen,abmelden,links</string>
+    <string name="settings_sharing_terms">koppeln,geräte,clients,sitzungen,berechtigungen,abmelden,links,gast,geteilte unterhaltungen,freigabe beenden</string>
     <string name="settings_sharing_about">Geräte und Kopplungslinks verwalten</string>
     <string name="settings_sharing_missing">Dieses Telefon darf nicht sehen, wer Zugriff hat.</string>
     <string name="settings_sharing_offline">Verbinde dich wieder mit %1$s, um den Zugriff zu verwalten.</string>

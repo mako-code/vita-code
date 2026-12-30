@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">コミットとプルリクエスト</string>
+    <string name="writing_style">文章のスタイル</string>
+    <string name="writing_style_project">プロジェクトに合わせる</string>
+    <string name="writing_style_project_detail">コミットメッセージとプルリクエストを、プロジェクトの既存のものに合わせて書きます。</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">feat: や fix: などのプレフィックスを付け、タイトルと説明を短くします。</string>
+    <string name="writing_style_custom">独自の指示</string>
+    <string name="writing_style_custom_detail">指示に従って、コミットメッセージとプルリクエストを書きます。</string>
+    <string name="writing_instructions">文章の指示</string>
+    <string name="writing_instructions_hint">例: コミットの件名は 60 文字未満にする。</string>
+    <string name="writing_instructions_mixed">現在のスタイルは統一されていません。ここに書いた内容は、上に表示されているすべての対象に使われます。</string>
+    <string name="writing_templates">プルリクエストのテンプレートを使用</string>
+    <string name="writing_templates_detail">リポジトリにテンプレートがあれば、それに沿って説明を書きます。</string>
+    <string name="writing_model">文章作成モデル</string>
+    <string name="writing_model_detail">コミットメッセージとプルリクエストを書きます。</string>
+    <string name="writing_model_unset">テキストモデルと同じ</string>
+    <string name="writing_guides_group">レビューガイド</string>
+    <string name="writing_guides">レビューガイドを提案</string>
+    <string name="writing_guides_detail">エージェントがプルリクエストを説明し、詳しく確認すべき点を示します。</string>
+    <string name="writing_guide_model">ガイドのモデル</string>
+    <string name="writing_guide_model_detail">コードを読んでガイドを書きます。</string>
+    <string name="writing_guide_model_unset">文章作成モデルと同じ</string>
+    <string name="writing_guide_instructions">ガイドの指示</string>
+    <string name="writing_guide_instructions_hint">例: 動作が変わらない限り、テストファイルは省く。</string>
+    <string name="writing_merge">マージ方法</string>
+    <string name="writing_merge_last">最後に使った方法</string>
+    <string name="writing_merge_last_detail">このスマートフォンで最後に選んだ方法です。</string>
+</resources>

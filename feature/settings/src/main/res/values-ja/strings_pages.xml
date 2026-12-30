@@ -84,7 +84,7 @@
     <string name="settings_shorten">長いスレッドを前もって短縮</string>
     <string name="settings_task_checkout_detail">プロジェクト自体のファイルに変更が現れます。</string>
     <string name="settings_task_folder_detail">既存のワークツリーなど、指定したフォルダーです。</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,トークン,サインイン,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,トークン,サインイン,git,アカウント,上書き,リポジトリ,所有者</string>
     <string name="settings_terms_trackers">linear,jira,issues,課題,チケット</string>
     <string name="settings_terms_limits">使用量バー,使用済み,残り,パーセント</string>
     <plurals name="settings_connected">

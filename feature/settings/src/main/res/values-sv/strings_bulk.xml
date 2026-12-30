@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Uppdatera T3 Code på alla datorer</string>
+    <string name="bulk_progress">%1$d av %2$d klara</string>
+    <string name="bulk_none">Det finns inget att uppdatera just nu.</string>
+    <string name="bulk_left_out">Ingår inte</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Uppdatera %1$d dator</item>
+        <item quantity="other">Uppdatera %1$d datorer</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Uppdatera T3 Code på %1$d dator?</item>
+        <item quantity="other">Uppdatera T3 Code på %1$d datorer?</item>
+    </plurals>
+    <string name="bulk_ask_detail">T3 Code startas om på %1$s, vilket kan avbryta trådar som körs.</string>
+    <string name="bulk_goes_on">Du kan stänga den här vyn. Låt appen vara öppen tills uppdateringarna är klara.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">%1$d dator uppdaterades.</item>
+        <item quantity="other">%1$d datorer uppdaterades.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%1$d dator uppdaterades inte.</item>
+        <item quantity="other">%1$d datorer uppdaterades inte.</item>
+    </plurals>
+    <string name="bulk_skipped">Överhoppad</string>
+    <string name="bulk_away">Inte ansluten.</string>
+    <string name="bulk_loading">Versionen är inte känd än.</string>
+    <string name="bulk_too_old">För gammal för den här appen. Uppdatera den på dess egen sida.</string>
+    <string name="bulk_unsure">Det är inte bekräftat än vad telefonen får göra där.</string>
+    <string name="bulk_busy">Uppdateras redan.</string>
+    <string name="bulk_stable_only">%1$s tillåter bara stabila versioner.</string>
+    <string name="bulk_refused">Datorn nekar den här versionen.</string>
+    <string name="bulk_changed">Datorn har tagits bort eller parkopplats igen.</string>
+    <string name="bulk_desktop_restart">Datorappen stängs och öppnas igen på %1$s.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">기본 모델</string>
+    <string name="settings_default_model_detail">새 스레드를 시작할 때 사용합니다.</string>
+    <string name="settings_default_fallback">대체 모델</string>
+    <string name="settings_default_fallback_detail">기본 모델 계정의 한도가 소진되면 대신 사용합니다.</string>
+    <string name="settings_default_titles_group">스레드 제목</string>
+    <string name="settings_default_text">텍스트 모델</string>
+    <string name="settings_default_text_detail">스레드 제목과 기타 짧은 글을 작성합니다.</string>
+    <string name="settings_default_titles">제목 지침</string>
+    <string name="settings_default_titles_hint">스레드 제목을 새로 만들거나 다시 생성하는 프롬프트에 추가됩니다.</string>
+    <string name="settings_default_inherit">컴퓨터와 같게</string>
+    <string name="settings_default_kept">%1$s에서 사용할 수 없습니다. 해당 컴퓨터의 선택은 그대로 유지됩니다.</string>
+    <string name="settings_default_base">프로젝트 기본 폴더</string>
+    <string name="settings_default_base_hint">프로젝트를 추가할 때 이 폴더에서 시작합니다. 비워 두면 ~/를 사용합니다.</string>
+    <string name="settings_settle_keep">열린 풀 리퀘스트가 있는 스레드 유지</string>
+    <string name="settings_settle_keep_detail">병합되거나 닫힐 때까지 유지합니다.</string>
+</resources>

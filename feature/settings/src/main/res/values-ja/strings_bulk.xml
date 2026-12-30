@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">すべてのコンピューターの T3 Code を更新</string>
+    <string name="bulk_progress">%2$d 台中 %1$d 台が完了</string>
+    <string name="bulk_none">現在、更新するものはありません。</string>
+    <string name="bulk_left_out">対象外</string>
+    <plurals name="bulk_start">
+        <item quantity="other">%1$d 台のコンピューターを更新</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="other">%1$d 台のコンピューターの T3 Code を更新しますか？</item>
+    </plurals>
+    <string name="bulk_ask_detail">%1$s の T3 Code が再起動するため、実行中のスレッドが中断される場合があります。</string>
+    <string name="bulk_goes_on">このシートは閉じてもかまいません。更新が終わるまでアプリは開いたままにしてください。</string>
+    <plurals name="bulk_updated">
+        <item quantity="other">%1$d 台のコンピューターを更新しました。</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="other">%1$d 台のコンピューターを更新できませんでした。</item>
+    </plurals>
+    <string name="bulk_skipped">スキップ</string>
+    <string name="bulk_away">未接続です。</string>
+    <string name="bulk_loading">バージョンをまだ確認できていません。</string>
+    <string name="bulk_too_old">バージョンが古く、このアプリでは使えません。このコンピューターのページで更新してください。</string>
+    <string name="bulk_unsure">このスマートフォンの権限をまだ確認できていません。</string>
+    <string name="bulk_busy">すでに更新中です。</string>
+    <string name="bulk_stable_only">%1$s は安定版のみを許可しています。</string>
+    <string name="bulk_refused">このコンピューターはこのバージョンを受け付けません。</string>
+    <string name="bulk_changed">このコンピューターは削除されたか、ペアリングし直されました。</string>
+    <string name="bulk_desktop_restart">%1$s でデスクトップアプリがいったん終了し、再び開きます。</string>
+</resources>

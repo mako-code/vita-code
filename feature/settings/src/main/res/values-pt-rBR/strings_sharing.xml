@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Conversas compartilhadas</string>
+    <string name="shared_none">Nenhum link de convidado está aberto.</string>
+    <string name="shared_unread">Não foi possível carregar as conversas compartilhadas.</string>
+    <string name="shared_offline">Sem conexão, por isso não verificados: %1$s</string>
+    <string name="shared_outdated">Atualize o T3 Code para ver links de convidado: %1$s</string>
+    <string name="shared_denied">Este celular não pode ver conversas em: %1$s</string>
+    <string name="shared_untitled">Conversa sem título</string>
+    <string name="shared_unused">Link de convidado ainda não usado</string>
+    <string name="shared_guest">%1$s é convidado</string>
+    <string name="shared_open">Abrir conversa</string>
+    <string name="shared_stop">Parar de compartilhar</string>
+    <string name="shared_stop_ask">Parar de compartilhar?</string>
+    <string name="shared_stop_detail">“%1$s” em %2$s\n\nO convidado perde o acesso e o link deixa de funcionar.</string>
+    <string name="shared_stopping">Parando de compartilhar…</string>
+    <string name="shared_stopped">Compartilhamento encerrado</string>
+    <string name="shared_changed">O link ou o acesso deste celular mudou, então nada foi encerrado. Confira a lista e tente de novo.</string>
+    <string name="shared_unconfirmed">Não foi possível confirmar que o compartilhamento de “%1$s” em %2$s foi encerrado. Confira a lista antes de tentar de novo.</string>
+    <string name="shared_read_only">Este celular não pode encerrar compartilhamentos neste computador.</string>
+    <string name="linked_details">Detalhes de %1$s</string>
+    <string name="linked_unread">Não foi possível carregar os computadores vinculados</string>
+    <string name="linked_forget">Esquecer</string>
+    <string name="linked_forget_ask">Esquecer %1$s?</string>
+    <string name="linked_forget_detail">Os agentes em %1$s não poderão mais trabalhar em %2$s. As conexões deste celular não mudam.</string>
+    <string name="linked_forgetting">Esquecendo…</string>
+    <string name="linked_forgotten">Vínculo com %1$s esquecido</string>
+    <string name="linked_forgotten_here">%1$s não confirmou que a sessão foi encerrada lá. Para encerrá-la, abra Compartilhamento e acesso de %1$s e saia do dispositivo que começa com “T3 Code ·”.</string>
+    <string name="linked_forget_changed">O vínculo ou o acesso deste celular mudou, então nada foi esquecido. Confira a lista e tente de novo.</string>
+    <string name="linked_forget_gone">Este vínculo já não existia.</string>
+    <string name="linked_forget_unconfirmed">Não foi possível confirmar que o vínculo com %1$s foi removido. Confira a lista antes de tentar de novo.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Usar este host</string>
+    <string name="accounts_default">Cuenta predeterminada</string>
+    <string name="accounts_active">Cuenta activa de %1$s</string>
+    <string name="accounts_active_as">Cuenta activa de %1$s (%2$s)</string>
+    <string name="accounts_use_active">Usar la cuenta activa</string>
+    <string name="accounts_stale">La cuenta elegida no tiene la sesión iniciada, así que se usa la cuenta activa de %1$s.</string>
+    <string name="accounts_variable">%1$s está definida en el equipo y tiene prioridad sobre esta elección.</string>
+    <string name="accounts_broken">No se puede usar</string>
+    <string name="accounts_broken_detail">%1$s indica que este inicio de sesión no es válido.</string>
+    <string name="accounts_scan">Buscar de nuevo</string>
+    <string name="accounts_scan_detail">Ejecuta primero %1$s en %2$s.</string>
+    <string name="accounts_overrides">Excepciones</string>
+    <string name="accounts_overrides_on">Excepciones · %1$s</string>
+    <string name="accounts_overrides_detail">Usa otra cuenta para un propietario o un repositorio. Un repositorio tiene prioridad sobre su propietario.</string>
+    <string name="accounts_override_add">Añadir excepción</string>
+    <string name="accounts_override_none">Ningún proyecto de este equipo procede de este host.</string>
+    <string name="accounts_override_remove">Quitar excepción</string>
+    <string name="accounts_override_stale">Sesión no iniciada. Usa la cuenta predeterminada.</string>
+    <string name="accounts_owner">Propietario</string>
+    <string name="accounts_repository">Repositorio</string>
+    <string name="accounts_token_priority">El token guardado tiene prioridad sobre las cuentas elegidas.</string>
+    <string name="accounts_app_priority">El inicio de sesión en la aplicación tiene prioridad sobre las cuentas elegidas.</string>
+</resources>

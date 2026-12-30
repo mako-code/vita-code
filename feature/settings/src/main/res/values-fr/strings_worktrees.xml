@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktrees</string>
+    <string name="worktrees_about">Où ils sont placés et quand ils sont supprimés</string>
+    <string name="worktrees_terms">emplacement des worktrees,dossier,répertoire,chemin,nettoyage,nettoyer,supprimer les worktrees,stockage,espace disque,fusionné,inactif,clos,modifications non commitées</string>
+    <string name="worktrees_location">Nouveaux worktrees</string>
+    <string name="worktrees_folder">Emplacement</string>
+    <string name="worktrees_folder_hint">Un chemin complet sur l’ordinateur, comme ~/worktrees. Laissez vide pour utiliser le dossier de T3. Les worktrees existants ne sont pas déplacés et restent concernés par le nettoyage.</string>
+    <string name="worktrees_outdated">Mise à jour requise</string>
+    <string name="worktrees_outdated_detail">Non disponible avec la version de T3 Code sur %1$s.</string>
+    <string name="worktrees_delete">Supprimer les worktrees</string>
+    <string name="worktrees_now">Ce qui s’applique actuellement</string>
+    <string name="worktrees_never">Aucun worktree n’est supprimé automatiquement.</string>
+    <string name="worktrees_rules">Règles de nettoyage</string>
+    <string name="worktrees_inherit_detail">Utilise les règles de l’ordinateur.</string>
+    <string name="worktrees_off_detail">Ne supprime jamais automatiquement les worktrees de ce projet.</string>
+    <string name="worktrees_custom">Personnalisé</string>
+    <string name="worktrees_custom_detail">Donne à ce projet ses propres règles, en partant de celles en vigueur.</string>
+    <string name="worktrees_on_delete">Avec les fils supprimés</string>
+    <string name="worktrees_on_merge">Après la fusion</string>
+    <string name="worktrees_unchanged">Sans modifications</string>
+    <string name="worktrees_inactive">Fil inactif</string>
+    <string name="worktrees_settled">Fil clos</string>
+    <string name="worktrees_right_away">Immédiatement</string>
+    <string name="worktrees_other">Autre…</string>
+    <string name="worktrees_days">Jours avant suppression</string>
+    <string name="worktrees_days_range">Saisissez un nombre entier de %1$s à %2$s.</string>
+    <string name="worktrees_keep">Conserver s’il contient</string>
+    <string name="worktrees_keep_any">Tout fichier local</string>
+    <string name="worktrees_keep_any_detail">Y compris les fichiers ignorés, sauf node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Modifications non commitées</string>
+    <string name="worktrees_keep_uncommitted_detail">Conserve les modifications et les fichiers non suivis. Supprime les fichiers ignorés, y compris .env.</string>
+    <string name="worktrees_keep_tracked">Fichiers suivis modifiés</string>
+    <string name="worktrees_keep_tracked_detail">Supprime les fichiers non suivis et ignorés, y compris .env.</string>
+    <string name="worktrees_kept">Les branches et l’historique des fils sont conservés.</string>
+    <string name="worktrees_line">%1$s : %2$s</string>
+    <string name="worktrees_confirm">Supprimer automatiquement les worktrees ?</string>
+    <string name="worktrees_confirm_yes">Appliquer les règles</string>
+    <string name="worktrees_all_projects">S’applique à tous les projets de cet ordinateur qui utilisent ses règles.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d projet a ses propres règles et n’est pas concerné.</item>
+        <item quantity="many">%1$d de projets ont leurs propres règles et ne sont pas concernés.</item>
+        <item quantity="other">%1$d projets ont leurs propres règles et ne sont pas concernés.</item>
+    </plurals>
+    <string name="worktrees_warning">Les dossiers de worktrees correspondants sont supprimés sans autre confirmation, y compris ceux que vous avez déjà. Cette action est irréversible. Les branches et l’historique des fils sont conservés.</string>
+    <string name="worktrees_unknown_keep">Vita Code ne sait pas quels fichiers cette règle protège.</string>
+</resources>

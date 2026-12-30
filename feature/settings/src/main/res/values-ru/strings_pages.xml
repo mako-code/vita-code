@@ -84,7 +84,7 @@
     <string name="settings_shorten">Заранее сокращать длинные треды</string>
     <string name="settings_task_checkout_detail">Изменения видны в файлах самого проекта.</string>
     <string name="settings_task_folder_detail">Указанная вами папка, например готовое рабочее дерево.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,токен,войти,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,токен,войти,git,аккаунт,переопределение,репозиторий,владелец</string>
     <string name="settings_terms_trackers">linear,jira,issues,задачи</string>
     <string name="settings_terms_limits">шкалы использования,израсходовано,осталось,проценты</string>
     <plurals name="settings_connected">

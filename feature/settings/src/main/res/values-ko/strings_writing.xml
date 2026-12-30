@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">커밋 및 풀 리퀘스트</string>
+    <string name="writing_style">작성 스타일</string>
+    <string name="writing_style_project">프로젝트에 맞춤</string>
+    <string name="writing_style_project_detail">커밋 메시지와 풀 리퀘스트를 프로젝트의 기존 방식에 맞춰 작성합니다.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">feat: 및 fix: 같은 접두사를 붙이고 제목과 설명을 짧게 씁니다.</string>
+    <string name="writing_style_custom">직접 지침 작성</string>
+    <string name="writing_style_custom_detail">지침에 따라 커밋 메시지와 풀 리퀘스트를 작성합니다.</string>
+    <string name="writing_instructions">작성 지침</string>
+    <string name="writing_instructions_hint">예: 커밋 제목은 60자 미만으로 작성하세요.</string>
+    <string name="writing_instructions_mixed">현재 스타일이 서로 다릅니다. 여기에 작성한 내용은 위의 모든 대상에 사용됩니다.</string>
+    <string name="writing_templates">풀 리퀘스트 템플릿 사용</string>
+    <string name="writing_templates_detail">저장소에 템플릿이 있으면 설명을 템플릿에 맞춰 작성합니다.</string>
+    <string name="writing_model">작성 모델</string>
+    <string name="writing_model_detail">커밋 메시지와 풀 리퀘스트를 작성합니다.</string>
+    <string name="writing_model_unset">텍스트 모델과 같게</string>
+    <string name="writing_guides_group">검토 가이드</string>
+    <string name="writing_guides">검토 가이드 제안</string>
+    <string name="writing_guides_detail">에이전트가 풀 리퀘스트를 설명하고 더 자세히 살펴볼 부분을 알려 줍니다.</string>
+    <string name="writing_guide_model">가이드 모델</string>
+    <string name="writing_guide_model_detail">코드를 읽고 가이드를 작성합니다.</string>
+    <string name="writing_guide_model_unset">작성 모델과 같게</string>
+    <string name="writing_guide_instructions">가이드 지침</string>
+    <string name="writing_guide_instructions_hint">예: 동작이 바뀌지 않는 테스트 파일은 건너뛰세요.</string>
+    <string name="writing_merge">병합 방식</string>
+    <string name="writing_merge_last">마지막으로 사용한 방식</string>
+    <string name="writing_merge_last_detail">이 휴대폰에서 마지막으로 선택한 방식입니다.</string>
+</resources>

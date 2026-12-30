@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">Compartir y gestionar el acceso</string>
-    <string name="settings_sharing_terms">enlace,dispositivos,clientes,sesiones,permisos,cerrar sesión,vincular</string>
+    <string name="settings_sharing_terms">enlace,dispositivos,clientes,sesiones,permisos,cerrar sesión,vincular,invitado,conversaciones compartidas,dejar de compartir</string>
     <string name="settings_sharing_about">Gestiona dispositivos y enlaces de vinculación</string>
     <string name="settings_sharing_missing">Este teléfono no tiene permiso para ver quién tiene acceso.</string>
     <string name="settings_sharing_offline">Vuelve a conectarte a %1$s para gestionar el acceso.</string>

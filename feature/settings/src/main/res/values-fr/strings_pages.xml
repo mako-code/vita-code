@@ -84,7 +84,7 @@
     <string name="settings_shorten">Raccourcir les longs fils à l’avance</string>
     <string name="settings_task_checkout_detail">Les modifications apparaissent dans les fichiers du projet lui-même.</string>
     <string name="settings_task_folder_detail">Un dossier que vous indiquez, comme un worktree existant.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,jeton,se connecter,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,jeton,se connecter,git,compte,exception,dépôt,propriétaire</string>
     <string name="settings_terms_trackers">linear,jira,issues,tickets</string>
     <string name="settings_terms_limits">barres d’utilisation,utilisé,restant,pourcentage</string>
     <plurals name="settings_connected">

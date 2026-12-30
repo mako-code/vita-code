@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Actualizar T3 Code en todos los equipos</string>
+    <string name="bulk_progress">%1$d de %2$d terminados</string>
+    <string name="bulk_none">No hay nada que actualizar ahora.</string>
+    <string name="bulk_left_out">No incluidos</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Actualizar %1$d equipo</item>
+        <item quantity="many">Actualizar %1$d de equipos</item>
+        <item quantity="other">Actualizar %1$d equipos</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">¿Actualizar T3 Code en %1$d equipo?</item>
+        <item quantity="many">¿Actualizar T3 Code en %1$d de equipos?</item>
+        <item quantity="other">¿Actualizar T3 Code en %1$d equipos?</item>
+    </plurals>
+    <string name="bulk_ask_detail">Esto reinicia T3 Code en %1$s, lo que puede interrumpir los hilos en curso.</string>
+    <string name="bulk_goes_on">Puedes cerrar este panel. Mantén la app abierta hasta que terminen las actualizaciones.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">Se actualizó %1$d equipo.</item>
+        <item quantity="many">Se actualizaron %1$d de equipos.</item>
+        <item quantity="other">Se actualizaron %1$d equipos.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">No se actualizó %1$d equipo.</item>
+        <item quantity="many">No se actualizaron %1$d de equipos.</item>
+        <item quantity="other">No se actualizaron %1$d equipos.</item>
+    </plurals>
+    <string name="bulk_skipped">Omitido</string>
+    <string name="bulk_away">Sin conexión.</string>
+    <string name="bulk_loading">Aún no se conoce su versión.</string>
+    <string name="bulk_too_old">Demasiado antiguo para esta app. Actualízalo en su propia página.</string>
+    <string name="bulk_unsure">Aún no se ha confirmado qué puede hacer allí este teléfono.</string>
+    <string name="bulk_busy">Ya se está actualizando.</string>
+    <string name="bulk_stable_only">%1$s solo permite versiones estables.</string>
+    <string name="bulk_refused">Este equipo rechaza esta versión.</string>
+    <string name="bulk_changed">Este equipo se eliminó o se volvió a vincular.</string>
+    <string name="bulk_desktop_restart">La aplicación de escritorio se cerrará y se volverá a abrir en %1$s.</string>
+</resources>

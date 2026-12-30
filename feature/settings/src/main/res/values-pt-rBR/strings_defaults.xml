@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Modelo padrão</string>
+    <string name="settings_default_model_detail">As novas threads começam com ele.</string>
+    <string name="settings_default_fallback">Modelo reserva</string>
+    <string name="settings_default_fallback_detail">Entra em ação quando a conta do modelo padrão atinge o limite.</string>
+    <string name="settings_default_titles_group">Títulos das threads</string>
+    <string name="settings_default_text">Modelo de texto</string>
+    <string name="settings_default_text_detail">Escreve títulos de threads e outros textos curtos.</string>
+    <string name="settings_default_titles">Instruções para títulos</string>
+    <string name="settings_default_titles_hint">Adicionadas ao prompt para títulos de threads novos e gerados de novo.</string>
+    <string name="settings_default_inherit">Igual ao computador</string>
+    <string name="settings_default_kept">Não disponível em %1$s. A escolha de lá continua como estava.</string>
+    <string name="settings_default_base">Pasta base dos projetos</string>
+    <string name="settings_default_base_hint">Ao adicionar um projeto, você começa nesta pasta. Deixe em branco para usar ~/.</string>
+    <string name="settings_settle_keep">Manter threads com um pull request aberto</string>
+    <string name="settings_settle_keep_detail">Até que ele seja mesclado ou fechado.</string>
+</resources>

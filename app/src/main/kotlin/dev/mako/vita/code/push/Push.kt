@@ -428,7 +428,12 @@ class Push(
                 away.update { it - id }
                 next = next.copy(held = wanted.associate { it.name to it.urgent }, asked = asked, trouble = null, troubleSince = 0)
                 change { book -> book.agreed(id, next).answers(id).let { if (true in gaps) it.owes(id, requireNotNull(mine).asked) else it } }
-                if (next.needsSeal(now())) {
+                // Android can suspend us between accepting the subscriptions and saving them. Rotating
+                // addresses after the lease expired would make the next check see uninterrupted delivery.
+                val savedAt = now()
+                if (savedAt >= next.ends) {
+                    change { it.owes(id, asked) }
+                } else if (next.needsSeal(savedAt)) {
                     // The new address is there before the old one goes, so nothing falls between them.
                     val renewed = next.sealed(installation, relay)
                     wanted.forEach { desk.hold(token, it.name, renewed.address(it.urgent), renewed.secret) }

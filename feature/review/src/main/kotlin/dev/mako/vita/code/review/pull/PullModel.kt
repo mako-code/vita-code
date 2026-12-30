@@ -88,6 +88,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -189,10 +190,7 @@ class PullModel(
     val asksAgent: Boolean get() = !online || mayRunAgents
 
     /** The merge method the project prefers, from the machine's settings. */
-    val projectMethod: String? get() {
-        val settings = connection?.config?.value.settings()
-        return settings["projectSettingsOverrides"].obj()?.get(ref.projectId).obj()?.get("pullRequestMergeMethod").str() ?: settings["pullRequestMergeMethod"].str()
-    }
+    val projectMethod: String? get() = defaultMergeMethod(connection?.config?.value.settings(), ref.projectId)
 
     /** The computer first forgets what it holds. [then] is for what else has to be read after that. */
     fun refresh(then: () -> Unit = {}) {
@@ -430,4 +428,10 @@ private fun concerns(event: JsonElement, ref: PullRef): Boolean {
     if (repositories != null) return repositories.any { it.obj()?.get("repository").str().equals(ref.repository, true) }
     val projects = scope["projectIds"].arr()?.mapNotNull { it.str() } ?: listOfNotNull(scope["projectId"].str())
     return projects.isEmpty() || ref.projectId in projects
+}
+
+/** The merge method set for a project, or else for its computer. Null, also as the project's own value, is the one used last. */
+internal fun defaultMergeMethod(settings: JsonObject, projectId: String?): String? {
+    val own = projectId?.let { settings["projectSettingsOverrides"].obj()?.get(it).obj() }?.takeIf { "pullRequestMergeMethod" in it }
+    return (own ?: settings)["pullRequestMergeMethod"].str()
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">모든 컴퓨터에서 T3 Code 업데이트</string>
+    <string name="bulk_progress">%2$d대 중 %1$d대 완료</string>
+    <string name="bulk_none">지금은 업데이트할 항목이 없습니다.</string>
+    <string name="bulk_left_out">제외됨</string>
+    <plurals name="bulk_start">
+        <item quantity="other">컴퓨터 %1$d대 업데이트</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="other">컴퓨터 %1$d대에서 T3 Code를 업데이트할까요?</item>
+    </plurals>
+    <string name="bulk_ask_detail">%1$s에서 T3 Code가 다시 시작되며 실행 중인 스레드가 중단될 수 있습니다.</string>
+    <string name="bulk_goes_on">이 시트는 닫아도 됩니다. 업데이트가 끝날 때까지 앱을 열어 두세요.</string>
+    <plurals name="bulk_updated">
+        <item quantity="other">컴퓨터 %1$d대를 업데이트했습니다.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="other">컴퓨터 %1$d대를 업데이트하지 못했습니다.</item>
+    </plurals>
+    <string name="bulk_skipped">건너뜀</string>
+    <string name="bulk_away">연결되지 않았습니다.</string>
+    <string name="bulk_loading">아직 버전을 확인하지 못했습니다.</string>
+    <string name="bulk_too_old">버전이 너무 오래되어 이 앱에서 사용할 수 없습니다. 해당 컴퓨터의 페이지에서 업데이트하세요.</string>
+    <string name="bulk_unsure">이 휴대폰에서 할 수 있는 작업이 아직 확인되지 않았습니다.</string>
+    <string name="bulk_busy">이미 업데이트 중입니다.</string>
+    <string name="bulk_stable_only">%1$s에서 안정 버전만 허용합니다.</string>
+    <string name="bulk_refused">이 컴퓨터에서 이 버전을 거부합니다.</string>
+    <string name="bulk_changed">이 컴퓨터가 제거되었거나 다시 페어링되었습니다.</string>
+    <string name="bulk_desktop_restart">%1$s에서 데스크톱 앱이 닫혔다가 다시 열립니다.</string>
+</resources>

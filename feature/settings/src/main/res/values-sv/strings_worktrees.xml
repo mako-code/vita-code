@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktrees</string>
+    <string name="worktrees_about">Var de sparas och när de tas bort</string>
+    <string name="worktrees_terms">plats för worktrees,mapp,katalog,sökväg,rensning,rensa,städa,ta bort worktrees,lagring,diskutrymme,mergad,inaktiv,klarmarkerad,ändringar som inte är committade</string>
+    <string name="worktrees_location">Nya worktrees</string>
+    <string name="worktrees_folder">Plats</string>
+    <string name="worktrees_folder_hint">En fullständig sökväg på datorn, till exempel ~/worktrees. Lämna tomt för T3:s egen mapp. Befintliga worktrees flyttas inte och omfattas fortfarande av rensningen.</string>
+    <string name="worktrees_outdated">Behöver uppdateras</string>
+    <string name="worktrees_outdated_detail">Inte tillgängligt med T3 Code-versionen på %1$s.</string>
+    <string name="worktrees_delete">Ta bort worktrees</string>
+    <string name="worktrees_now">Det här gäller nu</string>
+    <string name="worktrees_never">Inga worktrees tas bort automatiskt.</string>
+    <string name="worktrees_rules">Rensningsregler</string>
+    <string name="worktrees_inherit_detail">Använder datorns regler.</string>
+    <string name="worktrees_off_detail">Tar aldrig bort projektets worktrees automatiskt.</string>
+    <string name="worktrees_custom">Egna</string>
+    <string name="worktrees_custom_detail">Ger projektet egna regler, med de nuvarande som utgångspunkt.</string>
+    <string name="worktrees_on_delete">När tråden tas bort</string>
+    <string name="worktrees_on_merge">Efter merge</string>
+    <string name="worktrees_unchanged">Utan ändringar</string>
+    <string name="worktrees_inactive">Inaktiv tråd</string>
+    <string name="worktrees_settled">Klarmarkerad tråd</string>
+    <string name="worktrees_right_away">Direkt</string>
+    <string name="worktrees_other">Annat…</string>
+    <string name="worktrees_days">Dagar före borttagning</string>
+    <string name="worktrees_days_range">Ange ett heltal från %1$s till %2$s.</string>
+    <string name="worktrees_keep">Behåll om den har</string>
+    <string name="worktrees_keep_any">Lokala filer av något slag</string>
+    <string name="worktrees_keep_any_detail">Även ignorerade filer, utom node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Ändringar som inte är committade</string>
+    <string name="worktrees_keep_uncommitted_detail">Behåller ändringar och ospårade filer. Tar bort ignorerade filer, även .env.</string>
+    <string name="worktrees_keep_tracked">Ändrade spårade filer</string>
+    <string name="worktrees_keep_tracked_detail">Tar bort ospårade och ignorerade filer, även .env.</string>
+    <string name="worktrees_kept">Grenar och trådhistorik behålls.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Ta bort worktrees automatiskt?</string>
+    <string name="worktrees_confirm_yes">Tillämpa regler</string>
+    <string name="worktrees_all_projects">Gäller alla projekt där som använder datorns regler.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d projekt har egna regler och påverkas inte.</item>
+        <item quantity="other">%1$d projekt har egna regler och påverkas inte.</item>
+    </plurals>
+    <string name="worktrees_warning">Worktree-mappar som matchar reglerna tas bort utan ytterligare fråga, även sådana du redan har. Det går inte att ångra. Grenar och trådhistorik behålls.</string>
+    <string name="worktrees_unknown_keep">Vita Code kan inte avgöra vilka filer som skyddas av den här regeln.</string>
+</resources>

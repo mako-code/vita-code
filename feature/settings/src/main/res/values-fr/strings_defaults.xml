@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Modèle par défaut</string>
+    <string name="settings_default_model_detail">Les nouveaux fils démarrent avec lui.</string>
+    <string name="settings_default_fallback">Modèle de secours</string>
+    <string name="settings_default_fallback_detail">Prend le relais quand le compte du modèle par défaut a épuisé sa limite.</string>
+    <string name="settings_default_titles_group">Titres des fils</string>
+    <string name="settings_default_text">Modèle de texte</string>
+    <string name="settings_default_text_detail">Rédige les titres des fils et d’autres textes courts.</string>
+    <string name="settings_default_titles">Instructions pour les titres</string>
+    <string name="settings_default_titles_hint">Ajoutées au prompt pour les titres de fils nouveaux et régénérés.</string>
+    <string name="settings_default_inherit">Comme l’ordinateur</string>
+    <string name="settings_default_kept">Non disponible sur %1$s. Le choix y reste inchangé.</string>
+    <string name="settings_default_base">Dossier de base des projets</string>
+    <string name="settings_default_base_hint">L’ajout d’un projet commence dans ce dossier. Laissez vide pour ~/.</string>
+    <string name="settings_settle_keep">Garder les fils avec une pull request ouverte</string>
+    <string name="settings_settle_keep_detail">Jusqu’à ce qu’elle soit fusionnée ou fermée.</string>
+</resources>

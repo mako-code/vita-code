@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_sharing_title">共享与访问</string>
-    <string name="settings_sharing_terms">配对,设备,客户端,会话,权限,退出登录,链接</string>
+    <string name="settings_sharing_terms">配对,设备,客户端,会话,权限,退出登录,链接,访客,分享的对话,停止分享</string>
     <string name="settings_sharing_about">管理设备和配对链接</string>
     <string name="settings_sharing_missing">此手机无权查看谁可以访问。</string>
     <string name="settings_sharing_offline">请重新连接到 %1$s 以管理访问权限。</string>

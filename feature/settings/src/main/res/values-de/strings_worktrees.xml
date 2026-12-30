@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktrees</string>
+    <string name="worktrees_about">Wo sie liegen und wann sie gelöscht werden</string>
+    <string name="worktrees_terms">worktree-speicherort,ordner,verzeichnis,pfad,bereinigung,aufräumen,worktrees löschen,speicher,speicherplatz,gemergt,inaktiv,erledigt,nicht committete änderungen</string>
+    <string name="worktrees_location">Neue Worktrees</string>
+    <string name="worktrees_folder">Speicherort</string>
+    <string name="worktrees_folder_hint">Ein vollständiger Pfad auf dem Computer, etwa ~/worktrees. Leer lassen für den eigenen Ordner von T3. Vorhandene Worktrees werden nicht verschoben, aber weiterhin aufgeräumt.</string>
+    <string name="worktrees_outdated">Update erforderlich</string>
+    <string name="worktrees_outdated_detail">Mit der T3 Code-Version auf %1$s nicht verfügbar.</string>
+    <string name="worktrees_delete">Worktrees löschen</string>
+    <string name="worktrees_now">Was jetzt gilt</string>
+    <string name="worktrees_never">Worktrees werden nicht automatisch gelöscht.</string>
+    <string name="worktrees_rules">Aufräumregeln</string>
+    <string name="worktrees_inherit_detail">Verwendet die Regeln des Computers.</string>
+    <string name="worktrees_off_detail">Löscht die Worktrees dieses Projekts nie automatisch.</string>
+    <string name="worktrees_custom">Eigene</string>
+    <string name="worktrees_custom_detail">Gibt diesem Projekt eigene Regeln, ausgehend von den aktuell geltenden.</string>
+    <string name="worktrees_on_delete">Mit gelöschten Threads</string>
+    <string name="worktrees_on_merge">Nach dem Mergen</string>
+    <string name="worktrees_unchanged">Ohne Änderungen</string>
+    <string name="worktrees_inactive">Thread inaktiv</string>
+    <string name="worktrees_settled">Thread erledigt</string>
+    <string name="worktrees_right_away">Sofort</string>
+    <string name="worktrees_other">Andere…</string>
+    <string name="worktrees_days">Tage bis zum Löschen</string>
+    <string name="worktrees_days_range">Gib eine ganze Zahl von %1$s bis %2$s ein.</string>
+    <string name="worktrees_keep">Behalten, falls vorhanden</string>
+    <string name="worktrees_keep_any">Beliebige lokale Dateien</string>
+    <string name="worktrees_keep_any_detail">Auch ignorierte Dateien, außer node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Nicht committete Änderungen</string>
+    <string name="worktrees_keep_uncommitted_detail">Behält Änderungen und nicht getrackte Dateien. Löscht ignorierte Dateien, auch .env.</string>
+    <string name="worktrees_keep_tracked">Bearbeitete getrackte Dateien</string>
+    <string name="worktrees_keep_tracked_detail">Löscht nicht getrackte und ignorierte Dateien, auch .env.</string>
+    <string name="worktrees_kept">Branches und Thread-Verläufe bleiben erhalten.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Worktrees automatisch löschen?</string>
+    <string name="worktrees_confirm_yes">Regeln anwenden</string>
+    <string name="worktrees_all_projects">Gilt für alle Projekte dort, die die Regeln des Computers verwenden.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d Projekt hat eigene Regeln und ist nicht betroffen.</item>
+        <item quantity="other">%1$d Projekte haben eigene Regeln und sind nicht betroffen.</item>
+    </plurals>
+    <string name="worktrees_warning">Passende Worktree-Ordner werden ohne weitere Nachfrage gelöscht, auch bereits vorhandene. Das lässt sich nicht rückgängig machen. Branches und Thread-Verläufe bleiben erhalten.</string>
+    <string name="worktrees_unknown_keep">Vita Code kann nicht erkennen, welche Dateien diese Regel schützt.</string>
+</resources>

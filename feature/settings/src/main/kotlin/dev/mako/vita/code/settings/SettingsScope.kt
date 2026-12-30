@@ -179,11 +179,11 @@ class SettingsScope private constructor(private val graph: Graph) {
         if (!state.value.mayWrite(targets.map { it.environmentId })) return
         val places = targets.map { it.environmentId to it.projectId }
         // Somebody who goes on typing while a computer is away means all of it for that one, too.
-        waiting.forEach { (at, one) -> patch[at.first]?.let { if (one.together.containsAll(places)) one.value = it } }
+        waiting.forEach { (at, one) -> patch[at.first]?.let { if (one.together.containsAll(places)) one.value = joined(at.first, one.value, it) } }
         synchronized(queue) {
             val last = queue.lastOrNull()
             if (last != null && last.targets == places) queue.removeLast()
-            queue.addLast(Pending(places, if (last != null && last.targets == places) JsonObject(last.patch + patch) else patch))
+            queue.addLast(Pending(places, if (last != null && last.targets == places) joined(last.patch, patch) else patch))
             if (sending) return
             sending = true
         }
@@ -228,12 +228,13 @@ class SettingsScope private constructor(private val graph: Graph) {
     private fun currentSettings(connection: EnvironmentConnection): JsonObject =
         ahead.value[connection.id].orEmpty().fold(connection.config.value.settings(), ::applySettings)
 
-    /** Gives up the selected project's own values for [keys]. */
-    fun reset(keys: Set<String>) {
+    /** Gives up the selected project's own values for [keys]. False when that can't be done now. */
+    fun reset(keys: Set<String>): Boolean {
         val state = state.value
         // A change still on its way would bring the project's values straight back.
-        if (!state.mayWrite() || synchronized(queue) { sending }) return
+        if (!state.mayWrite() || synchronized(queue) { sending }) return false
         graph.scope.launch { send(planSettingsReset(state.targets, keys)) }
+        return true
     }
 
     /** Sends [patch] to one computer, for lists that show every computer's own value. */

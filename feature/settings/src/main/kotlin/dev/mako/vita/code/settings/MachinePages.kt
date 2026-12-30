@@ -37,23 +37,28 @@ import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.str
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Text that is saved when editing ends or the page closes. If the value changes elsewhere while someone
  * types, their draft was written over something that is gone, so it is dropped.
+ *
+ * For a text that is only a part of the setting [key], [saved] is that part, null where places differ, and
+ * [wrap] makes the change to the setting out of what was typed.
  */
 @Composable
-fun DraftField(state: ScopeState, scope: SettingsScope, key: String, label: String, hint: String, singleLine: Boolean) {
-    val shared = Shared.of(state.targets, key)
-    val saved = if (shared.mixed) null else shared.value.str().orEmpty()
+fun DraftField(
+    state: ScopeState, scope: SettingsScope, key: String, label: String, hint: String, singleLine: Boolean,
+    saved: String? = Shared.of(state.targets, key).let { if (it.mixed) null else it.value.str().orEmpty() }, wrap: (String) -> JsonElement = { JsonPrimitive(it) },
+) {
     val places = state.targets.map { it.environmentId to it.projectId }
     var draft by remember(saved, places) { mutableStateOf<String?>(null) }
     val organization = state.targets.lockedBy(key)
     fun save() {
         val text = draft?.trim() ?: return
         draft = null
-        if (text != saved) scope.writeTyped(key, JsonPrimitive(text), state.targets)
+        if (text != saved) scope.writeTyped(key, wrap(text), state.targets)
     }
     SaveOnLeaving(places) { save() }
     LaunchedEffect(places, state.mayWrite()) { scope.sendTyped(key, state.targets) }
@@ -80,6 +85,7 @@ fun ComputersPage(onBack: (() -> Unit)?) {
     val corner = with(LocalDensity.current) { 16.dp.toPx() }
     val account by graph.connect.account.collectAsStateWithLifecycle()
     val connector = rememberLinkedConnector()
+    val updates by remember(graph) { ServerUpdates.of(graph) }.state.collectAsStateWithLifecycle()
     ServerPage(stringResource(R.string.settings_group_machines), onBack) { state, scope ->
         item(key = "database") { DatabaseNotice(state.available.filter { it.config.can("databaseStorage") }) }
         section("computers") {
@@ -87,6 +93,7 @@ fun ComputersPage(onBack: (() -> Unit)?) {
             rememberLinkedElsewhere(state.machines).forEach { LinkedRow(it, connector) }
             OpenRow(stringResource(R.string.settings_add_machine)) { navigator.open(Route.Pair(), it, corner) }
         }
+        serverUpdates(state.machines, updates)
         section("connect") {
             val now = account
             val signIn = when (now) {

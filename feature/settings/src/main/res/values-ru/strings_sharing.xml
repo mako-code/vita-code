@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shared_title">Общие беседы</string>
+    <string name="shared_none">Активных гостевых ссылок нет.</string>
+    <string name="shared_unread">Не удалось загрузить общие беседы.</string>
+    <string name="shared_offline">Нет связи, поэтому не проверено: %1$s</string>
+    <string name="shared_outdated">Обновите T3 Code, чтобы видеть гостевые ссылки: %1$s</string>
+    <string name="shared_denied">Этому телефону нельзя просматривать беседы на: %1$s</string>
+    <string name="shared_untitled">Беседа без названия</string>
+    <string name="shared_unused">Гостевая ссылка ещё не использована</string>
+    <string name="shared_guest">%1$s — гость</string>
+    <string name="shared_open">Открыть беседу</string>
+    <string name="shared_stop">Прекратить общий доступ</string>
+    <string name="shared_stop_ask">Прекратить общий доступ?</string>
+    <string name="shared_stop_detail">«%1$s» на %2$s\n\nГость потеряет доступ, а ссылка перестанет работать.</string>
+    <string name="shared_stopping">Прекращение доступа…</string>
+    <string name="shared_stopped">Общий доступ прекращён</string>
+    <string name="shared_changed">Ссылка или права этого телефона изменились, поэтому доступ не прекращён. Проверьте список и повторите попытку.</string>
+    <string name="shared_unconfirmed">Не удалось подтвердить прекращение общего доступа к «%1$s» на %2$s. Перед повтором проверьте список.</string>
+    <string name="shared_read_only">Этому телефону нельзя прекращать общий доступ на этом компьютере.</string>
+    <string name="linked_details">Подробнее: %1$s</string>
+    <string name="linked_unread">Не удалось загрузить привязанные компьютеры</string>
+    <string name="linked_forget">Забыть</string>
+    <string name="linked_forget_ask">Забыть %1$s?</string>
+    <string name="linked_forget_detail">Агенты на %1$s больше не смогут работать на %2$s. Собственные подключения этого телефона не изменятся.</string>
+    <string name="linked_forgetting">Удаление привязки…</string>
+    <string name="linked_forgotten">Привязка к %1$s удалена</string>
+    <string name="linked_forgotten_here">%1$s: завершение сеанса там не подтверждено. Чтобы завершить его, откройте «Общий доступ» для %1$s и выйдите на устройстве, название которого начинается с «T3 Code ·».</string>
+    <string name="linked_forget_changed">Привязка или права этого телефона изменились, поэтому ничего не удалено. Проверьте список и повторите попытку.</string>
+    <string name="linked_forget_gone">Этой привязки уже не было.</string>
+    <string name="linked_forget_unconfirmed">Не удалось подтвердить удаление привязки к %1$s. Перед повтором проверьте список.</string>
+</resources>

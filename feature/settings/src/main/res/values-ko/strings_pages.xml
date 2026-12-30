@@ -84,7 +84,7 @@
     <string name="settings_shorten">긴 스레드를 미리 줄이기</string>
     <string name="settings_task_checkout_detail">프로젝트 자체의 파일에 변경 사항이 나타납니다.</string>
     <string name="settings_task_folder_detail">이미 있는 워크트리처럼 직접 지정한 폴더입니다.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,토큰,로그인,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,토큰,로그인,git,계정,재정의,저장소,소유자</string>
     <string name="settings_terms_trackers">linear,jira,issues,이슈,티켓</string>
     <string name="settings_terms_limits">사용량 막대,사용됨,남음,퍼센트</string>
     <plurals name="settings_connected">

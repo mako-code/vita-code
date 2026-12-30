@@ -72,7 +72,7 @@ fun planSettings(targets: List<SettingsTarget>, patch: JsonObject): List<Setting
     if (projects.isEmpty() || patch.keys.any { it !in ProjectSettingKeys }) return direct
     return direct + projects.byComputer { target ->
         val next = target.overrides.toMutableMap()
-        patch.forEach { (key, value) -> if (value is JsonNull && key !in NullableKeys) next -= key else next[key] = value }
+        patch.forEach { (key, value) -> if (value is JsonNull && key !in NullableKeys) next -= key else next[key] = if (key == WritingStyleKey) styleAfter(target.effective[key], value) else value }
         JsonObject(next)
     }
 }
@@ -91,8 +91,11 @@ private fun List<SettingsTarget>.byComputer(entry: (SettingsTarget) -> JsonEleme
 /** [settings] as they will be once the server has taken [patch]. */
 fun applySettings(settings: JsonObject, patch: JsonObject): JsonObject = JsonObject(
     settings + patch.mapValues { (key, value) ->
+        if (key == WorktreeCleanup) return@mapValues cleanupAfter(settings, value)
+        if (key == WritingStyleKey) return@mapValues styleAfter(settings[key], value)
         val old = settings[key].obj()
-        if (value is JsonObject && old != null) {
+        // A model is chosen as one. Options of the last one must not stay with the next.
+        if (value is JsonObject && old != null && !key.endsWith("ModelSelection")) {
             JsonObject((old + value).filterValues { key != ProjectOverrides || it !is JsonNull })
         } else {
             value

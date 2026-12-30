@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="worktrees_page">Worktrees</string>
+    <string name="worktrees_about">Where they go and when they are deleted</string>
+    <string name="worktrees_terms">worktree location,folder,directory,path,cleanup,clean up,delete worktrees,storage,disk space,merged,inactive,settled,uncommitted changes</string>
+    <string name="worktrees_location">New worktrees</string>
+    <string name="worktrees_folder">Location</string>
+    <string name="worktrees_folder_hint">A full path on the computer, such as ~/worktrees. Leave it empty for T3’s own folder. Existing worktrees are not moved, and cleanup still covers them.</string>
+    <string name="worktrees_outdated">Needs an update</string>
+    <string name="worktrees_outdated_detail">Not available with the T3 Code version on %1$s.</string>
+    <string name="worktrees_delete">Delete worktrees</string>
+    <string name="worktrees_now">What applies now</string>
+    <string name="worktrees_never">No worktrees are deleted automatically.</string>
+    <string name="worktrees_rules">Cleanup rules</string>
+    <string name="worktrees_inherit_detail">Uses the rules of the computer.</string>
+    <string name="worktrees_off_detail">Never deletes this project’s worktrees automatically.</string>
+    <string name="worktrees_custom">Custom</string>
+    <string name="worktrees_custom_detail">Gives this project its own rules, starting with those in effect.</string>
+    <string name="worktrees_on_delete">With deleted threads</string>
+    <string name="worktrees_on_merge">After merging</string>
+    <string name="worktrees_unchanged">Without changes</string>
+    <string name="worktrees_inactive">Thread inactive</string>
+    <string name="worktrees_settled">Thread settled</string>
+    <string name="worktrees_right_away">Right away</string>
+    <string name="worktrees_other">Other…</string>
+    <string name="worktrees_days">Days before deleting</string>
+    <string name="worktrees_days_range">Enter a whole number from %1$s to %2$s.</string>
+    <string name="worktrees_keep">Keep if it has</string>
+    <string name="worktrees_keep_any">Any local files</string>
+    <string name="worktrees_keep_any_detail">Includes ignored files, except node_modules.</string>
+    <string name="worktrees_keep_uncommitted">Uncommitted changes</string>
+    <string name="worktrees_keep_uncommitted_detail">Keeps edits and untracked files. Deletes ignored files, including .env.</string>
+    <string name="worktrees_keep_tracked">Edited tracked files</string>
+    <string name="worktrees_keep_tracked_detail">Deletes untracked and ignored files, including .env.</string>
+    <string name="worktrees_kept">Branches and thread history are kept.</string>
+    <string name="worktrees_line">%1$s: %2$s</string>
+    <string name="worktrees_confirm">Delete worktrees automatically?</string>
+    <string name="worktrees_confirm_yes">Apply rules</string>
+    <string name="worktrees_all_projects">Applies to every project there that uses the computer’s rules.</string>
+    <plurals name="worktrees_apart">
+        <item quantity="one">%1$d project has its own rules and is not affected.</item>
+        <item quantity="other">%1$d projects have their own rules and are not affected.</item>
+    </plurals>
+    <string name="worktrees_warning">Matching worktree folders are deleted without asking again, including ones you already have. This can’t be undone. Branches and thread history are kept.</string>
+    <string name="worktrees_unknown_keep">Vita Code can’t tell which files this rule protects.</string>
+</resources>

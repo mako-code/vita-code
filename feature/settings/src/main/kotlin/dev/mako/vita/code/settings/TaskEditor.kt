@@ -624,8 +624,15 @@ private fun ThreadPicker(machine: Machine, projectId: String, chosen: String?, m
     }
 }
 
+/** Something else to choose where a model is asked for, such as none. */
+internal class ModelExtra(val name: String, val detail: String? = null, val chosen: Boolean = false, val onPick: () -> Unit)
+
+/** Chooses a model and then its options. [extras] stand above the models. */
 @Composable
-private fun TaskModelSheet(catalog: ModelCatalog, first: ModelSelection?, onPick: (ModelSelection) -> Unit, close: () -> Unit) {
+internal fun TaskModelSheet(
+    catalog: ModelCatalog, first: ModelSelection?, onPick: (ModelSelection) -> Unit, close: () -> Unit,
+    title: String = stringResource(R.string.settings_model), extras: List<ModelExtra> = emptyList(),
+) {
     var selection by remember { mutableStateOf(first) }
     var query by remember { mutableStateOf("") }
     var choosing by remember { mutableStateOf(first == null || catalog.model(first) == null) }
@@ -634,11 +641,15 @@ private fun TaskModelSheet(catalog: ModelCatalog, first: ModelSelection?, onPick
         selection = next
         onPick(next)
     }
-    SettingSheet(stringResource(R.string.settings_model)) {
+    SettingSheet(title) {
         if (choosing) {
             TextBox(query, { query = it }, stringResource(R.string.settings_find), Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp), leading = Icons.Search)
             val found = remember(query, catalog) { if (query.isBlank()) catalog.usable else searchModels(catalog.usable, query) }
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false)) {
+                if (query.isBlank()) items(extras.size, key = { "extra $it" }) { index ->
+                    val extra = extras[index]
+                    ChoiceRow(extra.name, extra.chosen, extra.detail) { close(); extra.onPick() }
+                }
                 items(found.size, key = { found[it].key }) { index ->
                     val one: CatalogModel = found[index]
                     ChoiceRow(one.name, catalog.model(selection)?.key == one.key, names[one.instanceId]) {

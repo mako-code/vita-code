@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accounts_use">Używaj tego hosta</string>
+    <string name="accounts_default">Konto domyślne</string>
+    <string name="accounts_active">Aktywne konto %1$s</string>
+    <string name="accounts_active_as">Aktywne konto %1$s (%2$s)</string>
+    <string name="accounts_use_active">Użyj aktywnego konta</string>
+    <string name="accounts_stale">Wybrane konto jest wylogowane, więc używane jest aktywne konto %1$s.</string>
+    <string name="accounts_variable">Zmienna %1$s jest ustawiona na komputerze i zastępuje ten wybór.</string>
+    <string name="accounts_broken">Nie można użyć</string>
+    <string name="accounts_broken_detail">%1$s zgłasza, że to logowanie jest nieprawidłowe.</string>
+    <string name="accounts_scan">Skanuj ponownie</string>
+    <string name="accounts_scan_detail">Najpierw uruchom %1$s na %2$s.</string>
+    <string name="accounts_overrides">Wyjątki</string>
+    <string name="accounts_overrides_on">Wyjątki · %1$s</string>
+    <string name="accounts_overrides_detail">Używaj innego konta dla jednego właściciela lub repozytorium. Repozytorium ma pierwszeństwo przed właścicielem.</string>
+    <string name="accounts_override_add">Dodaj wyjątek</string>
+    <string name="accounts_override_none">Żaden projekt na tym komputerze nie pochodzi z tego hosta.</string>
+    <string name="accounts_override_remove">Usuń wyjątek</string>
+    <string name="accounts_override_stale">Wylogowano. Używane jest konto domyślne.</string>
+    <string name="accounts_owner">Właściciel</string>
+    <string name="accounts_repository">Repozytorium</string>
+    <string name="accounts_token_priority">Zapisany token ma pierwszeństwo przed wybranymi kontami.</string>
+    <string name="accounts_app_priority">Logowanie w aplikacji ma pierwszeństwo przed wybranymi kontami.</string>
+</resources>

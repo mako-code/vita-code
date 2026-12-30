@@ -80,6 +80,7 @@ import dev.mako.vita.protocol.connectedWords
 import dev.mako.vita.protocol.displayName
 import dev.mako.vita.protocol.kind
 import dev.mako.vita.protocol.pairingTarget
+import dev.mako.vita.protocol.str
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -134,7 +135,7 @@ private fun EnvironmentPage(connection: EnvironmentConnection, onBack: () -> Uni
         }
     }
     ComputerPage(
-        saved.label, link, route, route?.let { delays[it.id] }, ComputerShape.of(descriptor?.platform?.machine), onBack,
+        saved.label, link, route, route?.let { delays[it.id] }, ComputerShape.of(machine.settings["environmentIcon"].str() ?: descriptor?.platform?.machine), onBack,
         onAdd = { navigator.open(Route.Pair(addTo = connection.id)) },
     ) {
         item(key = "state", contentType = "state") {
@@ -143,6 +144,7 @@ private fun EnvironmentPage(connection: EnvironmentConnection, onBack: () -> Uni
                 LocalNetworkNotice(connection)
             }
         }
+        item(key = "identity", contentType = "rows") { ComputerIdentity(machine, saved.routes, route?.id) }
         item(key = "health", contentType = "health") { HealthPart(connection, health) }
         item(key = "routes", contentType = "routes") { Routes(connection, delays) }
         item(key = "use", contentType = "rows") {

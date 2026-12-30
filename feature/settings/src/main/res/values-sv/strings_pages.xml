@@ -84,7 +84,7 @@
     <string name="settings_shorten">Korta långa trådar i förväg</string>
     <string name="settings_task_checkout_detail">Ändringar syns i projektets egna filer.</string>
     <string name="settings_task_folder_detail">En mapp du anger, till exempel en worktree du redan har.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,logga in,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,logga in,git,konto,undantag,arkiv,ägare</string>
     <string name="settings_terms_trackers">linear,jira,issues,ärenden</string>
     <string name="settings_terms_limits">användningsstaplar,använt,kvar,procent</string>
     <plurals name="settings_connected">

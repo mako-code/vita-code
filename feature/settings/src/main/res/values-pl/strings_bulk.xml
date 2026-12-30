@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bulk_title">Zaktualizuj T3 Code na wszystkich komputerach</string>
+    <string name="bulk_progress">Zakończono %1$d z %2$d</string>
+    <string name="bulk_none">Nie ma teraz nic do zaktualizowania.</string>
+    <string name="bulk_left_out">Nieuwzględnione</string>
+    <plurals name="bulk_start">
+        <item quantity="one">Zaktualizuj %1$d komputer</item>
+        <item quantity="few">Zaktualizuj %1$d komputery</item>
+        <item quantity="many">Zaktualizuj %1$d komputerów</item>
+        <item quantity="other">Zaktualizuj %1$d komputera</item>
+    </plurals>
+    <plurals name="bulk_ask">
+        <item quantity="one">Zaktualizować T3 Code na %1$d komputerze?</item>
+        <item quantity="few">Zaktualizować T3 Code na %1$d komputerach?</item>
+        <item quantity="many">Zaktualizować T3 Code na %1$d komputerach?</item>
+        <item quantity="other">Zaktualizować T3 Code na %1$d komputerach?</item>
+    </plurals>
+    <string name="bulk_ask_detail">T3 Code uruchomi się ponownie na %1$s, co może przerwać działające wątki.</string>
+    <string name="bulk_goes_on">Możesz zamknąć ten panel. Nie zamykaj aplikacji, dopóki aktualizacje się nie zakończą.</string>
+    <plurals name="bulk_updated">
+        <item quantity="one">Zaktualizowano %1$d komputer.</item>
+        <item quantity="few">Zaktualizowano %1$d komputery.</item>
+        <item quantity="many">Zaktualizowano %1$d komputerów.</item>
+        <item quantity="other">Zaktualizowano %1$d komputera.</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">Nie zaktualizowano %1$d komputera.</item>
+        <item quantity="few">Nie zaktualizowano %1$d komputerów.</item>
+        <item quantity="many">Nie zaktualizowano %1$d komputerów.</item>
+        <item quantity="other">Nie zaktualizowano %1$d komputera.</item>
+    </plurals>
+    <string name="bulk_skipped">Pominięto</string>
+    <string name="bulk_away">Brak połączenia.</string>
+    <string name="bulk_loading">Jego wersja nie jest jeszcze znana.</string>
+    <string name="bulk_too_old">Zbyt stara wersja dla tej aplikacji. Zaktualizuj ją na stronie tego komputera.</string>
+    <string name="bulk_unsure">Nie potwierdzono jeszcze, co ten telefon może tam robić.</string>
+    <string name="bulk_busy">Aktualizacja już trwa.</string>
+    <string name="bulk_stable_only">%1$s zezwala tylko na wersje stabilne.</string>
+    <string name="bulk_refused">Ten komputer odrzuca tę wersję.</string>
+    <string name="bulk_changed">Ten komputer został usunięty lub sparowany ponownie.</string>
+    <string name="bulk_desktop_restart">Aplikacja komputerowa zamknie się i otworzy ponownie na %1$s.</string>
+</resources>

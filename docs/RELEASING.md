@@ -45,6 +45,8 @@ python3 tools/check-apk-size.py
 python3 tools/test-apk-size.py
 ```
 
+The APK size check allows 2% growth per variant over the signed 0.23.1 release. Its baseline moved from 0.17.0 after comparing the contents of both 0.23.1 and the first 0.24.0 build. The new settings screens added 136,172 bytes of DEX and 129,248 bytes of Android resources, including ten translations. No native libraries or fonts were added. When reviewing future growth, compare the breakdown from the same build command for each revision and verify the sizes of the published APKs against their checksums before changing the baseline.
+
 The Gradle release configuration uses the local debug signer for testing. **Never distribute these APKs directly.** Use the established release keystore outside the checkout. Set `KEYSTORE` to its absolute path and `KEY_ALIAS` to its alias. Set `SIGNER_SHA256` to the trusted certificate digest from a previously installed release, in lowercase hex without separators. Keep it with the offline release records. Let the signing tool prompt for passwords.
 
 ```bash

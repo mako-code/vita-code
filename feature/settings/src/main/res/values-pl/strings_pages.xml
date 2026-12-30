@@ -84,7 +84,7 @@
     <string name="settings_shorten">Skracaj długie wątki z wyprzedzeniem</string>
     <string name="settings_task_checkout_detail">Zmiany pojawiają się w plikach samego projektu.</string>
     <string name="settings_task_folder_detail">Wskazany folder, na przykład worktree, który już masz.</string>
-    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,zaloguj,git</string>
+    <string name="settings_terms_hosts">github,gitlab,bitbucket,codeberg,token,zaloguj,git,konto,wyjątek,repozytorium,właściciel</string>
     <string name="settings_terms_trackers">linear,jira,issues,zgłoszenia</string>
     <string name="settings_terms_limits">paski użycia,użyto,pozostało,procent</string>
     <plurals name="settings_connected">

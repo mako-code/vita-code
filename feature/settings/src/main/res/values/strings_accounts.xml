@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A switch for one address of a code host, such as github.com -->
+    <string name="accounts_use">Use this host</string>
+    <!-- The account used wherever no override applies -->
+    <string name="accounts_default">Default account</string>
+    <!-- %1$s is a command, such as gh. The account that command uses by itself -->
+    <string name="accounts_active">Active %1$s account</string>
+    <!-- %1$s is a command, such as gh. %2$s is the name of the account -->
+    <string name="accounts_active_as">Active %1$s account (%2$s)</string>
+    <!-- A button that gives up a chosen account that is signed out -->
+    <string name="accounts_use_active">Use the active account</string>
+    <!-- %1$s is a command, such as gh -->
+    <string name="accounts_stale">The chosen account is signed out, so the active %1$s account is used.</string>
+    <!-- %1$s is the name of a variable, such as GH_TOKEN -->
+    <string name="accounts_variable">%1$s is set on the computer and overrides this choice.</string>
+    <!-- Beside the name of an account -->
+    <string name="accounts_broken">Can’t be used</string>
+    <!-- %1$s is a command, such as gh -->
+    <string name="accounts_broken_detail">%1$s reports this sign-in as invalid.</string>
+    <!-- Looks again for accounts on the computer -->
+    <string name="accounts_scan">Scan again</string>
+    <!-- %1$s is a whole command to type, such as gh auth login. %2$s is the name of a computer -->
+    <string name="accounts_scan_detail">Run %1$s on %2$s first.</string>
+    <!-- Owners and repositories that use another account -->
+    <string name="accounts_overrides">Overrides</string>
+    <!-- %1$s is an address, such as github.com -->
+    <string name="accounts_overrides_on">Overrides · %1$s</string>
+    <string name="accounts_overrides_detail">Use another account for one owner or repository. A repository goes before its owner.</string>
+    <string name="accounts_override_add">Add override</string>
+    <string name="accounts_override_none">No project on this computer comes from this host.</string>
+    <string name="accounts_override_remove">Remove override</string>
+    <!-- Below an override whose account is signed out -->
+    <string name="accounts_override_stale">Signed out. Uses the default.</string>
+    <!-- Whoever a repository belongs to: a person or an organization -->
+    <string name="accounts_owner">Owner</string>
+    <string name="accounts_repository">Repository</string>
+    <string name="accounts_token_priority">The saved token takes priority over these account choices.</string>
+    <string name="accounts_app_priority">The app sign-in takes priority over these account choices.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="computer_name">Computer name</string>
+    <string name="computer_name_hint">This name appears on all devices. Clear it to use the computer’s own name.</string>
+    <string name="computer_icon">Computer icon</string>
+    <string name="computer_server">Server</string>
+    <string name="computer_cloud">Cloud VM</string>
+    <string name="computer_desktop">Desktop</string>
+    <string name="computer_laptop">Laptop</string>
+    <string name="computer_mini">Mini PC</string>
+    <string name="computer_workstation">Workstation</string>
+    <string name="computer_mcp">MCP address</string>
+    <string name="computer_read_only">This phone can’t change settings on this computer.</string>
+    <string name="computer_save_failed">Couldn’t save changes on %1$s.</string>
+</resources>

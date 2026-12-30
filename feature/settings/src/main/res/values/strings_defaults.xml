@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_default_model">Default model</string>
+    <string name="settings_default_model_detail">New threads start with it.</string>
+    <string name="settings_default_fallback">Fallback model</string>
+    <string name="settings_default_fallback_detail">Steps in when the default model’s account has used up its limit.</string>
+    <string name="settings_default_titles_group">Thread titles</string>
+    <string name="settings_default_text">Text model</string>
+    <string name="settings_default_text_detail">Writes thread titles and other short texts.</string>
+    <string name="settings_default_titles">Title instructions</string>
+    <string name="settings_default_titles_hint">Added to the prompt for new and regenerated thread titles.</string>
+    <string name="settings_default_inherit">Same as the computer</string>
+    <string name="settings_default_kept">Not available on %1$s. The choice there stays as it was.</string>
+    <string name="settings_default_base">Base folder for projects</string>
+    <string name="settings_default_base_hint">Adding a project starts in this folder. Leave it empty for ~/.</string>
+    <string name="settings_settle_keep">Keep threads with an open pull request</string>
+    <string name="settings_settle_keep_detail">Until it is merged or closed.</string>
+</resources>

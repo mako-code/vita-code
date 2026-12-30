@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_group">Коммиты и пул-реквесты</string>
+    <string name="writing_style">Стиль текста</string>
+    <string name="writing_style_project">Как в проекте</string>
+    <string name="writing_style_project_detail">Сообщения коммитов и пул-реквесты пишутся так же, как уже принято в проекте.</string>
+    <string name="writing_style_conventional">Conventional Commits</string>
+    <string name="writing_style_conventional_detail">Префиксы вроде feat: и fix:, короткие заголовки и описания.</string>
+    <string name="writing_style_custom">По вашим инструкциям</string>
+    <string name="writing_style_custom_detail">Сообщения коммитов и пул-реквесты пишутся так, как вы укажете.</string>
+    <string name="writing_instructions">Инструкции для текста</string>
+    <string name="writing_instructions_hint">Например: Заголовки коммитов короче 60 символов.</string>
+    <string name="writing_instructions_mixed">Сейчас стили различаются. Введённый здесь текст будет использоваться везде, что указано выше.</string>
+    <string name="writing_templates">Использовать шаблоны пул-реквестов</string>
+    <string name="writing_templates_detail">Описания следуют шаблону репозитория, если он есть.</string>
+    <string name="writing_model">Модель для коммитов и PR</string>
+    <string name="writing_model_detail">Пишет сообщения коммитов и пул-реквесты.</string>
+    <string name="writing_model_unset">Как текстовая модель</string>
+    <string name="writing_guides_group">Гиды по ревью</string>
+    <string name="writing_guides">Предлагать гиды по ревью</string>
+    <string name="writing_guides_detail">Агент объясняет пул-реквест и указывает, на что обратить внимание.</string>
+    <string name="writing_guide_model">Модель для гида</string>
+    <string name="writing_guide_model_detail">Читает код и пишет гид.</string>
+    <string name="writing_guide_model_unset">Как модель для коммитов и PR</string>
+    <string name="writing_guide_instructions">Инструкции для гида</string>
+    <string name="writing_guide_instructions_hint">Например: Пропускай файлы тестов, если они не меняют поведение.</string>
+    <string name="writing_merge">Способ слияния</string>
+    <string name="writing_merge_last">Последний использованный</string>
+    <string name="writing_merge_last_detail">Тот, что вы в последний раз выбрали на этом телефоне.</string>
+</resources>
