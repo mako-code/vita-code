@@ -139,6 +139,7 @@ import dev.mako.vita.protocol.review.folded
 import dev.mako.vita.protocol.review.listClaim
 import dev.mako.vita.protocol.review.mergeIssues
 import dev.mako.vita.protocol.review.repositoriesOf
+import dev.mako.vita.protocol.review.unhosted
 import dev.mako.vita.protocol.review.repositoryKey
 import dev.mako.vita.protocol.review.sourceState
 import dev.mako.vita.protocol.review.steady
@@ -209,6 +210,9 @@ internal class IssueListModel(private val scope: CoroutineScope, /** Every repos
         repositoriesOf(projects.values.flatMap { all -> all.values.filter { it.archivedAt == null } }, seen.toList() + choice.named)
     }
     val signedIn: Set<String> by derivedStateOf { live.flatMapTo(HashSet()) { (_, held) -> held.head.viewers.values.map { it.lowercase() } } }
+
+    /** No project has a repository on a host, and no tracker of its own either. */
+    val unhosted: Boolean by derivedStateOf { unhosted(projects.values.flatMap { it.values }) && live.all { (_, held) -> held.places().isEmpty() } }
 
     /** Repositories are left out, and none is left. */
     val nothingChosen: Boolean by derivedStateOf { !choice.everything && rows.isEmpty() && repositories.isNotEmpty() && repositories.none { choice.shows(it.key) } }
@@ -499,6 +503,9 @@ fun IssuesPane(padding: PaddingValues) {
                 rows.isEmpty() -> item(key = "empty") {
                     val filtered = filters != IssueFilters() || typed.isNotBlank()
                     val known = connected.any { it } && !model.failed && model.claim != ListClaim.Unsure
+                    // What is missing stands above already. Whether something is open there, nobody knows.
+                    if (known && !filtered && model.unreadable.isNotEmpty() && model.scopes.isEmpty()) return@item QuietAction(say(R.string.review_open_settings), Modifier.padding(start = 12.dp)) { navigator.open(Route.Settings("code-hosts", serving.firstOrNull()?.id)) }
+                    if (known && !filtered && model.unhosted) return@item Empty(say(R.string.review_no_remote), say(R.string.review_no_remote_issues))
                     if (known) return@item if (filtered) Empty(say(R.string.review_nothing_matches), say(R.string.review_issues_filtered), action = say(R.string.review_reset_filters)) { change(IssueFilters()); typed = "" } else Empty(say(R.string.review_nothing_open), say(R.string.review_issues_empty))
                     val (message, action) = when {
                         serving.isEmpty() && all.isNullOrEmpty() -> say(R.string.review_issues_no_computer) to R.string.review_add_computer

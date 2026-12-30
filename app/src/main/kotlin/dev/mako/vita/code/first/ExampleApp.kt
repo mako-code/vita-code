@@ -177,7 +177,7 @@ private fun Leads(tour: Tour, workspace: Workspace, computer: ExampleComputer, g
         workspace.sheets.leave()
         workspace.main.foldPlaces()
         workspace.main.foldCard()
-        if (spot == TourSpot.Polish || spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Model) {
+        if (spot == TourSpot.Polish || spot == TourSpot.Send || spot == TourSpot.Push || spot == TourSpot.Tools || spot == TourSpot.Model) {
             graph.drafts.awaitLoaded()
             val draft = graph.drafts.open(Drafts.thread(ExampleWorld.Id, ExampleComputer.DraftChat))
             if ((spot == TourSpot.Polish || spot == TourSpot.Send) && draft.blank) draft.setText(computer.roughWords)

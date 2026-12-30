@@ -2,11 +2,10 @@ package dev.mako.vita.code.connect
 
 import android.content.res.Resources
 import dev.mako.vita.code.data.pref
-import dev.mako.vita.code.data.ThreadAlerts
+import dev.mako.vita.code.data.AlertChoice
 import dev.mako.vita.protocol.BackgroundTask
 import dev.mako.vita.protocol.ChildRequest
 import dev.mako.vita.protocol.PendingRequest
-import dev.mako.vita.protocol.threadKey
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadShell
 import dev.mako.vita.protocol.subagentAsk
@@ -112,10 +111,13 @@ data class Alert(
     val requestThreadId: String = threadId,
     /** Tells one question from the next, also where a task asks and there is no request to answer. */
     val asks: String? = requestId,
+    val projectId: String? = null,
 ) {
     /** Push wakes the same watcher. A child's question belongs to the thread shown in the alert. */
-    fun allowed(settings: Map<String, ThreadAlerts>) =
-        settings[threadKey(environmentId, threadId)]?.allows(phase.needsUser) != false
+    fun allowed(choice: AlertChoice) = choice.of(environmentId, threadId, projectId).allows(phase.needsUser)
+
+    /** Where Android keeps the sound of it. Finished work can be quieter than what waits for the user. */
+    val channel: String get() = if (phase == Phase.Completed) FinishedChannel else AlertChannel
 }
 
 sealed interface AlertChange {
@@ -244,7 +246,7 @@ class AlertRules(shown: List<String> = emptyList(), untold: List<String> = empty
                 while (untoldIds.size > RememberedIds) untoldIds.remove(untoldIds.first())
             }
             changes += AlertChange.Post(
-                Alert(id, environmentId, thread.id, phase, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), at, request?.id, holder.id, ask?.id),
+                Alert(id, environmentId, thread.id, phase, thread.title, shell.projects[thread.projectId]?.title.orEmpty(), at, request?.id, holder.id, ask?.id, thread.projectId),
             )
         }
         // What was answered or read since needs no telling any more.

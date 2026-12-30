@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import java.time.ZoneId
 import dev.mako.vita.code.ui.NumberDial
 import androidx.compose.runtime.rememberUpdatedState

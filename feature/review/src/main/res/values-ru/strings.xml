@@ -833,4 +833,14 @@
         <item quantity="many">%1$s комментариев относятся к строкам, которые с тех пор изменились.</item>
         <item quantity="other">%1$s комментария относятся к строкам, которые с тех пор изменились.</item>
     </plurals>
+    <string name="review_no_remote">Репозиторий не подключён</string>
+    <string name="review_no_remote_pulls">Ни у одного из ваших проектов нет удалённого репозитория, например на GitHub. Добавьте его в папку Git проекта, и его пул-реквесты появятся здесь.</string>
+    <string name="review_no_remote_issues">Ни у одного из ваших проектов нет удалённого репозитория, например на GitHub. Добавьте его в папку Git проекта, и его issues появятся здесь.</string>
+    <string name="review_search_names">Имена</string>
+    <string name="review_search_contents">Содержимое</string>
+    <string name="review_no_file_contains">Ни один файл этого не содержит.</string>
+    <string name="review_undone">Отменено: %1$s</string>
+    <string name="review_put_back">Вернуть</string>
+    <string name="review_undo_moved">Эти строки с тех пор изменились, поэтому ничего не отменено.</string>
+    <string name="review_undo_request">Отмени изменения в %1$s (%2$s). Сохрани более поздние правки, а остальные файлы не трогай.</string>
 </resources>

@@ -2,7 +2,6 @@
 <resources>
     <!-- The first page anyone sees. -->
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">An alternative Android client for T3 Code.\nStart tasks, review code changes and approve commands.</string>
     <string name="first_connect">Connect a computer</string>
     <string name="first_look">Try a sample workspace</string>
     <!-- A computer was connected for the first time. Its name. -->
@@ -65,4 +64,7 @@
     <string name="first_notice_approval">A command needs approval</string>
     <string name="first_notices_failures">Notify me only about failures</string>
     <string name="first_finish">Go to Home</string>
+    <string name="first_personalize">Personalize the app</string>
+    <string name="first_get_server">Get T3 Code</string>
+    <string name="first_welcome_about">An alternative Android client for T3 Code, the app that runs coding agents on your computer.\nStart tasks, review code changes and approve commands.</string>
 </resources>

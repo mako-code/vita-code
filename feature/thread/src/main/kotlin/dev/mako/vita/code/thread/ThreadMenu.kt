@@ -102,6 +102,7 @@ internal fun ThreadHost.threadMenu(
             switchMenu(graph.chatChoices.value, current, graph.tiles.look.show == TileShow.Nothing) { navigator.replace(it) }.groups
         } else null,
         if (hasAgents) Act(say(R.string.thread_agents_2), agentCount, Icons.Agents) { openAgents() } else null,
+        localPagesAct(),
         picturesAct(),
         requestMap?.takeIf { it.available }?.let { map ->
             Act(say(R.string.thread_requests_map), icon = Icons.List) { map.open() }
@@ -110,6 +111,7 @@ internal fun ThreadHost.threadMenu(
             Act(say(R.string.thread_return_reading), icon = Icons.FirstThread) { map.restore() }
         },
         bookmarksAct(),
+        costPanel(),
         compareAct(shell),
     )
     val changes = if (folder != null && project?.isScratch != true && git?.isRepository != false) gitPage(GitTarget(connection, folder, threadId, shell.projectId, shell.title), git) else null

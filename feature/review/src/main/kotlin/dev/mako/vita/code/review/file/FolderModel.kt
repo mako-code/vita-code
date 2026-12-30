@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Spare
 import dev.mako.vita.code.review.ask
+import dev.mako.vita.protocol.review.ContentMatches
 import dev.mako.vita.protocol.review.FileText
 import dev.mako.vita.protocol.review.FolderEntry
 import dev.mako.vita.protocol.review.FolderListing
@@ -55,6 +56,15 @@ class FolderModel(val environmentId: String, val cwd: String) {
     var query by mutableStateOf("")
     var found by mutableStateOf<FolderListing?>(null)
         private set
+
+    /** The words are looked for in the files and not in their names. */
+    var inside by mutableStateOf(false)
+    var hits by mutableStateOf<ContentMatches?>(null)
+        private set
+    private var hitsFor by mutableStateOf("")
+
+    /** Spaces at the ends count here, since they do in a file. */
+    val hitsAnswered: Boolean get() = hits != null && hitsFor == query
 
     /** The words that [found] answers. */
     private var foundFor by mutableStateOf("")
@@ -123,8 +133,22 @@ class FolderModel(val environmentId: String, val cwd: String) {
 
     suspend fun search(connection: EnvironmentConnection) {
         val text = query.trim()
-        if (text.isEmpty()) { found = null; searchError = null; return }
+        if (text.isEmpty()) { found = null; hits = null; searchError = null; return }
+        val exact = query
         try {
+            if (inside) {
+                hits = connection.ask("projects.searchContents", buildJsonObject {
+                    put("cwd", cwd)
+                    put("query", exact.take(256))
+                    put("limit", 200)
+                    put("caseSensitive", false)
+                    put("wholeWord", false)
+                    put("useRegex", false)
+                }, ContentMatches.serializer())
+                hitsFor = exact
+                searchError = null
+                return
+            }
             val answer = connection.ask("projects.searchEntries", buildJsonObject { put("cwd", cwd); put("query", text.take(256)); put("limit", 200) }, FolderListing.serializer())
             found = answer
             foundFor = text

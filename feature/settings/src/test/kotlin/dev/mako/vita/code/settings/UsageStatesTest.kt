@@ -1,5 +1,8 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes

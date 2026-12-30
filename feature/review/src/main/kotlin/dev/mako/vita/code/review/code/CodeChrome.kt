@@ -1,5 +1,6 @@
 package dev.mako.vita.code.review.code
 
+import dev.mako.vita.protocol.review.DiffFile
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,7 @@ import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.menu.Copying
 import dev.mako.vita.code.ui.menu.FileActs
+import dev.mako.vita.code.ui.menu.FileUndoing
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.LocalOrigin
 import dev.mako.vita.code.ui.menu.Menu
@@ -129,7 +131,7 @@ internal fun WrapButton(on: Boolean, onChange: (Boolean) -> Unit) {
 
 /** Stays at the top while its file is being read. Touching it folds the file. */
 @Composable
-fun FileHead(section: CodeSection, folded: Boolean, done: Boolean, onFold: () -> Unit, /** It was read, and has changed since. */ changed: Boolean = false, onTick: ((Boolean) -> Unit)?) {
+fun FileHead(section: CodeSection, folded: Boolean, done: Boolean, onFold: () -> Unit, /** It was read, and has changed since. */ changed: Boolean = false, undo: ((DiffFile) -> FileUndoing)? = null, onTick: ((Boolean) -> Unit)?) {
     val file = section.file
     val menus = LocalMenus.current
     val origin = rememberOrigin(18.dp, 12.dp)
@@ -141,7 +143,7 @@ fun FileHead(section: CodeSection, folded: Boolean, done: Boolean, onFold: () ->
             menus.open(
                 fileMenu(
                     MenuHead(file.path.substringAfterLast('/'), file.path, aside = { LineCounts(file.additions, file.deletions) }),
-                    FileActs(read = done, onRead = onTick, copies = listOf(Copying.path(file.path) { Links.copy(context, file.path) })),
+                    FileActs(read = done, onRead = onTick, copies = listOf(Copying.path(file.path) { Links.copy(context, file.path) }), undo = undo?.invoke(file)),
                 ),
                 origin,
             )

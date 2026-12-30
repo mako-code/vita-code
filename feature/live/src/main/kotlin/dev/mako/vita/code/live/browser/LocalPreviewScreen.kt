@@ -1,10 +1,5 @@
 package dev.mako.vita.code.live.browser
 
-import dev.mako.vita.code.live.lasting
-import dev.mako.vita.code.live.awayWords
-import dev.mako.vita.code.live.StandstillRow
-import dev.mako.vita.code.live.Standstill
-import dev.mako.vita.code.ui.dock.PageDock
 import android.net.Uri
 import android.text.format.Formatter
 import android.webkit.ValueCallback
@@ -33,6 +28,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -41,33 +37,58 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withStarted
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.allow
 import dev.mako.vita.code.data.media
+import dev.mako.vita.code.data.runsBrowser
 import dev.mako.vita.code.live.Notice
 import dev.mako.vita.code.live.R
+import dev.mako.vita.code.live.Sight
+import dev.mako.vita.code.live.Standstill
+import dev.mako.vita.code.live.StandstillRow
 import dev.mako.vita.code.live.Waiting
+import dev.mako.vita.code.live.awayWords
+import dev.mako.vita.code.live.lasting
 import dev.mako.vita.code.live.offerFile
 import dev.mako.vita.code.live.rememberConnection
 import dev.mako.vita.code.live.rememberTouchExploration
+import dev.mako.vita.code.live.showAgent
+import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.PaneButton
 import dev.mako.vita.code.ui.Route
+import dev.mako.vita.code.ui.dock.PageDock
+import dev.mako.vita.code.ui.menu.Act
+import dev.mako.vita.code.ui.menu.LocalMenus
+import dev.mako.vita.code.ui.menu.Menu
+import dev.mako.vita.code.ui.menu.MenuHead
+import dev.mako.vita.code.ui.menu.menuOrigin
+import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.motion.LocalOnTop
 import dev.mako.vita.code.ui.theme.Vita
+import dev.mako.vita.protocol.PickedElement
+import dev.mako.vita.protocol.RpcException
+import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.allowsPreviewTunnel
 import dev.mako.vita.protocol.hostOf
 import dev.mako.vita.protocol.localPreviewAddress
 import dev.mako.vita.protocol.loopbackAddress
+import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.portOf
+import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.webAddress
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** A page that nobody looks at goes on through the tunnel. It ends after so long, which is time enough to look something up elsewhere. */
 private const val StaysMs = 5 * 60_000L
@@ -86,12 +107,12 @@ fun LocalPreviewScreen(route: Route.LocalPreview) {
     val connection = rememberConnection(route.environmentId)
     Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
         if (connection == null) return@Box Notice(stringResource(R.string.live_preview_unavailable), stringResource(R.string.live_unpaired), action = stringResource(R.string.live_close), onAction = navigator::back)
-        Preview(connection, remember { localPreviewAddress(route.url).orEmpty() })
+        Preview(connection, route.threadId, remember { localPreviewAddress(route.url).orEmpty() })
     }
 }
 
 @Composable
-private fun Preview(connection: EnvironmentConnection, first: String) {
+private fun Preview(connection: EnvironmentConnection, threadId: String?, first: String) {
     val navigator = LocalNavigator.current
     val graph = LocalGraph.current
     val context = LocalContext.current
@@ -175,12 +196,60 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
     // A page that crashed has no view left to reload, so another one takes its place.
     fun reload() { if (shown?.crashed == true) attempt++ else shown?.reload() }
 
+    // Somebody points at a part of the page. It takes no touch of its own until that is over.
+    var pointing by remember(shown) { mutableStateOf<Pointing?>(null) }
+    LaunchedEffect(url, shown?.failure, shown?.crashed) { pointing = null }
+    BackHandler(enabled = pointing != null) { pointing = null }
+    // Errors that were put away stay away until there are more of them.
+    var put by remember(shown, shown?.visit) { mutableIntStateOf(0) }
+    val errors = shown?.errors.orEmpty()
+
+    fun show(element: PickedElement? = null, withErrors: Boolean = false) {
+        val picture = shown?.picture() ?: return navigator.toast(context.getString(R.string.live_show_failed))
+        pointing = null
+        navigator.showAgent(graph, connection, threadId, context.resources, Sight(picture, portOf(url)?.let { "localhost-$it" } ?: "page", url, element, errors, withErrors))
+    }
+
+    fun point(at: Pointing) = shown?.pick(at.x, at.y, at.around) { found ->
+        when {
+            pointing == null -> Unit
+            found != null -> pointing = at.copy(element = found)
+            // Nothing further out is no reason to lose what is chosen.
+            at.around == 0 -> navigator.toast(context.getString(R.string.live_point_none))
+        }
+    } ?: Unit
+
+    val scopes by connection.scopes.collectAsStateWithLifecycle()
+    val descriptor by connection.descriptor.collectAsStateWithLifecycle()
+    var streaming by remember { mutableStateOf(false) }
+    // The computer's own browser can show the page where this phone's web view cannot.
+    fun stream() {
+        if (threadId == null || streaming) return
+        streaming = true
+        scope.launch {
+            try {
+                val tab = connection.call("preview.open", buildJsonObject { put("threadId", threadId); put("url", url); put("runtime", "server"); put("reveal", false) }).obj()?.get("tabId").str()
+                navigator.replace(Route.Browser(connection.id, threadId, tab))
+            } catch (error: IOException) {
+                navigator.toast(context.getString(R.string.live_not_connected_to, name))
+            } catch (error: RpcException) {
+                navigator.toast(error.message ?: context.getString(R.string.live_preview_unavailable))
+            } finally {
+                streaming = false
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(bottom = Resting)) {
             if (shown != null && !shown.crashed) key(shown) { AndroidView({ shown.view }, Modifier.fillMaxSize()) }
+            pointing?.let { now -> PointLayer(now) { x, y -> point(Pointing(x, y)) } }
             val failure = shown?.failure
             when {
-                missing != null -> Cover { Notice(stringResource(R.string.live_no_localhost), stringResource(missing)) }
+                missing != null -> Cover {
+                    val streams = threadId != null && scopes.allow(Scope.PreviewOperate) && remember(descriptor) { connection.runsBrowser() }
+                    Notice(stringResource(R.string.live_no_localhost), stringResource(missing), action = if (streams) stringResource(R.string.live_open_streamed) else null) { stream() }
+                }
                 local && !shared -> Cover { Notice(stringResource(R.string.live_not_shared, name), stringResource(R.string.live_not_shared_detail)) }
                 shown == null -> Waiting(stringResource(R.string.live_opening_page))
                 shown.crashed -> Cover { Notice(stringResource(R.string.live_page_crashed), stringResource(R.string.live_page_crashed_detail), action = stringResource(R.string.live_try_again)) { reload() } }
@@ -203,17 +272,35 @@ private fun Preview(connection: EnvironmentConnection, first: String) {
             }
         }
     }
+    val menus = LocalMenus.current
+    val origin = rememberOrigin(30.dp, 0.dp)
+    val ready = shown != null && !shown.crashed && shown.failure == null && missing == null
     PageDock {
-        Column {
+        Column(Modifier.menuOrigin(origin)) {
             Asked(shown?.ask) { ask -> PageDialog(ask.dialog, canAnswer = true, onAnswer = ask.answer) }
             // Where a notice fills the page, that says it already.
             val away = lasting(link != Link.Online && missing == null && shown != null && shown.failure == null && !shown.crashed)
             val pause = if (!away) null else Standstill(awayWords(link, online, name), portOf(url)?.takeIf { local }?.let { stringResource(R.string.live_port_kept, "$it") }, retries = online && link != Link.Off)
             Asked(pause, scrolls = false) { StandstillRow(it, { reconnect() }) }
+            Asked(pointing, scrolls = false) { PointRow(it, onAround = { point(it.copy(around = it.around + 1)) }, onCancel = { pointing = null }) { element -> show(element) } }
+            Asked(errors.takeIf { ready && pointing == null && it.size > put }, scrolls = false) { ErrorsRow(it.size, onHide = { put = it.size }) { show(withErrors = true) } }
             BrowserBar(
-                url = url, machine = name.takeIf { local }, linked = link == Link.Online, expanded = expanded || away || shown?.failure != null || shown == null || exploring, onExpand = { expanded = true },
+                url = url, machine = name.takeIf { local }, linked = link == Link.Online, expanded = expanded || pointing != null || away || shown?.failure != null || shown == null || exploring, onExpand = { expanded = true },
                 editable = shown != null, canGoBack = shown?.canGoBack == true, onClose = navigator::back,
                 onBack = { shown?.back() }, onReload = { reload() },
+                onShow = if (!ready) null else ({
+                    menus.open(
+                        Menu(
+                            MenuHead(context.getString(R.string.live_show_agent)),
+                            groups = listOf(listOfNotNull(
+                                Act(context.getString(R.string.live_show_picture), icon = Icons.Pictures) { show() },
+                                Act(context.getString(R.string.live_point), icon = Icons.Frame) { pointing = Pointing() },
+                                if (errors.isEmpty()) null else Act(context.resources.getQuantityString(R.plurals.live_page_errors, errors.size, errors.size), icon = Icons.Info) { show(withErrors = true) },
+                            )),
+                        ),
+                        origin,
+                    )
+                }),
                 onSubmit = { typed ->
                     // Another site's address is handed to the phone's browser by the page.
                     val next = webAddress(typed)?.let { loopbackAddress(it) ?: it }

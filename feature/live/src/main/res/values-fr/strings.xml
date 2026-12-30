@@ -218,4 +218,27 @@
     <string name="live_tool_installed_running">Installé %1$s, requis %2$s, en cours %3$s.</string>
     <string name="live_tool_missing">Non installé, requis %1$s.</string>
     <string name="live_tool_missing_running">Non installé, requis %1$s, en cours %2$s.</string>
+    <string name="live_show_agent">Montrer à l’agent</string>
+    <string name="live_show_picture">Image de cette page</string>
+    <string name="live_point">Désigner un élément</string>
+    <string name="live_point_tap">Touchez l’élément voulu</string>
+    <string name="live_point_larger">Sélectionner autour</string>
+    <string name="live_point_use">Utiliser cet élément</string>
+    <string name="live_point_none">Rien ne peut être sélectionné ici. Essayez ailleurs.</string>
+    <plurals name="live_page_errors">
+        <item quantity="one">%1$d erreur de page</item>
+        <item quantity="many">%1$d d’erreurs de page</item>
+        <item quantity="other">%1$d erreurs de page</item>
+    </plurals>
+    <string name="live_errors_include">Inclure les erreurs de page</string>
+    <string name="live_errors_hide">Masquer les erreurs de page</string>
+    <string name="live_show_change">Que faut-il changer ?</string>
+    <string name="live_show_draw">Dessinez sur l’image pour marquer un endroit.</string>
+    <string name="live_show_undo">Annuler la marque</string>
+    <string name="live_show_new_task">Commencer une tâche avec ceci</string>
+    <string name="live_show_failed">Impossible de prendre l’image. Réessayez.</string>
+    <string name="live_show_preview">Image pour l’agent. Dessinez pour marquer un endroit.</string>
+    <string name="live_page_open">Ouvrir la page</string>
+    <string name="live_page_hide">Masquer cette page</string>
+    <string name="live_open_streamed">Ouvrir dans le navigateur diffusé</string>
 </resources>

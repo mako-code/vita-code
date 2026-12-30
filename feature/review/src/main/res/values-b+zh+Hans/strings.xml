@@ -731,4 +731,14 @@
     <plurals name="review_outdated_notes">
         <item quantity="other">%1$s 条评论所针对的行此后已更改。</item>
     </plurals>
+    <string name="review_no_remote">未连接仓库</string>
+    <string name="review_no_remote_pulls">你的项目都没有 GitHub 等远程仓库。为项目的 Git 文件夹添加远程仓库后，其 PR 会显示在这里。</string>
+    <string name="review_no_remote_issues">你的项目都没有 GitHub 等远程仓库。为项目的 Git 文件夹添加远程仓库后，其 issue 会显示在这里。</string>
+    <string name="review_search_names">名称</string>
+    <string name="review_search_contents">内容</string>
+    <string name="review_no_file_contains">没有文件包含该内容。</string>
+    <string name="review_undone">已撤销 %1$s</string>
+    <string name="review_put_back">恢复</string>
+    <string name="review_undo_moved">这些行之后又有改动，因此未撤销任何内容。</string>
+    <string name="review_undo_request">撤销对 %1$s 的更改（%2$s）。保留之后的编辑，其他文件保持不变。</string>
 </resources>

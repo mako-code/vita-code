@@ -7,7 +7,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import dev.mako.vita.code.core.R
 import dev.mako.vita.code.data.DevicePrefs
+import dev.mako.vita.code.data.Pref
 import dev.mako.vita.code.data.ThreadAlerts
+import dev.mako.vita.code.data.alertChoice
 import dev.mako.vita.protocol.threadKey
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
@@ -136,22 +138,29 @@ class ThreadMenu(
     }
 
     private fun alerts(): Entry {
-        val key = threadKey(connection.id, shell.id)
-        val pref = DevicePrefs.threadAlerts
-        val chosen = graph.prefs[pref][key] ?: ThreadAlerts.All
+        val choice = graph.prefs.alertChoice
+        val chosen = choice.of(connection.id, shell.id, shell.projectId)
+        val whole = choice.ofProject(connection.id, shell.projectId)
         fun label(mode: ThreadAlerts) = say(when (mode) {
             ThreadAlerts.All -> R.string.core_thread_alerts_all
             ThreadAlerts.Needed -> R.string.core_thread_alerts_needed
             ThreadAlerts.None -> R.string.core_menu_none
         })
-        return Page(say(R.string.core_thread_alerts), label(chosen), Icons.Bell) {
-            listOf(ThreadAlerts.entries.map { mode ->
-                Act(label(mode), chosen = mode == chosen) {
-                    val before = graph.prefs[pref]
-                    graph.prefs[pref] = if (mode == ThreadAlerts.All) before - key else before + (key to mode)
-                }
-            })
+        fun modes(now: ThreadAlerts, choose: (ThreadAlerts) -> Unit) = ThreadAlerts.entries.map { mode -> Act(label(mode), chosen = mode == now) { choose(mode) } }
+        // One that says the same as its project follows it from then on.
+        val own = modes(chosen) { set(DevicePrefs.threadAlerts, shell.id, it, whole) }
+        val project = project?.takeIf { !it.isScratch }?.let { place ->
+            Page(say(R.string.core_project_alerts), label(whole), Icons.Project, note = say(R.string.core_project_alerts_about, place.title)) {
+                listOf(modes(whole) { set(DevicePrefs.projectAlerts, place.id, it, ThreadAlerts.All) })
+            }
         }
+        return Page(say(R.string.core_thread_alerts), label(chosen), Icons.Bell) { listOfNotNull(own, project?.let { listOf(it) }) }
+    }
+
+    private fun set(pref: Pref<Map<String, ThreadAlerts>>, id: String, mode: ThreadAlerts, usual: ThreadAlerts) {
+        val key = threadKey(connection.id, id)
+        val before = graph.prefs[pref]
+        graph.prefs[pref] = if (mode == usual) before - key else before + (key to mode)
     }
 
     /** The four done most, always in this order. */

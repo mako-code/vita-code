@@ -56,8 +56,6 @@
     <string name="app_missing_add">Ajouter le dépôt</string>
     <string name="app_missing_without">Démarrer sans projet</string>
     <string name="app_cancel">Annuler</string>
-    <string name="app_channel_alerts">Alertes des agents</string>
-    <string name="app_channel_alerts_about">Quand un agent pose une question, termine ou échoue</string>
     <string name="app_channel_activity">Activité en cours</string>
     <string name="app_channel_activity_about">Une seule carte pour tous les agents au travail</string>
     <string name="app_channel_quiet">Maintien de la connexion</string>
@@ -164,4 +162,9 @@
         <item quantity="many">%1$s et %2$d de plus</item>
         <item quantity="other">%1$s et %2$d de plus</item>
     </plurals>
+    <string name="app_channel_alerts">Questions et échecs</string>
+    <string name="app_channel_alerts_about">Quand un agent pose une question ou échoue</string>
+    <string name="app_channel_finished">Tâches terminées</string>
+    <string name="app_channel_finished_about">Quand un agent termine son travail</string>
+    <string name="app_tile_speak">Dicter un fil</string>
 </resources>

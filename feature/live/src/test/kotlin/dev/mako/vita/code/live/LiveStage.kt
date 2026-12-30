@@ -49,6 +49,8 @@ import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.SheetHost
 import dev.mako.vita.code.ui.SheetStack
 import dev.mako.vita.code.ui.dock.DockHost
+import dev.mako.vita.code.ui.menu.MenuHost
+import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.motion.StageHost
 import dev.mako.vita.code.ui.motion.rememberStage
 import dev.mako.vita.code.ui.theme.Vita
@@ -92,6 +94,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
     val toasts = ArrayList<String>()
     var backs = 0
     private val sheets = SheetStack()
+    private val menus = Menus()
 
     // Compose's own clock stops for good when a test leaves a frame behind, so each stage has one of its own.
     private val clock = BroadcastFrameClock()
@@ -104,6 +107,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
 
     override fun open(route: Route, origin: Rect?, originRadius: Float) { opened += route }
     override fun back() { backs++ }
+    override fun replace(route: Route) { opened += route }
     override fun sheet(content: @Composable (close: () -> Unit) -> Unit) = sheets.show(content)
     override fun toast(message: String, action: String?, onAction: () -> Unit) { toasts += message }
 
@@ -119,7 +123,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
                     Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
                         SheetHost(sheets) {
                             val stage = rememberStage<Unit>()
-                            DockHost(stage) { StageHost(stage, root = { page?.invoke() }) { } }
+                            MenuHost(menus) { DockHost(stage) { StageHost(stage, root = { page?.invoke() }) { } } }
                         }
                     }
                 }
@@ -195,6 +199,7 @@ internal class LiveStage(private val mac: StandInMac, private val dark: Boolean 
     }
 
     fun words(): List<String> = nodes().flatMap(::said).filter { it.isNotBlank() }
+    fun placeOf(text: String): Rect = nodes().last { text in said(it) }.boundsInRoot
     fun sees(text: String): Boolean = words().any { text in it }
 
     fun tap(text: String) {

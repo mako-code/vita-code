@@ -763,4 +763,21 @@
     <string name="thread_agent_brief">Instrucciones de la tarea</string>
     <string name="thread_navigate">Navegar</string>
     <string name="thread_manage">Gestionar</string>
+    <string name="thread_local_pages">Páginas en ejecución</string>
+    <string name="thread_local_this_chat">Este chat</string>
+    <string name="thread_local_none">No hay nada en localhost ahora mismo. Inicia un script en el terminal o escribe una dirección.</string>
+    <string name="thread_local_address">Puerto o dirección de localhost</string>
+    <string name="thread_local_wrong">Esa no es una dirección de localhost. Escribe un puerto, como 3000.</string>
+    <string name="thread_local_open">Abrir página</string>
+    <string name="thread_tools">Herramientas del chat</string>
+    <string name="thread_cost">Coste hasta ahora</string>
+    <string name="thread_cost_worth">Valor a precios de API</string>
+    <string name="thread_cost_tokens">Tokens</string>
+    <string name="thread_cost_helpers">De ello, subagentes</string>
+    <string name="thread_cost_about">Es una estimación. Con una suscripción no se te cobra esto.</string>
+    <string name="thread_cost_partly">Al menos esto. Parte del trabajo no tiene un precio conocido.</string>
+    <string name="thread_cost_unknown">Este ordenador no conoce el precio de este trabajo.</string>
+    <string name="thread_cost_none">El agente no ha indicado cuánto usó este hilo.</string>
+    <string name="thread_cost_reading">Sumando…</string>
+    <string name="thread_cost_failed">No se pudo leer el uso de este hilo.</string>
 </resources>

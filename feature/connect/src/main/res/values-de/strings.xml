@@ -165,4 +165,8 @@
     <string name="connect_quiet_about">Hinweise kommen ohne Ton und Vibration</string>
     <string name="connect_quiet_from">Von</string>
     <string name="connect_quiet_to">Bis</string>
+    <string name="connect_sounds">Ton und Vibration</string>
+    <string name="connect_sound_needed">Fragen und Fehlschläge</string>
+    <string name="connect_sound_done">Erledigte Aufgaben</string>
+    <string name="connect_sound_about">Android merkt sich für beides einen eigenen Ton.</string>
 </resources>

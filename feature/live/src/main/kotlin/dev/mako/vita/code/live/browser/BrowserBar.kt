@@ -84,6 +84,8 @@ internal fun BrowserBar(
     onEditing: (Boolean) -> Unit = {},
     machine: String? = null,
     linked: Boolean = true,
+    /** Shows the agent what is on the page. */
+    onShow: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val open = animateFloatAsState(if (expanded) 1f else 0f, Springs.settle(), label = "browser bar")
@@ -99,6 +101,7 @@ internal fun BrowserBar(
             },
             after = {
                 IconButton(Icons.Refresh, stringResource(R.string.live_reload), enabled = editable && expanded, onClick = onReload)
+                if (onShow != null) IconButton(Icons.AddToMessage, stringResource(R.string.live_show_agent), enabled = expanded, onClick = onShow)
                 trailing()
             },
         ) { Address(url, machine, linked, editable && expanded, onSubmit, onEditing, Modifier.fillMaxWidth()) }

@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">Alla</string>
     <string name="core_thread_alerts_needed">Bara när den behöver dig</string>
     <string name="core_thread_muted">Aviseringar av</string>
+    <string name="core_project_alerts">Hela projektet</string>
+    <string name="core_project_alerts_about">För alla chattar i %1$s utan egen inställning</string>
 </resources>

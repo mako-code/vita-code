@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.dollars
 import androidx.compose.ui.semantics.SemanticsActions
 import dev.mako.vita.code.data.BubbleSource
 import dev.mako.vita.code.data.DevicePrefs

@@ -91,7 +91,7 @@ sealed interface Route {
     @Serializable data class Terminal(val environmentId: String, val threadId: String, val terminalId: String? = null) : Route
     @Serializable data class Browser(val environmentId: String, val threadId: String, val tabId: String? = null) : Route
     @Serializable data class WebPdf(val url: String) : Route
-    @Serializable data class LocalPreview(val environmentId: String, val url: String) : Route
+    @Serializable data class LocalPreview(val environmentId: String, val url: String, /** The chat it was opened from. What is seen there can go into its message. */ val threadId: String? = null) : Route
     @Serializable data class Device(val environmentId: String, val threadId: String) : Route
     /** Runs on one computer, or on all of them. Offered only where the computer has workflows turned on. */
     @Serializable data class Workflows(val environmentId: String? = null) : Route

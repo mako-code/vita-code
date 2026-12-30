@@ -17,7 +17,7 @@ import dev.mako.vita.code.data.Outgoing
 import dev.mako.vita.code.data.ProjectGrouping
 import dev.mako.vita.code.data.SavedDraft
 import dev.mako.vita.code.data.SwipeActions
-import dev.mako.vita.code.data.ThreadAlerts
+import dev.mako.vita.code.data.AlertChoice
 import dev.mako.vita.code.data.asksForUser
 import dev.mako.vita.code.data.busy
 import dev.mako.vita.code.data.pairing
@@ -265,7 +265,7 @@ private class World(
     val delivered: List<Outgoing>,
     val drafts: List<Pair<String, SavedDraft>>,
     val replies: Map<String, String>,
-    val alerts: Map<String, ThreadAlerts>,
+    val alerts: AlertChoice,
     val optimistic: List<Optimistic>,
     val older: Map<String, OlderShelf.Shown>,
     val online: Boolean,
@@ -379,7 +379,7 @@ internal class HomeStore private constructor(val graph: Graph) {
     private val outbox = combine(graph.outbox.entries, graph.outbox.sending, graph.outbox.delivered, ::Triple)
 
     private val world: Flow<World> = combine(
-        combine(machines, graph.environments.connections.map { it != null }, ::Pair), outbox, combine(graph.drafts.tasks, graph.drafts.replies, graph.prefs.flow(DevicePrefs.threadAlerts), ::Triple),
+        combine(machines, graph.environments.connections.map { it != null }, ::Pair), outbox, combine(graph.drafts.tasks, graph.drafts.replies, combine(graph.prefs.flow(DevicePrefs.threadAlerts), graph.prefs.flow(DevicePrefs.projectAlerts), ::AlertChoice), ::Triple),
         combine(optimistic, older.shown, ::Pair), graph.environments.online,
     ) { (machines, known), (entries, sending, delivered), (drafts, replies, alerts), (optimistic, older), online ->
         World(machines, entries, sending, delivered, drafts, replies, alerts, optimistic, older, online, known)

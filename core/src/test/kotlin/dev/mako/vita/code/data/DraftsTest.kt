@@ -40,6 +40,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class DraftsTest {
+    @Test fun `a note about a page goes on without its picture`() {
+        fun picture(id: String) = DraftFile(id = id, name = "$id.png", mimeType = "image/png", sizeBytes = 4, file = id, image = true)
+        fun note(id: String, picture: DraftFile) = buildJsonObject { put("contextId", id); put("kind", "preview-annotation"); put("screenshotContextId", picture.record["contextId"]!!) }
+        val one = picture("one")
+        val two = picture("two")
+        val draft = Draft("page", SavedDraft("Move this", records = listOf(note("a", one), note("b", two)), files = listOf(one, two)))
+        draft.detach("one")
+        assertEquals(listOf("two"), draft.files.map { it.id })
+        assertEquals("both notes stay", listOf("a", "b"), draft.records.map { (it["contextId"] as JsonPrimitive).content })
+        assertEquals("only the one without a picture stops naming it", listOf(null, two.record["contextId"]), draft.records.map { it["screenshotContextId"] })
+        assertEquals("Move this", draft.string)
+    }
+
     @Test fun `returning files to a full draft preserves all of them until the user chooses`() {
         fun picture(index: Int) = DraftFile(id = "photo-$index", name = "$index.png",
             mimeType = "image/png", sizeBytes = 4, file = "photo-$index", image = true)

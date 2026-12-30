@@ -56,8 +56,6 @@
     <string name="app_missing_add">Добавить репозиторий</string>
     <string name="app_missing_without">Начать без проекта</string>
     <string name="app_cancel">Отмена</string>
-    <string name="app_channel_alerts">Оповещения агентов</string>
-    <string name="app_channel_alerts_about">Когда агент задаёт вопрос, завершает работу или сталкивается с ошибкой</string>
     <string name="app_channel_activity">Текущая активность</string>
     <string name="app_channel_activity_about">Одна карточка для всех работающих агентов</string>
     <string name="app_channel_quiet">Поддержание связи</string>
@@ -171,4 +169,9 @@
         <item quantity="many">%1$s и ещё %2$d</item>
         <item quantity="other">%1$s и ещё %2$d</item>
     </plurals>
+    <string name="app_channel_alerts">Вопросы и сбои</string>
+    <string name="app_channel_alerts_about">Когда агент задаёт вопрос или сталкивается с ошибкой</string>
+    <string name="app_channel_finished">Завершённые задачи</string>
+    <string name="app_channel_finished_about">Когда агент завершает работу</string>
+    <string name="app_tile_speak">Надиктовать тред</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.ui.menu.rememberOrigin
 import dev.mako.vita.code.ui.menu.menuOrigin

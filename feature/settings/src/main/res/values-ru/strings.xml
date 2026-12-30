@@ -1239,4 +1239,35 @@
     <string name="settings_quiet_bubbles">Нейтральный цвет сообщений</string>
     <string name="settings_close_replies">Меньше отступы между ответами</string>
     <string name="settings_large_replies">Увеличить текст ответов</string>
+    <string name="settings_carry_save">Сохранить промпты и настройки</string>
+    <string name="settings_carry_save_note">Файл для другого телефона или новой установки. Без данных входа и чатов.</string>
+    <string name="settings_carry_load">Загрузить промпты и настройки</string>
+    <string name="settings_carry_load_note">Из файла, сохранённого здесь ранее</string>
+    <string name="settings_carry_saved">Промпты и настройки сохранены</string>
+    <string name="settings_carry_save_failed">Не удалось записать файл. Выберите другое место.</string>
+    <string name="settings_carry_wrong">В этом файле нет промптов и настроек Vita Code.</string>
+    <string name="settings_carry_no_files">На этом телефоне нет приложения для выбора файлов.</string>
+    <string name="settings_carry_ask">Загрузить этот файл?</string>
+    <string name="settings_carry_ask_about">Настройки заменят ваши. Новые промпты добавятся, ваши останутся.</string>
+    <string name="settings_carry_yes">Загрузить</string>
+    <string name="settings_carry_loaded">Промпты и настройки загружены</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d промпт</item>
+        <item quantity="few">%1$d промпта</item>
+        <item quantity="many">%1$d промптов</item>
+        <item quantity="other">%1$d промпта</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d настройка</item>
+        <item quantity="few">%1$d настройки</item>
+        <item quantity="many">%1$d настроек</item>
+        <item quantity="other">%1$d настройки</item>
+    </plurals>
+    <string name="settings_tile_new">Быстрые настройки: новый тред</string>
+    <string name="settings_tile_new_note">Добавляет плитку, которая открывает поле сообщения</string>
+    <string name="settings_tile_speak">Быстрые настройки: надиктовать тред</string>
+    <string name="settings_tile_speak_note">Добавляет плитку, которая сразу слушает. Сообщение вы отправляете сами.</string>
+    <string name="settings_tile_added">Плитка добавлена</string>
+    <string name="settings_tile_there">Эта плитка уже добавлена.</string>
+    <string name="settings_tile_by_hand">Android не добавил плитку. Откройте правку быстрых настроек и перетащите её вверх.</string>
 </resources>

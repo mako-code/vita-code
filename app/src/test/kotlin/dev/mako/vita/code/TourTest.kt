@@ -33,7 +33,8 @@ import org.robolectric.annotation.GraphicsMode
 class TourTest {
     private val titleIds = intArrayOf(
         CoreR.string.core_tour_bar, CoreR.string.core_tour_thread, CoreR.string.core_tour_answer,
-        CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push, CoreR.string.core_tour_model,
+        CoreR.string.core_tour_send, CoreR.string.core_tour_follow, CoreR.string.core_tour_push,
+        CoreR.string.core_tour_tools, CoreR.string.core_tour_model,
     )
 
     private fun Phone.title(at: Int) = activity.getString(titleIds[at])
@@ -152,8 +153,9 @@ class TourTest {
         assertTrue("the next chat is there: ${spoken()}", hears("New start page") || (workspace.main.top as? Route.Thread)?.threadId != null); card(5); shot("tour-pushed")
 
         tap("Next", wait = 1_200); card(6); turn(900); assertTrue("back in the chat of the tour", hears("Keep unsent drafts"))
+        tap("Next", wait = 900); card(7); turn(900)
         tap(spoken().last { it.startsWith("Model") }, wait = 900); assertTrue("the card of the models leaves it within reach", "Done" in spoken()); shot("tour-model")
-        back(900); card(6)
+        back(900); card(7)
         tap("Done", wait = 1_200)
         until("one's own Home") { on("Home") && !hears("Sample workspace") }
     }

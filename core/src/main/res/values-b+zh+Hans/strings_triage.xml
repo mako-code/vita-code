@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">全部</string>
     <string name="core_thread_alerts_needed">仅在需要你处理时</string>
     <string name="core_thread_muted">通知已关闭</string>
+    <string name="core_project_alerts">整个项目</string>
+    <string name="core_project_alerts_about">适用于 %1$s 中没有单独设置的所有聊天</string>
 </resources>

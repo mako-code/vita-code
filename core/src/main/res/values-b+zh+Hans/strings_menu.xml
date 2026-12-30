@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">从消息中移除</string>
     <string name="core_menu_on_github">在 %1$s 上</string>
     <string name="core_menu_find">查找</string>
+    <string name="core_menu_undo_file">撤销更改</string>
+    <string name="core_menu_undo_file_ask">要撤销对此文件的更改吗？</string>
+    <string name="core_menu_undo_file_yes">撤销</string>
+    <string name="core_menu_undo_file_note">仅限此文件，之后的编辑会保留。</string>
+    <string name="core_menu_undo_file_agent">让智能体撤销</string>
 </resources>

@@ -709,4 +709,21 @@
     <string name="thread_agent_brief">タスクの指示</string>
     <string name="thread_navigate">移動</string>
     <string name="thread_manage">管理</string>
+    <string name="thread_local_pages">実行中のページ</string>
+    <string name="thread_local_this_chat">このチャット</string>
+    <string name="thread_local_none">localhost では現在何も実行されていません。ターミナルでスクリプトを開始するか、アドレスを入力してください。</string>
+    <string name="thread_local_address">ポートまたは localhost のアドレス</string>
+    <string name="thread_local_wrong">localhost のアドレスではありません。3000 のようなポートを入力してください。</string>
+    <string name="thread_local_open">ページを開く</string>
+    <string name="thread_tools">チャットのツール</string>
+    <string name="thread_cost">これまでの費用</string>
+    <string name="thread_cost_worth">API 価格での換算</string>
+    <string name="thread_cost_tokens">トークン</string>
+    <string name="thread_cost_helpers">うちサブエージェント</string>
+    <string name="thread_cost_about">概算です。サブスクリプションではこの額は請求されません。</string>
+    <string name="thread_cost_partly">少なくともこの額です。一部の作業は価格が不明です。</string>
+    <string name="thread_cost_unknown">このコンピューターには、この作業の価格情報がありません。</string>
+    <string name="thread_cost_none">エージェントはこのスレッドの使用量を伝えていません。</string>
+    <string name="thread_cost_reading">集計中…</string>
+    <string name="thread_cost_failed">このスレッドの使用量を読み込めませんでした。</string>
 </resources>

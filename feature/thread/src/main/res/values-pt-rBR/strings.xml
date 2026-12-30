@@ -763,4 +763,21 @@
     <string name="thread_agent_brief">Instruções da tarefa</string>
     <string name="thread_navigate">Navegar</string>
     <string name="thread_manage">Gerenciar</string>
+    <string name="thread_local_pages">Páginas em execução</string>
+    <string name="thread_local_this_chat">Esta conversa</string>
+    <string name="thread_local_none">Nada está em execução no localhost agora. Inicie um script no terminal ou digite um endereço.</string>
+    <string name="thread_local_address">Porta ou endereço do localhost</string>
+    <string name="thread_local_wrong">Esse não é um endereço do localhost. Digite uma porta, como 3000.</string>
+    <string name="thread_local_open">Abrir página</string>
+    <string name="thread_tools">Ferramentas da conversa</string>
+    <string name="thread_cost">Custo até agora</string>
+    <string name="thread_cost_worth">Valor a preços de API</string>
+    <string name="thread_cost_tokens">Tokens</string>
+    <string name="thread_cost_helpers">Disso, subagentes</string>
+    <string name="thread_cost_about">É uma estimativa. Uma assinatura não cobra isso de você.</string>
+    <string name="thread_cost_partly">Pelo menos isso. Parte do trabalho não tem preço conhecido.</string>
+    <string name="thread_cost_unknown">Este computador não conhece o preço deste trabalho.</string>
+    <string name="thread_cost_none">O agente não informou quanto esta thread usou.</string>
+    <string name="thread_cost_reading">Somando…</string>
+    <string name="thread_cost_failed">Não foi possível ler o uso desta thread.</string>
 </resources>

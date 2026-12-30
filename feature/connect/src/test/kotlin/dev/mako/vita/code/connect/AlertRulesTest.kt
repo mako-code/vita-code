@@ -1,5 +1,8 @@
 package dev.mako.vita.code.connect
 
+import dev.mako.vita.code.data.AlertChoice
+import dev.mako.vita.code.data.ThreadAlerts
+import dev.mako.vita.protocol.threadKey
 import dev.mako.vita.protocol.BackgroundTask
 import dev.mako.vita.protocol.Lineage
 import dev.mako.vita.protocol.ModelSelection
@@ -7,6 +10,7 @@ import dev.mako.vita.protocol.PendingRequest
 import dev.mako.vita.protocol.Shell
 import dev.mako.vita.protocol.ThreadShell
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,6 +31,27 @@ class AlertRulesTest {
     private fun shell(vararg threads: ThreadShell, live: Boolean = true) = Shell(1, emptyMap(), threads.associateBy { it.id }, live)
     private fun ask(id: String, kind: String = "command") = PendingRequest(id, kind, now)
     private fun List<AlertChange>.posts() = filterIsInstance<AlertChange.Post>().map { it.alert }
+
+    @Test
+    fun `a chat goes by its own choice, then by that of its project`() {
+        fun alert(thread: String, phase: Phase, project: String? = "p") = Alert("1", "e", thread, phase, "T", "P", now, projectId = project)
+        val choice = AlertChoice(
+            threads = mapOf(threadKey("e", "loud") to ThreadAlerts.All),
+            projects = mapOf(threadKey("e", "p") to ThreadAlerts.None, threadKey("other", "q") to ThreadAlerts.None),
+        )
+        assertFalse("the project is quiet", alert("a", Phase.Approval).allowed(choice))
+        assertTrue("this chat is not", alert("loud", Phase.Completed).allowed(choice))
+        assertTrue("the same id on another computer is another project", alert("a", Phase.Completed, "q").allowed(choice))
+        assertTrue("a server that names no project changes nothing", alert("a", Phase.Completed, null).allowed(choice))
+        assertTrue(alert("a", Phase.Completed).allowed(AlertChoice()))
+    }
+
+    @Test
+    fun `finished work has a sound of its own, and what failed or waits has the other`() {
+        fun channel(phase: Phase) = Alert("1", "e", "a", phase, "T", "P", now).channel
+        assertEquals(FinishedChannel, channel(Phase.Completed))
+        assertEquals(setOf(AlertChannel), listOf(Phase.Failed, Phase.Approval, Phase.Input).map(::channel).toSet())
+    }
 
     @Test
     fun `what was already so is not news`() {

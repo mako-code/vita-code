@@ -765,4 +765,14 @@
         <item quantity="one">%1$s Kommentar betrifft Zeilen, die sich seitdem geändert haben.</item>
         <item quantity="other">%1$s Kommentare betreffen Zeilen, die sich seitdem geändert haben.</item>
     </plurals>
+    <string name="review_no_remote">Kein Repository verbunden</string>
+    <string name="review_no_remote_pulls">Keines deiner Projekte hat ein Remote wie GitHub. Füge eins zum Git-Ordner eines Projekts hinzu, dann erscheinen seine Pull Requests hier.</string>
+    <string name="review_no_remote_issues">Keines deiner Projekte hat ein Remote wie GitHub. Füge eins zum Git-Ordner eines Projekts hinzu, dann erscheinen seine Issues hier.</string>
+    <string name="review_search_names">Namen</string>
+    <string name="review_search_contents">Inhalte</string>
+    <string name="review_no_file_contains">Keine Datei enthält das.</string>
+    <string name="review_undone">%1$s zurückgesetzt</string>
+    <string name="review_put_back">Wiederherstellen</string>
+    <string name="review_undo_moved">Diese Zeilen wurden seitdem geändert, daher wurde nichts rückgängig gemacht.</string>
+    <string name="review_undo_request">Mach die Änderungen an %1$s rückgängig (%2$s). Behalte spätere Änderungen und lass alle anderen Dateien, wie sie sind.</string>
 </resources>

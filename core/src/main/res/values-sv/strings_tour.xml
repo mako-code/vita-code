@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Inget har skickats. Redigera utkastet eller ångra ändringarna.</string>
     <string name="core_tour_try">Prova</string>
     <string name="core_tour_restore">Ångra ändringar</string>
+    <string name="core_tour_tools">Öppna chattverktygen</string>
+    <string name="core_tour_tools_line">Tryck på de tre punkterna för filer, ändringar, terminalen och Git.</string>
 </resources>

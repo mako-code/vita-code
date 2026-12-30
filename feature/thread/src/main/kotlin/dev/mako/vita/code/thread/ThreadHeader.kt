@@ -193,14 +193,19 @@ private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boole
         .map { (side, words) -> CustomAccessibilityAction(say(words)) { chats?.go(side, ahead); true } }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val roomForMeter = maxWidth >= 320.dp
-        val roomy = maxWidth - HeadTaken >= NameRoom * LocalDensity.current.fontScale
-        Row(Modifier.fillMaxWidth().tourSpot(TourSpot.Push, LightShape(26.dp, sides = 8.dp)).tourAccess(TourSpot.Push, name = name).pushesChat(chats, ahead).menuOrigin(ground).padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) IconButton(Icons.Back, say(R.string.thread_back), onClick = onBack) else Spacer(Modifier.width(16.dp))
+        val named = NameRoom * LocalDensity.current.fontScale
+        val roomy = maxWidth - HeadTaken >= named
+        // The tools are always in sight. The gallery is among them too, so it is what gives way to a name.
+        val pictures = maxWidth - HeadTaken - 48.dp >= named
+        Row(Modifier.fillMaxWidth().tourSpot(TourSpot.Push, LightShape(26.dp, sides = 8.dp)).tourAccess(TourSpot.Push, TourSpot.Tools, name = name).pushesChat(chats, ahead).menuOrigin(ground).padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Where the tour is about the tools, only they can be used, and the name still says which chat this is.
+            val rest = Modifier.tourAccess(TourSpot.Push)
+            if (onBack != null) IconButton(Icons.Back, say(R.string.thread_back), rest, onClick = onBack) else Spacer(Modifier.width(16.dp))
             val direct = tiled && roomy && switcher != null
             if (direct) {
                 val label = say(dev.mako.vita.code.core.R.string.core_switch_chat)
                 Box(
-                    Modifier.size(48.dp).menuOrigin(switcher).touchRow(inset = 0.dp, onClick = onSwitch)
+                    rest.size(48.dp).menuOrigin(switcher).touchRow(inset = 0.dp, onClick = onSwitch)
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -209,7 +214,7 @@ private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boole
                 }
             }
             Row(
-                Modifier.weight(1f).touchRow(label = say(R.string.thread_details), inset = 0.dp) { onOpen() }.semantics { if (ways.isNotEmpty()) customActions = ways }.heightIn(min = 52.dp).padding(start = 6.dp, end = 4.dp),
+                Modifier.weight(1f).tourAccess(TourSpot.Push, name = name).touchRow(label = say(R.string.thread_details), inset = 0.dp) { onOpen() }.semantics { if (ways.isNotEmpty()) customActions = ways }.heightIn(min = 52.dp).padding(start = 6.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (tiled && roomy && !direct) ThreadTile(sign, doing, 34.dp, Modifier.menuPart(OriginPart.Tile), on = Vita.colors.ground)
@@ -218,13 +223,14 @@ private fun HeadRow(name: String, line: String, sign: TileProject?, tiled: Boole
                     Box(if (onLine == null) Modifier else Modifier.leads(onLine)) { Sentence(line, Modifier.menuPart(OriginPart.Detail), color = Vita.colors.muted) }
                 }
             }
-            memory(roomForMeter)
-            IconButton(Icons.Pictures, say(dev.mako.vita.code.core.R.string.core_chat_gallery), modifier = galleryOrigin?.let { Modifier.menuOrigin(it) } ?: Modifier, onClick = onPictures)
+            Box(rest) { memory(roomForMeter) }
+            if (pictures) IconButton(Icons.Pictures, say(dev.mako.vita.code.core.R.string.core_chat_gallery), modifier = galleryOrigin?.let { rest.menuOrigin(it) } ?: rest, onClick = onPictures)
+            IconButton(Icons.More, say(R.string.thread_tools), Modifier.tourSpot(TourSpot.Tools, LightShape(24.dp)), onClick = onOpen)
         }
     }
 }
 
-/** What Back, the tile, the ring, the gallery and the gaps between them take of the header. */
+/** What Back, the tile, the ring, the tools and the gaps between them take of the header. */
 private val HeadTaken = 210.dp
 
 /** The room a name needs before the ring may stand beside it, at the usual size of text. */

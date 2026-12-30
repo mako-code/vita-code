@@ -1258,4 +1258,31 @@
     <string name="settings_quiet_bubbles">Neutral bubble color</string>
     <string name="settings_close_replies">Compact reply spacing</string>
     <string name="settings_large_replies">Larger reply text</string>
+    <string name="settings_carry_save">Save prompts and settings</string>
+    <string name="settings_carry_save_note">A file for another phone or a new install. It has no sign-ins and no chats.</string>
+    <string name="settings_carry_load">Load prompts and settings</string>
+    <string name="settings_carry_load_note">From a file you saved here before</string>
+    <string name="settings_carry_saved">Prompts and settings saved</string>
+    <string name="settings_carry_save_failed">The file could not be written. Choose another place.</string>
+    <string name="settings_carry_wrong">This file has no prompts or settings from Vita Code.</string>
+    <string name="settings_carry_no_files">This phone has no app to choose files.</string>
+    <string name="settings_carry_ask">Load this file?</string>
+    <string name="settings_carry_ask_about">The settings replace yours. New prompts are added, and yours stay.</string>
+    <string name="settings_carry_yes">Load</string>
+    <string name="settings_carry_loaded">Prompts and settings loaded</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="other">%1$d prompts</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
+    </plurals>
+    <string name="settings_tile_new">Quick Settings: new thread</string>
+    <string name="settings_tile_new_note">Adds a tile that opens the message box</string>
+    <string name="settings_tile_speak">Quick Settings: dictate a thread</string>
+    <string name="settings_tile_speak_note">Adds a tile that listens at once. You send the message yourself.</string>
+    <string name="settings_tile_added">Tile added</string>
+    <string name="settings_tile_there">This tile is already there.</string>
+    <string name="settings_tile_by_hand">Android did not add it. Edit your Quick Settings and pull the tile up.</string>
 </resources>

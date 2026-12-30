@@ -50,7 +50,7 @@ private fun Graph.desk(relay: RelayNow? = null, trouble: RelayTrouble? = null, w
 
 /** Entering, sharing and removing the relay for pushes. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "en-rUS-w411dp-h1400dp-420dpi")
+@Config(sdk = [35], qualifiers = "en-rUS-w411dp-h1800dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RelayPageTest {
     private lateinit var desk: StandInDesk

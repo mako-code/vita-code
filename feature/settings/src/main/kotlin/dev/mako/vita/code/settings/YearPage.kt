@@ -1,5 +1,7 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.dollars
 import android.content.Intent
 import android.content.res.Resources
 import android.text.format.DateFormat

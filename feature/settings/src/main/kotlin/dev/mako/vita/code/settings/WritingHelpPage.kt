@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.kit.ToggleRow
 import android.content.res.Resources

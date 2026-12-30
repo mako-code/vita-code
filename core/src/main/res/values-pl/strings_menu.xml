@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">Usuń z wiadomości</string>
     <string name="core_menu_on_github">W %1$s</string>
     <string name="core_menu_find">Znajdź</string>
+    <string name="core_menu_undo_file">Cofnij zmiany</string>
+    <string name="core_menu_undo_file_ask">Cofnąć zmiany w tym pliku?</string>
+    <string name="core_menu_undo_file_yes">Cofnij</string>
+    <string name="core_menu_undo_file_note">Tylko ten plik. Późniejsze edycje zostaną.</string>
+    <string name="core_menu_undo_file_agent">Poproś agenta o cofnięcie</string>
 </resources>

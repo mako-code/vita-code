@@ -2,11 +2,13 @@ package dev.mako.vita.code.live.browser
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
 import android.util.Base64
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.HttpAuthHandler
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -21,6 +23,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -37,6 +40,11 @@ import dev.mako.vita.protocol.downloadName
 import dev.mako.vita.protocol.isLocalPage
 import dev.mako.vita.protocol.loopbackAddress
 import dev.mako.vita.protocol.portOf
+import dev.mako.vita.code.live.picture
+import dev.mako.vita.protocol.PageError
+import dev.mako.vita.protocol.PickedElement
+import dev.mako.vita.protocol.pickedElement
+import dev.mako.vita.protocol.with
 import java.io.IOException
 import java.io.OutputStream
 import java.util.UUID
@@ -73,6 +81,17 @@ internal class LocalPage(
         private set
     var crashed by mutableStateOf(false)
         private set
+
+    /** What the page now shown has said went wrong in it. */
+    var errors by mutableStateOf<List<PageError>>(emptyList())
+        private set
+
+    /** Goes up with every page that is shown. */
+    var visit by mutableIntStateOf(0)
+        private set
+
+    /** What was said since the next page was asked for. A quick one speaks before its view says that it has begun. */
+    private var early: List<PageError>? = null
 
     private var closed = false
 
@@ -144,6 +163,14 @@ internal class LocalPage(
         val failed = failure
         if (failed != null) load(failed.url) else view.reload()
     }
+
+    /** Finds what lies at a place on the page, in shares of its size. Null where there is nothing, or no page any more. */
+    fun pick(x: Float, y: Float, around: Int, onPicked: (PickedElement?) -> Unit) {
+        if (gone) return onPicked(null)
+        view.evaluateJavascript(pickScript(x, y, around)) { answer -> onPicked(pickedElement(scriptText(answer))) }
+    }
+
+    fun picture(): Bitmap? = if (gone) null else view.picture()
 
     fun resume() {
         if (!gone) view.onResume()
@@ -219,12 +246,20 @@ internal class LocalPage(
             if (host == "0.0.0.0" || host == "[::]" || host == "::") return WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArray(0).inputStream())
             // What a form sends or a redirect leads to is not asked about above. It stays where it is and nothing is loaded.
             val scheme = request.url.scheme?.lowercase()
-            if (!request.isForMainFrame || (scheme != "http" && scheme != "https") || isLocalPage(request.url.toString())) return null
+            if (!request.isForMainFrame || (scheme != "http" && scheme != "https") || isLocalPage(request.url.toString())) {
+                if (request.isForMainFrame) view.post { early = emptyList() }
+                return null
+            }
             view.post { if (!gone) outside(request.url) }
             return WebResourceResponse("text/plain", "utf-8", 204, "No Content", emptyMap(), ByteArray(0).inputStream())
         }
 
-        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) = moved(url)
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            errors = early.orEmpty()
+            early = null
+            visit++
+            moved(url)
+        }
         override fun onPageFinished(view: WebView, url: String?) = moved(url)
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = moved(url)
 
@@ -257,6 +292,15 @@ internal class LocalPage(
     }
 
     private inner class Chrome : WebChromeClient() {
+        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+            if (!gone && message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                fun List<PageError>.more() = with(message.message().orEmpty(), message.sourceId(), message.lineNumber())
+                errors = errors.more()
+                early = early?.more()
+            }
+            return false
+        }
+
         override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
             ask("alert", message) { _, _, _ -> result.confirm() }
             return true

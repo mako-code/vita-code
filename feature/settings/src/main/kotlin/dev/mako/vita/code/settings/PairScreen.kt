@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Intent

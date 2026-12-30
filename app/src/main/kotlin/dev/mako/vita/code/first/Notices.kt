@@ -49,7 +49,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.R
-import dev.mako.vita.code.connect.AlertChannel
+import dev.mako.vita.code.connect.lets
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.Keep
 import dev.mako.vita.code.connect.PushOffer
@@ -81,7 +81,7 @@ private enum class NoticeAccess { Ask, Blocked, Allowed }
 private fun Context.noticeAccess(): NoticeAccess {
     if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return NoticeAccess.Ask
     val manager = getSystemService(NotificationManager::class.java)
-    if (!manager.areNotificationsEnabled() || manager.getNotificationChannel(AlertChannel)?.importance == NotificationManager.IMPORTANCE_NONE) return NoticeAccess.Blocked
+    if (!manager.lets()) return NoticeAccess.Blocked
     return NoticeAccess.Allowed
 }
 

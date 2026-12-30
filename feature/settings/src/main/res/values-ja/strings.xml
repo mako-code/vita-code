@@ -1176,4 +1176,29 @@
     <string name="settings_quiet_bubbles">吹き出しを無彩色にする</string>
     <string name="settings_close_replies">返信の間隔を狭くする</string>
     <string name="settings_large_replies">返信の文字を大きくする</string>
+    <string name="settings_carry_save">プロンプトと設定を保存</string>
+    <string name="settings_carry_save_note">別のスマートフォンや再インストール用のファイルです。サインイン情報とチャットは含まれません。</string>
+    <string name="settings_carry_load">プロンプトと設定を読み込む</string>
+    <string name="settings_carry_load_note">以前ここで保存したファイルから</string>
+    <string name="settings_carry_saved">プロンプトと設定を保存しました</string>
+    <string name="settings_carry_save_failed">ファイルを書き込めませんでした。別の場所を選んでください。</string>
+    <string name="settings_carry_wrong">このファイルに Vita Code のプロンプトや設定はありません。</string>
+    <string name="settings_carry_no_files">このスマートフォンにはファイルを選ぶアプリがありません。</string>
+    <string name="settings_carry_ask">このファイルを読み込みますか？</string>
+    <string name="settings_carry_ask_about">設定は置き換えられます。新しいプロンプトは追加され、今あるものは残ります。</string>
+    <string name="settings_carry_yes">読み込む</string>
+    <string name="settings_carry_loaded">プロンプトと設定を読み込みました</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="other">プロンプト %1$d 件</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="other">設定 %1$d 件</item>
+    </plurals>
+    <string name="settings_tile_new">クイック設定: 新しいスレッド</string>
+    <string name="settings_tile_new_note">メッセージ欄を開くタイルを追加します</string>
+    <string name="settings_tile_speak">クイック設定: スレッドを音声入力</string>
+    <string name="settings_tile_speak_note">すぐに聞き取りを始めるタイルを追加します。送信は自分で行います。</string>
+    <string name="settings_tile_added">タイルを追加しました</string>
+    <string name="settings_tile_there">このタイルはすでにあります。</string>
+    <string name="settings_tile_by_hand">追加できませんでした。クイック設定の編集画面でタイルを上にドラッグしてください。</string>
 </resources>

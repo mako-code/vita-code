@@ -731,4 +731,14 @@
     <plurals name="review_outdated_notes">
         <item quantity="other">%1$s 件のコメントは、その後変更された行に関するものです。</item>
     </plurals>
+    <string name="review_no_remote">リポジトリが接続されていません</string>
+    <string name="review_no_remote_pulls">GitHub などのリモートがあるプロジェクトはありません。プロジェクトの Git フォルダーに追加すると、プルリクエストがここに表示されます。</string>
+    <string name="review_no_remote_issues">GitHub などのリモートがあるプロジェクトはありません。プロジェクトの Git フォルダーに追加すると、Issue がここに表示されます。</string>
+    <string name="review_search_names">名前</string>
+    <string name="review_search_contents">内容</string>
+    <string name="review_no_file_contains">それを含むファイルはありません。</string>
+    <string name="review_undone">%1$s を元に戻しました</string>
+    <string name="review_put_back">再適用</string>
+    <string name="review_undo_moved">これらの行はその後変更されたため、何も元に戻していません。</string>
+    <string name="review_undo_request">%1$s の変更（%2$s）を元に戻してください。その後の編集は残し、他のファイルはそのままにしてください。</string>
 </resources>

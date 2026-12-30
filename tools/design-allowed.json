@@ -24,6 +24,12 @@
     "why": "A window of its own over the whole screen, the bars included, because nothing else may be touched until the question about access is answered."
   },
   {
+    "file": "feature/live/src/main/kotlin/dev/mako/vita/code/live/ShowAgent.kt",
+    "rule": "own color",
+    "count": 1,
+    "why": "The pen that marks a picture has to stand out from any page or app, and is drawn into the picture the agent gets."
+  },
+  {
     "file": "feature/live/src/main/kotlin/dev/mako/vita/code/live/browser/LocalPage.kt",
     "rule": "dialog or system menu",
     "count": 1,

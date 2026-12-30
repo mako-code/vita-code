@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">메시지에서 제거</string>
     <string name="core_menu_on_github">%1$s에서 보기</string>
     <string name="core_menu_find">찾기</string>
+    <string name="core_menu_undo_file">변경 되돌리기</string>
+    <string name="core_menu_undo_file_ask">이 파일의 변경을 되돌릴까요?</string>
+    <string name="core_menu_undo_file_yes">되돌리기</string>
+    <string name="core_menu_undo_file_note">이 파일만 해당합니다. 이후 편집은 그대로 남습니다.</string>
+    <string name="core_menu_undo_file_agent">에이전트에게 되돌리기 요청</string>
 </resources>

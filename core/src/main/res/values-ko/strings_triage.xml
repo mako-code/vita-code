@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">모두</string>
     <string name="core_thread_alerts_needed">확인이 필요할 때만</string>
     <string name="core_thread_muted">알림 꺼짐</string>
+    <string name="core_project_alerts">프로젝트 전체</string>
+    <string name="core_project_alerts_about">자체 설정이 없는 %1$s의 모든 채팅</string>
 </resources>

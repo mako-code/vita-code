@@ -165,4 +165,8 @@
     <string name="connect_quiet_about">Aviseringar kommer utan ljud och vibration</string>
     <string name="connect_quiet_from">Från</string>
     <string name="connect_quiet_to">Till</string>
+    <string name="connect_sounds">Ljud och vibration</string>
+    <string name="connect_sound_needed">Frågor och fel</string>
+    <string name="connect_sound_done">Klara uppgifter</string>
+    <string name="connect_sound_about">Android har ett eget ljud för varje sort.</string>
 </resources>

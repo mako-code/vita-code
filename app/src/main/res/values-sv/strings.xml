@@ -56,8 +56,6 @@
     <string name="app_missing_add">Lägg till repot</string>
     <string name="app_missing_without">Starta utan projekt</string>
     <string name="app_cancel">Avbryt</string>
-    <string name="app_channel_alerts">Agentaviseringar</string>
-    <string name="app_channel_alerts_about">När en agent frågar, blir färdig eller misslyckas</string>
     <string name="app_channel_activity">Pågående aktivitet</string>
     <string name="app_channel_activity_about">Ett kort för alla agenter som arbetar</string>
     <string name="app_channel_quiet">Håller anslutningen</string>
@@ -157,4 +155,9 @@
         <item quantity="one">%1$s och %2$d till</item>
         <item quantity="other">%1$s och %2$d till</item>
     </plurals>
+    <string name="app_channel_alerts">Frågor och fel</string>
+    <string name="app_channel_alerts_about">När en agent frågar eller misslyckas</string>
+    <string name="app_channel_finished">Klara uppgifter</string>
+    <string name="app_channel_finished_about">När en agent blir färdig</string>
+    <string name="app_tile_speak">Diktera en tråd</string>
 </resources>

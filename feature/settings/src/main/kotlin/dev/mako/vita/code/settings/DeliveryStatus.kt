@@ -28,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.connect.AlertChannel
+import dev.mako.vita.code.connect.lets
 import dev.mako.vita.code.connect.AlertPrefs
 import dev.mako.vita.code.connect.PushDelivery
 import dev.mako.vita.code.connect.PushOffer
@@ -116,9 +117,7 @@ internal val Delivery.broken: Broken?
     }
 
 /** Whether Android shows alerts of this app. */
-internal fun alertsAllowed(context: Context): Boolean = context.getSystemService(NotificationManager::class.java).let {
-    it.areNotificationsEnabled() && it.getNotificationChannel(AlertChannel)?.importance != NotificationManager.IMPORTANCE_NONE
-}
+internal fun alertsAllowed(context: Context): Boolean = context.getSystemService(NotificationManager::class.java).lets()
 
 @Composable
 internal fun rememberDelivery(): Delivery {

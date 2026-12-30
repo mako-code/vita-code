@@ -1197,4 +1197,31 @@
     <string name="settings_quiet_bubbles">Neutral färg på bubblor</string>
     <string name="settings_close_replies">Mindre avstånd mellan svar</string>
     <string name="settings_large_replies">Större svarstext</string>
+    <string name="settings_carry_save">Spara promptar och inställningar</string>
+    <string name="settings_carry_save_note">En fil för en annan telefon eller en ny installation. Den har inga inloggningar och inga chattar.</string>
+    <string name="settings_carry_load">Läs in promptar och inställningar</string>
+    <string name="settings_carry_load_note">Från en fil du har sparat här</string>
+    <string name="settings_carry_saved">Promptar och inställningar sparade</string>
+    <string name="settings_carry_save_failed">Filen kunde inte skrivas. Välj en annan plats.</string>
+    <string name="settings_carry_wrong">Den här filen har inga promptar eller inställningar från Vita Code.</string>
+    <string name="settings_carry_no_files">Den här telefonen har ingen app för att välja filer.</string>
+    <string name="settings_carry_ask">Läsa in den här filen?</string>
+    <string name="settings_carry_ask_about">Inställningarna ersätter dina. Nya promptar läggs till, och dina blir kvar.</string>
+    <string name="settings_carry_yes">Läs in</string>
+    <string name="settings_carry_loaded">Promptar och inställningar inlästa</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d prompt</item>
+        <item quantity="other">%1$d promptar</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d inställning</item>
+        <item quantity="other">%1$d inställningar</item>
+    </plurals>
+    <string name="settings_tile_new">Snabbinställningar: ny tråd</string>
+    <string name="settings_tile_new_note">Lägger till en ruta som öppnar meddelandefältet</string>
+    <string name="settings_tile_speak">Snabbinställningar: diktera en tråd</string>
+    <string name="settings_tile_speak_note">Lägger till en ruta som lyssnar direkt. Du skickar meddelandet själv.</string>
+    <string name="settings_tile_added">Rutan har lagts till</string>
+    <string name="settings_tile_there">Rutan finns redan där.</string>
+    <string name="settings_tile_by_hand">Android lade inte till den. Redigera snabbinställningarna och dra upp rutan.</string>
 </resources>

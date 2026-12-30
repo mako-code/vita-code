@@ -61,6 +61,7 @@ import dev.mako.vita.code.ui.Place
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Text
+import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.light.sceneRoom
 import dev.mako.vita.code.ui.motion.Handover
 import dev.mako.vita.code.ui.motion.Springs
@@ -111,7 +112,8 @@ private fun PhoneSetup(
     val action = when {
         position.reviewing -> if (replay) SettingsR.string.settings_done else R.string.first_finish
         position.editing -> SettingsR.string.settings_done
-        section == PhoneSection.Helpers -> R.string.first_review_short
+        section == PhoneSection.Helpers -> if (replay) SettingsR.string.settings_done else R.string.first_finish
+        section == Personal.last() -> R.string.first_review_short
         else -> CoreR.string.core_tour_next
     }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
@@ -119,11 +121,11 @@ private fun PhoneSetup(
         val short = maxHeight < 320.dp + with(LocalDensity.current) { Vita.type.label.lineHeight.toDp() }
         val room = if (short && !wide) 0.dp else sceneRoom
         val frame = Modifier.widthIn(max = if (wide) 960.dp else 560.dp).fillMaxSize().padding(top = room)
-        @Composable fun next() = Button(
-            stringResource(action),
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp),
-            enabled = active,
-        ) { if (position.reviewing) finish() else change(position.next()) }
+        val last = section == PhoneSection.Helpers && !position.editing
+        @Composable fun next() = Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = if (short) 8.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(stringResource(action), Modifier.fillMaxWidth(), enabled = active) { if (position.reviewing || last) finish() else change(position.next()) }
+            if (last) Button(stringResource(R.string.first_personalize), Modifier.fillMaxWidth(), Tone.Quiet, enabled = active) { change(position.next()) }
+        }
         @Composable fun choices(modifier: Modifier) = StepChoices(section, wide, short && !wide, modifier) {
             if (active && position.reviewing) change(position.edit(it))
         }
@@ -160,8 +162,9 @@ private fun StepHeader(position: SetupPosition, back: (() -> Unit)?, review: () 
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (back != null) IconButton(Icons.Back, stringResource(CoreR.string.core_back), onClick = back) else Spacer(Modifier.width(10.dp))
         if (!position.reviewing) {
-            Progress((position.section?.ordinal ?: -1) + 2, Modifier.weight(1f))
-            if (position.section != null && !position.editing && position.section != PhoneSection.Helpers) {
+            val at = Personal.indexOf(position.section)
+            if (at >= 0) Progress(at + 1, Personal.size, Modifier.weight(1f)) else Progress(if (position.section == null) 1 else 2, 2, Modifier.weight(1f))
+            if (at in 0 until Personal.lastIndex && !position.editing) {
                 Box(
                     Modifier.heightIn(min = 48.dp).widthIn(max = 144.dp).press { review() }.padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
@@ -184,7 +187,7 @@ private fun StepChoices(
     AnimatedContent(
         section, modifier = modifier.fillMaxWidth().clipToBounds(), label = "preferences",
         transitionSpec = {
-            val direction = if ((targetState.ordinal > initialState.ordinal) != rtl) 1 else -1
+            val direction = if ((targetState.turn > initialState.turn) != rtl) 1 else -1
             (fadeIn(Springs.settle()) + slideInHorizontally(Springs.passage()) { direction * it / 7 })
                 .togetherWith(fadeOut(Springs.quick()) + slideOutHorizontally(Springs.spatial()) { -direction * it / 9 })
                 .using(null)
@@ -203,6 +206,9 @@ private fun StepChoices(
         }
     }
 }
+
+/** Where a page lies on the way through setup, for the side it comes in from. */
+private val PhoneSection.turn: Int get() = if (this == PhoneSection.Helpers) -1 else ordinal
 
 @Composable
 private fun NavigationPreview() {
@@ -225,8 +231,7 @@ private fun NavigationPreview() {
 }
 
 @Composable
-private fun Progress(position: Int, modifier: Modifier) {
-    val total = PhoneSection.Review.ordinal + 1
+private fun Progress(position: Int, total: Int, modifier: Modifier) {
     val colors = Vita.colors
     val accent = Vita.light.body
     val at by animateFloatAsState(position.toFloat(), Springs.settle(), label = "setup progress")

@@ -394,6 +394,8 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
         val file = files.find { it.id == id } ?: return
         files = files - file
         val contextId = file.record["contextId"].str()
+        // A note about a page goes on without its picture, and must not name one that is gone.
+        records = records.map { if (contextId != null && it["screenshotContextId"].str() == contextId) JsonObject(it - "screenshotContextId") else it }
         val chips = contextReferences(string).filter { it.id == contextId }
         if (chips.isNotEmpty()) edit {
             chips.asReversed().forEach { chip ->

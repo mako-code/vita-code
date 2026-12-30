@@ -176,4 +176,9 @@
     <string name="core_menu_on_github">On %1$s</string>
     <!-- Looks for words in a file or in changes. -->
     <string name="core_menu_find">Find</string>
+    <string name="core_menu_undo_file">Undo changes</string>
+    <string name="core_menu_undo_file_ask">Undo the changes to this file?</string>
+    <string name="core_menu_undo_file_yes">Undo</string>
+    <string name="core_menu_undo_file_note">Only this file. Later edits to it stay.</string>
+    <string name="core_menu_undo_file_agent">Ask the agent to undo</string>
 </resources>

@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Nada foi enviado. Edite o novo rascunho ou desfaça a alteração.</string>
     <string name="core_tour_try">Experimentar</string>
     <string name="core_tour_restore">Desfazer alteração</string>
+    <string name="core_tour_tools">Abra as ferramentas da conversa</string>
+    <string name="core_tour_tools_line">Toque nos três pontos para ver arquivos, alterações, o terminal e o Git.</string>
 </resources>

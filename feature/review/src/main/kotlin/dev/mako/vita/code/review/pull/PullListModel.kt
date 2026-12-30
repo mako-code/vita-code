@@ -49,6 +49,7 @@ import dev.mako.vita.protocol.review.listClaim
 import dev.mako.vita.protocol.review.mergePulls
 import dev.mako.vita.protocol.review.pullListInput
 import dev.mako.vita.protocol.review.repositoriesOf
+import dev.mako.vita.protocol.review.unhosted
 import dev.mako.vita.protocol.review.repositoryKey
 import dev.mako.vita.protocol.review.sourceState
 import dev.mako.vita.protocol.review.steady
@@ -150,6 +151,9 @@ store.repositoriesSeen.toList() + choice.named,
 
     /** The names under which the user is signed in to the hosts, in small letters. */
     val signedIn: Set<String> by derivedStateOf { targets.flatMapTo(HashSet()) { target -> pages[target.key]?.head?.viewers?.values.orEmpty().map { it.lowercase() } } }
+
+    /** No project has a repository on a host, so there is nothing to look into. */
+    val unhosted: Boolean by derivedStateOf { unhosted(projects.values.flatMap { it.values }) }
 
     /** Nothing is left that somebody could be asked about. */
     val nothingChosen: Boolean by derivedStateOf { asks.isNotEmpty() && asks.values.all { it?.isEmpty() == true } }

@@ -56,8 +56,6 @@
     <string name="app_missing_add">添加仓库</string>
     <string name="app_missing_without">不关联项目开始</string>
     <string name="app_cancel">取消</string>
-    <string name="app_channel_alerts">智能体提醒</string>
-    <string name="app_channel_alerts_about">当智能体提问、完成或失败时</string>
     <string name="app_channel_activity">进行中的活动</string>
     <string name="app_channel_activity_about">用一张卡片显示所有工作中的智能体</string>
     <string name="app_channel_quiet">保持连接</string>
@@ -150,4 +148,9 @@
     <plurals name="app_share_more">
         <item quantity="other">%1$s 等，另有 %2$d 个</item>
     </plurals>
+    <string name="app_channel_alerts">提问和失败</string>
+    <string name="app_channel_alerts_about">当智能体提问或失败时</string>
+    <string name="app_channel_finished">已完成的任务</string>
+    <string name="app_channel_finished_about">当智能体完成工作时</string>
+    <string name="app_tile_speak">语音新建会话</string>
 </resources>

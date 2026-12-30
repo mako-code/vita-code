@@ -156,15 +156,6 @@ fun rememberCopy(sensitive: Boolean = false): (String) -> Unit {
     }
 }
 
-/** [runCatching] that lets cancellation through. */
-suspend fun <T> attempt(block: suspend () -> T): Result<T> = try {
-    Result.success(block())
-} catch (error: kotlinx.coroutines.CancellationException) {
-    throw error
-} catch (error: Exception) {
-    Result.failure(error)
-}
-
 /** Whether the note about experiments was put away. */
 internal val LabsNoteRead = pref("labsNoteRead", false)
 

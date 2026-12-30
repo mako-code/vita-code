@@ -25,12 +25,14 @@ class EmptyGalleryTest {
                 val computer = join(mac)
                 until("Home") { sees(title) }
                 follow("vitacode://threads/${computer.id}/fresh")
-                until("the conversation") { "Chat gallery" in words() }
-                tap("Chat gallery")
+                until("the conversation") { "Chat tools" in words() }
+                tap("Chat tools")
+                until("the tools") { "Gallery" in words() }
+                tap("Gallery")
                 until("a finished empty state", 4_000) { sees(title) && sees("No pictures yet") }
                 shot("gallery-new-chat")
                 back()
-                until("still in the same chat") { "Chat gallery" in words() && !sees("No pictures yet") }
+                until("still in the same chat") { "Chat tools" in words() && !sees("No pictures yet") }
             } finally {
                 end()
             }

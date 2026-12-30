@@ -790,4 +790,21 @@
     <string name="thread_agent_brief">Инструкции к задаче</string>
     <string name="thread_navigate">Навигация</string>
     <string name="thread_manage">Управление</string>
+    <string name="thread_local_pages">Запущенные страницы</string>
+    <string name="thread_local_this_chat">Этот чат</string>
+    <string name="thread_local_none">Сейчас на localhost ничего не запущено. Запустите скрипт в терминале или введите адрес.</string>
+    <string name="thread_local_address">Порт или адрес localhost</string>
+    <string name="thread_local_wrong">Это не адрес localhost. Введите порт, например 3000.</string>
+    <string name="thread_local_open">Открыть страницу</string>
+    <string name="thread_tools">Инструменты чата</string>
+    <string name="thread_cost">Стоимость на данный момент</string>
+    <string name="thread_cost_worth">Стоимость по ценам API</string>
+    <string name="thread_cost_tokens">Токены</string>
+    <string name="thread_cost_helpers">Из них субагенты</string>
+    <string name="thread_cost_about">Это оценка. По подписке эта сумма не списывается.</string>
+    <string name="thread_cost_partly">Не меньше этой суммы. Для части работы цена неизвестна.</string>
+    <string name="thread_cost_unknown">Этот компьютер не знает цены этой работы.</string>
+    <string name="thread_cost_none">Агент не сообщил, сколько израсходовал этот тред.</string>
+    <string name="thread_cost_reading">Подсчёт…</string>
+    <string name="thread_cost_failed">Не удалось прочитать расход этого треда.</string>
 </resources>

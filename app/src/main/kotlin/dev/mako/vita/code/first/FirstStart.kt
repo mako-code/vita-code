@@ -27,18 +27,24 @@ internal data class SetupPosition(
 
     fun back(): SetupPosition? = when {
         editing -> review()
-        reviewing -> SetupPosition(reviewFrom ?: PhoneSection.Helpers)
+        reviewing -> SetupPosition(reviewFrom ?: Personal.last())
         section == null -> null
-        else -> SetupPosition(PhoneSection.entries.getOrNull(section.ordinal - 1))
+        else -> SetupPosition(if (section == PhoneSection.Helpers) null else Personal.getOrNull(Personal.indexOf(section) - 1) ?: PhoneSection.Helpers)
     }
 
     fun next(): SetupPosition = when {
-        editing || section == PhoneSection.Helpers -> review()
+        editing -> review()
         reviewing -> this
-        section == null -> SetupPosition(PhoneSection.Appearance)
-        else -> SetupPosition(PhoneSection.entries[section.ordinal + 1])
+        section == null -> SetupPosition(PhoneSection.Helpers)
+        else -> Personal.getOrNull(Personal.indexOf(section) + 1)?.let { SetupPosition(it) } ?: review()
     }
 }
+
+/**
+ * What setup offers and never asks for. Notifications need a yes and helpers cost tokens, so only those two stand between
+ * a new computer and Home.
+ */
+internal val Personal = listOf(PhoneSection.Appearance, PhoneSection.Style, PhoneSection.Home, PhoneSection.Chat, PhoneSection.Writing)
 
 /** How far somebody has come with their first start. Kept, so that an app Android ended goes on where it was. */
 @Serializable
@@ -91,7 +97,7 @@ class FirstStart(private val prefs: Prefs, some: Boolean) {
 
     internal var setup by mutableStateOf(
         prefs[FirstPrefs.setup]?.takeIf { step == Step.Setup }
-            ?: SetupPosition(if (prefs[AlertPrefs.alerts]) PhoneSection.Appearance else null),
+            ?: SetupPosition(if (prefs[AlertPrefs.alerts]) PhoneSection.Helpers else null),
     )
         private set
 

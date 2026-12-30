@@ -61,7 +61,7 @@ private enum class Viewport(val label: Int, val width: Int, val height: Int, val
 }
 
 /** Changes one tab of the computer's browser. They go on after the screen is closed. */
-internal class TabActions(val connection: EnvironmentConnection, val navigator: Navigator, val text: Resources, private val scope: CoroutineScope, private val threadId: String, private val tabId: String) {
+internal class TabActions(val connection: EnvironmentConnection, val navigator: Navigator, val text: Resources, private val scope: CoroutineScope, val threadId: String, private val tabId: String) {
     fun change(method: String, failure: Int, build: JsonObjectBuilder.() -> Unit) = scope.launch {
         val payload = buildJsonObject {
             put("threadId", threadId)
@@ -81,7 +81,7 @@ internal class TabActions(val connection: EnvironmentConnection, val navigator: 
 }
 
 /** Everything to do with [tab]. Before there is a picture only what needs none is offered. */
-internal fun tabMenu(actions: TabActions, tab: PreviewTab, live: Boolean, canOperate: Boolean, onPaste: (() -> Unit)?, onRelease: (() -> Unit)?, onReload: () -> Unit = {}): Menu {
+internal fun tabMenu(actions: TabActions, tab: PreviewTab, live: Boolean, canOperate: Boolean, onPaste: (() -> Unit)?, onRelease: (() -> Unit)?, onReload: () -> Unit = {}, onShow: (() -> Unit)? = null): Menu {
     val text = actions.text
     val local = loopbackAddress(tab.url)?.takeIf { actions.connection.sharesLocalhost() }
     val shade = Shade.entries.find { it.wire == tab.colorScheme } ?: Shade.System
@@ -90,12 +90,13 @@ internal fun tabMenu(actions: TabActions, tab: PreviewTab, live: Boolean, canOpe
     return Menu(
         MenuHead(tab.title, hostOf(tab.url).ifEmpty { null }),
         strip = if (!live) emptyList() else listOfNotNull(
+            onShow?.let { Act(text.getString(R.string.live_show_agent), icon = Icons.AddToMessage, run = it) },
             onPaste?.let { Act(text.getString(R.string.live_paste), icon = Icons.Paste, run = it) },
             Act(text.getString(R.string.live_hard_reload), icon = Icons.Refresh) { onReload(); actions.adjust { put("hardReload", true) } }.takeIf { canOperate },
             onRelease?.let { Act(text.getString(R.string.live_release_control), icon = Icons.StopControl, run = it) },
         ),
         groups = listOf(
-            listOfNotNull(local?.let { Act(text.getString(R.string.live_open_here), hostOf(it), Icons.Phone) { actions.navigator.open(Route.LocalPreview(actions.connection.id, it)) } }),
+            listOfNotNull(local?.let { Act(text.getString(R.string.live_open_here), hostOf(it), Icons.Phone) { actions.navigator.open(Route.LocalPreview(actions.connection.id, it, actions.threadId)) } }),
             if (!live || !canOperate) emptyList() else listOf(
                 Page(text.getString(R.string.live_appearance), text.getString(shade.label), Icons.Theme) {
                     listOf(Shade.entries.map { one -> Act(text.getString(one.label), chosen = one == shade) { actions.adjust { put("colorScheme", one.wire) } } })

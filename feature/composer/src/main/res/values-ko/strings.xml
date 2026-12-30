@@ -777,4 +777,13 @@
     <string name="composer_record_over">마지막 녹음이 아직 메시지에 들어가지 않았습니다. 다시 녹음하면 삭제됩니다.</string>
     <string name="composer_insert_at_cursor">커서 위치에 삽입</string>
     <string name="composer_undo_access_changed">이 채팅에 대한 접근 권한이 바뀌어 실행 취소를 완료하지 못했습니다.</string>
+    <string name="composer_ideas">첫 작업 아이디어</string>
+    <string name="composer_idea_explain">프로젝트 설명</string>
+    <string name="composer_idea_explain_text">이 프로젝트가 무엇을 하고 각 부분이 어떻게 맞물리는지 설명해 주세요. 아무것도 변경하지 마세요.</string>
+    <string name="composer_idea_bug">버그 수정</string>
+    <string name="composer_idea_bug_text">이 버그의 원인을 찾아 수정하고 제대로 작동하는지 확인해 주세요:</string>
+    <string name="composer_idea_feature">기능 추가</string>
+    <string name="composer_idea_feature_text">이 기능을 추가하고 제대로 작동하는지 확인해 주세요:</string>
+    <string name="composer_idea_look">디자인 개선</string>
+    <string name="composer_idea_look_text">이 페이지의 디자인을 개선하고 휴대전화에서도 잘 작동하게 해 주세요:</string>
 </resources>

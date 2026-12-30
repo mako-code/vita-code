@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">メッセージから取り除く</string>
     <string name="core_menu_on_github">%1$s で開く</string>
     <string name="core_menu_find">検索</string>
+    <string name="core_menu_undo_file">変更を元に戻す</string>
+    <string name="core_menu_undo_file_ask">このファイルの変更を元に戻しますか？</string>
+    <string name="core_menu_undo_file_yes">元に戻す</string>
+    <string name="core_menu_undo_file_note">このファイルだけです。その後の編集は残ります。</string>
+    <string name="core_menu_undo_file_agent">エージェントに元に戻すよう頼む</string>
 </resources>

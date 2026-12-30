@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="first_welcome">Vita Code</string>
-    <string name="first_welcome_about">Альтернативный клиент T3 Code для Android.\nЗапускайте задачи, проверяйте изменения в коде и одобряйте команды.</string>
     <string name="first_connect">Подключить компьютер</string>
     <string name="first_look">Попробовать демопроект</string>
     <string name="first_met">%1$s: подключено</string>
@@ -56,4 +55,7 @@
     <string name="first_notice_approval">Команда ждёт подтверждения</string>
     <string name="first_notices_failures">Сообщать только об ошибках</string>
     <string name="first_finish">На главный экран</string>
+    <string name="first_personalize">Настроить приложение</string>
+    <string name="first_get_server">Скачать T3 Code</string>
+    <string name="first_welcome_about">Альтернативный Android-клиент для T3 Code — приложения, которое запускает ИИ-агентов для программирования на вашем компьютере.\nЗапускайте задачи, проверяйте изменения в коде и одобряйте команды.</string>
 </resources>

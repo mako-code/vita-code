@@ -1,5 +1,14 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
+import dev.mako.vita.code.data.MachineTurns
+import dev.mako.vita.code.data.attempt
+import dev.mako.vita.code.data.dollars
+import dev.mako.vita.code.data.tokens
+import dev.mako.vita.code.data.asks
+import dev.mako.vita.code.data.ask
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -517,7 +526,7 @@ internal fun UsageSpan.words(): String = when (this) {
 private fun since(span: UsageSpan, today: LocalDate, zone: ZoneId): Long = today.minusDays((span.days ?: UsageStore.TurnDays) - 1L).atStartOfDay(zone).toInstant().toEpochMilli()
 
 private fun waits(machines: List<Machine>, answers: Map<Pair<String, UsageAsk>, MachineUsage>, span: UsageSpan): Boolean {
-    return machines.any { answers[it.id to span.ask].let { answer -> answer == null || answer.loading && (answer.summary == null || !answer.summary.settled) } }
+    return machines.any { answers[it.id to span.ask].let { answer -> answer == null || answer.loading && answer.summary?.settled != true } }
 }
 
 internal fun amount(value: Double, measure: UsageMeasure): String = if (measure == UsageMeasure.Worth) dollars(value) else tokens(value)

@@ -36,13 +36,18 @@ fun projectScripts(settings: JsonObject, project: ProjectShell): List<ProjectScr
 }
 
 /** What a script finds in its environment about where it runs. */
-fun scriptLaunch(script: ProjectScript, root: String, worktree: String?): TerminalLaunch = TerminalLaunch(
-    cwd = worktree ?: root,
-    worktreePath = worktree,
-    env = buildMap {
-        put("T3CODE_PROJECT_ROOT", root)
-        if (worktree != null) put("T3CODE_WORKTREE_PATH", worktree)
-    },
-    input = scriptInput(script.command),
-    stopOnSettle = script.stopOnSettle ?: false,
-)
+fun scriptLaunch(script: ProjectScript, root: String, worktree: String?): TerminalLaunch {
+    val preview = script.previewUrl?.let(::loopbackAddress)
+    return TerminalLaunch(
+        cwd = worktree ?: root,
+        worktreePath = worktree,
+        env = buildMap {
+            put("T3CODE_PROJECT_ROOT", root)
+            if (worktree != null) put("T3CODE_WORKTREE_PATH", worktree)
+        },
+        input = scriptInput(script.command),
+        stopOnSettle = script.stopOnSettle ?: false,
+        preview = preview,
+        opensPreview = preview != null && script.autoOpenPreview == true,
+    )
+}

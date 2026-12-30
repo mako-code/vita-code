@@ -56,8 +56,6 @@
     <string name="app_missing_add">リポジトリを追加</string>
     <string name="app_missing_without">プロジェクトなしで開始</string>
     <string name="app_cancel">キャンセル</string>
-    <string name="app_channel_alerts">エージェントのアラート</string>
-    <string name="app_channel_alerts_about">エージェントの質問、完了、失敗をお知らせします</string>
     <string name="app_channel_activity">進行中のアクティビティ</string>
     <string name="app_channel_activity_about">作業中の全エージェントを 1 つのカードに表示します</string>
     <string name="app_channel_quiet">接続の維持</string>
@@ -150,4 +148,9 @@
     <plurals name="app_share_more">
         <item quantity="other">%1$s、ほか %2$d 件</item>
     </plurals>
+    <string name="app_channel_alerts">質問と失敗</string>
+    <string name="app_channel_alerts_about">エージェントの質問や失敗をお知らせします</string>
+    <string name="app_channel_finished">完了したタスク</string>
+    <string name="app_channel_finished_about">エージェントの作業完了をお知らせします</string>
+    <string name="app_tile_speak">スレッドを音声入力</string>
 </resources>

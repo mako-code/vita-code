@@ -166,6 +166,18 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
             else -> Branch.takeIf { it in known }
         } ?: known.firstOrNull()
     }
+    /** The source on screen as an agent knows it. "Latest" would soon be another one. */
+    internal val sourceName: String get() = selected?.let { id -> id.turn?.let { say(R.string.review_turn, it) } ?: sources.find { it.first == id }?.second }.orEmpty()
+
+    /** [file] with all of its change. Where only spaces moved, the page may leave that out. */
+    internal suspend fun wholeChange(file: DiffFile): DiffFile? {
+        val number = selected?.turn
+        val connection = connection
+        if (number == null || !ignoreWhitespace || connection == null) return file
+        val answer = turnDiff(connection, number, ignoreSpace = false)
+        return withContext(Dispatchers.Default) { WireJson.decodeFromJsonElement(TurnDiff.serializer(), answer).parsed().files.find { it.path == file.path } }
+    }
+
     var ignoreWhitespace by mutableStateOf(prefs[ReviewPrefs.ignoreWhitespace])
         private set
 
@@ -296,6 +308,11 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
         }
     }
 
+    /** This phone has written to a file itself, so nobody needs to wait for the computer to notice. */
+    internal suspend fun wrote() = withContext(Dispatchers.Main) {
+        listOf(Branch, Uncommitted).forEach { if (it == selected) load(it, force = true) else diffs.remove(it) }
+    }
+
     fun load(id: String, force: Boolean = false) {
         val connection = connection ?: return
         val folder = cwd
@@ -338,13 +355,16 @@ class WorkModel(val environmentId: String, val threadId: String, private val sto
 
     private fun cacheKey(id: String) = "$environmentId\nreview\n$threadId\n$id"
 
-    private suspend fun loadTurn(connection: EnvironmentConnection, held: WorkDiff, id: String, number: Int, ignoreSpace: Boolean) {
-        val answer = connection.call(if (number <= 1) "orchestration.getFullThreadDiff" else "orchestration.getTurnDiff", buildJsonObject {
+    private suspend fun turnDiff(connection: EnvironmentConnection, number: Int, ignoreSpace: Boolean) =
+        connection.call(if (number <= 1) "orchestration.getFullThreadDiff" else "orchestration.getTurnDiff", buildJsonObject {
             put("threadId", threadId)
             if (number > 1) put("fromTurnCount", number - 1)
             put("toTurnCount", number)
             put("ignoreWhitespace", ignoreSpace)
         })
+
+    private suspend fun loadTurn(connection: EnvironmentConnection, held: WorkDiff, id: String, number: Int, ignoreSpace: Boolean) {
+        val answer = turnDiff(connection, number, ignoreSpace)
         show(id, held, withContext(Dispatchers.Default) { Read(WireJson.decodeFromJsonElement(TurnDiff.serializer(), answer).parsed(), null, answer.hashCode().toString()) })
         store.cache.write(cacheKey(id), answer)
     }

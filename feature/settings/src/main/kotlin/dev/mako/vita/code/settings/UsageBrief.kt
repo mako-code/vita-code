@@ -1,5 +1,8 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
 import android.content.res.Resources
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.ui.name

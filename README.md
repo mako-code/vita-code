@@ -17,8 +17,8 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 - **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Tap the chat avatar to switch between pinned chats, active work and conversations that need you. Read saved conversations and queue messages while offline.
 - **Gallery** · Choose **Gallery** from the navigation menu to browse pictures across chats. The picture icon in a chat shows only that conversation. Compare pictures, check older chats or jump back to the original message.
 - **Sharing** · Send text, pictures and files from other apps to a thread.
-- **Code review** · Browse files and diffs, hide whitespace changes in a turn, comment on lines and see what changed since your last review. Watch a linked pull request from the Git menu or follow issues.
-- **Tools** · Open a terminal on your computer, preview local web pages and check the usage limits of your accounts.
+- **Code review** · Browse files and diffs, hide whitespace changes in a turn, comment on lines, undo one file and see what changed since your last review. Watch a linked pull request from the Git menu or follow issues.
+- **Tools** · Open a terminal on your computer, search inside files, preview local web pages and check the usage limits of your accounts.
 - **Agents** · Install and update supported providers, configure agents from the Agent Client Protocol (ACP) registry and open existing agent sessions.
 - **Computers** · See threads from all your computers in one list or filter by computer. Manage access and choose which computers receive an agent configuration.
 - **Usage** · Connect a quota source, change the reporting period or open your 2026 recap with `/wrapped`.
@@ -34,7 +34,7 @@ Vita Code requires Android 12 or later. Choose **Connect a computer** on the wel
 
 In T3 Code on your computer, open **Settings → Sharing & access → Create link**. Scan the QR code, paste the link, choose a QR image or enter the address and pairing code. Check the destination before tapping **Connect**. You can also sign in with T3 Connect.
 
-After pairing, choose which notifications to receive and set quiet hours, or tap **Not now**. Then choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. Your choices save on this phone as you go. Tap **Review** to jump to the end and edit individual choices.
+After pairing, choose which notifications to receive, or tap **Not now**. The **Helpers** step is the last one. Tap **Personalize the app** there to also choose your language, theme, wave, pet, Home layout, chat display, voice and keyboard behavior. Your choices save on this phone as you go, and all of them are in Settings.
 
 The **Helpers** step lets you turn off automatic summaries and progress updates or disable all helpers. Check token usage and estimated costs in **Settings → Helpers**.
 
@@ -100,6 +100,26 @@ In a read-only subagent chat, look for **Steps** under the request or at the top
 
 Leave **Now** open to see when the agent finishes, stops or runs into a problem. When a reply is ready, tap the preview to jump to the beginning of the answer.
 
+### Show the agent a page
+
+Start your app in the terminal. When its page answers, tap **Open page**. A project script that is set to open a preview does so by itself. Pages that are already running are under **Running pages** in the chat menu. Tap **Show the agent** beside the address to attach a picture of the page, or to point at the part you mean. Draw on the picture and say what should change. Everything goes into your message, and you send it.
+
+If the page reports errors, a row above the address counts them. Reloading starts the count again.
+
+### Undo one file
+
+In a chat’s changes, hold the name of a file and choose **Undo changes**. Only that file changes, and later edits to it stay. If the same lines have changed since, nothing is undone and you can ask the agent instead. New, deleted, renamed and binary files always go to the agent.
+
+### Check what a chat has used
+
+Choose **Cost so far** in the chat menu to see tokens and estimated API costs for the chat and its subagents. Prices come from the computer, which needs to share usage with this phone. A dash means the price is unknown. Estimates are not charges.
+
+### Move your prompts and settings
+
+**Settings → About** saves your prompts and settings to a file and loads them on another phone. The file has no sign-ins, computers or chats. Loading replaces the settings it names and adds the prompts you don’t have yet.
+
+On Android 13 or later, **Settings → Chat** adds Quick Settings tiles for a new thread or a dictated one.
+
 ### Reuse a prompt
 
 Pin frequently used prompts to bring them to the top of matching results. In a saved prompt, write `{{?file}}` wherever you want a file name. Choose the prompt from the slash menu and fill in the field once to replace every occurrence. Review the draft before sending.
@@ -115,6 +135,8 @@ To use Codex without starting a chat, select the same account and model as the c
 ## Notifications
 
 Turn on **Agent alerts** under **Settings → Notifications**. Choose **When an agent needs me** for questions and approvals and **When an agent is done** for completed work. Failures still get through when completion alerts are off.
+
+A project can have its own choice under **Settings → Notifications**, and a single chat in its menu. The chat’s choice counts first. Android keeps a separate sound for finished tasks.
 
 By default, the completion alert waits for subagents. Turn on **Don’t wait for subagents** to hear when the main session finishes its turn. If you’re already reading the chat, you’ll see the reply there. Vita Code groups subagent questions under the parent chat and doesn’t send a separate notification for each finished subagent or checklist step. Open **Agents** in the chat to see individual results.
 

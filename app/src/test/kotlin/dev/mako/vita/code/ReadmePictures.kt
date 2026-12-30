@@ -112,6 +112,7 @@ class ReadmePictures : HeaderPictures() {
                 join(mac)
                 until("notifications") { hears(word(R.string.first_notices)) }
                 tap(word(R.string.first_not_now), wait = 600)
+                tap(word(R.string.first_personalize), wait = 600)
                 tap(word(SettingsR.string.settings_mode_dark))
                 tap(word(CoreR.string.core_tour_next))
                 tap(word(SettingsR.string.settings_wave_orchid))

@@ -24,4 +24,6 @@
     <string name="core_tour_polished">No se ha enviado nada. Edita el nuevo borrador o deshaz el cambio.</string>
     <string name="core_tour_try">Probar Pulir</string>
     <string name="core_tour_restore">Deshacer cambio</string>
+    <string name="core_tour_tools">Abre las herramientas del chat</string>
+    <string name="core_tour_tools_line">Toca los tres puntos para ver archivos, cambios, el terminal y Git.</string>
 </resources>

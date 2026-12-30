@@ -55,7 +55,7 @@ class NoticeLiveTest {
         val shade = app.getSystemService(NotificationManager::class.java)
         val host: EnvironmentConnection = pair()
         fun notice(thread: String) = shade.activeNotifications.firstOrNull { it.tag == "${host.id}/$thread" }?.notification
-        assertEquals(setOf("agent-alerts", "agent-activity", "staying-connected"), shade.notificationChannels.map { it.id }.toSet())
+        assertEquals(setOf("agent-alerts", "agent-finished", "agent-activity", "staying-connected"), shade.notificationChannels.map { it.id }.toSet())
         graph.prefs[AlertPrefs.alerts] = true
         val service = Robolectric.buildService(WatchService::class.java, Intent(app, WatchService::class.java))
         try {

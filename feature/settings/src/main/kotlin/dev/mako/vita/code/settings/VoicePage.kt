@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import dev.mako.vita.code.ui.kit.ValueRow

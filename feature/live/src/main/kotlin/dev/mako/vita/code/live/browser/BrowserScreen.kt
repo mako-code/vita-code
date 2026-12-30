@@ -79,6 +79,8 @@ import dev.mako.vita.code.data.previewTabs
 import dev.mako.vita.code.live.ConnectionNotice
 import dev.mako.vita.code.live.LiveIcons
 import dev.mako.vita.code.live.Notice
+import dev.mako.vita.code.live.Sight
+import dev.mako.vita.code.live.showAgent
 import dev.mako.vita.code.live.Offer
 import dev.mako.vita.code.live.R
 import dev.mako.vita.code.live.Waiting
@@ -327,6 +329,7 @@ private fun StreamedTab(connection: EnvironmentConnection, tab: PreviewTab, tabs
                         tabMenu(
                             TabActions(connection, navigator, resources, graph.scope, tab.threadId, tab.tabId), tab, live = phase == PreviewStream.Phase.Live, canOperate = scopes.allow(Scope.PreviewOperate),
                             onPaste = if (ready) ({ paste() }) else null, onRelease = if (ready) ({ stream.send(PreviewInput.ReleaseControl) }) else null, onReload = { reloads++ },
+                            onShow = picture?.let { { navigator.showAgent(graph, connection, tab.threadId, resources, Sight(it, hostOf(tab.url).ifEmpty { "page" }, tab.url)) } },
                         ),
                         origin,
                     )

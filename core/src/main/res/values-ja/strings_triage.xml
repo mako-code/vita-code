@@ -4,4 +4,6 @@
     <string name="core_thread_alerts_all">すべて</string>
     <string name="core_thread_alerts_needed">対応が必要なときのみ</string>
     <string name="core_thread_muted">通知オフ</string>
+    <string name="core_project_alerts">プロジェクト全体</string>
+    <string name="core_project_alerts_about">個別に設定していない %1$s のすべてのチャット</string>
 </resources>

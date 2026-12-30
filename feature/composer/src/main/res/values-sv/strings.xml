@@ -797,4 +797,13 @@
     <string name="composer_record_over">Din senaste inspelning finns inte i något meddelande än. Om du spelar in igen raderas den.</string>
     <string name="composer_insert_at_cursor">Infoga vid markören</string>
     <string name="composer_undo_access_changed">Det gick inte att slutföra ångringen eftersom åtkomsten till chatten har ändrats.</string>
+    <string name="composer_ideas">Idéer för en första uppgift</string>
+    <string name="composer_idea_explain">Förklara projektet</string>
+    <string name="composer_idea_explain_text">Förklara vad projektet gör och hur delarna hänger ihop. Ändra ingenting.</string>
+    <string name="composer_idea_bug">Åtgärda ett fel</string>
+    <string name="composer_idea_bug_text">Hitta orsaken till felet, åtgärda det och kontrollera att det fungerar:</string>
+    <string name="composer_idea_feature">Lägg till en funktion</string>
+    <string name="composer_idea_feature_text">Lägg till den här funktionen och kontrollera att den fungerar:</string>
+    <string name="composer_idea_look">Förbättra designen</string>
+    <string name="composer_idea_look_text">Förbättra sidans utseende och se till att den fungerar i mobilen:</string>
 </resources>

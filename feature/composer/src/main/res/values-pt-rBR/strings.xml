@@ -817,4 +817,13 @@
     <string name="composer_record_over">Sua última gravação ainda não está em nenhuma mensagem. Gravar de novo a apaga.</string>
     <string name="composer_insert_at_cursor">Inserir no cursor</string>
     <string name="composer_undo_access_changed">Não foi possível concluir a ação de desfazer porque o acesso a este chat mudou.</string>
+    <string name="composer_ideas">Ideias para uma primeira tarefa</string>
+    <string name="composer_idea_explain">Explicar este projeto</string>
+    <string name="composer_idea_explain_text">Explique o que este projeto faz e como suas partes se encaixam. Não altere nada.</string>
+    <string name="composer_idea_bug">Corrigir um bug</string>
+    <string name="composer_idea_bug_text">Encontre a causa deste bug, corrija-o e verifique se funciona:</string>
+    <string name="composer_idea_feature">Adicionar um recurso</string>
+    <string name="composer_idea_feature_text">Adicione este recurso e verifique se funciona:</string>
+    <string name="composer_idea_look">Melhorar o design</string>
+    <string name="composer_idea_look_text">Melhore a aparência desta página e garanta que ela funcione no celular:</string>
 </resources>

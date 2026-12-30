@@ -22,6 +22,8 @@ import androidx.compose.animation.AnimatedVisibility
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -107,6 +109,8 @@ import dev.mako.vita.code.live.BarKeys
 import dev.mako.vita.code.live.ConnectionNotice
 import dev.mako.vita.code.live.LiveIcons
 import dev.mako.vita.code.live.Notice
+import dev.mako.vita.code.live.Sight
+import dev.mako.vita.code.live.showAgent
 import dev.mako.vita.code.live.R
 import dev.mako.vita.code.live.Waiting
 import dev.mako.vita.code.live.appInFront
@@ -155,6 +159,7 @@ import dev.mako.vita.protocol.devicesOf
 import java.io.IOException
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
@@ -189,7 +194,7 @@ fun DeviceScreen(route: Route.Device) {
         LaunchedEffect(onTop, state != null, devices.isEmpty()) { if (onTop && state != null && devices.isEmpty()) navigator.back() }
         val now = state
         if (device != null && now != null) {
-            key(device.key, attempt) { OpenDevice(connection, now, device, devices, onChoose = { chosen = it }, onReload = { attempt++ }) }
+            key(device.key, attempt) { OpenDevice(connection, now, device, devices, route, onChoose = { chosen = it }, onReload = { attempt++ }) }
         } else if (now != null && devices.isNotEmpty()) {
             Notice(
                 stringResource(R.string.live_cannot_show_device, name), stringResource(R.string.live_device_gone), Modifier.padding(dockPadding(0.dp)),
@@ -254,6 +259,7 @@ private fun OpenDevice(
     state: DeviceState,
     device: ThreadDevice,
     devices: List<ThreadDevice>,
+    route: Route.Device,
     onChoose: (String) -> Unit,
     onReload: () -> Unit,
 ) {
@@ -355,6 +361,13 @@ private fun OpenDevice(
             ).filter { it.isNotEmpty() },
         )
     }
+    fun show() = graph.scope.launch(Dispatchers.Main) {
+        // Some computers send pictures instead of a video, and those lie as the device is held.
+        val seenNow = picture?.let { still -> Bitmap.createBitmap(still, 0, 0, still.width, still.height, Matrix().apply { postRotate((shape?.rotation ?: 0).toFloat()) }, true) } ?: view.picture()
+        if (seenNow == null) navigator.toast(context.getString(R.string.live_show_failed))
+        else navigator.showAgent(graph, connection, route.threadId, context.resources, Sight(seenNow, device.name))
+    }
+    val showable: (() -> Unit)? = if (seen && !lost && live) ({ show() }) else null
     val note = when {
         lost -> stringResource(R.string.live_reconnecting)
         live && stream.watchOnly -> stringResource(R.string.live_view_only)
@@ -425,13 +438,13 @@ private fun OpenDevice(
             wide && shown, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
             enter = fadeIn(Springs.settle()) + slideInHorizontally(Springs.settle()) { if (rtl) -it else it }, exit = fadeOut(Springs.settle()) + slideOutHorizontally(Springs.settle()) { if (rtl) -it else it },
         ) {
-            DeviceRail(device.name, note, keys, navigator::back, Modifier.padding(vertical = 12.dp), origin) { menus.open(menu(note), origin) }
+            DeviceRail(device.name, note, keys, navigator::back, Modifier.padding(vertical = 12.dp), origin, showable) { menus.open(menu(note), origin) }
         }
     }
     if (!shown || wide) PageDock(DockForm.Hidden)
     else PageDock {
         Column(Modifier.menuOrigin(origin)) {
-            DeviceTitle(device.name, note, navigator::back, origin) { menus.open(menu(note), origin) }
+            DeviceTitle(device.name, note, navigator::back, origin, showable) { menus.open(menu(note), origin) }
             if (keys.isNotEmpty()) BarKeys(keys, Modifier.padding(bottom = 4.dp))
         }
     }
@@ -457,12 +470,13 @@ private fun Veil(title: String, detail: String, old: Boolean, action: (() -> Uni
 
 /** The device's controls beside it: the same things as in the bar, one below the other. Large words scroll. */
 @Composable
-internal fun DeviceRail(name: String, note: String, keys: List<BarKey>, onClose: () -> Unit, modifier: Modifier = Modifier, origin: Origin = rememberOrigin(30.dp, 0.dp), onMore: () -> Unit) = Column(
+internal fun DeviceRail(name: String, note: String, keys: List<BarKey>, onClose: () -> Unit, modifier: Modifier = Modifier, origin: Origin = rememberOrigin(30.dp, 0.dp), onShow: (() -> Unit)? = null, onMore: () -> Unit) = Column(
     modifier.width(RailWidth).menuOrigin(origin).clip(DockOutline).background(Vita.colors.sheet).pointerInput(Unit) { detectTapGestures { } }.verticalScroll(rememberScrollState()).padding(6.dp),
 ) {
     Row(Modifier.fillMaxWidth()) {
         IconButton(Icons.Close, stringResource(R.string.live_close_device), onClick = onClose)
         Spacer(Modifier.weight(1f))
+        if (onShow != null) IconButton(Icons.AddToMessage, stringResource(R.string.live_show_agent), onClick = onShow)
         PaneButton()
         IconButton(Icons.More, stringResource(R.string.live_device_options), onClick = onMore)
     }
@@ -484,7 +498,7 @@ internal fun DeviceRail(name: String, note: String, keys: List<BarKey>, onClose:
 
 /** What the picture shows and how it is, between the way out and everything else there is to do with it. */
 @Composable
-internal fun DeviceTitle(name: String, note: String, onClose: () -> Unit, origin: Origin? = null, onMore: (() -> Unit)? = null) =
+internal fun DeviceTitle(name: String, note: String, onClose: () -> Unit, origin: Origin? = null, onShow: (() -> Unit)? = null, onMore: (() -> Unit)? = null) =
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         fun Modifier.part(part: OriginPart) = if (origin == null) this else menuPart(origin, part)
         IconButton(Icons.Close, stringResource(R.string.live_close_device), onClick = onClose)
@@ -492,6 +506,7 @@ internal fun DeviceTitle(name: String, note: String, onClose: () -> Unit, origin
             Text(name, Vita.type.row, Modifier.part(OriginPart.Title), maxLines = 1)
             if (note.isNotEmpty()) Text(note, Vita.type.small, Modifier.part(OriginPart.Detail).semantics { liveRegion = LiveRegionMode.Polite }, color = Vita.colors.muted, maxLines = 2)
         }
+        if (onShow != null) IconButton(Icons.AddToMessage, stringResource(R.string.live_show_agent), onClick = onShow)
         PaneButton()
         if (onMore != null) IconButton(Icons.More, stringResource(R.string.live_device_options), onClick = onMore)
     }

@@ -146,7 +146,7 @@ fun renameRecords(text: String, records: List<JsonObject>, newId: () -> String):
     return replaceReferences(text) { formatReference(it.kind, ids[it.id] ?: it.id, it.label) } to renamed
 }
 
-private fun record(kind: String, id: String, label: String, build: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) = buildJsonObject {
+internal fun record(kind: String, id: String, label: String, build: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) = buildJsonObject {
     put("version", 1)
     put("kind", kind)
     put("contextId", id)

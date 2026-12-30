@@ -2,6 +2,7 @@ package dev.mako.vita.code.data
 
 import dev.mako.vita.code.core.R
 import dev.mako.vita.protocol.DeviceState
+import dev.mako.vita.protocol.LocalServer
 import dev.mako.vita.protocol.PreviewTabs
 import dev.mako.vita.protocol.RpcException
 import dev.mako.vita.protocol.Scope
@@ -12,6 +13,7 @@ import dev.mako.vita.protocol.TerminalSummary
 import dev.mako.vita.protocol.allowsPreviewTunnel
 import dev.mako.vita.protocol.bool
 import dev.mako.vita.protocol.decodeDeviceState
+import dev.mako.vita.protocol.localServers
 import dev.mako.vita.protocol.obj
 import dev.mako.vita.protocol.reduceTerminals
 import dev.mako.vita.protocol.str
@@ -37,8 +39,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import okhttp3.OkHttpClient
 
 fun Set<String>?.allow(scope: Scope): Boolean = this != null && scope.wire in this
@@ -117,6 +121,14 @@ fun EnvironmentConnection.previewTabs(threadId: String): Flow<PreviewTabs.State>
 fun EnvironmentConnection.deviceState(): Flow<DeviceState> =
     follow("subscribeDeviceState").map { decodeDeviceState(it.obj() ?: JsonObject(emptyMap())) }
         .catch { if (it !is RpcException) throw it }.conflate().flowOn(Dispatchers.Default)
+
+/**
+ * The web servers that listen on the machine's own localhost. It also looks at the ports of [pages], which it might not
+ * find by itself. The machine searches for as long as somebody listens, so only a page in front should. An older one that cannot tell says nothing.
+ */
+fun EnvironmentConnection.serversOnLocalhost(pages: List<String> = emptyList()): Flow<List<LocalServer>> =
+    follow("subscribeDiscoveredLocalServers", buildJsonObject { if (pages.isNotEmpty()) putJsonArray("configuredUrls") { pages.forEach { add(JsonPrimitive(it)) } } })
+        .map { localServers(it) }.catch { if (it !is RpcException) throw it }.distinctUntilChanged().conflate().flowOn(Dispatchers.Default)
 
 fun EnvironmentConnection.runsBrowser(): Boolean = descriptor.value?.has("serverBrowser") == true
 

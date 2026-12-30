@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.ui.kit.ValueRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

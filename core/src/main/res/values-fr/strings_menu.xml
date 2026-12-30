@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">Retirer du message</string>
     <string name="core_menu_on_github">Sur %1$s</string>
     <string name="core_menu_find">Rechercher</string>
+    <string name="core_menu_undo_file">Annuler les modifications</string>
+    <string name="core_menu_undo_file_ask">Annuler les modifications de ce fichier ?</string>
+    <string name="core_menu_undo_file_yes">Annuler</string>
+    <string name="core_menu_undo_file_note">Ce fichier seulement. Les modifications plus récentes restent.</string>
+    <string name="core_menu_undo_file_agent">Demander à l’agent d’annuler</string>
 </resources>

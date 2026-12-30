@@ -833,4 +833,14 @@
         <item quantity="many">%1$s komentarzy dotyczy wierszy, które się od tego czasu zmieniły.</item>
         <item quantity="other">%1$s komentarza dotyczy wierszy, które się od tego czasu zmieniły.</item>
     </plurals>
+    <string name="review_no_remote">Brak połączonego repozytorium</string>
+    <string name="review_no_remote_pulls">Żaden z Twoich projektów nie ma zdalnego repozytorium, na przykład na GitHubie. Dodaj je do folderu Git projektu, a jego pull requesty pojawią się tutaj.</string>
+    <string name="review_no_remote_issues">Żaden z Twoich projektów nie ma zdalnego repozytorium, na przykład na GitHubie. Dodaj je do folderu Git projektu, a jego zgłoszenia pojawią się tutaj.</string>
+    <string name="review_search_names">Nazwy</string>
+    <string name="review_search_contents">Zawartość</string>
+    <string name="review_no_file_contains">Żaden plik tego nie zawiera.</string>
+    <string name="review_undone">Cofnięto: %1$s</string>
+    <string name="review_put_back">Przywróć</string>
+    <string name="review_undo_moved">Te wiersze zmieniły się od tego czasu, więc niczego nie cofnięto.</string>
+    <string name="review_undo_request">Cofnij zmiany w %1$s (%2$s). Zachowaj późniejsze edycje i zostaw wszystkie inne pliki bez zmian.</string>
 </resources>

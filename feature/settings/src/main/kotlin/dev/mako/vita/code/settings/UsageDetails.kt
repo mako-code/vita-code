@@ -1,5 +1,13 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.UsageStore
+import dev.mako.vita.code.data.UsageAsk
+import dev.mako.vita.code.data.MachineUsage
+import dev.mako.vita.code.data.MachineTurns
+import dev.mako.vita.code.data.attempt
+import dev.mako.vita.code.data.dollars
+import dev.mako.vita.code.data.tokens
+import dev.mako.vita.code.data.ask
 import dev.mako.vita.code.data.pref
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

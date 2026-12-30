@@ -736,4 +736,21 @@
     <string name="thread_agent_brief">Auftrag</string>
     <string name="thread_navigate">Navigation</string>
     <string name="thread_manage">Verwalten</string>
+    <string name="thread_local_pages">Laufende Seiten</string>
+    <string name="thread_local_this_chat">Dieser Chat</string>
+    <string name="thread_local_none">Auf localhost läuft gerade nichts. Starte ein Skript im Terminal oder gib eine Adresse ein.</string>
+    <string name="thread_local_address">Port oder localhost-Adresse</string>
+    <string name="thread_local_wrong">Das ist keine localhost-Adresse. Gib einen Port ein, etwa 3000.</string>
+    <string name="thread_local_open">Seite öffnen</string>
+    <string name="thread_tools">Chat-Werkzeuge</string>
+    <string name="thread_cost">Kosten bisher</string>
+    <string name="thread_cost_worth">Wert zu API-Preisen</string>
+    <string name="thread_cost_tokens">Tokens</string>
+    <string name="thread_cost_helpers">Davon Subagenten</string>
+    <string name="thread_cost_about">Eine Schätzung. Bei einem Abo zahlst du das nicht.</string>
+    <string name="thread_cost_partly">Mindestens so viel. Für einen Teil der Arbeit ist kein Preis bekannt.</string>
+    <string name="thread_cost_unknown">Dieser Computer kennt keinen Preis für diese Arbeit.</string>
+    <string name="thread_cost_none">Der Agent hat nicht gesagt, was dieser Thread verbraucht hat.</string>
+    <string name="thread_cost_reading">Wird addiert…</string>
+    <string name="thread_cost_failed">Der Verbrauch dieses Threads konnte nicht gelesen werden.</string>
 </resources>

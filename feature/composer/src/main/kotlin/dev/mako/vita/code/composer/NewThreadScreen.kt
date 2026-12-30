@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -319,6 +320,10 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
 
     val onTop = LocalOnTop.current
     OnScreenKey(ScreenKey.NextMachine, enabled = onTop && !starting) { nextMachine() }
+    val canSpeak = rememberCanDictate()
+    val dictation = remember(graph) { Dictation.of(graph) }
+    val speak by rememberUpdatedState(rememberDictationStart())
+    if (onTop && begun && canSpeak) LaunchedEffect(draft) { SpeakNow.follow { if (!dictation.busy) speak(draft, null) } }
     // Whatever another app shares joins the task that is being written.
     DisposableEffect(key, onTop) {
         if (onTop) graph.drafts.onScreen = key
@@ -543,6 +548,8 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
         if (cwd != null && online && status?.isRepository == true) Start("Git", Icons.Branch) { navigator.sheet { close -> GitSheet(GitTarget(connection, cwd, null, project?.id), close) } } else null,
     )
     val ready = !starting && switching == null
+    // Nobody has worked in this project yet.
+    val fresh = remember(project, shell.threads) { project != null && !project.isScratch && shell.threads.values.none { it.projectId == project.id } }
     TaskCard(Help.of(draft, graph.smart, null).turn) { compact ->
         // The card composes its field during measurement. Request focus from the same
         // composition once the draft is ready, without reopening the keyboard on resize.
@@ -577,6 +584,10 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
                     if (lost && place == null) StatusLine(stringResource(R.string.composer_project_is_gone), color = Vita.colors.ink)
                     if (!online) StatusLine(stringResource(R.string.composer_keep_open, connection.saved.label))
                     else if (block != null && !starting && place != null && (must || catalog.providers.isNotEmpty())) StatusLine(block, color = Vita.colors.ink)
+                    if (!compact && ready && fresh && draft.blank) TaskIdeas {
+                        draft.setText(it)
+                        runCatching { focus.requestFocus() }
+                    }
                     if (compact) SetupLine(rows, ready)
                 }
             },

@@ -1197,4 +1197,31 @@
     <string name="settings_quiet_bubbles">Neutrale Sprechblasen</string>
     <string name="settings_close_replies">Kompakte Antwortabstände</string>
     <string name="settings_large_replies">Größerer Antworttext</string>
+    <string name="settings_carry_save">Prompts und Einstellungen sichern</string>
+    <string name="settings_carry_save_note">Eine Datei für ein anderes Handy oder eine Neuinstallation. Ohne Anmeldungen und Chats.</string>
+    <string name="settings_carry_load">Prompts und Einstellungen laden</string>
+    <string name="settings_carry_load_note">Aus einer Datei, die du hier gesichert hast</string>
+    <string name="settings_carry_saved">Prompts und Einstellungen gesichert</string>
+    <string name="settings_carry_save_failed">Die Datei konnte nicht geschrieben werden. Wähle einen anderen Ort.</string>
+    <string name="settings_carry_wrong">Diese Datei enthält keine Prompts oder Einstellungen von Vita Code.</string>
+    <string name="settings_carry_no_files">Dieses Handy hat keine App zum Auswählen von Dateien.</string>
+    <string name="settings_carry_ask">Diese Datei laden?</string>
+    <string name="settings_carry_ask_about">Die Einstellungen ersetzen deine. Neue Prompts kommen dazu, und deine bleiben.</string>
+    <string name="settings_carry_yes">Laden</string>
+    <string name="settings_carry_loaded">Prompts und Einstellungen geladen</string>
+    <plurals name="settings_carry_prompts">
+        <item quantity="one">%1$d Prompt</item>
+        <item quantity="other">%1$d Prompts</item>
+    </plurals>
+    <plurals name="settings_carry_settings">
+        <item quantity="one">%1$d Einstellung</item>
+        <item quantity="other">%1$d Einstellungen</item>
+    </plurals>
+    <string name="settings_tile_new">Schnelleinstellungen: neuer Thread</string>
+    <string name="settings_tile_new_note">Fügt eine Kachel hinzu, die das Nachrichtenfeld öffnet</string>
+    <string name="settings_tile_speak">Schnelleinstellungen: Thread diktieren</string>
+    <string name="settings_tile_speak_note">Fügt eine Kachel hinzu, die sofort zuhört. Die Nachricht sendest du selbst.</string>
+    <string name="settings_tile_added">Kachel hinzugefügt</string>
+    <string name="settings_tile_there">Diese Kachel ist schon da.</string>
+    <string name="settings_tile_by_hand">Android hat sie nicht hinzugefügt. Bearbeite die Schnelleinstellungen und zieh die Kachel nach oben.</string>
 </resources>

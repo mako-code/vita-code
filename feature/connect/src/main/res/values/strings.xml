@@ -233,4 +233,8 @@
     <string name="connect_quiet_from">From</string>
     <!-- The time at which the quiet hours end. The time stands beside it. -->
     <string name="connect_quiet_to">Until</string>
+    <string name="connect_sounds">Sound and vibration</string>
+    <string name="connect_sound_needed">Questions and failures</string>
+    <string name="connect_sound_done">Finished tasks</string>
+    <string name="connect_sound_about">Android keeps a sound for each of them.</string>
 </resources>

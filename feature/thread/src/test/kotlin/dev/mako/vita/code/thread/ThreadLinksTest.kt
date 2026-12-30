@@ -40,14 +40,14 @@ class ThreadLinksTest {
             assertEquals(null, githubChip("https://github.com.example/team/mobile/pull/1", "https://github.com.example/team/mobile/pull/1"))
             assertTrue(links.onLink("http://localhost:3000/x?y=1"))
             assertTrue(links.onLink("http://0.0.0.0:5173"))
-            assertEquals(listOf<Route>(Route.LocalPreview(connection.id, "http://localhost:3000/x?y=1"), Route.LocalPreview(connection.id, "http://localhost:5173/")), stage.opened)
+            assertEquals(listOf<Route>(Route.LocalPreview(connection.id, "http://localhost:3000/x?y=1", stage.host.threadId), Route.LocalPreview(connection.id, "http://localhost:5173/", stage.host.threadId)), stage.opened)
             stage.opened.clear()
 
             val pdf = "https://docs.example/road%20map.PDF?version=1#page=2"
             assertTrue(links.onLink(pdf))
             assertTrue(links.onLink("http://localhost:3000/document.pdf"))
             assertEquals(
-                listOf<Route>(Route.WebPdf(pdf), Route.LocalPreview(connection.id, "http://localhost:3000/document.pdf")),
+                listOf<Route>(Route.WebPdf(pdf), Route.LocalPreview(connection.id, "http://localhost:3000/document.pdf", stage.host.threadId)),
                 stage.opened,
             )
             stage.opened.clear()

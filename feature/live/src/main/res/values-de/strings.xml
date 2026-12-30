@@ -217,4 +217,26 @@
     <string name="live_tool_installed_running">Installiert %1$s, benötigt %2$s, läuft %3$s.</string>
     <string name="live_tool_missing">Nicht installiert, benötigt %1$s.</string>
     <string name="live_tool_missing_running">Nicht installiert, benötigt %1$s, läuft %2$s.</string>
+    <string name="live_show_agent">Dem Agenten zeigen</string>
+    <string name="live_show_picture">Bild dieser Seite</string>
+    <string name="live_point">Auf ein Element zeigen</string>
+    <string name="live_point_tap">Tippe auf das Element, das du meinst</string>
+    <string name="live_point_larger">Größer auswählen</string>
+    <string name="live_point_use">Dieses Element verwenden</string>
+    <string name="live_point_none">Dort lässt sich nichts auswählen. Versuche eine andere Stelle.</string>
+    <plurals name="live_page_errors">
+        <item quantity="one">%1$d Seitenfehler</item>
+        <item quantity="other">%1$d Seitenfehler</item>
+    </plurals>
+    <string name="live_errors_include">Seitenfehler mitsenden</string>
+    <string name="live_errors_hide">Seitenfehler ausblenden</string>
+    <string name="live_show_change">Was soll sich ändern?</string>
+    <string name="live_show_draw">Zeichne auf dem Bild, um eine Stelle zu markieren.</string>
+    <string name="live_show_undo">Markierung rückgängig</string>
+    <string name="live_show_new_task">Damit eine neue Aufgabe beginnen</string>
+    <string name="live_show_failed">Das Bild konnte nicht aufgenommen werden. Versuche es erneut.</string>
+    <string name="live_show_preview">Bild für den Agenten. Zeichne, um eine Stelle zu markieren.</string>
+    <string name="live_page_open">Seite öffnen</string>
+    <string name="live_page_hide">Diese Seite ausblenden</string>
+    <string name="live_open_streamed">Im gestreamten Browser öffnen</string>
 </resources>

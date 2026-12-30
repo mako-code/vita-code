@@ -78,6 +78,11 @@ class Prefs(
     /** Only [prefs], as they are set now. */
     fun only(vararg prefs: Pref<*>): JsonObject = JsonObject(values.value.filterKeys { name -> prefs.any { it.name == name } })
 
+    internal fun named(names: Set<String>): JsonObject = JsonObject(values.value.filterKeys { it in names })
+
+    /** Sets everything in [settings] at once. A value that nobody can read counts as the default. */
+    internal fun take(settings: JsonObject) = values.update { JsonObject(it + settings) }
+
     // An update to one setting should not decode the other settings visible on screen.
     fun <T> flow(pref: Pref<T>): Flow<T> = values.map { it[pref.name] }.distinctUntilChanged()
         .map { read(it, pref) }.distinctUntilChanged()

@@ -736,4 +736,21 @@
     <string name="thread_agent_brief">Uppgiftsinstruktioner</string>
     <string name="thread_navigate">Navigera</string>
     <string name="thread_manage">Hantera</string>
+    <string name="thread_local_pages">Sidor som körs</string>
+    <string name="thread_local_this_chat">Den här chatten</string>
+    <string name="thread_local_none">Inget körs på localhost just nu. Starta ett skript i terminalen eller skriv en adress.</string>
+    <string name="thread_local_address">Port eller localhost-adress</string>
+    <string name="thread_local_wrong">Det är inte en localhost-adress. Skriv en port, till exempel 3000.</string>
+    <string name="thread_local_open">Öppna sidan</string>
+    <string name="thread_tools">Chattverktyg</string>
+    <string name="thread_cost">Kostnad hittills</string>
+    <string name="thread_cost_worth">Värde till API-priser</string>
+    <string name="thread_cost_tokens">Token</string>
+    <string name="thread_cost_helpers">Varav underagenter</string>
+    <string name="thread_cost_about">En uppskattning. Med ett abonnemang betalar du inte detta.</string>
+    <string name="thread_cost_partly">Minst så här mycket. En del av arbetet har inget känt pris.</string>
+    <string name="thread_cost_unknown">Den här datorn känner inte till något pris för arbetet.</string>
+    <string name="thread_cost_none">Agenten har inte sagt vad tråden har använt.</string>
+    <string name="thread_cost_reading">Räknar ihop…</string>
+    <string name="thread_cost_failed">Det gick inte att läsa trådens användning.</string>
 </resources>

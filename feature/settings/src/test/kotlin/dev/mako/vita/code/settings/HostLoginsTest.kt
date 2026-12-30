@@ -1,5 +1,6 @@
 package dev.mako.vita.code.settings
 
+import dev.mako.vita.code.data.attempt
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.protocol.RepositoryIdentity
 import dev.mako.vita.protocol.obj

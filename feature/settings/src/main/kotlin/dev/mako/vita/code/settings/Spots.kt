@@ -265,6 +265,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     AlertPicture(SettingsPages.Notifications, "alerts", dev.mako.vita.code.connect.R.string.connect_picture),
     LiveUpdate(SettingsPages.Notifications, "alerts", dev.mako.vita.code.connect.NoticeRow.Live.title),
     QuietHours(SettingsPages.Notifications, "quiet", dev.mako.vita.code.connect.R.string.connect_quiet, old = listOf(dev.mako.vita.code.connect.R.string.connect_quiet_from, dev.mako.vita.code.connect.R.string.connect_quiet_to)),
+    AlertSounds(SettingsPages.Notifications, "sounds", dev.mako.vita.code.connect.R.string.connect_sounds, old = listOf(dev.mako.vita.code.connect.R.string.connect_sound_needed, dev.mako.vita.code.connect.R.string.connect_sound_done)),
     Relay(SettingsPages.Notifications, "push", dev.mako.vita.code.connect.R.string.push_relay, old = listOf(dev.mako.vita.code.connect.R.string.push_wake)),
     StayConnected(SettingsPages.Notifications, "stay", dev.mako.vita.code.connect.R.string.connect_stay_connected, old = listOf(dev.mako.vita.code.connect.R.string.connect_while_working, dev.mako.vita.code.connect.R.string.connect_always)),
 
@@ -325,6 +326,10 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
     Film(SettingsPages.About, "start", R.string.settings_film, R.string.settings_film_detail),
     Version(SettingsPages.About, "app", R.string.settings_app_version),
     Storage(SettingsPages.About, "app", R.string.settings_storage),
+    NewThreadTile(SettingsPages.Chat, "pages", R.string.settings_tile_new, R.string.settings_tile_new_note),
+    SpeakThreadTile(SettingsPages.Chat, "pages", R.string.settings_tile_speak, R.string.settings_tile_speak_note),
+    SaveSettings(SettingsPages.About, "app", R.string.settings_carry_save, R.string.settings_carry_save_note),
+    LoadSettings(SettingsPages.About, "app", R.string.settings_carry_load, R.string.settings_carry_load_note),
     Crashes(SettingsPages.About, "app", R.string.settings_diagnostics),
     Licenses(SettingsPages.About, "app", R.string.settings_licenses),
     Privacy(SettingsPages.About, "privacy", R.string.settings_privacy),
@@ -382,6 +387,7 @@ internal enum class Spot(val page: String, val section: String, val title: Int, 
         TextGenerator -> state.available.any { it.canEdit(ServiceGroup.Writing) }
         AcpAdd -> state.available.any { it.canAddAcp() }
         ClaudeAdd -> state.available.any { it.may(dev.mako.vita.protocol.Scope.ProvidersManage) && it.may(dev.mako.vita.protocol.Scope.SettingsWrite) }
+        NewThreadTile, SpeakThreadTile -> android.os.Build.VERSION.SDK_INT >= 33
         AloudVoice, AloudSpeed, AloudSample, AloudBackground, AloudSkipCode -> aloud
         Suggest, AutoResume, SnoozeLimited -> state.targets.isNotEmpty() && !state.projectSelected
         SettleMerged, SettleInactive -> state.targets.isNotEmpty()

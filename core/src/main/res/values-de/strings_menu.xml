@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">Aus der Nachricht entfernen</string>
     <string name="core_menu_on_github">Auf %1$s</string>
     <string name="core_menu_find">Suchen</string>
+    <string name="core_menu_undo_file">Änderungen rückgängig machen</string>
+    <string name="core_menu_undo_file_ask">Änderungen an dieser Datei rückgängig machen?</string>
+    <string name="core_menu_undo_file_yes">Rückgängig</string>
+    <string name="core_menu_undo_file_note">Nur diese Datei. Spätere Änderungen daran bleiben.</string>
+    <string name="core_menu_undo_file_agent">Agenten bitten, es rückgängig zu machen</string>
 </resources>

@@ -219,4 +219,28 @@
     <string name="live_tool_installed_running">Установлено %1$s, требуется %2$s, работает %3$s.</string>
     <string name="live_tool_missing">Не установлено, требуется %1$s.</string>
     <string name="live_tool_missing_running">Не установлено, требуется %1$s, работает %2$s.</string>
+    <string name="live_show_agent">Показать агенту</string>
+    <string name="live_show_picture">Снимок этой страницы</string>
+    <string name="live_point">Указать элемент</string>
+    <string name="live_point_tap">Коснитесь нужного элемента</string>
+    <string name="live_point_larger">Выделить шире</string>
+    <string name="live_point_use">Использовать этот элемент</string>
+    <string name="live_point_none">Здесь нечего выделить. Попробуйте другое место.</string>
+    <plurals name="live_page_errors">
+        <item quantity="one">%1$d ошибка на странице</item>
+        <item quantity="few">%1$d ошибки на странице</item>
+        <item quantity="many">%1$d ошибок на странице</item>
+        <item quantity="other">%1$d ошибки на странице</item>
+    </plurals>
+    <string name="live_errors_include">Добавить ошибки страницы</string>
+    <string name="live_errors_hide">Скрыть ошибки страницы</string>
+    <string name="live_show_change">Что изменить?</string>
+    <string name="live_show_draw">Рисуйте на снимке, чтобы отметить место.</string>
+    <string name="live_show_undo">Отменить отметку</string>
+    <string name="live_show_new_task">Начать с этим новую задачу</string>
+    <string name="live_show_failed">Не удалось сделать снимок. Повторите попытку.</string>
+    <string name="live_show_preview">Снимок для агента. Рисуйте, чтобы отметить место.</string>
+    <string name="live_page_open">Открыть страницу</string>
+    <string name="live_page_hide">Скрыть эту страницу</string>
+    <string name="live_open_streamed">Открыть в браузере с трансляцией</string>
 </resources>

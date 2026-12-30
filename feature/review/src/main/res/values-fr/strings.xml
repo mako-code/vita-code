@@ -799,4 +799,14 @@
         <item quantity="many">%1$s commentaires portent sur des lignes modifiées depuis.</item>
         <item quantity="other">%1$s commentaires portent sur des lignes modifiées depuis.</item>
     </plurals>
+    <string name="review_no_remote">Aucun dépôt connecté</string>
+    <string name="review_no_remote_pulls">Aucun de vos projets n’a de dépôt distant comme GitHub. Ajoutez-en un au dossier Git d’un projet, et ses pull requests s’afficheront ici.</string>
+    <string name="review_no_remote_issues">Aucun de vos projets n’a de dépôt distant comme GitHub. Ajoutez-en un au dossier Git d’un projet, et ses tickets s’afficheront ici.</string>
+    <string name="review_search_names">Noms</string>
+    <string name="review_search_contents">Contenu</string>
+    <string name="review_no_file_contains">Aucun fichier ne contient cela.</string>
+    <string name="review_undone">%1$s annulé</string>
+    <string name="review_put_back">Rétablir</string>
+    <string name="review_undo_moved">Ces lignes ont changé depuis, rien n’a donc été annulé.</string>
+    <string name="review_undo_request">Annule ce qui a été modifié dans %1$s (%2$s). Garde les modifications plus récentes et laisse tous les autres fichiers tels quels.</string>
 </resources>

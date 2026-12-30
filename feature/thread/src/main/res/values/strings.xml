@@ -855,4 +855,21 @@
     <string name="thread_agent_brief">Task instructions</string>
     <string name="thread_navigate">Navigate</string>
     <string name="thread_manage">Manage</string>
+    <string name="thread_local_pages">Running pages</string>
+    <string name="thread_local_this_chat">This chat</string>
+    <string name="thread_local_none">Nothing runs on localhost right now. Start a script in the terminal, or type an address.</string>
+    <string name="thread_local_address">Port or localhost address</string>
+    <string name="thread_local_wrong">That isn’t a localhost address. Type a port such as 3000.</string>
+    <string name="thread_local_open">Open page</string>
+    <string name="thread_tools">Chat tools</string>
+    <string name="thread_cost">Cost so far</string>
+    <string name="thread_cost_worth">Worth at API prices</string>
+    <string name="thread_cost_tokens">Tokens</string>
+    <string name="thread_cost_helpers">Of that, subagents</string>
+    <string name="thread_cost_about">An estimate. A subscription doesn’t charge you this.</string>
+    <string name="thread_cost_partly">At least this much. Some of the work has no known price.</string>
+    <string name="thread_cost_unknown">This computer knows no price for this work.</string>
+    <string name="thread_cost_none">The agent has not said what this thread used.</string>
+    <string name="thread_cost_reading">Adding up…</string>
+    <string name="thread_cost_failed">This thread’s usage could not be read.</string>
 </resources>

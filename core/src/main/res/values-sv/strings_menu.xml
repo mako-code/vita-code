@@ -118,4 +118,9 @@
     <string name="core_menu_out_of_message">Ta bort från meddelandet</string>
     <string name="core_menu_on_github">På %1$s</string>
     <string name="core_menu_find">Sök</string>
+    <string name="core_menu_undo_file">Ångra ändringar</string>
+    <string name="core_menu_undo_file_ask">Ångra ändringarna i den här filen?</string>
+    <string name="core_menu_undo_file_yes">Ångra</string>
+    <string name="core_menu_undo_file_note">Bara den här filen. Senare ändringar i den blir kvar.</string>
+    <string name="core_menu_undo_file_agent">Be agenten ångra</string>
 </resources>

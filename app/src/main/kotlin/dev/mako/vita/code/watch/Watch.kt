@@ -1,6 +1,7 @@
 package dev.mako.vita.code.watch
 
 import kotlinx.coroutines.flow.drop
+import dev.mako.vita.code.data.alertChoice
 import dev.mako.vita.code.data.Language
 import android.os.LocaleList
 import android.app.ForegroundServiceStartNotAllowedException
@@ -399,7 +400,7 @@ class Watch(private val app: Context, private val graph: Graph, private val scop
      * what is older, or late words would take its place.
      */
     private suspend fun tell(connection: EnvironmentConnection, alert: Alert) {
-        if (!prefs[AlertPrefs.alerts] || !alert.allowed(prefs[dev.mako.vita.code.data.DevicePrefs.threadAlerts])) return told(alert)
+        if (!prefs[AlertPrefs.alerts] || !alert.allowed(prefs.alertChoice)) return told(alert)
         val stands = Job()
         val job = scope.launch {
             notices.post(connection, alert) { told(alert); stands.complete() }

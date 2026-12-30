@@ -790,4 +790,21 @@
     <string name="thread_agent_brief">Instrukcje zadania</string>
     <string name="thread_navigate">Nawigacja</string>
     <string name="thread_manage">Zarządzanie</string>
+    <string name="thread_local_pages">Działające strony</string>
+    <string name="thread_local_this_chat">Ten czat</string>
+    <string name="thread_local_none">Na localhost nic teraz nie działa. Uruchom skrypt w terminalu lub wpisz adres.</string>
+    <string name="thread_local_address">Port lub adres localhost</string>
+    <string name="thread_local_wrong">To nie jest adres localhost. Wpisz port, na przykład 3000.</string>
+    <string name="thread_local_open">Otwórz stronę</string>
+    <string name="thread_tools">Narzędzia czatu</string>
+    <string name="thread_cost">Koszt do tej pory</string>
+    <string name="thread_cost_worth">Wartość wg cen API</string>
+    <string name="thread_cost_tokens">Tokeny</string>
+    <string name="thread_cost_helpers">W tym subagenci</string>
+    <string name="thread_cost_about">To szacunek. W subskrypcji nie płacisz tej kwoty.</string>
+    <string name="thread_cost_partly">Co najmniej tyle. Cena części pracy nie jest znana.</string>
+    <string name="thread_cost_unknown">Ten komputer nie zna ceny tej pracy.</string>
+    <string name="thread_cost_none">Agent nie podał, ile zużył ten wątek.</string>
+    <string name="thread_cost_reading">Sumowanie…</string>
+    <string name="thread_cost_failed">Nie udało się odczytać zużycia tego wątku.</string>
 </resources>

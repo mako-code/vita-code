@@ -216,4 +216,25 @@
     <string name="live_tool_installed_running">已安装 %1$s，需要 %2$s，正在运行 %3$s。</string>
     <string name="live_tool_missing">未安装，需要 %1$s。</string>
     <string name="live_tool_missing_running">未安装，需要 %1$s，正在运行 %2$s。</string>
+    <string name="live_show_agent">展示给智能体</string>
+    <string name="live_show_picture">此页面的图片</string>
+    <string name="live_point">指向某个元素</string>
+    <string name="live_point_tap">点按你所指的元素</string>
+    <string name="live_point_larger">选择外层</string>
+    <string name="live_point_use">使用此元素</string>
+    <string name="live_point_none">此处没有可选择的内容。请尝试其他位置。</string>
+    <plurals name="live_page_errors">
+        <item quantity="other">%1$d 个页面错误</item>
+    </plurals>
+    <string name="live_errors_include">包含页面错误</string>
+    <string name="live_errors_hide">隐藏页面错误</string>
+    <string name="live_show_change">需要改什么？</string>
+    <string name="live_show_draw">在图片上涂画以标出位置。</string>
+    <string name="live_show_undo">撤销标记</string>
+    <string name="live_show_new_task">以此开始新任务</string>
+    <string name="live_show_failed">无法截取图片。请重试。</string>
+    <string name="live_show_preview">给智能体的图片。涂画以标出位置。</string>
+    <string name="live_page_open">打开页面</string>
+    <string name="live_page_hide">隐藏此页面</string>
+    <string name="live_open_streamed">在串流浏览器中打开</string>
 </resources>

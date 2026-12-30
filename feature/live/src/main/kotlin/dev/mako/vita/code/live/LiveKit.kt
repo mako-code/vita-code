@@ -396,11 +396,11 @@ internal fun terminalAddress(link: String): String? = webAddress(link) ?: link.t
 internal fun addressName(link: String): String? = terminalAddress(link)?.let { shortHost(it) ?: endOfName(it.substring(7).substringBefore('?')) }
 
 /** Opens what [terminalAddress] makes of a link: the machine's own pages inside the app, everything else in the browser. */
-internal fun openAddress(context: Context, navigator: Navigator, connection: EnvironmentConnection, link: String) {
+internal fun openAddress(context: Context, navigator: Navigator, connection: EnvironmentConnection, link: String, threadId: String? = null) {
     val url = terminalAddress(link) ?: return navigator.toast(context.getString(R.string.live_no_app_for_link))
     val local = loopbackAddress(url)
     if (local != null && connection.sharesLocalhost()) {
-        navigator.open(Route.LocalPreview(connection.id, local))
+        navigator.open(Route.LocalPreview(connection.id, local, threadId))
         return
     }
     try {

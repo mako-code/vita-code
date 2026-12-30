@@ -24,4 +24,6 @@
     <string name="core_tour_polished">Rien n’a été envoyé. Modifiez le brouillon ou annulez la réécriture.</string>
     <string name="core_tour_try">Essayer</string>
     <string name="core_tour_restore">Annuler la réécriture</string>
+    <string name="core_tour_tools">Ouvrir les outils de la discussion</string>
+    <string name="core_tour_tools_line">Touchez les trois points pour les fichiers, les modifications, le terminal et Git.</string>
 </resources>

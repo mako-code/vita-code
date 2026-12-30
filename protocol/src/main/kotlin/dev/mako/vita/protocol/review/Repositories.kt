@@ -82,6 +82,10 @@ fun repositoryKey(host: String, repository: String, project: ProjectShell?): Str
 /** Null for an issue of a tracker that knows no repositories, like a team's. It is looked at whatever is chosen. */
 fun IssueScope.repositoryKey(project: ProjectShell?): String? = if (host == null || '/' !in scope) null else repositoryKey(host, scope, project)
 
+/** Whether there are projects and none of them has a repository on a host. Nothing can ever show up in a list then, which is not the same as nothing being open. */
+fun unhosted(projects: List<ProjectShell>): Boolean =
+    projects.filter { it.archivedAt == null && !it.isScratch }.let { all -> all.isNotEmpty() && all.all { it.repositoryIdentity == null } }
+
 /** Every repository of these [projects], and those that only what was [seen] tells of, each with its key, by owner and name. */
 fun repositoriesOf(projects: List<ProjectShell>, seen: List<Pair<String, String>> = emptyList()): List<Repository> {
     val all = LinkedHashMap<String, Repository>()
