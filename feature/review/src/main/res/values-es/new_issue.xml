@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Eliminar borrador</string>
     <string name="review_delete_issue_draft">¿Eliminar el borrador de esta issue?</string>
     <string name="review_issue_check">Puede que la issue ya se haya creado. Revisa la lista antes de volver a intentarlo.</string>
+    <string name="review_ask_about_comment">Preguntar por este comentario</string>
+    <string name="review_find_issues">Buscar issues coincidentes</string>
+    <string name="review_no_recent_match">Ningún título de las últimas issues coincide. Revisa el gestor de issues antes de volver a intentarlo.</string>
     <string name="review_issue_checked">Ya revisé la lista</string>
     <string name="review_issue_draft_locked">Vita Code no puede leer los borradores de issues ahora. Siguen en este teléfono.</string>
 </resources>

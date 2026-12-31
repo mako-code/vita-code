@@ -108,6 +108,8 @@
     <string name="review_hide_files">隐藏文件</string>
     <string name="review_show_files">显示文件</string>
     <string name="review_search_files">搜索文件</string>
+    <string name="review_select_matches">选择匹配项</string>
+    <string name="review_investigate_matches">请结合分析所选的代码行。</string>
     <string name="review_no_folder">此会话没有文件夹。</string>
     <string name="review_no_file_named">没有该名称的文件。</string>
     <string name="review_folder_empty">此文件夹为空。</string>

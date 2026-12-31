@@ -30,8 +30,14 @@ class AgentRemovalTest {
             try {
                 val host = join(mac)
                 follow("vitacode://threads/${host.id}/root")
-                until("parent chat") { app.watch.openThread == host.id to "root" && sees("Billing") }
+                // Home also says Billing while the chat is sliding in. Wait for the
+                // chat header and its agent count before opening the title menu.
+                until("parent chat") {
+                    app.watch.openThread == host.id to "root" && workspace.main.layers.singleOrNull()?.progress?.value == 1f &&
+                        sees("Billing") && hears("1 in history")
+                }
                 tap("Billing")
+                until("chat menu") { sees("Find") }
                 tap("Agents")
                 until("finished agent") { sees("Hold one for more") && hears("Check totals") }
                 shot("agent-idle")

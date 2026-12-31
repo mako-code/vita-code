@@ -108,6 +108,8 @@
     <string name="review_hide_files">파일 숨기기</string>
     <string name="review_show_files">파일 표시</string>
     <string name="review_search_files">파일 검색</string>
+    <string name="review_select_matches">검색 결과 선택</string>
+    <string name="review_investigate_matches">선택한 줄을 함께 살펴봐 주세요.</string>
     <string name="review_no_folder">이 스레드에는 폴더가 없습니다.</string>
     <string name="review_no_file_named">그런 이름의 파일이 없습니다.</string>
     <string name="review_folder_empty">이 폴더는 비어 있습니다.</string>

@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Jämför med datorn</string>
     <string name="thread_workflow_replace">Behåll mina ändringar ovanpå den här versionen</string>
     <string name="thread_workflow_copy">Spara en kopia</string>
+    <string name="thread_workflow_drafts">Utkast på den här telefonen</string>
+    <string name="thread_workflow_keep">Behåll utkast</string>
+    <string name="thread_workflow_drafts_locked">Det går inte att öppna utkast till arbetsflöden på den här telefonen just nu.</string>
+    <string name="thread_workflow_draft_unsaved">Det gick inte att spara utkastet på den här telefonen. Vita försöker igen.</string>
     <string name="thread_workflow_discard_title">Kasta ändringarna?</string>
     <string name="thread_workflow_discard_detail">Dina ändringar i arbetsflödet går förlorade.</string>
     <string name="thread_workflow_discard">Kasta</string>

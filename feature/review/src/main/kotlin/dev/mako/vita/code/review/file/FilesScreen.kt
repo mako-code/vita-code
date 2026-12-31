@@ -51,6 +51,7 @@ import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.review.Links
 import dev.mako.vita.code.review.PathText
+import dev.mako.vita.code.review.QuietAction
 import dev.mako.vita.code.review.R
 import dev.mako.vita.code.review.Refreshing
 import dev.mako.vita.code.review.SearchLine
@@ -68,6 +69,7 @@ import dev.mako.vita.code.review.rememberSpot
 import dev.mako.vita.code.review.returnTo
 import dev.mako.vita.code.review.said
 import dev.mako.vita.code.review.say
+import dev.mako.vita.code.review.sayCount
 import dev.mako.vita.code.review.sayNamed
 import dev.mako.vita.code.review.spot
 import dev.mako.vita.code.review.toggle
@@ -99,6 +101,7 @@ import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.label
 import dev.mako.vita.protocol.obj
+import dev.mako.vita.protocol.review.ContentMatch
 import dev.mako.vita.protocol.review.TreeRow
 import dev.mako.vita.protocol.review.joinPath
 import dev.mako.vita.protocol.str
@@ -165,8 +168,23 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
         model.query = ""
         scope.launch { list.returnTo(beforeItem to beforeOffset) { model.query.isEmpty() } }
     }
-    BackHandler(enabled = searching && LocalOnTop.current, onBack = { closeSearch() })
-    OnScreenKey(ScreenKey.Find, enabled = LocalOnTop.current && route.cwd.isNotBlank()) { search(); asked++ }
+    val hits = model.hits.takeIf { searching && model.inside && model.query.isNotEmpty() && model.hitsAnswered }
+    val target = if (online && hits != null && hits.matches.isNotEmpty() && model.searchError == null &&
+        machine.may(Scope.OrchestrationRead) && machine.may(Scope.OrchestrationOperate)
+    ) {
+        val shell by machine.shell.collectAsStateWithLifecycle()
+        val task = route.taskDraftKey?.let { remember(it) { graph.drafts.open(it) } }
+        route.destination(shell, task?.place)
+    } else null
+    // Keep selections on this screen only. The cached folder may also be open from another chat.
+    var picks by remember(model, route, target, hits) { mutableStateOf<Set<ContentMatch>?>(null) }
+    val chosen = picks
+    fun pick(match: ContentMatch) {
+        val currentPicks = picks.orEmpty()
+        picks = if (match in currentPicks) currentPicks - match else currentPicks + match
+    }
+    BackHandler(enabled = searching && LocalOnTop.current) { if (picks != null) picks = null else closeSearch() }
+    OnScreenKey(ScreenKey.Find, enabled = LocalOnTop.current && route.cwd.isNotBlank()) { picks = null; search(); asked++ }
     LaunchedEffect(model, machine, online) { if (online) model.renew(machine) }
     LaunchedEffect(model, machine, online, model.query, model.inside, model.options) {
         if (!online) return@LaunchedEffect
@@ -175,22 +193,37 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
     }
     Box(modifier) {
         CodePage(
-            title, if (!online && model.loaded) say(R.string.review_offline) else null, navigator::back,
-            actions = { if (!searching && route.cwd.isNotBlank()) IconButton(Icons.Search, say(R.string.review_search_files)) { search() } },
+            chosen?.let { sayCount(R.plurals.review_lines, it.size) } ?: title,
+            if (!online && model.loaded) say(R.string.review_offline) else null,
+            onBack = { if (picks != null) picks = null else navigator.back() },
+            backIcon = if (chosen != null) Icons.Close else Icons.Back,
+            backLabel = say(if (chosen != null) R.string.review_cancel else R.string.review_back),
+            actions = {
+                when {
+                    chosen != null && target != null -> QuietAction(say(R.string.review_ask_agent), enabled = chosen.isNotEmpty()) {
+                        if (picks == chosen && model.hits === hits && model.hitsAnswered && model.searchError == null &&
+                            route.askAbout(graph, machine, navigator, target, chosen)
+                        ) picks = null
+                    }
+                    target != null -> IconButton(Icons.Select, say(R.string.review_select_matches)) { picks = emptySet() }
+                    !searching && route.cwd.isNotBlank() -> IconButton(Icons.Search, say(R.string.review_search_files)) { search() }
+                }
+            },
         ) {
             Column {
-                if (searching) SearchLine(model.query, say(R.string.review_search_files), { model.query = it }, {}, asked = asked, onClose = { closeSearch() })
-                if (searching) Segments(listOf(say(R.string.review_search_names), say(R.string.review_search_contents)), if (model.inside) 1 else 0, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { model.inside = it == 1 }
-                if (searching && model.inside) SearchOptions(model.options) { model.options = it }
+                if (searching && chosen == null) {
+                    SearchLine(model.query, say(R.string.review_search_files), { model.query = it }, {}, asked = asked, onClose = { closeSearch() })
+                    Segments(listOf(say(R.string.review_search_names), say(R.string.review_search_contents)), if (model.inside) 1 else 0, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { model.inside = it == 1 }
+                    if (model.inside) SearchOptions(model.options) { model.options = it }
+                }
                 if (searching && model.inside && model.query.isNotEmpty()) {
-                    val hits = model.hits.takeIf { model.hitsAnswered }
                     if (hits?.regexFallbackError != null) {
                         Text(say(R.string.review_regex_literal), Vita.type.small, Modifier.padding(24.dp, 8.dp), color = Vita.colors.amber)
                     }
                     when {
                         model.tooLong -> Text(say(R.string.review_search_too_long), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.rose)
                         hits != null && hits.matches.isEmpty() -> Text(say(R.string.review_no_file_contains), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)
-                        hits != null -> ContentHits(hits) { match, origin -> model.selected = match.path; onOpen(match.path, match.lineNumber, origin) }
+                        hits != null -> ContentHits(hits, chosen, if (target == null) null else ({ pick(it) })) { match, origin -> model.selected = match.path; onOpen(match.path, match.lineNumber, origin) }
                         !online -> Text(sayNamed(R.string.review_files_wait, R.string.review_files_wait_unnamed, machine.saved.label), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)
                         model.searchError != null -> Trouble(model.searchError!!.said()) { scope.launch { model.search(machine) } }
                         else -> PullSkeletons()

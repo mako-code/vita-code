@@ -77,7 +77,13 @@ sealed interface Route {
 
     /** Changes a thread made in its working copy. */
     @Serializable data class Review(val environmentId: String, val threadId: String, val path: String? = null, /** Opens at the changes of this turn. */ val runId: String? = null) : Route
-    @Serializable data class Files(val environmentId: String, val cwd: String, val threadId: String? = null) : Route
+    @Serializable data class Files(
+        val environmentId: String,
+        val cwd: String,
+        val threadId: String? = null,
+        /** When browsing from a new chat, put selected lines back in this exact draft. */
+        val taskDraftKey: String? = null,
+    ) : Route
     @Serializable data class File(val environmentId: String, val cwd: String, val path: String, val threadId: String? = null, val line: Int? = null) : Route
     @Serializable data class Attachment(
         val environmentId: String,

@@ -163,7 +163,7 @@ class Ribbon internal constructor(private val corners: Corners) {
                 val away = Rows[row] * wide + Ends[row]
                 val y = course.axis[i] + away * course.unit
                 val q = if (Fades[row] == 0f) 0f else (0.27f * exp(-away * away / (wide * wide)) * (1.25f - 0.5f * course.open[i]) + 0.065f * exp(-abs(away) / 34f)) * light * veil(y)
-                put(u * stage.width, y, shade(q, i, 0f), 1f)
+                point(at++, u * stage.width, y, shade(q, i, 0f))
             }
             // Where many lie on one another each gives less, so that it stays a color and never becomes a white bar.
             val much = 0.54f * (0.55f + 0.85f * lit + 0.8f * course.called[i]) * course.lively * course.threads * stage.dp / (9f * course.unit + course.round[i])
@@ -217,7 +217,18 @@ class Ribbon internal constructor(private val corners: Corners) {
             tone(pose, 0.1f + 0.55f * u + of[own + Threads.Hue] + 0.1f * z, called, touched, min((0.34f * front * run * lit + 0.05f * step * front) * (0.35f + 0.65f * loose), 0.7f))
             val shade = shade(Strong * (0.55f + 0.45f * loose) * light * there * course.sides[i] * course.lively * veil(y) * soft / seen, i, 1f - min(away, 1f))
             val reach = seen * Reach * sqrt(1f + steep * steep)
-            for (row in Across.indices) put(u * stage.width, y + Across[row] * reach, shade, AcrossLight[row])
+            // Both edges of the thread have the same opacity. Compute each shade
+            // once and write the two vertices together.
+            val x = u * stage.width
+            val middle = Across.size / 2
+            for (row in 0 until middle) {
+                val color = fade(shade, AcrossLight[row])
+                val offset = Across[row] * reach
+                point(at + row, x, y + offset, color)
+                point(at + Across.lastIndex - row, x, y - offset, color)
+            }
+            point(at + middle, x, y, shade)
+            at += Across.size
         }
     }
 
@@ -277,9 +288,16 @@ class Ribbon internal constructor(private val corners: Corners) {
 
     /** A point of light that falls to [inner] on the way to its half. */
     private fun fan(x: Float, y: Float, reach: Float, shade: Int, inner: Float) {
-        put(x, y, shade, 1f)
-        for (side in 0 until Sides) put(x + Cos[side] * reach * Half, y + Sin[side] * reach * Half, shade, inner)
-        for (side in 0 until Sides) put(x + Cos[side] * reach, y + Sin[side] * reach, shade, 0f)
+        val inside = fade(shade, inner)
+        val edge = shade and 0xFFFFFF
+        point(at, x, y, shade)
+        for (side in 0 until Sides) {
+            val dx = Cos[side] * reach
+            val dy = Sin[side] * reach
+            point(at + 1 + side, x + dx * Half, y + dy * Half, inside)
+            point(at + 1 + Sides + side, x + dx, y + dy, edge)
+        }
+        at += FanSize
         flying++
     }
 
@@ -295,11 +313,14 @@ class Ribbon internal constructor(private val corners: Corners) {
         return if (most < 0.0005f) 0 else pack(most, r / most, g / most, b / most)
     }
 
-    private fun put(x: Float, y: Float, shade: Int, share: Float) {
+    private fun fade(shade: Int, share: Float) =
+        (((shade ushr 24) * share + 0.5f).toInt() shl 24) or (shade and 0xFFFFFF)
+
+    private fun point(index: Int, x: Float, y: Float, shade: Int) {
         val vertices = vertices
-        vertices[at * 2] = x
-        vertices[at * 2 + 1] = y
-        shades[at++] = (((shade ushr 24) * share + 0.5f).toInt() shl 24) or (shade and 0xFFFFFF)
+        vertices[index * 2] = x
+        vertices[index * 2 + 1] = y
+        shades[index] = shade
     }
 
     /** 1 - e^-x, near enough for light and without the price. */

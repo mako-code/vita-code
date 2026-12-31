@@ -108,6 +108,8 @@
     <string name="review_hide_files">Ukryj pliki</string>
     <string name="review_show_files">Pokaż pliki</string>
     <string name="review_search_files">Szukaj plików</string>
+    <string name="review_select_matches">Wybierz wyniki</string>
+    <string name="review_investigate_matches">Przeanalizuj razem wybrane wiersze.</string>
     <string name="review_no_folder">Ten wątek nie ma folderu.</string>
     <string name="review_no_file_named">Żaden plik nie ma takiej nazwy.</string>
     <string name="review_folder_empty">Ten folder jest pusty.</string>

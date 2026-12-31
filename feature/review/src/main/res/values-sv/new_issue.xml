@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Ta bort utkast</string>
     <string name="review_delete_issue_draft">Ta bort det här ärendeutkastet?</string>
     <string name="review_issue_check">Ärendet kan redan ha skapats. Kontrollera listan innan du försöker igen.</string>
+    <string name="review_ask_about_comment">Fråga om kommentaren</string>
+    <string name="review_find_issues">Hitta matchande ärenden</string>
+    <string name="review_no_recent_match">Ingen rubrik bland de senaste ärendena matchar. Kontrollera ärendehanteraren innan du försöker igen.</string>
     <string name="review_issue_checked">Jag har kontrollerat listan</string>
     <string name="review_issue_draft_locked">Vita Code kan inte läsa ärendeutkasten just nu. De finns kvar på telefonen.</string>
 </resources>

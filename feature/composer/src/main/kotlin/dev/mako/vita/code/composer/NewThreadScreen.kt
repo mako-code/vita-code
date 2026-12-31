@@ -544,7 +544,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             navigator.sheet { close -> PromptSheet(sent, place, { if (draft.blank) draft.setText(it) else draft.insert(it) }, close) }
         } else null,
         if (canSkill) Start(stringResource(R.string.composer_start_skill), ComposerIcons.Skill, sign = "$") else null,
-        if (cwd != null && online) Start(stringResource(R.string.composer_browse_files), Icons.Folder) { navigator.open(Route.Files(connection.id, cwd)) } else null,
+        if (cwd != null && online) Start(stringResource(R.string.composer_browse_files), Icons.Folder) { navigator.open(Route.Files(connection.id, cwd, taskDraftKey = draft.key)) } else null,
         if (cwd != null && online && status?.isRepository == true) Start("Git", Icons.Branch) { navigator.sheet { close -> GitSheet(GitTarget(connection, cwd, null, project?.id), close) } } else null,
     )
     val ready = !starting && switching == null

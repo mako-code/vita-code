@@ -1,5 +1,6 @@
 package dev.mako.vita.code.data
 
+import dev.mako.vita.protocol.WorkflowEdit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,14 +13,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+
+sealed interface PairedDraft {
+    val pairing: String
+    val draftId: String
+}
 
 /** Local, never runnable. Deliberately no project, thread, model, paths, scripts or webhook options.
  * The command ID survives an interrupted save so a retry cannot create a second task. */
 @Serializable
 data class ScheduledDraft(
-    val pairing: String,
+    override val pairing: String,
     val commandId: String,
     val title: String,
     val prompt: String,
@@ -30,38 +37,56 @@ data class ScheduledDraft(
     val days: Set<Int>,
     val runAt: String?,
     val minutes: String,
-)
+) : PairedDraft {
+    override val draftId get() = commandId
+}
 
-/** Only the scheduled task editor writes here. No sender observes this file. */
-class ScheduledDrafts internal constructor(
+class ScheduledDrafts internal constructor(vault: Vault, scope: CoroutineScope, paired: (String) -> Boolean) :
+    PairedDrafts<ScheduledDraft>(vault, scope, paired, "scheduled-drafts", ScheduledDraft.serializer(), portable = true)
+
+/** Keep the exact source the user started from, even if the computer has since changed the file. */
+@Serializable
+data class WorkflowDraft(override val pairing: String, override val draftId: String, val edit: WorkflowEdit) : PairedDraft
+
+class WorkflowDrafts internal constructor(vault: Vault, scope: CoroutineScope, paired: (String) -> Boolean) :
+    PairedDrafts<WorkflowDraft>(vault, scope, paired, "workflow-drafts", WorkflowDraft.serializer())
+
+/** Each editor has its own encrypted list. No sender observes either file. */
+sealed class PairedDrafts<T : PairedDraft>(
     private val vault: Vault,
     private val scope: CoroutineScope,
     private val paired: (String) -> Boolean,
+    val name: String,
+    serializer: KSerializer<T>,
+    /** A task may move to another computer. A workflow stays with the pairing that supplied its source. */
+    private val portable: Boolean = false,
 ) {
-    private val records = MutableStateFlow<List<ScheduledDraft>?>(null)
+    private val format = ListSerializer(serializer)
+    private val records = MutableStateFlow<List<T>?>(null)
     val all = records.asStateFlow()
     private val writing = Mutex()
     private var later: Job? = null
 
     init {
         scope.launch(Dispatchers.IO) {
-            val kept = vault.await(Name, Format)
+            val kept = vault.await(name, format)
             records.value = (kept as? Kept.Some)?.value.orEmpty()
         }
     }
 
     /** Never write a partial view over a locked file. The editor waits for the initial read. */
-    @Synchronized fun keep(draft: ScheduledDraft) {
+    @Synchronized fun keep(draft: T) {
         if (!paired(draft.pairing)) return
         val before = checkNotNull(records.value)
-        if (before.firstOrNull { it.commandId == draft.commandId } == draft) return
-        records.value = listOf(draft) + before.filterNot { it.commandId == draft.commandId }
+        fun same(it: T) = it.draftId == draft.draftId && (portable || it.pairing == draft.pairing)
+        if (before.firstOrNull(::same) == draft) return
+        records.value = listOf(draft) + before.filterNot(::same)
         later?.cancel()
         later = scope.launch(Dispatchers.IO) { delay(200); flush() }
     }
 
-    @Synchronized fun remove(pairing: String, commandId: String) {
-        change { it.pairing == pairing && it.commandId == commandId }
+    @Synchronized fun remove(pairing: String, draftId: String) {
+        change { it.pairing == pairing && it.draftId == draftId }
     }
 
     internal suspend fun retain(pairings: Set<String>) {
@@ -69,7 +94,7 @@ class ScheduledDrafts internal constructor(
         synchronized(this) { change { it.pairing !in pairings && !paired(it.pairing) } }
     }
 
-    private fun change(drop: (ScheduledDraft) -> Boolean) {
+    private fun change(drop: (T) -> Boolean) {
         val before = records.value ?: return
         val after = before.filterNot(drop)
         if (after.size == before.size) return
@@ -89,12 +114,7 @@ class ScheduledDrafts internal constructor(
         writing.withLock {
             if (records.value == null) return@withLock
             // A retry after storage becomes available must read the latest values, including deletions.
-            vault.save(Name, Format) { checkNotNull(records.value) }
+            vault.save(name, format) { checkNotNull(records.value) }
         }
-    }
-
-    private companion object {
-        const val Name = "scheduled-drafts"
-        val Format = ListSerializer(ScheduledDraft.serializer())
     }
 }

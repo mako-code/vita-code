@@ -50,6 +50,7 @@ import dev.mako.vita.code.ui.SheetBody
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.TextBox
 import dev.mako.vita.code.ui.Tone
+import dev.mako.vita.code.ui.ago
 import dev.mako.vita.code.ui.kit.ThingRow
 import dev.mako.vita.code.ui.kit.ValueRow
 import dev.mako.vita.code.ui.layoutWider
@@ -59,8 +60,12 @@ import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.review.CreatedIssue
 import dev.mako.vita.protocol.review.IssueDestination
 import dev.mako.vita.protocol.review.IssueDraft
+import dev.mako.vita.protocol.review.IssueEntry
+import dev.mako.vita.protocol.review.IssueFilters
+import dev.mako.vita.protocol.review.IssueListResult
 import dev.mako.vita.protocol.review.IssueTemplates
 import dev.mako.vita.protocol.review.folded
+import dev.mako.vita.protocol.review.possibleIssues
 import dev.mako.vita.protocol.review.trackerLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -145,10 +150,12 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
     val answer = rememberAnswer(machine, "issues.templates", scope.json(), IssueTemplates.serializer(), enabled = canWrite && rights.templates, keep = false)
     val templates = answer.value.takeIf { !answer.loading && answer.error == null }
     val draft = drafts[address]
+    val submitted = draft.submittedTitle ?: draft.title.trim()
     fun change(next: IssueDraft) {
         if (sending.busy) return
         sending.problem = null
-        drafts.keep(address, next)
+        // A template can replace the whole form, but not the title that went to the tracker.
+        drafts.keep(address, if (next.unconfirmed) next.copy(submittedTitle = submitted) else next)
     }
     fun ready() = graph.environments.connections.value.orEmpty().any { it === machine && it.saved.pairing == address.pairing } &&
         machine.link.value == Link.Online && machine.scopes.value?.contains(Scope.SourceControlWrite.wire) != false &&
@@ -202,7 +209,16 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
         sending.problem?.let { Text(it, Vita.type.small, Modifier.padding(4.dp, 8.dp), color = Vita.colors.rose) }
         if (draft.unconfirmed) {
             Text(say(R.string.review_issue_check), Vita.type.body, Modifier.padding(4.dp, 8.dp))
-            QuietAction(say(R.string.review_issue_checked)) { change(draft.copy(unconfirmed = false)) }
+            QuietAction(say(R.string.review_find_issues), color = Vita.colors.iris, enabled = canWrite && submitted.isNotBlank()) {
+                navigator.sheet { done ->
+                    FindIssues(place, model, submitted) { issue ->
+                        done()
+                        close()
+                        navigator.open(Route.Issue(machine.id, scope.projectId, scope.tracker, scope.scope, issue.key, issue.title, issue.host))
+                    }
+                }
+            }
+            QuietAction(say(R.string.review_issue_checked)) { change(draft.copy(unconfirmed = false, submittedTitle = null)) }
         } else {
             Button(say(R.string.review_create_issue), Modifier.fillMaxWidth().padding(top = 12.dp), enabled = canWrite && request != null) {
                 if (request != null) sending.send(navigator, {}) {
@@ -223,6 +239,37 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
                     Text(draft.title.ifBlank { place.name }, Vita.type.body, Modifier.padding(4.dp, 8.dp))
                     Button(say(R.string.review_delete), Modifier.fillMaxWidth(), Tone.Danger) { change(IssueDraft()); done(); close() }
                 }
+            }
+        }
+    }
+}
+
+/** A missing receipt is never an invitation to post again. Even opening a match leaves the draft intact. */
+@Composable
+private fun FindIssues(place: Place, model: IssueListModel, title: String, open: (IssueEntry) -> Unit) {
+    val scope = place.address.scope
+    val enabled = place in available(model)
+    val input = remember(scope) { IssueFilters(state = "all", projectId = scope.projectId, sort = "created").input("", refresh = true) }
+    val answer = rememberAnswer(place.machine, "issues.list", input, IssueListResult.serializer(), enabled = enabled, keep = false)
+    val page = answer.value
+    val problem = answer.error ?: page?.errors?.firstOrNull { it.projectId == scope.projectId }?.message
+    SheetBody(say(R.string.review_find_issues)) {
+        Text(place.name, Vita.type.row, Modifier.padding(horizontal = 4.dp))
+        Text(title, Vita.type.small, Modifier.padding(4.dp, 8.dp), color = Vita.colors.muted, maxLines = 2)
+        when {
+            !enabled -> Text(say(R.string.review_connection_lost), Vita.type.body)
+            answer.loading -> Text(say(R.string.review_loading), Vita.type.body)
+            problem != null -> Trouble(problem) { answer.refresh() }
+            page != null -> {
+                val matches = remember(page, scope, title) { page.possibleIssues(scope, title) }
+                if (matches.isEmpty()) Text(say(R.string.review_no_recent_match), Vita.type.body, Modifier.padding(4.dp, 8.dp))
+                else LazyColumn(Modifier.weight(1f, fill = false).layoutWider(16.dp)) {
+                    items(matches, key = { it.identity }) { issue ->
+                        val detail = listOfNotNull(issue.displayKey, issue.author?.login, issue.state.name, ago(issue.createdAt)).joinToString(" · ")
+                        ThingRow(issue.title, detail) { open(issue) }
+                    }
+                }
+                QuietAction(say(R.string.review_refresh)) { answer.refresh() }
             }
         }
     }

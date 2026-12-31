@@ -141,13 +141,16 @@ class ChatsKeptTest : Kept("chats") {
 class ReadChatsKeptTest : Kept("read") {
     override val none = listOf("dev.mako.vita.code.data.ThreadSession", "dev.mako.vita.code.thread.ThreadHost")
     override fun Phone.once(mac: StandInMac, host: EnvironmentConnection, at: Int) {
-        shadowOf(app.getSystemService(AccessibilityManager::class.java)).run { setEnabled(true); setTouchExplorationEnabled(true) }
+        // The same service follows the whole session. Re-enabling it on every visit
+        // sends extra configuration events and rebuilds the Home semantics tree.
+        if (at == 0) shadowOf(app.getSystemService(AccessibilityManager::class.java)).run { setEnabled(true); setTouchExplorationEnabled(true) }
         follow("vitacode://threads/${host.id}/k$at")
         until("chat $at") { sees("Paragraph 12 says") }
         turn(200)
         assertTrue("the links are told", told(activity.window.decorView).any { node -> (node.text as? Spanned)?.getSpans(0, node.text.length, ClickableSpan::class.java)?.isNotEmpty() == true })
         back(600)
         // Compose keeps what it last told a reader until that reader looks again, which it does on every new page.
+        until("Home after reading chat $at") { workspace.main.layers.isEmpty() && on("Home") }
         told(activity.window.decorView)
     }
     @Test fun `a chat that was read aloud and left is gone`() = repeated()

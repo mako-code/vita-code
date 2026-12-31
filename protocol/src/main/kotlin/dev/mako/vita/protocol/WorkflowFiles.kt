@@ -32,8 +32,9 @@ data class WorkflowFiles(
 
     val mayAdd: Boolean get() = !single && !(files.isEmpty() && problems.isNotEmpty())
 
-    fun newName(): String {
+    fun newName(drafts: List<String> = emptyList()): String {
         val taken = files.mapTo(HashSet()) { it.name.lowercase() }
+        drafts.mapTo(taken) { it.lowercase() }
         var name = "workflow.ts"
         var next = 2
         while (name in taken) name = "workflow-${next++}.ts"
@@ -68,6 +69,7 @@ fun workflowExample(name: String): String {
 
 /** A save only accepts name and source. Compare this file with a fresh read immediately before writing.
  * A folder-wide revision would also change on edits to unrelated files. */
+@Serializable
 data class WorkflowEdit(val directory: String, val original: WorkflowFile?, val name: String, val source: String) {
     val dirty get() = original?.source != source
 
@@ -77,6 +79,8 @@ data class WorkflowEdit(val directory: String, val original: WorkflowFile?, val 
     }
 
     enum class Problem { Name, Empty, Taken, Changed, Folder }
+
+    fun matches(folder: WorkflowFiles) = directory == folder.directory && source == folder.file(name)?.source
 
     fun problem(folder: WorkflowFiles): Problem? = when {
         !isWorkflowFile(name) -> Problem.Name
@@ -97,7 +101,7 @@ class WorkflowFileStore(private val call: suspend (String, JsonObject) -> JsonEl
     /** No second request when the first one found a conflict, or a previous save already went through. */
     suspend fun save(edit: WorkflowEdit): Pair<WorkflowFiles, WorkflowWrite?> {
         val current = read()
-        if (edit.directory == current.directory && edit.source == current.file(edit.name)?.source) {
+        if (edit.matches(current)) {
             val file = current.file(edit.name)!!
             return current to WorkflowWrite(true, file.problems + current.problems)
         }

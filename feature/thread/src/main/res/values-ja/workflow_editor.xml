@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">コンピューターの内容と比較</string>
     <string name="thread_workflow_replace">このバージョンに自分の編集内容を適用</string>
     <string name="thread_workflow_copy">コピーを保存</string>
+    <string name="thread_workflow_drafts">このスマートフォンの下書き</string>
+    <string name="thread_workflow_keep">下書きを残す</string>
+    <string name="thread_workflow_drafts_locked">現在、このスマートフォンでワークフローの下書きを開けません。</string>
+    <string name="thread_workflow_draft_unsaved">このスマートフォンに下書きを保存できませんでした。Vita が再試行します。</string>
     <string name="thread_workflow_discard_title">変更を破棄しますか？</string>
     <string name="thread_workflow_discard_detail">このワークフローへの変更は失われます。</string>
     <string name="thread_workflow_discard">破棄</string>

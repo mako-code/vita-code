@@ -93,9 +93,9 @@ import dev.mako.vita.code.review.request
 import dev.mako.vita.code.review.review
 import dev.mako.vita.code.review.say
 import dev.mako.vita.code.review.sayList
-import dev.mako.vita.code.review.start.issueStart
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Dot
+import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalBesideList
 import dev.mako.vita.code.ui.LocalGraph
@@ -146,7 +146,9 @@ import dev.mako.vita.protocol.review.IssueState
 import dev.mako.vita.protocol.review.LinkedThreads
 import dev.mako.vita.protocol.review.Reaction
 import dev.mako.vita.protocol.review.asEntry
+import dev.mako.vita.protocol.review.canQuote
 import dev.mako.vita.protocol.review.folded
+import dev.mako.vita.protocol.review.issueStartRecord
 import dev.mako.vita.protocol.review.trackerLabel
 import dev.mako.vita.protocol.take
 import java.util.UUID
@@ -271,20 +273,24 @@ fun IssueScreen(route: Route.Issue) {
     val bar = rememberFromBar()
     val state = issue?.state ?: known?.state
     val address = issue?.url ?: known?.url
-    fun ask() {
+    val mayAsk = machine.may(Scope.OrchestrationOperate)
+    fun ask(comment: IssueComment? = null) {
         val read = issue ?: return
+        val source = machine ?: return
         scope.launch {
             graph.drafts.awaitLoaded()
+            if (graph.environments.find(route.environmentId) !== source || source.scopes.value?.contains(Scope.OrchestrationOperate.wire) == false) return@launch
             val id = UUID.randomUUID().toString()
             val draft = graph.drafts.open(Drafts.task(id))
             draft.place = TaskPlace(route.environmentId, route.projectId)
-            if (!draft.mention(issueStart(route.environmentId, known ?: read.asEntry(), read.body).record)) return@launch navigator.toast(say(R.string.review_message_full))
+            val record = issueStartRecord(read.asEntry(), read.body, UUID.randomUUID().toString(), comment)
+            if (!draft.mention(record)) return@launch navigator.toast(say(R.string.review_message_full))
             navigator.open(Route.NewThread(route.environmentId, route.projectId, draftId = id))
         }
     }
     PageDock(
         DockForm.Actions(
-            if (!online || machine.may(Scope.OrchestrationOperate)) DockAct(say(R.string.review_ask_agent), issue != null) { ask() } else null, null,
+            if (mayAsk) DockAct(say(R.string.review_ask_agent), issue != null) { ask() } else null, null,
             if (issue?.capabilities?.comment == false) null else DockAct(say(R.string.review_comment_action), acts.comments) { bar.open { close -> IssueCommentSheet(acts, "issue:${route.environmentId}/$key", close) } },
         ),
     )
@@ -369,7 +375,8 @@ fun IssueScreen(route: Route.Issue) {
             val talk: List<Any> = ((issue.comments + older.pages.flatten()).distinctBy { it.id }.map { it.createdAt to it as Any } + issue.events.map { it.createdAt to it as Any }).sortedBy { it.first }.map { it.second }
             val places = cardPlaces(talk) { it !is IssueComment }
             itemsIndexed(talk, key = { _, it -> if (it is IssueComment) "comment:${it.id}" else "event:${(it as IssueEvent).id}" }, contentType = { _, it -> it::class }) { index, entry ->
-                if (entry is IssueComment) CommentRow(acts, entry, place) else EventRow(entry as IssueEvent, machine, Modifier.listCard(places[index], 32.dp, end = 32.dp))
+                if (entry is IssueComment) CommentRow(acts, entry, place, if (mayAsk) ({ ask(entry) }) else null)
+                else EventRow(entry as IssueEvent, machine, Modifier.listCard(places[index], 32.dp, end = 32.dp))
             }
             if (talk.isEmpty() && issue.commentsUnavailable != true) item(key = "quiet") { Text(say(R.string.review_nothing_happened), Vita.type.body, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Vita.colors.muted) }
         }
@@ -411,21 +418,23 @@ private fun IssueFacts(acts: IssueActs, state: IssueState, issue: IssueDetail?, 
 private fun IssueReactions(acts: IssueActs, subject: String?, reactions: List<dev.mako.vita.protocol.review.Reaction>?) = ReactionRow(reactions, acts.reacts) { content, on, done -> acts.react(subject, content, on, done) }
 
 @Composable
-private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
-    CommentByline(comment)
+private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace, ask: (() -> Unit)?) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+    CommentByline(comment, ask)
     ForgeText(comment.body, place)
     IssueReactions(acts, comment.id, comment.reactions)
 }
 
 @Composable
-internal fun CommentByline(comment: IssueComment) {
+internal fun CommentByline(comment: IssueComment, ask: (() -> Unit)? = null) {
     val note = comment.internal == true
     val below = note && LocalDensity.current.fontScale >= 1.3f
+    val action = if (ask != null && remember(comment) { comment.canQuote }) ask else null
     Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Avatar(comment.author, 22.dp)
-        Text(comment.author?.let { it.name ?: it.login } ?: say(R.string.review_someone), Vita.type.label, Modifier.weight(1f, fill = false), maxLines = 1)
+        Text(comment.author?.let { it.name ?: it.login } ?: say(R.string.review_someone), Vita.type.label, Modifier.weight(1f, fill = action != null), maxLines = 1)
         if (note && !below) Text(say(R.string.review_internal_note), Vita.type.small, color = Vita.colors.amber)
         Text(ago(comment.createdAt), Vita.type.small, color = Vita.colors.faint)
+        if (action != null) IconButton(Icons.Ask, say(R.string.review_ask_about_comment), tint = Vita.colors.muted, onClick = action)
     }
     if (below) Text(say(R.string.review_internal_note), Vita.type.small, Modifier.padding(start = 30.dp), color = Vita.colors.amber)
 }

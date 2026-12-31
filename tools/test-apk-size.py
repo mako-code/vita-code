@@ -7,13 +7,53 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from zipfile import ZIP_STORED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 GUARD = Path(__file__).with_name("check-apk-size.py")
 CONFIG = runpy.run_path(str(GUARD))
+PACK = runpy.run_path(str(GUARD.with_name("prepare-apk.py")))
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_preparation_rejects_ambiguous_entries_and_compressed_libraries(self):
+        notice = ZipInfo("assets/notice.txt")
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            PACK["layout"]([notice, notice])
+        library = ZipInfo("lib/arm64-v8a/test.so")
+        library.compress_type = ZIP_DEFLATED
+        with self.assertRaisesRegex(ValueError, "uncompressed"):
+            PACK["layout"]([library])
+
+    def test_published_names_select_the_same_size_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for suffix, build in [("", "app-release"), ("-arm64", "app-arm64-v8a-release"),
+                                  ("-armeabi-v7a", "app-armeabi-v7a-release")]:
+                apk = Path(folder) / f"Vita-Code-0.27.0{suffix}.apk"
+                with ZipFile(apk, "w") as archive:
+                    archive.writestr("classes.dex", b"test")
+                output = subprocess.check_output([sys.executable, "-I", GUARD, apk], text=True)
+                self.assertIn(f"limit {CONFIG['BASELINES'][build + '.apk'] * 102 // 100:,}", output)
+
+    def test_notices_fit_between_page_aligned_libraries(self):
+        align = CONFIG["build_tools"]() / "zipalign"
+        with tempfile.TemporaryDirectory() as folder:
+            source, result, before = (Path(folder) / f"{name}.apk" for name in ("source", "result", "before"))
+            with ZipFile(source, "w") as archive:
+                archive.writestr("classes.dex", b"dex")
+                archive.writestr("lib/armeabi-v7a/first.so", bytes(4500))
+                archive.writestr("lib/armeabi-v7a/second.so", bytes(1024))
+                archive.writestr("assets/notice.txt", bytes(range(256)) * 30, ZIP_DEFLATED)
+                archive.writestr("resources.arsc", b"table")
+            subprocess.run([align, "-P", "16", "-z", "4", source, before], check=True)
+            PACK["prepare"](align, source, result)
+            self.assertLess(result.stat().st_size, before.stat().st_size)
+            with ZipFile(result) as apk:
+                self.assertEqual(apk.namelist()[2], "assets/notice.txt")
+                self.assertEqual(apk.read("assets/notice.txt"), bytes(range(256)) * 30)
+                self.assertEqual(apk.getinfo("resources.arsc").compress_type, ZIP_STORED)
+            with self.assertRaises(FileExistsError):
+                PACK["prepare"](align, source, result)
+
     def test_limit_includes_zip_overhead(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, baseline in CONFIG["BASELINES"].items():
@@ -37,6 +77,9 @@ class ReleaseTest(unittest.TestCase):
     def test_each_phone_gets_the_same_app_and_its_native_libraries(self):
         def contents(name):
             with ZipFile(CONFIG["RELEASE"] / name) as apk:
+                order = PACK["layout"](apk.infolist())
+                self.assertCountEqual([entry.filename for entry in order], apk.namelist())
+                self.assertNotEqual(order, apk.infolist())
                 return {entry.filename: (entry.CRC, entry.file_size, entry.compress_type) for entry in apk.infolist()}
 
         universal = contents("app-release.apk")

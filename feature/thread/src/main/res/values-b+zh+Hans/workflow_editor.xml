@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">与电脑上的版本比较</string>
     <string name="thread_workflow_replace">在此版本上保留我的修改</string>
     <string name="thread_workflow_copy">保存副本</string>
+    <string name="thread_workflow_drafts">此手机上的草稿</string>
+    <string name="thread_workflow_keep">保留草稿</string>
+    <string name="thread_workflow_drafts_locked">暂时无法打开此手机上的工作流草稿。</string>
+    <string name="thread_workflow_draft_unsaved">无法将草稿保存到此手机。Vita 将重试。</string>
     <string name="thread_workflow_discard_title">放弃更改？</string>
     <string name="thread_workflow_discard_detail">对此工作流的修改将会丢失。</string>
     <string name="thread_workflow_discard">放弃</string>

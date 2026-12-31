@@ -43,6 +43,7 @@ private fun ThreadHost.markWordsOf(model: FeedModel, id: String): MarkWords? {
         bookmarkExcerpt(plainExcerpt(text)), turn?.id, turn?.asked?.takeIf { turn.prompt?.id != id }?.let(::bookmarkExcerpt),
         chat?.title?.let(::bookmarkExcerpt), chat?.projectId, project?.title?.let(::bookmarkExcerpt),
         fullText = text,
+        reply = model.isReply(id),
     )
 }
 

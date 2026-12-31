@@ -88,8 +88,14 @@ abstract class SendInFront(one: Int) : SendStays() {
             val keys = dice.nextInt(3)
             if (keys > 0) { keyboard(1_000); turn(200) }
             type(text)
-            if (dice.nextInt(8) == 0) line(back = mac.away)
-            until("Send can be pressed for $text, $way") { button() != null }; turn(150)
+            if (dice.nextInt(8) == 0) {
+                line(back = mac.away)
+                // Let the pre-send disconnect reach the phone before locating Send.
+                // The separate cuts during the gesture still happen at the chosen frame.
+                until("line before sending $text") { (host.link.value == Link.Online) == !mac.away }
+            }
+            turn(150)
+            until("Send can be pressed for $text, $way") { button()?.clicks == true }
 
             // What happens when, in pictures after the thumb has come down.
             val cut = dice.at(1, 4); val back = if (cut >= 0 || mac.away) maxOf(cut, 0) + dice.nextInt(5, 90) else -1

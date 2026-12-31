@@ -376,11 +376,7 @@ private fun QuoteSheet(quote: Quote, draft: Draft, token: ComposerToken, onRemov
 /** Adds a quote of an answer to the thread's message. False when the message would grow too long. */
 fun quoteInComposer(graph: Graph, quote: Quote): Boolean {
     val draft = graph.drafts.open(dev.mako.vita.code.data.Drafts.thread(quote.environmentId, quote.threadId))
-    val source = formatQuote(quote)
-    if (draft.string.length + source.length + 2 > MessageMaxChars) return false
-    draft.insert(source)
-    draft.focusAsked++
-    return true
+    return draft.insertQuote(quote)
 }
 
 /** Puts a ready-made prompt under whatever is already written. */

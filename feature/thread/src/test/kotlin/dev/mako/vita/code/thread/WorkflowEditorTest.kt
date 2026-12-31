@@ -1,6 +1,7 @@
 package dev.mako.vita.code.thread
 
 import android.app.Application
+import dev.mako.vita.code.data.Link
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.workflowExample
@@ -55,6 +56,7 @@ class WorkflowEditorTest {
             assertEquals(workflowExample("workflow.ts"), sent.payload["source"].str())
             line.answer(sent, json("""{"changed":false,"problems":[{"line":4,"message":"Invalid definition"}]}"""))
             assertTrue(stage.sees { "Invalid definition" in it && "4" in it })
+            assertEquals(workflowExample("workflow.ts"), stage.graph.workflowDrafts.all.value!!.single().edit.source)
             stage.tap(action)
             stage.permissions(all - Scope.TerminalOperate.wire)
             stage.turn(150)
@@ -62,10 +64,11 @@ class WorkflowEditorTest {
             assertEquals(2, line.asked(read).size)
             assertEquals("write access revoked during confirmation", 1, line.asked(save).size)
             assertTrue(stage.sees(say(R.string.thread_workflow_read_only)))
-            stage.tap(say(R.string.thread_cancel))
-            assertTrue(stage.sees(say(R.string.thread_workflow_discard_title)))
             stage.tap(say(R.string.thread_workflow_discard))
+            assertTrue(stage.sees(say(R.string.thread_workflow_discard_title)))
+            stage.tap(say(R.string.thread_workflow_discard), pane = say(R.string.thread_workflow_discard_title))
             assertTrue(stage.sees(say(R.string.thread_workflow_files)))
+            assertTrue(stage.graph.workflowDrafts.all.value!!.isEmpty())
             answer(3)
             stage.permissions(all)
             stage.turn(150)
@@ -95,6 +98,61 @@ class WorkflowEditorTest {
             assertEquals(edited, write.payload["source"].str())
             line.answer(write, json("""{"changed":true,"problems":[]}"""))
             assertTrue(stage.waitFor { say(R.string.thread_saved_2, "demo.ts") in stage.toasts })
+            assertTrue(stage.graph.workflowDrafts.all.value!!.isEmpty())
+        } finally {
+            stage.end()
+        }
+    }
+
+    @Test fun `closing offline keeps edits and reconnecting compares against the original without running code`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val machine = stage.host.connection
+            val line = PlayedLine(machine)
+            val read = "workflows.getDefinition"
+            fun answer(at: Int, source: String) {
+                assertTrue(stage.waitFor { line.asked(read).size == at })
+                line.answer(line.asked(read).last(), json("""{"directory":"/workflows","single":false,"files":[{"name":"demo.ts","source":"$source"}]}"""))
+            }
+            stage.workflowFiles(listOf(machine))
+            answer(1, "before")
+            assertTrue(stage.sees("demo.ts"))
+            stage.tap("demo.ts")
+            stage.tap(say(R.string.thread_workflow_source))
+            stage.typeInFocusedField("my work")
+            stage.link(Link.Off)
+            assertTrue(stage.sees(say(R.string.thread_is_offline_2, machine.saved.label)))
+            stage.reopen()
+            stage.workflowFiles(listOf(machine))
+            assertTrue(stage.sees(say(R.string.thread_workflow_drafts)))
+            stage.tap("demo.ts")
+            assertTrue(stage.sees(say(R.string.thread_workflow_source)))
+            assertEquals(1, line.asked(read).size)
+            stage.link(Link.Online)
+            answer(2, "another edit")
+            assertTrue(stage.sees(say(R.string.thread_workflow_conflict)))
+            stage.tap(say(R.string.thread_workflow_compare))
+            assertTrue(stage.sees("another edit"))
+            stage.tap(say(R.string.thread_workflow_keep))
+            answer(3, "another edit")
+            assertTrue(stage.sees(say(R.string.thread_workflow_new)))
+            stage.tap(say(R.string.thread_workflow_new))
+            stage.tap(say(R.string.thread_workflow_name))
+            stage.typeInFocusedField("other.ts")
+            stage.turn(150)
+            stage.tap(say(R.string.thread_workflow_keep))
+            answer(4, "another edit")
+            assertTrue(stage.sees("other.ts"))
+            val drafts = stage.graph.workflowDrafts.all.value!!.map { it.edit }
+            assertEquals(listOf("other.ts", "demo.ts"), drafts.map { it.name })
+            assertEquals(workflowExample("other.ts"), drafts.first().source)
+            assertEquals("my work", drafts.last().source)
+            assertEquals("before", drafts.last().original!!.source)
+            stage.permissions(Scope.entries.mapTo(HashSet()) { it.wire } - Scope.FilesystemRead.wire)
+            assertTrue(stage.sees(say(R.string.thread_workflow_cannot_read, machine.saved.label)))
+            assertFalse("other.ts" in stage.words())
+            assertTrue(line.asked("workflows.saveDefinition").isEmpty())
         } finally {
             stage.end()
         }

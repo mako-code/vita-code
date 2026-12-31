@@ -471,6 +471,9 @@
     </plurals>
     <string name="home_bookmarks">Signets</string>
     <string name="home_bookmark_read">Lire le message en entier</string>
+    <string name="home_bookmark_quote">Citer dans la discussion d’origine</string>
+    <string name="home_bookmark_long">Cette réponse est trop longue pour être citée. Ouvrez la discussion et sélectionnez un passage.</string>
+    <string name="home_bookmark_no_room">Il n’y a pas assez de place pour cette citation dans le brouillon.</string>
     <string name="home_bookmark_collapse">Réduire le message</string>
     <string name="home_unmark">Supprimer le signet</string>
     <string name="home_bookmarks_search">Rechercher dans les signets</string>

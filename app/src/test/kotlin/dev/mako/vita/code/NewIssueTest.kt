@@ -112,9 +112,73 @@ class NewIssueTest {
             tap("Resume issue draft")
             until("the draft is back") { sees("Missing receipt") && sees("I checked the list") }
             assertFalse(sees("Create issue"))
+            tap("Find matching issues")
+            until("an empty recent list is inconclusive") { sees("No matching title among recent issues") }
+            back()
+            assertFalse(sees("Create issue"))
             tap("I checked the list")
             until("the choice is available") { sees("Create issue") }
             assertEquals(1, mac.asked("issues.create").size)
+        }
+    }
+
+    @Test fun `checking the original submission opens a possible match and keeps edits without reposting`() = tracker().use { mac ->
+        val list = mac.answers.getValue("issues.list")
+        val candidate = mac.answers.getValue("issues.detail")(json("{}"))
+        mac.answers["issues.create"] = { json("{}") }
+        mac.answers["issues.list"] = { request ->
+            if (request["sort"].str() == "created") json("""{"entries":[$candidate]}""") else list(request)
+        }
+        withTestPhone {
+            join(mac)
+            go("Issues")
+            tap("New issue")
+            write("Title", "Rounding")
+            tap("Create issue")
+            until("the user is warned") { sees("I checked the list") }
+            write("Title", "An edit after submitting")
+            tap("Find matching issues")
+            until("the candidate") { sees("#91") }
+            assertEquals(json("""{"projectId":"p","state":"all","involvement":"all","sort":"created","limit":50,"refresh":true}"""),
+                mac.asked("issues.list").single { it["sort"].str() == "created" })
+            tap("Rounding")
+            until("the issue") { sees("Tax rounds twice.") }
+            assertEquals("91", mac.asked("issues.detail").first()["key"].str())
+            back()
+            tap("Resume issue draft")
+            until("edited draft") { sees("An edit after submitting") && sees("I checked the list") }
+            assertFalse(sees("Create issue"))
+            assertEquals(1, mac.asked("issues.create").size)
+        }
+    }
+
+    @Test fun `asking about one public comment opens an unsent draft with the issue and that reply alone`() {
+        val forge = StandInForge()
+        forge.mac.use { mac ->
+            mac.answers["issues.detail"] = {
+                json("""{"projectId":"p","tracker":"github","host":"github.com","scope":"sam/shop","key":"90","displayKey":"#90","title":"Old endpoint goes away",
+                    "url":"https://github.com/sam/shop/issues/90","state":{"category":"open","name":"Open"},"createdAt":${forge.ago(20)},"updatedAt":${forge.ago(5)},
+                    "body":"The provider turns it off.","commentCount":2,"comments":[
+                    {"id":"1","author":{"login":"kim"},"internal":true,"body":"An internal message.","createdAt":${forge.ago(15)}},
+                    {"id":"2","author":{"login":"ivy"},"body":"Use the new refunds endpoint.","createdAt":${forge.ago(5)}}]}""")
+            }
+            withTestPhone {
+                org.robolectric.Shadows.shadowOf(app.getSystemService(android.view.accessibility.AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+                join(mac)
+                go("Issues")
+                press("shop #90")
+                until("both comments") { sees("An internal message.") && sees("Use the new refunds endpoint.") }
+                assertEquals(1, words().count { it == "Ask about this comment" })
+                tap("Ask about this comment")
+                val task = wait { graph.drafts.tasks.first { it.isNotEmpty() } }.single().second
+                assertEquals("p", task.place?.projectId)
+                val record = task.records.single()
+                assertEquals("#90 · @ivy", record["label"].str())
+                val text = record["text"].str()!!
+                assertTrue("The provider turns it off." in text && "Use the new refunds endpoint." in text)
+                assertFalse("An internal message." in text)
+                assertTrue(mac.asked("thread.create").isEmpty() && forge.sent.isEmpty())
+            }
         }
     }
 

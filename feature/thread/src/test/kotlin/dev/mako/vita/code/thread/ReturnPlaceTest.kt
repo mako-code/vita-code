@@ -183,14 +183,24 @@ class ReturnToPlaceTest : ReturnStage() {
         assertTrue("the newest page must not displace the saved answer", places(answerPart(156, 8)).isEmpty())
         assertTrue("the saved answer stays in sight", places(line).isNotEmpty())
         assertEquals(y, places(line).single().top, 2f)
+        // The feed is prepared on a background dispatcher, independently of the frame clock.
+        val feed = checkNotNull(host.requestMap).model.view
+        val key = place.lines.single().key
         phase(ThreadPhase.Live)
-        state(full, wait = 500)
+        state(full, wait = 0)
+        assertTrue("the full live history arrived", waitFor {
+            val page = feed.value
+            page.live && page.indexOf(key) != null && host.session.reading == null
+        })
+        frame()
         assertEquals(y, places(line).single().top, 2f)
-        assertEquals(null, host.session.reading)
 
         // A genuine removal on the computer must still replace the remembered copy.
-        state(tail.copy(live = true, partial = false), wait = 500)
-        assertTrue("the removed paragraph is gone", places(line).isEmpty())
+        state(tail.copy(live = true, partial = false), wait = 0)
+        assertTrue("the removed paragraph is gone", waitFor {
+            val page = feed.value
+            page.live && page.lines.isNotEmpty() && page.indexOf(key) == null && places(line).isEmpty()
+        })
     }
 
     @Test fun `what was read that is not on the phone any more is waited for, and without it the end is shown`() = with(stage) {

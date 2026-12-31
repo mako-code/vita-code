@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Сравнить с версией на компьютере</string>
     <string name="thread_workflow_replace">Сохранить мои правки поверх этой версии</string>
     <string name="thread_workflow_copy">Сохранить копию</string>
+    <string name="thread_workflow_drafts">Черновики на этом телефоне</string>
+    <string name="thread_workflow_keep">Оставить черновик</string>
+    <string name="thread_workflow_drafts_locked">Пока не удаётся открыть черновики воркфлоу на этом телефоне.</string>
+    <string name="thread_workflow_draft_unsaved">Не удалось сохранить черновик на этом телефоне. Vita повторит попытку.</string>
     <string name="thread_workflow_discard_title">Отменить изменения?</string>
     <string name="thread_workflow_discard_detail">Ваши изменения в этом воркфлоу будут потеряны.</string>
     <string name="thread_workflow_discard">Отменить изменения</string>

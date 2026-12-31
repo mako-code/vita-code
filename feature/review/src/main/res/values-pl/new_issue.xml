@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Usuń szkic</string>
     <string name="review_delete_issue_draft">Usunąć ten szkic zgłoszenia?</string>
     <string name="review_issue_check">Zgłoszenie mogło już zostać utworzone. Przed kolejną próbą sprawdź listę zgłoszeń.</string>
+    <string name="review_ask_about_comment">Zapytaj o ten komentarz</string>
+    <string name="review_find_issues">Znajdź podobne zgłoszenia</string>
+    <string name="review_no_recent_match">Żaden z tytułów ostatnich zgłoszeń nie pasuje. Przed kolejną próbą sprawdź system zgłoszeń.</string>
     <string name="review_issue_checked">Lista sprawdzona</string>
     <string name="review_issue_draft_locked">Vita Code nie może teraz odczytać szkiców zgłoszeń. Nadal są na tym telefonie.</string>
 </resources>

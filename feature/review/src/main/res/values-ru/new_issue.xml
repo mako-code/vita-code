@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Удалить черновик</string>
     <string name="review_delete_issue_draft">Удалить этот черновик issue?</string>
     <string name="review_issue_check">Возможно, issue уже создан. Проверьте список перед повторной попыткой.</string>
+    <string name="review_ask_about_comment">Спросить об этом комментарии</string>
+    <string name="review_find_issues">Найти похожие issue</string>
+    <string name="review_no_recent_match">Среди недавних issue нет такого заголовка. Перед повторной попыткой проверьте трекер.</string>
     <string name="review_issue_checked">Список проверен</string>
     <string name="review_issue_draft_locked">Сейчас Vita Code не может прочитать черновики issue. Они остаются на этом телефоне.</string>
 </resources>

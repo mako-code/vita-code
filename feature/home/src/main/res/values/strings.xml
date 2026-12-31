@@ -533,6 +533,9 @@
     </plurals>
     <string name="home_bookmarks">Bookmarks</string>
     <string name="home_bookmark_read">Read full message</string>
+    <string name="home_bookmark_quote">Quote in original chat</string>
+    <string name="home_bookmark_long">This reply is too long to quote. Open the chat and select a passage.</string>
+    <string name="home_bookmark_no_room">There’s no room for this quote in the draft.</string>
     <string name="home_bookmark_collapse">Collapse message</string>
     <string name="home_unmark">Remove bookmark</string>
     <string name="home_bookmarks_search">Search bookmarks</string>

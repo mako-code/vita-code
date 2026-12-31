@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Excluir rascunho</string>
     <string name="review_delete_issue_draft">Excluir o rascunho desta issue?</string>
     <string name="review_issue_check">A issue pode já ter sido criada. Confira a lista antes de tentar de novo.</string>
+    <string name="review_ask_about_comment">Perguntar sobre este comentário</string>
+    <string name="review_find_issues">Buscar issues semelhantes</string>
+    <string name="review_no_recent_match">Nenhum título corresponde entre as issues recentes. Confira o rastreador antes de tentar de novo.</string>
     <string name="review_issue_checked">Já conferi a lista</string>
     <string name="review_issue_draft_locked">O Vita Code não consegue ler os rascunhos de issues agora. Eles continuam neste celular.</string>
 </resources>

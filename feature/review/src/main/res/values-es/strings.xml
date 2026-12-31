@@ -108,6 +108,8 @@
     <string name="review_hide_files">Ocultar archivos</string>
     <string name="review_show_files">Mostrar archivos</string>
     <string name="review_search_files">Buscar archivos</string>
+    <string name="review_select_matches">Seleccionar coincidencias</string>
+    <string name="review_investigate_matches">Analiza las líneas seleccionadas en conjunto.</string>
     <string name="review_no_folder">Este hilo no tiene carpeta.</string>
     <string name="review_no_file_named">Ningún archivo tiene ese nombre.</string>
     <string name="review_folder_empty">Esta carpeta está vacía.</string>

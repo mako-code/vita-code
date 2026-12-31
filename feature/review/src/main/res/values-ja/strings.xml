@@ -108,6 +108,8 @@
     <string name="review_hide_files">ファイルを非表示</string>
     <string name="review_show_files">ファイルを表示</string>
     <string name="review_search_files">ファイルを検索</string>
+    <string name="review_select_matches">一致した行を選択</string>
+    <string name="review_investigate_matches">選択した行をまとめて調査してください。</string>
     <string name="review_no_folder">このスレッドにはフォルダーがありません。</string>
     <string name="review_no_file_named">その名前のファイルはありません。</string>
     <string name="review_folder_empty">このフォルダーは空です。</string>

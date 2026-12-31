@@ -3,10 +3,13 @@ package dev.mako.vita.code
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.MarkWords
+import dev.mako.vita.code.data.bookmarkIds
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.Route
+import dev.mako.vita.protocol.parseQuote
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -35,6 +38,30 @@ class PaletteEnterTest {
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PaletteGoTest {
+    @Test
+    fun `a reply bookmarked in a chat can be quoted from Home without sending`() = StandInMac().use { mac ->
+        Talk(mac, "notes", "Local itinerary").apply { turn("Where next?", "Walk to the lighthouse."); tell() }
+        withTestPhone {
+            val host = join(mac)
+            follow("vitacode://threads/${host.id}/notes")
+            until("the reply menu") { hears("More about this answer") }
+            tap("More about this answer")
+            tap("Bookmark")
+            val marks = bookmarkIds(host.id, "notes")
+            until("saved") { graph.prefs[marks].size == 1 }
+            back()
+            until("Home") { workspace.main.layers.isEmpty() }
+            workspace.fromList.open(Route.Bookmarks)
+            tap("Quote in original chat")
+            val draft = graph.drafts.open(Drafts.thread(host.id, "notes"))
+            until("the original composer") { app.watch.openThread == host.id to "notes" && draft.string.isNotEmpty() }
+            val quote = checkNotNull(parseQuote(draft.string.trim()))
+            assertEquals(graph.prefs[marks].single(), quote.messageId)
+            assertEquals("Walk to the lighthouse.", quote.text)
+            assertEquals(0, mac.asked("message.dispatch").size)
+        }
+    }
+
     @Test
     fun `the bookmarks action opens the saved message and Back returns to the list`() = StandInMac().use { mac ->
         mac.thread("notes", """{"title":"Local itinerary"}""")

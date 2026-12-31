@@ -22,6 +22,8 @@ class LineSelection(
     val lines: List<DiffLine>,
     val from: Int,
     val to: Int,
+    /** A search result may provide just one line from the middle of a file. */
+    val offset: Int = 0,
 ) {
     val picked: List<DiffLine> get() = lines.subList(from, to + 1)
     val isFile: Boolean get() = sectionId.startsWith("file:")
@@ -126,8 +128,8 @@ fun reviewCommentRecord(selection: LineSelection, comment: String, producer: Str
         put("sectionId", selection.sectionId.take(255))
         put("sectionTitle", short(if (selection.isFile) (if (text.isEmpty()) "File excerpt" else "File comment") else selection.sectionTitle.ifEmpty { "Review" }))
         put("filePath", path)
-        put("startIndex", selection.from)
-        put("endIndex", selection.to)
+        put("startIndex", selection.offset + selection.from)
+        put("endIndex", selection.offset + selection.to)
         put("rangeLabel", label)
         put("text", text)
         put("diff", cut(quoted, MaxExcerpt))

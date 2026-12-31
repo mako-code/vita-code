@@ -56,4 +56,22 @@ class IssueCreationTest {
         assertEquals("Three", choices.externalTemplates.single().name)
         assertNull(IssueDraft("Title", template = "Three").request(destination, choices))
     }
+
+    @Test fun matchingTitlesStayInOneDestinationAndPreferTheExactTitleEvenIfClosed() {
+        val row = IssueEntry("p", "Shop", "github", "github.com", "sam/shop", "1", "#1", "Café    checkout", "url",
+            state = IssueState("closed", "Closed"), createdAt = 1, updatedAt = 2)
+        val newer = row.copy(key = "2", title = "cafe checkout", createdAt = 3)
+        val tagged = row.copy(key = "3", title = "[bug] cafe checkout", createdAt = 4)
+        val page = IssueListResult(trackers = listOf(IssueTrackerInfo("github", "github.com")), entries = listOf(
+            row, tagged, newer, row.copy(projectId = "q"), row.copy(tracker = "gitlab"),
+            row.copy(host = "elsewhere"), row.copy(scope = "sam/other"), row.copy(title = "Unrelated"),
+        ))
+        val expected = listOf(newer, row, tagged)
+        assertEquals(expected, page.possibleIssues(place.copy(host = "GitHub.com"), "  Cafe checkout "))
+        assertEquals(expected, page.possibleIssues(place.copy(host = null), "Cafe checkout"))
+        val ambiguous = page.copy(trackers = page.trackers + IssueTrackerInfo("github", "other"))
+        assertTrue(ambiguous.possibleIssues(place.copy(host = null), "Cafe checkout").isEmpty())
+        assertTrue(page.possibleIssues(place, " ").isEmpty())
+        assertTrue(page.possibleIssues(place, "caf").isEmpty())
+    }
 }

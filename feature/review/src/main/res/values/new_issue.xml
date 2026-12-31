@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Delete draft</string>
     <string name="review_delete_issue_draft">Delete this issue draft?</string>
     <string name="review_issue_check">The tracker may have created this issue. Check the issue list before trying again.</string>
+    <string name="review_ask_about_comment">Ask about this comment</string>
+    <string name="review_find_issues">Find matching issues</string>
+    <string name="review_no_recent_match">No matching title among recent issues. Check the tracker before trying again.</string>
     <string name="review_issue_checked">I checked the list</string>
     <string name="review_issue_draft_locked">Vita Code can’t read issue drafts right now. Your drafts are still on this phone.</string>
 </resources>

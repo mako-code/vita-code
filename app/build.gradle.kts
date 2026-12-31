@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mako.vita.code"
         minSdk = 31
         targetSdk = 37
-        versionCode = 58
-        versionName = "0.26.0"
+        versionCode = 59
+        versionName = "0.27.0"
         // Public identifiers of T3's own sign-in service, as their build configuration publishes them.
         buildConfigField("String", "CLERK_FRONTEND_API", "\"https://clerk.t3.codes\"")
         buildConfigField("String", "CLERK_JWT_TEMPLATE", "\"t3-relay\"")
