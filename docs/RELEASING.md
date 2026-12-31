@@ -49,6 +49,8 @@ The APK size check allows 2% growth per variant over the signed 0.23.1 release. 
 
 The Gradle release configuration uses the local debug signer for testing. **Never distribute these APKs directly.** Use the established release keystore outside the checkout. Set `KEYSTORE` to its absolute path and `KEY_ALIAS` to its alias. Set `SIGNER_SHA256` to the trusted certificate digest from a previously installed release, in lowercase hex without separators. Keep it with the offline release records. Let the signing tool prompt for passwords.
 
+Early installs carry an older debug certificate. Each release hands over from it to the release key, or those phones reject the update. Set `OLD_KEYSTORE` and `OLD_KEY_ALIAS` to that older key and `LINEAGE` to the signing lineage file. All three are kept with the release keystore.
+
 ```bash
 tools="$ANDROID_HOME/build-tools/36.0.0"
 out=$(mktemp -d)
@@ -56,7 +58,9 @@ work=$(mktemp -d)
 sign() {
   local source=$1 destination=$2
   "$tools/zipalign" -P 16 -z 4 "app/build/outputs/apk/release/$source" "$work/$source"
-  "$tools/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+  "$tools/apksigner" sign --ks "$OLD_KEYSTORE" --ks-key-alias "$OLD_KEY_ALIAS" \
+    --next-signer --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+    --lineage "$LINEAGE" --rotation-min-sdk-version 28 \
     --out "$out/$destination" "$work/$source"
   "$tools/zipalign" -P 16 -c 4 "$out/$destination"
   "$tools/apksigner" verify --verbose --print-certs "$out/$destination" |
@@ -67,6 +71,8 @@ sign app-arm64-v8a-release.apk "Vita-Code-$VERSION-arm64.apk"
 sign app-armeabi-v7a-release.apk "Vita-Code-$VERSION-armeabi-v7a.apk"
 (cd "$out" && shasum -a 256 ./*.apk > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
 ```
+
+Compare each signed file with the same file of the previous release. The signing schemes and the output of `apksigner lineage --in "$file" --print-certs` must be the same.
 
 Recompressing deflated entries with `zipalign -z` takes extra time on the release machine. Keep it before signing. Native libraries, DEX files and the resource table stay uncompressed for Android to map directly. Distribute only the signed files from `$out`.
 

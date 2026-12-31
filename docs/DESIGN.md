@@ -41,7 +41,7 @@ All of them can be caught, turned around and thrown. On a 120 Hz phone, motion s
 - Use `EffortSlider` for reasoning. Users can grab the thumb or tap anywhere on the track. During a drag, the label, wave and haptics follow each level. Only releasing the thumb commits the choice. Cancellation restores the starting level. Taps, keyboard commands and screen reader actions apply immediately.
 - One of many: rows, the chosen one with the white bar, search on top from 12 on.
 - On or off: the row itself toggles; its value rolls between On and Off. No switches.
-- More to do with a thing: hold it, or its three dots. Both open the same menu. Slide and let go works everywhere.
+- More to do with a thing: hold it, or its three dots. Both open the same menu. Slide and let go works everywhere. In a menu that does not fit, a new finger scrolls instead, wherever it comes down, and only the one that held it open slides over the rows (`glideTouch(inPage)`).
 - Something destructive: the row asks in its own place, then Undo.
 - What is taken out of a list in a sheet leaves one quiet line in its place, with Undo at its end, and then closes. Nothing is said in a bubble over the sheet. Several stand one under the other, and a sheet that has run empty stays until the last of them is over (`RemovedRow`).
 - Back always undoes the last opening, along the same way.

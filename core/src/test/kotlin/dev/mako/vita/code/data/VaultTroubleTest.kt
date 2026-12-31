@@ -105,7 +105,8 @@ class VaultTroubleTest {
         assertEquals(Kept.Some("one"), runBlocking { vault.await("a", text) })
         // With it read, what was to be saved is written at the next try.
         until("written") { start().read("a", text) == "two" }
-        assertEquals(VaultTrouble(), vault.trouble.value)
+        // The file is there a moment before the vault says so.
+        until("nothing waits any more") { vault.trouble.value == VaultTrouble() }
     }
 
     @Test
