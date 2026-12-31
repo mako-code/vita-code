@@ -63,7 +63,10 @@ internal fun WorkflowStepSheet(
                 else -> SelectionContainer { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Beat(beat, access.sessionId) } }
             }
         }
-        if (beat != null && quick == null) Ways(beat, connection, openPlace, close)
+        if (beat != null && quick == null) {
+            if (beat.failed && view.node != null) Investigate(view.node.run, beat.step, connection, access, close)
+            Ways(beat, connection, openPlace, close)
+        }
     }
 }
 

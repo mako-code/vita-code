@@ -69,6 +69,11 @@
     <string name="home_loading">Läser in</string>
     <string name="home_older_failed">Kunde inte läsa in äldre trådar. Försök igen</string>
     <string name="home_unsent_draft">Utkast</string>
+    <string name="home_unsent_reply">Svar</string>
+    <string name="home_unsent_issue">Ärende</string>
+    <string name="home_unsent_check">Kontrollera ärendet</string>
+    <string name="home_unsent_schedule">Schema</string>
+    <string name="home_unsent_workflow">Arbetsflöde</string>
     <string name="home_unsent_failed">Inte skickat</string>
     <string name="home_unsent_waiting">Skickas när datorn är ansluten</string>
     <string name="home_new_thread">Ny tråd</string>

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Fill native library alignment gaps with existing notices, then align before signing."""
+"""Pack Android resources and fill native library alignment gaps before signing."""
 
 import argparse
 from copy import copy
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 PAGE = 16 * 1024
+TABLE = "resources.arsc"
 
 
 def library(entry):
@@ -44,6 +46,23 @@ def layout(entries):
     return order
 
 
+def sparse_table(aapt2, source, original, optimized):
+    """Avoid allocating empty slots for every string in partially translated locales."""
+    if TABLE not in original.namelist() or original.getinfo(TABLE).compress_type != ZIP_STORED:
+        raise ValueError("Expected an uncompressed resource table")
+    badging = subprocess.check_output([aapt2, "dump", "badging", source])
+    minimum = re.search(rb"^(?:minSdkVersion|sdkVersion):'(\d+)'$", badging, re.MULTILINE)
+    if not minimum or int(minimum[1]) < 26:
+        raise ValueError("Sparse resource tables require Android 8 (API 26) or later")
+    # Keep Gradle's value deduplication. Use only the table from AAPT2's output.
+    subprocess.run([aapt2, "optimize", "--force-sparse-encoding", "--deduplicate-entry-values",
+                    "-o", optimized, source], check=True)
+    with ZipFile(optimized) as candidate:
+        if candidate.getinfo(TABLE).file_size < original.getinfo(TABLE).file_size:
+            return candidate.read(TABLE)
+    return original.read(TABLE)
+
+
 def prepare(aligner, source, destination):
     if destination.exists():
         raise FileExistsError(destination)
@@ -51,19 +70,28 @@ def prepare(aligner, source, destination):
         packed = Path(folder) / "packed.apk"
         aligned = Path(folder) / "aligned.apk"
         order = layout(original.infolist())
+        aapt2 = aligner.with_name("aapt2")
+        table = sparse_table(aapt2, source, original, Path(folder) / "sparse.apk")
+
+        def payload(item):
+            return table if item.filename == TABLE else original.read(item)
+
         with ZipFile(packed, "w") as archive:
             for item in order:
                 # The Gradle signature and old local alignment padding are intentionally
                 # left behind. writestr mutates its ZipInfo, so keep the original for comparison.
-                archive.writestr(copy(item), original.read(item))
+                archive.writestr(copy(item), payload(item))
         subprocess.run([aligner, "-P", "16", "-z", "4", packed, aligned], check=True)
         subprocess.run([aligner, "-P", "16", "-c", "4", aligned], check=True)
         with ZipFile(aligned) as result:
             if result.namelist() != [item.filename for item in order]:
                 raise ValueError("APK entry list changed during alignment")
             for item in order:
-                if result.getinfo(item.filename).compress_type != item.compress_type or result.read(item.filename) != original.read(item):
+                if result.getinfo(item.filename).compress_type != item.compress_type or result.read(item.filename) != payload(item):
                     raise ValueError(f"Changed APK entry: {item.filename}")
+        resources = subprocess.check_output([aapt2, "dump", "resources", source])
+        if not resources or subprocess.check_output([aapt2, "dump", "resources", aligned]) != resources:
+            raise ValueError("APK resources changed during preparation")
         aligned.rename(destination)
 
 

@@ -87,6 +87,8 @@ Tap **Quote in original chat** beside a saved reply to add it to the end of that
 
 On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
 
+Open **Not sent** on Home to resume a reply, new task, issue, scheduled task or workflow file. Tap a draft to return to the original chat or editor. A scheduled task still needs a project before it can run. If an issue says **Check issue**, look for the original submission before trying again.
+
 The **Gallery** can keep small previews of screenshots on this phone. While a chat is open on an unmetered connection, Vita can also fetch previews of files the agent is viewing before a temporary folder is cleaned up. Android can clear these previews to free space. Keep the originals on the computer for full resolution. If files return to their original paths, tap **Try again** in the Gallery.
 
 ### Choose an account and reasoning level
@@ -119,9 +121,15 @@ In **Running pages**, tap the stop button beside a server to see which job will 
 
 Open **Issues → New issue** and choose a destination if several are available. Pick a template, write a title and description, and choose labels and assignees. The options depend on the tracker and your access. Closing the form keeps an encrypted draft on this phone for that destination.
 
-Check the destination before tapping **Create issue**. When the new issue opens, tap **Ask the agent** to prepare a task in the same project. If the important details are in a reply, tap **Ask about this comment** beside its author. The draft includes the issue and that one comment. Internal notes stay out. Review the message and send it when ready.
+Check the destination before tapping **Create issue**. When the new issue opens, tap **Ask the agent**. If the important details are in a reply, tap **Ask about this comment** beside its author. The draft includes the issue and that one comment. Internal notes stay out.
+
+When the issue has an available linked chat, choose it to add the context to your existing draft, or choose **Start a new thread**. Your text and attachments stay in place. Review the message and send it when ready.
 
 If the connection drops during creation, choose **Find matching issues** in the draft. Vita checks recent open and closed issues at the same destination against the title you submitted, even if you’ve edited it since. Opening a match keeps your draft. If nothing matches, check the tracker before submitting again.
+
+### Ask about a pull request comment
+
+Tap **Ask about this comment** on the activity page or in a discussion beside the diff. The draft includes the selected feedback and, when available, the file, line and nearby code. Tap the pull request in the composer to review what the agent will receive. You can edit the message before sending it.
 
 ### Search a project
 
@@ -133,9 +141,13 @@ To investigate several lines together, hold a match or tap **Select matches**. C
 
 Choose a computer in Settings and open **Workflows → Workflow files**. This option appears when workflows are enabled on that computer. Open a file or tap **New workflow** to start with an example. Computers configured to use one file keep all workflows in that file.
 
-Saving requires permission to run terminal commands. The computer runs the file’s top-level code to validate it, and saving can activate schedules. Review the code before confirming. Vita checks the file again before saving and offers a comparison if it changed while you were editing.
+Tap **Review changes** to see additions and deletions with line numbers. If the file changed on the computer, **Compare with the computer** shows how each version differs from the original. Vita checks the file again before saving.
+
+Saving requires permission to run terminal commands. The computer runs the file’s top-level code to validate it, and saving can activate schedules. Review the code before confirming.
 
 Use **Keep draft** to leave unfinished edits on this phone. Reopen them under **Drafts on this phone** for the same computer. Drafts are encrypted on the phone. Reconnecting checks for changes on the computer without running or saving your draft.
+
+To investigate a failure, open the failed step in a workflow run and tap **Ask an agent to investigate**. Choose a project if prompted. Check the error and output in the new task draft, remove any sensitive details and send it when ready.
 
 ### Undo one file
 

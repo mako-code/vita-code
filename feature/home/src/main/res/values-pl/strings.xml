@@ -77,6 +77,11 @@
     <string name="home_loading">Wczytywanie</string>
     <string name="home_older_failed">Nie udało się wczytać starszych wątków. Spróbuj ponownie</string>
     <string name="home_unsent_draft">Szkic</string>
+    <string name="home_unsent_reply">Odpowiedź</string>
+    <string name="home_unsent_issue">Zgłoszenie</string>
+    <string name="home_unsent_check">Sprawdź wysyłkę</string>
+    <string name="home_unsent_schedule">Harmonogram</string>
+    <string name="home_unsent_workflow">Workflow</string>
     <string name="home_unsent_failed">Niewysłane</string>
     <string name="home_unsent_waiting">Wyśle się po połączeniu</string>
     <string name="home_new_thread">Nowy wątek</string>

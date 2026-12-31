@@ -117,7 +117,7 @@ gradle.projectsEvaluated {
                     for (String name : ['UpdateScreenTest', 'WholeAppTest', 'SendingTest', 'AppRulesTest',
                                         'PreviewLinkTest', 'ImageRecoveryTest', 'ImageReconnectTest',
                                         'PaneFocusTest', 'PairedAssetsTest', 'PaletteGoTest', 'ChatProgressTest',
-                                        'NewIssueTest', 'SearchDraftFlowTest',
+                                        'NewIssueTest', 'HomeDraftsTest', 'HomeAnswerTest', 'ReviewDraftFlowTest', 'SearchDraftFlowTest',
                                         'ReplyRefusedLaterTest', 'ReplyTakenTest', 'NotificationQuestionTest', 'AllowFromColdTest', 'DecisionWakesLineTest',
                                         'ReplyWakesLineTest', 'SendStaysTest', 'SendRefusedMeanwhileTest', 'OutboxWorkTest', 'TaskFormTest']) {
                         task.include("dev/mako/vita/code/" + name + ".class")

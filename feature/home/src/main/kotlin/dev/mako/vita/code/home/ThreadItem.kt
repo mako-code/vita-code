@@ -141,11 +141,11 @@ internal fun UnsentItem(row: UnsentRow, parts: HomeParts, modifier: Modifier = M
     val origin = rememberOrigin(corner = CardRound)
     val radius = with(LocalDensity.current) { CardRound.toPx() }
     val discard = { parts.actions.discardUnsent(row) }
-    SwipeRow("unsent:${row.id}", RowSwipe(RowAction.Delete, null), parts.ui, enabled = parts.ui.selected == null, onAction = { discard() }, modifier = modifier) {
+    SwipeRow("unsent:${row.id}", RowSwipe(RowAction.Delete, null), parts.ui, enabled = row.resume == null && parts.ui.selected == null, onAction = { discard() }, modifier = modifier) {
         Box(
             Modifier.placed(place).touchRow(
                 label = stringResource(R.string.home_edit),
-                onLongPress = { parts.menus.open(row, origin) },
+                onLongPress = if (row.resume == null) ({ parts.menus.open(row, origin) }) else null,
             ) { if (parts.ui.openSwipe != null) parts.ui.openSwipe = null else parts.actions.openUnsent(row, place.at?.takeIf { it.isAttached }?.boundsInRoot(), radius) }.menuOrigin(origin),
         ) { CompositionLocalProvider(LocalOrigin provides origin) { UnsentView(row, Modifier.cardEnds(at)) } }
     }

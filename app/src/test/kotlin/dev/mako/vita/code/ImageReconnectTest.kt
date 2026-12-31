@@ -38,6 +38,7 @@ import java.io.File
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -45,6 +46,7 @@ import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -213,7 +215,7 @@ class ImageReconnectTest {
         try {
             // Other consumers can request a URL too. A transfer failure lasts
             // until the computer returns, regardless of how often it was signed.
-            val available = java.util.concurrent.atomic.AtomicBoolean(!reconnect)
+            val available = AtomicBoolean(!reconnect)
             for (at in 1..2) DataSource.toDataSource("${mac.url}/films/$at.mp4", emptyMap<String, String>()).let { film ->
                 if (at == 1) ShadowMediaMetadataRetriever.addException(film, IllegalArgumentException("No film"))
                 else {
@@ -239,8 +241,18 @@ class ImageReconnectTest {
 
     @Test fun `the viewer offers another try over the small copy`() = connected { mac, host ->
         val fetches = AtomicInteger()
-        mac.answers["assets.createUrl"] = { link() }
-        mac.pages[path] = { if (fetches.incrementAndGet() <= 2) MockResponse(code = 404) else picture() }
+        val available = AtomicBoolean(false)
+        val resource = AssetRef.media(host.id, "t", "/tmp/chart.png").resource
+        mac.answers["assets.createUrl"] = {
+            if (it["resource"] != resource) throw Refusal("AssetWorkspaceAssetNotFoundError", "Not found")
+            link()
+        }
+        mac.pages[path] = {
+            fetches.incrementAndGet()
+            if (available.get()) picture() else MockResponse(code = 404)
+        }
+        // A project icon may load while Home is still visible. It cannot consume a chart attempt.
+        assertNull(runBlocking { graph.assets.link(AssetRef.projectIcon(host.id, "/shop", null)) })
         val chart = seen("chart")
         copyOf(host, chart).fill(Color.MAGENTA)
         know(host, chart)
@@ -260,6 +272,7 @@ class ImageReconnectTest {
         until("another try over the saved preview") {
             fetches.get() == 2 && hears("Close") && hears("Try again") && center().let { Color.red(it) > 200 && Color.blue(it) > 200 && Color.green(it) < 40 }
         }
+        available.set(true)
         tap("Try again")
         until("the whole picture", 8_000) { hears("Close") && !hears("Try again") && center() == Color.CYAN }
         assertFalse("a full image must not evict thumbnails", decoded())

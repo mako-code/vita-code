@@ -41,7 +41,9 @@ fun wordChanges(file: DiffFile, limit: Int = file.lines.size): Map<Int, Ranges> 
 fun wordRanges(old: String, new: String): Pair<Ranges, Ranges> {
     val none = IntArray(0)
     if (old.length > MaxLine || new.length > MaxLine) return none to none
-    val steps = compare(tokens(old), tokens(new))
+    val a = tokens(old)
+    val b = tokens(new)
+    val steps = steps(compareTokens(a, b).orEmpty(), a, b)
     return ranges(steps.filter { it.kind != Change.Add }) to ranges(steps.filter { it.kind != Change.Delete })
 }
 
@@ -114,11 +116,12 @@ private fun tokens(text: String): List<String> {
     return out
 }
 
-private class Link(val kind: Change, var count: Int, val before: Link?)
-private class Path(var old: Int, var last: Link?)
+internal class EditRun(val kind: Change, val count: Int, val before: EditRun?)
+private class Path(var old: Int, var last: EditRun?)
 
 /** The shortest edit from [a] to [b], preferring deletions first, so marks match those on other clients. */
-private fun compare(a: List<String>, b: List<String>): List<Step> {
+internal fun compareTokens(a: List<String>, b: List<String>, maxEdits: Int = a.size + b.size): List<EditRun>? {
+    fun runs(path: Path) = generateSequence(path.last) { it.before }.toList().asReversed()
     val paths = HashMap<Int, Path?>()
     fun common(path: Path, diagonal: Int): Int {
         var new = path.old - diagonal
@@ -128,20 +131,20 @@ private fun compare(a: List<String>, b: List<String>): List<Step> {
             path.old++
             count++
         }
-        if (count > 0) path.last = Link(Change.Context, count, path.last)
+        if (count > 0) path.last = EditRun(Change.Context, count, path.last)
         return new
     }
     fun step(path: Path, kind: Change): Path {
         val last = path.last
         val moved = path.old + if (kind == Change.Delete) 1 else 0
-        return if (last?.kind == kind) Path(moved, Link(kind, last.count + 1, last.before)) else Path(moved, Link(kind, 1, last))
+        return if (last?.kind == kind) Path(moved, EditRun(kind, last.count + 1, last.before)) else Path(moved, EditRun(kind, 1, last))
     }
     val start = Path(-1, null)
     paths[0] = start
-    if (common(start, 0) + 1 >= b.size && start.old + 1 >= a.size) return steps(start.last, a, b)
+    if (common(start, 0) + 1 >= b.size && start.old + 1 >= a.size) return runs(start)
     var low = Int.MIN_VALUE
     var high = Int.MAX_VALUE
-    for (edits in 1..a.size + b.size) {
+    for (edits in 1..maxEdits) {
         var diagonal = maxOf(low, -edits)
         // Diagonals of one round share the parity of the number of edits.
         if ((diagonal + edits) % 2 != 0) diagonal++
@@ -158,18 +161,17 @@ private fun compare(a: List<String>, b: List<String>): List<Step> {
             }
             val path = if (!canRemove || (canAdd && remove!!.old < add!!.old)) step(add!!, Change.Add) else step(remove!!, Change.Delete)
             val new = common(path, diagonal)
-            if (path.old + 1 >= a.size && new + 1 >= b.size) return steps(path.last, a, b)
+            if (path.old + 1 >= a.size && new + 1 >= b.size) return runs(path)
             paths[diagonal] = path
             if (path.old + 1 >= a.size) high = minOf(high, diagonal - 1)
             if (new + 1 >= b.size) low = maxOf(low, diagonal + 1)
             diagonal += 2
         }
     }
-    return emptyList()
+    return null
 }
 
-private fun steps(end: Link?, a: List<String>, b: List<String>): List<Step> {
-    val links = generateSequence(end) { it.before }.toList().asReversed()
+private fun steps(links: List<EditRun>, a: List<String>, b: List<String>): List<Step> {
     var old = 0
     var new = 0
     return links.mapIndexed { index, link ->

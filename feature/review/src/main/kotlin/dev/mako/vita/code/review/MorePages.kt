@@ -13,6 +13,12 @@ internal class MorePages<T> {
     var pages by mutableStateOf<List<List<T>>>(emptyList())
         private set
 
+    /** After a failed refresh the old pages remain readable, but can't be quoted as current. */
+    var current by mutableStateOf(false)
+        private set
+
+    fun findCurrent(matches: (T) -> Boolean): T? = if (current) pages.firstNotNullOfOrNull { it.find(matches) } else null
+
     /** Where to read on, or null at the end. */
     var cursor by mutableStateOf<String?>(null)
         private set
@@ -30,6 +36,7 @@ internal class MorePages<T> {
      * have changed what they say. They stay as they are until all of them are there.
      */
     suspend fun renew(first: String?, read: suspend (String) -> Pair<List<T>, String?>) = turn.withLock {
+        current = false
         val fresh = ArrayList<List<T>>()
         var at = first
         while (fresh.size < pages.size) {
@@ -39,5 +46,6 @@ internal class MorePages<T> {
         }
         pages = fresh
         cursor = at
+        current = true
     }
 }

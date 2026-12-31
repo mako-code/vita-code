@@ -88,6 +88,7 @@ import dev.mako.vita.code.review.file.WebPdfScreen
 import dev.mako.vita.code.review.FileScreen
 import dev.mako.vita.code.review.FilesScreen
 import dev.mako.vita.code.review.IssueScreen
+import dev.mako.vita.code.review.issue.IssueDraftSheet
 import dev.mako.vita.code.review.PullRequestDiffScreen
 import dev.mako.vita.code.review.PullRequestScreen
 import dev.mako.vita.code.review.ReviewParts
@@ -104,6 +105,7 @@ import dev.mako.vita.code.system.remembered
 import dev.mako.vita.code.thread.CardPictures
 import dev.mako.vita.code.thread.PicturesScreen
 import dev.mako.vita.code.thread.ThreadScreen
+import dev.mako.vita.code.thread.WorkflowDraftSheet
 import dev.mako.vita.code.thread.WorkflowRunScreen
 import dev.mako.vita.code.thread.WorkflowsScreen
 import dev.mako.vita.code.ui.dock.DockHost
@@ -333,6 +335,8 @@ private val Slots = HomeSlots(
     requestAnswer = { environmentId, threadId, modifier, onOpen -> RequestAnswer(environmentId, threadId, modifier, onOpen) },
     note = { Note(it) },
     pictures = { environmentId, threadId, modifier -> CardPictures(environmentId, threadId, modifier) },
+    issueDraft = { address, close -> IssueDraftSheet(address, close) },
+    workflowDraft = { pairing, id, close -> WorkflowDraftSheet(pairing, id, close) },
 )
 
 private val Pages = Handover()

@@ -1,5 +1,6 @@
 package dev.mako.vita.code
 
+import dev.mako.vita.code.data.SavedEnvironment
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.first.FirstPrefs
@@ -7,6 +8,7 @@ import dev.mako.vita.code.first.Step
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.str
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.builtins.ListSerializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -97,7 +99,10 @@ class NewIssueTest {
     @Test fun `a missing receipt keeps the draft and reopening never posts it again`() = tracker().use { mac ->
         mac.answers["issues.create"] = { json("{}") }
         withTestPhone {
-            join(mac)
+            val host = join(mac)
+            // join() injects a connection in memory. A real paired computer survives a restart,
+            // and Home removes drafts for unpaired computers as soon as the vault opens.
+            graph.vault.write("environments", ListSerializer(SavedEnvironment.serializer()), listOf(host.saved))
             go("Issues")
             tap("New issue")
             write("Title", "Missing receipt")
@@ -107,6 +112,7 @@ class NewIssueTest {
             app.onCreate()
             graph.prefs[FirstPrefs.step] = Step.Done
             kill()
+            until("the original pairing was restored") { graph.environments.find(host.id)?.saved == host.saved }
             join(mac)
             follow("vitacode://issues")
             tap("Resume issue draft")

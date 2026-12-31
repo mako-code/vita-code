@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">最近の Issue に一致するタイトルはありません。再試行の前にトラッカーで確認してください。</string>
     <string name="review_issue_checked">一覧を確認しました</string>
     <string name="review_issue_draft_locked">現在、Vita Code で Issue の下書きを読み込めません。下書きはこの端末に残っています。</string>
+    <string name="review_help_issue">この Issue の対応を手伝ってください。</string>
+    <string name="review_help_comment">このコメントの意味を教えてください。</string>
+    <string name="review_edit_before_sending">送信前に下書きを編集できます。</string>
 </resources>

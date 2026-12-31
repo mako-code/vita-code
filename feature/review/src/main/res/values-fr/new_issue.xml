@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">Aucun titre ne correspond parmi les tickets récents. Vérifiez dans l’outil de suivi avant de réessayer.</string>
     <string name="review_issue_checked">J’ai vérifié la liste</string>
     <string name="review_issue_draft_locked">Vita Code ne peut pas lire les brouillons de tickets pour le moment. Ils restent sur ce téléphone.</string>
+    <string name="review_help_issue">Aide-moi à traiter ce ticket.</string>
+    <string name="review_help_comment">Aide-moi à comprendre ce commentaire.</string>
+    <string name="review_edit_before_sending">Vous pouvez modifier le brouillon avant de l’envoyer.</string>
 </resources>

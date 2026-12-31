@@ -4,6 +4,8 @@ import android.app.Application
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,9 +42,13 @@ class MorePagesTest {
         more.more(read)
         more.more(read)
         runCatching { more.renew("1") { if (it == "2") throw IOException("lost") else read(it) } }
+        assertFalse("readable but no longer safe to quote", more.current)
+        assertEquals(null, more.findCurrent { it == "c" })
         assertEquals(listOf(listOf("a", "b"), listOf("c")) to "3", more.pages to more.cursor)
         host["1"] = listOf("a") to null
         more.renew("1", read)
+        assertTrue(more.current)
+        assertEquals("a", more.findCurrent { it == "a" })
         assertEquals(listOf(listOf("a")) to null, more.pages to more.cursor)
     }
 }

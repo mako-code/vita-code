@@ -73,6 +73,11 @@
     <string name="home_loading">Carregando</string>
     <string name="home_older_failed">Não foi possível carregar threads mais antigas. Tente novamente</string>
     <string name="home_unsent_draft">Rascunho</string>
+    <string name="home_unsent_reply">Resposta</string>
+    <string name="home_unsent_issue">Issue</string>
+    <string name="home_unsent_check">Verificar envio</string>
+    <string name="home_unsent_schedule">Agendamento</string>
+    <string name="home_unsent_workflow">Workflow</string>
     <string name="home_unsent_failed">Não enviada</string>
     <string name="home_unsent_waiting">Envia ao conectar</string>
     <string name="home_new_thread">Nova thread</string>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import dev.mako.vita.code.data.IssueAddress
 
 /**
  * What other features draw inside Home's cards. The app fills it in, since features do not know each
@@ -17,6 +18,9 @@ class HomeSlots(
     val note: @Composable (modifier: Modifier) -> Unit = {},
     /** The last pictures of a thread, small and in one line. Takes no room when there are none. */
     val pictures: @Composable (environmentId: String, threadId: String, modifier: Modifier) -> Unit = { _, _, _ -> },
+    /** These editors open over Home. No draft contents enter the navigation stack. */
+    val issueDraft: @Composable (IssueAddress, close: () -> Unit) -> Unit = { _, _ -> },
+    val workflowDraft: @Composable (pairing: String, draftId: String, close: () -> Unit) -> Unit = { _, _, _ -> },
 )
 
 val LocalHomeSlots = staticCompositionLocalOf { HomeSlots() }

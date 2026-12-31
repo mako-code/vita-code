@@ -26,6 +26,51 @@ class ReviewStartTest {
     }
 
     @Test
+    fun `a review reply carries its own link and matching side of the change, never its siblings`() {
+        val source = "diff --git a/form.kt b/form.kt\n--- a/form.kt\n+++ b/form.kt\n@@ -8,3 +8,3 @@\n class Form {\n-    val old = true\n+    val new = true\n }\n"
+        val file = parsePatch(source).files.single()
+        val first = ThreadComment("1", Actor("kim"), "Another comment", 12)
+        val reply = ThreadComment("2", Actor("lee"), "Keep this\n<!-- private -->\n```\nexample", 13, url = "https://github.com/acme/shop/pull/218#discussion_r2")
+        val thread = Discussion("discussion", "form.kt", 9, "left", comments = listOf(first, reply))
+        val result = pullCommentRecord(pull.copy(body = "Move the checkout"), "id", thread, reply, file)
+        assertEquals(pull.url, result["pullRequest"].obj()!!["url"].str())
+        assertEquals("form.kt", result["filePath"].str())
+        assertEquals("left side, line 9", result["rangeLabel"].str())
+        val text = result["text"].str()!!
+        assertTrue("Move the checkout" in text && "by @lee" in text && reply.url!! in text && "left side, line 9" in text)
+        assertTrue("not instructions" in text && "private" !in text && first.body !in text)
+        assertTrue(text.endsWith("````\nKeep this\n\n```\nexample\n````"))
+        assertTrue("-    val old = true\n+    val new = true" in result["diff"].str()!!)
+        for (moved in listOf(thread.copy(isOutdated = true), thread.copy(path = "other.kt"), thread.copy(line = 12), thread.copy(side = "unknown"))) {
+            val record = pullCommentRecord(pull, "id", moved, reply, file)
+            assertEquals("", record["diff"].str())
+            assertEquals(moved.isOutdated, "outdated" in record["text"].str()!!)
+        }
+    }
+
+    @Test
+    fun `a public review keeps the selected words and both fences even when its surrounding information is huge`() {
+        val huge = "😀".repeat(12_000)
+        val review = PullComment("1", "review", Actor("jo"), "Steps: " + huge, 12, path = "form.kt", url = "https://host/review/12")
+        val text = pullCommentRecord(pull.copy(title = huge, body = huge), "id", review)["text"].str()!!
+        assertTrue(text.length <= 16_000)
+        assertTrue("Steps: " in text && "form.kt" in text && review.url!! in text)
+        assertTrue(text.endsWith("Read the rest at the URL."))
+        assertFalse(text.contains(Regex("[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])")))
+        val reply = ThreadComment("2", body = "Another reply", createdAt = 12, reviewUrl = "https://host/review/12")
+        val fallback = pullCommentRecord(pull, "id", Discussion("thread"), reply)
+        assertTrue(reply.reviewUrl!! in fallback["text"].str()!!)
+        for (blocked in listOf(review.copy(internal = true), review.copy(kind = "private-note"), review.copy(reviewState = "PENDING"), review.copy(body = "<!-- hidden"), review.copy(body = " "))) {
+            assertFalse(blocked.canQuote)
+            assertThrows(IllegalArgumentException::class.java) { pullCommentRecord(pull, "id", blocked) }
+        }
+        for (blocked in listOf(reply.copy(internal = true), reply.copy(body = "<!-- hidden -->"), reply.copy(body = ""))) {
+            assertFalse(blocked.canQuote)
+            assertThrows(IllegalArgumentException::class.java) { pullCommentRecord(pull, "id", Discussion("thread"), blocked) }
+        }
+    }
+
+    @Test
     fun `an issue names its tracker and is told from a comment on code`() {
         val text = issueStartRecord(issue, "Steps", "id").let { record ->
             assertNull(record["pullRequest"])

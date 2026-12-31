@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import dev.mako.vita.code.core.R as CoreR
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.data.IssueAddress
 import dev.mako.vita.code.data.Spare
 import dev.mako.vita.code.data.SwipeAction
 import dev.mako.vita.code.data.SwipeActions
@@ -367,7 +368,18 @@ private fun swipeOf(thread: HomeThread, section: ThreadSection, machine: Machine
     return RowSwipe(resolve(context.swipes.full), resolve(context.swipes.secondary), archive, works).takeIf { it.actions.isNotEmpty() || it.across != null }
 }
 
-/** A task that has not become a thread yet. */
+/** Each editor owns its discard action and any checks it must make before submitting. */
+internal sealed interface ResumeDraft {
+    val pairing: String
+    data class Reply(override val pairing: String, val threadId: String) : ResumeDraft
+    data class Issue(val address: IssueAddress) : ResumeDraft {
+        override val pairing get() = address.pairing
+    }
+    data class Schedule(override val pairing: String, val commandId: String) : ResumeDraft
+    data class Workflow(override val pairing: String, val draftId: String) : ResumeDraft
+}
+
+/** A local draft or a queued task that has not become a thread yet. */
 @Immutable
 internal data class UnsentRow(
     /** The draft's key or the outbox entry's id. */
@@ -379,6 +391,7 @@ internal data class UnsentRow(
     val machine: String,
     val state: String,
     val failed: Boolean = false,
+    val resume: ResumeDraft? = null,
 )
 
 @Immutable

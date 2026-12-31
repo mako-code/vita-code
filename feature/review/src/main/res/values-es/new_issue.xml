@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">Ningún título de las últimas issues coincide. Revisa el gestor de issues antes de volver a intentarlo.</string>
     <string name="review_issue_checked">Ya revisé la lista</string>
     <string name="review_issue_draft_locked">Vita Code no puede leer los borradores de issues ahora. Siguen en este teléfono.</string>
+    <string name="review_help_issue">Ayúdame con esta issue.</string>
+    <string name="review_help_comment">Ayúdame a entender este comentario.</string>
+    <string name="review_edit_before_sending">Puedes editar el borrador antes de enviarlo.</string>
 </resources>

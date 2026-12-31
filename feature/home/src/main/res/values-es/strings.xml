@@ -73,6 +73,11 @@
     <string name="home_loading">Cargando</string>
     <string name="home_older_failed">No se pudieron cargar los hilos anteriores. Inténtalo de nuevo</string>
     <string name="home_unsent_draft">Borrador</string>
+    <string name="home_unsent_reply">Respuesta</string>
+    <string name="home_unsent_issue">Issue</string>
+    <string name="home_unsent_check">Verificar envío</string>
+    <string name="home_unsent_schedule">Programación</string>
+    <string name="home_unsent_workflow">Flujo de trabajo</string>
     <string name="home_unsent_failed">Sin enviar</string>
     <string name="home_unsent_waiting">Se envía al conectarse</string>
     <string name="home_new_thread">Nuevo hilo</string>

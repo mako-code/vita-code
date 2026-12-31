@@ -14,6 +14,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,14 +22,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.mako.vita.code.data.EnvironmentConnection
+import dev.mako.vita.code.data.IssueAddress
+import dev.mako.vita.code.data.IssueDrafts
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.pairing
 import dev.mako.vita.code.review.Links
+import dev.mako.vita.code.review.Answer
 import dev.mako.vita.code.review.QuietAction
 import dev.mako.vita.code.review.R
 import dev.mako.vita.code.review.Trouble
 import dev.mako.vita.code.review.WritingField
 import dev.mako.vita.code.review.ask
+import dev.mako.vita.code.review.confirmed
 import dev.mako.vita.code.review.has
 import dev.mako.vita.code.review.may
 import dev.mako.vita.code.review.oneLine
@@ -58,12 +63,14 @@ import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.review.CreatedIssue
+import dev.mako.vita.protocol.review.IssueCapabilities
 import dev.mako.vita.protocol.review.IssueDestination
 import dev.mako.vita.protocol.review.IssueDraft
 import dev.mako.vita.protocol.review.IssueEntry
 import dev.mako.vita.protocol.review.IssueFilters
 import dev.mako.vita.protocol.review.IssueListResult
 import dev.mako.vita.protocol.review.IssueTemplates
+import dev.mako.vita.protocol.review.destinations
 import dev.mako.vita.protocol.review.folded
 import dev.mako.vita.protocol.review.possibleIssues
 import dev.mako.vita.protocol.review.trackerLabel
@@ -93,15 +100,16 @@ internal fun NewIssueAction(model: IssueListModel) {
     val choices = available(model)
     if (choices.isEmpty()) return
     val navigator = LocalNavigator.current
-    val drafts = IssueDrafts.of(LocalGraph.current)
-    val resume = choices.singleOrNull()?.let { drafts[it.address] != IssueDraft() } == true
+    val drafts = LocalGraph.current.issueDrafts
+    val saved by drafts.all.collectAsStateWithLifecycle()
+    val resume = choices.singleOrNull()?.let { place -> saved.orEmpty().any { it.address == place.address } } == true
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp).touchRow {
             navigator.sheet { close ->
                 var place by remember { mutableStateOf(choices.singleOrNull()) }
                 val here = place
                 if (here == null) ChoosePlace(available(model), drafts) { place = it }
-                else key(here.address) { NewIssueSheet(here, model, drafts, close) }
+                else key(here.address) { NewIssueSheet(here, drafts, close) { (here.machine.id to here.destination) in model.destinations } }
             }
         }.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
@@ -115,13 +123,14 @@ internal fun NewIssueAction(model: IssueListModel) {
 private fun ChoosePlace(places: List<Place>, drafts: IssueDrafts, choose: (Place) -> Unit) {
     var query by remember { mutableStateOf("") }
     val needle = folded(query.trim())
+    val saved by drafts.all.collectAsStateWithLifecycle()
     val shown = places.filter { needle in folded(it.name) || needle in folded(it.detail) }
     SheetBody(say(R.string.review_new_issue)) {
         if (places.size > 6 || query.isNotEmpty()) TextBox(query, { query = it }, say(R.string.review_search), leading = Icons.Search)
         if (shown.isEmpty()) Text(say(if (places.isEmpty()) R.string.review_connect_to_change else R.string.review_nothing_matches), Vita.type.body, Modifier.padding(4.dp, 12.dp), color = Vita.colors.muted)
         LazyColumn(Modifier.weight(1f, fill = false).layoutWider(16.dp)) {
             items(shown) { place ->
-                val detail = if (drafts[place.address] == IssueDraft()) place.detail else say(R.string.review_draft) + " · " + place.detail
+                val detail = if (saved.orEmpty().none { it.address == place.address }) place.detail else say(R.string.review_draft) + " · " + place.detail
                 ThingRow(place.name, detail) { choose(place) }
             }
         }
@@ -129,7 +138,30 @@ private fun ChoosePlace(places: List<Place>, drafts: IssueDrafts, choose: (Place
 }
 
 @Composable
-private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDrafts, close: () -> Unit) {
+fun IssueDraftSheet(address: IssueAddress, close: () -> Unit) {
+    val graph = LocalGraph.current
+    val machines by graph.environments.connections.collectAsStateWithLifecycle()
+    val machine = machines.orEmpty().find { it.saved.pairing == address.pairing }
+    if (machine == null) {
+        SheetBody(say(R.string.review_new_issue)) { Text(say(R.string.review_connect_to_change), Vita.type.body) }
+        return
+    }
+    // A draft remembers the exact destination, never the permission to write there.
+    val input = remember(address) { IssueFilters(projectId = address.scope.projectId).input("", refresh = true) }
+    val allowed = machine.online() && machine.may(Scope.SourceControlWrite) && machine.has("issues")
+    val answer = key(machine, allowed) { rememberAnswer(machine, "issues.list", input, IssueListResult.serializer(), enabled = allowed, keep = false) }
+    val latest by rememberUpdatedState(answer)
+    fun current() = answer.value?.takeIf { allowed && answer === latest && answer.confirmed }
+        ?.destinations()?.singleOrNull { it.scope == address.scope }
+    val site = current() ?: IssueDestination(address.scope, IssueCapabilities())
+    NewIssueSheet(Place(machine, site), graph.issueDrafts, close, answer.takeIf { allowed }) { site == current() }
+}
+
+@Composable
+private fun Place.canWrite(valid: () -> Boolean) = machine.online() && machine.may(Scope.SourceControlWrite) && machine.has("issues") && valid()
+
+@Composable
+private fun NewIssueSheet(place: Place, drafts: IssueDrafts, close: () -> Unit, check: Answer<IssueListResult>? = null, valid: () -> Boolean) {
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val store = review()
@@ -146,10 +178,12 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
         SheetBody(say(R.string.review_new_issue)) { Text(say(R.string.review_connect_to_change), Vita.type.body) }
         return
     }
-    val canWrite = place in available(model)
+    val canWrite = place.canWrite(valid)
     val answer = rememberAnswer(machine, "issues.templates", scope.json(), IssueTemplates.serializer(), enabled = canWrite && rights.templates, keep = false)
     val templates = answer.value.takeIf { !answer.loading && answer.error == null }
-    val draft = drafts[address]
+    val saved by drafts.all.collectAsStateWithLifecycle()
+    val loaded = saved != null
+    val draft = saved?.find { it.address == address }?.draft ?: IssueDraft()
     val submitted = draft.submittedTitle ?: draft.title.trim()
     fun change(next: IssueDraft) {
         if (sending.busy) return
@@ -159,21 +193,28 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
     }
     fun ready() = graph.environments.connections.value.orEmpty().any { it === machine && it.saved.pairing == address.pairing } &&
         machine.link.value == Link.Online && machine.scopes.value?.contains(Scope.SourceControlWrite.wire) != false &&
-        machine.descriptor.value?.has("issues") == true && (machine.id to place.destination) in model.destinations
+        machine.descriptor.value?.has("issues") == true && valid()
     val request = draft.request(place.destination, templates)
     val storage by graph.vault.trouble.collectAsStateWithLifecycle()
     SheetBody(say(R.string.review_new_issue), scrolls = true) {
         Text(place.name, Vita.type.row, Modifier.padding(horizontal = 4.dp))
         Text(place.detail, Vita.type.small, Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp), color = Vita.colors.muted)
-        if (IssueDrafts.Name in storage.waiting || IssueDrafts.Name in storage.unsaved) {
-            Trouble(say(if (drafts.loaded) R.string.review_drafts_unsaved else R.string.review_issue_draft_locked)) { graph.vault.retry() }
-            if (!drafts.loaded) return@SheetBody
+        if (drafts.name in storage.waiting || drafts.name in storage.unsaved) {
+            Trouble(say(if (loaded) R.string.review_drafts_unsaved else R.string.review_issue_draft_locked)) { graph.vault.retry() }
+            if (!loaded) return@SheetBody
         }
-        if (!drafts.loaded || sending.busy) {
+        if (!loaded || sending.busy) {
             Text(say(if (sending.busy) R.string.review_saving else R.string.review_loading), Vita.type.body)
             return@SheetBody
         }
-        if (!canWrite) Text(say(if (!machine.may(Scope.SourceControlWrite)) R.string.review_issues_read_only else R.string.review_connect_to_change), Vita.type.small, Modifier.padding(4.dp, 8.dp), color = Vita.colors.muted)
+        if (!canWrite) {
+            val problem = check?.error ?: check?.value?.errors?.firstOrNull { it.projectId == scope.projectId }?.message
+            when {
+                check != null && problem != null -> Trouble(problem) { check.refresh() }
+                check != null && !check.confirmed -> Text(say(R.string.review_loading), Vita.type.small)
+                else -> Text(say(if (check != null || !machine.may(Scope.SourceControlWrite)) R.string.review_issues_read_only else R.string.review_connect_to_change), Vita.type.small, Modifier.padding(4.dp, 8.dp), color = Vita.colors.muted)
+            }
+        }
         if (rights.templates && canWrite) {
             if (answer.error != null) Trouble(answer.error!!) { answer.refresh() }
             else if (templates == null) Text(say(R.string.review_loading), Vita.type.small, Modifier.padding(4.dp, 8.dp), color = Vita.colors.muted)
@@ -211,7 +252,7 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
             Text(say(R.string.review_issue_check), Vita.type.body, Modifier.padding(4.dp, 8.dp))
             QuietAction(say(R.string.review_find_issues), color = Vita.colors.iris, enabled = canWrite && submitted.isNotBlank()) {
                 navigator.sheet { done ->
-                    FindIssues(place, model, submitted) { issue ->
+                    FindIssues(place, valid, submitted) { issue ->
                         done()
                         close()
                         navigator.open(Route.Issue(machine.id, scope.projectId, scope.tracker, scope.scope, issue.key, issue.title, issue.host))
@@ -246,9 +287,9 @@ private fun NewIssueSheet(place: Place, model: IssueListModel, drafts: IssueDraf
 
 /** A missing receipt is never an invitation to post again. Even opening a match leaves the draft intact. */
 @Composable
-private fun FindIssues(place: Place, model: IssueListModel, title: String, open: (IssueEntry) -> Unit) {
+private fun FindIssues(place: Place, valid: () -> Boolean, title: String, open: (IssueEntry) -> Unit) {
     val scope = place.address.scope
-    val enabled = place in available(model)
+    val enabled = place.canWrite(valid)
     val input = remember(scope) { IssueFilters(state = "all", projectId = scope.projectId, sort = "created").input("", refresh = true) }
     val answer = rememberAnswer(place.machine, "issues.list", input, IssueListResult.serializer(), enabled = enabled, keep = false)
     val page = answer.value

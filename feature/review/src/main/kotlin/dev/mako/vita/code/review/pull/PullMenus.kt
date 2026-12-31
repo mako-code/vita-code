@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import dev.mako.vita.code.data.settings
 import dev.mako.vita.code.review.FromBar
 import dev.mako.vita.code.review.Links
 import dev.mako.vita.code.review.PickLine
@@ -33,6 +32,7 @@ import dev.mako.vita.code.review.sayCount
 import dev.mako.vita.code.review.sayList
 import dev.mako.vita.code.review.signOf
 import dev.mako.vita.code.review.sure
+import dev.mako.vita.code.review.visibleLinks
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.PullPart
@@ -48,10 +48,6 @@ import dev.mako.vita.code.ui.menu.Page
 import dev.mako.vita.code.ui.menu.Panel
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.theme.VitaColors
-import dev.mako.vita.protocol.HomeMachine
-import dev.mako.vita.protocol.arr
-import dev.mako.vita.protocol.bool
-import dev.mako.vita.protocol.hiddenThreads
 import dev.mako.vita.protocol.kind
 import dev.mako.vita.protocol.label
 import dev.mako.vita.protocol.pull
@@ -72,21 +68,12 @@ import dev.mako.vita.protocol.review.reviewStanding
 import dev.mako.vita.protocol.review.sortedChecks
 import dev.mako.vita.protocol.review.verdicts
 import dev.mako.vita.protocol.status
-import dev.mako.vita.protocol.str
-import dev.mako.vita.protocol.threadKey
 import kotlinx.serialization.json.JsonPrimitive
 
 // Work for an agent
 
 /** The threads that already work on this pull request, without those that are hidden on this phone. */
-private fun PullModel.threads(): List<LinkedThread> {
-    val hidden = connection?.let { machine ->
-        val settings = machine.config.value.settings()
-        val tags = if (settings["hideTaggedThreads"].bool() != true) null else settings["hiddenThreadTags"].arr().orEmpty().mapNotNullTo(HashSet<String>()) { tag -> tag.str()?.trim()?.ifEmpty { null } }.ifEmpty { null }
-        hiddenThreads(listOf(HomeMachine(machine.id, machine.shell.value.threads, tags)))
-    }.orEmpty()
-    return linked.value?.threads.orEmpty().filter { threadKey(target.environmentId, it.id) !in hidden }
-}
+private fun PullModel.threads(): List<LinkedThread> = connection?.visibleLinks(linked.value?.threads.orEmpty()).orEmpty()
 
 private val LinkedThread.rests: Boolean get() = settled == true || archivedAt != null
 

@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">Nenhum título corresponde entre as issues recentes. Confira o rastreador antes de tentar de novo.</string>
     <string name="review_issue_checked">Já conferi a lista</string>
     <string name="review_issue_draft_locked">O Vita Code não consegue ler os rascunhos de issues agora. Eles continuam neste celular.</string>
+    <string name="review_help_issue">Ajude-me com esta issue.</string>
+    <string name="review_help_comment">Ajude-me a entender este comentário.</string>
+    <string name="review_edit_before_sending">Você pode editar o rascunho antes de enviar.</string>
 </resources>

@@ -88,6 +88,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
     val asked = AskedCards(prefs)
     private fun paired(key: String): Boolean = environments.connections.value.orEmpty().any { it.saved.pairing == key }
+    val issueDrafts = IssueDrafts(vault, scope, ::paired)
     val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)
     val workflowDrafts = WorkflowDrafts(vault, scope, ::paired)
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
@@ -114,6 +115,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
             combine(environments.connections, environments.whole) { all, whole -> all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing } }
                 .filterNotNull().distinctUntilChanged().collect { paired ->
                     marks.retain(paired)
+                    launch { issueDrafts.retain(paired) }
                     launch { scheduledDrafts.retain(paired) }
                     launch { workflowDrafts.retain(paired) }
                 }
