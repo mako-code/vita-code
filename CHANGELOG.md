@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.1 · 2026-12-31
+
+- Scroll a long menu from anywhere, including its rows and tiles. A quick swipe no longer gets caught on the choices. To slide to a choice in a long menu, hold to open it and keep your finger down.
+
 ## 0.25.0 · 2026-12-30
 
 - Show the agent what you see. From a local preview or a device, take a picture, draw on it and attach it to your message. In a preview you can also point at a part of the page.

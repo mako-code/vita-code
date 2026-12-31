@@ -286,6 +286,8 @@ private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Un
             open.hand == null
         }
     }
+    // One that does not fit is scrolled from anywhere. Only the finger that opened it still slides over its rows, up and down.
+    val scrolls = level.scroll.maxValue in 1 until Int.MAX_VALUE
     Column(
         Modifier.then(if (front) Modifier.semantics { isTraversalGroup = true; paneTitle = title } else Modifier.clearAndSetSemantics { })
             // The pages beneath the one in front are still there.
@@ -297,7 +299,7 @@ private fun LevelView(open: OpenMenu, level: Level, index: Int, onBack: () -> Un
             Modifier.focusRequester(level.first).focusGroup().graphicsLayer {
                 alpha = open.presence(index)
                 if (index > 0) translationY = 10.dp.toPx() * (index - open.depth.value).coerceIn(0f, 1f)
-            }.glideOver(level.glide).glideTouch(level.glide, enabled = front && panel == null && open.menu.content == null) { open.pick(it as Entry) },
+            }.glideOver(level.glide).glideTouch(level.glide, enabled = front && panel == null && open.menu.content == null, inPage = scrolls) { open.pick(it as Entry) },
         ) {
             val content = if (level.entry == null) open.menu.content else panel?.content
             if (content != null) return@Column content(close)

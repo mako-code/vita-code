@@ -485,7 +485,7 @@ private fun Rows(capsule: Capsule, touch: PlacesTouch, form: DockForm.Places) {
     ) {
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(scroll, enabled = scroll.maxValue > 0).padding(top = 8.dp, bottom = 4.dp)
-                .glideOver(glide).glideTouch(glide, capsule.opened, onChoose = pick),
+                .glideOver(glide).glideTouch(glide, capsule.opened, inPage = scroll.maxValue in 1 until Int.MAX_VALUE, onChoose = pick),
         ) {
             // Above everything else, so that no place moves when it comes or goes.
             now.trouble?.let {
