@@ -124,6 +124,7 @@ import dev.mako.vita.protocol.review.Actor
 import dev.mako.vita.protocol.review.AssigneeCandidate
 import dev.mako.vita.protocol.review.ForgeLabel
 import dev.mako.vita.protocol.review.IssueCandidates
+import dev.mako.vita.protocol.review.IssueDestination
 import dev.mako.vita.protocol.review.IssueEntry
 import dev.mako.vita.protocol.review.IssueFilters
 import dev.mako.vita.protocol.review.IssueListResult
@@ -135,6 +136,7 @@ import dev.mako.vita.protocol.review.PlacedIssue
 import dev.mako.vita.protocol.review.Repository
 import dev.mako.vita.protocol.review.RepositoryChoice
 import dev.mako.vita.protocol.review.SavedIssueView
+import dev.mako.vita.protocol.review.destinations
 import dev.mako.vita.protocol.review.folded
 import dev.mako.vita.protocol.review.listClaim
 import dev.mako.vita.protocol.review.mergeIssues
@@ -249,6 +251,13 @@ internal class IssueListModel(private val scope: CoroutineScope, /** Every repos
     val scopes: List<Pair<String, IssueScope>> by derivedStateOf {
         live.flatMap { (id, held) -> held.places().filter { looksAt(id, it) }.map { id to it } }
             .distinctBy { (id, scope) -> if ('/' in scope.scope) "${scope.host} ${scope.scope}".lowercase() else "$id ${scope.host} ${scope.scope}".lowercase() }
+    }
+
+    /** A write needs a fresh listing and an explicit choice of computer, even for two copies of one repository. */
+    val destinations: List<Pair<String, IssueDestination>> by derivedStateOf {
+        live.filter { (id, _) -> fresh[id] == round && id !in troubled }.flatMap { (id, held) ->
+            held.head.destinations().filter { looksAt(id, it.scope) }.map { id to it }
+        }
     }
 
     fun show(connections: List<EnvironmentConnection>, filters: IssueFilters, query: String, choice: RepositoryChoice = RepositoryChoice(), projects: Map<String, Map<String, ProjectShell>> = emptyMap()) {
@@ -487,11 +496,12 @@ fun IssuesPane(padding: PaddingValues) {
                         if (named != null || Links.openIssue(typed.trim(), serving, navigator, context, scope)) typed = ""
                     }, onClose = { closeSearch() })
                     Segments(whose.map { it.second }, chosen, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), onSelect = { show(it) })
-                } else {
+                } else Column {
                     ListTools(
                         filters.words(views.name, projects), say(R.string.review_search_issues), filters.copy(involvement = "all") != IssueFilters(), whose.map { it.second }, chosen,
                         onSearch = { search() }, onFilter = { menus.open(filterMenu(model, serving, projects, filters, views, navigator, page.entry(choice)) { change(it) }, it) }, onSelect = { show(it) },
                     )
+                    NewIssueAction(model)
                 }
             }
             items(model.unreadable, key = { "tracker:$it" }) { Text(it, Vita.type.small, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Vita.colors.muted) }

@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">Nouveau ticket</string>
+    <string name="review_resume_issue">Reprendre le brouillon</string>
+    <string name="review_create_issue">Créer le ticket</string>
+    <string name="review_issue_template">Modèle</string>
+    <string name="review_choose_template">Choisir un modèle</string>
+    <string name="review_blank_issue">Ticket vierge</string>
+    <string name="review_issue_template_required">Choisissez un modèle pour créer ce ticket.</string>
+    <string name="review_issue_no_template">Ce projet exige un modèle. Aucun n’est disponible dans Vita Code.</string>
+    <string name="review_replace_issue_draft">Remplacer ce brouillon ?</string>
+    <string name="review_issue_replaced">Le nouveau modèle remplacera votre texte, les étiquettes et les responsables.</string>
+    <string name="review_replace_issue">Remplacer le brouillon</string>
+    <string name="review_delete_draft">Supprimer le brouillon</string>
+    <string name="review_delete_issue_draft">Supprimer ce brouillon de ticket ?</string>
+    <string name="review_issue_check">Le ticket a peut-être déjà été créé. Vérifiez la liste des tickets avant de réessayer.</string>
+    <string name="review_issue_checked">J’ai vérifié la liste</string>
+    <string name="review_issue_draft_locked">Vita Code ne peut pas lire les brouillons de tickets pour le moment. Ils restent sur ce téléphone.</string>
+</resources>

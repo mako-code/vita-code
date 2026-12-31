@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">Нет подключённых компьютеров</string>
     <string name="thread_workflow_runs_on_your_computers_show">Здесь появятся запуски воркфлоу с ваших компьютеров.</string>
     <string name="thread_no_runs_yet">Запусков пока нет</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">Воркфлоу объединяет агентов, код, расписания и вопросы к вам в один запуск. Создайте его на компьютере в разделе «Воркфлоу».</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">Воркфлоу объединяет агентов, код, расписания и вопросы к вам в один запуск.</string>
     <string name="thread_running_2">Выполняются</string>
     <string name="thread_all">Все</string>
     <string name="thread_is_offline_2">%1$s не в сети.</string>

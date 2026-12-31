@@ -3,14 +3,21 @@ package dev.mako.vita.protocol
 import kotlinx.serialization.json.JsonElement
 
 /** A web server that listens on a computer's own localhost. [threadId] is the chat whose terminal or agent has started it. */
-data class LocalServer(val port: Int, val url: String, val process: String? = null, val threadId: String? = null, val terminalId: String? = null)
+data class LocalServer(
+    val port: Int, val url: String, val process: String? = null, val threadId: String? = null, val terminalId: String? = null,
+    /** Only a process attributed to a chat and reported on this exact port can be stopped. */
+    val stopPid: Int? = null,
+)
 
 /** What a computer found listening. One port is said once, however many addresses it answers on. */
 fun localServers(json: JsonElement?): List<LocalServer> = json.obj()?.get("servers").arr().orEmpty().mapNotNull { one ->
     val server = one.obj() ?: return@mapNotNull null
     val url = loopbackAddress(server["url"].str() ?: return@mapNotNull null) ?: return@mapNotNull null
     val terminal = server["terminal"].obj()
-    LocalServer(portOf(url) ?: return@mapNotNull null, url, server["processName"].str()?.ifEmpty { null }, terminal?.get("threadId").str() ?: server["agent"].obj()?.get("threadId").str(), terminal?.get("terminalId").str())
+    val port = portOf(url) ?: return@mapNotNull null
+    val thread = terminal?.get("threadId").str() ?: server["agent"].obj()?.get("threadId").str()
+    val pid = server["pid"].long()?.takeIf { it in 1..Int.MAX_VALUE && !thread.isNullOrBlank() && server["port"].long() == port.toLong() }
+    LocalServer(port, url, server["processName"].str()?.ifEmpty { null }, thread, terminal?.get("terminalId").str(), pid?.toInt())
 }.distinctBy { it.port }
 
 /** Those of [threadId] come first, since that is what somebody in that chat looks for. */

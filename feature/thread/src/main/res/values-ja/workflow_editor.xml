@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">ワークフローのファイル</string>
+    <string name="thread_workflow_new">新規ワークフロー</string>
+    <string name="thread_workflow_name">ファイル名</string>
+    <string name="thread_workflow_source">ワークフローのコード</string>
+    <string name="thread_workflow_cannot_read">このスマートフォンには %1$s のファイルを読む権限が必要です。</string>
+    <string name="thread_workflow_read_only">ファイルは読み取れます。保存にはターミナルでコマンドを実行する権限が必要です。</string>
+    <string name="thread_workflow_single">このコンピューターは 1 つのファイルだけを使います。そのファイルに新しいワークフローを追加してください。</string>
+    <string name="thread_workflow_unavailable">ワークフローのファイルを開けませんでした。接続と T3 Code のバージョンを確認してください。</string>
+    <string name="thread_workflow_bad_name">review.ts のような名前を指定してください。先頭は英字、数字、アンダースコアのいずれかにします。使用できるのは A–Z、a–z、0–9、ピリオド、ハイフン、アンダースコアのみです。拡張子は .ts、.mts、.js、.mjs のいずれかにしてください。</string>
+    <string name="thread_workflow_empty">ワークフローのコードを入力してください。</string>
+    <string name="thread_workflow_taken">同じ名前のファイルがあります。別の名前を指定してください。</string>
+    <string name="thread_workflow_moved">ワークフローのフォルダが変更されました。開き直す前に編集内容をコピーしてください。</string>
+    <string name="thread_workflow_conflict">コンピューターでファイルが変更または削除されました。編集内容はここに残っています。</string>
+    <string name="thread_workflow_compare">コンピューターの内容と比較</string>
+    <string name="thread_workflow_replace">このバージョンに自分の編集内容を適用</string>
+    <string name="thread_workflow_copy">コピーを保存</string>
+    <string name="thread_workflow_discard_title">変更を破棄しますか？</string>
+    <string name="thread_workflow_discard_detail">このワークフローへの変更は失われます。</string>
+    <string name="thread_workflow_discard">破棄</string>
+    <string name="thread_workflow_inactive">保存しましたが、コンピューターでこのバージョンを読み込めませんでした。</string>
+    <string name="thread_workflow_refused">コンピューターでファイルを保存できませんでした。</string>
+    <string name="thread_workflow_uncertain">保存を確認できませんでした。もう一度試すと、保存前にファイルを確認します。</string>
+    <string name="thread_workflow_effect">%1$s はファイルの検証時にトップレベルのコードを実行します。保存するとスケジュールなどのトリガーが有効になります。信頼できるコードだけを保存してください。</string>
+</resources>

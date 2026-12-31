@@ -24,6 +24,21 @@ class PaneTest {
     private fun workspace(room: Room) = Workspace(Stage(idle), Stage(idle), Stage(idle), SheetStack(), ToastState()).also { it.room = room }
 
     @Test
+    fun `a bookmark opens the exact message and Back leads to the list on every screen size`() {
+        val target = thread.copy(itemId = "m:2")
+        for (room in Room.entries) {
+            val space = workspace(room)
+            space.fromList.open(Route.Bookmarks)
+            val pages = if (room.panes) space.over else space.main
+            assertEquals(Route.Bookmarks, pages.top)
+            (if (room.panes) space.fromOver else space.fromMain).open(target)
+            assertEquals(target, pages.top)
+            assertTrue(space.back())
+            assertEquals(Route.Bookmarks, pages.top)
+        }
+    }
+
+    @Test
     fun `opening the parent from its agent returns to the same conversation`() {
         val child = Route.Thread("e", "agent")
         val parent = thread.copy(title = "Before", itemId = "m2")

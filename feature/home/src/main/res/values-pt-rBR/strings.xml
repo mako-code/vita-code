@@ -469,4 +469,13 @@
         <item quantity="many">%1$d não podem ser excluídas daqui e ficam.</item>
         <item quantity="other">%1$d não podem ser excluídas daqui e ficam.</item>
     </plurals>
+    <string name="home_bookmarks">Favoritos</string>
+    <string name="home_bookmark_read">Ler mensagem completa</string>
+    <string name="home_bookmark_collapse">Recolher mensagem</string>
+    <string name="home_unmark">Remover dos favoritos</string>
+    <string name="home_bookmarks_search">Buscar nos favoritos</string>
+    <string name="home_bookmarks_empty_title">Ainda não há favoritos</string>
+    <string name="home_bookmarks_empty">Adicione um pedido ou uma resposta aos favoritos pelo menu da mensagem. O texto ficará salvo neste celular para leitura offline.</string>
+    <string name="home_bookmarks_none">Tente outra busca ou limpe os filtros.</string>
+    <string name="home_bookmark_message">Mensagem salva</string>
 </resources>

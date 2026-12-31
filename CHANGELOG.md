@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.26.0 · 2026-12-31
+
+- Create an issue from your phone. Choose a template, labels and assignees when the tracker offers them. Resume an unfinished draft or open the new issue and tap **Ask the agent**.
+- Find **Bookmarks** in the Home filter menu. Search and read saved messages offline, narrow them to a project or computer and jump to the original chat.
+- Search file contents with **Match case**, **Whole words** and **Regex**. Vita tells you when the computer searched for literal text because a pattern was invalid.
+- Stop a development server from **Running pages** after checking which job will end.
+- Open **Workflow files** to create and edit workflows on a paired computer. Check validation errors and compare your edits if the file changed on the computer.
+- Keep the pause before a finished Home card moves consistent when the phone’s clock changes.
+
 ## 0.25.1 · 2026-12-31
 
 - Scroll a long menu from anywhere, including its rows and tiles. A quick swipe no longer gets caught on the choices. To slide to a choice in a long menu, hold to open it and keep your finger down.

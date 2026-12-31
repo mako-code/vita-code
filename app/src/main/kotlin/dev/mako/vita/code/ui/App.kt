@@ -74,6 +74,7 @@ import dev.mako.vita.code.first.TourStep
 import dev.mako.vita.code.first.film.FilmPrefs
 import dev.mako.vita.code.first.rememberFirstLight
 import dev.mako.vita.code.home.ArchiveScreen
+import dev.mako.vita.code.home.BookmarksScreen
 import dev.mako.vita.code.links.Incoming
 import dev.mako.vita.code.links.LinkOpener
 import dev.mako.vita.code.links.launch
@@ -499,6 +500,7 @@ private fun Destination(route: Route) {
         is Route.Environment -> EnvironmentScreen(route)
         is Route.Settings -> SettingsScreen(route)
         is Route.Archive -> ArchiveScreen(route)
+        Route.Bookmarks -> BookmarksScreen()
         is Route.PullRequest -> PullRequestScreen(route)
         is Route.PullRequestDiff -> PullRequestDiffScreen(route)
         is Route.Issue -> IssueScreen(route)

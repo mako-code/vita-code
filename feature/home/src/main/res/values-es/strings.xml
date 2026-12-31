@@ -469,4 +469,13 @@
         <item quantity="many">%1$d no se pueden eliminar desde aquí y se quedan.</item>
         <item quantity="other">%1$d no se pueden eliminar desde aquí y se quedan.</item>
     </plurals>
+    <string name="home_bookmarks">Marcadores</string>
+    <string name="home_bookmark_read">Leer el mensaje completo</string>
+    <string name="home_bookmark_collapse">Contraer mensaje</string>
+    <string name="home_unmark">Eliminar marcador</string>
+    <string name="home_bookmarks_search">Buscar en marcadores</string>
+    <string name="home_bookmarks_empty_title">Aún no hay marcadores</string>
+    <string name="home_bookmarks_empty">Guarda una solicitud o respuesta en los marcadores desde su menú. El texto se guardará en este teléfono para leerlo sin conexión.</string>
+    <string name="home_bookmarks_none">Prueba con otra búsqueda o borra los filtros.</string>
+    <string name="home_bookmark_message">Mensaje guardado</string>
 </resources>

@@ -168,7 +168,7 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
     BackHandler(enabled = searching && LocalOnTop.current, onBack = { closeSearch() })
     OnScreenKey(ScreenKey.Find, enabled = LocalOnTop.current && route.cwd.isNotBlank()) { search(); asked++ }
     LaunchedEffect(model, machine, online) { if (online) model.renew(machine) }
-    LaunchedEffect(model, machine, online, model.query, model.inside) {
+    LaunchedEffect(model, machine, online, model.query, model.inside, model.options) {
         if (!online) return@LaunchedEffect
         if (model.query.isNotEmpty()) delay(if (model.inside) 350 else 200)
         model.search(machine)
@@ -181,9 +181,14 @@ private fun Folder(route: Route.Files, current: String?, modifier: Modifier, onO
             Column {
                 if (searching) SearchLine(model.query, say(R.string.review_search_files), { model.query = it }, {}, asked = asked, onClose = { closeSearch() })
                 if (searching) Segments(listOf(say(R.string.review_search_names), say(R.string.review_search_contents)), if (model.inside) 1 else 0, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { model.inside = it == 1 }
-                if (searching && model.inside && model.query.isNotBlank()) {
+                if (searching && model.inside) SearchOptions(model.options) { model.options = it }
+                if (searching && model.inside && model.query.isNotEmpty()) {
                     val hits = model.hits.takeIf { model.hitsAnswered }
+                    if (hits?.regexFallbackError != null) {
+                        Text(say(R.string.review_regex_literal), Vita.type.small, Modifier.padding(24.dp, 8.dp), color = Vita.colors.amber)
+                    }
                     when {
+                        model.tooLong -> Text(say(R.string.review_search_too_long), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.rose)
                         hits != null && hits.matches.isEmpty() -> Text(say(R.string.review_no_file_contains), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)
                         hits != null -> ContentHits(hits) { match, origin -> model.selected = match.path; onOpen(match.path, match.lineNumber, origin) }
                         !online -> Text(sayNamed(R.string.review_files_wait, R.string.review_files_wait_unnamed, machine.saved.label), Vita.type.body, Modifier.padding(24.dp), color = Vita.colors.muted)

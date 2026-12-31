@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Файлы воркфлоу</string>
+    <string name="thread_workflow_new">Новый воркфлоу</string>
+    <string name="thread_workflow_name">Имя файла</string>
+    <string name="thread_workflow_source">Код воркфлоу</string>
+    <string name="thread_workflow_cannot_read">Телефону нужно разрешение на чтение файлов на %1$s.</string>
+    <string name="thread_workflow_read_only">Вы можете читать файлы. Для сохранения нужно разрешение на выполнение команд в терминале.</string>
+    <string name="thread_workflow_single">Этот компьютер использует один файл. Добавляйте новые воркфлоу в него.</string>
+    <string name="thread_workflow_unavailable">Не удалось открыть файлы воркфлоу. Проверьте подключение и версию T3 Code.</string>
+    <string name="thread_workflow_bad_name">Выберите имя, например review.ts. Начните с буквы, цифры или подчёркивания. Допустимы только A–Z, a–z, 0–9, точки, дефисы и подчёркивания. Используйте расширение .ts, .mts, .js или .mjs.</string>
+    <string name="thread_workflow_empty">Введите код воркфлоу.</string>
+    <string name="thread_workflow_taken">Файл уже существует. Выберите другое имя.</string>
+    <string name="thread_workflow_moved">Папка воркфлоу изменилась. Скопируйте правки, прежде чем открывать её снова.</string>
+    <string name="thread_workflow_conflict">На компьютере файл изменили или удалили. Ваши правки остались здесь.</string>
+    <string name="thread_workflow_compare">Сравнить с версией на компьютере</string>
+    <string name="thread_workflow_replace">Сохранить мои правки поверх этой версии</string>
+    <string name="thread_workflow_copy">Сохранить копию</string>
+    <string name="thread_workflow_discard_title">Отменить изменения?</string>
+    <string name="thread_workflow_discard_detail">Ваши изменения в этом воркфлоу будут потеряны.</string>
+    <string name="thread_workflow_discard">Отменить изменения</string>
+    <string name="thread_workflow_inactive">Сохранено, но компьютер не смог загрузить эту версию.</string>
+    <string name="thread_workflow_refused">Компьютер не сохранил файл.</string>
+    <string name="thread_workflow_uncertain">Не удалось подтвердить сохранение. Повторите попытку, чтобы проверить файл перед сохранением.</string>
+    <string name="thread_workflow_effect">Для проверки файла %1$s выполняет код верхнего уровня. Сохранение активирует расписания и другие триггеры. Сохраняйте только проверенный код.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">区分大小写</string>
+    <string name="review_whole_word">全字匹配</string>
+    <string name="review_regex">正则表达式</string>
+    <string name="review_regex_literal">表达式无效，已按原文搜索。</string>
+    <string name="review_search_too_long">搜索内容不能超过 256 个字符。</string>
+</resources>

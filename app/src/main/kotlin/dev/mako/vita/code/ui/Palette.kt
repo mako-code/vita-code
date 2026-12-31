@@ -225,6 +225,7 @@ private fun find(graph: Graph, workspace: Workspace, screens: ScreenKeys, text: 
         .filter { (words.isEmpty() || matchesText(words, it.title)) && connections.any { it.saved.enabled && it.config.value.settings()["workflowsEnabled"].bool() == true } }
     val review = text.getString(dev.mako.vita.code.core.R.string.core_year_review)
     val gallery = text.getString(dev.mako.vita.code.core.R.string.core_gallery)
+    val bookmarks = text.getString(HomeR.string.home_bookmarks)
     val pictures = text.getString(dev.mako.vita.code.thread.R.string.thread_gallery_title)
     val extras = buildList {
         addAll(workflows)
@@ -246,6 +247,9 @@ private fun find(graph: Graph, workspace: Workspace, screens: ScreenKeys, text: 
         }
         if (connections.isNotEmpty() && (words.isEmpty() || matchesText(words, "$gallery $pictures gallery pictures"))) {
             add(Found("action:gallery", gallery, kind(R.string.app_kind_page, everywhere), Icons.Pictures) { workspace.goTo(Place.Gallery) })
+        }
+        if (connections.isNotEmpty() && (actionsOnly && words.isEmpty() || words.isNotEmpty() && matchesText(words, bookmarks))) {
+            add(Found("action:bookmarks", bookmarks, kind(R.string.app_kind_page, everywhere), Icons.Pin) { workspace.fromOutside.open(Route.Bookmarks) })
         }
         if (connections.any { it.saved.enabled } && (words.isEmpty() || matchesText(words, "$review wrapped"))) {
             add(Found("action:wrapped", review, kind(R.string.app_kind_page), Icons.Gauge) { workspace.fromOutside.open(Route.Settings("wrapped")) })

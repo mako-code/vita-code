@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Archivos de flujos de trabajo</string>
+    <string name="thread_workflow_new">Nuevo flujo de trabajo</string>
+    <string name="thread_workflow_name">Nombre del archivo</string>
+    <string name="thread_workflow_source">Código del flujo de trabajo</string>
+    <string name="thread_workflow_cannot_read">Este teléfono necesita permiso para leer archivos en %1$s.</string>
+    <string name="thread_workflow_read_only">Puedes leer estos archivos. Para guardarlos necesitas permiso para ejecutar comandos en el terminal.</string>
+    <string name="thread_workflow_single">Este equipo usa un solo archivo. Añade ahí los nuevos flujos de trabajo.</string>
+    <string name="thread_workflow_unavailable">No se pudieron abrir los archivos de flujos de trabajo. Comprueba la conexión y la versión de T3 Code.</string>
+    <string name="thread_workflow_bad_name">Usa un nombre como review.ts. Empieza por una letra, un dígito o un guion bajo. Usa solo A–Z, a–z, 0–9, puntos, guiones y guiones bajos. Termina en .ts, .mts, .js o .mjs.</string>
+    <string name="thread_workflow_empty">Introduce el código del flujo de trabajo.</string>
+    <string name="thread_workflow_taken">El archivo ya existe. Elige otro nombre.</string>
+    <string name="thread_workflow_moved">La carpeta de flujos de trabajo cambió. Copia tus cambios antes de volver a abrirla.</string>
+    <string name="thread_workflow_conflict">El archivo se modificó o se eliminó en el equipo. Tus cambios siguen aquí.</string>
+    <string name="thread_workflow_compare">Comparar con el equipo</string>
+    <string name="thread_workflow_replace">Conservar mis cambios sobre esta versión</string>
+    <string name="thread_workflow_copy">Guardar una copia</string>
+    <string name="thread_workflow_discard_title">¿Descartar los cambios?</string>
+    <string name="thread_workflow_discard_detail">Se perderán tus cambios en este flujo de trabajo.</string>
+    <string name="thread_workflow_discard">Descartar</string>
+    <string name="thread_workflow_inactive">Se guardó, pero el equipo no pudo cargar esta versión.</string>
+    <string name="thread_workflow_refused">El equipo no guardó el archivo.</string>
+    <string name="thread_workflow_uncertain">No se pudo confirmar el guardado. Vuelve a intentarlo para comprobar el archivo antes de guardarlo.</string>
+    <string name="thread_workflow_effect">%1$s ejecuta el código de nivel superior del archivo para comprobarlo. Al guardar se activan los horarios y otros desencadenantes. Guarda solo código de confianza.</string>
+</resources>

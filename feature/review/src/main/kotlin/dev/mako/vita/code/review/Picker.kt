@@ -59,6 +59,8 @@ internal fun PickSheet(
     onRetry: () -> Unit = {},
     /** What is picked here is seen by others, so it is sent by a button of its own and by nothing else. */
     commit: PickCommit? = null,
+    /** Picks on a local draft are kept as they are made. */
+    onDone: (() -> Unit)? = null,
     onToggle: (PickItem) -> Unit,
 ) = SheetBody(title) {
     TextBox(query, onQuery, searchLabel, leading = Icons.Search)
@@ -95,4 +97,5 @@ internal fun PickSheet(
         Text(commit.sending.problem ?: commit.says, Vita.type.small, Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = if (commit.sending.problem != null) Vita.colors.rose else Vita.colors.muted, maxLines = 3)
         Button(if (commit.sending.busy) say(R.string.review_saving) else commit.name, Modifier.fillMaxWidth().padding(top = 12.dp), enabled = commit.says.isNotEmpty() && !commit.sending.busy, onClick = commit.run)
     }
+    if (onDone != null) Button(say(R.string.review_done), Modifier.fillMaxWidth().padding(top = 12.dp), onClick = onDone)
 }

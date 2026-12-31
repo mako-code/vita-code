@@ -568,7 +568,7 @@
     <string name="thread_no_computer_connected">No computer connected</string>
     <string name="thread_workflow_runs_on_your_computers_show">Workflow runs on your computers show here.</string>
     <string name="thread_no_runs_yet">No runs yet</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">A workflow ties agents, code, schedules and questions to you into one run. Write one on your computer, under Workflows.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">A workflow ties agents, code, schedules and questions to you into one run.</string>
     <string name="thread_running_2">Running</string>
     <string name="thread_all">All</string>
     <string name="thread_is_offline_2">%1$s is offline.</string>

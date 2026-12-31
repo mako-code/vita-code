@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Skiftlägeskänslig</string>
+    <string name="review_whole_word">Hela ord</string>
+    <string name="review_regex">Reguljärt uttryck</string>
+    <string name="review_regex_literal">Ogiltigt mönster. Visar träffar på den exakta texten.</string>
+    <string name="review_search_too_long">Sök efter högst 256 tecken.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Match case</string>
+    <string name="review_whole_word">Whole words</string>
+    <string name="review_regex">Regex</string>
+    <string name="review_regex_literal">Invalid pattern. Showing literal matches instead.</string>
+    <string name="review_search_too_long">Search for up to 256 characters.</string>
+</resources>

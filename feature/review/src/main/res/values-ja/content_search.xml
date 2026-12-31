@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">大文字と小文字を区別</string>
+    <string name="review_whole_word">単語単位</string>
+    <string name="review_regex">正規表現</string>
+    <string name="review_regex_literal">パターンが無効なため、入力した文字列で検索しました。</string>
+    <string name="review_search_too_long">256 文字以内で検索してください。</string>
+</resources>

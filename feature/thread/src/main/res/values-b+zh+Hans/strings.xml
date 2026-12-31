@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">没有已连接的电脑</string>
     <string name="thread_workflow_runs_on_your_computers_show">你电脑上的工作流运行会显示在这里。</string>
     <string name="thread_no_runs_yet">还没有运行</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">工作流将智能体、代码、定时计划和向你提出的问题串联成一次运行。请在电脑上的“工作流”中编写。</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">工作流将智能体、代码、定时计划和向你提出的问题串联成一次运行。</string>
     <string name="thread_running_2">运行中</string>
     <string name="thread_all">全部</string>
     <string name="thread_is_offline_2">%1$s 已离线。</string>

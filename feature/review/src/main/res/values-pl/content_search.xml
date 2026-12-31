@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Uwzględnij wielkość liter</string>
+    <string name="review_whole_word">Całe słowa</string>
+    <string name="review_regex">Wyrażenie regularne</string>
+    <string name="review_regex_literal">Nieprawidłowy wzorzec. Wyświetlono wyniki dla dosłownego tekstu.</string>
+    <string name="review_search_too_long">Wpisz maksymalnie 256 znaków.</string>
+</resources>

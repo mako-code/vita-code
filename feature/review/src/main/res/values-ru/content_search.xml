@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Учитывать регистр</string>
+    <string name="review_whole_word">Слова целиком</string>
+    <string name="review_regex">Регулярное выражение</string>
+    <string name="review_regex_literal">Неверный шаблон. Показаны совпадения с введённым текстом.</string>
+    <string name="review_search_too_long">Введите не более 256 символов.</string>
+</resources>

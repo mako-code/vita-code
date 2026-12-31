@@ -302,6 +302,27 @@ class PlacesTest {
     }
 
     @Test
+    @Config(qualifiers = "w640dp-h320dp-land-420dpi")
+    fun `a swipe on a place scrolls a short window without choosing a destination`() {
+        start(font = 1.5f)
+        tap("Home"); room.millis(800)
+        assertTrue(open)
+        val before = middle("Threads")
+        val to = before.y - 100 * density
+        down(before.x, before.y)
+        drag(before.x, before.y, before.x, to, steps = 3)
+        touch(MotionEvent.ACTION_UP, before.x, to)
+        room.millis(900)
+        assertTrue("still open", open)
+        assertTrue("no place selected", chosen.isEmpty())
+        assertTrue("scrolled to the bottom", node("Settings").boundsInRoot.height > 32f * density)
+        assertTrue("the first rows moved away", middle("Threads").y < before.y - 24 * density)
+        tap("Settings"); room.millis(900)
+        assertEquals(listOf(5), chosen)
+        assertFalse(open)
+    }
+
+    @Test
     fun `the places are mirrored where words run from right to left`() {
         start(rtl = true)
         swipe("Home", 160f); assertEquals("no swipe here either", 0, here)

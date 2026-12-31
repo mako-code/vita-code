@@ -429,4 +429,13 @@
         <item quantity="one">%1$d kan inte tas bort härifrån och blir kvar.</item>
         <item quantity="other">%1$d kan inte tas bort härifrån och blir kvar.</item>
     </plurals>
+    <string name="home_bookmarks">Bokmärken</string>
+    <string name="home_bookmark_read">Läs hela meddelandet</string>
+    <string name="home_bookmark_collapse">Fäll ihop meddelandet</string>
+    <string name="home_unmark">Ta bort bokmärke</string>
+    <string name="home_bookmarks_search">Sök i bokmärken</string>
+    <string name="home_bookmarks_empty_title">Inga bokmärken än</string>
+    <string name="home_bookmarks_empty">Lägg till ett bokmärke i menyn för en fråga eller ett svar. Texten sparas på telefonen så att du kan läsa den offline.</string>
+    <string name="home_bookmarks_none">Prova en annan sökning eller rensa filtren.</string>
+    <string name="home_bookmark_message">Sparat meddelande</string>
 </resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Arbetsflödesfiler</string>
+    <string name="thread_workflow_new">Nytt arbetsflöde</string>
+    <string name="thread_workflow_name">Filnamn</string>
+    <string name="thread_workflow_source">Arbetsflödets kod</string>
+    <string name="thread_workflow_cannot_read">Telefonen behöver behörighet att läsa filer på %1$s.</string>
+    <string name="thread_workflow_read_only">Du kan läsa filerna. För att spara krävs behörighet att köra terminalkommandon.</string>
+    <string name="thread_workflow_single">Den här datorn använder en enda fil. Lägg till nya arbetsflöden i den.</string>
+    <string name="thread_workflow_unavailable">Kunde inte öppna arbetsflödesfilerna. Kontrollera anslutningen och versionen av T3 Code.</string>
+    <string name="thread_workflow_bad_name">Använd ett namn som review.ts. Börja med en bokstav, en siffra eller ett understreck. Använd bara A–Z, a–z, 0–9, punkter, bindestreck och understreck. Avsluta med .ts, .mts, .js eller .mjs.</string>
+    <string name="thread_workflow_empty">Ange arbetsflödets kod.</string>
+    <string name="thread_workflow_taken">Filen finns redan. Välj ett annat namn.</string>
+    <string name="thread_workflow_moved">Mappen för arbetsflöden har ändrats. Kopiera dina ändringar innan du öppnar den igen.</string>
+    <string name="thread_workflow_conflict">Filen har ändrats eller tagits bort på datorn. Dina ändringar finns kvar här.</string>
+    <string name="thread_workflow_compare">Jämför med datorn</string>
+    <string name="thread_workflow_replace">Behåll mina ändringar ovanpå den här versionen</string>
+    <string name="thread_workflow_copy">Spara en kopia</string>
+    <string name="thread_workflow_discard_title">Kasta ändringarna?</string>
+    <string name="thread_workflow_discard_detail">Dina ändringar i arbetsflödet går förlorade.</string>
+    <string name="thread_workflow_discard">Kasta</string>
+    <string name="thread_workflow_inactive">Sparat, men datorn kunde inte läsa in den här versionen.</string>
+    <string name="thread_workflow_refused">Datorn sparade inte filen.</string>
+    <string name="thread_workflow_uncertain">Det gick inte att bekräfta att filen sparades. Försök igen för att kontrollera filen innan den sparas.</string>
+    <string name="thread_workflow_effect">%1$s kör filens kod på översta nivån för att kontrollera den. När du sparar aktiveras scheman och andra utlösare. Spara bara kod som du litar på.</string>
+</resources>

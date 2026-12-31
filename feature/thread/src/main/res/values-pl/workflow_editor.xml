@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Pliki workflowów</string>
+    <string name="thread_workflow_new">Nowy workflow</string>
+    <string name="thread_workflow_name">Nazwa pliku</string>
+    <string name="thread_workflow_source">Kod workflowu</string>
+    <string name="thread_workflow_cannot_read">Ten telefon potrzebuje uprawnienia do odczytu plików na %1$s.</string>
+    <string name="thread_workflow_read_only">Możesz czytać te pliki. Ich zapis wymaga uprawnienia do wykonywania poleceń w terminalu.</string>
+    <string name="thread_workflow_single">Ten komputer używa jednego pliku. Dodaj do niego nowe workflowy.</string>
+    <string name="thread_workflow_unavailable">Nie udało się otworzyć plików workflowów. Sprawdź połączenie i wersję T3 Code.</string>
+    <string name="thread_workflow_bad_name">Wybierz nazwę taką jak review.ts. Zacznij od litery, cyfry lub podkreślenia. Używaj tylko A–Z, a–z, 0–9, kropek, łączników i podkreśleń. Zakończ nazwę rozszerzeniem .ts, .mts, .js lub .mjs.</string>
+    <string name="thread_workflow_empty">Wpisz kod workflowu.</string>
+    <string name="thread_workflow_taken">Ten plik już istnieje. Wybierz inną nazwę.</string>
+    <string name="thread_workflow_moved">Folder workflowów się zmienił. Skopiuj zmiany przed ponownym otwarciem folderu.</string>
+    <string name="thread_workflow_conflict">Plik został zmieniony lub usunięty na komputerze. Twoje zmiany nadal są tutaj.</string>
+    <string name="thread_workflow_compare">Porównaj z komputerem</string>
+    <string name="thread_workflow_replace">Zachowaj moje zmiany na tej wersji</string>
+    <string name="thread_workflow_copy">Zapisz kopię</string>
+    <string name="thread_workflow_discard_title">Odrzucić zmiany?</string>
+    <string name="thread_workflow_discard_detail">Utracisz zmiany w tym workflowie.</string>
+    <string name="thread_workflow_discard">Odrzuć</string>
+    <string name="thread_workflow_inactive">Zapisano, ale komputer nie mógł wczytać tej wersji.</string>
+    <string name="thread_workflow_refused">Komputer nie zapisał tego pliku.</string>
+    <string name="thread_workflow_uncertain">Nie udało się potwierdzić zapisu. Spróbuj ponownie, aby sprawdzić plik przed zapisaniem.</string>
+    <string name="thread_workflow_effect">%1$s wykonuje kod najwyższego poziomu w pliku, aby go sprawdzić. Zapis aktywuje harmonogramy i inne wyzwalacze. Zapisuj tylko zaufany kod.</string>
+</resources>

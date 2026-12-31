@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">Brak połączonego komputera</string>
     <string name="thread_workflow_runs_on_your_computers_show">Tu pojawią się uruchomienia workflow z Twoich komputerów.</string>
     <string name="thread_no_runs_yet">Nie ma jeszcze uruchomień</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">Workflow łączy agentów, kod, harmonogramy i pytania do Ciebie w jedno uruchomienie. Napisz go na komputerze, w sekcji Workflowy.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">Workflow łączy agentów, kod, harmonogramy i pytania do Ciebie w jedno uruchomienie.</string>
     <string name="thread_running_2">Działa</string>
     <string name="thread_all">Wszystkie</string>
     <string name="thread_is_offline_2">Komputer %1$s jest offline.</string>

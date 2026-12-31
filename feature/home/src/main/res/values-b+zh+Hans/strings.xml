@@ -389,4 +389,13 @@
     <plurals name="home_delete_stay">
         <item quantity="other">%1$d 个无法从这里删除，会保留。</item>
     </plurals>
+    <string name="home_bookmarks">书签</string>
+    <string name="home_bookmark_read">阅读完整消息</string>
+    <string name="home_bookmark_collapse">收起消息</string>
+    <string name="home_unmark">移除书签</string>
+    <string name="home_bookmarks_search">搜索书签</string>
+    <string name="home_bookmarks_empty_title">暂无书签</string>
+    <string name="home_bookmarks_empty">从请求或回复的菜单中添加书签。文本将保存在此手机上，供离线阅读。</string>
+    <string name="home_bookmarks_none">请尝试其他搜索词或清除筛选条件。</string>
+    <string name="home_bookmark_message">已保存的消息</string>
 </resources>

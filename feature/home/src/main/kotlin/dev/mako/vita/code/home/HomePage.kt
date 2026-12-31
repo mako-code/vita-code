@@ -1,5 +1,6 @@
 package dev.mako.vita.code.home
 
+import android.os.SystemClock
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -96,7 +97,8 @@ internal fun pacedPage(states: State<HomeState>, list: LazyListState, flights: F
         pacer.forget()
         combine(snapshotFlow { states.value }, snapshotFlow { busy() }, ::Pair).collectLatest { (state, held) ->
             while (true) {
-                val now = System.currentTimeMillis()
+                // Match the main looper's delay clock. Clock adjustments must not move a card early or freeze it in place.
+                val now = SystemClock.uptimeMillis()
                 val step = pacer.step(state.live, state.items, state.turn, now, held, state.placed)
                 val before = page
                 // A card can stay for a hand that is near after its thread has left the board. It then says what it last said.

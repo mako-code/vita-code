@@ -64,7 +64,8 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
         ComposerWords.current = ComposerWordsResources { Language.resources }
     }
 
-    val environments = Environments(context, vault, scope, connectConfig, example)
+    val marks = MarkExcerpts(prefs, File(context.filesDir, "bookmarks"), scope, ::paired)
+    val environments = Environments(context, vault, scope, connectConfig, example, marks::forgetThread)
 
     /** How the pets have grown with what the user does. */
     val growth = GrowthStore(this.context, prefs, environments, scope)
@@ -86,8 +87,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val assets = Assets(environments)
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
     val asked = AskedCards(prefs)
-    private fun paired(key: String) = environments.connections.value.orEmpty().any { it.saved.pairing == key }
-    val marks = MarkExcerpts(prefs, ::paired)
+    private fun paired(key: String): Boolean = environments.connections.value.orEmpty().any { it.saved.pairing == key }
     val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
     val limits = LimitReadings(File(context.filesDir, "limits.json"))

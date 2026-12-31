@@ -80,6 +80,7 @@ private fun commands(parts: HomeParts): List<Command> = listOf(
     Command(R.string.home_command_project, Icons.Folder) { parts.navigator.open(Route.AddProject()) },
     Command(R.string.home_arrange, HomeIcons.Handle) { parts.navigator.arrange(parts.actions) },
     Command(dev.mako.vita.code.core.R.string.core_gallery, Icons.Pictures) { parts.navigator.open(Route.Pictures()) },
+    Command(R.string.home_bookmarks, Icons.Pin) { parts.navigator.open(Route.Bookmarks) },
     Command(R.string.home_archived_threads, Icons.Archive) { parts.navigator.open(Route.Archive()) },
     Command(R.string.home_command_settings, Icons.Gear) { parts.navigator.open(Route.Settings()) },
     Command(R.string.home_add_computer, Icons.Machine) { parts.navigator.open(Route.Pair()) },

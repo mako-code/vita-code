@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Zatrzymać %1$s?</string>
+    <string name="thread_local_stop_about">Zadanie uruchamiające %1$s na komputerze %2$s zostanie zatrzymane wraz z innymi uruchomionymi przez nie stronami.</string>
+    <string name="thread_local_changed">Serwer lub uprawnienia uległy zmianie. Sprawdź ponownie uruchomione strony.</string>
+    <string name="thread_local_shared">Serwer współdzieli grupę procesów z innymi zadaniami. Zatrzymaj go w terminalu.</string>
+    <string name="thread_local_stop_failed">Nie udało się potwierdzić zatrzymania. Sprawdź ponownie uruchomione strony.</string>
+    <string name="thread_local_stopped">Zatrzymano %1$s</string>
+</resources>

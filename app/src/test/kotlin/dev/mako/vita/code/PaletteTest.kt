@@ -3,8 +3,10 @@ package dev.mako.vita.code
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.AnnotatedString
+import dev.mako.vita.code.data.MarkWords
 import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
+import dev.mako.vita.code.ui.Route
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -33,6 +35,25 @@ class PaletteEnterTest {
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PaletteGoTest {
+    @Test
+    fun `the bookmarks action opens the saved message and Back returns to the list`() = StandInMac().use { mac ->
+        mac.thread("notes", """{"title":"Local itinerary"}""")
+        withTestPhone {
+            val computer = join(mac)
+            graph.marks.set(computer, "notes", "m", MarkWords("Walk to the lighthouse"))
+            ctrl(KeyEvent.KEYCODE_K)
+            until("the palette") { sees("Find anything") }
+            type(">bookmarks")
+            tap("Bookmarks")
+            until("the bookmarked reply") { sees("Walk to the lighthouse") }
+            tap("Walk to the lighthouse")
+            until("the message") { (workspace.main.top as? Route.Thread)?.itemId == "m" }
+            assertEquals("notes", (workspace.main.top as Route.Thread).threadId)
+            back()
+            until("the list again") { workspace.main.top == Route.Bookmarks && sees("Walk to the lighthouse") }
+        }
+    }
+
     @Test
     fun `a fast computer can answer while another is still searching and moved threads stay hidden`() =
         StandInMac().use { mac ->

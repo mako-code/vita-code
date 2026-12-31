@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Остановить %1$s?</string>
+    <string name="thread_local_stop_about">Задание, которое запустило %1$s на компьютере %2$s, остановится вместе с остальными запущенными им страницами.</string>
+    <string name="thread_local_changed">Сервер или права доступа изменились. Проверьте запущенные страницы ещё раз.</string>
+    <string name="thread_local_shared">Этот сервер использует одну группу процессов с другими задачами. Остановите его в терминале.</string>
+    <string name="thread_local_stop_failed">Не удалось подтвердить остановку. Проверьте запущенные страницы ещё раз.</string>
+    <string name="thread_local_stopped">Остановлено %1$s</string>
+</resources>

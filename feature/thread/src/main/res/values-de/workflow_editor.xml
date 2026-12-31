@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Workflow-Dateien</string>
+    <string name="thread_workflow_new">Neuer Workflow</string>
+    <string name="thread_workflow_name">Dateiname</string>
+    <string name="thread_workflow_source">Workflow-Code</string>
+    <string name="thread_workflow_cannot_read">Dieses Smartphone braucht die Berechtigung, Dateien auf %1$s zu lesen.</string>
+    <string name="thread_workflow_read_only">Du kannst diese Dateien lesen. Zum Speichern brauchst du die Berechtigung, Terminalbefehle auszuführen.</string>
+    <string name="thread_workflow_single">Dieser Computer verwendet eine einzige Datei. Füge neue Workflows dort hinzu.</string>
+    <string name="thread_workflow_unavailable">Die Workflow-Dateien konnten nicht geöffnet werden. Prüfe die Verbindung und die Version von T3 Code.</string>
+    <string name="thread_workflow_bad_name">Wähle einen Namen wie review.ts. Beginne mit einem Buchstaben, einer Ziffer oder einem Unterstrich. Verwende nur A–Z, a–z, 0–9, Punkte, Binde- und Unterstriche und die Endung .ts, .mts, .js oder .mjs.</string>
+    <string name="thread_workflow_empty">Gib den Workflow-Code ein.</string>
+    <string name="thread_workflow_taken">Diese Datei gibt es schon. Wähle einen anderen Namen.</string>
+    <string name="thread_workflow_moved">Der Workflow-Ordner hat sich geändert. Kopiere deine Änderungen, bevor du ihn erneut öffnest.</string>
+    <string name="thread_workflow_conflict">Die Datei wurde auf dem Computer geändert oder entfernt. Deine Änderungen sind noch hier.</string>
+    <string name="thread_workflow_compare">Mit dem Computer vergleichen</string>
+    <string name="thread_workflow_replace">Meine Änderungen über diese Version legen</string>
+    <string name="thread_workflow_copy">Kopie speichern</string>
+    <string name="thread_workflow_discard_title">Änderungen verwerfen?</string>
+    <string name="thread_workflow_discard_detail">Deine Änderungen an diesem Workflow gehen verloren.</string>
+    <string name="thread_workflow_discard">Verwerfen</string>
+    <string name="thread_workflow_inactive">Gespeichert, aber der Computer konnte diese Version nicht laden.</string>
+    <string name="thread_workflow_refused">Der Computer hat diese Datei nicht gespeichert.</string>
+    <string name="thread_workflow_uncertain">Speichern nicht bestätigt. Versuche es erneut, um die Datei vor dem Speichern zu prüfen.</string>
+    <string name="thread_workflow_effect">%1$s führt zur Prüfung den Code auf oberster Ebene der Datei aus. Beim Speichern werden Zeitpläne und andere Auslöser aktiv. Speichere nur Code, dem du vertraust.</string>
+</resources>
