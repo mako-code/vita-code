@@ -108,6 +108,8 @@
     <string name="review_hide_files">Masquer les fichiers</string>
     <string name="review_show_files">Afficher les fichiers</string>
     <string name="review_search_files">Rechercher des fichiers</string>
+    <string name="review_select_matches">Sélectionner des résultats</string>
+    <string name="review_investigate_matches">Analyse ensemble les lignes sélectionnées.</string>
     <string name="review_no_folder">Ce fil n’a pas de dossier.</string>
     <string name="review_no_file_named">Aucun fichier ne porte ce nom.</string>
     <string name="review_folder_empty">Ce dossier est vide.</string>

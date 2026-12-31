@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0 · 2026-12-31
+
+- Start a task from a public issue comment. The draft includes the issue and the selected reply.
+- After a connection drops during issue creation, look for matching recent issues without losing your edits or submitting twice.
+- Quote a bookmarked reply from Home. It goes to the end of the draft in the original chat.
+- Select search results across files and ask the agent to investigate the lines together.
+- Keep unfinished workflow files encrypted on this phone. Resume after reconnecting and compare changes before saving.
+
 ## 0.26.0 · 2026-12-31
 
 - Create an issue from your phone. Choose a template, labels and assignees when the tracker offers them. Resume an unfinished draft or open the new issue and tap **Ask the agent**.

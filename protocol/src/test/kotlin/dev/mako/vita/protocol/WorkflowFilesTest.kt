@@ -31,6 +31,7 @@ class WorkflowFilesTest {
         for (name in listOf("", "a", ".ts", "dir/a.ts", "../run.ts", "a\\b.ts", ".ignore.ts", "-bad.ts", "a.ts\n", "π.js", "foo.py")) assertFalse(name, isWorkflowFile(name))
         val next = folder.copy(files = listOf(WorkflowFile("Workflow.ts", ""), WorkflowFile("workflow-2.ts", ""))).newName()
         assertEquals("workflow-3.ts", next)
+        assertEquals("workflow-3.ts", folder.newName(listOf("WORKFLOW.ts", "workflow-2.ts")))
         val example = WorkflowEdit(folder.directory, null, next, workflowExample(next))
         assertTrue("name becomes the workflow name", "\"review\"" in example.named("review.mjs").source)
         assertEquals("handwritten", example.copy(source = "handwritten").named(next).source)

@@ -108,6 +108,8 @@
     <string name="review_hide_files">Скрыть файлы</string>
     <string name="review_show_files">Показать файлы</string>
     <string name="review_search_files">Поиск файлов</string>
+    <string name="review_select_matches">Выбрать совпадения</string>
+    <string name="review_investigate_matches">Проанализируй выбранные строки вместе.</string>
     <string name="review_no_folder">У этого треда нет папки.</string>
     <string name="review_no_file_named">Нет файла с таким названием.</string>
     <string name="review_folder_empty">Эта папка пуста.</string>

@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Comparar con el equipo</string>
     <string name="thread_workflow_replace">Conservar mis cambios sobre esta versión</string>
     <string name="thread_workflow_copy">Guardar una copia</string>
+    <string name="thread_workflow_drafts">Borradores en este teléfono</string>
+    <string name="thread_workflow_keep">Guardar borrador</string>
+    <string name="thread_workflow_drafts_locked">Aún no se pueden abrir los borradores de flujos de trabajo en este teléfono.</string>
+    <string name="thread_workflow_draft_unsaved">No se pudo guardar el borrador en este teléfono. Vita volverá a intentarlo.</string>
     <string name="thread_workflow_discard_title">¿Descartar los cambios?</string>
     <string name="thread_workflow_discard_detail">Se perderán tus cambios en este flujo de trabajo.</string>
     <string name="thread_workflow_discard">Descartar</string>

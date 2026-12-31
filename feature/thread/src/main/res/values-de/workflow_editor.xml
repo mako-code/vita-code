@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Mit dem Computer vergleichen</string>
     <string name="thread_workflow_replace">Meine Änderungen über diese Version legen</string>
     <string name="thread_workflow_copy">Kopie speichern</string>
+    <string name="thread_workflow_drafts">Entwürfe auf diesem Smartphone</string>
+    <string name="thread_workflow_keep">Entwurf behalten</string>
+    <string name="thread_workflow_drafts_locked">Workflow-Entwürfe lassen sich auf diesem Smartphone noch nicht öffnen.</string>
+    <string name="thread_workflow_draft_unsaved">Dein Entwurf konnte auf diesem Smartphone nicht gespeichert werden. Vita versucht es erneut.</string>
     <string name="thread_workflow_discard_title">Änderungen verwerfen?</string>
     <string name="thread_workflow_discard_detail">Deine Änderungen an diesem Workflow gehen verloren.</string>
     <string name="thread_workflow_discard">Verwerfen</string>

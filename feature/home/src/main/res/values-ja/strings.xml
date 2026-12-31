@@ -391,6 +391,9 @@
     </plurals>
     <string name="home_bookmarks">ブックマーク</string>
     <string name="home_bookmark_read">メッセージの全文を読む</string>
+    <string name="home_bookmark_quote">元のチャットで引用</string>
+    <string name="home_bookmark_long">返信が長すぎて引用できません。チャットを開いて一部を選択してください。</string>
+    <string name="home_bookmark_no_room">下書きにこの引用を追加する空きがありません。</string>
     <string name="home_bookmark_collapse">メッセージを折りたたむ</string>
     <string name="home_unmark">ブックマークを削除</string>
     <string name="home_bookmarks_search">ブックマークを検索</string>

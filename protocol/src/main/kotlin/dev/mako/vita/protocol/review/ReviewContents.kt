@@ -21,6 +21,19 @@ data class ContentMatches(
 /** The part of a line worth showing, with the found words in it. */
 data class Excerpt(val text: String, val ranges: List<MatchRange>)
 
+/** Quote the search snapshot, even if opening the file now would read a different revision. */
+fun ContentMatch.asFileSelection(prefix: String): LineSelection? {
+    val relative = path.replace('\\', '/')
+    val full = prefix + relative
+    // A clipped or absolute path could point at a different file.
+    if (lineNumber < 1 || full.length > 2_048 || relative.isBlank() || relative.getOrNull(1) == ':' ||
+        full.split('/').any { it.isEmpty() || it == "." || it == ".." } || full.any(Char::isISOControl)
+    ) return null
+    val text = if (lineContent.length <= 512) lineContent.removeSuffix("\r") else excerpt(512).text
+    val line = DiffLine(Change.Context, lineNumber, lineNumber, lineNumber, lineNumber, text)
+    return LineSelection("file:$full", "File excerpt", full, listOf(line), 0, 0, offset = lineNumber - 1)
+}
+
 /** What stands around the first match, without the indent. A minified file has lines nobody could read as a whole. */
 fun ContentMatch.excerpt(most: Int = 160): Excerpt {
     val indent = lineContent.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)

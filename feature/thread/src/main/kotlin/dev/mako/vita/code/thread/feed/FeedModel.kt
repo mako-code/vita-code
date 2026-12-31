@@ -824,6 +824,8 @@ internal class FeedModel(private val host: ThreadHost, private val returns: Retu
     /** What was written, as the agent wrote it. */
     fun markdownOf(id: String): String? = coming?.takeIf { it.first == id }?.second ?: writtenIn(id)?.let { readDirectives(it).text }
 
+    fun isReply(id: String) = coming?.first == id || feed.any { it is FeedEntry.Message && it.id == id && !it.fromUser }
+
     private fun writtenIn(id: String): String? {
         for (entry in feed) when {
             entry is FeedEntry.Message && entry.id == id -> return entry.text

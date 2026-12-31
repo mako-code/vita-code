@@ -80,7 +80,7 @@ internal class IssueDrafts(private val graph: Graph) {
     suspend fun create(address: IssueAddress, draft: IssueDraft, ready: () -> Boolean, post: suspend () -> CreatedIssue): CreatedIssue =
         withContext(Dispatchers.Main.immediate) {
             if (draft.unconfirmed || this@IssueDrafts[address] != draft || !ready()) throw ToldException(say(R.string.review_connect_to_change))
-            keep(address, draft.copy(unconfirmed = true))
+            keep(address, draft.copy(unconfirmed = true, submittedTitle = draft.title.trim()))
             if (!flush()) {
                 keep(address, draft)
                 throw ToldException(say(R.string.review_drafts_unsaved))

@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.review.PathText
 import dev.mako.vita.code.review.R
+import dev.mako.vita.code.review.Tick
 import dev.mako.vita.code.review.placeOf
 import dev.mako.vita.code.review.rememberSpot
 import dev.mako.vita.code.review.say
@@ -58,7 +60,12 @@ internal fun SearchOptions(options: ContentOptions, change: (ContentOptions) -> 
 
 /** The lines that have the words, under the name of the file they stand in. A touch opens the file at that line. */
 @Composable
-internal fun ContentHits(found: ContentMatches, onOpen: (ContentMatch, Rect) -> Unit) {
+internal fun ContentHits(
+    found: ContentMatches,
+    picks: Set<ContentMatch>? = null,
+    onPick: ((ContentMatch) -> Unit)? = null,
+    onOpen: (ContentMatch, Rect) -> Unit,
+) {
     val files = remember(found) { found.matches.groupBy { it.path }.toList() }
     val list = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize().edgeFade(Vita.colors.ground, top = 16.dp, bottom = 24.dp) { if (list.canScrollBackward) 1f else 0f }, list, PaddingValues(bottom = 48.dp)) {
@@ -83,11 +90,16 @@ internal fun ContentHits(found: ContentMatches, onOpen: (ContentMatch, Rect) -> 
                     }
                 }
                 Row(
-                    Modifier.fillMaxWidth().listCard(placeOf(index, matches.size), 24.dp).spot(spot).touchRow { onOpen(match, spot.bounds) }.heightIn(min = 48.dp).padding(horizontal = 24.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    Modifier.fillMaxWidth().listCard(placeOf(index, matches.size), 24.dp).spot(spot)
+                        .semantics { if (picks != null) selected = match in picks }
+                        .touchRow(onLongPress = if (picks == null && onPick != null) ({ onPick(match) }) else null) {
+                            if (picks != null) onPick?.invoke(match) else onOpen(match, spot.bounds)
+                        }.heightIn(min = 48.dp).padding(start = if (picks == null) 24.dp else 12.dp, end = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (picks == null) 14.dp else 8.dp),
                 ) {
-                    Text("${match.lineNumber}", Vita.type.code, Modifier.widthIn(min = 28.dp), color = Vita.colors.faint)
-                    BasicText(words, Modifier.weight(1f), Vita.type.code.copy(color = Vita.colors.ink), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (picks != null) Tick(match in picks, "", Modifier.clearAndSetSemantics { })
+                    Text("${match.lineNumber}", Vita.type.code, Modifier.widthIn(min = 28.dp).padding(top = 14.dp), color = Vita.colors.faint)
+                    BasicText(words, Modifier.weight(1f).padding(vertical = 14.dp), Vita.type.code.copy(color = Vita.colors.ink), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

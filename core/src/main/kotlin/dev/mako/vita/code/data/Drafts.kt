@@ -24,13 +24,16 @@ import dev.mako.vita.protocol.ComposerWords
 import dev.mako.vita.protocol.ContextMaxRecords
 import dev.mako.vita.protocol.Gap
 import dev.mako.vita.protocol.Gapped
+import dev.mako.vita.protocol.MessageMaxChars
 import dev.mako.vita.protocol.ModelSelection
 import dev.mako.vita.protocol.ProjectMember
+import dev.mako.vita.protocol.Quote
 import dev.mako.vita.protocol.ThreadState
 import dev.mako.vita.protocol.TaskPlace
 import dev.mako.vita.protocol.attachmentRecord
 import dev.mako.vita.protocol.contextReferences
 import dev.mako.vita.protocol.follow
+import dev.mako.vita.protocol.formatQuote
 import dev.mako.vita.protocol.play.How
 import dev.mako.vita.protocol.reference
 import dev.mako.vita.protocol.referencedRecords
@@ -316,6 +319,16 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
         placeCursorBeforeCharAt((from + whole.length).coerceAtMost(length))
     }
 
+    /** Only an active selection in the chat itself should be replaced. Home always appends. */
+    fun insertQuote(quote: Quote, atEnd: Boolean = false): Boolean {
+        val source = formatQuote(quote)
+        val size = text.text.length
+        if (size + source.length + 2 > MessageMaxChars) return false
+        if (atEnd) replace(size, size, (if (size > 0) "\n" else "") + source + " ") else insert(source)
+        focusAsked++
+        return true
+    }
+
     fun setText(next: String) = edit {
         replace(0, length, next)
         placeCursorBeforeCharAt(length)
@@ -344,6 +357,23 @@ class Draft internal constructor(val key: String, saved: SavedDraft) {
     }
 
     fun mention(record: JsonObject): Boolean = remember(record).also { if (it) insert(record.reference()) }
+
+    /** A search selection goes in together, without replacing anything selected in the editor. */
+    fun appendExcerpts(excerpts: List<JsonObject>, prompt: String): Boolean {
+        if (excerpts.isEmpty() || excerpts.size > ContextMaxRecords) return false
+        val before = string
+        val addition = (if (before.isEmpty()) "" else "\n\n") + prompt + "\n" + excerpts.joinToString(" ") { it.reference() }
+        val next = before + addition
+        if (next.length > MessageMaxChars || liveRecords().size + excerpts.size > ContextMaxRecords) return false
+        // An unfinished code block can swallow the references. Never append only part of the selection.
+        if (referencedRecords(next, excerpts).size != excerpts.size) return false
+        Snapshot.withMutableSnapshot {
+            records += excerpts
+            replace(before.length, before.length, addition)
+            focusAsked++
+        }
+        return true
+    }
 
     /**
      * Adds files and returns how many did not fit. Documents get a chip where the caret is, and

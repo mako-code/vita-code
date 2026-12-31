@@ -139,6 +139,8 @@ Numbers and sizes that arrive as %1$s are already formatted.
     <string name="review_hide_files">Hide files</string>
     <string name="review_show_files">Show files</string>
     <string name="review_search_files">Search files</string>
+    <string name="review_select_matches">Select matches</string>
+    <string name="review_investigate_matches">Investigate the selected lines together.</string>
     <string name="review_no_folder">This thread has no folder.</string>
     <string name="review_no_file_named">No file has that name.</string>
     <string name="review_folder_empty">This folder is empty.</string>

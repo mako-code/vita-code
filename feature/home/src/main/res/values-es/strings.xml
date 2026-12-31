@@ -471,6 +471,9 @@
     </plurals>
     <string name="home_bookmarks">Marcadores</string>
     <string name="home_bookmark_read">Leer el mensaje completo</string>
+    <string name="home_bookmark_quote">Citar en el chat original</string>
+    <string name="home_bookmark_long">La respuesta es demasiado larga para citarla. Abre el chat y selecciona un fragmento.</string>
+    <string name="home_bookmark_no_room">No hay espacio para esta cita en el borrador.</string>
     <string name="home_bookmark_collapse">Contraer mensaje</string>
     <string name="home_unmark">Eliminar marcador</string>
     <string name="home_bookmarks_search">Buscar en marcadores</string>

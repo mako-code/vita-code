@@ -28,8 +28,15 @@ import kotlinx.serialization.json.put
 import androidx.compose.ui.text.TextRange
 import dev.mako.vita.protocol.WireJson
 import dev.mako.vita.protocol.contextReferences
+import dev.mako.vita.protocol.ContextMaxRecords
+import dev.mako.vita.protocol.MessageMaxChars
+import dev.mako.vita.protocol.review.ContentMatch
+import dev.mako.vita.protocol.review.asFileSelection
+import dev.mako.vita.protocol.review.reviewCommentRecord
+import dev.mako.vita.protocol.threadRecord
 import dev.mako.vita.protocol.readGaps
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +47,33 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class DraftsTest {
+    @Test fun `a search appends every line together even when earlier text is selected`() {
+        val draft = Draft("search", SavedDraft("Read this"))
+        val chat = threadRecord("mac", "existing", "Background")
+        draft.mention(chat)
+        val before = draft.string
+        draft.text.edit { selection = TextRange(0, length) }
+        val lines = listOf("a", "b").map { reviewCommentRecord(ContentMatch(it, 3, "price").asFileSelection("")!!, "", it) }
+        assertTrue(draft.appendExcerpts(lines, "Investigate"))
+        assertTrue(draft.string.startsWith(before + "\n\nInvestigate\n"))
+        assertEquals(listOf(chat) + lines, draft.liveRecords())
+    }
+
+    @Test fun `if a search selection does not fit no records or words are left behind`() {
+        val draft = Draft("search", SavedDraft("Keep"))
+        assertTrue(draft.mention(threadRecord("mac", "existing", "Background")))
+        val before = draft.string
+        val records = draft.records
+        val additions = (1..ContextMaxRecords).map { threadRecord("mac", "t$it", "Note") }
+        assertFalse(draft.appendExcerpts(additions, "Investigate"))
+        assertEquals(before, draft.string)
+        assertEquals(records, draft.records)
+        draft.setText("x".repeat(MessageMaxChars))
+        assertFalse(draft.appendExcerpts(additions.take(2), "Investigate"))
+        assertEquals(MessageMaxChars, draft.string.length)
+        assertEquals(records, draft.records)
+    }
+
     @Test fun `a note about a page goes on without its picture`() {
         fun picture(id: String) = DraftFile(id = id, name = "$id.png", mimeType = "image/png", sizeBytes = 4, file = id, image = true)
         fun note(id: String, picture: DraftFile) = buildJsonObject { put("contextId", id); put("kind", "preview-annotation"); put("screenshotContextId", picture.record["contextId"]!!) }

@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Porównaj z komputerem</string>
     <string name="thread_workflow_replace">Zachowaj moje zmiany na tej wersji</string>
     <string name="thread_workflow_copy">Zapisz kopię</string>
+    <string name="thread_workflow_drafts">Szkice na tym telefonie</string>
+    <string name="thread_workflow_keep">Zachowaj szkic</string>
+    <string name="thread_workflow_drafts_locked">Na razie nie można otworzyć szkiców workflowów na tym telefonie.</string>
+    <string name="thread_workflow_draft_unsaved">Nie udało się zapisać szkicu na tym telefonie. Vita spróbuje ponownie.</string>
     <string name="thread_workflow_discard_title">Odrzucić zmiany?</string>
     <string name="thread_workflow_discard_detail">Utracisz zmiany w tym workflowie.</string>
     <string name="thread_workflow_discard">Odrzuć</string>

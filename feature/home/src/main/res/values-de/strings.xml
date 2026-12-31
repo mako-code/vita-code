@@ -431,6 +431,9 @@
     </plurals>
     <string name="home_bookmarks">Lesezeichen</string>
     <string name="home_bookmark_read">Ganze Nachricht lesen</string>
+    <string name="home_bookmark_quote">Im ursprünglichen Chat zitieren</string>
+    <string name="home_bookmark_long">Diese Antwort ist zu lang zum Zitieren. Öffne den Chat und wähle eine Passage aus.</string>
+    <string name="home_bookmark_no_room">Im Entwurf ist kein Platz für dieses Zitat.</string>
     <string name="home_bookmark_collapse">Nachricht einklappen</string>
     <string name="home_unmark">Lesezeichen entfernen</string>
     <string name="home_bookmarks_search">Lesezeichen durchsuchen</string>

@@ -3,6 +3,8 @@ package dev.mako.vita.code.home
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.TextRange
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.MarkExcerpts
 import dev.mako.vita.code.data.MarkWords
 import dev.mako.vita.code.data.bookmarkIds
@@ -13,6 +15,7 @@ import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.Scope
+import dev.mako.vita.protocol.parseQuote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,6 +29,62 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BookmarksScreenTest {
+    @Test fun `quoting an offline search result appends the full reply only to its own draft`() = StandInMac().use { mac ->
+        mac.thread("a:b", """{"title":"Build"}""")
+        HomeStage(mac) { BookmarksScreen() }.use { stage ->
+            val graph = stage.graph
+            val connection = graph.environments.find(mac.id)!!
+            val draft = graph.drafts.open(Drafts.thread(mac.id, "a:b"))
+            draft.setText("Keep this")
+            draft.text.edit { selection = TextRange(0, length) }
+            val text = "One **important** thing. " + "Try again. ".repeat(24) + "Check the logs."
+            graph.marks.set(connection, "a:b", "c:d", MarkWords("One important thing.", asked = "Why?", fullText = text))
+            mac.away = true
+            stage.until("offline") { !stage.online && stage.sees("Read full message") }
+            stage.type("logs")
+            stage.until("excerpt at the end") { stage.sees("Check the logs.") && !stage.sees("One important thing.") }
+            stage.press("Quote in original chat")
+            stage.until("original thread") { stage.opened == listOf("a:b") }
+            assertTrue(draft.string.startsWith("Keep this\n"))
+            val quote = checkNotNull(parseQuote(draft.string.substringAfter('\n').trim()))
+            assertEquals(mac.id, quote.environmentId)
+            assertEquals("a:b", quote.threadId)
+            assertEquals("c:d", quote.messageId)
+            assertEquals(text.replace("**", ""), quote.text)
+            assertTrue(mac.asked("message.dispatch").isEmpty())
+        }
+    }
+
+    @Test fun `requests and read only sessions never offer a reply quote`() = StandInMac().use { mac ->
+        mac.scopes = mac.scopes - Scope.OrchestrationOperate.wire
+        HomeStage(mac) { BookmarksScreen() }.use { stage ->
+            val graph = stage.graph
+            val connection = graph.environments.find(mac.id)!!
+            graph.marks.set(connection, "a", "m", MarkWords("A saved answer", asked = "Question"))
+            stage.until("read access") { stage.sees("A saved answer") }
+            stage.watch(300)
+            assertFalse(stage.sees("Quote in original chat"))
+        }
+    }
+
+    @Test fun `a long answer cannot replace a draft with a truncated quotation`() = StandInMac().use { mac ->
+        HomeStage(mac) { BookmarksScreen() }.use { stage ->
+            val graph = stage.graph
+            val connection = graph.environments.find(mac.id)!!
+            graph.marks.set(connection, "a", "q", MarkWords("A saved request"))
+            stage.until("request") { stage.sees("A saved request") }
+            stage.watch(300)
+            assertFalse(stage.sees("Quote in original chat"))
+            val draft = graph.drafts.open(Drafts.thread(mac.id, "a"))
+            draft.setText("Keep this")
+            graph.marks.set(connection, "a", "r", MarkWords("Part one", asked = "Question", fullText = "Long answer. ".repeat(700)))
+            stage.press("Quote in original chat")
+            stage.watch(500)
+            assertEquals("Keep this", draft.string)
+            assertTrue(stage.opened.isEmpty())
+        }
+    }
+
     @Test fun `the Home filter opens bookmarks`() = StandInMac().use { mac ->
         mac.thread("a", """{"title":"Choose a photo"}""")
         HomeStage(mac) { HomePane(it) }.use { stage ->

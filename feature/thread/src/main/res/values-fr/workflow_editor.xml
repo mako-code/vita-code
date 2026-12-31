@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Comparer avec l’ordinateur</string>
     <string name="thread_workflow_replace">Garder mes modifications sur cette version</string>
     <string name="thread_workflow_copy">Enregistrer une copie</string>
+    <string name="thread_workflow_drafts">Brouillons sur ce téléphone</string>
+    <string name="thread_workflow_keep">Garder le brouillon</string>
+    <string name="thread_workflow_drafts_locked">Impossible d’ouvrir les brouillons de workflows sur ce téléphone pour le moment.</string>
+    <string name="thread_workflow_draft_unsaved">Impossible d’enregistrer le brouillon sur ce téléphone. Vita réessaiera.</string>
     <string name="thread_workflow_discard_title">Abandonner les modifications ?</string>
     <string name="thread_workflow_discard_detail">Vos modifications de ce workflow seront perdues.</string>
     <string name="thread_workflow_discard">Abandonner</string>

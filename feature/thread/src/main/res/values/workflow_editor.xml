@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Compare with the computer</string>
     <string name="thread_workflow_replace">Keep my edits over this version</string>
     <string name="thread_workflow_copy">Save a copy</string>
+    <string name="thread_workflow_drafts">Drafts on this phone</string>
+    <string name="thread_workflow_keep">Keep draft</string>
+    <string name="thread_workflow_drafts_locked">Can’t open workflow drafts on this phone yet.</string>
+    <string name="thread_workflow_draft_unsaved">Couldn’t save your draft on this phone. Vita will try again.</string>
     <string name="thread_workflow_discard_title">Discard your changes?</string>
     <string name="thread_workflow_discard_detail">Your edits to this workflow will be lost.</string>
     <string name="thread_workflow_discard">Discard</string>

@@ -13,6 +13,9 @@
     <string name="review_delete_draft">删除草稿</string>
     <string name="review_delete_issue_draft">删除这份 issue 草稿？</string>
     <string name="review_issue_check">此 issue 可能已经创建。请先查看 issue 列表，再决定是否重试。</string>
+    <string name="review_ask_about_comment">询问这条评论</string>
+    <string name="review_find_issues">查找匹配的 issue</string>
+    <string name="review_no_recent_match">近期的 issue 中没有匹配的标题。重试前请先在跟踪系统中确认。</string>
     <string name="review_issue_checked">我已查看列表</string>
     <string name="review_issue_draft_locked">Vita Code 暂时无法读取 issue 草稿。草稿仍保存在这台手机上。</string>
 </resources>

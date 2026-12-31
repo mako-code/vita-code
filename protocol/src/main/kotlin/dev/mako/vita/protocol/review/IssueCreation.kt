@@ -54,6 +54,8 @@ data class IssueDraft(
     val unconfirmed: Boolean = false,
     /** A tracker can address people by opaque IDs. Retain the names the user actually picked. */
     val assigneeNames: Map<String, String> = emptyMap(),
+    /** Edits made while waiting for a receipt must not change which issue the phone looks for. */
+    val submittedTitle: String? = null,
 ) {
     fun request(destination: IssueDestination, templates: IssueTemplates?): JsonObject? {
         val rights = destination.capabilities
@@ -68,6 +70,24 @@ data class IssueDraft(
             "assignees" to JsonArray(assignees.map(::JsonPrimitive)),
         ))
     }
+}
+
+/** A project can have several trackers. Match on the phone so the submitted title never goes to the others. */
+fun IssueListResult.possibleIssues(place: IssueScope, title: String): List<IssueEntry> {
+    val host = place.host ?: trackers.singleOrNull { it.tracker == place.tracker }?.host ?: return emptyList()
+    val spaces = Regex("\\s+")
+    fun normalized(text: String) = folded(text.trim()).replace(spaces, " ")
+    val expected = normalized(title)
+    if (expected.isBlank()) return emptyList()
+    return entries.filter { issue ->
+        issue.projectId == place.projectId && issue.tracker == place.tracker &&
+            issue.host.equals(host, true) && issue.scope.equals(place.scope, true)
+    }.mapNotNull { issue ->
+        val actual = normalized(issue.title)
+        // Some trackers add a prefix. Rank an exact title ahead of a possible match.
+        if (actual == expected || expected.length >= 8 && expected in actual) issue to (actual == expected) else null
+    }.sortedWith(compareByDescending<Pair<IssueEntry, Boolean>> { it.second }.thenByDescending { it.first.createdAt })
+        .map { it.first }
 }
 
 @Serializable

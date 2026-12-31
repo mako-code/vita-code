@@ -89,6 +89,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val asked = AskedCards(prefs)
     private fun paired(key: String): Boolean = environments.connections.value.orEmpty().any { it.saved.pairing == key }
     val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)
+    val workflowDrafts = WorkflowDrafts(vault, scope, ::paired)
     val places = ReadPlaces(File(context.filesDir, "places.json"), scope)
     val limits = LimitReadings(File(context.filesDir, "limits.json"))
     val voice = VoiceChoice(vault, prefs)
@@ -113,7 +114,8 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
             combine(environments.connections, environments.whole) { all, whole -> all?.takeIf { whole }?.mapTo(HashSet()) { it.saved.pairing } }
                 .filterNotNull().distinctUntilChanged().collect { paired ->
                     marks.retain(paired)
-                    scheduledDrafts.retain(paired)
+                    launch { scheduledDrafts.retain(paired) }
+                    launch { workflowDrafts.retain(paired) }
                 }
         }
         limits.follow(environments, scope)

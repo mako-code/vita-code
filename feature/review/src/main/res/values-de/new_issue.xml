@@ -13,6 +13,9 @@
     <string name="review_delete_draft">Entwurf löschen</string>
     <string name="review_delete_issue_draft">Diesen Issue-Entwurf löschen?</string>
     <string name="review_issue_check">Das Issue wurde möglicherweise erstellt. Prüfe die Liste vor einem neuen Versuch.</string>
+    <string name="review_ask_about_comment">Zu diesem Kommentar fragen</string>
+    <string name="review_find_issues">Passende Issues suchen</string>
+    <string name="review_no_recent_match">Unter den letzten Issues ist kein passender Titel. Prüfe den Tracker vor einem neuen Versuch.</string>
     <string name="review_issue_checked">Ich habe die Liste geprüft</string>
     <string name="review_issue_draft_locked">Vita Code kann Issue-Entwürfe gerade nicht lesen. Sie bleiben auf diesem Smartphone.</string>
 </resources>

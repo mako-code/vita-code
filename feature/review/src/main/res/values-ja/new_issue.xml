@@ -13,6 +13,9 @@
     <string name="review_delete_draft">下書きを削除</string>
     <string name="review_delete_issue_draft">この Issue の下書きを削除しますか？</string>
     <string name="review_issue_check">すでに Issue が作成されている可能性があります。再試行の前に一覧を確認してください。</string>
+    <string name="review_ask_about_comment">このコメントについて質問</string>
+    <string name="review_find_issues">一致する Issue を探す</string>
+    <string name="review_no_recent_match">最近の Issue に一致するタイトルはありません。再試行の前にトラッカーで確認してください。</string>
     <string name="review_issue_checked">一覧を確認しました</string>
     <string name="review_issue_draft_locked">現在、Vita Code で Issue の下書きを読み込めません。下書きはこの端末に残っています。</string>
 </resources>

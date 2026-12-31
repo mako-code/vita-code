@@ -391,6 +391,9 @@
     </plurals>
     <string name="home_bookmarks">북마크</string>
     <string name="home_bookmark_read">메시지 전체 읽기</string>
+    <string name="home_bookmark_quote">원래 채팅에서 인용</string>
+    <string name="home_bookmark_long">답변이 너무 길어 인용할 수 없습니다. 채팅을 열고 일부 내용을 선택하세요.</string>
+    <string name="home_bookmark_no_room">초안에 이 인용문을 추가할 공간이 부족합니다.</string>
     <string name="home_bookmark_collapse">메시지 접기</string>
     <string name="home_unmark">북마크 삭제</string>
     <string name="home_bookmarks_search">북마크 검색</string>

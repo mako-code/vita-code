@@ -23,6 +23,8 @@ data class MarkWords(
     val markedAt: Long = 0,
     /** Supplied by a loaded chat. Only the short excerpt above ever goes into preferences. */
     @Transient val fullText: String? = null,
+    /** Older bookmarks recorded a question beside replies, but not beside the question itself. */
+    val reply: Boolean = asked != null,
 )
 
 /** Reuse the keys already on the phone. Either identifier may itself contain colons. */

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,9 +26,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.MarkExcerpts
 import dev.mako.vita.code.data.MarkWords
+import dev.mako.vita.code.data.bookmarkKey
 import dev.mako.vita.code.data.bookmarkParts
 import dev.mako.vita.code.data.canReadChats
 import dev.mako.vita.code.data.pairing
@@ -48,12 +51,17 @@ import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
 import dev.mako.vita.code.ui.theme.Vita
 import dev.mako.vita.code.ui.touchRow
+import dev.mako.vita.protocol.Scope
+import dev.mako.vita.protocol.isProviderSubagent
 import dev.mako.vita.protocol.letterEnd
 import dev.mako.vita.protocol.letterStart
 import dev.mako.vita.protocol.markedRanges
 import dev.mako.vita.protocol.matchesText
+import dev.mako.vita.protocol.plainWords
+import dev.mako.vita.protocol.quoteOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private data class Bookmark(
@@ -63,6 +71,8 @@ private data class Bookmark(
     val project: ProjectChoice?,
     val excerpt: MarkWords,
     val connection: EnvironmentConnection,
+    val pairing: String,
+    val canQuote: Boolean,
 ) {
     fun matches(query: String, text: String = excerpt.words) = query.isBlank() || matchesText(
         query, listOfNotNull(route.title, computer.label, project?.label, excerpt.asked, text).joinToString(" "),
@@ -88,7 +98,7 @@ private fun bookmarks(connection: EnvironmentConnection, saved: Map<String, Map<
     if (access == null || !scopes.canReadChats()) return emptyList()
     val entries = saved[record.pairing] ?: return emptyList()
     val shell by connection.shell.collectAsStateWithLifecycle()
-    return remember(record, entries, shell) {
+    return remember(record, entries, shell, scopes) {
         val computer = MachineChoice(record.id, record.label)
         val prefix = "${record.id.length}:${record.id}:"
         entries.mapNotNull { (key, words) ->
@@ -100,7 +110,9 @@ private fun bookmarks(connection: EnvironmentConnection, saved: Map<String, Map<
                 val title = shell.projects[id]?.shownTitle ?: words.projectTitle?.takeIf { id == words.projectId }
                 title?.let { ProjectChoice(prefix + id, it) }
             }
-            Bookmark(prefix + key, route, computer, project, words, connection)
+            val writable = scopes?.contains(Scope.OrchestrationOperate.wire) != false &&
+                chat?.archivedAt == null && chat?.isProviderSubagent != true
+            Bookmark(prefix + key, route, computer, project, words, connection, record.pairing, words.reply && writable)
         }.asReversed()
     }
 }
@@ -207,17 +219,24 @@ private fun BookmarkItem(row: Bookmark, at: CardPlace, several: Boolean, query: 
     val graph = LocalGraph.current
     val navigator = LocalNavigator.current
     val route = row.route
+    val scope = rememberCoroutineScope()
+    val message = checkNotNull(route.itemId)
+    val connection = row.connection
+    fun accessible() = graph.environments.find(route.environmentId) === connection &&
+        connection.saved.pairing == row.pairing && connection.mayKeep(route.threadId) &&
+        connection.chatAccess.value != null && connection.scopes.value.canReadChats()
     val source = listOfNotNull(row.project?.label, row.computer.label.takeIf { several || row.project == null }).joinToString(Between)
     val origin = remember { Place() }
     val radius = with(LocalDensity.current) { CardRound.toPx() }
     var full by remember(row) { mutableStateOf<String?>(null) }
-    LaunchedEffect(row) { full = row.read(graph.marks) }
+    var loaded by remember(row) { mutableStateOf(false) }
+    LaunchedEffect(row) { full = row.read(graph.marks); loaded = true }
+    var quoting by remember(row) { mutableStateOf(false) }
     var expanded by rememberSaveable(row.key) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().placed(origin).onCard(at, tiled = false).cardEnds(at).padding(end = 16.dp), verticalAlignment = if (expanded) Alignment.Top else Alignment.CenterVertically) {
         Column(
             Modifier.weight(1f).heightIn(min = 48.dp).touchRow {
-                val connection = row.connection
-                if (graph.environments.find(route.environmentId) === connection && connection.mayKeep(route.threadId) && connection.scopes.value.canReadChats()) {
+                if (accessible()) {
                     navigator.open(route, origin.at?.takeIf { it.isAttached }?.boundsInRoot(), radius)
                 }
             }.padding(start = CardText, end = 8.dp, top = 14.dp, bottom = 14.dp),
@@ -240,8 +259,37 @@ private fun BookmarkItem(row: Bookmark, at: CardPlace, several: Boolean, query: 
                 stringResource(if (expanded) R.string.home_bookmark_collapse else R.string.home_bookmark_read),
                 tint = Vita.colors.accent,
             ) { expanded = !expanded }
+            if (row.canQuote && loaded && (full ?: row.excerpt.words).isNotBlank()) {
+                IconButton(Icons.Quote, stringResource(R.string.home_bookmark_quote), tint = Vita.colors.accent) {
+                    if (quoting) return@IconButton
+                    quoting = true
+                    val saved = full
+                    scope.launch {
+                        try {
+                            // Never quote the highlighted search snippet in place of the saved reply.
+                            val quote = withContext(Dispatchers.Default) {
+                                val text = saved?.let(::plainWords) ?: row.excerpt.words
+                                quoteOf(route.environmentId, route.threadId, message, text, 0, text.length)
+                            }
+                            graph.drafts.awaitLoaded()
+                            val chat = connection.shell.value.threads[route.threadId]
+                            if (!accessible() || chat?.archivedAt != null || chat?.isProviderSubagent == true ||
+                                connection.scopes.value?.contains(Scope.OrchestrationOperate.wire) == false ||
+                                graph.prefs[MarkExcerpts.All][row.pairing]?.get(bookmarkKey(route.threadId, message)) != row.excerpt) return@launch
+                            if (quote == null) return@launch navigator.toast(say(R.string.home_bookmark_long))
+                            if (!graph.drafts.whole) return@launch navigator.toast(say(R.string.home_try_again))
+                            val draft = graph.drafts.open(Drafts.thread(route.environmentId, route.threadId))
+                            if (draft.underway != null) return@launch navigator.toast(say(R.string.home_already_sending))
+                            if (draft.insertQuote(quote, atEnd = true)) navigator.open(route.copy(itemId = null))
+                            else navigator.toast(say(R.string.home_bookmark_no_room))
+                        } finally {
+                            quoting = false
+                        }
+                    }
+                }
+            }
             IconButton(Icons.Unpin, stringResource(R.string.home_unmark), tint = Vita.colors.muted) {
-                graph.marks.set(row.connection, route.threadId, checkNotNull(route.itemId), null)
+                graph.marks.set(connection, route.threadId, message, null)
             }
         }
     }

@@ -108,6 +108,8 @@
     <string name="review_hide_files">Ocultar arquivos</string>
     <string name="review_show_files">Mostrar arquivos</string>
     <string name="review_search_files">Pesquisar arquivos</string>
+    <string name="review_select_matches">Selecionar resultados</string>
+    <string name="review_investigate_matches">Analise as linhas selecionadas em conjunto.</string>
     <string name="review_no_folder">Esta thread não tem pasta.</string>
     <string name="review_no_file_named">Nenhum arquivo tem esse nome.</string>
     <string name="review_folder_empty">Esta pasta está vazia.</string>

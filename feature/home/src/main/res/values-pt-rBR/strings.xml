@@ -471,6 +471,9 @@
     </plurals>
     <string name="home_bookmarks">Favoritos</string>
     <string name="home_bookmark_read">Ler mensagem completa</string>
+    <string name="home_bookmark_quote">Citar na conversa original</string>
+    <string name="home_bookmark_long">Esta resposta é longa demais para citar. Abra a conversa e selecione um trecho.</string>
+    <string name="home_bookmark_no_room">Não há espaço para esta citação no rascunho.</string>
     <string name="home_bookmark_collapse">Recolher mensagem</string>
     <string name="home_unmark">Remover dos favoritos</string>
     <string name="home_bookmarks_search">Buscar nos favoritos</string>

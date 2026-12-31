@@ -45,6 +45,8 @@ python3 tools/check-apk-size.py
 python3 tools/test-apk-size.py
 ```
 
+With no file arguments, `tools/check-apk-size.py` prepares all three Gradle APKs, signs them with two disposable test keys to account for key rotation and verifies the alignment and signatures. The temporary files and keys are deleted when the check finishes. Passing APK paths measures those files directly. Always run this second check on the final signed APKs.
+
 The APK size check allows 2% growth per variant over the signed 0.23.1 release. Its baseline moved from 0.17.0 after comparing the contents of both 0.23.1 and the first 0.24.0 build. The new settings screens added 136,172 bytes of DEX and 129,248 bytes of Android resources, including ten translations. No native libraries or fonts were added. When reviewing future growth, compare the breakdown from the same build command for each revision and verify the sizes of the published APKs against their checksums before changing the baseline.
 
 The Gradle release configuration uses the local debug signer for testing. **Never distribute these APKs directly.** Use the established release keystore outside the checkout. Set `KEYSTORE` to its absolute path and `KEY_ALIAS` to its alias. Set `SIGNER_SHA256` to the trusted certificate digest from a previously installed release, in lowercase hex without separators. Keep it with the offline release records. Let the signing tool prompt for passwords.
@@ -57,7 +59,7 @@ out=$(mktemp -d)
 work=$(mktemp -d)
 sign() {
   local source=$1 destination=$2
-  "$tools/zipalign" -P 16 -z 4 "app/build/outputs/apk/release/$source" "$work/$source"
+  python3 tools/prepare-apk.py "$tools/zipalign" "app/build/outputs/apk/release/$source" "$work/$source"
   "$tools/apksigner" sign --ks "$OLD_KEYSTORE" --ks-key-alias "$OLD_KEY_ALIAS" \
     --next-signer --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
     --lineage "$LINEAGE" --rotation-min-sdk-version 28 \
@@ -69,12 +71,13 @@ sign() {
 sign app-release.apk "Vita-Code-$VERSION.apk"
 sign app-arm64-v8a-release.apk "Vita-Code-$VERSION-arm64.apk"
 sign app-armeabi-v7a-release.apk "Vita-Code-$VERSION-armeabi-v7a.apk"
+python3 tools/check-apk-size.py "$out"/*.apk
 (cd "$out" && shasum -a 256 ./*.apk > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
 ```
 
 Compare each signed file with the same file of the previous release. The signing schemes and the output of `apksigner lineage --in "$file" --print-certs` must be the same.
 
-Recompressing deflated entries with `zipalign -z` takes extra time on the release machine. Keep it before signing. Native libraries, DEX files and the resource table stay uncompressed for Android to map directly. Distribute only the signed files from `$out`.
+The preparation script moves existing compressed notices into space that would otherwise be padding between native libraries. It runs `zipalign -P 16 -z 4` before signing and compares every file and compression method against the Gradle APK. Native libraries, DEX files and the resource table stay uncompressed for Android to map directly. Check sizes again after signing because signature overhead can put a split over budget. Distribute only the signed files from `$out`.
 
 The app finds its updates by these names, so do not change them. It takes the `arm64` file on 64-bit ARM phones and the `armeabi-v7a` file on 32-bit ARM phones. A 32-bit phone can still use the universal APK when an older release lacks the matching split. Other architectures use the file without a suffix. The tag has to be `v` and three numbers, such as `v0.13.1`. The app skips drafts, prereleases and releases without its file. It installs a file only if the checksum from GitHub matches, the version code is higher and the signing certificate is the same.
 

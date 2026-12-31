@@ -15,6 +15,10 @@
     <string name="thread_workflow_compare">Comparar com o computador</string>
     <string name="thread_workflow_replace">Manter minhas edições sobre esta versão</string>
     <string name="thread_workflow_copy">Salvar uma cópia</string>
+    <string name="thread_workflow_drafts">Rascunhos neste telefone</string>
+    <string name="thread_workflow_keep">Manter rascunho</string>
+    <string name="thread_workflow_drafts_locked">Ainda não é possível abrir os rascunhos de workflows neste telefone.</string>
+    <string name="thread_workflow_draft_unsaved">Não foi possível salvar o rascunho neste telefone. O Vita tentará de novo.</string>
     <string name="thread_workflow_discard_title">Descartar alterações?</string>
     <string name="thread_workflow_discard_detail">Suas alterações neste workflow serão perdidas.</string>
     <string name="thread_workflow_discard">Descartar</string>

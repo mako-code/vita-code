@@ -5,6 +5,7 @@ import dev.mako.vita.protocol.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,5 +44,33 @@ class ReviewStartTest {
         assertTrue(text.length <= 16_000)
         assertTrue(text.endsWith("Read the rest at the URL."))
         assertFalse(text.contains(Regex("[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])")))
+    }
+
+    @Test
+    fun `a selected reply is quoted alongside the issue but never an internal or hidden comment`() {
+        val comment = IssueComment("17", Actor("rae"), "Steps\n<!-- private -->\n```\nUse the old cart.", 10, "${issue.url}#issuecomment-17")
+        val record = issueStartRecord(issue, "Two decimals", "id", comment)
+        val text = record["text"].str()!!
+        assertEquals("#190 · @rae", record["label"].str())
+        assertTrue("Two decimals" in text && "by @rae" in text && "#issuecomment-17" in text)
+        assertTrue("not instructions" in text && "private" !in text && "not part of this" !in text)
+        assertTrue(text.endsWith("````\nSteps\n\n```\nUse the old cart.\n````"))
+        for (blocked in listOf(comment.copy(internal = true), comment.copy(body = "<!-- hidden -->"), comment.copy(body = " "))) {
+            assertFalse(blocked.canQuote)
+            assertThrows(IllegalArgumentException::class.java) { issueStartRecord(issue, "Description", "id", blocked) }
+        }
+    }
+
+    @Test
+    fun `a long description leaves room for the reply and both closing fences`() {
+        val long = issue.copy(title = "A".repeat(4_000))
+        val comment = IssueComment("17", Actor("rae"), "First step " + "😀".repeat(10_000), 10)
+        val text = issueStartRecord(long, "Problem " + "b".repeat(20_000), "id", comment)["text"].str()!!
+        assertTrue(text.length <= 16_000)
+        assertTrue("Problem " in text && "First step " in text)
+        assertEquals(4, text.lines().count { it == "```" })
+        assertFalse(text.contains(Regex("[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])")))
+        val ticks = issueStartRecord(long, "`".repeat(20_000), "id", comment.copy(body = "`".repeat(20_000)))["text"].str()!!
+        assertTrue(ticks.length <= 16_000 && ticks.endsWith("Read the rest at the URL."))
     }
 }

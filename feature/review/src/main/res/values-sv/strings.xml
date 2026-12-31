@@ -108,6 +108,8 @@
     <string name="review_hide_files">Dölj filer</string>
     <string name="review_show_files">Visa filer</string>
     <string name="review_search_files">Sök filer</string>
+    <string name="review_select_matches">Markera träffar</string>
+    <string name="review_investigate_matches">Undersök de markerade raderna tillsammans.</string>
     <string name="review_no_folder">Tråden har ingen mapp.</string>
     <string name="review_no_file_named">Ingen fil har det namnet.</string>
     <string name="review_folder_empty">Mappen är tom.</string>

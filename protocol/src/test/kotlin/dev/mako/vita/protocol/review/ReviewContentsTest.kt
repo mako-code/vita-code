@@ -2,6 +2,8 @@ package dev.mako.vita.protocol.review
 
 import dev.mako.vita.protocol.ProjectShell
 import dev.mako.vita.protocol.WireJson
+import dev.mako.vita.protocol.long
+import dev.mako.vita.protocol.str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,6 +33,25 @@ class ReviewContentsTest {
         val shown = ContentMatch("a", 1, "short", listOf(MatchRange(2, 900), MatchRange(50, 60), MatchRange(-4, 1))).excerpt()
         assertTrue(shown.ranges.all { it.start in 0..shown.text.length && it.end in it.start..shown.text.length })
         assertEquals("", ContentMatch("a", 1, "").excerpt().text)
+    }
+
+    @Test fun aSearchExcerptUsesRealFileCoordinatesWithoutLoadingTheWholeFile() {
+        val hit = ContentMatch("Cart.kt", 78_000, "    return price")
+        val record = reviewCommentRecord(hit.asFileSelection("src/")!!, "", "hit")
+        assertEquals("src/Cart.kt", record["filePath"].str())
+        assertEquals("L78000", record["rangeLabel"].str())
+        assertEquals(77_999L, record["startIndex"].long())
+        assertEquals(77_999L, record["endIndex"].long())
+        assertEquals("    return price", record["diff"].str())
+        val huge = match("x".repeat(90_000) + "NEEDLE", "NEEDLE").asFileSelection("")!!
+        assertTrue(huge.picked.single().text.let { it.length < 520 && "NEEDLE" in it })
+    }
+
+    @Test fun unsafeOrIncompleteLocationsNeverBecomeQuotedFilePaths() {
+        for (path in listOf("../a", "/absolute/a", "C:\\work\\a", "src/../b", "a\nb", "a".repeat(2_049))) {
+            assertEquals(null, ContentMatch(path, 3).asFileSelection("code/"))
+        }
+        assertEquals(null, ContentMatch("ok", 0).asFileSelection(""))
     }
 
     private fun project(id: String, more: String = "") = WireJson.decodeFromString<ProjectShell>("""{"id":"$id","title":"$id","workspaceRoot":"/w/$id","createdAt":"2026-01-01T00:00:00.000Z"$more}""")

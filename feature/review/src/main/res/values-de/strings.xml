@@ -108,6 +108,8 @@
     <string name="review_hide_files">Dateien ausblenden</string>
     <string name="review_show_files">Dateien anzeigen</string>
     <string name="review_search_files">Dateien durchsuchen</string>
+    <string name="review_select_matches">Treffer auswählen</string>
+    <string name="review_investigate_matches">Untersuche die ausgewählten Zeilen im Zusammenhang.</string>
     <string name="review_no_folder">Dieser Thread hat keinen Ordner.</string>
     <string name="review_no_file_named">Keine Datei heißt so.</string>
     <string name="review_folder_empty">Dieser Ordner ist leer.</string>

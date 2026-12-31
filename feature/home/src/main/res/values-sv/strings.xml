@@ -431,6 +431,9 @@
     </plurals>
     <string name="home_bookmarks">Bokmärken</string>
     <string name="home_bookmark_read">Läs hela meddelandet</string>
+    <string name="home_bookmark_quote">Citera i den ursprungliga chatten</string>
+    <string name="home_bookmark_long">Svaret är för långt för att citera. Öppna chatten och markera ett stycke.</string>
+    <string name="home_bookmark_no_room">Det finns inte plats för citatet i utkastet.</string>
     <string name="home_bookmark_collapse">Fäll ihop meddelandet</string>
     <string name="home_unmark">Ta bort bokmärke</string>
     <string name="home_bookmarks_search">Sök i bokmärken</string>

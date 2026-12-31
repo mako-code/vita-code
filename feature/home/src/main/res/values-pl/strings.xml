@@ -511,6 +511,9 @@
     </plurals>
     <string name="home_bookmarks">Zakładki</string>
     <string name="home_bookmark_read">Przeczytaj całą wiadomość</string>
+    <string name="home_bookmark_quote">Cytuj w pierwotnym czacie</string>
+    <string name="home_bookmark_long">Odpowiedź jest za długa, by ją zacytować. Otwórz czat i zaznacz fragment.</string>
+    <string name="home_bookmark_no_room">W szkicu nie ma miejsca na ten cytat.</string>
     <string name="home_bookmark_collapse">Zwiń wiadomość</string>
     <string name="home_unmark">Usuń zakładkę</string>
     <string name="home_bookmarks_search">Szukaj w zakładkach</string>
