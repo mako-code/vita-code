@@ -39,6 +39,7 @@ sealed interface Route {
         val taskDraftId: String? = null,
     ) : Route
     @Serializable data class Archive(val environmentId: String? = null, val query: String = "") : Route
+    @Serializable data object Bookmarks : Route
     /** [url] is the link that was followed. Its anchor decides which part opens. */
     @Serializable data class PullRequest(
         val environmentId: String,

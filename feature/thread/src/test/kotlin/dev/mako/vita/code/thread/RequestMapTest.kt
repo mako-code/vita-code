@@ -2,7 +2,11 @@ package dev.mako.vita.code.thread
 
 import android.os.SystemClock
 import android.view.MotionEvent
+import dev.mako.vita.code.data.MarkExcerpts
+import dev.mako.vita.code.data.bookmarkKey
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.code.thread.Script.Companion.Folder
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -18,6 +22,20 @@ class RequestMapTest {
     private val stage = ThreadStage()
     @After fun close() = stage.end()
 
+    @Test fun `bookmarking keeps the whole reply outside the list and unmarking removes it`() = with(stage) {
+        val body = "Here are the changes. ".repeat(16) + "\n\nThe last paragraph stays readable."
+        val script = Script().apply { turn("Show me the changes"); say(body); done() }
+        show(Script.shell(), script.state())
+        val answer = host.requestMap!!.model.view.value.lines.filterIsInstance<Line.Block>().first().messageId
+        host.bookmarkAct(answer).run()
+        val excerpt = graph.prefs[MarkExcerpts.All].getValue(host.connection.saved.pairing).getValue(bookmarkKey(host.threadId, answer))
+        assertEquals(body.take(120).trim(), excerpt.words)
+        assertNull(excerpt.fullText)
+        assertEquals(body, runBlocking { graph.marks.read(host.connection, host.threadId, answer) })
+        host.bookmarkAct(answer).run()
+        assertNull(runBlocking { graph.marks.read(host.connection, host.threadId, answer) })
+    }
+
     @Test fun `bookmarked requests and answers use live excerpts and return to the reading position`() = with(stage) {
         val script = Script().apply {
             for (i in 1..16) { turn("Request $i"); say("Answer $i"); done() }
@@ -30,6 +48,11 @@ class RequestMapTest {
         assertNull(host.bookmarksAct())
         host.bookmarkAct(request).run()
         host.bookmarkAct(answer).run()
+        val saved = graph.prefs[MarkExcerpts.All].getValue(host.connection.saved.pairing).getValue(bookmarkKey(host.threadId, answer))
+        assertEquals("Answer 1", saved.words)
+        assertEquals("Request 1", saved.asked)
+        assertEquals("Smooth chats list", saved.title)
+        assertTrue(saved.markedAt > 0)
         tap("Smooth chats list")
         tap("Bookmarks")
         assertTrue(words().toString(), sees("Request 1") && sees("Answer 1"))
@@ -41,6 +64,7 @@ class RequestMapTest {
         host.bookmarkAct(request).run()
         host.bookmarkAct(answer).run()
         assertNull(host.bookmarksAct())
+        assertTrue(graph.prefs[MarkExcerpts.All].isEmpty())
     }
 
     @Test fun `a request opens where it was asked and Back returns to the answer`() = with(stage) {

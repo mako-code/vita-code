@@ -11,7 +11,12 @@ data class MatchRange(val start: Int, val end: Int)
 data class ContentMatch(val path: String, val lineNumber: Int, val lineContent: String = "", val matchRanges: List<MatchRange> = emptyList())
 
 @Serializable
-data class ContentMatches(val matches: List<ContentMatch> = emptyList(), val truncated: Boolean = false)
+data class ContentMatches(
+    val matches: List<ContentMatch> = emptyList(),
+    val truncated: Boolean = false,
+    /** The computer searched for literal text because it couldn't use the pattern. */
+    val regexFallbackError: String? = null,
+)
 
 /** The part of a line worth showing, with the found words in it. */
 data class Excerpt(val text: String, val ranges: List<MatchRange>)

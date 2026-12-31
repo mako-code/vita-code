@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Stop %1$s?</string>
+    <string name="thread_local_stop_about">This stops the job running %1$s on %2$s. Other pages started by the same job will stop too.</string>
+    <string name="thread_local_changed">The server or your access changed. Check Running pages again.</string>
+    <string name="thread_local_shared">This server shares a process group with other work. Stop it from its terminal.</string>
+    <string name="thread_local_stop_failed">Couldn’t confirm the stop. Check Running pages again.</string>
+    <string name="thread_local_stopped">Stopped %1$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">새 이슈</string>
+    <string name="review_resume_issue">이슈 초안 이어 쓰기</string>
+    <string name="review_create_issue">이슈 만들기</string>
+    <string name="review_issue_template">템플릿</string>
+    <string name="review_choose_template">템플릿 선택</string>
+    <string name="review_blank_issue">빈 이슈</string>
+    <string name="review_issue_template_required">이 이슈를 만들려면 템플릿을 선택하세요.</string>
+    <string name="review_issue_no_template">이 프로젝트에는 템플릿이 필요하지만 Vita Code에서 사용할 수 있는 템플릿이 없습니다.</string>
+    <string name="review_replace_issue_draft">이 초안을 교체할까요?</string>
+    <string name="review_issue_replaced">새 템플릿으로 텍스트, 레이블, 담당자를 바꿉니다.</string>
+    <string name="review_replace_issue">초안 교체</string>
+    <string name="review_delete_draft">초안 삭제</string>
+    <string name="review_delete_issue_draft">이 이슈 초안을 삭제할까요?</string>
+    <string name="review_issue_check">이미 이슈가 만들어졌을 수 있습니다. 다시 시도하기 전에 목록을 확인하세요.</string>
+    <string name="review_issue_checked">목록을 확인했어요</string>
+    <string name="review_issue_draft_locked">지금은 Vita Code에서 이슈 초안을 읽을 수 없습니다. 초안은 이 휴대전화에 그대로 있습니다.</string>
+</resources>

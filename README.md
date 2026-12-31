@@ -17,7 +17,8 @@ Vita Code is an alternative Android client for [T3 Code](https://github.com/ping
 - **Threads** · Start tasks, attach files, dictate messages and answer questions and approval requests. Tap the chat avatar to switch between pinned chats, active work and conversations that need you. Read saved conversations and queue messages while offline.
 - **Gallery** · Choose **Gallery** from the navigation menu to browse pictures across chats. The picture icon in a chat shows only that conversation. Compare pictures, check older chats or jump back to the original message.
 - **Sharing** · Send text, pictures and files from other apps to a thread.
-- **Code review** · Browse files and diffs, hide whitespace changes in a turn, comment on lines, undo one file and see what changed since your last review. Watch a linked pull request from the Git menu or follow issues.
+- **Code review** · Browse files and diffs, hide whitespace changes in a turn, comment on lines, undo one file and see what changed since your last review. Watch a linked pull request from the Git menu, file an issue or start a task from one.
+- **Workflows** · Review runs and edit the workflow files on your computer.
 - **Tools** · Open a terminal on your computer, search inside files, preview local web pages and check the usage limits of your accounts.
 - **Agents** · Install and update supported providers, configure agents from the Agent Client Protocol (ACP) registry and open existing agent sessions.
 - **Computers** · See threads from all your computers in one list or filter by computer. Manage access and choose which computers receive an agent configuration.
@@ -78,7 +79,11 @@ In **Settings → Chat → Reading**, choose a color for your messages and anoth
 
 **Vibrate while an answer arrives** works independently of bubble colors. Opening an existing conversation stays quiet.
 
-Use the menu on a request or reply to bookmark it. Once you have a bookmark, open **Bookmarks** from the chat menu to jump back to it. Bookmarks stay on this device. On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
+Use the menu on a request or reply to bookmark it. Open **Bookmarks** from the chat menu to jump back to it. On Home, choose **Filter → Bookmarks** to search across chats or narrow the list by computer or project.
+
+Vita saves the message text on this phone so you can search and read it offline. Expand a long reply with **Read full message** or tap the row to open the original chat. For bookmarks saved by older versions, open **Bookmarks** in the chat with the message loaded to update the saved text.
+
+On Home, choose **Filter → Status → Inbox** to find unread results, failures and chats waiting for you.
 
 The **Gallery** can keep small previews of screenshots on this phone. While a chat is open on an unmetered connection, Vita can also fetch previews of files the agent is viewing before a temporary folder is cleaned up. Android can clear these previews to free space. Keep the originals on the computer for full resolution. If files return to their original paths, tap **Try again** in the Gallery.
 
@@ -105,6 +110,24 @@ Leave **Now** open to see when the agent finishes, stops or runs into a problem.
 Start your app in the terminal. When its page answers, tap **Open page**. A project script that is set to open a preview does so by itself. Pages that are already running are under **Running pages** in the chat menu. Tap **Show the agent** beside the address to attach a picture of the page, or to point at the part you mean. Draw on the picture and say what should change. Everything goes into your message, and you send it.
 
 If the page reports errors, a row above the address counts them. Reloading starts the count again.
+
+In **Running pages**, tap the stop button beside a server to see which job will end. Stopping it can also close other pages started by the same job. The button appears for servers started by a chat when the computer supports stopping them and the phone can run terminal commands.
+
+### File an issue and start a task
+
+Open **Issues → New issue** and choose a destination if several are available. Pick a template, write a title and description, and choose labels and assignees. The options depend on the tracker and your access. Closing the form keeps an encrypted draft on this phone for that destination.
+
+Check the destination before tapping **Create issue**. When the new issue opens, tap **Ask the agent** to prepare a task in the same project. Review the message and send it when ready. If the connection drops during creation, check the tracker before submitting again to avoid a duplicate.
+
+### Search a project
+
+In **Files**, tap **Search files → Contents**. Combine **Match case**, **Whole words** and **Regex** to narrow the results. Tap a matching line to open it. Vita shows up to 200 matches. If the computer falls back to a literal search, correct the pattern or turn off **Regex**.
+
+### Edit a workflow
+
+Choose a computer in Settings and open **Workflows → Workflow files**. This option appears when workflows are enabled on that computer. Open a file or tap **New workflow** to start with an example. Computers configured to use one file keep all workflows in that file.
+
+Saving requires permission to run terminal commands. The computer runs the file’s top-level code to validate it, and saving can activate schedules. Review the code before confirming. Vita checks the file again before saving and offers a comparison if it changed while you were editing.
 
 ### Undo one file
 

@@ -38,6 +38,11 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+internal data class ContentOptions(val caseSensitive: Boolean = false, val wholeWord: Boolean = false, val useRegex: Boolean = false)
+
+/** A null set of options means a name search. Spaces at either end count only in file contents. */
+private data class FileSearch(val text: String, val options: ContentOptions?)
+
 /** One folder of a machine as a tree. Folders are read when they are opened and remembered after that. */
 @Stable
 class FolderModel(val environmentId: String, val cwd: String) {
@@ -61,16 +66,18 @@ class FolderModel(val environmentId: String, val cwd: String) {
     var inside by mutableStateOf(false)
     var hits by mutableStateOf<ContentMatches?>(null)
         private set
-    private var hitsFor by mutableStateOf("")
-
-    /** Spaces at the ends count here, since they do in a file. */
-    val hitsAnswered: Boolean get() = hits != null && hitsFor == query
+    internal var options by mutableStateOf(ContentOptions())
+    private val request get() = if (inside) FileSearch(query, options) else FileSearch(query.trim(), null)
+    private var hitsFor by mutableStateOf<FileSearch?>(null)
+    val hitsAnswered: Boolean get() = hits != null && hitsFor == request
+    internal val tooLong get() = inside && query.length > 256
 
     /** The words that [found] answers. */
     private var foundFor by mutableStateOf("")
     val answered: Boolean get() = found != null && foundFor == query.trim()
-    var searchError by mutableStateOf<Throwable?>(null)
-        private set
+    private var failure by mutableStateOf<Pair<FileSearch, Throwable>?>(null)
+    val searchError: Throwable? get() = failure?.takeIf { it.first == request }?.second
+    private var latest = 0L
 
     val loaded: Boolean get() = "" in listings
     val empty: Boolean get() = listings[""]?.isEmpty() == true
@@ -125,38 +132,43 @@ class FolderModel(val environmentId: String, val cwd: String) {
         refreshing = true
         try {
             coroutineScope { (listOf("") + open).map { async { read(connection, it) } }.awaitAll() }
-            if (query.isNotBlank()) search(connection)
+            if (request.text.isNotEmpty()) search(connection)
         } finally {
             refreshing = false
         }
     }
 
     suspend fun search(connection: EnvironmentConnection) {
-        val text = query.trim()
-        if (text.isEmpty()) { found = null; hits = null; searchError = null; return }
-        val exact = query
+        val asked = request
+        val attempt = ++latest
+        // A refresh or a manual retry may still be answering after a new search has started.
+        fun current() = attempt == latest && request == asked
+        if (asked.text.isEmpty() || tooLong) { found = null; hits = null; failure = null; return }
         try {
-            if (inside) {
-                hits = connection.ask("projects.searchContents", buildJsonObject {
+            val flags = asked.options
+            if (flags != null) {
+                val answer = connection.ask("projects.searchContents", buildJsonObject {
                     put("cwd", cwd)
-                    put("query", exact.take(256))
+                    put("query", asked.text)
                     put("limit", 200)
-                    put("caseSensitive", false)
-                    put("wholeWord", false)
-                    put("useRegex", false)
+                    put("caseSensitive", flags.caseSensitive)
+                    put("wholeWord", flags.wholeWord)
+                    put("useRegex", flags.useRegex)
                 }, ContentMatches.serializer())
-                hitsFor = exact
-                searchError = null
-                return
+                if (!current()) return
+                hits = answer
+                hitsFor = asked
+            } else {
+                val answer = connection.ask("projects.searchEntries", buildJsonObject { put("cwd", cwd); put("query", asked.text.take(256)); put("limit", 200) }, FolderListing.serializer())
+                if (!current()) return
+                found = answer
+                foundFor = asked.text
             }
-            val answer = connection.ask("projects.searchEntries", buildJsonObject { put("cwd", cwd); put("query", text.take(256)); put("limit", 200) }, FolderListing.serializer())
-            found = answer
-            foundFor = text
-            searchError = null
+            failure = null
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            searchError = error
+            if (current()) failure = asked to error
         }
     }
 

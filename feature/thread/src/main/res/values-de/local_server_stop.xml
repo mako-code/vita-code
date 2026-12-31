@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">%1$s stoppen?</string>
+    <string name="thread_local_stop_about">Der Prozess für %1$s auf %2$s wird beendet. Das gilt auch für andere Seiten, die er gestartet hat.</string>
+    <string name="thread_local_changed">Der Server oder deine Zugriffsrechte haben sich geändert. Prüfe die laufenden Seiten erneut.</string>
+    <string name="thread_local_shared">Dieser Server teilt eine Prozessgruppe mit anderen Aufgaben. Beende ihn im Terminal.</string>
+    <string name="thread_local_stop_failed">Der Stopp konnte nicht bestätigt werden. Prüfe die laufenden Seiten erneut.</string>
+    <string name="thread_local_stopped">%1$s gestoppt</string>
+</resources>

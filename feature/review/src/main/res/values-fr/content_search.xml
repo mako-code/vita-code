@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Respecter la casse</string>
+    <string name="review_whole_word">Mots entiers</string>
+    <string name="review_regex">Expression régulière</string>
+    <string name="review_regex_literal">Motif non valide. Les résultats correspondent au texte littéral.</string>
+    <string name="review_search_too_long">Limitez la recherche à 256 caractères.</string>
+</resources>

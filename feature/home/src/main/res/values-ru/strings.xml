@@ -509,4 +509,13 @@
         <item quantity="many">%1$d нельзя удалить отсюда, они останутся.</item>
         <item quantity="other">%1$d нельзя удалить отсюда, они останутся.</item>
     </plurals>
+    <string name="home_bookmarks">Закладки</string>
+    <string name="home_bookmark_read">Прочитать сообщение целиком</string>
+    <string name="home_bookmark_collapse">Свернуть сообщение</string>
+    <string name="home_unmark">Удалить закладку</string>
+    <string name="home_bookmarks_search">Поиск по закладкам</string>
+    <string name="home_bookmarks_empty_title">Закладок пока нет</string>
+    <string name="home_bookmarks_empty">Добавьте запрос или ответ в закладки через меню сообщения. Текст сохранится на телефоне, и его можно будет читать без сети.</string>
+    <string name="home_bookmarks_none">Измените запрос или сбросьте фильтры.</string>
+    <string name="home_bookmark_message">Сохранённое сообщение</string>
 </resources>

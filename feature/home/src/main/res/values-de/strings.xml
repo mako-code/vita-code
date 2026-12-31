@@ -429,4 +429,13 @@
         <item quantity="one">%1$d lässt sich von hier nicht löschen und bleibt.</item>
         <item quantity="other">%1$d lassen sich von hier nicht löschen und bleiben.</item>
     </plurals>
+    <string name="home_bookmarks">Lesezeichen</string>
+    <string name="home_bookmark_read">Ganze Nachricht lesen</string>
+    <string name="home_bookmark_collapse">Nachricht einklappen</string>
+    <string name="home_unmark">Lesezeichen entfernen</string>
+    <string name="home_bookmarks_search">Lesezeichen durchsuchen</string>
+    <string name="home_bookmarks_empty_title">Noch keine Lesezeichen</string>
+    <string name="home_bookmarks_empty">Setze im Menü einer Anfrage oder Antwort ein Lesezeichen. Der Text wird zum Offline-Lesen auf diesem Gerät gespeichert.</string>
+    <string name="home_bookmarks_none">Versuche eine andere Suche oder setze die Filter zurück.</string>
+    <string name="home_bookmark_message">Gespeicherte Nachricht</string>
 </resources>

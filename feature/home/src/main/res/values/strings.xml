@@ -531,4 +531,13 @@
         <item quantity="one">%1$d can’t be deleted from here and stays.</item>
         <item quantity="other">%1$d can’t be deleted from here and stay.</item>
     </plurals>
+    <string name="home_bookmarks">Bookmarks</string>
+    <string name="home_bookmark_read">Read full message</string>
+    <string name="home_bookmark_collapse">Collapse message</string>
+    <string name="home_unmark">Remove bookmark</string>
+    <string name="home_bookmarks_search">Search bookmarks</string>
+    <string name="home_bookmarks_empty_title">No bookmarks yet</string>
+    <string name="home_bookmarks_empty">Bookmark a request or reply from its menu. This phone saves the text so you can read it offline.</string>
+    <string name="home_bookmarks_none">Try another search or clear the filters.</string>
+    <string name="home_bookmark_message">Saved message</string>
 </resources>

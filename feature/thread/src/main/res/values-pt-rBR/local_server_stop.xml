@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Parar %1$s?</string>
+    <string name="thread_local_stop_about">Isso encerra a tarefa que executa %1$s em %2$s. As outras páginas iniciadas pela mesma tarefa também serão encerradas.</string>
+    <string name="thread_local_changed">O servidor ou o acesso mudou. Confira as páginas em execução novamente.</string>
+    <string name="thread_local_shared">Este servidor compartilha um grupo de processos com outras tarefas. Pare-o pelo terminal.</string>
+    <string name="thread_local_stop_failed">Não foi possível confirmar a parada. Confira as páginas em execução novamente.</string>
+    <string name="thread_local_stopped">%1$s foi interrompido</string>
+</resources>

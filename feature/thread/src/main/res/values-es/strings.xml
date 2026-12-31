@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">Ningún equipo conectado</string>
     <string name="thread_workflow_runs_on_your_computers_show">Las ejecuciones de flujos de trabajo de tus equipos aparecen aquí.</string>
     <string name="thread_no_runs_yet">Aún no hay ejecuciones</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">Un flujo de trabajo une agentes, código, programaciones y preguntas para ti en una sola ejecución. Escribe uno en tu equipo, en Flujos de trabajo.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">Un flujo de trabajo une agentes, código, programaciones y preguntas para ti en una sola ejecución.</string>
     <string name="thread_running_2">En curso</string>
     <string name="thread_all">Todas</string>
     <string name="thread_is_offline_2">%1$s no tiene conexión.</string>

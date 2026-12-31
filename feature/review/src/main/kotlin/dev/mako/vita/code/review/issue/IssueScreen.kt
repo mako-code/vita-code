@@ -583,13 +583,7 @@ private fun IssueAssigneesSheet(acts: IssueActs, issue: IssueDetail, close: () -
     val scope = remember { IssueScope(acts.ref.projectId, acts.ref.tracker, acts.ref.host, acts.ref.scope) }
     val answer = rememberAnswer(acts.connection, "issues.candidates", remember { scope.json() }, IssueCandidates.serializer())
     var query by remember { mutableStateOf("") }
-    var found by remember { mutableStateOf<IssueCandidates?>(null) }
-    LaunchedEffect(query, answer.value?.assigneeSearch) {
-        found = null
-        if (answer.value?.assigneeSearch != true || query.isBlank()) return@LaunchedEffect
-        delay(250)
-        found = try { acts.connection?.ask("issues.candidates", scope.json(query.trim().take(320)), IssueCandidates.serializer()) } catch (error: CancellationException) { throw error } catch (_: Exception) { null }
-    }
+    val found = searchAssignees(acts.connection, scope, query, answer.value?.assigneeSearch == true)
     val people = (answer.value?.assignees.orEmpty() + found?.assignees.orEmpty()).distinctBy { it.id }
     // An issue names people by login, a change names them by the tracker's own id.
     fun idOf(actor: Actor) = people.find { it.login.equals(actor.login, true) }?.id ?: actor.login
@@ -605,4 +599,16 @@ private fun IssueAssigneesSheet(acts: IssueActs, issue: IssueDetail, close: () -
         enabled = acts.assigns && answer.value != null, waiting = answer.loading, note = null, empty = if (query.isBlank()) say(R.string.review_nobody_assignable) else say(R.string.review_nobody_named), error = answer.error,
         footnote = if (answer.value?.truncated == true && answer.value?.assigneeSearch != true) say(R.string.review_people_cut) else null, onRetry = answer::refresh, commit = commitOf(acts, key, "assignees", before, picked, close) { id -> (people + missing).find { it.id == id }?.let { it.name ?: it.login } ?: id },
     ) { picked = if (it.on) picked - it.key else picked + it.key }
+}
+
+@Composable
+internal fun searchAssignees(connection: EnvironmentConnection?, scope: IssueScope, query: String, enabled: Boolean): IssueCandidates? {
+    var found by remember { mutableStateOf<IssueCandidates?>(null) }
+    LaunchedEffect(connection, scope, query, enabled) {
+        found = null
+        if (!enabled || query.isBlank()) return@LaunchedEffect
+        delay(250)
+        found = try { connection?.ask("issues.candidates", scope.json(query.trim().take(320)), IssueCandidates.serializer()) } catch (error: CancellationException) { throw error } catch (_: Exception) { null }
+    }
+    return found
 }

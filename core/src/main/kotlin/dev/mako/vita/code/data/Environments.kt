@@ -60,9 +60,11 @@ class Environments(
     private val scope: CoroutineScope,
     connectConfig: ConnectConfig = ConnectConfig(),
     private val example: ExampleWorld? = null,
+    onThreadDeleted: (String, String) -> Unit = { _, _ -> },
 ) {
     val pictures by lazy { PictureIndex(context, examples = example != null) }
     private val cache = ShellCache(ShellCache.folder(context), scope) { id, thread ->
+        onThreadDeleted(id, thread)
         if (example == null) {
             ThreadCache.of(context).delete(id, thread)
             pictures.forget(ThreadKey(id, thread))

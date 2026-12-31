@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Distinguir mayúsculas</string>
+    <string name="review_whole_word">Palabras completas</string>
+    <string name="review_regex">Expresión regular</string>
+    <string name="review_regex_literal">Patrón no válido. Se muestran las coincidencias con el texto literal.</string>
+    <string name="review_search_too_long">Busca hasta 256 caracteres.</string>
+</resources>

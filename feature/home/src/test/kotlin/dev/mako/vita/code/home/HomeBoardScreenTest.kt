@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -56,7 +57,6 @@ import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.ago
-import dev.mako.vita.code.ui.menu.MenuHost
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.theme.Tint
@@ -113,7 +113,7 @@ class HomeBoardScreenTest {
     private lateinit var root: View
     private val folder = System.getenv("VITA_PICTURES")?.let(::File)
 
-    private fun frame(paced: Boolean = true) {
+    private fun frame() {
         val looper = shadowOf(Looper.getMainLooper())
         Snapshot.sendApplyNotifications()
         looper.idleFor(Duration.ofMillis(16))
@@ -121,8 +121,8 @@ class HomeBoardScreenTest {
         clock.sendFrame(time)
         looper.idle()
         (owner(root) as? RootForTest)?.measureAndLayoutForTest()
-        // The pacer lives by the real clock. Tiles are drawn away from the main thread, and the pictures show them.
-        if (paced || folder != null) Thread.sleep(16)
+        // Only screenshots need to wait for tiles drawn on a worker. The looper drives the pacer.
+        if (folder != null) Thread.sleep(16)
     }
 
     private fun owner(view: View): View? = if (view is RootForTest) view else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { owner(group.getChildAt(it)) } }
@@ -185,7 +185,6 @@ class HomeBoardScreenTest {
     private var dark by mutableStateOf(true)
     private var font by mutableStateOf(1f)
     private var scene by mutableStateOf(0)
-    private var whole by mutableStateOf(false)
     private var work by mutableStateOf(false)
 
     private val slots = HomeSlots(
@@ -202,7 +201,7 @@ class HomeBoardScreenTest {
         shown = next
         // A new page shows at once what it is given, so nothing waits for the pacer here.
         scene++
-        repeat(frames) { frame(paced = false) }
+        repeat(frames) { frame() }
     }
 
     @Test fun `large previews and a late plan keep the next card in place`() {
@@ -240,6 +239,14 @@ class HomeBoardScreenTest {
         }
     }
 
+    @Test fun `Home explains what to do once it has read an empty list of computers`() {
+        HomeStage { HomePane(it) }.use { stage ->
+            stage.until("the empty Home page") { stage.sees("No computer yet") }
+            stage.rest(400)
+            stage.shot("home-new")
+        }
+    }
+
     @Test fun `a finished thread says so, then goes to its new place as one card`() {
         // Such as "+de-w320dp-h640dp", to look at another language on a smaller phone.
         val other = System.getenv("VITA_LOCALE")?.also { RuntimeEnvironment.setQualifiers(it) }
@@ -251,6 +258,12 @@ class HomeBoardScreenTest {
         val graph = Graph(controller.get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
         val recomposer = Recomposer(Dispatchers.Main + clock)
         val frames = CoroutineScope(Dispatchers.Main + clock)
+        fun finish() {
+            recomposer.cancel()
+            frames.cancel()
+            graph.scope.cancel()
+            controller.pause().stop().destroy()
+        }
         frames.launch { recomposer.runRecomposeAndApplyChanges() }
         val page = ComposeView(controller.get())
         page.setParentCompositionContext(recomposer)
@@ -272,7 +285,7 @@ class HomeBoardScreenTest {
                                 val at = place(index, 3)
                                 Box(Modifier.onCard(at)) { ThreadBeat(card.row, Word(words), Modifier.cardEnds(at), fine = true, steps = plan) { Helpers(card.row) } }
                             }
-                        } else if (whole) MenuHost { HomePane(PaddingValues(bottom = 96.dp)) } else key(scene) {
+                        } else key(scene) {
                             val parts = remember {
                                 val store = HomeStore.of(graph)
                                 val ui = HomeUi()
@@ -309,10 +322,10 @@ class HomeBoardScreenTest {
         save("home-calm", draw())
         dark = true
         work = true
-        repeat(40) { frame(paced = false) }
+        repeat(40) { frame() }
         save("home-progress", draw())
         work = false
-        if (other != null) return
+        if (other != null) return finish()
 
         // A preview may be much longer when Home resumes. Its neighbours must stay put.
         val preview = "Checking a very long list of checkout screens and comparing the results on two phones"
@@ -331,11 +344,13 @@ class HomeBoardScreenTest {
         shown = state(two, ended, done, old, settled = 48)
         val names = listOf(one.row.title, two.row.title, done.row.title, old.row.title)
         val path = mutableListOf<Map<String, Float>>()
+        val times = mutableListOf<Long>()
         val strip = mutableListOf<Bitmap>()
         var said = -1
         repeat(130) {
             frame()
             val here = lines()
+            times += SystemClock.uptimeMillis()
             path += here
             if (said < 0 && "Done" in here) said = it
             val moved = abs(here.getValue(names[0]) - before.getValue(names[0]))
@@ -363,7 +378,9 @@ class HomeBoardScreenTest {
         val left = travel.indexOfFirst { abs(it) > 1f }
         println("said Done at frame $said, left at $left, arrived at ${travel.indexOfFirst { abs(it - travel.last()) < 1f && abs(it) > 1f }}, way ${travel.last()} px")
         assertTrue("it says Done first", said in 0..12)
-        assertTrue("it stays long enough to be read: $left", left - said > 35)
+        assertTrue("the card leaves after saying Done", left > said)
+        val held = times[left] - times[said]
+        assertTrue("expected a 950 ms hold, got $held ms from frame $said to $left", held in 900L..1_100L)
         val steps = travel.drop(left).zipWithNext { a, b -> b - a }
         assertTrue("it goes down past the other agent", travel.last() > 100f && path.last().getValue(names[0]) > path.last().getValue(names[1]))
         assertTrue("never back by more than the spring gives: ${steps.min()}", steps.min() > -4f)
@@ -399,15 +416,7 @@ class HomeBoardScreenTest {
         println("300 threads: sorted in ${"%.2f".format(sorting[50])} ms, a frame with news ${"%.2f".format(turns[75])} ms, slowest of 20 ${"%.2f".format(turns[142])} ms, cards of others composed again $answers")
         assertEquals("news of one agent leaves the questions alone", 0, answers)
 
-        // The whole pane, wired to a store that knows no computer yet.
-        whole = true
-        scene++
-        repeat(60) { frame() }
-        assertTrue("it says what to do: ${lines().keys}", "No computer yet" in lines())
-        save("home-new", draw())
-        recomposer.cancel()
-        frames.cancel()
-        controller.pause().stop().destroy()
+        finish()
     }
 
     private fun sheet(name: String, strip: List<Bitmap>) {

@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">Kein Computer verbunden</string>
     <string name="thread_workflow_runs_on_your_computers_show">Workflow-Ausführungen auf deinen Computern erscheinen hier.</string>
     <string name="thread_no_runs_yet">Noch keine Ausführungen</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">Ein Workflow verbindet Agenten, Code, Zeitpläne und Fragen an dich zu einer Ausführung. Schreib einen auf deinem Computer unter „Workflows“.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">Ein Workflow verbindet Agenten, Code, Zeitpläne und Fragen an dich zu einer Ausführung.</string>
     <string name="thread_running_2">Läuft</string>
     <string name="thread_all">Alle</string>
     <string name="thread_is_offline_2">%1$s ist offline.</string>

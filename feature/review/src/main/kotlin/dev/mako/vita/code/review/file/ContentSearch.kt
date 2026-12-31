@@ -1,5 +1,6 @@
 package dev.mako.vita.code.review.file
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -30,6 +33,7 @@ import dev.mako.vita.code.review.placeOf
 import dev.mako.vita.code.review.rememberSpot
 import dev.mako.vita.code.review.say
 import dev.mako.vita.code.review.spot
+import dev.mako.vita.code.ui.Chip
 import dev.mako.vita.code.ui.Icon
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.edgeFade
@@ -39,6 +43,18 @@ import dev.mako.vita.code.ui.touchRow
 import dev.mako.vita.protocol.review.ContentMatch
 import dev.mako.vita.protocol.review.ContentMatches
 import dev.mako.vita.protocol.review.excerpt
+
+@Composable
+internal fun SearchOptions(options: ContentOptions, change: (ContentOptions) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        @Composable fun option(label: Int, on: Boolean, toggle: () -> Unit) {
+            Chip(say(label), Modifier.semantics { selected = on }, selected = on, onClick = toggle)
+        }
+        option(R.string.review_case_sensitive, options.caseSensitive) { change(options.copy(caseSensitive = !options.caseSensitive)) }
+        option(R.string.review_whole_word, options.wholeWord) { change(options.copy(wholeWord = !options.wholeWord)) }
+        option(R.string.review_regex, options.useRegex) { change(options.copy(useRegex = !options.useRegex)) }
+    }
+}
 
 /** The lines that have the words, under the name of the file they stand in. A touch opens the file at that line. */
 @Composable

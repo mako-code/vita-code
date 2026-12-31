@@ -229,7 +229,7 @@ internal fun ThreadBeat(
 }
 
 /** [text] with the words of a search in [ink]. */
-private fun found(text: String, sought: String, ink: Color): AnnotatedString = buildAnnotatedString {
+internal fun found(text: String, sought: String, ink: Color): AnnotatedString = buildAnnotatedString {
     append(text)
     markedRanges(sought, text).forEach { addStyle(SpanStyle(color = ink), it.first, (it.last + 1).coerceAtMost(text.length)) }
 }

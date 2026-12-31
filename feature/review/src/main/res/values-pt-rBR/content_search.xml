@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Diferenciar maiúsculas</string>
+    <string name="review_whole_word">Palavras inteiras</string>
+    <string name="review_regex">Expressão regular</string>
+    <string name="review_regex_literal">Padrão inválido. Exibindo correspondências com o texto literal.</string>
+    <string name="review_search_too_long">Pesquise até 256 caracteres.</string>
+</resources>

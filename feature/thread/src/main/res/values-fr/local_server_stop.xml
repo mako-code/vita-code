@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Arrêter %1$s ?</string>
+    <string name="thread_local_stop_about">La tâche qui exécute %1$s sur %2$s s’arrêtera, ainsi que les autres pages qu’elle a démarrées.</string>
+    <string name="thread_local_changed">Le serveur ou votre accès a changé. Vérifiez à nouveau les pages en cours.</string>
+    <string name="thread_local_shared">Ce serveur partage un groupe de processus avec d’autres tâches. Arrêtez-le depuis son terminal.</string>
+    <string name="thread_local_stop_failed">Impossible de confirmer l’arrêt. Vérifiez à nouveau les pages en cours.</string>
+    <string name="thread_local_stopped">Arrêt de %1$s effectué</string>
+</resources>

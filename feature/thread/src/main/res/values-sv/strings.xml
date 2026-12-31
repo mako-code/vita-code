@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">Ingen dator ansluten</string>
     <string name="thread_workflow_runs_on_your_computers_show">Arbetsflödeskörningar på dina datorer visas här.</string>
     <string name="thread_no_runs_yet">Inga körningar än</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">Ett arbetsflöde knyter ihop agenter, kod, scheman och frågor till dig i en körning. Skriv ett på datorn, under Arbetsflöden.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">Ett arbetsflöde knyter ihop agenter, kod, scheman och frågor till dig i en körning.</string>
     <string name="thread_running_2">Körs</string>
     <string name="thread_all">Alla</string>
     <string name="thread_is_offline_2">%1$s är offline.</string>

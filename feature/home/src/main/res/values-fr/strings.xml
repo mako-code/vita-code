@@ -469,4 +469,13 @@
         <item quantity="many">%1$d ne peuvent pas être supprimés d’ici et restent.</item>
         <item quantity="other">%1$d ne peuvent pas être supprimés d’ici et restent.</item>
     </plurals>
+    <string name="home_bookmarks">Signets</string>
+    <string name="home_bookmark_read">Lire le message en entier</string>
+    <string name="home_bookmark_collapse">Réduire le message</string>
+    <string name="home_unmark">Supprimer le signet</string>
+    <string name="home_bookmarks_search">Rechercher dans les signets</string>
+    <string name="home_bookmarks_empty_title">Aucun signet</string>
+    <string name="home_bookmarks_empty">Ajoutez une demande ou une réponse aux signets depuis son menu. Le texte sera enregistré sur ce téléphone pour la lecture hors ligne.</string>
+    <string name="home_bookmarks_none">Essayez une autre recherche ou effacez les filtres.</string>
+    <string name="home_bookmark_message">Message enregistré</string>
 </resources>

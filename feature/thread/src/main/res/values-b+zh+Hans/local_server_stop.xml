@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">停止 %1$s？</string>
+    <string name="thread_local_stop_about">这会停止 %2$s 上运行 %1$s 的任务。该任务启动的其他页面也会停止。</string>
+    <string name="thread_local_changed">服务器或访问权限已变更。请重新检查正在运行的页面。</string>
+    <string name="thread_local_shared">此服务器与其他任务共用进程组。请在其终端中停止。</string>
+    <string name="thread_local_stop_failed">无法确认是否已停止。请重新检查正在运行的页面。</string>
+    <string name="thread_local_stopped">已停止 %1$s</string>
+</resources>

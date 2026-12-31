@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">Новый issue</string>
+    <string name="review_resume_issue">Продолжить черновик issue</string>
+    <string name="review_create_issue">Создать issue</string>
+    <string name="review_issue_template">Шаблон</string>
+    <string name="review_choose_template">Выбрать шаблон</string>
+    <string name="review_blank_issue">Пустой issue</string>
+    <string name="review_issue_template_required">Выберите шаблон для создания issue.</string>
+    <string name="review_issue_no_template">Для этого проекта нужен шаблон. В Vita Code нет доступных шаблонов.</string>
+    <string name="review_replace_issue_draft">Заменить черновик?</string>
+    <string name="review_issue_replaced">Новый шаблон заменит текст, метки и исполнителей.</string>
+    <string name="review_replace_issue">Заменить черновик</string>
+    <string name="review_delete_draft">Удалить черновик</string>
+    <string name="review_delete_issue_draft">Удалить этот черновик issue?</string>
+    <string name="review_issue_check">Возможно, issue уже создан. Проверьте список перед повторной попыткой.</string>
+    <string name="review_issue_checked">Список проверен</string>
+    <string name="review_issue_draft_locked">Сейчас Vita Code не может прочитать черновики issue. Они остаются на этом телефоне.</string>
+</resources>

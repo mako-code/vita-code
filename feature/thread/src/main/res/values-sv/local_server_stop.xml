@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">Stoppa %1$s?</string>
+    <string name="thread_local_stop_about">Detta stoppar jobbet som kör %1$s på %2$s. Andra sidor som samma jobb har startat stoppas också.</string>
+    <string name="thread_local_changed">Servern eller din åtkomst har ändrats. Kontrollera aktiva sidor igen.</string>
+    <string name="thread_local_shared">Servern delar processgrupp med annat arbete. Stoppa den från terminalen.</string>
+    <string name="thread_local_stop_failed">Det gick inte att bekräfta stoppet. Kontrollera aktiva sidor igen.</string>
+    <string name="thread_local_stopped">%1$s har stoppats</string>
+</resources>

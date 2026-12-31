@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">接続中のコンピューターはありません</string>
     <string name="thread_workflow_runs_on_your_computers_show">コンピューター上のワークフローの実行がここに表示されます。</string>
     <string name="thread_no_runs_yet">実行はまだありません</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">ワークフローは、エージェント、コード、スケジュール、あなたへの質問を 1 つの実行にまとめます。コンピューターの「ワークフロー」で作成してください。</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">ワークフローは、エージェント、コード、スケジュール、あなたへの質問を 1 つの実行にまとめます。</string>
     <string name="thread_running_2">実行中</string>
     <string name="thread_all">すべて</string>
     <string name="thread_is_offline_2">%1$s はオフラインです。</string>

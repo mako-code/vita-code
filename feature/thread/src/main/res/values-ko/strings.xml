@@ -512,7 +512,7 @@
     <string name="thread_no_computer_connected">연결된 컴퓨터 없음</string>
     <string name="thread_workflow_runs_on_your_computers_show">내 컴퓨터의 워크플로 실행이 여기에 표시됩니다.</string>
     <string name="thread_no_runs_yet">아직 실행 없음</string>
-    <string name="thread_a_workflow_ties_agents_code_schedules">워크플로는 에이전트, 코드, 일정, 나에게 하는 질문을 하나의 실행으로 묶습니다. 컴퓨터의 워크플로에서 작성하세요.</string>
+    <string name="thread_a_workflow_ties_agents_code_schedules">워크플로는 에이전트, 코드, 일정, 나에게 하는 질문을 하나의 실행으로 묶습니다.</string>
     <string name="thread_running_2">실행 중</string>
     <string name="thread_all">전체</string>
     <string name="thread_is_offline_2">%1$s이(가) 오프라인 상태입니다.</string>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Arquivos de workflows</string>
+    <string name="thread_workflow_new">Novo workflow</string>
+    <string name="thread_workflow_name">Nome do arquivo</string>
+    <string name="thread_workflow_source">Código do workflow</string>
+    <string name="thread_workflow_cannot_read">Este telefone precisa de permissão para ler arquivos em %1$s.</string>
+    <string name="thread_workflow_read_only">Você pode ler estes arquivos. Para salvar, é preciso ter permissão para executar comandos no terminal.</string>
+    <string name="thread_workflow_single">Este computador usa um único arquivo. Adicione os novos workflows a ele.</string>
+    <string name="thread_workflow_unavailable">Não foi possível abrir os arquivos de workflows. Verifique a conexão e a versão do T3 Code.</string>
+    <string name="thread_workflow_bad_name">Use um nome como review.ts. Comece com uma letra, número ou sublinhado. Use apenas A–Z, a–z, 0–9, pontos, hifens e sublinhados. Termine com .ts, .mts, .js ou .mjs.</string>
+    <string name="thread_workflow_empty">Insira o código do workflow.</string>
+    <string name="thread_workflow_taken">Este arquivo já existe. Escolha outro nome.</string>
+    <string name="thread_workflow_moved">A pasta de workflows mudou. Copie suas edições antes de abri-la novamente.</string>
+    <string name="thread_workflow_conflict">O arquivo foi alterado ou removido no computador. Suas edições ainda estão aqui.</string>
+    <string name="thread_workflow_compare">Comparar com o computador</string>
+    <string name="thread_workflow_replace">Manter minhas edições sobre esta versão</string>
+    <string name="thread_workflow_copy">Salvar uma cópia</string>
+    <string name="thread_workflow_discard_title">Descartar alterações?</string>
+    <string name="thread_workflow_discard_detail">Suas alterações neste workflow serão perdidas.</string>
+    <string name="thread_workflow_discard">Descartar</string>
+    <string name="thread_workflow_inactive">Salvo, mas o computador não conseguiu carregar esta versão.</string>
+    <string name="thread_workflow_refused">O computador não salvou este arquivo.</string>
+    <string name="thread_workflow_uncertain">Não foi possível confirmar se o arquivo foi salvo. Tente novamente para verificar o arquivo antes de salvar.</string>
+    <string name="thread_workflow_effect">%1$s executa o código de nível superior do arquivo para verificá-lo. Salvar ativa os horários e outros gatilhos. Salve apenas códigos em que você confia.</string>
+</resources>

@@ -389,4 +389,13 @@
     <plurals name="home_delete_stay">
         <item quantity="other">%1$d개는 여기서 삭제할 수 없어 남습니다.</item>
     </plurals>
+    <string name="home_bookmarks">북마크</string>
+    <string name="home_bookmark_read">메시지 전체 읽기</string>
+    <string name="home_bookmark_collapse">메시지 접기</string>
+    <string name="home_unmark">북마크 삭제</string>
+    <string name="home_bookmarks_search">북마크 검색</string>
+    <string name="home_bookmarks_empty_title">아직 북마크가 없습니다</string>
+    <string name="home_bookmarks_empty">요청이나 답변의 메뉴에서 북마크를 추가하세요. 이 휴대전화에 본문이 저장되어 오프라인에서도 읽을 수 있습니다.</string>
+    <string name="home_bookmarks_none">다른 검색어를 입력하거나 필터를 지워 보세요.</string>
+    <string name="home_bookmark_message">저장된 메시지</string>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_case_sensitive">Groß- und Kleinschreibung</string>
+    <string name="review_whole_word">Ganze Wörter</string>
+    <string name="review_regex">Regulärer Ausdruck</string>
+    <string name="review_regex_literal">Ungültiges Muster. Treffer für den wörtlichen Text werden angezeigt.</string>
+    <string name="review_search_too_long">Suche nach höchstens 256 Zeichen.</string>
+</resources>

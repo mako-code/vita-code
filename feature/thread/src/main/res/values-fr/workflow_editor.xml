@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Fichiers des workflows</string>
+    <string name="thread_workflow_new">Nouveau workflow</string>
+    <string name="thread_workflow_name">Nom du fichier</string>
+    <string name="thread_workflow_source">Code du workflow</string>
+    <string name="thread_workflow_cannot_read">Ce téléphone doit avoir l’autorisation de lire les fichiers sur %1$s.</string>
+    <string name="thread_workflow_read_only">Vous pouvez lire ces fichiers. Pour les enregistrer, vous devez pouvoir exécuter des commandes dans le terminal.</string>
+    <string name="thread_workflow_single">Cet ordinateur utilise un seul fichier. Ajoutez-y les nouveaux workflows.</string>
+    <string name="thread_workflow_unavailable">Impossible d’ouvrir les fichiers des workflows. Vérifiez la connexion et la version de T3 Code.</string>
+    <string name="thread_workflow_bad_name">Choisissez un nom comme review.ts. Commencez par une lettre, un chiffre ou un tiret bas. Utilisez uniquement A–Z, a–z, 0–9, des points, des tirets et des tirets bas. Terminez par .ts, .mts, .js ou .mjs.</string>
+    <string name="thread_workflow_empty">Saisissez le code du workflow.</string>
+    <string name="thread_workflow_taken">Ce fichier existe déjà. Choisissez un autre nom.</string>
+    <string name="thread_workflow_moved">Le dossier des workflows a changé. Copiez vos modifications avant de le rouvrir.</string>
+    <string name="thread_workflow_conflict">Le fichier a été modifié ou supprimé sur l’ordinateur. Vos modifications sont toujours ici.</string>
+    <string name="thread_workflow_compare">Comparer avec l’ordinateur</string>
+    <string name="thread_workflow_replace">Garder mes modifications sur cette version</string>
+    <string name="thread_workflow_copy">Enregistrer une copie</string>
+    <string name="thread_workflow_discard_title">Abandonner les modifications ?</string>
+    <string name="thread_workflow_discard_detail">Vos modifications de ce workflow seront perdues.</string>
+    <string name="thread_workflow_discard">Abandonner</string>
+    <string name="thread_workflow_inactive">Enregistré, mais l’ordinateur n’a pas pu charger cette version.</string>
+    <string name="thread_workflow_refused">L’ordinateur n’a pas enregistré ce fichier.</string>
+    <string name="thread_workflow_uncertain">Enregistrement non confirmé. Réessayez pour vérifier le fichier avant de l’enregistrer.</string>
+    <string name="thread_workflow_effect">%1$s exécute le code de premier niveau du fichier pour le vérifier. L’enregistrement active les horaires et les autres déclencheurs. N’enregistrez que du code de confiance.</string>
+</resources>

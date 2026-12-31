@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">新建 issue</string>
+    <string name="review_resume_issue">继续编辑 issue 草稿</string>
+    <string name="review_create_issue">创建 issue</string>
+    <string name="review_issue_template">模板</string>
+    <string name="review_choose_template">选择模板</string>
+    <string name="review_blank_issue">空白 issue</string>
+    <string name="review_issue_template_required">请选择模板以创建此 issue。</string>
+    <string name="review_issue_no_template">此项目要求使用模板，但 Vita Code 中没有可用的模板。</string>
+    <string name="review_replace_issue_draft">替换这份草稿？</string>
+    <string name="review_issue_replaced">新模板将替换你的文字、标签和负责人。</string>
+    <string name="review_replace_issue">替换草稿</string>
+    <string name="review_delete_draft">删除草稿</string>
+    <string name="review_delete_issue_draft">删除这份 issue 草稿？</string>
+    <string name="review_issue_check">此 issue 可能已经创建。请先查看 issue 列表，再决定是否重试。</string>
+    <string name="review_issue_checked">我已查看列表</string>
+    <string name="review_issue_draft_locked">Vita Code 暂时无法读取 issue 草稿。草稿仍保存在这台手机上。</string>
+</resources>

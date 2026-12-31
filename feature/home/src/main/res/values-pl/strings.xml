@@ -509,4 +509,13 @@
         <item quantity="many">%1$d nie można stąd usunąć i zostaje.</item>
         <item quantity="other">%1$d nie można stąd usunąć i zostaje.</item>
     </plurals>
+    <string name="home_bookmarks">Zakładki</string>
+    <string name="home_bookmark_read">Przeczytaj całą wiadomość</string>
+    <string name="home_bookmark_collapse">Zwiń wiadomość</string>
+    <string name="home_unmark">Usuń zakładkę</string>
+    <string name="home_bookmarks_search">Szukaj w zakładkach</string>
+    <string name="home_bookmarks_empty_title">Nie ma jeszcze zakładek</string>
+    <string name="home_bookmarks_empty">Dodaj prośbę lub odpowiedź do zakładek za pomocą jej menu. Tekst zostanie zapisany na tym telefonie do czytania offline.</string>
+    <string name="home_bookmarks_none">Wyszukaj coś innego lub wyczyść filtry.</string>
+    <string name="home_bookmark_message">Zapisana wiadomość</string>
 </resources>

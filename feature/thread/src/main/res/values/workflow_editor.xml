@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">Workflow files</string>
+    <string name="thread_workflow_new">New workflow</string>
+    <string name="thread_workflow_name">File name</string>
+    <string name="thread_workflow_source">Workflow code</string>
+    <string name="thread_workflow_cannot_read">This phone needs permission to read files on %1$s.</string>
+    <string name="thread_workflow_read_only">You can read these files. Saving requires permission to run terminal commands.</string>
+    <string name="thread_workflow_single">This computer uses one file. Add new workflows to that file.</string>
+    <string name="thread_workflow_unavailable">Couldn’t open the workflow files. Check the connection and the version of T3 Code.</string>
+    <string name="thread_workflow_bad_name">Use a name like review.ts. Start with a letter, digit or underscore. Use only A–Z, a–z, 0–9, dots, dashes and underscores. End with .ts, .mts, .js or .mjs.</string>
+    <string name="thread_workflow_empty">Enter the workflow code.</string>
+    <string name="thread_workflow_taken">This file already exists. Choose another name.</string>
+    <string name="thread_workflow_moved">The workflow folder changed. Copy your edits before reopening it.</string>
+    <string name="thread_workflow_conflict">The file changed or was removed on the computer. Your edits are still here.</string>
+    <string name="thread_workflow_compare">Compare with the computer</string>
+    <string name="thread_workflow_replace">Keep my edits over this version</string>
+    <string name="thread_workflow_copy">Save a copy</string>
+    <string name="thread_workflow_discard_title">Discard your changes?</string>
+    <string name="thread_workflow_discard_detail">Your edits to this workflow will be lost.</string>
+    <string name="thread_workflow_discard">Discard</string>
+    <string name="thread_workflow_inactive">Saved, but the computer couldn’t load this version.</string>
+    <string name="thread_workflow_refused">The computer didn’t save this file.</string>
+    <string name="thread_workflow_uncertain">Couldn’t confirm the save. Try again to check the file before saving.</string>
+    <string name="thread_workflow_effect">%1$s runs the file’s top-level code to check it. Saving activates its schedules and other triggers. Only save code you trust.</string>
+</resources>

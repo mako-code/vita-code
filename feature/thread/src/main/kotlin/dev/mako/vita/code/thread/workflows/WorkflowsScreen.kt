@@ -33,6 +33,7 @@ import dev.mako.vita.code.data.pref
 import dev.mako.vita.code.ui.Chip
 import dev.mako.vita.code.ui.Empty
 import dev.mako.vita.code.ui.Icon
+import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
@@ -135,7 +136,10 @@ fun WorkflowsScreen(environmentId: String?) {
         else -> many(R.plurals.thread_runs_need_you, waiting)
     }
 
-    Page(title, navigator::back) {
+    fun files() = navigator.workflowFiles(connections.orEmpty())
+    Page(title, navigator::back, actions = {
+        if (!connections.isNullOrEmpty()) IconButton(Icons.Code, say(R.string.thread_workflow_files)) { files() }
+    }) {
         if (connections != null && connections.isEmpty()) {
             item { Empty(say(R.string.thread_no_computer_connected), say(R.string.thread_workflow_runs_on_your_computers_show), action = say(R.string.thread_add_a_computer)) { navigator.open(Route.Pair()) } }
             return@Page
@@ -149,7 +153,10 @@ fun WorkflowsScreen(environmentId: String?) {
         if (withRuns.isEmpty()) {
             item(key = "none") {
                 if (places == null || places.orEmpty().any { !it.settled }) Waiting { ListSkeleton() }
-                else if (places.orEmpty().any { it.snapshot != null }) Empty(say(R.string.thread_no_runs_yet), say(R.string.thread_a_workflow_ties_agents_code_schedules))
+                else if (places.orEmpty().any { it.snapshot != null }) Empty(
+                    say(R.string.thread_no_runs_yet), say(R.string.thread_a_workflow_ties_agents_code_schedules),
+                    action = say(R.string.thread_workflow_files),
+                ) { files() }
             }
             for (place in places.orEmpty()) shown(place)
             return@Page

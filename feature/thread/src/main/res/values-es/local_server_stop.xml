@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_local_stop">¿Detener %1$s?</string>
+    <string name="thread_local_stop_about">Se detendrá la tarea que ejecuta %1$s en %2$s y las demás páginas iniciadas por esa tarea.</string>
+    <string name="thread_local_changed">El servidor o tu acceso ha cambiado. Vuelve a consultar las páginas en ejecución.</string>
+    <string name="thread_local_shared">Este servidor comparte un grupo de procesos con otras tareas. Detenlo desde su terminal.</string>
+    <string name="thread_local_stop_failed">No se pudo confirmar la detención. Vuelve a consultar las páginas en ejecución.</string>
+    <string name="thread_local_stopped">Se ha detenido %1$s</string>
+</resources>

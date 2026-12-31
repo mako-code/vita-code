@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">Neues Issue</string>
+    <string name="review_resume_issue">Issue-Entwurf fortsetzen</string>
+    <string name="review_create_issue">Issue erstellen</string>
+    <string name="review_issue_template">Vorlage</string>
+    <string name="review_choose_template">Vorlage auswählen</string>
+    <string name="review_blank_issue">Leeres Issue</string>
+    <string name="review_issue_template_required">Wähle eine Vorlage, um dieses Issue zu erstellen.</string>
+    <string name="review_issue_no_template">Dieses Projekt erfordert eine Vorlage. In Vita Code ist keine verfügbar.</string>
+    <string name="review_replace_issue_draft">Diesen Entwurf ersetzen?</string>
+    <string name="review_issue_replaced">Die neue Vorlage ersetzt deinen Text, die Labels und die Zuständigen.</string>
+    <string name="review_replace_issue">Entwurf ersetzen</string>
+    <string name="review_delete_draft">Entwurf löschen</string>
+    <string name="review_delete_issue_draft">Diesen Issue-Entwurf löschen?</string>
+    <string name="review_issue_check">Das Issue wurde möglicherweise erstellt. Prüfe die Liste vor einem neuen Versuch.</string>
+    <string name="review_issue_checked">Ich habe die Liste geprüft</string>
+    <string name="review_issue_draft_locked">Vita Code kann Issue-Entwürfe gerade nicht lesen. Sie bleiben auf diesem Smartphone.</string>
+</resources>

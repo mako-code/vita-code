@@ -24,6 +24,17 @@ class LocalServersTest {
 
     @Test fun whatThisChatHasStartedComesFirst() = assertEquals(listOf(5173, 8080, 9229), found.nearest("t").map { it.port })
 
+    @Test fun onlyChatOwnedServersWithMatchingPortsAndRealProcessIdsCanStop() {
+        fun pid(details: String) = localServers(WireJson.parseToJsonElement("""{"servers":[{"url":"http://localhost:3000/", $details}]}""")).single().stopPid
+        assertEquals(123, pid(""""port":3000,"pid":123,"terminal":{"threadId":"t","terminalId":"one"}"""))
+        assertEquals(456, pid(""""port":3000,"pid":456,"agent":{"threadId":"t"}"""))
+        assertNull(pid(""""port":3000,"pid":123"""))
+        assertNull(pid(""""port":3001,"pid":123,"agent":{"threadId":"t"}"""))
+        for (invalid in listOf("0", "-1", "null", "2147483648")) {
+            assertNull(pid(""""port":3000,"pid":$invalid,"agent":{"threadId":"t"}"""))
+        }
+    }
+
     @Test fun aScriptGetsItsOwnPageOnceItsPortAnswers() {
         assertEquals("http://localhost:8080/admin", found.pageOf("t", "one", "http://localhost:8080/admin"))
         // Nothing listens there yet. What the terminal itself has started is still a page to offer.

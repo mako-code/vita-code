@@ -1,0 +1,18 @@
+<resources>
+    <string name="review_new_issue">New issue</string>
+    <string name="review_resume_issue">Resume issue draft</string>
+    <string name="review_create_issue">Create issue</string>
+    <string name="review_issue_template">Template</string>
+    <string name="review_choose_template">Choose a template</string>
+    <string name="review_blank_issue">Blank issue</string>
+    <string name="review_issue_template_required">Choose a template to create this issue.</string>
+    <string name="review_issue_no_template">This project requires a template. None is available in Vita Code.</string>
+    <string name="review_replace_issue_draft">Replace this draft?</string>
+    <string name="review_issue_replaced">The new template will replace your text, labels and assignees.</string>
+    <string name="review_replace_issue">Replace draft</string>
+    <string name="review_delete_draft">Delete draft</string>
+    <string name="review_delete_issue_draft">Delete this issue draft?</string>
+    <string name="review_issue_check">The tracker may have created this issue. Check the issue list before trying again.</string>
+    <string name="review_issue_checked">I checked the list</string>
+    <string name="review_issue_draft_locked">Vita Code can’t read issue drafts right now. Your drafts are still on this phone.</string>
+</resources>

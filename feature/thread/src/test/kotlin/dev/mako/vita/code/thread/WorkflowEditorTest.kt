@@ -1,0 +1,102 @@
+package dev.mako.vita.code.thread
+
+import android.app.Application
+import dev.mako.vita.protocol.Scope
+import dev.mako.vita.protocol.str
+import dev.mako.vita.protocol.workflowExample
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class WorkflowEditorTest {
+    @Test fun `the editor checks access and disk before saving and keeps rejected code`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val machine = stage.host.connection
+            val line = PlayedLine(machine)
+            val read = "workflows.getDefinition"
+            val save = "workflows.saveDefinition"
+            val folder = json("""{"directory":"/workflows","single":false,"files":[{"name":"demo.ts","source":"before","workflows":["demo@1"]}]}""")
+            fun answer(at: Int) {
+                assertTrue("read $at", stage.waitFor { line.asked(read).size == at })
+                line.answer(line.asked(read).last(), folder)
+                stage.turn(450)
+            }
+            val all = Scope.entries.mapTo(HashSet()) { it.wire }
+            stage.permissions(all - Scope.TerminalOperate.wire)
+            stage.workflowFiles(listOf(machine))
+            answer(1)
+            assertTrue(stage.sees("demo.ts"))
+            assertFalse(say(R.string.thread_workflow_new) in stage.words())
+            stage.permissions(all)
+            assertTrue(stage.sees(say(R.string.thread_workflow_new)))
+            stage.tap(say(R.string.thread_workflow_new))
+            assertTrue(stage.sees(say(R.string.thread_workflow_source)))
+            stage.shot("workflow-editor")
+            val confirm = say(R.string.thread_save_2, "workflow.ts")
+            val action = say(R.string.thread_save)
+            stage.tap(action)
+            assertTrue(stage.sees(confirm))
+            assertTrue(line.asked(save).isEmpty())
+            stage.tap(action, pane = confirm)
+            answer(2)
+            assertTrue(stage.waitFor { line.asked(save).size == 1 })
+            val sent = line.asked(save).single()
+            assertEquals("workflow.ts", sent.payload["name"].str())
+            assertEquals(workflowExample("workflow.ts"), sent.payload["source"].str())
+            line.answer(sent, json("""{"changed":false,"problems":[{"line":4,"message":"Invalid definition"}]}"""))
+            assertTrue(stage.sees { "Invalid definition" in it && "4" in it })
+            stage.tap(action)
+            stage.permissions(all - Scope.TerminalOperate.wire)
+            stage.turn(150)
+            stage.tap(action, pane = confirm)
+            assertEquals(2, line.asked(read).size)
+            assertEquals("write access revoked during confirmation", 1, line.asked(save).size)
+            assertTrue(stage.sees(say(R.string.thread_workflow_read_only)))
+            stage.tap(say(R.string.thread_cancel))
+            assertTrue(stage.sees(say(R.string.thread_workflow_discard_title)))
+            stage.tap(say(R.string.thread_workflow_discard))
+            assertTrue(stage.sees(say(R.string.thread_workflow_files)))
+            answer(3)
+            stage.permissions(all)
+            stage.turn(150)
+            stage.tap("demo.ts")
+            stage.tap(say(R.string.thread_workflow_source))
+            val edited = workflowExample("demo.ts")
+            stage.typeInFocusedField(edited)
+            stage.turn(180)
+            stage.tap(action)
+            val update = say(R.string.thread_save_2, "demo.ts")
+            stage.tap(action, pane = update)
+            assertTrue(stage.waitFor { line.asked(read).size == 4 })
+            val changed = json("""{"directory":"/workflows","single":false,"files":[{"name":"demo.ts","source":"after"}]}""")
+            line.answer(line.asked(read).last(), changed)
+            assertTrue(stage.sees(say(R.string.thread_workflow_conflict)))
+            assertEquals(1, line.asked(save).size)
+            stage.tap(say(R.string.thread_workflow_compare))
+            assertTrue(stage.sees("after"))
+            stage.tap(say(R.string.thread_workflow_replace))
+            stage.tap(action)
+            stage.tap(action, pane = update)
+            assertTrue(stage.waitFor { line.asked(read).size == 5 })
+            line.answer(line.asked(read).last(), changed)
+            assertTrue(stage.waitFor { line.asked(save).size == 2 })
+            val write = line.asked(save).last()
+            assertEquals("demo.ts", write.payload["name"].str())
+            assertEquals(edited, write.payload["source"].str())
+            line.answer(write, json("""{"changed":true,"problems":[]}"""))
+            assertTrue(stage.waitFor { say(R.string.thread_saved_2, "demo.ts") in stage.toasts })
+        } finally {
+            stage.end()
+        }
+    }
+}

@@ -1,0 +1,25 @@
+<resources>
+    <string name="thread_workflow_files">工作流文件</string>
+    <string name="thread_workflow_new">新建工作流</string>
+    <string name="thread_workflow_name">文件名</string>
+    <string name="thread_workflow_source">工作流代码</string>
+    <string name="thread_workflow_cannot_read">此手机需要读取 %1$s 上文件的权限。</string>
+    <string name="thread_workflow_read_only">你可以读取这些文件。保存需要运行终端命令的权限。</string>
+    <string name="thread_workflow_single">这台电脑只使用一个文件。请将新工作流添加到该文件中。</string>
+    <string name="thread_workflow_unavailable">无法打开工作流文件。请检查连接和 T3 Code 版本。</string>
+    <string name="thread_workflow_bad_name">请使用类似 review.ts 的名称。以字母、数字或下划线开头，只能包含 A–Z、a–z、0–9、点、连字符和下划线，并以 .ts、.mts、.js 或 .mjs 结尾。</string>
+    <string name="thread_workflow_empty">请输入工作流代码。</string>
+    <string name="thread_workflow_taken">文件已存在。请使用其他名称。</string>
+    <string name="thread_workflow_moved">工作流文件夹已更改。重新打开前请复制你的修改。</string>
+    <string name="thread_workflow_conflict">电脑上的文件已更改或删除。你的修改仍保留在这里。</string>
+    <string name="thread_workflow_compare">与电脑上的版本比较</string>
+    <string name="thread_workflow_replace">在此版本上保留我的修改</string>
+    <string name="thread_workflow_copy">保存副本</string>
+    <string name="thread_workflow_discard_title">放弃更改？</string>
+    <string name="thread_workflow_discard_detail">对此工作流的修改将会丢失。</string>
+    <string name="thread_workflow_discard">放弃</string>
+    <string name="thread_workflow_inactive">已保存，但电脑无法加载此版本。</string>
+    <string name="thread_workflow_refused">电脑未保存此文件。</string>
+    <string name="thread_workflow_uncertain">无法确认是否已保存。请重试，以便在保存前检查文件。</string>
+    <string name="thread_workflow_effect">%1$s 会运行文件的顶层代码以进行检查。保存后，计划和其他触发器将生效。请只保存你信任的代码。</string>
+</resources>

@@ -50,7 +50,7 @@ val Route.inBar: Boolean get() = this is Route.NewThread
 
 /** Screens about the app as a whole, which take the entire window. */
 private val Route.whole: Boolean
-    get() = inBar || this is Route.Settings || this is Route.Environment || this is Route.Pair || this is Route.Archive || this is Route.AddProject || this is Route.Workflows || this is Route.Examples || this is Route.Film || this is Route.Onboarding || this is Route.Pictures && threadId == null
+    get() = inBar || this is Route.Settings || this is Route.Environment || this is Route.Pair || this is Route.Archive || this is Route.Bookmarks || this is Route.AddProject || this is Route.Workflows || this is Route.Examples || this is Route.Film || this is Route.Onboarding || this is Route.Pictures && threadId == null
 
 /** Pages about the app itself. They belong to the settings, so the bar keeps the places on them. */
 internal val Route.ofSettings: Boolean get() = this is Route.Settings || this is Route.Environment || this is Route.Archive
@@ -283,8 +283,8 @@ class Workspace(val main: Stage<Route>, val side: Stage<Route>, val over: Stage<
             fromList.open(it)
         } else over.replace(it)
     }) { route, origin, radius ->
-        // A run is read together with the list it came from, so Back leads there.
-        val ofList = over.top is Route.Workflows && route is Route.WorkflowRun
+        // Keep the list underneath while reading a run or a bookmarked message.
+        val ofList = over.top is Route.Workflows && route is Route.WorkflowRun || over.top is Route.Bookmarks && route is Route.Thread
         // Looked up while writing in the bar, so Back leads to the words again.
         val whileWriting = over.top?.inBar == true
         if (room.panes && !route.whole && !ofList && !whileWriting) {
