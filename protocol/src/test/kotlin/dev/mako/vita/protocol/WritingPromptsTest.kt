@@ -7,6 +7,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WritingPromptsTest {
+    @Test fun `style guides both helper transports without changing the user material`() {
+        val raw = "make my orange dashboard faster"
+        for (base in listOf(WritingPrompts.polish(raw, "web", emptyList()), WritingPrompts.polishReply(raw, "Home", "web", "history"))) {
+            assertEquals(base.whole, base.styled(PolishStyle.Better).whole)
+            for (style in PolishStyle.entries) {
+                val styled = base.styled(style)
+                assertEquals(base.material, styled.material)
+                assertTrue(raw in styled.material)
+                assertFalse(raw in styled.instructions)
+                assertTrue(style.guidance in styled.instructions)
+                assertTrue(style.guidance in styled.whole)
+            }
+        }
+    }
+
     private fun once(text: String, tag: String) = assertEquals(tag, 1, Regex("(?m)^<$tag\\b").findAll(text).count())
 
     @Test fun `material stays fenced and the question comes last`() {

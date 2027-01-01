@@ -243,4 +243,12 @@
     <string name="live_page_open">Открыть страницу</string>
     <string name="live_page_hide">Скрыть эту страницу</string>
     <string name="live_open_streamed">Открыть в браузере с трансляцией</string>
+    <string name="live_float_chat">Поверх чата</string>
+    <string name="live_full_page">На весь экран</string>
+    <string name="live_refresh_task">Обновлять после каждой задачи</string>
+    <string name="live_stop_refresh">Отключить автообновление</string>
+    <string name="live_save_before">Сохранить исходный вид</string>
+    <string name="live_compare_before">Сравнить с исходным видом</string>
+    <string name="live_clear_before">Удалить исходный вид</string>
+    <string name="live_before_after">До и после</string>
 </resources>

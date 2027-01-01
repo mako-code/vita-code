@@ -160,4 +160,6 @@
     <string name="app_channel_finished">Klara uppgifter</string>
     <string name="app_channel_finished_about">När en agent blir färdig</string>
     <string name="app_tile_speak">Diktera en tråd</string>
+    <string name="app_idea_widget">Skriv ned en idé</string>
+    <string name="app_open_preview">Öppna förhandsvisning</string>
 </resources>

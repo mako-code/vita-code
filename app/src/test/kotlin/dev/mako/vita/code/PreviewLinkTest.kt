@@ -17,6 +17,23 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [32], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PreviewLinkTest {
+    @Test fun `a completion opens only the last page of its chat or falls back to the chat`() = workday().use { mac ->
+        withTestPhone {
+            val host = join(mac)
+            val thread = host.shell.value.threads.values.first { it.archivedAt == null && it.deletedAt == null }.id
+            val url = "http://localhost:3000/"
+            graph.previewReturns.remember(host, thread, url)
+            val token = requireNotNull(graph.previewReturns.token(host, thread))
+            fun open() = receive(android.content.Intent("dev.mako.vita.code.OPEN_PREVIEW",
+                Uri.parse(dev.mako.vita.protocol.threadLink(host.id, thread))).putExtra("page", token))
+            open()
+            until("preview") { workspace.front == Route.LocalPreview(host.id, url, thread) }
+            graph.previewReturns.remember(host, thread, "http://localhost:4000/")
+            open()
+            until("chat after the shortcut expires") { (workspace.front as? Route.Thread)?.threadId == thread }
+        }
+    }
+
     @Test
     fun `a link opens only a page of the computer, and asks first`() = workday().use { mac ->
         with(Phone()) {

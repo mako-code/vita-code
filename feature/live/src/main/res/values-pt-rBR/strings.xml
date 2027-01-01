@@ -241,4 +241,12 @@
     <string name="live_page_open">Abrir página</string>
     <string name="live_page_hide">Ocultar esta página</string>
     <string name="live_open_streamed">Abrir no navegador transmitido</string>
+    <string name="live_float_chat">Flutuar sobre o chat</string>
+    <string name="live_full_page">Tela cheia</string>
+    <string name="live_refresh_task">Atualizar após cada tarefa</string>
+    <string name="live_stop_refresh">Parar atualização automática</string>
+    <string name="live_save_before">Salvar vista inicial</string>
+    <string name="live_compare_before">Comparar com a vista inicial</string>
+    <string name="live_clear_before">Limpar vista inicial</string>
+    <string name="live_before_after">Antes e depois</string>
 </resources>

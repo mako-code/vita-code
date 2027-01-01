@@ -1101,4 +1101,11 @@
     <string name="composer_idea_feature_text">Add this feature and check that it works:</string>
     <string name="composer_idea_look">Improve the design</string>
     <string name="composer_idea_look_text">Improve how this page looks and make sure it works on a phone:</string>
+    <string name="composer_compare_prompt">Compare drafts</string>
+    <string name="composer_polish_style">Polish style</string>
+    <string name="composer_voice_polish">Polish after dictation</string>
+    <string name="composer_better">Make it better</string>
+    <string name="composer_specific">Be more specific</string>
+    <string name="composer_simple">Keep it simple</string>
+    <string name="composer_bigger">Think bigger</string>
 </resources>

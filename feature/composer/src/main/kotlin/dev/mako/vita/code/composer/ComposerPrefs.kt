@@ -37,6 +37,9 @@ internal object ComposerPrefs {
     val holdHint = pref("composerHoldHint", false)
 
     /** Projects in which Polish writes in English, whatever language the user writes in: a repository, or `computer/project`. */
+    val styles = pref("composerPolishStyles", emptyMap<String, String>())
+    val voicePolish = pref("composerVoicePolish", false)
+
     val englishProjects = pref("composerEnglishProjects", emptySet<String>())
 
     /** Set once the user has met that choice. */

@@ -3,8 +3,8 @@ package dev.mako.vita.code.widget
 import android.content.Context
 import android.os.Build
 import android.util.AtomicFile
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import androidx.glance.appwidget.updateAll
 import dev.mako.vita.code.connect.ActivityRow
 import dev.mako.vita.code.connect.Phase
@@ -163,8 +163,8 @@ class WidgetFeed(private val app: Context, private val graph: Graph, private val
     }
 
     fun start() {
-        scope.launch {
-            seen(agents = app.placed<AgentsWidget>(), usage = app.placed<UsageWidget>())
+        scope.launch(Dispatchers.IO) {
+            seen(agents = app.placed<AgentsWidgetReceiver>(), usage = app.placed<UsageWidgetReceiver>())
         }
         scope.launch {
             agentsThere.collectLatest { placed ->
@@ -229,4 +229,5 @@ class WidgetFeed(private val app: Context, private val graph: Graph, private val
     }
 }
 
-private suspend inline fun <reified T : GlanceAppWidget> Context.placed(): Boolean = GlanceAppWidgetManager(this).getGlanceIds(T::class.java).isNotEmpty()
+private inline fun <reified T> Context.placed(): Boolean =
+    AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, T::class.java)).isNotEmpty()

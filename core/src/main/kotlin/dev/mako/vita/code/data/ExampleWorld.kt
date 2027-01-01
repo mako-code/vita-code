@@ -76,8 +76,8 @@ class ScriptedSmart(
         }
     }
 
-    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean) = begin(key, SmartFeature.Polish, raw)
-    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean) = begin(key, SmartFeature.Polish, raw)
+    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = begin(key, SmartFeature.Polish, raw)
+    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = begin(key, SmartFeature.Polish, raw)
     override fun draftReply(key: String, thread: ThreadKey) = begin(key, SmartFeature.Reply, "")
     override fun catchUp(key: String, thread: ThreadKey) = begin(key, SmartFeature.CatchUp, "")
 }

@@ -129,6 +129,9 @@ class SmartEngine internal constructor(
             }
         }
         jobs[key] = job
+        job.invokeOnCompletion {
+            synchronized(jobs) { if (jobs[key] === job) jobs.remove(key) }
+        }
         job.start()
         task
     }
@@ -156,15 +159,15 @@ class SmartEngine internal constructor(
         return Conversation(row?.title ?: "Chat", shell?.projects?.get(row?.projectId)?.title.orEmpty(), transcript)
     }
 
-    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean): SmartTask = write(key, SmartFeature.Polish, environmentId, clean = { polished(raw, it) }) {
+    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean, style: dev.mako.vita.protocol.PolishStyle): SmartTask = write(key, SmartFeature.Polish, environmentId, clean = { polished(raw, it) }) {
         val project = computers.find(environmentId)?.shell?.value?.projects?.get(projectId)
         // For names and conventions only, so they are not worth a long wait.
         val recent = if (environmentId == null || projectId == null) emptyList() else withTimeoutOrNull(6_000) { computers.all.value.orEmpty().recentPrompts(environmentId, projectId) }.orEmpty()
-        WritingPrompts.polish(raw, project?.title, promptsForNames(recent, raw), english = english)
+        WritingPrompts.polish(raw, project?.title, promptsForNames(recent, raw), english = english).styled(style)
     }
 
-    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean): SmartTask = write(key, SmartFeature.Polish, thread.environmentId, clean = { polished(raw, it) }) {
-        conversation(thread, ::polishTranscript).let { WritingPrompts.polishReply(raw, it.title, it.project, it.transcript, english) }
+    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean, style: dev.mako.vita.protocol.PolishStyle): SmartTask = write(key, SmartFeature.Polish, thread.environmentId, clean = { polished(raw, it) }) {
+        conversation(thread, ::polishTranscript).let { WritingPrompts.polishReply(raw, it.title, it.project, it.transcript, english).styled(style) }
     }
 
     override fun draftReply(key: String, thread: ThreadKey): SmartTask = write(key, SmartFeature.Reply, thread.environmentId, clean = ::cleanMessage) {

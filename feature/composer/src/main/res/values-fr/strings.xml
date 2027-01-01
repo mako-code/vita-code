@@ -826,4 +826,11 @@
     <string name="composer_idea_feature_text">Ajoute cette fonctionnalité et vérifie qu’elle fonctionne :</string>
     <string name="composer_idea_look">Améliorer le design</string>
     <string name="composer_idea_look_text">Améliore l’apparence de cette page et assure-toi qu’elle fonctionne sur téléphone :</string>
+    <string name="composer_compare_prompt">Comparer les brouillons</string>
+    <string name="composer_polish_style">Style de réécriture</string>
+    <string name="composer_voice_polish">Reformuler après la dictée</string>
+    <string name="composer_better">Améliorer</string>
+    <string name="composer_specific">Préciser</string>
+    <string name="composer_simple">Simplifier</string>
+    <string name="composer_bigger">Voir plus grand</string>
 </resources>

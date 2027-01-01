@@ -305,9 +305,12 @@ private fun NowRows(host: ThreadHost, view: State<FeedView>, now: NowState, ende
             else -> summary ?: latest?.current ?: step ?: doing ?: main?.text ?: ThreadWords.current.thinking()
         }
         if (current != null) {
-            val history = if (progress != null && latest == null && !waits) {
-                (listOf(progress.current) + earlier).filterNot { it == current }.take(2)
-            } else earlier
+            val history = when {
+                progress == null -> activePlan?.steps.orEmpty().asReversed().asSequence()
+                    .filter { it.status == "completed" }.map { it.text }.filterNot { it == current }.distinct().take(5).toList()
+                latest == null || waits -> (listOf(progress.current) + earlier).filterNot { it == current }.take(5)
+                else -> earlier
+            }
             ProgressStory(current, history, waits)
         }
         if (ended != null && trouble == null) TurnResult(host, view, ended, close)

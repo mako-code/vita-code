@@ -237,4 +237,12 @@
     <string name="live_page_open">페이지 열기</string>
     <string name="live_page_hide">이 페이지 숨기기</string>
     <string name="live_open_streamed">스트리밍 브라우저에서 열기</string>
+    <string name="live_float_chat">채팅 위에 띄우기</string>
+    <string name="live_full_page">전체 화면</string>
+    <string name="live_refresh_task">작업 완료 시 새로고침</string>
+    <string name="live_stop_refresh">자동 새로고침 중지</string>
+    <string name="live_save_before">이전 화면 저장</string>
+    <string name="live_compare_before">이전과 비교</string>
+    <string name="live_clear_before">이전 화면 삭제</string>
+    <string name="live_before_after">변경 전후</string>
 </resources>

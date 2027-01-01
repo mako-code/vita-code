@@ -170,7 +170,6 @@ private fun variable(resource: Int, weight: Int) =
 
 val BodyFont = FontFamily(variable(R.font.geist, 400), variable(R.font.geist, 500), variable(R.font.geist, 600))
 val MonoFont = FontFamily(variable(R.font.geist_mono, 400), variable(R.font.geist_mono, 600))
-private val MesloFont = FontFamily(Font(R.font.meslo_nerd))
 
 val TextFont.family: FontFamily
     get() = when (this) {
@@ -178,16 +177,15 @@ val TextFont.family: FontFamily
         TextFont.System -> FontFamily.SansSerif
     }
 
-val CodeFont.family: FontFamily
-    get() = when (this) {
-        CodeFont.GeistMono -> MonoFont
-        CodeFont.Meslo -> MesloFont
-        CodeFont.System -> FontFamily.Monospace
-    }
+private fun CodeFont.family(meslo: android.graphics.Typeface?): FontFamily = when (this) {
+    CodeFont.GeistMono -> MonoFont
+    CodeFont.Meslo -> if (meslo == null) FontFamily.Monospace else FontFamily(meslo)
+    CodeFont.System -> FontFamily.Monospace
+}
 
 /** Every text style, at the size and in the fonts the user chose. */
 @Immutable
-class VitaType(look: Appearance = Appearance()) {
+class VitaType(look: Appearance = Appearance(), val meslo: android.graphics.Typeface? = null) {
     private val family = look.textFont.family
     private val scale = look.scale
     private val tightens = look.textFont == TextFont.Geist
@@ -217,7 +215,7 @@ class VitaType(look: Appearance = Appearance()) {
     val figure = text(74.0, 78, 500, -4.2)
     val unit = text(24.0, 30, 500, -0.6)
     val code = TextStyle(
-        fontFamily = look.codeFont.family, fontWeight = FontWeight(400), fontSize = look.codeSize.sp, lineHeight = (look.codeSize * 20 / 13).sp,
+        fontFamily = look.codeFont.family(meslo), fontWeight = FontWeight(400), fontSize = look.codeSize.sp, lineHeight = (look.codeSize * 20 / 13).sp,
     )
 }
 
@@ -278,7 +276,8 @@ fun VitaTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
 /** Shows [content] in one exact look, for the app itself and for previews inside settings. */
 @Composable
 fun VitaTheme(colors: VitaColors, appearance: Appearance, content: @Composable () -> Unit) {
-    val type = remember(appearance) { VitaType(appearance) }
+    val meslo = if (appearance.codeFont == CodeFont.Meslo) rememberMeslo() else null
+    val type = remember(appearance, meslo) { VitaType(appearance, meslo) }
     val view = LocalView.current
     CompositionLocalProvider(
         LocalColors provides colors,

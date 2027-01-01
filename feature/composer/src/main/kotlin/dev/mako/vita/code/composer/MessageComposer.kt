@@ -82,6 +82,9 @@ import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.MaxAttachments
 import dev.mako.vita.code.data.SavedPrompts
 import dev.mako.vita.code.data.ScriptedSmart
+import dev.mako.vita.protocol.PolishStyle
+import dev.mako.vita.code.ui.SheetBody
+import dev.mako.vita.code.ui.kit.ThingRow
 import dev.mako.vita.code.data.SmartFeature
 import dev.mako.vita.code.data.ThreadKey
 import dev.mako.vita.code.data.Upload
@@ -327,9 +330,14 @@ internal fun MessageComposer(
     val englishProjects by graph.prefs.state(ComposerPrefs.englishProjects)
     val inEnglish = otherLanguage && englishKey in englishProjects
     val englishHinted by graph.prefs.state(ComposerPrefs.englishHint)
-    fun polish(english: Boolean = inEnglish) {
+    val styleKey = if (place.environmentId != null && place.projectId != null) "${place.environmentId}/${place.projectId}" else null
+    val styles by graph.prefs.state(ComposerPrefs.styles)
+    var temporary by remember(draft, styleKey) { mutableStateOf(PolishStyle.Better) }
+    val style = PolishStyle.entries.find { it.name == styles[styleKey] } ?: temporary
+    val voicePolish by graph.prefs.state(ComposerPrefs.voicePolish)
+    fun polish(english: Boolean = inEnglish, mode: PolishStyle = style) {
         graph.prefs[ComposerPrefs.holdHint] = true
-        help.startPolish(place, skills, catalog.mentions, english, practice = practice)
+        help.startPolish(place, skills, catalog.mentions, english, practice = practice, style = mode)
     }
     fun setEnglish(on: Boolean) {
         graph.prefs[ComposerPrefs.englishHint] = true
@@ -816,13 +824,16 @@ internal fun MessageComposer(
     DisposableEffect(draft) { onDispose { if (dictation.draft === draft) dictation.dropFollowUp() } }
 
     // What was only said is where polishing helps most, so it is offered once the words are there.
-    var said by remember(draft) { mutableStateOf<String?>(null) }
+    var said by remember(draft) { mutableStateOf<Pair<String, Long>?>(null) }
     LaunchedEffect(draft, listening) {
         val before = said
-        if (listening) said = draft.string
+        if (listening) said = draft.string to dictation.transcriptRevision
         else if (before != null) {
             said = null
-            if (draft.string != before && draft.string.split(' ').size >= 4) help.offered = true
+            if (dictation.draft === draft && dictation.transcriptRevision != before.second && draft.string != before.first) {
+                if (voicePolish && canPolish && practice == null && !help.turn.moving) polish()
+                else if (draft.string.split(' ').size >= 4) help.offered = true
+            }
         }
     }
     LaunchedEffect(draft) { snapshotFlow { draft.string to help.offered }.collect { (now, offered) -> if (offered) { snapshotFlow { draft.string }.first { it != now }; help.offered = false } } }
@@ -908,6 +919,27 @@ internal fun MessageComposer(
                 ),
                 rows = task?.starts.orEmpty().map { start -> PlusItem(start.label, start.icon) { start.sign?.let(::begin) ?: start.onClick() } } + listOfNotNull(
                     if (!offerPolish) null else PlusItem(stringResource(R.string.composer_polish), ComposerIcons.Polish) { polish() },
+                    help.original?.let { original -> PlusItem(stringResource(R.string.composer_compare_prompt), Icons.Clock) { showChanges(original) } },
+                    if (!helpReady || !helpPrefs.allows(SmartFeature.Polish) || readOnly || practice != null) null else
+                        PlusItem(stringResource(R.string.composer_polish_style), ComposerIcons.Polish, stringResource(style.label())) {
+                            val snapshot = draft.string
+                            navigator.sheet { close ->
+                                SheetBody(stringResource(R.string.composer_polish_style), scrolls = true) {
+                                    PolishStyle.entries.forEach { option ->
+                                        ThingRow(stringResource(option.label()), chosen = style == option) {
+                                            if (styleKey == null) temporary = option
+                                            else graph.prefs[ComposerPrefs.styles] = graph.prefs[ComposerPrefs.styles] + (styleKey to option.name)
+                                            close()
+                                            if (offerPolish && draft.string == snapshot && !help.busy) polish(mode = option)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    if (!helpReady || !helpPrefs.allows(SmartFeature.Polish) || readOnly || practice != null) null else
+                        PlusItem(stringResource(R.string.composer_voice_polish), ComposerIcons.Polish, stringResource(if (voicePolish) CoreR.string.core_on else CoreR.string.core_off)) {
+                            graph.prefs[ComposerPrefs.voicePolish] = !voicePolish
+                        },
                     // Switched on, it does at once what it says. The project remembers it.
                     if (!canPolish || !otherLanguage) null else PlusItem(stringResource(R.string.composer_polish_in_english), ComposerIcons.Polish, stringResource(if (inEnglish) CoreR.string.core_on else CoreR.string.core_off)) { setEnglish(!inEnglish); if (!inEnglish) polish(english = true) },
                     if (!worded || readOnly) null else PlusItem(stringResource(CoreR.string.core_prompt_save), Icons.SaveView) { say(Language.resources.getString(if (SavedPrompts.save(graph.prefs, draft.string)) CoreR.string.core_prompt_saved else CoreR.string.core_prompt_there)) },
@@ -1169,4 +1201,11 @@ private fun Modifier.leaveHeader(): Modifier = layout { measurable, constraints 
     } else constraints.maxHeight
     val menu = measurable.measure(constraints.copy(maxHeight = height))
     layout(menu.width, menu.height) { menu.place(0, 0) }
+}
+
+private fun PolishStyle.label() = when (this) {
+    PolishStyle.Better -> R.string.composer_better
+    PolishStyle.Specific -> R.string.composer_specific
+    PolishStyle.Simple -> R.string.composer_simple
+    PolishStyle.Bigger -> R.string.composer_bigger
 }

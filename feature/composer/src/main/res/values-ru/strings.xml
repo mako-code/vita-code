@@ -846,4 +846,11 @@
     <string name="composer_idea_feature_text">Добавь эту функцию и проверь, что она работает:</string>
     <string name="composer_idea_look">Улучшить дизайн</string>
     <string name="composer_idea_look_text">Улучши внешний вид этой страницы и убедись, что она работает на телефоне:</string>
+    <string name="composer_compare_prompt">Сравнить черновики</string>
+    <string name="composer_polish_style">Стиль правки</string>
+    <string name="composer_voice_polish">Улучшать после диктовки</string>
+    <string name="composer_better">Улучшить</string>
+    <string name="composer_specific">Уточнить</string>
+    <string name="composer_simple">Упростить</string>
+    <string name="composer_bigger">Мыслить шире</string>
 </resources>

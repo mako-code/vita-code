@@ -138,6 +138,7 @@ internal fun firstPlace(graph: Graph, route: Route.NewThread, draft: Draft, all:
     }
 
     val kept = valid(draft.place)
+    if (draft.key.startsWith("task:idea-") && route.projectId == null) return kept
     val id = route.projectId
     if (id != null) {
         // A stale link must never silently select another project or computer.
@@ -181,7 +182,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
             if (route.prompt != null && draft.blank) draft.setText(route.prompt.orEmpty())
             val kept = draft.place
             draft.place = firstPlace(graph, route, draft, all)
-            if (draft.place == null) asking = true else if (draft.place != kept) unsettled = draft.place
+            if (draft.place == null) asking = !key.startsWith("task:idea-") else if (draft.place != kept) unsettled = draft.place
         }
     }
 
@@ -555,7 +556,7 @@ private fun Task(route: Route.NewThread, key: String, graph: Graph, all: List<En
         // composition once the draft is ready, without reopening the keyboard on resize.
         if (begun) LaunchedEffect(key) {
             graph.drafts.awaitLoaded()
-            if (draft.place != null) focus.requestFocus()
+            if (draft.place != null || key.startsWith("task:idea-")) focus.requestFocus()
         }
         MessageComposer(
             draft, git, catalog, selection, null, mode, draft.plan == true,

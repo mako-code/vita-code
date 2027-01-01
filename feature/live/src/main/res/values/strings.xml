@@ -322,4 +322,12 @@
     <string name="live_page_open">Open page</string>
     <string name="live_page_hide">Hide this page</string>
     <string name="live_open_streamed">Open in the streamed browser</string>
+    <string name="live_float_chat">Float over chat</string>
+    <string name="live_full_page">Full screen</string>
+    <string name="live_refresh_task">Refresh after each task</string>
+    <string name="live_stop_refresh">Stop automatic refresh</string>
+    <string name="live_save_before">Save before view</string>
+    <string name="live_compare_before">Compare with before</string>
+    <string name="live_clear_before">Clear before view</string>
+    <string name="live_before_after">Before and after</string>
 </resources>

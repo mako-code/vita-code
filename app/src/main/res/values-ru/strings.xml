@@ -174,4 +174,6 @@
     <string name="app_channel_finished">Завершённые задачи</string>
     <string name="app_channel_finished_about">Когда агент завершает работу</string>
     <string name="app_tile_speak">Надиктовать тред</string>
+    <string name="app_idea_widget">Записать идею</string>
+    <string name="app_open_preview">Открыть предпросмотр</string>
 </resources>

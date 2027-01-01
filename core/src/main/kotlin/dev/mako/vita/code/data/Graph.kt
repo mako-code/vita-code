@@ -88,6 +88,7 @@ class Graph private constructor(context: Context, val scope: CoroutineScope, con
     val tiles = Tiles(prefs, scope) { environments.connections.value.orEmpty().flatMapTo(HashSet()) { machine -> machine.shell.value.projects.values.map { it.title } } }
     val asked = AskedCards(prefs)
     private fun paired(key: String): Boolean = environments.connections.value.orEmpty().any { it.saved.pairing == key }
+    val previewReturns = PreviewReturns()
     val reviewSources = ReviewSources(this)
     val issueDrafts = IssueDrafts(vault, scope, ::paired)
     val scheduledDrafts = ScheduledDrafts(vault, scope, ::paired)

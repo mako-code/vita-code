@@ -184,6 +184,15 @@ class Notices(
             .setWhen(alert.at).setShowWhen(true)
             .addExtras(Bundle().apply { putString(Post, post.id); putString(Said, alert.phase.name); putString(Asked, alert.asks); putLong(At, alert.at) }).setOnlyAlertOnce(again).setSilent(again || graph.quietNow())
             .setCategory(if (alert.phase.needsUser) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
+        if (alert.phase == Phase.Completed) graph.environments.find(alert.environmentId)?.let { host ->
+            graph.previewReturns.token(host, alert.threadId)?.let { token ->
+                val intent = Intent("dev.mako.vita.code.OPEN_PREVIEW", threadLink(host.id, alert.threadId).toUri(), context, MainActivity::class.java)
+                    .putExtra("page", token)
+                val open = PendingIntent.getActivity(context, token.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE)
+                builder.addAction(NotificationCompat.Action.Builder(0, text.getString(R.string.app_open_preview), open)
+                    .setAuthenticationRequired(true).build())
+            }
+        }
         words.answers.forEach { answer ->
             val request = Answer(alert.environmentId, alert.threadId, alert.requestThreadId, alert.requestId.orEmpty(), alert.title, words.text, answer.questionId, answer.value, answer.decision)
             builder.addAction(

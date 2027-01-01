@@ -786,4 +786,11 @@
     <string name="composer_idea_feature_text">添加这个功能并确认可以正常工作：</string>
     <string name="composer_idea_look">改进设计</string>
     <string name="composer_idea_look_text">改进这个页面的外观，并确保它在手机上可用：</string>
+    <string name="composer_compare_prompt">比较草稿</string>
+    <string name="composer_polish_style">润色风格</string>
+    <string name="composer_voice_polish">听写后润色</string>
+    <string name="composer_better">改进</string>
+    <string name="composer_specific">更具体</string>
+    <string name="composer_simple">保持简洁</string>
+    <string name="composer_bigger">拓宽思路</string>
 </resources>

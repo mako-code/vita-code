@@ -546,6 +546,7 @@ class EnvironmentConnection internal constructor(
                     // With no network there is nothing to try. The next one wakes this at once, and so does the app when it
                     // comes forward. Only while it is in front a computer on the phone's own hotspot is worth another look.
                     !online() -> if (quiet) Long.MAX_VALUE else OfflineDelayMs
+                    !quiet && failures == 1 && problem.trouble in Fleeting -> SessionLossDelayMs
                     else -> retryDelay(failures, if (quiet) QuietRetryMs else RetryMs)
                 }
                 // A short gap, such as a restart of the server, is over before anyone needs to hear of it.

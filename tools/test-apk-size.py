@@ -132,6 +132,14 @@ class ReleaseTest(unittest.TestCase):
                         self.assertEqual(extra, result.returncode, result.stderr)
                         self.assertIn(b"classes.dex", result.stdout)
 
+    def test_packaged_meslo_matches_the_prepared_font(self):
+        source = GUARD.parents[1] / "core/src/main/fonts/meslo_nerd.ttf"
+        with ZipFile(CONFIG["RELEASE"] / "app-release.apk") as apk:
+            entry = apk.getinfo("assets/fonts/meslo_nerd.ttf.lzma")
+            self.assertEqual(entry.compress_type, ZIP_STORED)
+            self.assertEqual(lzma.decompress(apk.read(entry), format=lzma.FORMAT_ALONE), source.read_bytes())
+            self.assertFalse(any(f.filename.endswith(".ttf") and f.file_size == source.stat().st_size for f in apk.infolist()))
+
     def test_packaged_diagram_script_matches_the_vendored_source(self):
         source = GUARD.parents[1] / "core/src/main/markdown/mermaid.min.js"
         with ZipFile(CONFIG["RELEASE"] / "app-release.apk") as apk:

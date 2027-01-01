@@ -110,6 +110,10 @@
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
 
+        <receiver android:name=".widget.IdeaWidget" android:exported="false" android:label="@string/app_idea_widget">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_idea" />
+        </receiver>
         <receiver android:name=".widget.WidgetExpiry" android:exported="false" />
         <receiver android:name=".widget.AgentsWidgetReceiver" android:exported="false" android:label="@string/widget_agents">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

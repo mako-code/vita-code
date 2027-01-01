@@ -273,7 +273,7 @@ class NowCardTest {
         assertEquals("Check TalkBack", host.doing?.text)
         assertTrue(placeInPane(now, "Check TalkBack").top < placeInPane(now, "Checking the signature").top)
         assertTrue(placeInPane(now, "Checking the signature").top < placeInPane(now, "Built the app").top)
-        assertTrue(placesInPane(now, "Read the changes").isEmpty())
+        assertTrue(placeInPane(now, "Built the app").top < placeInPane(now, "Read the changes").top)
         shot("progress-current-and-history")
         script.plan("Verify release" to "running", "Check TalkBack" to "pending")
         state(script.state())

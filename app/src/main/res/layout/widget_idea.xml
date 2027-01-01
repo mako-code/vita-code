@@ -1,0 +1,8 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/idea_capture"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/idea_background"
+    android:gravity="center" android:padding="8dp"
+    android:textColor="#9CF3D8" android:textSize="16sp"
+    android:fontFamily="sans-serif-medium"
+    android:text="@string/app_idea_widget" />

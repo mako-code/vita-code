@@ -73,10 +73,10 @@ interface Smart {
     fun cancel(key: String)
 
     /** Rewrites a new task the user wrote or dictated, in the light of their recent prompts in that project. In their language, or in [english]. */
-    fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean = false): SmartTask
+    fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean = false, style: dev.mako.vita.protocol.PolishStyle = dev.mako.vita.protocol.PolishStyle.Better): SmartTask
 
     /** Rewrites a reply so that it answers what the agent last said in [thread]. In the user's language, or in [english]. */
-    fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean = false): SmartTask
+    fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean = false, style: dev.mako.vita.protocol.PolishStyle = dev.mako.vita.protocol.PolishStyle.Better): SmartTask
 
     /** Writes the user's next message, from where the agent stopped. */
     fun draftReply(key: String, thread: ThreadKey): SmartTask
@@ -126,8 +126,8 @@ object NoSmart : Smart {
     override val ready: StateFlow<Boolean> = MutableStateFlow(false)
     override fun task(key: String) = SmartTask(key)
     override fun cancel(key: String) = Unit
-    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean) = task(key)
-    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean) = task(key)
+    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = task(key)
+    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = task(key)
     override fun draftReply(key: String, thread: ThreadKey) = task(key)
     override fun catchUp(key: String, thread: ThreadKey) = task(key)
     override fun recap(thread: ThreadKey): String? = null

@@ -237,4 +237,12 @@
     <string name="live_page_open">打开页面</string>
     <string name="live_page_hide">隐藏此页面</string>
     <string name="live_open_streamed">在串流浏览器中打开</string>
+    <string name="live_float_chat">悬浮在聊天上方</string>
+    <string name="live_full_page">全屏</string>
+    <string name="live_refresh_task">每次任务完成后刷新</string>
+    <string name="live_stop_refresh">停止自动刷新</string>
+    <string name="live_save_before">保存初始画面</string>
+    <string name="live_compare_before">与初始画面比较</string>
+    <string name="live_clear_before">清除初始画面</string>
+    <string name="live_before_after">前后对比</string>
 </resources>

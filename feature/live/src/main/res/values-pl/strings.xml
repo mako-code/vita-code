@@ -243,4 +243,12 @@
     <string name="live_page_open">Otwórz stronę</string>
     <string name="live_page_hide">Ukryj tę stronę</string>
     <string name="live_open_streamed">Otwórz w przeglądarce strumieniowanej</string>
+    <string name="live_float_chat">Pokaż nad czatem</string>
+    <string name="live_full_page">Pełny ekran</string>
+    <string name="live_refresh_task">Odśwież po każdym zadaniu</string>
+    <string name="live_stop_refresh">Wyłącz automatyczne odświeżanie</string>
+    <string name="live_save_before">Zachowaj widok początkowy</string>
+    <string name="live_compare_before">Porównaj z początkiem</string>
+    <string name="live_clear_before">Usuń widok początkowy</string>
+    <string name="live_before_after">Przed i po</string>
 </resources>

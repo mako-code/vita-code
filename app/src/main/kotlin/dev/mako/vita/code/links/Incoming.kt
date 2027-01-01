@@ -10,6 +10,8 @@ import java.security.MessageDigest
 
 /** What another app, a notification, a shortcut or a widget asked for. */
 sealed interface Incoming {
+    data object Idea : Incoming
+    data class Preview(val token: String, val fallback: LinkTarget.Thread) : Incoming
     data class Follow(val target: LinkTarget) : Incoming
     /** [target] is what was picked in Android's share sheet, when that was more than the app. */
     data class Share(val text: String, val files: List<Uri>, val target: String? = null) : Incoming {
@@ -26,6 +28,10 @@ private const val Used = "dev.mako.vita.code.USED"
 fun Intent.takeIncoming(): Incoming? {
     if (getBooleanExtra(Used, false) || flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
     val incoming = when (action) {
+        dev.mako.vita.code.widget.IdeaWidget.Action -> Incoming.Idea
+        "dev.mako.vita.code.OPEN_PREVIEW" -> dataString?.let { link ->
+            (readLink(link) as? LinkTarget.Thread)?.let { Incoming.Preview(getStringExtra("page").orEmpty(), it) }
+        }
         Intent.ACTION_VIEW -> dataString?.let { Incoming.Follow(readLink(it) ?: LinkTarget.Refused(ConnectWords.current.nowhere())) }
         Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> share()
         else -> null

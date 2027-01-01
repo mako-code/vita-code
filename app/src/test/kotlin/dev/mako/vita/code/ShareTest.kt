@@ -48,6 +48,24 @@ abstract class ShareBase {
 }
 
 class ShareTest : ShareBase() {
+    @Test fun `a file can start a separate task while writing another one`() = chats { mac, _ ->
+        receive(Intent(dev.mako.vita.code.widget.IdeaWidget.Action))
+        until("an idea") { graph.drafts.onScreen?.startsWith("task:idea-") == true }
+        val first = graph.drafts.open(graph.drafts.onScreen!!)
+        first.setText("Keep this one")
+        share("Another idea", null, file("notes.txt"))
+        until("both choices") { sees("Start a new thread") && sees("The new thread you are writing") }
+        tap("Start a new thread")
+        adds("Start a new thread")
+        tap("Add to message")
+        until("a separate draft") { graph.drafts.onScreen?.startsWith("task:idea-share-") == true }
+        val next = graph.drafts.open(graph.drafts.onScreen!!)
+        until("the attachment") { next.files.size == 1 }
+        assertTrue(next.string.startsWith("Another idea") && "notes.txt" in next.string)
+        assertEquals("Keep this one", first.string)
+        assertTrue(first.files.isEmpty() && mac.asked("orchestration.launchThread").isEmpty())
+    }
+
     @Test
     fun `it joins what is written in the open chat`() = chats { mac, host ->
         follow("vitacode://threads/${host.id}/t2"); opened("t2"); turn(700)
