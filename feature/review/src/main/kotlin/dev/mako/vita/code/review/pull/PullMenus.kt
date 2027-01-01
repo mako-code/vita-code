@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import dev.mako.vita.code.data.diagnosticLines
 import dev.mako.vita.code.review.FromBar
 import dev.mako.vita.code.review.Links
 import dev.mako.vita.code.review.PickLine
@@ -44,6 +45,7 @@ import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.Entry
 import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
+import dev.mako.vita.code.ui.menu.Menus
 import dev.mako.vita.code.ui.menu.Page
 import dev.mako.vita.code.ui.menu.Panel
 import dev.mako.vita.code.ui.theme.Vita
@@ -177,9 +179,10 @@ private fun signOf(tone: Tone): String = when (tone) { Tone.Good -> Icons.Check;
 /** More rows than this are looked through in a list with a search. */
 private const val Many = 12
 
-internal fun checksMenu(model: PullModel, pull: PullDetail, colors: VitaColors, navigator: Navigator, context: Context): Menu {
+internal fun checksMenu(model: PullModel, pull: PullDetail, colors: VitaColors, navigator: Navigator, context: Context, menus: Menus? = null): Menu {
     val waiting = pull.workflowApprovalsRequired ?: 0
     val sorted = sortedChecks(pull.checks)
+    val failed = sorted.filter { it.failing && it.placeholder != true && it.name.isNotBlank() }
     return Menu(
         MenuHead(say(R.string.review_checks), checksStanding(pull.checks, waiting).text),
         groups = listOf(
@@ -193,6 +196,12 @@ internal fun checksMenu(model: PullModel, pull: PullDetail, colors: VitaColors, 
                 }
             }),
             listOfNotNull(
+                if (menus != null && failed.isNotEmpty() && pull.state == "open" && !pull.headSha.isNullOrBlank() && model.asksAboutCheck)
+                    Page(say(R.string.review_investigate_check), icon = Icons.Ask) {
+                        listOf(failed.map { check ->
+                            Act(check.name, checkLabel(check.status), Icons.Close, note = diagnosticLines(check.description, 1).firstOrNull()) { model.investigate(menus, pull, check) }
+                        })
+                    } else null,
                 if (pull.checks.any { it.failing } && pull.state == "open" && model.asksAgent) model.taskEntry("feedback", say(R.string.review_fix_checks), icon = Icons.Ask) else null,
                 // These would run a stranger's code, so the question says so.
                 if (model.can("approve-workflows")) Sure(sayCount(R.plurals.review_approve_runs_ask, waiting), say(R.string.review_approve_runs_detail), say(R.string.review_approve_workflows)).entry(sayCount(R.plurals.review_approve_runs, waiting), icon = Icons.Ready) { model.run("approve-workflows", done = say(R.string.review_workflows_approved)) } else null,

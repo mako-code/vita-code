@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.contextmenu.builder.item
@@ -67,6 +68,7 @@ import dev.mako.vita.code.review.WritingField
 import dev.mako.vita.code.review.ask
 import dev.mako.vita.code.review.attempt
 import dev.mako.vita.code.review.choices
+import dev.mako.vita.code.review.confirmed
 import dev.mako.vita.code.review.connection
 import dev.mako.vita.code.review.of
 import dev.mako.vita.code.review.online
@@ -83,6 +85,7 @@ import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
+import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Shapes
 import dev.mako.vita.code.ui.SheetBody
 import dev.mako.vita.code.ui.Text
@@ -147,19 +150,26 @@ class Talk(
 }
 
 @Composable
-internal fun rememberTalk(model: PullModel, anchor: PullAnchor?): Talk {
+internal fun rememberTalk(model: PullModel, anchor: PullAnchor?, route: Route.PullRequest): Talk {
     val prefs = LocalGraph.current.prefs
     val bots by prefs.state(ReviewPrefs.showBots)
     val resolved by prefs.state(ReviewPrefs.showResolved)
     var kind by rememberSaveable { mutableStateOf(if (anchor == PullAnchor.Commits) "commits" else "all") }
     val newest by prefs.state(ReviewPrefs.newestFirst)
     // A link may name a hidden comment. Keep its temporary overrides out of the saved filters.
-    var revealBots by rememberSaveable(anchor is PullAnchor.Timeline) { mutableStateOf(anchor is PullAnchor.Timeline) }
-    var revealResolved by rememberSaveable(anchor is PullAnchor.Timeline) { mutableStateOf(anchor is PullAnchor.Timeline) }
+    val follow = anchor is PullAnchor.Timeline || route.commentId != null
+    var revealBots by rememberSaveable(follow) { mutableStateOf(follow) }
+    var revealResolved by rememberSaveable(follow) { mutableStateOf(follow) }
     val filter = ActivityFilter(kind, bots || revealBots, resolved || revealResolved, newest)
     val activity = model.activity.value
     val timeline = remember(activity, filter, model.forge.kind) { activity?.let { timeline(it, filter, model.forge.kind) } }
-    val target = remember(activity, anchor) { (anchor as? PullAnchor.Timeline)?.let { activity?.entryFor(it.id) } }
+    val target = remember(activity, anchor, route) {
+        when {
+            route.discussionId != null -> activity?.discussions?.find { it.id == route.discussionId }?.let { ActivityEntry.Thread(it).key }
+            route.commentId != null -> activity?.comments?.find { it.id == route.commentId && it.canQuote }?.let { ActivityEntry.Comment(it).key }
+            else -> (anchor as? PullAnchor.Timeline)?.let { activity?.entryFor(it.id) }
+        }
+    }
     return remember(filter, timeline, target) {
         Talk(filter, timeline, target, unresolved(activity, newest), reveal = { if (kind == "commits") kind = "all"; revealBots = true }) { next ->
             kind = next.kind
@@ -185,17 +195,26 @@ private fun PullActivity.entryFor(anchor: String): String? {
 
 /** Brings the linked entry into view once, and leaves the list alone after that. */
 @Composable
-internal fun Follow(talk: Talk, list: LazyListState, place: TalkPlace) {
-    var done by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(talk.target, talk.timeline) {
-        if (done || talk.target == null) return@LaunchedEffect
+internal fun Follow(model: PullModel, route: Route.PullRequest, talk: Talk, list: LazyListState, place: TalkPlace) {
+    val navigator = LocalNavigator.current
+    var done by rememberSaveable(route) { mutableStateOf(false) }
+    val ready = route.commentId == null || model.detail.confirmed && model.activity.confirmed
+    LaunchedEffect(talk.target, talk.timeline, ready) {
+        if (done || !ready) return@LaunchedEffect
         val at = talk.timeline?.entries?.indexOfFirst { it.key == talk.target } ?: -1
-        if (at < 0) return@LaunchedEffect
+        if (at < 0 || route.commentId != null && !model.onOriginalPage()) {
+            if (route.commentId != null) {
+                done = true
+                navigator.toast(say(R.string.review_comment_missing))
+            }
+            return@LaunchedEffect
+        }
         // Only a list that is laid out says how high the filters are that stay above the entry.
         withFrameNanos { }
         list.scrollToItem(TalkHead + at)
         list.scrollToItem(TalkHead + at, -place.under)
         done = true
+        route.discussionId?.let { navigator.discussion(model, it, commentId = route.commentId) }
     }
 }
 
@@ -298,7 +317,7 @@ private fun CommentEntry(model: PullModel, entry: ActivityEntry.Comment) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
         Byline(comment.author, comment.createdAt, note, tone, askable) {
             if (askable) AskAboutComment { origin ->
-                model.askAboutComment(menus, origin) { pull, id ->
+                model.askAboutComment(menus, origin, comment.id) { pull, id ->
                     if (model.activity.value?.comments?.find { it.id == comment.id } != comment) null
                     else pullCommentRecord(pull, id, comment)
                 }
@@ -393,10 +412,11 @@ private fun ReactionPicker(mine: Set<String>, onPick: (String) -> Unit) = Row(Mo
     }
 }
 
-internal fun Navigator.discussion(model: PullModel, id: String, files: PullFiles? = null) = sheet { close -> DiscussionSheet(model, id, files, close) }
+internal fun Navigator.discussion(model: PullModel, id: String, files: PullFiles? = null, commentId: String? = null) =
+    sheet { close -> DiscussionSheet(model, id, files, commentId, close) }
 
 @Composable
-private fun DiscussionSheet(model: PullModel, id: String, files: PullFiles?, close: () -> Unit) {
+private fun DiscussionSheet(model: PullModel, id: String, files: PullFiles?, commentId: String?, close: () -> Unit) {
     val thread = model.activity.value?.discussions?.find { it.id == id }
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -409,7 +429,21 @@ private fun DiscussionSheet(model: PullModel, id: String, files: PullFiles?, clo
     }
     val older = remember { MorePages<ThreadComment>() }
     val readOlder: suspend (String) -> Pair<List<ThreadComment>, String?> = { at -> model.connection!!.ask("pullRequests.threadComments", model.ref.json("threadId" to JsonPrimitive(id), "cursor" to JsonPrimitive(at)), ThreadCommentsPage.serializer()).let { it.comments to it.nextCursor } }
-    LaunchedEffect(older, thread.nextCommentsCursor, model.activity.fresh, model.activity.over) { attempt { older.renew(thread.nextCommentsCursor, readOlder) } }
+    val list = rememberLazyListState()
+    var followed by rememberSaveable(commentId) { mutableStateOf(commentId == null) }
+    val comments = remember(thread.comments, older.pages) { (thread.comments + older.pages.flatten()).distinctBy { it.id } }
+    LaunchedEffect(older, thread.nextCommentsCursor, model.activity.confirmed, model.activity.over) {
+        if (!model.activity.confirmed) return@LaunchedEffect
+        val problem = attempt {
+            older.renew(thread.nextCommentsCursor, readOlder)
+            if (followed) return@attempt
+            if (thread.comments.none { it.id == commentId }) older.seek(readOlder) { it.id == commentId }
+            val at = (thread.comments + older.pages.flatten()).distinctBy { it.id }.indexOfFirst { it.id == commentId && it.canQuote }
+            if (at < 0) navigator.toast(say(R.string.review_comment_missing)) else list.requestScrollToItem(at)
+            followed = true
+        }
+        if (!followed && problem != null) navigator.toast(problem)
+    }
     var loading by remember { mutableStateOf(false) }
     val draft by remember { store.draft(model.draftKey) }.collectAsStateWithLifecycle(ReviewDraft())
     val reply = draft.replies[id].orEmpty()
@@ -441,13 +475,14 @@ private fun DiscussionSheet(model: PullModel, id: String, files: PullFiles?, clo
             name(Modifier.fillMaxWidth())
             Row(Modifier.graphicsLayer { translationX = -8.dp.toPx() }) { actions() }
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { name(Modifier.weight(1f)); actions() }
-        LazyColumn(Modifier.weight(1f, fill = false).padding(top = 8.dp)) {
-            items((thread.comments + older.pages.flatten()).distinctBy { it.id }, key = { it.id }) { comment ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp)) {
+        LazyColumn(Modifier.weight(1f, fill = false).padding(top = 8.dp), state = list) {
+            items(comments, key = { it.id }) { comment ->
+                val selected = if (comment.id == commentId && comment.canQuote) Modifier.background(Vita.colors.iris.copy(alpha = 0.12f)) else Modifier
+                Column(Modifier.fillMaxWidth().then(selected).padding(horizontal = 4.dp, vertical = 10.dp)) {
                     val askable = model.asksAboutComment && (older.current || comment in thread.comments) && remember(comment) { comment.canQuote }
                     Byline(comment.author, comment.createdAt, askable = askable) {
                         if (askable) AskAboutComment { origin ->
-                            model.askAboutComment(menus, origin, close) { read, key ->
+                            model.askAboutComment(menus, origin, comment.id, id, close) { read, key ->
                                 val latest = model.activity.value?.discussions?.find { it.id == id }
                                 val shown = thread.comments.find { it.id == comment.id } ?: older.findCurrent { it.id == comment.id }
                                 if (latest != thread || shown != comment) return@askAboutComment null

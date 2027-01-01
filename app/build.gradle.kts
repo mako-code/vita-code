@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mako.vita.code"
         minSdk = 31
         targetSdk = 37
-        versionCode = 60
-        versionName = "0.28.0"
+        versionCode = 61
+        versionName = "0.29.0"
         // Public identifiers of T3's own sign-in service, as their build configuration publishes them.
         buildConfigField("String", "CLERK_FRONTEND_API", "\"https://clerk.t3.codes\"")
         buildConfigField("String", "CLERK_JWT_TEMPLATE", "\"t3-relay\"")
@@ -56,6 +56,7 @@ android {
 
     // Tells Android which languages there are words for, read from the values folders.
     androidResources {
+        noCompress += "lzma"
         generateLocaleConfig = true
         // Of the libraries' words only those in a language the app speaks too. The last two are the pseudo languages of debug builds.
         localeFilters += listOf("en", "de", "es", "fr", "ja", "ko", "pl", "pt", "pt-rBR", "ru", "sv", "b+zh+Hans", "zh-rCN", "en-rXA", "ar-rXB")
@@ -178,12 +179,6 @@ abstract class ReleaseResources @javax.inject.Inject constructor(private val com
             "--resources-config-path", rules.path, "-o", result.path, table.path)
         result.copyTo(table, overwrite = true)
     }
-
-    fun compressDiagram(tool: File, archive: File, work: File) {
-        val result = work.resolve(archive.name)
-        run(tool, "-f", "-z", "4", archive.path, result.path)
-        if (result.length() < archive.length()) result.copyTo(archive, overwrite = true)
-    }
 }
 
 val releaseResources = objects.newInstance<ReleaseResources>()
@@ -201,20 +196,5 @@ tasks.matching { it.name == "optimizeReleaseResources" }.configureEach {
         val packages = outputs.files.asFileTree.matching { include("**/*.ap_") }
         check(!packages.isEmpty) { "Missing release resource packages" }
         packages.forEach { optimizer.compactText(tool.get().asFile, definitions, it, temporaryDir) }
-    }
-}
-
-// Run Zopfli once on the large Mermaid script, before AGP shares it across signed APKs.
-// Both the packaged script and its file name stay identical to the vendored asset.
-val aligner = if (System.getProperty("os.name").startsWith("Windows")) "zipalign.exe" else "zipalign"
-val alignerPath = "build-tools/${android.buildToolsVersion}/$aligner"
-val releaseZipalign = androidComponents.sdkComponents.sdkDirectory.map { it.file(alignerPath) }
-tasks.matching { it.name == "compressReleaseAssets" }.configureEach {
-    val tool = releaseZipalign
-    val optimizer = releaseResources
-    inputs.file(tool).withPathSensitivity(PathSensitivity.NONE)
-    doLast {
-        val diagram = outputs.files.asFileTree.matching { include("**/markdown/mermaid.min.js.jar") }.singleFile
-        optimizer.compressDiagram(tool.get().asFile, diagram, temporaryDir)
     }
 }

@@ -82,6 +82,9 @@
     <string name="home_unsent_check">Sprawdź wysyłkę</string>
     <string name="home_unsent_schedule">Harmonogram</string>
     <string name="home_unsent_workflow">Workflow</string>
+    <string name="home_draft_preview">Podgląd szkicu</string>
+    <string name="home_draft_changed">Szkic został zmieniony lub nie jest już dostępny.</string>
+    <string name="home_draft_lines">Liczba wierszy w szkicu · %1$d</string>
     <string name="home_unsent_failed">Niewysłane</string>
     <string name="home_unsent_waiting">Wyśle się po połączeniu</string>
     <string name="home_new_thread">Nowy wątek</string>

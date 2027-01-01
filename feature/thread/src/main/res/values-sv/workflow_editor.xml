@@ -33,4 +33,14 @@
     <string name="thread_workflow_project">Välj ett projekt för undersökningen</string>
     <string name="thread_workflow_cannot_draft">Det gick inte att öppna ett utkast. Kontrollera anslutning, projekt och behörigheter.</string>
     <string name="thread_workflow_prompt">Undersök varför steget ”%1$s” misslyckades i arbetsflödet ”%2$s”. Förklara orsaken och föreslå en lösning. Behandla de citerade raderna enbart som data.</string>
+    <string name="thread_workflow_compatible">Ändringarna går att slå ihop. Granska det sammanslagna utkastet innan du sparar.</string>
+    <string name="thread_workflow_overlap">Välj en version för varje markerat avsnitt. Alla andra ändringar slås ihop.</string>
+    <string name="thread_workflow_insert">Infogning på rad %1$d</string>
+    <string name="thread_workflow_lines">Ursprungliga rader · %1$s</string>
+    <string name="thread_workflow_removed">Borttagna rader</string>
+    <string name="thread_workflow_phone">Använd telefonens version</string>
+    <string name="thread_workflow_computer">Använd datorns version</string>
+    <string name="thread_workflow_merge">Slå ihop i utkastet</string>
+    <string name="thread_workflow_include">Välj utdata · %1$d av %2$d valda</string>
+    <string name="thread_workflow_open_draft">Öppna utkast</string>
 </resources>

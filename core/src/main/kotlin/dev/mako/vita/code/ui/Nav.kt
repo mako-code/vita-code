@@ -51,6 +51,10 @@ sealed interface Route {
         val url: String? = null,
         /** Only this part of it, as a page of its own. */
         val part: PullPart? = null,
+        /** Quoted comments have provider IDs even where there is no public link to a reply. */
+        val commentId: String? = null,
+        val discussionId: String? = null,
+        val fromContext: Boolean = false,
     ) : Route
     @Serializable data class PullRequestDiff(
         val environmentId: String,
@@ -73,6 +77,7 @@ sealed interface Route {
         val key: String,
         val title: String = "",
         val host: String? = null,
+        val commentId: String? = null,
     ) : Route
 
     /** Changes a thread made in its working copy. */

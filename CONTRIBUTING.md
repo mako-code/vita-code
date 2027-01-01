@@ -2,6 +2,8 @@
 
 Bug fixes, regression tests, translations, documentation and accessibility improvements are welcome. For a new feature or a large change, open an issue first so the maintainer can discuss the scope with you. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+Looking to install the app? See the [Android setup guide](docs/SETUP.md). For documentation changes, keep the [README](README.md) short and put detailed steps in the relevant guide.
+
 ## Setup
 
 Use JDK 17, Android SDK command-line tools, Python 3.11 or later and Node.js 22 or later. Set `ANDROID_HOME` to the SDK directory, or set `sdk.dir` in an untracked `local.properties`. Install the following SDK packages and accept the SDK licenses.
@@ -11,7 +13,7 @@ sdkmanager "platforms;android-37.2" "build-tools;36.0.0" "ndk;30.0.16248370" "cm
 ./gradlew :app:assembleDebug
 ```
 
-Android Studio can open the project root. The debug build installs alongside the release and uses separate data. Building and running the local tests does not require push configuration, a signing key or a T3 Code account.
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`. Android Studio can open the project root. The debug build installs alongside the release and uses separate data. Building and running the local tests does not require push configuration, a signing key or a T3 Code account.
 
 ## Tests
 
@@ -35,7 +37,17 @@ tools/github/ci.sh app
 - To time folded and expanded histories on the same machine, run `VITA_MEASURE_FOLDING=1 ./gradlew :protocol:test --tests '*TurnFoldsTest' --rerun --info`. The test checks the rows and amount of work independently of machine speed.
 - Classes that only render pictures skip Android startup unless `VITA_PICTURES` points to an output folder. To draw the permission menu, create a fresh folder with `out="$(mktemp -d)"` and run `VITA_PICTURES="$out" ./gradlew :feature:composer:testDebugUnitTest --tests '*AccessDarkPictures' --rerun`. Look in `$out` for the frames. Tests that check on-screen pixels still run by default.
 - To check a chat transition, run `out="$(mktemp -d)"` and `VITA_PICTURES="$out" ./gradlew :app:testDebugUnitTest --tests '*TurnEndsBelowTest' --rerun`. Open `$out/ends-fast-8.png` and inspect the frames just after the steps collapse. Compare the [old fade](docs/images/turn-end-fade.webp) with the [clean transition](docs/images/turn-end-clean.webp). The final frame alone would miss the extra text under the reply.
-- `tools/readme/generate.sh` redraws the [README pictures](docs/images/) with Robolectric and invented data. Run it from a clean checkout before updating the pictures. Check the result in both themes.
+- `tools/readme/generate.sh` redraws the [README pictures](docs/images/) with Robolectric and invented data. Install FFmpeg with the `libwebp_anim` encoder for the Prompt Polish clip. Run the script from a clean checkout and check both themes and the still image for reduced motion.
+
+To capture the moving Home wave, a checkout test result and the long-press gesture at 30 fps, run the following from the project root. Each output folder contains numbered PNG frames. The chat and project use the local test server.
+
+```sh
+export VITA_PICTURES="$(mktemp -d)"
+./gradlew :app:testDebugUnitTest --tests '*VitaHomePictures' --rerun \
+  :feature:composer:testDebugUnitTest --tests '*VitaPolishPictures' --rerun
+printf '%s\n' "$VITA_PICTURES"
+unset VITA_PICTURES
+```
 
 See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [design guide](docs/DESIGN.md) for shared components. Keep strings in resources. Use the test server in `testing/` for reproducible examples. Never include a pairing link, private address, real conversation, signing material or a screenshot from a personal device.
 

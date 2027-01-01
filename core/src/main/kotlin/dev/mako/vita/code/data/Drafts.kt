@@ -855,6 +855,31 @@ class Drafts(
         keys.map(::open)
     }
 
+    /** A local message that Home can show. A newer edit can precede its snapshot observer. */
+    fun preview(key: String): SavedDraft? = synchronized(live) {
+        if (!whole || !key.startsWith("thread:") && !key.startsWith("task:")) return null
+        val savedDraft = saved.value[key] ?: return null
+        if (savedDraft.empty || savedDraft.away(machines.value) || savedDraft.notification != null || savedDraft.change != null) return null
+        val editor = watched.find { it.current && it.key == key }?.draft?.get()
+        if (editor != null) {
+            if (editor.ended || editor.underway != null || editor.importing > 0) return null
+            if (editor.snapshot() != savedDraft.copy(updatedAt = 0)) return null
+        }
+        savedDraft
+    }
+
+    /** Called on the editor thread. Never discard replacement text or reset a chat's preferences. */
+    fun discardIfUnchanged(key: String, shown: SavedDraft): Boolean = synchronized(live) {
+        if (preview(key) !== shown || shown.planId != null) return false
+        if (key.startsWith("thread:")) {
+            val reply = open(key)
+            reply.clear()
+            reply.freshSession = shown.freshSession
+            capture(reply)
+        } else discard(key)
+        true
+    }
+
     fun discard(key: String) = synchronized(live) {
         giveUp(key)?.let { draft ->
             draft.ended = true

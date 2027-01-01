@@ -1,24 +1,28 @@
-# Relay
+[← Vita Code](../README.md) · [Notification settings](../docs/NOTIFICATIONS.md) · [Setup](#set-up-a-relay) · [Remove a relay](#remove-everything)
 
-**You may not need this.** Notifications work without a relay as long as the app is connected to your computers. Settings > Notifications > Stay connected says how long that is. A relay is only needed to wake a phone that is not connected.
+# Optional push relay for Vita Code
 
-With a relay your own computers can wake your phone. A computer with T3 Code sends a signed webhook to this relay, and the relay hands an empty message for that phone to Firebase. The phone then asks its computer what is new.
+**You only need a relay to wake a disconnected phone.** For alerts while connected, choose **Settings → Notifications → Stay connected** in Vita Code.
 
-Everybody runs their own relay. There is none in the app, and none that is there for all. You put yours up once and enter its address and password on every phone. The APK from the releases works with it and with your own Firebase project as it is, since it [gets the values of that project while it runs](https://firebase.google.com/docs/projects/multiprojects). Nothing has to be built.
+With a relay, your computer sends a signed event when something changes. Firebase wakes the phone, which asks your computer for the details.
 
-The relay keeps no list, no log and no file, only counts for the current minute, and in its memory for ten minutes who was shut out. The phone's name at Firebase stands in the address the computer calls, sealed to the relay's key by the phone itself.
-
+```text
+Computer → Your relay → Firebase → Phone
+    ↑                                │
+    └─────── What’s new? ────────────┘
 ```
-computer ── signed webhook ──▶ relay ── "look, kP3xW9qLm2" ──▶ Firebase ──▶ phone ── "what is new?" ──▶ computer
-```
+
+You run the relay and supply your own Firebase project. There’s no shared Vita Code relay. The [released APK](https://github.com/mako-code/vita-code/releases/latest) [loads your project settings at runtime](https://firebase.google.com/docs/projects/multiprojects), so you can use it without rebuilding the app.
 
 ## What a relay can see
 
-T3 Code writes more into its webhook than this relay passes on: the name of the event, such as `thread.run_settled`, the ids of the project, the thread and the run, and how the run ended. The relay also sees when it comes, from which address of the internet, and which phone it is for. It gets no messages, no titles, no names of files and no code.
+- **Your relay** receives the event name, project, thread and run IDs, the outcome, timing, source address and destination phone. It receives no chat messages, titles, file names or code.
+- **Firebase** receives the destination token, a wake-up signal and its priority.
+- **This implementation** checks the signature and handles T3 Code’s initial handshake without saving the webhook body. It keeps rate limits in memory for the current minute and temporary blocks for ten minutes. The webhook address contains the device token sealed to the relay’s key.
 
-This code needs the body only to check its signature and to answer T3 Code's first handshake. It keeps none of it, and Google gets only the phone's name, one meaningless word and whether it is urgent. But nobody can tell from outside which code a relay runs. One that somebody sends you as a link may run other code and write down all of the above. Use a relay only if you trust whoever runs it.
+Only use a relay whose operator you trust. A modified relay could record event data.
 
-## Put it up
+## Set up a relay
 
 You need a Google account, a free [Cloudflare account](https://dash.cloudflare.com/sign-up), [Node](https://nodejs.org) 22 or newer, and this folder on your computer.
 

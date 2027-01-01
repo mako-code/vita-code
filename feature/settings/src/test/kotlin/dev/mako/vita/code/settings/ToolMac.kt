@@ -1,6 +1,7 @@
 package dev.mako.vita.code.settings
 
 import dev.mako.vita.code.data.EnvironmentConnection
+import dev.mako.vita.code.data.EnvironmentConnection.PermissionCheck
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.SavedEnvironment
@@ -49,7 +50,11 @@ internal fun Graph.follows(mac: StandInMac, label: String = StandInMac.Label, ap
     ) as EnvironmentConnection
     installTestComputers(listOf(host), append)
     host.start()
-    until("connected") { host.link.value == Link.Online && host.config.value != null && host.shell.value.live && (!waitForScopes || host.scopes.value != null) }
+    // The connection publishes scopes just before it finishes checking permissions.
+    until("connected") {
+        host.link.value == Link.Online && host.config.value != null && host.shell.value.live &&
+            (!waitForScopes || host.scopes.value != null && host.permissionCheck.value == PermissionCheck.Idle)
+    }
     return host
 }
 

@@ -1,7 +1,43 @@
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.LZMAOutputStream
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath(libs.xz) }
+}
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+// Keep the upstream file intact. The browser requests it only when drawing a diagram.
+@CacheableTask
+abstract class PackDiagram : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val script: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun pack() {
+        val source = script.get().asFile
+        val target = assets.file("markdown/mermaid.min.js.lzma").get().asFile
+        target.parentFile.mkdirs()
+        val options = LZMA2Options(7).apply { dictSize = 2 * 1024 * 1024 }
+        LZMAOutputStream(target.outputStream().buffered(), options, source.length()).use { output ->
+            source.inputStream().use { it.copyTo(output) }
+        }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val diagram = tasks.register<PackDiagram>("pack${variant.name.replaceFirstChar { it.uppercase() }}Diagram") {
+        script.set(layout.projectDirectory.file("src/main/markdown/mermaid.min.js"))
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(diagram, PackDiagram::assets)
 }
 
 android {
@@ -30,6 +66,7 @@ android {
 composeCompiler { stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf")) }
 
 dependencies {
+    implementation(libs.xz)
     api(project(":protocol"))
     api(platform(libs.compose.bom))
     api(libs.compose.ui)

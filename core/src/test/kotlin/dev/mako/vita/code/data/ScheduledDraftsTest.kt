@@ -51,7 +51,9 @@ class ScheduledDraftsTest {
                     assertFalse(dir.listFiles()!!.any { "A long private draft" in it.readText() })
                     restart {
                         assertEquals(listOf(first, second), all.filterNotNull().first())
+                        val preview = all.value!!.first()
                         keep(moved)
+                        assertFalse(discardIfUnchanged(preview))
                         remove(first.pairing, first.commandId)
                     }
                     restart {

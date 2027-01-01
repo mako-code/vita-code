@@ -25,6 +25,37 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class IssueDraftsTest {
+    @Test fun `only the previewed issue can be discarded and a missing receipt stays protected`() {
+        PhoneKeys.install()
+        val dir = Files.createTempDirectory("issues").toFile()
+        val job = SupervisorJob()
+        val address = IssueAddress("a/key", IssueScope("p", "github", "github.com", "sam/shop"))
+        var paired = true
+        val drafts = IssueDrafts(Vault(dir), CoroutineScope(job + Dispatchers.Default)) { paired }
+        try {
+            runBlocking {
+                withTimeout(10_000) {
+                    drafts.retain(setOf(address.pairing))
+                    val old = LocalIssue(address, IssueDraft("Invoice", "First"))
+                    drafts.keep(old)
+                    val pending = old.copy(draft = old.draft.copy(unconfirmed = true, submittedTitle = "Invoice"))
+                    drafts.keep(pending)
+                    assertFalse(drafts.discardIfUnchanged(old))
+                    assertFalse(drafts.discardIfUnchanged(pending))
+                    val new = old.copy(draft = old.draft.copy(body = "Second"))
+                    drafts.keep(new)
+                    assertFalse(drafts.discardIfUnchanged(old))
+                    paired = false
+                    assertFalse(drafts.discardIfUnchanged(new))
+                    paired = true
+                    assertEquals(new.draft, drafts[address])
+                    assertTrue(drafts.discardIfUnchanged(new))
+                    assertTrue(drafts.all.value!!.isEmpty())
+                }
+            }
+        } finally { runBlocking { job.cancelAndJoin() }; dir.deleteRecursively() }
+    }
+
     @Test fun `a pre-upgrade issue and its missing receipt stay with the original pairing`() {
         PhoneKeys.install()
         val dir = Files.createTempDirectory("issues").toFile()

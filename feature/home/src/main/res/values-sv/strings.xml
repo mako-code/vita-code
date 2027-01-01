@@ -74,6 +74,9 @@
     <string name="home_unsent_check">Kontrollera ärendet</string>
     <string name="home_unsent_schedule">Schema</string>
     <string name="home_unsent_workflow">Arbetsflöde</string>
+    <string name="home_draft_preview">Förhandsvisa utkast</string>
+    <string name="home_draft_changed">Utkastet har ändrats eller är inte längre tillgängligt.</string>
+    <string name="home_draft_lines">Rader i utkastet · %1$d</string>
     <string name="home_unsent_failed">Inte skickat</string>
     <string name="home_unsent_waiting">Skickas när datorn är ansluten</string>
     <string name="home_new_thread">Ny tråd</string>

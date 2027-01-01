@@ -97,7 +97,8 @@ import kotlinx.coroutines.flow.first
 /** A pull request: what it is about, how it stands, the author's words and the files. What can be done with it is in the bar. */
 @Composable
 fun PullRequestScreen(route: Route.PullRequest) {
-    val target = rememberPullTarget(route.environmentId, route.projectId, route.host, route.repository, route.number)
+    val target = if (route.fromContext) PullTarget(route.environmentId, dev.mako.vita.protocol.review.PullRef(route.projectId, route.host, route.repository, route.number))
+        else rememberPullTarget(route.environmentId, route.projectId, route.host, route.repository, route.number)
     val model = rememberPull(target)
     val back = if (LocalBesideList.current(route)) null else LocalNavigator.current::back
     val title = model.pull?.title ?: model.entry?.title ?: route.title.ifEmpty { "${route.repository.substringAfterLast('/')} #${route.number}" }
@@ -149,7 +150,7 @@ internal fun PartPage(route: Route.PullRequest, model: PullModel, title: String,
     val navigator = LocalNavigator.current
     val guide = rememberGuide(model, visible = part == PullPart.Guide)
     val artifacts = rememberArtifacts(model, enabled = part == PullPart.Artifacts)
-    val talk = rememberTalk(model, anchor)
+    val talk = rememberTalk(model, anchor, route)
     val place = remember(list) { TalkPlace(list) }
     val bar = rememberFromBar()
     val name = say(when (part) { PullPart.Activity -> R.string.review_activity; PullPart.Guide -> R.string.review_guide; PullPart.Artifacts -> R.string.review_artifacts })
@@ -181,7 +182,7 @@ internal fun PartPage(route: Route.PullRequest, model: PullModel, title: String,
     }
     // Until the pull request is there, the list has none of the entries.
     if (part == PullPart.Activity && model.pull != null) {
-        Follow(talk, list, place)
+        Follow(model, route, talk, list, place)
         KeepTalkPlace(place, talk)
     }
 }
@@ -305,7 +306,10 @@ private fun PullFacts(model: PullModel, pull: PullDetail, checksFirst: Boolean) 
     ).firstOrNull { it.first > 0 } ?: (0 to (R.string.review_reviews to Tone.Plain))
     fun toned(text: String, tone: Tone) = buildAnnotatedString { withStyle(SpanStyle(if (tone == Tone.Plain) colors.ink else colors.of(tone))) { append(text) } }
     val hasChecks = pull.checks.isNotEmpty() || (pull.workflowApprovalsRequired ?: 0) > 0
-    val openChecks = { menus.open(checksMenu(model, pull, colors, navigator, context), origin) }
+    val checksOrigin = rememberOrigin(22.dp, 12.dp)
+    fun checkOptions() = checksMenu(model, pull, colors, navigator, context, menus)
+    val openChecks = { menus.open(checkOptions(), checksOrigin) }
+    menus.Follow(checksOrigin, pull.headSha to pull.workflowApprovalsRequired) { checkOptions() }
     var first by rememberSaveable { mutableStateOf(checksFirst) }
     LaunchedEffect(first) { if (first && hasChecks) { first = false; openChecks() } }
     Facts(
@@ -321,7 +325,7 @@ private fun PullFacts(model: PullModel, pull: PullDetail, checksFirst: Boolean) 
                 if (count == 0 && !model.asksReviewers) null else ({ menus.open(reviewsMenu(model, pull, colors, navigator, context), origin) }),
             ),
         ),
-        Modifier.menuOrigin(origin).padding(horizontal = 24.dp, vertical = 16.dp),
+        Modifier.menuOrigin(origin).menuOrigin(checksOrigin).padding(horizontal = 24.dp, vertical = 16.dp),
     )
 }
 

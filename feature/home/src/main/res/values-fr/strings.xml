@@ -78,6 +78,9 @@
     <string name="home_unsent_check">Vérifier le ticket</string>
     <string name="home_unsent_schedule">Planification</string>
     <string name="home_unsent_workflow">Workflow</string>
+    <string name="home_draft_preview">Aperçu du brouillon</string>
+    <string name="home_draft_changed">Ce brouillon a été modifié ou n’est plus disponible.</string>
+    <string name="home_draft_lines">Lignes du brouillon · %1$d</string>
     <string name="home_unsent_failed">Non envoyé</string>
     <string name="home_unsent_waiting">Envoi une fois connecté</string>
     <string name="home_new_thread">Nouveau fil</string>

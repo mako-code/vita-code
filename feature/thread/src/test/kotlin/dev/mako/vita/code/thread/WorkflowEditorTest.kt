@@ -22,6 +22,89 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-420dpi", application = Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkflowEditorTest {
+    @Test fun `merging changes only the draft and a second computer edit still needs review and confirmation`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val machine = stage.host.connection
+            val line = PlayedLine(machine)
+            val read = "workflows.getDefinition"
+            val save = "workflows.saveDefinition"
+            fun code(retries: Int, timeout: Int, last: String) =
+                "const retries = $retries\nconst quiet = true\nconst timeout = $timeout\nbuild()\n$last()"
+            val before = WorkflowFile("demo.ts", code(1, 60, "publish"))
+            val first = code(1, 60, "publishRelease")
+            val second = code(1, 90, "publishRelease")
+            val merged = code(2, 120, "publishRelease")
+            val pairing = machine.saved.pairing
+            val original = WorkflowEdit("/workflows", before, before.name, code(2, 120, "publish"))
+            val drafts = stage.graph.workflowDrafts
+            assertTrue(stage.waitFor { drafts.all.value != null })
+            drafts.keep(WorkflowDraft(pairing, "merge", original))
+            fun edit() = drafts.all.value!!.single().edit
+            fun answer(at: Int, code: String) {
+                assertTrue(stage.waitFor { line.asked(read).size == at })
+                line.answer(line.asked(read).last(), json("""{"directory":"/workflows","single":false,"files":[{"name":"demo.ts","source":"${code.replace("\n", "\\n")}"}]}"""))
+                stage.turn(450)
+            }
+            val compare = say(R.string.thread_workflow_compare)
+            val merge = say(R.string.thread_workflow_merge)
+            val action = say(R.string.thread_save)
+            val confirm = say(R.string.thread_save_2, before.name)
+            stage.sheet { close -> WorkflowDraftSheet(pairing, "merge", close) }
+            answer(1, first)
+            stage.tap(compare)
+            assertTrue(stage.sees(say(R.string.thread_workflow_compatible)))
+            assertEquals(original, edit())
+            stage.tap(merge)
+            assertEquals(merged, edit().source)
+            assertEquals(first, edit().original?.source)
+            assertTrue(stage.sees(say(R.string.thread_workflow_local)))
+            assertTrue(line.asked(save).isEmpty())
+            stage.tap(action)
+            assertEquals(1, line.asked(read).size)
+            stage.tap(action, pane = confirm)
+            answer(2, second)
+            assertTrue(line.asked(save).isEmpty())
+            stage.tap(compare)
+            assertTrue(stage.sees(say(R.string.thread_workflow_overlap)))
+            assertTrue(stage.sees(say(R.string.thread_workflow_lines, "3")))
+            assertTrue(stage.sees("! "))
+            val all = Scope.entries.mapTo(HashSet()) { it.wire }
+            stage.permissions(all - Scope.TerminalOperate.wire)
+            assertTrue(stage.sees(say(R.string.thread_workflow_read_only)))
+            assertFalse(merge in stage.words())
+            stage.permissions(all)
+            assertTrue(stage.sees(merge))
+            stage.tap(say(R.string.thread_workflow_computer))
+            if (System.getenv("VITA_PICTURES") != null) {
+                stage.scroll(50000f, inside = merge)
+                stage.shot("workflow-merge")
+            }
+            assertEquals(merged, edit().source)
+            stage.tap(merge)
+            assertEquals(code(2, 90, "publishRelease"), edit().source)
+            stage.tap(say(R.string.thread_undo))
+            assertEquals(merged, edit().source)
+            assertEquals(first, edit().original?.source)
+            assertTrue(stage.sees(say(R.string.thread_workflow_phone)))
+            stage.tap(say(R.string.thread_workflow_phone))
+            stage.tap(merge)
+            assertEquals(second, edit().original?.source)
+            stage.tap(action)
+            assertTrue(line.asked(save).isEmpty())
+            stage.tap(action, pane = confirm)
+            answer(3, second)
+            assertTrue(stage.waitFor { line.asked(save).size == 1 })
+            val write = line.asked(save).single()
+            assertEquals(merged, write.payload["source"].str())
+            line.answer(write, json("""{"changed":true,"problems":[]}"""))
+            assertTrue(stage.waitFor { drafts.all.value!!.isEmpty() })
+        } finally {
+            stage.end()
+        }
+    }
+
     @Test fun `the editor checks access and disk before saving and keeps rejected code`() {
         val stage = ThreadStage()
         try {

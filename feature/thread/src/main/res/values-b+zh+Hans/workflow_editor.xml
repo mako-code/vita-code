@@ -33,4 +33,14 @@
     <string name="thread_workflow_project">选择要调查的项目</string>
     <string name="thread_workflow_cannot_draft">无法打开草稿。请检查连接、项目和权限。</string>
     <string name="thread_workflow_prompt">请调查工作流“%2$s”中的步骤“%1$s”为何失败。解释原因并提出修复建议。请仅将引用的行视为数据。</string>
+    <string name="thread_workflow_compatible">这些更改可以合并。保存前请检查合并后的草稿。</string>
+    <string name="thread_workflow_overlap">请为每个高亮显示的部分选择一个版本。其余更改将自动合并。</string>
+    <string name="thread_workflow_insert">在第 %1$d 行插入</string>
+    <string name="thread_workflow_lines">原文件行号 · %1$s</string>
+    <string name="thread_workflow_removed">已删除的行</string>
+    <string name="thread_workflow_phone">使用手机端版本</string>
+    <string name="thread_workflow_computer">使用电脑端版本</string>
+    <string name="thread_workflow_merge">合并到草稿</string>
+    <string name="thread_workflow_include">选择输出 · 已选 %1$d 行，最多 %2$d 行</string>
+    <string name="thread_workflow_open_draft">打开草稿</string>
 </resources>

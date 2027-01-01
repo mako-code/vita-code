@@ -237,14 +237,14 @@ internal fun SwipeRow(
 
 /** Whether the row goes away when this runs. */
 private val RowAction.leaves: Boolean
-    get() = this != RowAction.Snooze && this != RowAction.Copy && this != RowAction.Read && this != RowAction.Unread && this != RowAction.Delete
+    get() = this != RowAction.Snooze && this != RowAction.Copy && this != RowAction.Read && this != RowAction.Unread && this != RowAction.Delete && this != RowAction.Discard
 
 @Composable
 private fun SwipeButton(action: RowAction, state: SwipeState, /** 1 for a row that is pulled to the right, -1 to the left. */ side: Int, slot: Int, first: Boolean, openWidth: Float, modifier: Modifier, held: Boolean, active: Boolean, onTap: () -> Unit) {
     val colors = Vita.colors
     val arm = remember { Animatable(0f) }
     LaunchedEffect(state.armed) { arm.animateTo(if (state.armed) 1f else 0f, Springs.bouncy()) }
-    val danger = action == RowAction.Delete
+    val danger = action == RowAction.Delete || action == RowAction.Discard
     val rest: Color = colors.lifted
     val full: Color = if (danger) colors.rose else colors.accent
     val step = with(LocalDensity.current) { ButtonStep.toPx() }

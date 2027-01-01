@@ -118,4 +118,34 @@ class ReviewStartTest {
         val ticks = issueStartRecord(long, "`".repeat(20_000), "id", comment.copy(body = "`".repeat(20_000)))["text"].str()!!
         assertTrue(ticks.length <= 16_000 && ticks.endsWith("Read the rest at the URL."))
     }
+
+    @Test fun `one failed check carries only its own bounded report and a clean job link`() {
+        val check = PullCheck("Android UI", "failure", "private description", "https://ci.example/job/3?ticket=secret#fragment")
+        val shown = pull.copy(headSha = "abc123", checks = listOf(check, PullCheck("Other job", "failure")))
+        val record = pullCheckRecord(shown, "id", check, "Assertion failed\n" + "x".repeat(4_000))
+        assertEquals("pull-request-check:218", record["sectionId"].str())
+        assertEquals(pull.url, record["pullRequest"].obj()!!["url"].str())
+        val text = record["text"].str()!!
+        assertTrue("abc123" in text && "Android UI" in text && "failure" in text && "Assertion failed" in text)
+        assertTrue("https://ci.example/job/3" in text && "secret" !in text && "fragment" !in text)
+        assertFalse("Other job" in text || "private description" in text || "x".repeat(2_001) in text)
+        val unsafe = check.copy(url = "https://user:password@ci.example/job/3")
+        assertFalse("password" in pullCheckRecord(shown.copy(checks = listOf(unsafe)), "id", unsafe, "").toString())
+    }
+
+    @Test fun `a selected failure expires across projects pushes reruns and ambiguous jobs`() {
+        val check = PullCheck("CI", "failure", "error", "https://ci.example/job/3")
+        val shown = pull.copy(headSha = "abc123", checks = listOf(check))
+        assertTrue(shown.stillFailed(shown, check))
+        for (now in listOf(
+            shown.copy(projectId = "q"), shown.copy(state = "closed"), shown.copy(headSha = null),
+            shown.copy(headSha = "def456"), shown.copy(checks = listOf(check, check)),
+            shown.copy(checks = listOf(check.copy(url = "https://ci.example/job/4"))),
+            shown.copy(checks = listOf(check.copy(status = "success"))),
+            shown.copy(checks = listOf(check.copy(description = "different error"))),
+        )) assertFalse(now.stillFailed(shown, check))
+        val placeholder = check.copy(placeholder = true)
+        val pending = shown.copy(checks = listOf(placeholder))
+        assertFalse(pending.stillFailed(pending, placeholder))
+    }
 }

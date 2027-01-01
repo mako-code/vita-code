@@ -70,6 +70,9 @@
     <string name="home_unsent_check">核对 issue</string>
     <string name="home_unsent_schedule">定时任务</string>
     <string name="home_unsent_workflow">工作流</string>
+    <string name="home_draft_preview">草稿预览</string>
+    <string name="home_draft_changed">此草稿已更改或不再可用。</string>
+    <string name="home_draft_lines">草稿行数 · %1$d</string>
     <string name="home_unsent_failed">未发送</string>
     <string name="home_unsent_waiting">连接后发送</string>
     <string name="home_new_thread">新建会话</string>

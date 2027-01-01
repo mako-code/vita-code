@@ -50,4 +50,19 @@ class LinkedCommentTest {
         assertTrue("on screen: ${page.words()}", "Words 10" in page.words())
         assertFalse("on screen: ${page.words()}", "Words 40" in page.words())
     }
+
+    @Test fun `a phone quote finds its comment by provider id without a link`() = OnePage().use { page ->
+        page.show {
+            val scope = rememberCoroutineScope()
+            val activity = remember { Answer<PullActivity>().also { it.value = talk; it.fresh = true } }
+            val read = remember { Answer<PullDetail>().also { it.value = detail; it.fresh = true } }
+            val running = remember { mutableStateListOf<String>() }
+            val model = remember { PullModel(PullTarget("a", PullRef("p", null, "acme/shop", 7)), null, true, true, true, read, activity, Answer(), Answer(), detail, null, false, true, running, page.graph, page, scope) }
+            PartPage(Route.PullRequest("a", "p", "acme/shop", 7, part = PullPart.Activity, commentId = "c10", fromContext = true), model, "Add it", null)
+        }
+        page.until { "Words 10" in page.words() }
+        page.turn()
+        assertTrue("Words 10" in page.words())
+        assertFalse("Words 40" in page.words())
+    }
 }

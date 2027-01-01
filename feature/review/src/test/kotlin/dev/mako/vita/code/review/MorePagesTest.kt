@@ -51,4 +51,16 @@ class MorePagesTest {
         assertEquals("a", more.findCurrent { it == "a" })
         assertEquals(listOf(listOf("a")) to null, more.pages to more.cursor)
     }
+
+    @Test fun `seeking a quoted reply stops on the right page or a repeated cursor`() = runBlocking {
+        val more = MorePages<String>()
+        more.renew("1", read)
+        more.seek(read) { it == "c" }
+        assertEquals("c", more.findCurrent { it == "c" })
+        assertEquals("3", more.cursor)
+        host["3"] = listOf("d") to "3"
+        more.seek(read) { it == "gone" }
+        assertEquals(3, more.pages.size)
+        assertEquals("3", more.cursor)
+    }
 }

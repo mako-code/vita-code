@@ -70,6 +70,9 @@
     <string name="home_unsent_check">이슈 확인</string>
     <string name="home_unsent_schedule">예약 작업</string>
     <string name="home_unsent_workflow">워크플로</string>
+    <string name="home_draft_preview">초안 미리보기</string>
+    <string name="home_draft_changed">이 초안이 변경되었거나 더 이상 사용할 수 없습니다.</string>
+    <string name="home_draft_lines">초안 줄 수 · %1$d</string>
     <string name="home_unsent_failed">전송 안 됨</string>
     <string name="home_unsent_waiting">연결되면 전송</string>
     <string name="home_new_thread">새 스레드</string>

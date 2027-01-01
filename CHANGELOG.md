@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.0 · 2027-01-01
+
+- Pick one failed pull request check to investigate in a linked chat or a new task. Vita checks the commit and result again before preparing the draft.
+- Return to the original issue or pull request discussion from a quoted comment in chat.
+- Hold a draft in **Not sent** on Home to preview it. Confirm before discarding it. Issues with an unconfirmed submission stay protected.
+- Combine workflow edits made on your phone and computer. Choose which version to keep where changes overlap, then review the draft before saving.
+- Choose up to six lines of filtered output to include when investigating a failed workflow step.
+- Pack the offline diagram renderer more efficiently to reduce Android download sizes.
+
 ## 0.28.0 · 2026-12-31
 
 - Resume a reply, new task, issue, scheduled task or workflow file from **Not sent** on Home. Issues with a missing receipt still prompt you to check the tracker first.

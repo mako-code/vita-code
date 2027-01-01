@@ -81,6 +81,8 @@ The preparation script uses `aapt2` from the same Build Tools directory as `zipa
 
 The script moves existing compressed notices into padding between native libraries and runs `zipalign -P 16 -z 4` before signing. It verifies all compression methods and compares every file except `resources.arsc` byte for byte against the Gradle APK. Native libraries, DEX files and the resource table stay uncompressed for Android to map directly. Check sizes again after signing because signature overhead can put a split over budget. Distribute only the signed files from `$out`.
 
+The core build packs the vendored Mermaid script into a single LZMA asset. The app streams it to the local diagram page on demand. The packaging test decompresses it independently and compares every byte with the upstream script in `core/src/main/markdown`. Keep the script out of the ordinary assets directory so it ships only once.
+
 The app finds its updates by these names, so do not change them. It takes the `arm64` file on 64-bit ARM phones and the `armeabi-v7a` file on 32-bit ARM phones. A 32-bit phone can still use the universal APK when an older release lacks the matching split. Other architectures use the file without a suffix. The tag has to be `v` and three numbers, such as `v0.13.1`. The app skips drafts, prereleases and releases without its file. It installs a file only if the checksum from GitHub matches, the version code is higher and the signing certificate is the same.
 
 Test an upgrade from the previous release on a compatible device. Check pairing, a message, notifications and reopening the app. Keep the matching R8 mapping file privately. Prepare plain release notes in a file outside the repository and set `NOTES` to its absolute path.

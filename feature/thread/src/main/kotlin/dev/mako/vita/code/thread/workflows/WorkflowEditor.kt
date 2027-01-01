@@ -247,6 +247,7 @@ private fun WorkflowEditor(
     var status by remember { mutableStateOf<String?>(null) }
     var compare by remember(folder) { mutableStateOf(false) }
     var review by remember { mutableStateOf(false) }
+    var beforeMerge by remember { mutableStateOf<WorkflowEdit?>(null) }
     // An earlier save may have succeeded without a reply. The save path rechecks before writing.
     val problem = folder?.let { if (edit.matches(it)) null else edit.problem(it) }
     val dirty = edit.dirty
@@ -260,6 +261,7 @@ private fun WorkflowEditor(
     fun change(next: WorkflowEdit) {
         if (busy || !writes) return
         edit = next
+        beforeMerge = null
         review = false
         compare = false
         keep()
@@ -286,6 +288,7 @@ private fun WorkflowEditor(
                 if (result == null) return@launch
                 errors = result.problems
                 if (result.changed) {
+                    beforeMerge = null
                     clear()
                     if (result.problems.isEmpty()) {
                         navigator.toast(say(R.string.thread_saved_2, asked.name))
@@ -331,6 +334,12 @@ private fun WorkflowEditor(
             status?.let { Problem(it) }
             Problems(errors)
             val original = edit.original?.source.orEmpty()
+            beforeMerge?.let { previous ->
+                if (writes && !busy) Button(say(R.string.thread_undo), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
+                    change(previous)
+                    compare = true
+                }
+            }
             if (dirty && problem != WorkflowEdit.Problem.Changed && original != edit.source) {
                 Button(say(if (review) R.string.thread_hide_details else R.string.thread_workflow_review), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
                     review = !review
@@ -346,15 +355,16 @@ private fun WorkflowEditor(
                     Problem(say(R.string.thread_workflow_conflict))
                     val latest = folder.file(edit.name)
                     Button(say(if (compare) R.string.thread_hide_details else R.string.thread_workflow_compare), Modifier.fillMaxWidth(), tone = Tone.Quiet) { compare = !compare }
-                    if (compare) {
+                    if (compare && latest == null) {
                         if (dirty) WorkflowDiff(say(R.string.thread_workflow_local), original, edit.source)
-                        WorkflowDiff(say(R.string.thread_workflow_remote), original, latest?.source.orEmpty()) {
-                            if (writes && latest != null) Button(say(R.string.thread_workflow_replace), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
-                                // This exact version was shown. Save will still check for a subsequent change.
-                                change(edit.copy(original = latest))
-                                compare = false
-                                review = true
-                            }
+                        WorkflowDiff(say(R.string.thread_workflow_remote), original, "")
+                    } else if (compare && latest != null) {
+                        WorkflowComparison(original, edit.source, latest.source, writes && !busy) { merged ->
+                            // Rebase only after an explicit choice. Save re-reads this exact version.
+                            val previous = edit
+                            change(edit.copy(original = latest, source = merged))
+                            beforeMerge = previous
+                            review = true
                         }
                     }
                     if (writes && folder.mayAdd) Button(say(R.string.thread_workflow_copy), Modifier.fillMaxWidth(), tone = Tone.Quiet) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">Eine Prüfung untersuchen</string>
+    <string name="review_check_prompt">Finde heraus, warum diese Prüfung fehlgeschlagen ist. Prüfe den Commit und das neueste Ergebnis, bevor du eine Lösung vorschlägst.</string>
+    <string name="review_comment_missing">Dieser Kommentar wurde nicht gefunden. Der gespeicherte Auszug ist noch im Chat.</string>
+</resources>

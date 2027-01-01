@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">Investigar uma verificação</string>
+    <string name="review_check_prompt">Descubra por que esta verificação falhou. Confira o commit e o resultado mais recente antes de sugerir uma correção.</string>
+    <string name="review_comment_missing">Não foi possível encontrar este comentário. O trecho salvo continua no chat.</string>
+</resources>

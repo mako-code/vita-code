@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">Investigate a check</string>
+    <string name="review_check_prompt">Find out why this check failed. Verify the commit and the latest result before suggesting a fix.</string>
+    <string name="review_comment_missing">This comment could not be found. The saved excerpt is still in the chat.</string>
+</resources>

@@ -852,7 +852,8 @@ private fun unsentRows(world: World, machines: Map<String, Machine>, listed: Lis
         val (project, machine) = place(draft.place?.environmentId, draft.place?.projectId)
         // A note can also be mere advice, such as on a prompt that came with a link. What was meant for a deleted thread did not go out.
         val failed = draft.notes.any { it.failure || it.kind == DraftNote.Kind.ThreadDeleted }
-        UnsentRow(key, draft = true, messageTitle(draft.text, draft.files.map { it.name }), project, machine, say(if (failed) R.string.home_unsent_failed else R.string.home_unsent_draft), failed = failed)
+        UnsentRow(key, draft = true, messageTitle(draft.text, draft.files.map { it.name }), project, machine, say(if (failed) R.string.home_unsent_failed else R.string.home_unsent_draft),
+            failed = failed, taskPairing = machines[draft.place?.environmentId]?.saved?.pairing)
     }
     val waiting = world.outbox.filter { it.returning == null && it.startsThread && threadKey(it.environmentId, it.threadId) !in launching }
         .filter { inScope(it.environmentId, it.message?.place?.projectId.orEmpty()) }.sortedByDescending { it.createdAt }.map { entry ->

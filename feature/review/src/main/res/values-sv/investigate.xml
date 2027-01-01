@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">Undersök en kontroll</string>
+    <string name="review_check_prompt">Ta reda på varför kontrollen misslyckades. Kontrollera vilken commit det gäller och det senaste resultatet innan du föreslår en lösning.</string>
+    <string name="review_comment_missing">Det gick inte att hitta kommentaren. Det sparade utdraget finns kvar i chatten.</string>
+</resources>
