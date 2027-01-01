@@ -51,7 +51,7 @@ data class WorkflowDraft(override val pairing: String, override val draftId: Str
 class WorkflowDrafts internal constructor(vault: Vault, scope: CoroutineScope, paired: (String) -> Boolean) :
     PairedDrafts<WorkflowDraft>(vault, scope, paired, "workflow-drafts", WorkflowDraft.serializer())
 
-/** Each editor has its own encrypted list. No sender observes either file. */
+/** Each editor has its own encrypted list. No sender observes these files. */
 sealed class PairedDrafts<T : PairedDraft>(
     private val vault: Vault,
     private val scope: CoroutineScope,
@@ -112,7 +112,7 @@ sealed class PairedDrafts<T : PairedDraft>(
 
     suspend fun flush() = withContext(Dispatchers.IO) {
         writing.withLock {
-            if (records.value == null) return@withLock
+            if (records.value == null) return@withLock false
             // A retry after storage becomes available must read the latest values, including deletions.
             vault.save(name, format) { checkNotNull(records.value) }
         }

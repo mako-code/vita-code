@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">No matching title among recent issues. Check the tracker before trying again.</string>
     <string name="review_issue_checked">I checked the list</string>
     <string name="review_issue_draft_locked">Vita Code can’t read issue drafts right now. Your drafts are still on this phone.</string>
+    <string name="review_help_issue">Help me with this issue.</string>
+    <string name="review_help_comment">Help me understand this comment.</string>
+    <string name="review_edit_before_sending">You can edit the draft before sending.</string>
 </resources>

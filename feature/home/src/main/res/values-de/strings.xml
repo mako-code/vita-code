@@ -69,6 +69,11 @@
     <string name="home_loading">Wird geladen</string>
     <string name="home_older_failed">Ältere Threads konnten nicht geladen werden. Erneut versuchen</string>
     <string name="home_unsent_draft">Entwurf</string>
+    <string name="home_unsent_reply">Antwort</string>
+    <string name="home_unsent_issue">Issue</string>
+    <string name="home_unsent_check">Issue prüfen</string>
+    <string name="home_unsent_schedule">Zeitplan</string>
+    <string name="home_unsent_workflow">Workflow</string>
     <string name="home_unsent_failed">Nicht gesendet</string>
     <string name="home_unsent_waiting">Wird gesendet, sobald verbunden</string>
     <string name="home_new_thread">Neuer Thread</string>

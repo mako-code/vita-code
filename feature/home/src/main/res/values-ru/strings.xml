@@ -77,6 +77,11 @@
     <string name="home_loading">Загрузка</string>
     <string name="home_older_failed">Не удалось загрузить старые треды. Повторите попытку</string>
     <string name="home_unsent_draft">Черновик</string>
+    <string name="home_unsent_reply">Ответ</string>
+    <string name="home_unsent_issue">Issue</string>
+    <string name="home_unsent_check">Проверить отправку</string>
+    <string name="home_unsent_schedule">Расписание</string>
+    <string name="home_unsent_workflow">Воркфлоу</string>
     <string name="home_unsent_failed">Не отправлено</string>
     <string name="home_unsent_waiting">Отправится при подключении</string>
     <string name="home_new_thread">Новый тред</string>

@@ -66,9 +66,11 @@ class HomeAnswerTest {
 
             val draft = graph.drafts.open(Drafts.thread(host.id, "allow"))
             draft.setText("Keep the cache folder\nSecond line")
-            until("first line") { sees("Keep the cache folder") }
+            until("first line in Not sent and beside the approval") { sees("Not sent") && places("Keep the cache folder").size == 2 }
             pictures("drafts")
-            assertTrue(places("Keep the cache folder").single().bottom <= places("rm -rf build dist").single().top)
+            // The approval can precede Not sent. Check the preview inside this card specifically.
+            val inline = words().single { it.startsWith("Draft") && it.endsWith("Keep the cache folder") }
+            assertTrue(places(inline).single().bottom <= places("rm -rf build dist").single().top)
             draft.setText("")
             until("draft cleared") { !sees("Keep the cache folder") }
             tap("Filter and more", 700)

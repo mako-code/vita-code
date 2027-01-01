@@ -73,6 +73,11 @@
     <string name="home_loading">Chargement</string>
     <string name="home_older_failed">Impossible de charger les fils plus anciens. Réessayez</string>
     <string name="home_unsent_draft">Brouillon</string>
+    <string name="home_unsent_reply">Réponse</string>
+    <string name="home_unsent_issue">Ticket</string>
+    <string name="home_unsent_check">Vérifier le ticket</string>
+    <string name="home_unsent_schedule">Planification</string>
+    <string name="home_unsent_workflow">Workflow</string>
     <string name="home_unsent_failed">Non envoyé</string>
     <string name="home_unsent_waiting">Envoi une fois connecté</string>
     <string name="home_new_thread">Nouveau fil</string>

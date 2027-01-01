@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,7 +85,19 @@ private fun failed(error: Exception): String = when (error) {
 }
 
 @Composable
-private fun WorkflowFilesSheet(computer: EnvironmentConnection, close: () -> Unit) {
+fun WorkflowDraftSheet(pairing: String, draftId: String, close: () -> Unit) {
+    val graph = LocalGraph.current
+    val computers = graph.environments.connections.collectAsStateWithLifecycle().value ?: return
+    val computer = remember(pairing) { computers.singleOrNull { it.saved.pairing == pairing } }
+    if (computer == null || computer.saved.pairing != pairing) {
+        LaunchedEffect(Unit) { close() }
+        return
+    }
+    key(pairing, draftId) { WorkflowFilesSheet(computer, close, draftId) }
+}
+
+@Composable
+private fun WorkflowFilesSheet(computer: EnvironmentConnection, close: () -> Unit, resumeId: String? = null) {
     val graph = LocalGraph.current
     val owner = remember(computer) { computer.chatAccess.value }
     val pairing = remember(computer) { computer.saved.pairing }
@@ -115,7 +127,16 @@ private fun WorkflowFilesSheet(computer: EnvironmentConnection, close: () -> Uni
     }
     var folder by remember { mutableStateOf<WorkflowFiles?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var editing by remember { mutableStateOf<WorkflowDraft?>(null) }
+    val records by graph.workflowDrafts.all.collectAsStateWithLifecycle()
+    if (resumeId != null && records == null) return
+    // Pin the starting edit only while access lasts. Typing the original text removes the saved draft.
+    var editing by remember {
+        mutableStateOf(records?.find { it.pairing == pairing && it.draftId == resumeId })
+    }
+    if (resumeId != null && editing == null) {
+        LaunchedEffect(Unit) { close() }
+        return
+    }
     val (tries, retry) = rememberTries()
     val online = isOnline(computer)
     val writes = scopes.allow(Scope.TerminalOperate)
@@ -134,13 +155,14 @@ private fun WorkflowFilesSheet(computer: EnvironmentConnection, close: () -> Uni
     val known = folder
     if (draft != null) {
         WorkflowEditor(label, known, draft, store, online, writes, error, retry, { folder = it }) {
-            editing = null
-            folder = null
-            retry()
+            if (resumeId != null) close() else {
+                editing = null
+                folder = null
+                retry()
+            }
         }
         return
     }
-    val records by graph.workflowDrafts.all.collectAsStateWithLifecycle()
     val drafts = records.orEmpty().filter { it.pairing == pairing }
     fun open(edit: WorkflowEdit) {
         editing = WorkflowDraft(pairing, UUID.randomUUID().toString(), edit)
@@ -224,6 +246,7 @@ private fun WorkflowEditor(
     var errors by remember { mutableStateOf(if (edit.dirty) emptyList() else edit.original?.problems.orEmpty()) }
     var status by remember { mutableStateOf<String?>(null) }
     var compare by remember(folder) { mutableStateOf(false) }
+    var review by remember { mutableStateOf(false) }
     // An earlier save may have succeeded without a reply. The save path rechecks before writing.
     val problem = folder?.let { if (edit.matches(it)) null else edit.problem(it) }
     val dirty = edit.dirty
@@ -237,6 +260,8 @@ private fun WorkflowEditor(
     fun change(next: WorkflowEdit) {
         if (busy || !writes) return
         edit = next
+        review = false
+        compare = false
         keep()
         errors = emptyList()
         status = null
@@ -305,6 +330,13 @@ private fun WorkflowEditor(
             if (!writes) Text(say(R.string.thread_workflow_read_only), Vita.type.small, color = Vita.colors.muted)
             status?.let { Problem(it) }
             Problems(errors)
+            val original = edit.original?.source.orEmpty()
+            if (dirty && problem != WorkflowEdit.Problem.Changed && original != edit.source) {
+                Button(say(if (review) R.string.thread_hide_details else R.string.thread_workflow_review), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
+                    review = !review
+                }
+                if (review) WorkflowDiff(say(R.string.thread_workflow_local), original, edit.source)
+            }
             when (problem) {
                 WorkflowEdit.Problem.Name -> Problem(say(R.string.thread_workflow_bad_name))
                 WorkflowEdit.Problem.Empty -> Problem(say(R.string.thread_workflow_empty))
@@ -313,14 +345,15 @@ private fun WorkflowEditor(
                 WorkflowEdit.Problem.Changed -> {
                     Problem(say(R.string.thread_workflow_conflict))
                     val latest = folder.file(edit.name)
-                    if (latest != null) {
-                        Button(say(R.string.thread_workflow_compare), Modifier.fillMaxWidth(), tone = Tone.Quiet) { compare = !compare }
-                        if (compare) {
-                            SelectionContainer { Text(latest.source, Vita.type.code) }
-                            if (writes) Button(say(R.string.thread_workflow_replace), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
+                    Button(say(if (compare) R.string.thread_hide_details else R.string.thread_workflow_compare), Modifier.fillMaxWidth(), tone = Tone.Quiet) { compare = !compare }
+                    if (compare) {
+                        if (dirty) WorkflowDiff(say(R.string.thread_workflow_local), original, edit.source)
+                        WorkflowDiff(say(R.string.thread_workflow_remote), original, latest?.source.orEmpty()) {
+                            if (writes && latest != null) Button(say(R.string.thread_workflow_replace), Modifier.fillMaxWidth(), tone = Tone.Quiet) {
                                 // This exact version was shown. Save will still check for a subsequent change.
                                 change(edit.copy(original = latest))
                                 compare = false
+                                review = true
                             }
                         }
                     }

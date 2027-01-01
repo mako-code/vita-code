@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mako.vita.code.review.AskAboutComment
 import dev.mako.vita.code.review.Avatar
 import dev.mako.vita.code.review.FilterButton
 import dev.mako.vita.code.review.ForgeText
@@ -119,9 +120,11 @@ import dev.mako.vita.protocol.review.Timeline
 import dev.mako.vita.protocol.review.Tone
 import dev.mako.vita.protocol.review.anchorMatches
 import dev.mako.vita.protocol.review.approval
+import dev.mako.vita.protocol.review.canQuote
 import dev.mako.vita.protocol.review.mayEditComment
 import dev.mako.vita.protocol.review.mayReply
 import dev.mako.vita.protocol.review.mayResolve
+import dev.mako.vita.protocol.review.pullCommentRecord
 import dev.mako.vita.protocol.review.reactionEmoji
 import dev.mako.vita.protocol.review.reactionOrder
 import dev.mako.vita.protocol.review.timeline
@@ -251,12 +254,12 @@ private fun TalkFilters(talk: Talk, place: TalkPlace) = Column(Modifier.fillMaxW
 }
 
 @Composable
-private fun Byline(actor: Actor?, at: Long, note: String? = null, tone: Tone = Tone.Plain, trailing: (@Composable () -> Unit)? = null) {
-    // Large words leave no room for a name beside what it did.
-    val below = note != null && LocalDensity.current.fontScale >= 1.3f
+private fun Byline(actor: Actor?, at: Long, note: String? = null, tone: Tone = Tone.Plain, askable: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
+    // Keep room for the name and both actions even beside a long verdict.
+    val below = note != null && (askable || LocalDensity.current.fontScale >= 1.3f)
     Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Avatar(actor, 22.dp)
-        Text(actor?.login ?: say(R.string.review_someone), Vita.type.label, Modifier.weight(1f, fill = false), maxLines = 1)
+        Text(actor?.login ?: say(R.string.review_someone), Vita.type.label, Modifier.weight(1f, fill = askable), maxLines = 1)
         if (note != null && !below) Text(note, Vita.type.small, color = Vita.colors.of(tone), maxLines = 1)
         Text(ago(at), Vita.type.small, color = Vita.colors.faint)
         trailing?.invoke()
@@ -279,6 +282,7 @@ private fun Clipped(model: PullModel, body: String) {
 private fun CommentEntry(model: PullModel, entry: ActivityEntry.Comment) {
     val comment = entry.comment
     val navigator = LocalNavigator.current
+    val menus = LocalMenus.current
     val (note, tone) = if (withdrawn(comment, model.forge.kind)) say(R.string.review_approval_withdrawn) to Tone.Plain else when (comment.verdict) {
         "APPROVED" -> when (model.activity.value?.approval(comment)) {
             Approval.Former -> say(R.string.review_approved_before) to Tone.Plain
@@ -290,8 +294,15 @@ private fun CommentEntry(model: PullModel, entry: ActivityEntry.Comment) {
         "COMMENTED" -> say(R.string.review_reviewed) to Tone.Plain
         else -> null to Tone.Plain
     }
+    val askable = model.asksAboutComment && remember(comment) { comment.canQuote }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
-        Byline(comment.author, comment.createdAt, note, tone) {
+        Byline(comment.author, comment.createdAt, note, tone, askable) {
+            if (askable) AskAboutComment { origin ->
+                model.askAboutComment(menus, origin) { pull, id ->
+                    if (model.activity.value?.comments?.find { it.id == comment.id } != comment) null
+                    else pullCommentRecord(pull, id, comment)
+                }
+            }
             if (model.writes && model.pull?.let { mayEditComment(it, comment.kind, comment.author, comment.canEdit) } == true) {
                 IconButton(Icons.Pencil, say(R.string.review_edit_comment), tint = Vita.colors.faint) { navigator.sheet { close -> EditSheet(model, EditWhat.Comment(comment.id, comment.kind, comment.body), close) } }
             }
@@ -382,10 +393,10 @@ private fun ReactionPicker(mine: Set<String>, onPick: (String) -> Unit) = Row(Mo
     }
 }
 
-internal fun Navigator.discussion(model: PullModel, id: String) = sheet { close -> DiscussionSheet(model, id, close) }
+internal fun Navigator.discussion(model: PullModel, id: String, files: PullFiles? = null) = sheet { close -> DiscussionSheet(model, id, files, close) }
 
 @Composable
-private fun DiscussionSheet(model: PullModel, id: String, close: () -> Unit) {
+private fun DiscussionSheet(model: PullModel, id: String, files: PullFiles?, close: () -> Unit) {
     val thread = model.activity.value?.discussions?.find { it.id == id }
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -398,7 +409,7 @@ private fun DiscussionSheet(model: PullModel, id: String, close: () -> Unit) {
     }
     val older = remember { MorePages<ThreadComment>() }
     val readOlder: suspend (String) -> Pair<List<ThreadComment>, String?> = { at -> model.connection!!.ask("pullRequests.threadComments", model.ref.json("threadId" to JsonPrimitive(id), "cursor" to JsonPrimitive(at)), ThreadCommentsPage.serializer()).let { it.comments to it.nextCursor } }
-    LaunchedEffect(older, thread.nextCommentsCursor, model.activity.over) { attempt { older.renew(thread.nextCommentsCursor, readOlder) } }
+    LaunchedEffect(older, thread.nextCommentsCursor, model.activity.fresh, model.activity.over) { attempt { older.renew(thread.nextCommentsCursor, readOlder) } }
     var loading by remember { mutableStateOf(false) }
     val draft by remember { store.draft(model.draftKey) }.collectAsStateWithLifecycle(ReviewDraft())
     val reply = draft.replies[id].orEmpty()
@@ -433,7 +444,18 @@ private fun DiscussionSheet(model: PullModel, id: String, close: () -> Unit) {
         LazyColumn(Modifier.weight(1f, fill = false).padding(top = 8.dp)) {
             items((thread.comments + older.pages.flatten()).distinctBy { it.id }, key = { it.id }) { comment ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp)) {
-                    Byline(comment.author, comment.createdAt) {
+                    val askable = model.asksAboutComment && (older.current || comment in thread.comments) && remember(comment) { comment.canQuote }
+                    Byline(comment.author, comment.createdAt, askable = askable) {
+                        if (askable) AskAboutComment { origin ->
+                            model.askAboutComment(menus, origin, close) { read, key ->
+                                val latest = model.activity.value?.discussions?.find { it.id == id }
+                                val shown = thread.comments.find { it.id == comment.id } ?: older.findCurrent { it.id == comment.id }
+                                if (latest != thread || shown != comment) return@askAboutComment null
+                                val file = files?.takeIf { it.commit == null && it.live && it.error == null && !it.loading && it.head != null && it.head == read.headSha }
+                                    ?.all?.find { it.path == thread.path }
+                                pullCommentRecord(read, key, thread, comment, file)
+                            }
+                        }
                         if (model.writes && pull != null && mayEditComment(pull, "review-comment", comment.author, comment.canEdit)) {
                             IconButton(Icons.Pencil, say(R.string.review_edit_comment), tint = Vita.colors.faint) { navigator.sheet { done -> EditSheet(model, EditWhat.Comment(comment.id, "review-comment", comment.body), done) } }
                         }

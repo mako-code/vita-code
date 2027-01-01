@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.0 · 2026-12-31
+
+- Resume a reply, new task, issue, scheduled task or workflow file from **Not sent** on Home. Issues with a missing receipt still prompt you to check the tracker first.
+- Ask the agent about a pull request comment. Review the selected feedback and available code context before sending.
+- Continue an issue in a linked chat or start a new thread. Your existing message and attachments stay in the draft.
+- Review workflow additions and deletions by line number. If someone changed the file on the computer, compare their edits with the original too.
+- Open a failed workflow step to prepare an investigation with its error and selected output.
+- Reduce the size of all three Android downloads by packing the resource table more efficiently.
+
 ## 0.27.0 · 2026-12-31
 
 - Start a task from a public issue comment. The draft includes the issue and the selected reply.

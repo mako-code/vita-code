@@ -2,8 +2,14 @@ package dev.mako.vita.code.home
 
 import dev.mako.vita.code.data.DraftNote
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.data.IssueAddress
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.WorkflowDraft
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.code.testing.StandInMac
+import dev.mako.vita.protocol.WorkflowEdit
+import dev.mako.vita.protocol.review.IssueDraft
+import dev.mako.vita.protocol.review.IssueScope
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +24,42 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w411dp-h1480dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeFilterBugsTest {
+    @Test
+    fun `drafts respect the computer and project filter and keep missing receipts in Failed`() = StandInMac().use { one ->
+        StandInMac(id = "second", label = "Attic Mac").use { two ->
+            one.thread("t", """{"title":"Local conversation"}""")
+            HomeStage(one, two) { HomePane(it) }.use { stage ->
+                val graph = stage.graph
+                val store = HomeStore.of(graph)
+                stage.until("both computers and their draft stores") {
+                    store.snapshot.machines.size == 2 && graph.issueDrafts.all.value != null && graph.workflowDrafts.all.value != null
+                }
+                fun pairing(id: String) = store.snapshot.machines.getValue(id).saved.pairing
+                val scope = IssueScope("p", "github", "github.com", "sam/shop")
+                val first = IssueAddress(pairing(one.id), scope)
+                val second = IssueAddress(pairing(two.id), scope)
+                graph.issueDrafts.keep(first, IssueDraft("Sent once", unconfirmed = true))
+                graph.issueDrafts.keep(second, IssueDraft("Another issue"))
+                graph.workflowDrafts.keep(WorkflowDraft(first.pairing, "example", WorkflowEdit("/defs", null, "deploy.ts", "private code")))
+                graph.drafts.open(Drafts.thread(one.id, "t")).setText("A reply")
+                fun rows() = store.state.value.items.filterIsInstance<HomeItem.Unsent>().map { it.row }
+                fun titles() = rows().map { it.title }.toSet()
+                stage.until("all four drafts") { titles() == setOf("Sent once", "Another issue", "deploy.ts", "A reply") }
+                assertEquals(4, rows().map { it.id }.distinct().size)
+                assertTrue(rows().none { first.pairing in it.id || second.pairing in it.id })
+                store.filter { HomeFilter(one.id) }
+                stage.until("this computer") { titles() == setOf("Sent once", "deploy.ts", "A reply") }
+                val project = store.snapshot.scopes.first { "${one.id}:p" in it.projectKeys }
+                store.filter { HomeFilter(one.id, projectKey = project.key) }
+                stage.until("only work in this project") { titles() == setOf("Sent once", "A reply") }
+                store.filter { HomeFilter(status = StatusFilter.Failed) }
+                stage.until("the issue with no receipt") { titles() == setOf("Sent once") }
+                graph.issueDrafts.keep(first, IssueDraft("Sent once"))
+                stage.until("a checked issue is just a draft") { titles().isEmpty() }
+            }
+        }
+    }
+
     @Test
     fun `Inbox and Failed show a refused task and leave out what is only a draft`() = StandInMac().use { mac ->
         mac.thread("t", """{"title":"Errand one"}""")

@@ -232,7 +232,7 @@ fun PullRequestDiffScreen(route: Route.PullRequestDiff) {
                 val file = byPath[thread.path] ?: continue
                 val line = thread.line?.let { number -> file.lines.indexOfFirst { (if (thread.side == "left") it.old else it.new) == number } } ?: -1
                 if (thread.line != null && line < 0) continue
-                add(CodeNote("thread:${thread.id}", file.path, line) { ThreadCard(thread) { navigator.discussion(model, thread.id) } })
+                add(CodeNote("thread:${thread.id}", file.path, line) { ThreadCard(thread) { navigator.discussion(model, thread.id, files) } })
             }
             for (comment in drafts) {
                 if (editing?.id == comment.id) continue

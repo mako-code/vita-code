@@ -462,7 +462,7 @@ internal fun UnsentView(row: UnsentRow, modifier: Modifier = Modifier) {
     val place = listOf(row.project, row.machine).filter { it.isNotEmpty() }.joinToString(Between)
     Beat(
         modifier, tile = { IconTile(if (row.draft) Icons.Pencil else HomeIcons.Queue, MarkSize, Modifier.menuPart(OriginPart.Tile)) },
-        aside = if (!row.draft) null else ({ Text(row.state, Vita.type.value, it.menuPart(OriginPart.Aside), color = colors.teal, maxLines = 1) }),
+        aside = if (!row.draft) null else ({ Text(row.state, Vita.type.value, it.menuPart(OriginPart.Aside), color = if (row.failed) colors.rose else colors.teal, maxLines = 1) }),
         line = if (place.isEmpty() && row.draft) null else ({
             Column {
                 if (place.isNotEmpty()) Text(place, Vita.type.small, Modifier.menuPart(OriginPart.Detail), color = colors.muted, maxLines = 1)

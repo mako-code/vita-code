@@ -18,4 +18,7 @@
     <string name="review_no_recent_match">Среди недавних issue нет такого заголовка. Перед повторной попыткой проверьте трекер.</string>
     <string name="review_issue_checked">Список проверен</string>
     <string name="review_issue_draft_locked">Сейчас Vita Code не может прочитать черновики issue. Они остаются на этом телефоне.</string>
+    <string name="review_help_issue">Помоги мне с этим issue.</string>
+    <string name="review_help_comment">Помоги мне понять этот комментарий.</string>
+    <string name="review_edit_before_sending">Перед отправкой можно изменить черновик.</string>
 </resources>

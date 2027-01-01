@@ -8,6 +8,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.mako.vita.code.data.DevicePrefs
 import dev.mako.vita.code.data.DraftNote
+import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.data.LocalIssue
+import dev.mako.vita.code.data.PairedDraft
+import dev.mako.vita.code.data.ScheduledDraft
+import dev.mako.vita.code.data.WorkflowDraft
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
@@ -258,13 +263,18 @@ internal class Optimistic(val id: String, val environmentId: String, val threadI
 
 private fun listOf5(a: Any, b: Any, c: Any, d: Any, e: Any): List<Any> = listOf(a, b, c, d, e)
 
+private class LocalDrafts(
+    val tasks: List<Pair<String, SavedDraft>>,
+    val replies: Map<String, String>,
+    val edits: List<PairedDraft>,
+)
+
 private class World(
     val machines: List<Machine>,
     val outbox: List<Outgoing>,
     val sending: Set<String>,
     val delivered: List<Outgoing>,
-    val drafts: List<Pair<String, SavedDraft>>,
-    val replies: Map<String, String>,
+    val drafts: LocalDrafts,
     val alerts: AlertChoice,
     val optimistic: List<Optimistic>,
     val older: Map<String, OlderShelf.Shown>,
@@ -378,11 +388,18 @@ internal class HomeStore private constructor(val graph: Graph) {
 
     private val outbox = combine(graph.outbox.entries, graph.outbox.sending, graph.outbox.delivered, ::Triple)
 
+    private val drafts = combine(
+        graph.drafts.tasks, graph.drafts.replies, graph.issueDrafts.all, graph.scheduledDrafts.all, graph.workflowDrafts.all,
+    ) { tasks, replies, issues, schedules, workflows ->
+        LocalDrafts(tasks, replies, issues.orEmpty() + schedules.orEmpty() + workflows.orEmpty())
+    }
+    private val alerts = combine(graph.prefs.flow(DevicePrefs.threadAlerts), graph.prefs.flow(DevicePrefs.projectAlerts), ::AlertChoice)
+
     private val world: Flow<World> = combine(
-        combine(machines, graph.environments.connections.map { it != null }, ::Pair), outbox, combine(graph.drafts.tasks, graph.drafts.replies, combine(graph.prefs.flow(DevicePrefs.threadAlerts), graph.prefs.flow(DevicePrefs.projectAlerts), ::AlertChoice), ::Triple),
+        combine(machines, graph.environments.connections.map { it != null }, ::Pair), outbox, combine(drafts, alerts, ::Pair),
         combine(optimistic, older.shown, ::Pair), graph.environments.online,
-    ) { (machines, known), (entries, sending, delivered), (drafts, replies, alerts), (optimistic, older), online ->
-        World(machines, entries, sending, delivered, drafts, replies, alerts, optimistic, older, online, known)
+    ) { (machines, known), (entries, sending, delivered), (drafts, alerts), (optimistic, older), online ->
+        World(machines, entries, sending, delivered, drafts, alerts, optimistic, older, online, known)
     }
 
     private val choices: Flow<Choices> = with(graph.prefs) {
@@ -552,7 +569,7 @@ internal class HomeStore private constructor(val graph: Graph) {
         // Lift an incompatible filter only for the way back. The next deliberate choice restores the saved view.
         val reached = if (choices.destination.returning) all.find { it.key == choices.openThread } else null
         val machineFilter = choices.filter.environmentId?.takeIf { it in byId && (reached == null || reached.environmentId == it) }
-        val unsentAt = world.drafts.mapNotNull { (_, draft) -> draft.place?.let { "${it.environmentId}:${it.projectId}" to draft.updatedAt } }.toMap()
+        val unsentAt = world.drafts.tasks.mapNotNull { (_, draft) -> draft.place?.let { "${it.environmentId}:${it.projectId}" to draft.updatedAt } }.toMap()
         val scopes = sortScopes(listScopes.of(machines.filter { machineFilter == null || it.id == machineFilter }.map { it.id to it.shell.projects }, mode), all, unsentAt)
         val projectFilter = chosenScope(scopes, choices.filter.projectKey)?.takeIf { reached == null || reached.projectKey in it.projectKeys }
         fun inScope(environmentId: String, projectId: String) =
@@ -598,10 +615,11 @@ internal class HomeStore private constructor(val graph: Graph) {
         val contexts = byId.mapValues { (_, machine) ->
             RowContext(
                 machine, showMachine = machines.size > 1, variety, choices.swipes, now, queued, pending, stale = !machine.shell.live && machine.connecting && !machine.awaited && machine.shell.sequence >= 0,
-                launching, pullStates.known.value, if (machineFilter == null) twofold else emptySet(), world.replies, world.alerts, oneProject,
+                launching, pullStates.known.value, if (machineFilter == null) twofold else emptySet(),
+                if (machine.mayReadChats) world.drafts.replies else emptyMap(), world.alerts, oneProject,
             )
         }
-        val unsent = if (statusFilter?.failures == false) emptyList() else unsentRows(world, byId, launching) { environmentId, projectId -> inScope(environmentId, projectId) }
+        val unsent = if (statusFilter?.failures == false) emptyList() else unsentRows(world, byId, listed, launching) { environmentId, projectId -> inScope(environmentId, projectId) }
             .filter { statusFilter == null || it.failed }
         val (pins, others) = list.entries.map { it.item(contexts, byId, pages, choices.byProject) }.partition { it.isPinned }
         val items = ArrayList(pins)
@@ -820,15 +838,17 @@ private fun launchingShell(entry: Outgoing): ThreadShell {
     )
 }
 
-private fun messageTitle(text: String, files: List<String>) = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(120) ?: files.firstOrNull() ?: say(R.string.home_new_thread)
+private fun firstLine(text: String) = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(120)
 
-private fun unsentRows(world: World, machines: Map<String, Machine>, launching: Set<String>, inScope: (String, String) -> Boolean): List<UnsentRow> {
+private fun messageTitle(text: String, files: List<String>) = firstLine(text) ?: files.firstOrNull() ?: say(R.string.home_new_thread)
+
+private fun unsentRows(world: World, machines: Map<String, Machine>, listed: List<HomeThread>, launching: Set<String>, inScope: (String, String) -> Boolean): List<UnsentRow> {
     fun place(environmentId: String?, projectId: String?): Pair<String, String> {
         val machine = machines[environmentId]
         val project = machine?.shell?.projects?.get(projectId)
         return project?.shownTitle.orEmpty() to machine?.label.orEmpty()
     }
-    val drafts = world.drafts.filter { (_, draft) -> draft.place?.let { inScope(it.environmentId, it.projectId) } ?: true }.map { (key, draft) ->
+    val drafts = world.drafts.tasks.filter { (_, draft) -> draft.place?.let { inScope(it.environmentId, it.projectId) } ?: true }.map { (key, draft) ->
         val (project, machine) = place(draft.place?.environmentId, draft.place?.projectId)
         // A note can also be mere advice, such as on a prompt that came with a link. What was meant for a deleted thread did not go out.
         val failed = draft.notes.any { it.failure || it.kind == DraftNote.Kind.ThreadDeleted }
@@ -840,7 +860,36 @@ private fun unsentRows(world: World, machines: Map<String, Machine>, launching: 
             val (project, machine) = place(entry.environmentId, message.place?.projectId)
             UnsentRow(entry.id, draft = false, messageTitle(message.text, message.files.map { it.name }), project, machine, entry.refusal ?: say(R.string.home_unsent_waiting), failed = entry.refusal != null)
         }
-    return drafts + waiting
+    // Use the same visible conversations as Home, including hidden tags and moved copies.
+    val replies = if (world.drafts.replies.isEmpty()) emptyList() else listed.mapNotNull { thread ->
+        val key = Drafts.thread(thread.environmentId, thread.id)
+        val text = world.drafts.replies[key] ?: return@mapNotNull null
+        val machine = machines[thread.environmentId]?.takeIf { it.mayReadChats && it.connection.mayKeep(thread.id) } ?: return@mapNotNull null
+        UnsentRow("reply:${thread.key}", true, text, thread.shell.title, machine.label, say(R.string.home_unsent_reply),
+            resume = ResumeDraft.Reply(machine.saved.pairing, thread.id))
+    }
+    val edits = world.drafts.edits.mapNotNull { edit ->
+        val machine = machines.values.find { it.saved.pairing == edit.pairing } ?: return@mapNotNull null
+        val projectId = (edit as? LocalIssue)?.address?.scope?.projectId.orEmpty()
+        if (!inScope(machine.id, projectId)) return@mapNotNull null
+        // Pairing keys and workflow source stay out of list keys, saved state and search text.
+        val id = "${machine.id.length}:${machine.id}:${edit.draftId}"
+        when (edit) {
+            is LocalIssue -> {
+                val issue = edit.draft
+                val repository = edit.address.scope.scope
+                val title = firstLine(issue.title) ?: firstLine(issue.body) ?: repository
+                UnsentRow("issue:$id", true, title, repository, machine.label,
+                    say(if (issue.unconfirmed) R.string.home_unsent_check else R.string.home_unsent_issue),
+                    failed = issue.unconfirmed, resume = ResumeDraft.Issue(edit.address))
+            }
+            is ScheduledDraft -> UnsentRow("schedule:$id", true, firstLine(edit.title) ?: firstLine(edit.prompt) ?: say(R.string.home_unsent_draft),
+                "", machine.label, say(R.string.home_unsent_schedule), resume = ResumeDraft.Schedule(edit.pairing, edit.commandId))
+            is WorkflowDraft -> UnsentRow("workflow:$id", true, firstLine(edit.edit.name) ?: edit.edit.original?.name ?: say(R.string.home_unsent_draft),
+                "", machine.label, say(R.string.home_unsent_workflow), resume = ResumeDraft.Workflow(edit.pairing, edit.draftId))
+        }
+    }
+    return drafts + waiting + replies + edits
 }
 
 /** Machines that are often off do not count as trouble while another one is there. */

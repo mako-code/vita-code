@@ -28,6 +28,8 @@ import dev.mako.vita.code.review.R
 import dev.mako.vita.code.review.ReviewStore
 import dev.mako.vita.code.review.attempt
 import dev.mako.vita.code.review.begin
+import dev.mako.vita.code.review.chooseReviewDraft
+import dev.mako.vita.code.review.confirmed
 import dev.mako.vita.code.review.connection
 import dev.mako.vita.code.review.has
 import dev.mako.vita.code.review.may
@@ -42,6 +44,8 @@ import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.WhileSeen
+import dev.mako.vita.code.ui.menu.Menus
+import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.TaskPlace
 import dev.mako.vita.protocol.WireJson
@@ -188,6 +192,8 @@ class PullModel(
     val asksReviewers: Boolean get() = writes && pull?.let { it.state == "open" && it.capabilities.reviewers.request && it.viewerPermissions.requestReviewers } == true
     val labels: Boolean get() = writes && pull?.let { it.capabilities.labels == true && it.viewerPermissions.labels != false } == true
     val asksAgent: Boolean get() = !online || mayRunAgents
+    internal val asksAboutComment: Boolean get() = online && mayRunAgents && detail.confirmed && activity.confirmed &&
+        (connection?.descriptor?.value?.capability("threadPullRequestLinkMode").str() != "multiple" || linked.confirmed || linked.failure != null)
 
     /** The merge method the project prefers, from the machine's settings. */
     val projectMethod: String? get() = defaultMergeMethod(connection?.config?.value.settings(), ref.projectId)
@@ -318,8 +324,26 @@ class PullModel(
             }
             navigator.open(
                 if (thread != null) Route.Thread(machine.id, thread.id, thread.title)
-                else Route.NewThread(machine.id, ref.projectId, branch = pull.headBranch, draftId = id),
+                else Route.NewThread(machine.id, ref.projectId, draftId = id),
             )
+        }
+    }
+
+    internal fun askAboutComment(
+        menus: Menus,
+        origin: Origin,
+        close: () -> Unit = {},
+        record: (PullDetail, String) -> JsonObject?,
+    ) {
+        val machine = connection ?: return
+        val read = detail.value ?: return
+        val talk = activity.value ?: return
+        val place = TaskPlace(machine.id, ref.projectId, newWorktree = true, branch = read.headBranch, pullRequest = read.url, branchChosen = true)
+        chooseReviewDraft(graph, machine, place, linked, navigator, scope, menus, origin, say(R.string.review_help_comment), close) { id ->
+            if (!detail.confirmed || detail.value != read || !activity.confirmed || activity.value != talk ||
+                read.projectId != ref.projectId || !read.repository.equals(ref.repository, true) || read.number != ref.number ||
+                (ref.host != null && !parsePullLink(read.url)?.host.equals(ref.host, true))
+            ) null else record(read, id)
         }
     }
 
@@ -413,7 +437,7 @@ fun rememberPull(target: PullTarget): PullModel {
     }
     val running = remember(target) { store.running(ReviewStore.key(target.environmentId, target.ref)) }
     return PullModel(
-        target, connection, online, connection.may(Scope.SourceControlWrite), connection.may(Scope.OrchestrationOperate), detail, activity, stack, linked, pull,
+        target, connection, online, connection.may(Scope.SourceControlWrite), connection.may(Scope.OrchestrationRead) && connection.may(Scope.OrchestrationOperate), detail, activity, stack, linked, pull,
         store.pulls[ReviewStore.key(target.environmentId, target.ref)], stacks, connection.has("threadPullRequestWatch"), running, graph, navigator, scope,
     )
 }

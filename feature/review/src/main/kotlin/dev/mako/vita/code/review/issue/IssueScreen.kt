@@ -44,10 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.mako.vita.code.composer.DictationButton
 import dev.mako.vita.code.composer.DictationStatus
-import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.review.Answer
+import dev.mako.vita.code.review.AskAboutComment
 import dev.mako.vita.code.review.Avatar
 import dev.mako.vita.code.review.ForgePlace
 import dev.mako.vita.code.review.ForgeText
@@ -71,6 +71,8 @@ import dev.mako.vita.code.review.ask
 import dev.mako.vita.code.review.attempt
 import dev.mako.vita.code.review.begin
 import dev.mako.vita.code.review.changes
+import dev.mako.vita.code.review.chooseReviewDraft
+import dev.mako.vita.code.review.confirmed
 import dev.mako.vita.code.review.connection
 import dev.mako.vita.code.review.grouped
 import dev.mako.vita.code.review.has
@@ -93,9 +95,9 @@ import dev.mako.vita.code.review.request
 import dev.mako.vita.code.review.review
 import dev.mako.vita.code.review.say
 import dev.mako.vita.code.review.sayList
+import dev.mako.vita.code.review.visibleLinks
 import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.Dot
-import dev.mako.vita.code.ui.IconButton
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalBesideList
 import dev.mako.vita.code.ui.LocalGraph
@@ -120,6 +122,7 @@ import dev.mako.vita.code.ui.menu.Act
 import dev.mako.vita.code.ui.menu.LocalMenus
 import dev.mako.vita.code.ui.menu.Menu
 import dev.mako.vita.code.ui.menu.MenuHead
+import dev.mako.vita.code.ui.menu.Origin
 import dev.mako.vita.code.ui.menu.Page
 import dev.mako.vita.code.ui.menu.menuOrigin
 import dev.mako.vita.code.ui.menu.rememberOrigin
@@ -151,7 +154,6 @@ import dev.mako.vita.protocol.review.folded
 import dev.mako.vita.protocol.review.issueStartRecord
 import dev.mako.vita.protocol.review.trackerLabel
 import dev.mako.vita.protocol.take
-import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -252,18 +254,20 @@ fun IssueScreen(route: Route.Issue) {
     val answer = rememberAnswer(machine, "issues.detail", remember(ref) { ref.json() }, IssueDetail.serializer(), load = { connection ->
         connection.call("issues.detail", ref.json("refresh" to if (force) JsonPrimitive(true) else null)).also { force = false }
     })
-    LifecycleResumeEffect(ref) {
-        if (answer.fresh) answer.refresh()
-        onPauseOrDispose { }
-    }
     val issue = answer.value
     val known = store.issues[key]
     val busy = remember { mutableStateListOf<String>() }
     val acts = IssueActs(ref, machine, online, online && machine.may(Scope.SourceControlWrite), issue, answer, busy, store.pending("issue $key"), graph, { store.issueChanges++ }) { navigator.toast(it) }
-    val threads = rememberAnswer(machine, "issues.linkedThreads", remember(ref, issue?.host) { buildJsonObject { put("tracker", ref.tracker); put("host", issue?.host ?: ref.host.orEmpty()); put("scope", ref.scope); put("key", ref.key) } }, LinkedThreads.serializer(), enabled = machine.has("issueLinkedThreads") && issue != null, keep = false)
+    val canLink = machine.has("issueLinkedThreads")
+    val threads = rememberAnswer(machine, "issues.linkedThreads", remember(ref, issue?.host) { buildJsonObject { put("tracker", ref.tracker); put("host", issue?.host ?: ref.host.orEmpty()); put("scope", ref.scope); put("key", ref.key) } }, LinkedThreads.serializer(), enabled = canLink && issue != null, keep = false)
+    LifecycleResumeEffect(ref) {
+        if (answer.fresh) answer.refresh()
+        if (threads.fresh) threads.refresh()
+        onPauseOrDispose { }
+    }
     val older = remember(ref) { MorePages<IssueComment>() }
     val readOlder: suspend (String) -> Pair<List<IssueComment>, String?> = { at -> machine!!.ask("issues.comments", ref.json("cursor" to JsonPrimitive(at)), IssueCommentsPage.serializer()).let { it.comments to it.nextCursor } }
-    LaunchedEffect(older, machine, online, issue != null, issue?.commentsCursor, answer.over) { if (issue != null) attempt { older.renew(issue.commentsCursor, readOlder) } }
+    LaunchedEffect(older, machine, online, answer.fresh, issue?.commentsCursor, answer.over) { if (issue != null) attempt { older.renew(issue.commentsCursor, readOlder) } }
     var olderBusy by remember { mutableStateOf(false) }
     val title = issue?.title ?: known?.title ?: route.title.ifEmpty { route.key }
     var pulled by remember { mutableStateOf(false) }
@@ -273,24 +277,26 @@ fun IssueScreen(route: Route.Issue) {
     val bar = rememberFromBar()
     val state = issue?.state ?: known?.state
     val address = issue?.url ?: known?.url
-    val mayAsk = machine.may(Scope.OrchestrationOperate)
-    fun ask(comment: IssueComment? = null) {
+    val mayAsk = online && machine.may(Scope.OrchestrationRead) && machine.may(Scope.OrchestrationOperate)
+    val ready = answer.confirmed && (!canLink || threads.confirmed || threads.failure != null)
+    fun ask(origin: Origin, comment: IssueComment? = null) {
         val read = issue ?: return
         val source = machine ?: return
-        scope.launch {
-            graph.drafts.awaitLoaded()
-            if (graph.environments.find(route.environmentId) !== source || source.scopes.value?.contains(Scope.OrchestrationOperate.wire) == false) return@launch
-            val id = UUID.randomUUID().toString()
-            val draft = graph.drafts.open(Drafts.task(id))
-            draft.place = TaskPlace(route.environmentId, route.projectId)
-            val record = issueStartRecord(read.asEntry(), read.body, UUID.randomUUID().toString(), comment)
-            if (!draft.mention(record)) return@launch navigator.toast(say(R.string.review_message_full))
-            navigator.open(Route.NewThread(route.environmentId, route.projectId, draftId = id))
+        val prompt = say(if (comment == null) R.string.review_help_issue else R.string.review_help_comment)
+        chooseReviewDraft(graph, source, TaskPlace(route.environmentId, route.projectId), threads, navigator, scope, bar.menus, origin, prompt) { id ->
+            if (!answer.confirmed || answer.value != read || read.projectId != ref.projectId || read.tracker != ref.tracker ||
+                !read.scope.equals(ref.scope, true) || !read.key.equals(ref.key, true) || (ref.host != null && !read.host.equals(ref.host, true))
+            ) return@chooseReviewDraft null
+            if (comment != null) {
+                val shown = read.comments.find { it.id == comment.id } ?: older.findCurrent { it.id == comment.id }
+                if (read.commentsUnavailable == true || shown != comment || !comment.canQuote) return@chooseReviewDraft null
+            }
+            issueStartRecord(read.asEntry(), read.body, id, comment)
         }
     }
     PageDock(
         DockForm.Actions(
-            if (mayAsk) DockAct(say(R.string.review_ask_agent), issue != null) { ask() } else null, null,
+            if (mayAsk) DockAct(say(R.string.review_ask_agent), ready, menu = { ask(it) }) else null, null,
             if (issue?.capabilities?.comment == false) null else DockAct(say(R.string.review_comment_action), acts.comments) { bar.open { close -> IssueCommentSheet(acts, "issue:${route.environmentId}/$key", close) } },
         ),
     )
@@ -349,7 +355,7 @@ fun IssueScreen(route: Route.Issue) {
                     }
                 }
             }
-            val linked = threads.value?.threads.orEmpty()
+            val linked = if (canLink) machine?.visibleLinks(threads.value?.threads.orEmpty()).orEmpty() else emptyList()
             if (linked.isNotEmpty()) {
                 item(key = "threads") { SectionName(say(R.string.review_threads)) }
                 itemsIndexed(linked, key = { _, thread -> "thread:${thread.id}" }) { index, thread ->
@@ -375,8 +381,10 @@ fun IssueScreen(route: Route.Issue) {
             val talk: List<Any> = ((issue.comments + older.pages.flatten()).distinctBy { it.id }.map { it.createdAt to it as Any } + issue.events.map { it.createdAt to it as Any }).sortedBy { it.first }.map { it.second }
             val places = cardPlaces(talk) { it !is IssueComment }
             itemsIndexed(talk, key = { _, it -> if (it is IssueComment) "comment:${it.id}" else "event:${(it as IssueEvent).id}" }, contentType = { _, it -> it::class }) { index, entry ->
-                if (entry is IssueComment) CommentRow(acts, entry, place, if (mayAsk) ({ ask(entry) }) else null)
-                else EventRow(entry as IssueEvent, machine, Modifier.listCard(places[index], 32.dp, end = 32.dp))
+                if (entry is IssueComment) {
+                    val askable = mayAsk && ready && issue.commentsUnavailable != true && (older.current || entry in issue.comments)
+                    CommentRow(acts, entry, place, if (askable) ({ ask(it, entry) }) else null)
+                } else EventRow(entry as IssueEvent, machine, Modifier.listCard(places[index], 32.dp, end = 32.dp))
             }
             if (talk.isEmpty() && issue.commentsUnavailable != true) item(key = "quiet") { Text(say(R.string.review_nothing_happened), Vita.type.body, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Vita.colors.muted) }
         }
@@ -418,14 +426,14 @@ private fun IssueFacts(acts: IssueActs, state: IssueState, issue: IssueDetail?, 
 private fun IssueReactions(acts: IssueActs, subject: String?, reactions: List<dev.mako.vita.protocol.review.Reaction>?) = ReactionRow(reactions, acts.reacts) { content, on, done -> acts.react(subject, content, on, done) }
 
 @Composable
-private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace, ask: (() -> Unit)?) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace, ask: ((Origin) -> Unit)?) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
     CommentByline(comment, ask)
     ForgeText(comment.body, place)
     IssueReactions(acts, comment.id, comment.reactions)
 }
 
 @Composable
-internal fun CommentByline(comment: IssueComment, ask: (() -> Unit)? = null) {
+internal fun CommentByline(comment: IssueComment, ask: ((Origin) -> Unit)? = null) {
     val note = comment.internal == true
     val below = note && LocalDensity.current.fontScale >= 1.3f
     val action = if (ask != null && remember(comment) { comment.canQuote }) ask else null
@@ -434,7 +442,7 @@ internal fun CommentByline(comment: IssueComment, ask: (() -> Unit)? = null) {
         Text(comment.author?.let { it.name ?: it.login } ?: say(R.string.review_someone), Vita.type.label, Modifier.weight(1f, fill = action != null), maxLines = 1)
         if (note && !below) Text(say(R.string.review_internal_note), Vita.type.small, color = Vita.colors.amber)
         Text(ago(comment.createdAt), Vita.type.small, color = Vita.colors.faint)
-        if (action != null) IconButton(Icons.Ask, say(R.string.review_ask_about_comment), tint = Vita.colors.muted, onClick = action)
+        if (action != null) AskAboutComment(action)
     }
     if (below) Text(say(R.string.review_internal_note), Vita.type.small, Modifier.padding(start = 30.dp), color = Vita.colors.amber)
 }

@@ -249,6 +249,7 @@ data class PullComment(
     val canEdit: Boolean? = null,
     /** Whether the host counts this approval now. False means that it once was one. Null where the host does not say. */
     val approvalConfirmed: Boolean? = null,
+    val internal: Boolean? = null,
 )
 
 @Serializable
@@ -262,6 +263,7 @@ data class ThreadComment(
     val reviewUrl: String? = null,
     val reactions: List<Reaction>? = null,
     val canEdit: Boolean? = null,
+    val internal: Boolean? = null,
 )
 
 /** A discussion on a line, a file, or (without a path) the whole change. */

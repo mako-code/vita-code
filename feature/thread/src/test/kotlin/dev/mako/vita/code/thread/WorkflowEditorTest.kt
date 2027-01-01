@@ -2,7 +2,11 @@ package dev.mako.vita.code.thread
 
 import android.app.Application
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.WorkflowDraft
+import dev.mako.vita.code.data.pairing
 import dev.mako.vita.protocol.Scope
+import dev.mako.vita.protocol.WorkflowEdit
+import dev.mako.vita.protocol.WorkflowFile
 import dev.mako.vita.protocol.str
 import dev.mako.vita.protocol.workflowExample
 import org.junit.Assert.assertEquals
@@ -77,6 +81,11 @@ class WorkflowEditorTest {
             val edited = workflowExample("demo.ts")
             stage.typeInFocusedField(edited)
             stage.turn(180)
+            stage.tap(say(R.string.thread_workflow_review))
+            assertTrue(stage.sees(say(R.string.thread_workflow_local)))
+            assertTrue(stage.sees("- 1"))
+            assertTrue(stage.sees("+ 1"))
+            assertEquals(1, line.asked(save).size)
             stage.tap(action)
             val update = say(R.string.thread_save_2, "demo.ts")
             stage.tap(action, pane = update)
@@ -86,8 +95,13 @@ class WorkflowEditorTest {
             assertTrue(stage.sees(say(R.string.thread_workflow_conflict)))
             assertEquals(1, line.asked(save).size)
             stage.tap(say(R.string.thread_workflow_compare))
+            assertTrue(stage.sees(say(R.string.thread_workflow_local)))
+            assertTrue(stage.sees(say(R.string.thread_workflow_remote)))
             assertTrue(stage.sees("after"))
             stage.tap(say(R.string.thread_workflow_replace))
+            assertTrue(stage.sees(say(R.string.thread_workflow_local)))
+            assertTrue(stage.sees("after"))
+            assertEquals(1, line.asked(save).size)
             stage.tap(action)
             stage.tap(action, pane = update)
             assertTrue(stage.waitFor { line.asked(read).size == 5 })
@@ -99,6 +113,41 @@ class WorkflowEditorTest {
             line.answer(write, json("""{"changed":true,"problems":[]}"""))
             assertTrue(stage.waitFor { say(R.string.thread_saved_2, "demo.ts") in stage.toasts })
             assertTrue(stage.graph.workflowDrafts.all.value!!.isEmpty())
+        } finally {
+            stage.end()
+        }
+    }
+
+    @Test fun `the draft shortcut checks the pairing and returns to its caller without opening the file list`() {
+        val stage = ThreadStage()
+        try {
+            stage.show(Script.shell(), Script.working().state())
+            val machine = stage.host.connection
+            stage.link(Link.Off)
+            val pairing = machine.saved.pairing
+            val file = WorkflowFile("demo.ts", "original")
+            val draft = WorkflowDraft(pairing, "first", WorkflowEdit("/workflows", file, file.name, "unfinished"))
+            val drafts = stage.graph.workflowDrafts
+            assertTrue(stage.waitFor { drafts.all.value != null })
+            drafts.keep(draft)
+            var closed = 0
+            fun open(owner: String, id: String) = stage.sheet { close ->
+                WorkflowDraftSheet(owner, id) { closed++; close() }
+            }
+            open("previous pairing", "first")
+            assertTrue(stage.waitFor { closed == 1 })
+            open(pairing, "removed")
+            assertTrue(stage.waitFor { closed == 2 })
+            open(pairing, "first")
+            assertTrue(stage.sees(say(R.string.thread_workflow_source)))
+            assertTrue(stage.sees(say(R.string.thread_is_offline_2, machine.saved.label)))
+            stage.tap(say(R.string.thread_workflow_review))
+            assertTrue(stage.sees("unfinished"))
+            assertTrue(stage.sees("original"))
+            stage.tap(say(R.string.thread_workflow_keep))
+            assertTrue(stage.waitFor { closed == 3 })
+            assertFalse(say(R.string.thread_workflow_files) in stage.words())
+            assertEquals(draft, drafts.all.value!!.single())
         } finally {
             stage.end()
         }

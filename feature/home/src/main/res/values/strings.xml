@@ -92,6 +92,11 @@
     <string name="home_loading">Loading</string>
     <string name="home_older_failed">Could not load older threads. Try again</string>
     <string name="home_unsent_draft">Draft</string>
+    <string name="home_unsent_reply">Reply</string>
+    <string name="home_unsent_issue">Issue</string>
+    <string name="home_unsent_check">Check issue</string>
+    <string name="home_unsent_schedule">Schedule</string>
+    <string name="home_unsent_workflow">Workflow</string>
     <string name="home_unsent_failed">Not sent</string>
     <string name="home_unsent_waiting">Sends once connected</string>
     <string name="home_new_thread">New thread</string>

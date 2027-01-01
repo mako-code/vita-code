@@ -3,6 +3,7 @@ package dev.mako.vita.code.home
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Link
 import dev.mako.vita.code.data.SavedEnvironment
+import dev.mako.vita.code.data.canReadChats
 import dev.mako.vita.code.data.providers
 import dev.mako.vita.code.data.settings
 import dev.mako.vita.code.ui.Icons
@@ -103,6 +104,7 @@ internal class Machine(
     val hiddenTags: Set<String>? get() = if (config.loaded) config.hiddenTags else before?.hiddenTags
 
     /** Until the machine has answered, only what can wait on this phone is offered. */
+    val mayReadChats: Boolean get() = scopes.canReadChats()
     val mayOperate: Boolean get() = scopes != null && Scope.OrchestrationOperate.wire in scopes
     val mayTriage: Boolean get() = scopes == null || mayOperate
     val groups: Boolean get() = mayOperate && config.groups

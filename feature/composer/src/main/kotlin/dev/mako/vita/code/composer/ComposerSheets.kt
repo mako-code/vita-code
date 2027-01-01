@@ -301,7 +301,7 @@ private fun ChipSheet(token: ComposerToken, record: JsonObject?, catalog: ModelC
     }
     val body = when (token.contextKind) {
         "terminal" -> field("text")
-        "review-comment" -> listOfNotNull(field("text").takeIf { pull == null }, field("diff")).joinToString("\n\n").ifBlank { null }
+        "review-comment" -> listOfNotNull(field("text").takeIf { pull == null || field("sectionId")?.startsWith("pull-request-comment:") == true }, field("diff")).joinToString("\n\n").ifBlank { null }
         "element" -> listOfNotNull(field("selector"), record?.get("source").obj()?.get("fileName").str(), field("htmlPreview"), field("styles")).joinToString("\n\n").ifBlank { null }
         "preview-annotation" -> listOfNotNull(
             field("comment"), field("targetSummary"), record?.get("styleChanges").arr()?.mapNotNull { it.str() }?.takeIf { it.isNotEmpty() }?.joinToString("\n") { "• $it" },

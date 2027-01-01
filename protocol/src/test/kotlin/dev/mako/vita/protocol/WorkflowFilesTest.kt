@@ -14,6 +14,34 @@ class WorkflowFilesTest {
     private val folder = WorkflowFiles("/workflows", false, listOf(file))
     private val edit = WorkflowEdit(folder.directory, file, file.name, "new source")
 
+    private fun changes(before: String, after: String) = workflowChanges(before, after).map { "${it.change.marker}${it.number} ${it.text}" }
+
+    @Test fun `line numbers follow each side across repeated lines, additions and removals`() {
+        val original = "head\nold\nsame\nsame\nremove\ntail\n"
+        assertEquals(
+            listOf("-2 old", "+2 new", "+3 extra", "-5 remove"),
+            changes(original, "head\nnew\nextra\nsame\nsame\ntail\n"),
+        )
+        assertEquals(listOf("+3 remote"), changes(original, "head\nold\nremote\nsame\nsame\nremove\ntail\n"))
+        assertTrue(changes(original, original).isEmpty())
+    }
+
+    @Test fun `a new or deleted file and changes to whitespace stay visible`() {
+        assertEquals(listOf("+1 first", "+2 ", "+3 last"), changes("", "first\n\nlast\n"))
+        assertEquals(listOf("-1 first", "-2 last"), changes("first\nlast\n", ""))
+        assertEquals(listOf("-2 "), changes("x\n", "x"))
+        assertEquals(listOf("-1 x\r", "+1 x"), changes("x\r\n", "x\n"))
+        assertEquals(listOf("-1 x", "+1  x"), changes("x", " x"))
+    }
+
+    @Test fun `large rewrites keep the complete changed span between shared lines`() {
+        fun text(word: String) = "same\n" + "$word\n".repeat(4_000) + "tail"
+        val diff = changes(text("removed"), text("added"))
+        assertEquals(8_000, diff.size)
+        assertEquals("-2 removed", diff.first())
+        assertEquals("+4001 added", diff.last())
+    }
+
     @Test fun `a file may define several workflows and carry errors of its own`() {
         val raw = """{"directory":"/workflows","single":false,"revision":42,
             "files":[{"name":"one.ts","source":"broken","workflows":["first@1","second@2"],"problems":[{"message":"Syntax","line":2}]},

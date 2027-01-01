@@ -15,7 +15,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.ThreadKey
+import dev.mako.vita.code.data.canReadChats
 import dev.mako.vita.code.data.forTriage
+import dev.mako.vita.code.data.pairing
+import dev.mako.vita.code.ui.LocalHomeSlots
 import dev.mako.vita.code.ui.Haptics
 import dev.mako.vita.code.ui.HomeFrame
 import dev.mako.vita.code.ui.Navigator
@@ -28,6 +31,7 @@ import dev.mako.vita.protocol.BoardSection
 import dev.mako.vita.protocol.HidePressure
 import dev.mako.vita.protocol.HomePart
 import dev.mako.vita.protocol.HomeThread
+import dev.mako.vita.protocol.threadKey
 import dev.mako.vita.protocol.IndefiniteSnooze
 import dev.mako.vita.protocol.IssueLink
 import dev.mako.vita.protocol.Move
@@ -537,6 +541,25 @@ internal class HomeActions(
     // Unsent tasks
 
     fun openUnsent(row: UnsentRow, origin: Rect?, radius: Float) {
+        val resume = row.resume
+        if (resume != null) {
+            val graph = store.graph
+            val computer = graph.environments.connections.value.orEmpty().find { it.saved.pairing == resume.pairing } ?: return
+            when (resume) {
+                is ResumeDraft.Reply -> if (computer.scopes.value.canReadChats() && computer.mayKeep(resume.threadId)) {
+                    frame.returnTo = threadKey(computer.id, resume.threadId).takeIf { ui.searching || frame.returnTo == it }
+                    navigator.open(Route.Thread(computer.id, resume.threadId, row.project), origin, radius)
+                }
+                is ResumeDraft.Issue -> if (graph.issueDrafts.all.value.orEmpty().any { it.address == resume.address }) {
+                    navigator.sheet { close -> LocalHomeSlots.current.issueDraft(resume.address, close) }
+                }
+                is ResumeDraft.Schedule -> if (graph.scheduledDrafts.all.value.orEmpty().any { it.pairing == resume.pairing && it.commandId == resume.commandId }) {
+                    navigator.open(Route.Settings("scheduled-tasks/draft/${resume.commandId}", computer.id), origin, radius)
+                }
+                is ResumeDraft.Workflow -> navigator.sheet { close -> LocalHomeSlots.current.workflowDraft(resume.pairing, resume.draftId, close) }
+            }
+            return
+        }
         if (row.draft) return navigator.open(Route.NewThread(draftId = row.id.removePrefix("task:")), origin, radius)
         scope.launch {
             val draft = store.graph.outbox.recall(row.id) ?: return@launch navigator.toast(say(R.string.home_already_sending))
@@ -546,6 +569,7 @@ internal class HomeActions(
 
     /** The task is held while the question is open, so a reconnect cannot send what is being deleted. */
     fun discardUnsent(row: UnsentRow) {
+        if (row.resume != null) return
         holdUnsent(row, true)
         navigator.ask(
             say(if (row.draft) R.string.home_discard_ask else R.string.home_unsent_delete_ask),
