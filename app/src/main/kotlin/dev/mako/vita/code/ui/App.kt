@@ -192,7 +192,17 @@ fun App(graph: Graph, watch: Watch, incoming: Incoming?, startOver: Boolean = fa
         // Kept going when the next request arrives, since a link may wait for a computer to answer.
         graph.launch {
             try {
-                if (asked is Incoming.Share) receive(graph, workspace, asked) else if (asked is Incoming.Follow) opener.open(asked.target)
+                if (asked is Incoming.Idea) {
+                    workspace.fromOutside.open(Route.NewThread(draftId = "idea-" + java.util.UUID.randomUUID()))
+                } else if (asked is Incoming.Preview) {
+                    val page = graph.previewReturns.resolve(asked.token)
+                    val host = page?.host?.get()
+                    if (page != null && host != null && graph.environments.find(host.id) === host &&
+                        asked.fallback.environmentId == host.id && asked.fallback.threadId == page.thread &&
+                        host.shell.value.threads[page.thread]?.let { it.archivedAt == null && it.deletedAt == null } == true) {
+                        workspace.fromOutside.open(Route.LocalPreview(host.id, page.url, page.thread))
+                    } else opener.open(asked.fallback)
+                } else if (asked is Incoming.Share) receive(graph, workspace, asked) else if (asked is Incoming.Follow) opener.open(asked.target)
             } finally {
                 inSight.passed = null
                 inSight.tell()
@@ -515,7 +525,7 @@ private fun Destination(route: Route) {
         is Route.WebPdf -> WebPdfScreen(route)
         is Route.Terminal -> TerminalScreen(route)
         is Route.Browser -> BrowserScreen(route)
-        is Route.LocalPreview -> LocalPreviewScreen(route)
+        is Route.LocalPreview -> LocalPreviewScreen(route) { thread -> ThreadScreen(thread) }
         is Route.Device -> DeviceScreen(route)
     }
 }

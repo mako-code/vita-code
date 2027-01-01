@@ -826,4 +826,11 @@
     <string name="composer_idea_feature_text">Adicione este recurso e verifique se funciona:</string>
     <string name="composer_idea_look">Melhorar o design</string>
     <string name="composer_idea_look_text">Melhore a aparência desta página e garanta que ela funcione no celular:</string>
+    <string name="composer_compare_prompt">Comparar rascunhos</string>
+    <string name="composer_polish_style">Estilo de revisão</string>
+    <string name="composer_voice_polish">Melhorar após ditar</string>
+    <string name="composer_better">Melhorar</string>
+    <string name="composer_specific">Ser mais específico</string>
+    <string name="composer_simple">Simplificar</string>
+    <string name="composer_bigger">Pensar grande</string>
 </resources>

@@ -301,7 +301,8 @@ private fun ActiveTerminal(
     }
     BackHandler(selecting && onTop) { view.clearSelection() }
     val colors = Vita.colors
-    val font = remember(appearance.codeFont) { terminalFont(context.resources, appearance.codeFont) }
+    val meslo = Vita.type.meslo
+    val font = remember(appearance.codeFont, meslo) { terminalFont(context.resources, appearance.codeFont, meslo) }
     val textPixels = with(density) { textSize.sp.toPx() }
 
     val ime = WindowInsets.ime

@@ -12,6 +12,10 @@ Start a task by typing or dictating. Attach files in the composer or share text,
 
 ## Pick up a draft
 
+After pairing a computer, add **Capture an idea** from the Android widget picker. Tap it to type or dictate a fresh draft before choosing a project. You can type while offline. The widget never shows the text on your home screen.
+
+To start with a screenshot, share it to Vita Code and choose **Start a new thread**. If you already have a task open, you can add it there instead. Confirm the destination, then add your instructions.
+
 Open **Not sent** on Home. Tap a reply, task, issue, schedule or workflow to return to the original chat or editor. A scheduled task still needs a project before it can run.
 
 - Hold a draft to preview it. For workflows you’ll see the file name and line count.
@@ -32,7 +36,7 @@ Tap the model name in the message box. If several accounts offer the same model,
 
 **Steps** shows the plan for a request. Tap it below the request or choose **Steps** from the chat title menu for the latest plan. If the latest request has no plan, choose **Earlier steps**. Both work with Helpers off.
 
-**Now** shows what’s happening. Tap the text above the message field to open it, or the count to see the checklist. The count comes from the plan. **Settings → Helpers → Live progress** adds up to two previous updates. When a reply is ready, tap the preview to jump to the beginning.
+**Now** shows what’s happening. Tap the text above the message field to open it, or the count to see the checklist. The count comes from the plan. The timeline shows up to five earlier milestones. Turn on **Settings → Helpers → Live progress** for short descriptions of the work. Without a helper, the timeline uses completed steps from the current plan. When a reply is ready, tap the preview to jump to the beginning.
 
 **Agents** sits beside the model and in the title menu. **Active** includes agents waiting for input. A pause icon means an agent is available for another assignment and doesn’t keep the task running. **History** shows past agents. **All** groups work by phase and counts each agent once.
 
@@ -61,6 +65,10 @@ Pin frequent prompts to bring them to the top of matching results. In a saved pr
 ## Polish a draft
 
 Open **+** and tap **Polish**. Review or edit the new words, or tap **Undo** to get your original draft back. The message waits for you to send it.
+
+Use **+ → Polish style** to pick **Make it better**, **Be more specific**, **Keep it simple** or **Think bigger**. Choosing a style rewrites an eligible draft immediately. Vita remembers the choice for that project. Tap **+ → Compare drafts** to see what changed.
+
+Turn on **+ → Polish after dictation** to rewrite the transcript when you finish recording. The same helper settings apply. You still decide when to send.
 
 **If Polish is off, holding Send sends your original message.** When Polish is available for your draft, you can also hold **Send** until the ring fills and the wave starts, then release.
 

@@ -87,6 +87,8 @@ internal class LocalPage(
         private set
 
     /** Goes up with every page that is shown. */
+    var loaded by mutableStateOf<String?>(null)
+        private set
     var visit by mutableIntStateOf(0)
         private set
 
@@ -169,6 +171,9 @@ internal class LocalPage(
         if (gone) return onPicked(null)
         view.evaluateJavascript(pickScript(x, y, around)) { answer -> onPicked(pickedElement(scriptText(answer))) }
     }
+
+    // A comparison keeps two frames. Cap each at 4 MiB even on large displays.
+    fun comparisonFrame(): Bitmap? = if (gone) null else view.picture(1024)
 
     fun picture(): Bitmap? = if (gone) null else view.picture()
 
@@ -257,10 +262,15 @@ internal class LocalPage(
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
             errors = early.orEmpty()
             early = null
+            loaded = null
             visit++
             moved(url)
         }
-        override fun onPageFinished(view: WebView, url: String?) = moved(url)
+        override fun onPageFinished(view: WebView, url: String?) {
+            if (gone) return
+            moved(url)
+            if (failure == null && !crashed && url == view.url) loaded = url
+        }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = moved(url)
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

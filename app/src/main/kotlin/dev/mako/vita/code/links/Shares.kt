@@ -47,7 +47,7 @@ suspend fun receive(graph: Graph, workspace: Workspace, share: Incoming.Share) {
         ShareSheet(
             share, open, writing = workspace.front is Route.NewThread,
             onChat = { chat -> close(); graph.launch { intoChat(graph, workspace, share, chat) } },
-            onNew = { close(); graph.launch { intoNew(graph, workspace, share) } },
+            onNew = { separate -> close(); graph.launch { intoNew(graph, workspace, share, separate) } },
         )
     }
 }
@@ -73,10 +73,10 @@ private suspend fun intoChat(graph: Graph, workspace: Workspace, share: Incoming
 }
 
 /** With a new thread already being written, the share joins it. The same share twice opens the draft it made the first time. */
-private suspend fun intoNew(graph: Graph, workspace: Workspace, share: Incoming.Share) {
-    val writing = workspace.front as? Route.NewThread
+private suspend fun intoNew(graph: Graph, workspace: Workspace, share: Incoming.Share, separate: Boolean = false) {
+    val writing = if (separate) null else workspace.front as? Route.NewThread
     val joined = writing?.let { graph.drafts.onScreen ?: draftKey(it) }
-    val key = joined ?: Drafts.task("share-${share.key}")
+    val key = joined ?: Drafts.task(if (separate) "idea-share-${share.key}" else "share-${share.key}")
     val draft = graph.drafts.open(key)
     val known = joined == null && !draft.blank
     if (joined == null) workspace.fromOutside.open(Route.NewThread(draftId = key))

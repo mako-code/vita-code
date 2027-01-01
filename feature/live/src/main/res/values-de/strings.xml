@@ -239,4 +239,12 @@
     <string name="live_page_open">Seite öffnen</string>
     <string name="live_page_hide">Diese Seite ausblenden</string>
     <string name="live_open_streamed">Im gestreamten Browser öffnen</string>
+    <string name="live_float_chat">Über dem Chat anzeigen</string>
+    <string name="live_full_page">Vollbild</string>
+    <string name="live_refresh_task">Nach jeder Aufgabe aktualisieren</string>
+    <string name="live_stop_refresh">Automatische Aktualisierung stoppen</string>
+    <string name="live_save_before">Vorher-Ansicht speichern</string>
+    <string name="live_compare_before">Mit vorher vergleichen</string>
+    <string name="live_clear_before">Vorher-Ansicht löschen</string>
+    <string name="live_before_after">Vorher und nachher</string>
 </resources>

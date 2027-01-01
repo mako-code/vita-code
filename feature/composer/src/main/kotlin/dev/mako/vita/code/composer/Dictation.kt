@@ -148,6 +148,8 @@ internal class Dictation private constructor(private val graph: Graph) {
     val waits: Boolean get() = !busy && take != null
     private var job: Job? = null
     private var stop: CompletableDeferred<Unit>? = null
+    var transcriptRevision = 0L
+        private set
     private var afterwards: (() -> Unit)? = null
     private var take: Take? = null
     private var running: Running? = null
@@ -252,6 +254,7 @@ internal class Dictation private constructor(private val graph: Graph) {
     private suspend fun write(target: Draft, whole: Take, engine: VoiceEngine) {
         state = State.Transcribing
         if (!put(target, whole, engine.finish(whole.sound), engine.language)) throw nothingHeard
+        if (afterwards == null) transcriptRevision++
     }
 
     private fun put(target: Draft, whole: Take, words: String, language: String): Boolean {

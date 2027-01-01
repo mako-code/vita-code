@@ -786,4 +786,11 @@
     <string name="composer_idea_feature_text">この機能を追加し、動作を確認してください：</string>
     <string name="composer_idea_look">デザインを改善</string>
     <string name="composer_idea_look_text">このページの見た目を改善し、スマートフォンでも使えるようにしてください：</string>
+    <string name="composer_compare_prompt">下書きを比較</string>
+    <string name="composer_polish_style">推敲スタイル</string>
+    <string name="composer_voice_polish">音声入力後に推敲</string>
+    <string name="composer_better">改善する</string>
+    <string name="composer_specific">より具体的に</string>
+    <string name="composer_simple">シンプルに</string>
+    <string name="composer_bigger">発想を広げる</string>
 </resources>

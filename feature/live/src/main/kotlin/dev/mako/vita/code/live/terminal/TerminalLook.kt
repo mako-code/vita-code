@@ -26,10 +26,10 @@ internal fun terminalColors(colors: VitaColors) = TerminalColors(
 )
 
 /** The code font of the settings, with the phone's own fonts behind it for letters it lacks. */
-internal fun terminalFont(resources: Resources, font: CodeFont): TerminalFont = when (font) {
+internal fun terminalFont(resources: Resources, font: CodeFont, meslo: Typeface? = null): TerminalFont = when (font) {
     CodeFont.System -> TerminalFont(Typeface.MONOSPACE, Typeface.create(Typeface.MONOSPACE, Typeface.BOLD))
     CodeFont.GeistMono -> TerminalFont(typeface(resources, R.font.geist_mono, 400), typeface(resources, R.font.geist_mono, 700))
-    CodeFont.Meslo -> TerminalFont(typeface(resources, R.font.meslo_nerd, null), null)
+    CodeFont.Meslo -> TerminalFont(meslo ?: Typeface.MONOSPACE, null)
 }
 
 private fun typeface(resources: Resources, id: Int, weight: Int?): Typeface {

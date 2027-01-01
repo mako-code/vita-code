@@ -38,6 +38,7 @@ internal class PlayedSmart : Smart by NoSmart {
     val asked = ArrayList<Pair<String, String>>()
 
     /** Whether the last text was wanted in English. */
+    var style = dev.mako.vita.protocol.PolishStyle.Better
     var english = false
 
     override fun task(key: String) = tasks.getOrPut(key) { SmartTask(key) }
@@ -62,8 +63,8 @@ internal class PlayedSmart : Smart by NoSmart {
     fun fails(key: String, why: String) = task(key).let { it.put("running", false); it.put("error", why) }
 
     override fun cancel(key: String) { asked += key to "cancel"; task(key).put("running", false) }
-    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean) = begin(key, raw).also { this.english = english }
-    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean) = begin(key, raw).also { this.english = english }
+    override fun polishTask(key: String, raw: String, environmentId: String?, projectId: String?, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = begin(key, raw).also { this.english = english; this.style = style }
+    override fun polishReply(key: String, raw: String, thread: ThreadKey, english: Boolean, style: dev.mako.vita.protocol.PolishStyle) = begin(key, raw).also { this.english = english; this.style = style }
     override fun draftReply(key: String, thread: ThreadKey) = begin(key, "draft")
     override fun catchUp(key: String, thread: ThreadKey) = begin(key, "catch up")
 }
@@ -75,8 +76,52 @@ internal abstract class WritingTest(
     protected val smart: PlayedSmart = PlayedSmart(),
 ) : StandInTest(smart, make, look)
 
+internal class VoicePolishTest : WritingTest({
+    StandInMac("""{"voiceTranscription":true}""")
+}) {
+    @Test fun `only a successful transcript offers the draft to polish`() = with(stage) {
+        undrawn()
+        val recorded = microphone()
+        val text = "keep my cart if payment fails"
+        fun answer(body: String) = mockwebserver3.MockResponse.Builder().body(body).build()
+        mac.pages["/api/voice/status"] = { answer("""{"supported":true,"state":"ready"}""") }
+        mac.pages["/api/voice/transcribe"] = { answer("""{"text":"$text"}""") }
+        wait { graph.voice.choose(dev.mako.vita.code.data.VoiceDestination(host.id)) }
+        graph.prefs[ComposerPrefs.voicePolish] = true
+        thread(host, "t")
+        until("microphone") { canTap("Dictate") }
+        tap("Dictate")
+        until("enough said") { sees("Recording") && recorded.get() >= SampleRate * 2 }
+        tap("Discard recording")
+        until("microphone again") { canTap("Dictate") }
+        assertTrue(smart.asked.isEmpty())
+        val start = recorded.get()
+        tap("Dictate")
+        until("another recording") { sees("Recording") && recorded.get() - start >= SampleRate * 2 }
+        tap("Finish recording")
+        until("polishing the transcript") { smart.asked.any { it.second == text } }
+        assertEquals(1, smart.asked.size)
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+    }
+}
+
 /** Polish and Draft a reply in a conversation. */
 internal class HelpTest : WritingTest() {
+    @Test fun `choosing a style rewrites the draft and keeps sending manual`() = with(stage) {
+        thread(host, "t")
+        until("the box") { sees("Reply") || sees("Ask anything") }
+        type("pls fix login its broken since yesterday")
+        tap("Add photos or files")
+        until("rewrite choices") { sees("Polish style") }
+        tap("Polish style")
+        until("styles") { sees("Keep it simple") }
+        tap("Keep it simple")
+        until("the helper") { smart.asked.isNotEmpty() }
+        assertEquals(dev.mako.vita.protocol.PolishStyle.Simple, smart.style)
+        assertTrue(mac.asked("message.dispatch").isEmpty())
+        tap("Cancel")
+    }
+
     @Test
     fun `polishes, goes back, drafts and cancels`() = with(stage) {
         val reply = Drafts.thread(host.id, "t")

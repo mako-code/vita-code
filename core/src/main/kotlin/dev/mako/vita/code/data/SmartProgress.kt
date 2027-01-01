@@ -371,7 +371,7 @@ internal class ProgressUpdates(val runId: String, val line: ProgressLine, val ea
 
     fun next(update: ProgressLine): ProgressUpdates {
         val history = if (line.current == update.current) earlier else
-            (listOf(line.current) + earlier).filterNot { it == update.current }.take(2)
+            (listOf(line.current) + earlier).filterNot { it == update.current }.take(5)
         return ProgressUpdates(runId, update, history)
     }
 }

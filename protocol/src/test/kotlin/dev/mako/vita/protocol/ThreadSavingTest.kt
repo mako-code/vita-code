@@ -18,6 +18,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalSerializationApi::class)
 class ThreadSavingTest {
+    @Test fun `a short chat with thousands of updates saves only recent metadata`() {
+        val updates = List(10_000) { index -> buildJsonObject { put("n", index) } }
+        val state = day(2).copy(providerTurns = updates, plans = updates, historyCursor = "older")
+        val kept = state.forNextTime()
+        assertEquals(updates.takeLast(300), kept.providerTurns)
+        assertEquals(kept.providerTurns, kept.plans)
+        assertSame(state.messages, kept.messages)
+        assertSame(state.rows, kept.rows)
+        assertEquals("older", kept.historyCursor)
+        assertTrue(!kept.resumes)
+        assertSame(kept, kept.forNextTime())
+        assertEquals(kept, read(kept.saved()))
+    }
+
     /** As versions up to 0.6.1 wrote a conversation, which phones have now. */
     private fun ThreadState.asBefore() = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { WireJson.encodeToStream(ThreadState.serializer(), this, it) } }.toByteArray()
     private fun ThreadState.saved() = ByteArrayOutputStream().also(::saveTo).toByteArray()

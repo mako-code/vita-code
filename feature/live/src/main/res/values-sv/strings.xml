@@ -239,4 +239,12 @@
     <string name="live_page_open">Öppna sidan</string>
     <string name="live_page_hide">Dölj sidan</string>
     <string name="live_open_streamed">Öppna i den strömmade webbläsaren</string>
+    <string name="live_float_chat">Visa över chatten</string>
+    <string name="live_full_page">Helskärm</string>
+    <string name="live_refresh_task">Uppdatera efter varje uppgift</string>
+    <string name="live_stop_refresh">Stoppa automatisk uppdatering</string>
+    <string name="live_save_before">Spara förebild</string>
+    <string name="live_compare_before">Jämför med tidigare</string>
+    <string name="live_clear_before">Rensa förebild</string>
+    <string name="live_before_after">Före och efter</string>
 </resources>

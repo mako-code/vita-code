@@ -14,6 +14,8 @@ Open **Settings → Notifications** and turn on **Agent alerts**. A connected ph
 
 Set a project preference under **Settings → Notifications**, or override it in a chat’s menu. The chat’s choice takes priority. Android has a separate sound for finished tasks.
 
+If you opened a local page from a chat, its completion alert can offer **Open preview**. Vita keeps the page address in memory. If the shortcut expires or Android restarts Vita, the action opens the chat instead.
+
 By default, the completion alert waits for subagents. Turn on **Don’t wait for subagents** to hear when the main session finishes its turn. If you’re reading the chat, you’ll see the reply there. Vita groups subagent questions under the parent chat. Open **Agents** for individual results.
 
 ## Stay connected

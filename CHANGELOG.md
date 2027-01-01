@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.30.0 · 2027-01-01
+
+- Float a local preview over chat, point to an element, refresh after successful tasks and compare two views with a slider. Return to the preview from completion alerts.
+- Choose one of four Prompt Polish styles for each project, compare drafts or polish after dictation. Sending stays manual.
+- Capture ideas from an Android widget before picking a project. Share a screenshot into a separate draft while writing another task.
+- Follow up to five previous milestones in **Now**. Soot nods while working and perks up when the agent needs you.
+- Pack the optional Meslo font losslessly and load it in the background only when selected.
+- Retry brief foreground connection failures sooner, simplify widget discovery at startup and bound the saved history behind collapsed chat entries.
+
 ## 0.29.0 · 2027-01-01
 
 - Pick one failed pull request check to investigate in a linked chat or a new task. Vita checks the commit and result again before preparing the draft.

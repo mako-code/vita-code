@@ -118,7 +118,7 @@ internal class Help private constructor(private val draft: Draft, private val sm
         readReply = reply?.error
     }
 
-    fun startPolish(place: ComposerPlace, skills: Map<String, String>, models: Map<String, String>, english: Boolean = false, practice: ScriptedSmart? = null) {
+    fun startPolish(place: ComposerPlace, skills: Map<String, String>, models: Map<String, String>, english: Boolean = false, practice: ScriptedSmart? = null, style: dev.mako.vita.protocol.PolishStyle = dev.mako.vita.protocol.PolishStyle.Better) {
         if (busy) return
         begin()
         this.english = english
@@ -135,8 +135,8 @@ internal class Help private constructor(private val draft: Draft, private val sm
         val to = thread
         when {
             practice != null -> practice.practicePolish(polishKey, apart.text)
-            to != null -> smart.polishReply(polishKey, apart.text, to, english)
-            else -> smart.polishTask(polishKey, apart.text, place.environmentId, place.projectId, english)
+            to != null -> smart.polishReply(polishKey, apart.text, to, english, style)
+            else -> smart.polishTask(polishKey, apart.text, place.environmentId, place.projectId, english, style)
         }
     }
 

@@ -786,4 +786,11 @@
     <string name="composer_idea_feature_text">이 기능을 추가하고 제대로 작동하는지 확인해 주세요:</string>
     <string name="composer_idea_look">디자인 개선</string>
     <string name="composer_idea_look_text">이 페이지의 디자인을 개선하고 휴대전화에서도 잘 작동하게 해 주세요:</string>
+    <string name="composer_compare_prompt">초안 비교</string>
+    <string name="composer_polish_style">다듬기 스타일</string>
+    <string name="composer_voice_polish">받아쓰기 후 다듬기</string>
+    <string name="composer_better">개선하기</string>
+    <string name="composer_specific">더 구체적으로</string>
+    <string name="composer_simple">간단하게</string>
+    <string name="composer_bigger">더 크게 생각하기</string>
 </resources>

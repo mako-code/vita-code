@@ -48,6 +48,12 @@ Start your app in the terminal. Tap **Open page** when the page answers, or find
 
 Tap **Show the agent** beside the address to attach a screenshot. Mark the area you mean and describe what should change. Review the message and send it. A row above the address counts page errors and resets on reload.
 
+On a local page opened from chat, use **Show the agent** to try a change in place.
+
+1. Choose **Save before view**. Turn on **Refresh after each task** if you want the page to reload when the agent succeeds. Reloading can clear unsaved form entries.
+2. Choose **Point at an element**, tap the part you want to change and select **Use this element**. Add your instructions and send the draft from chat. You can also choose **Float over chat** without attaching anything.
+3. Tap **Full screen**, then **Show the agent → Compare with before**. Drag the divider to compare the two snapshots. The original is held in memory for this page. Choose **Clear before view** to discard it.
+
 In **Running pages**, tap the stop button beside a server to see which job will end. Stopping it can close other pages started by the same job. This option requires a chat-started server, support on the computer and permission to run terminal commands.
 
 [See running pages](images/running-pages.png)

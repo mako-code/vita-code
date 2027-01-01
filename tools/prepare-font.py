@@ -47,5 +47,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("name", choices=FONTS)
     args = parser.parse_args()
-    target = Path(__file__).resolve().parents[1] / "core/src/main/res/font" / f"{args.name}.ttf"
+    folder = "fonts" if args.name == "meslo_nerd" else "res/font"
+    target = Path(__file__).resolve().parents[1] / "core/src/main" / folder / f"{args.name}.ttf"
     target.write_bytes(prepare(args.source, args.name))

@@ -87,14 +87,18 @@ internal class Sight(val picture: Bitmap, val name: String, val pageUrl: String?
 internal typealias Drawn = List<Offset>
 
 /** Offers what is on the screen for the next message. Nothing is sent: it goes into the draft of [threadId], or of a new task where there is no chat. */
-internal fun Navigator.showAgent(graph: Graph, connection: EnvironmentConnection, threadId: String?, text: Resources, sight: Sight) = sheet { close ->
+internal fun Navigator.showAgent(graph: Graph, connection: EnvironmentConnection, threadId: String?, text: Resources, sight: Sight, onAttached: (() -> Unit)? = null) = sheet { close ->
     ShowSheet(sight, newTask = threadId == null) { words, drawn, errors ->
         close()
         graph.scope.launch(Dispatchers.Main) {
             try {
                 val key = threadId?.let { Drafts.thread(connection.id, it) } ?: Drafts.task(UUID.randomUUID().toString())
                 if (!graph.takeIn(key, sight, words, drawn, errors)) return@launch toast(text.getString(R.string.live_message_full))
-                if (threadId != null) back() else replace(Route.NewThread(connection.id, draftId = key))
+                when {
+                    threadId == null -> replace(Route.NewThread(connection.id, draftId = key))
+                    onAttached != null -> onAttached()
+                    else -> back()
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: IOException) {
@@ -219,10 +223,12 @@ internal fun ShowSheet(sight: Sight, newTask: Boolean, onAdd: (words: String, dr
 }
 
 /** What a web page shows right now, without the bar that lies over it. Null before it has a size. */
-internal fun WebView.picture(): Bitmap? {
+internal fun WebView.picture(maxEdge: Int = Int.MAX_VALUE): Bitmap? {
     if (width <= 0 || height <= 0) return null
-    val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val ratio = minOf(1f, maxEdge.toFloat() / maxOf(width, height))
+    val picture = Bitmap.createBitmap((width * ratio).toInt().coerceAtLeast(1), (height * ratio).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val canvas = BitmapCanvas(picture)
+    canvas.scale(ratio, ratio)
     canvas.drawColor(android.graphics.Color.WHITE)
     // What is drawn is the whole page, and only the part in sight is wanted.
     canvas.translate(-scrollX.toFloat(), -scrollY.toFloat())

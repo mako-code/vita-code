@@ -10,7 +10,7 @@ fun TerminalScreen(route: Route.Terminal) = dev.mako.vita.code.live.terminal.Ter
 fun BrowserScreen(route: Route.Browser) = dev.mako.vita.code.live.browser.BrowserScreen(route)
 
 @Composable
-fun LocalPreviewScreen(route: Route.LocalPreview) = dev.mako.vita.code.live.browser.LocalPreviewScreen(route)
+fun LocalPreviewScreen(route: Route.LocalPreview, chat: (@Composable (Route.Thread) -> Unit)? = null) = dev.mako.vita.code.live.browser.LocalPreviewScreen(route, chat)
 
 @Composable
 fun DeviceScreen(route: Route.Device) = dev.mako.vita.code.live.device.DeviceScreen(route)

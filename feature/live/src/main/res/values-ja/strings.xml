@@ -237,4 +237,12 @@
     <string name="live_page_open">ページを開く</string>
     <string name="live_page_hide">このページを隠す</string>
     <string name="live_open_streamed">ストリーミングブラウザーで開く</string>
+    <string name="live_float_chat">チャットに重ねる</string>
+    <string name="live_full_page">全画面</string>
+    <string name="live_refresh_task">タスク完了時に更新</string>
+    <string name="live_stop_refresh">自動更新を停止</string>
+    <string name="live_save_before">変更前の画面を保存</string>
+    <string name="live_compare_before">変更前と比較</string>
+    <string name="live_clear_before">変更前の画面を削除</string>
+    <string name="live_before_after">変更前と変更後</string>
 </resources>

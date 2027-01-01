@@ -68,6 +68,32 @@ class ShowAgentTest {
         stage.pass(400)
     }
 
+    @Test fun `a local page stays alive across floating and comparing`() {
+        var chat: String? = null
+        stage.show {
+            LocalPreviewScreen(Route.LocalPreview(mac.id, "http://localhost:3000/", "t")) { chat = it.threadId }
+        }
+        stage.until("the page") { web() != null }
+        val original = requireNotNull(web())
+        fun action(label: String) {
+            stage.pass(500)
+            stage.tap("Show the agent")
+            stage.until(label) { stage.sees(label) }
+            original.run { right = 1080; bottom = 1800 }
+            stage.tap(label)
+        }
+        action("Save before view")
+        action("Float over chat")
+        stage.until("same chat") { chat == "t" && stage.sees("Full screen") }
+        assertTrue(web() === original)
+        stage.tap("Full screen")
+        action("Compare with before")
+        stage.until("the slider") { stage.sees("Close") }
+        stage.tap("Close")
+        action("Clear before view")
+        assertTrue(web() === original)
+    }
+
     @Test fun `errors of a page are counted, and a reload begins anew`() {
         open("t")
         says("only a hint", ConsoleMessage.MessageLevel.WARNING)

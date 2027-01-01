@@ -100,8 +100,10 @@ internal object SootDrawing : Drawing {
         if (worn.back != null && worn.back != Thing.cape) { save(); shift(3f * (m.body - 1f), 0f); round(m.body, 4f, 0.7f) { shift(-3f * g, -7.4f * g - arch); back(m, 8.4f, -7f + down * 0.4f, -3f, -14f + down * 0.8f) }; restore() }
         // The face always looks out at us, so its head is as wide as ever and only goes across.
         val hx = mix(-5.5f - 1.6f * m.listen - 1.4f * push - 6.3f * reach - 3.4f * strike + 3.8f * ready + 3.2f * hug + wipe * 2f, -17f - long, g).let { (it + 3f) * m.head - 3f }
-        val hy = mix(-22.5f + 12.4f * s + 3.1f * m.worry + 4.65f * m.poke + 6.9f * reach + 6f * crouch + 3f * strike + 2.6f * wipe + 2.4f * m[Part.WashPaw] + 1.5f * m.comfort - 1.3f * m.release, -20.4f - 0.6f * arch + 1.4f * leap, g) + 1.4f * m.listen + 0.5f * sin(m.t * 1.9f)
-        val tilt = -0.09f * m.listen + 0.14f * m.worry - 0.1f * push + 0.08f * m.start + 0.12f * s -
+        // Follow the work with a small nod, perk up for a question and bounce when it lands.
+        val nod = m.life * (0.85f * m.work * sin(m.phase * 4f) - 2.2f * m.glad * abs(sin(m.t * 6f)))
+        val hy = nod + mix(-22.5f + 12.4f * s + 3.1f * m.worry + 4.65f * m.poke + 6.9f * reach + 6f * crouch + 3f * strike + 2.6f * wipe + 2.4f * m[Part.WashPaw] + 1.5f * m.comfort - 1.3f * m.release, -20.4f - 0.6f * arch + 1.4f * leap, g) + 1.4f * m.listen + 0.5f * sin(m.t * 1.9f)
+        val tilt = 0.16f * m.ask * m.life - 0.09f * m.listen + 0.14f * m.worry - 0.1f * push + 0.08f * m.start + 0.12f * s -
             0.35f * wipe - 0.16f * m[Part.WashPaw] + 0.18f * hug - 0.12f * reach + 0.1f * m.release
         // Below the chin, and behind the paw it lifts.
         if (first > 0f || worn.neck != null || worn.back == Thing.cape) {

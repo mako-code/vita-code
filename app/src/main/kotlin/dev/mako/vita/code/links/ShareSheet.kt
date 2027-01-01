@@ -72,13 +72,14 @@ private class ShareSource(val shell: Shell, val label: String)
 
 /** What stands for a new thread where a chat is chosen. */
 private const val NewThread = "new"
+private const val Separate = "separate"
 
 /**
  * Where something shared goes: the chat that is [open], a new thread, or another chat. With [writing] a new thread is on
  * the screen already, and takes it. What is shared stays in sight, and goes nowhere before the chosen place is confirmed.
  */
 @Composable
-internal fun ShareSheet(share: Incoming.Share, open: Route.Thread?, writing: Boolean, onChat: (HomeThread) -> Unit, onNew: () -> Unit) {
+internal fun ShareSheet(share: Incoming.Share, open: Route.Thread?, writing: Boolean, onChat: (HomeThread) -> Unit, onNew: (Boolean) -> Unit) {
     val graph = LocalGraph.current
     val connections by graph.environments.connections.collectAsStateWithLifecycle()
     val computers = connections.orEmpty()
@@ -127,10 +128,11 @@ internal fun ShareSheet(share: Incoming.Share, open: Route.Thread?, writing: Boo
 
     // One that takes nothing any more is not chosen either, and the question stands there again.
     val chosen = picked?.let { key -> chats.find { it.key == key } }
-    if (chosen != null || picked == NewThread) return Confirm(
-        share, chosen?.shell?.title ?: start, chosen?.let { about(it) }, lead = { if (chosen != null) ChatTile(chosen) else IconTile(Icons.Plus, 32.dp) }, onChange = { picked = null },
+    val separate = stringResource(R.string.app_share_start)
+    if (chosen != null || picked == NewThread || picked == Separate) return Confirm(
+        share, chosen?.shell?.title ?: if (picked == Separate) separate else start, chosen?.let { about(it) }, lead = { if (chosen != null) ChatTile(chosen) else IconTile(Icons.Plus, 32.dp) }, onChange = { picked = null },
     ) {
-        if (chosen == null) onNew() else graph.environments.find(chosen.environmentId)?.shareChat(chosen.id)?.let(onChat)
+        if (chosen == null) onNew(picked == Separate) else graph.environments.find(chosen.environmentId)?.shareChat(chosen.id)?.let(onChat)
     }
 
     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
@@ -140,6 +142,9 @@ internal fun ShareSheet(share: Incoming.Share, open: Route.Thread?, writing: Boo
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp), list) {
             if (query.isBlank()) {
                 if (here != null) item("open") { Chat(here, stringResource(R.string.app_share_open)) }
+                if (writing && share.files.isNotEmpty()) item(Separate) {
+                    ThingRow(separate, modifier = Modifier.padding(horizontal = 4.dp), lead = { IconTile(Icons.Plus, 32.dp) }) { picked = Separate }
+                }
                 item("new") { ThingRow(start, modifier = Modifier.padding(horizontal = 4.dp), lead = { IconTile(Icons.Plus, 32.dp) }) { picked = NewThread } }
             }
             items(shown.orEmpty(), key = { it.key }, contentType = { "chat" }) { Chat(it) }

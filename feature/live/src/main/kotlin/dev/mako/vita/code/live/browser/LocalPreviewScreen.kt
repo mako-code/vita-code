@@ -1,6 +1,16 @@
 package dev.mako.vita.code.live.browser
 
 import android.net.Uri
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import dev.mako.vita.code.ui.Shapes
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import dev.mako.vita.code.ui.Chip
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filterNotNull
 import android.text.format.Formatter
 import android.webkit.ValueCallback
 import androidx.activity.compose.BackHandler
@@ -102,17 +112,17 @@ internal suspend fun Lifecycle.awaitAway(millis: Long, needed: () -> Boolean) {
 
 /** A page of a machine's localhost, loaded by this phone itself. */
 @Composable
-fun LocalPreviewScreen(route: Route.LocalPreview) {
+fun LocalPreviewScreen(route: Route.LocalPreview, chat: (@Composable (Route.Thread) -> Unit)? = null) {
     val navigator = LocalNavigator.current
     val connection = rememberConnection(route.environmentId)
     Box(Modifier.fillMaxSize().background(Vita.colors.ground)) {
         if (connection == null) return@Box Notice(stringResource(R.string.live_preview_unavailable), stringResource(R.string.live_unpaired), action = stringResource(R.string.live_close), onAction = navigator::back)
-        Preview(connection, route.threadId, remember { localPreviewAddress(route.url).orEmpty() })
+        Preview(connection, route.threadId, remember { localPreviewAddress(route.url).orEmpty() }, chat)
     }
 }
 
 @Composable
-private fun Preview(connection: EnvironmentConnection, threadId: String?, first: String) {
+private fun Preview(connection: EnvironmentConnection, threadId: String?, first: String, chat: (@Composable (Route.Thread) -> Unit)?) {
     val navigator = LocalNavigator.current
     val graph = LocalGraph.current
     val context = LocalContext.current
@@ -204,10 +214,16 @@ private fun Preview(connection: EnvironmentConnection, threadId: String?, first:
     var put by remember(shown, shown?.visit) { mutableIntStateOf(0) }
     val errors = shown?.errors.orEmpty()
 
+    var floating by remember(threadId) { mutableStateOf(false) }
+    var automatic by remember(threadId) { mutableStateOf(false) }
+    var baseline by remember(shown, url) { mutableStateOf<Bitmap?>(null) }
+    var comparison by remember(shown, url) { mutableStateOf<Bitmap?>(null) }
     fun show(element: PickedElement? = null, withErrors: Boolean = false) {
         val picture = shown?.picture() ?: return navigator.toast(context.getString(R.string.live_show_failed))
         pointing = null
-        navigator.showAgent(graph, connection, threadId, context.resources, Sight(picture, portOf(url)?.let { "localhost-$it" } ?: "page", url, element, errors, withErrors))
+        val sight = Sight(picture, portOf(url)?.let { "localhost-$it" } ?: "page", url, element, errors, withErrors)
+        val stay = threadId != null && chat != null && (element != null || baseline != null || automatic)
+        navigator.showAgent(graph, connection, threadId, context.resources, sight, if (stay) ({ floating = true }) else null)
     }
 
     fun point(at: Pointing) = shown?.pick(at.x, at.y, at.around) { found ->
@@ -240,9 +256,46 @@ private fun Preview(connection: EnvironmentConnection, threadId: String?, first:
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(bottom = Resting)) {
+    val miniature = floating && threadId != null && chat != null && shown?.ask == null && shown?.failure == null && shown?.crashed == false
+    LaunchedEffect(shown?.ask, shown?.failure, shown?.crashed) {
+        if (shown?.ask != null || shown?.failure != null || shown?.crashed == true) {
+            comparison = null
+            floating = false
+        }
+    }
+    val comparing = comparison != null && baseline != null
+    LaunchedEffect(shown, threadId, url, local, shown?.failure, shown?.loaded) {
+        if (threadId != null && shown != null && shown.loaded == url && local && shown.failure == null && !shown.crashed) {
+            graph.previewReturns.remember(connection, threadId, url)
+        }
+    }
+    LaunchedEffect(automatic, threadId, shown, onTop) {
+        if (!automatic || threadId == null || shown == null || !onTop) return@LaunchedEffect
+        val refresh = PreviewRefresh()
+        connection.shell.map { it.threads[threadId] }.filterNotNull().collect { row ->
+            val completed = (row.activityRunStatus ?: row.status) == "completed" &&
+                row.latestRunCompletedAt != null && !row.latestRunStopRequested &&
+                row.pendingBackgroundTasks.none { it.kind == "subagent" || it.awaited }
+            if (refresh.update(row.activeRunId, row.latestRunId, completed) &&
+                shown.ask == null && !shown.crashed && shown.failure == null && link == Link.Online &&
+                pointing == null && comparison == null && picking == null && loopbackAddress(shown.url) != null) shown.reload()
+        }
+    }
+    if (miniature && threadId != null && chat != null) chat(Route.Thread(connection.id, threadId))
+    BackHandler(enabled = miniature || comparing) { floating = false; comparison = null }
+    Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        val panel = if (miniature) Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 10.dp)
+            .widthIn(max = 380.dp).fillMaxWidth(.56f).fillMaxHeight(.38f).clip(Shapes.tile)
+            .background(Vita.colors.ground) else Modifier.fillMaxSize().padding(bottom = Resting)
+        Box(panel) {
             if (shown != null && !shown.crashed) key(shown) { AndroidView({ shown.view }, Modifier.fillMaxSize()) }
+            val before = baseline
+            val after = comparison
+            if (before != null && after != null) {
+                PreviewCompare(before, after)
+                Chip(stringResource(R.string.live_close), Modifier.align(Alignment.TopEnd).padding(8.dp)) { comparison = null }
+            }
+            if (miniature) Chip(stringResource(R.string.live_full_page), Modifier.align(Alignment.TopEnd).padding(6.dp)) { floating = false }
             pointing?.let { now -> PointLayer(now) { x, y -> point(Pointing(x, y)) } }
             val failure = shown?.failure
             when {
@@ -272,6 +325,7 @@ private fun Preview(connection: EnvironmentConnection, threadId: String?, first:
             }
         }
     }
+    if (miniature || comparing) return
     val menus = LocalMenus.current
     val origin = rememberOrigin(30.dp, 0.dp)
     val ready = shown != null && !shown.crashed && shown.failure == null && missing == null
@@ -296,6 +350,18 @@ private fun Preview(connection: EnvironmentConnection, threadId: String?, first:
                                 Act(context.getString(R.string.live_show_picture), icon = Icons.Pictures) { show() },
                                 Act(context.getString(R.string.live_point), icon = Icons.Frame) { pointing = Pointing() },
                                 if (errors.isEmpty()) null else Act(context.resources.getQuantityString(R.plurals.live_page_errors, errors.size, errors.size), icon = Icons.Info) { show(withErrors = true) },
+                            ), listOfNotNull(
+                                if (threadId == null || chat == null) null else Act(context.getString(R.string.live_float_chat), icon = Icons.Frame) { floating = true },
+                                if (threadId == null) null else Act(context.getString(if (automatic) R.string.live_stop_refresh else R.string.live_refresh_task), icon = Icons.Refresh) { automatic = !automatic },
+                                Act(context.getString(R.string.live_save_before), icon = Icons.Pictures) {
+                                    baseline = shown?.comparisonFrame()
+                                    navigator.toast(context.getString(if (baseline == null) R.string.live_show_failed else R.string.live_before_after))
+                                },
+                                if (baseline == null) null else Act(context.getString(R.string.live_compare_before), icon = Icons.Frame) {
+                                    comparison = shown?.comparisonFrame()
+                                    if (comparison == null) navigator.toast(context.getString(R.string.live_show_failed))
+                                },
+                                if (baseline == null) null else Act(context.getString(R.string.live_clear_before), icon = Icons.Close) { baseline = null },
                             )),
                         ),
                         origin,

@@ -53,7 +53,7 @@ See the [architecture](docs/ARCHITECTURE.md) for module boundaries and the [desi
 
 ## Updating the fonts
 
-Use the original TTF from the project linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-font.py /path/to/original.ttf geist`. Choose `geist`, `geist_mono` or `meslo_nerd` to match the source. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared TTF directly.
+Use the original TTF from the project linked in [the notices](tools/licenses.json). In a temporary Python environment with `fonttools==4.69.1`, run `python3 tools/prepare-font.py /path/to/original.ttf geist`. Choose `geist`, `geist_mono` or `meslo_nerd` to match the source. This omits the PostScript glyph names and checks that every other table is byte-identical apart from the file checksum. Update the source digest in the script and the notices when changing versions. Normal builds use the prepared Geist files directly and pack the prepared Meslo file losslessly for on-demand loading.
 
 ## Measuring frame timing
 

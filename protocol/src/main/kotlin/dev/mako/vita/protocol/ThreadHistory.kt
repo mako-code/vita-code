@@ -59,7 +59,13 @@ private const val KeptRows = 300
  * is read anew as soon as the computer answers. Whoever once went far back would carry thousands of entries for good.
  */
 fun ThreadState.forNextTime(): ThreadState {
-    if (rows.size <= KeptRows && items.size <= KeptRows * 4) return this
+    if (rows.size <= KeptRows && items.size <= KeptRows * 4) {
+        // Many tool calls can sit behind a single collapsed row. Bound their saved metadata
+        // without dropping messages or the history cursor from an otherwise short chat.
+        if (nodes.size <= KeptRows && checkpoints.size <= KeptRows && providerTurns.size <= KeptRows && plans.size <= KeptRows) return this
+        return copy(resumes = false, nodes = nodes.takeLast(KeptRows), checkpoints = checkpoints.takeLast(KeptRows),
+            providerTurns = providerTurns.takeLast(KeptRows), plans = plans.takeLast(KeptRows))
+    }
     val newest = rows.takeLast(KeptRows)
     val shown = newest.mapTo(HashSet()) { it.item.id }
     val said = newest.mapNotNullTo(HashSet()) { it.item.messageId }

@@ -239,4 +239,6 @@
     <string name="app_channel_finished">Finished tasks</string>
     <string name="app_channel_finished_about">When an agent finishes its work</string>
     <string name="app_tile_speak">Dictate a thread</string>
+    <string name="app_idea_widget">Capture an idea</string>
+    <string name="app_open_preview">Open preview</string>
 </resources>

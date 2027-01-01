@@ -153,4 +153,6 @@
     <string name="app_channel_finished">已完成的任务</string>
     <string name="app_channel_finished_about">当智能体完成工作时</string>
     <string name="app_tile_speak">语音新建会话</string>
+    <string name="app_idea_widget">记录灵感</string>
+    <string name="app_open_preview">打开预览</string>
 </resources>

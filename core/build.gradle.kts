@@ -12,21 +12,32 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Keep the upstream file intact. The browser requests it only when drawing a diagram.
+// Keep both upstream assets intact. Each is decoded only when requested.
 @CacheableTask
 abstract class PackDiagram : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
     abstract val script: RegularFileProperty
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val font: RegularFileProperty
 
     @get:OutputDirectory
     abstract val assets: DirectoryProperty
 
     @TaskAction
     fun pack() {
-        val source = script.get().asFile
-        val target = assets.file("markdown/mermaid.min.js.lzma").get().asFile
+        pack(script.get().asFile, "markdown/mermaid.min.js", LZMA2Options(7).apply {
+            dictSize = 2 * 1024 * 1024
+            setLcLp(4, 0)
+            pb = 0
+            niceLen = 128
+        })
+        pack(font.get().asFile, "fonts/meslo_nerd.ttf", LZMA2Options(7).apply { dictSize = 1024 * 1024 })
+    }
+
+    private fun pack(source: File, name: String, options: LZMA2Options) {
+        val target = assets.file("$name.lzma").get().asFile
         target.parentFile.mkdirs()
-        val options = LZMA2Options(7).apply { dictSize = 2 * 1024 * 1024 }
         LZMAOutputStream(target.outputStream().buffered(), options, source.length()).use { output ->
             source.inputStream().use { it.copyTo(output) }
         }
@@ -35,6 +46,7 @@ abstract class PackDiagram : DefaultTask() {
 
 androidComponents.onVariants { variant ->
     val diagram = tasks.register<PackDiagram>("pack${variant.name.replaceFirstChar { it.uppercase() }}Diagram") {
+        font.set(layout.projectDirectory.file("src/main/fonts/meslo_nerd.ttf"))
         script.set(layout.projectDirectory.file("src/main/markdown/mermaid.min.js"))
     }
     variant.sources.assets?.addGeneratedSourceDirectory(diagram, PackDiagram::assets)

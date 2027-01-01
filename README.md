@@ -29,7 +29,8 @@ Your pull request is ready. Your laptop is *all the way over there*. Open the ch
   </picture>
 </p>
 
-- **[Show the agent what broke](docs/REVIEW.md#show-the-agent-a-page)** · Open a running page from your computer, circle the problem and send the annotated screenshot in the same chat.
+- **[Capture an idea](docs/CHAT.md#pick-up-a-draft)** · Tap the Android widget, dictate what you want and choose a project later. Or start from a screenshot in your gallery.
+- **[Watch it take shape](docs/REVIEW.md#show-the-agent-a-page)** · Float a running page over chat. Point to a button, ask for a change and slide between the old and new designs.
 - **[Follow the work](docs/CHAT.md#follow-a-task)** · See the plan, check what each subagent is doing and approve commands. Open a terminal on your computer when you want to run something yourself.
 - **[Review the change](docs/REVIEW.md#review-a-pull-request)** · Read diffs, comment on a line, check what changed since your last review or turn a reviewer’s comment into a follow-up.
 - **[Investigate a failure](docs/REVIEW.md#investigate-a-failed-check)** · Pick one failed pull request check. For a failed workflow step, choose the output lines to share before sending the draft.

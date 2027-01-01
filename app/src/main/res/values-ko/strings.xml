@@ -153,4 +153,6 @@
     <string name="app_channel_finished">완료된 작업</string>
     <string name="app_channel_finished_about">에이전트가 작업을 마쳤을 때</string>
     <string name="app_tile_speak">스레드 받아쓰기</string>
+    <string name="app_idea_widget">아이디어 기록</string>
+    <string name="app_open_preview">미리보기 열기</string>
 </resources>

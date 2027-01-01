@@ -174,4 +174,6 @@
     <string name="app_channel_finished">Ukończone zadania</string>
     <string name="app_channel_finished_about">Gdy agent kończy pracę</string>
     <string name="app_tile_speak">Podyktuj wątek</string>
+    <string name="app_idea_widget">Zapisz pomysł</string>
+    <string name="app_open_preview">Otwórz podgląd</string>
 </resources>

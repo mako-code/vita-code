@@ -153,4 +153,6 @@
     <string name="app_channel_finished">完了したタスク</string>
     <string name="app_channel_finished_about">エージェントの作業完了をお知らせします</string>
     <string name="app_tile_speak">スレッドを音声入力</string>
+    <string name="app_idea_widget">アイデアをメモ</string>
+    <string name="app_open_preview">プレビューを開く</string>
 </resources>

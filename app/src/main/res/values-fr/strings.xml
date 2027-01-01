@@ -167,4 +167,6 @@
     <string name="app_channel_finished">Tâches terminées</string>
     <string name="app_channel_finished_about">Quand un agent termine son travail</string>
     <string name="app_tile_speak">Dicter un fil</string>
+    <string name="app_idea_widget">Noter une idée</string>
+    <string name="app_open_preview">Ouvrir l’aperçu</string>
 </resources>
