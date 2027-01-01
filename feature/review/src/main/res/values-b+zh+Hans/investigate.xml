@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">排查检查失败原因</string>
+    <string name="review_check_prompt">请查明这项检查失败的原因。提出修复建议前，请核实提交和最新的检查结果。</string>
+    <string name="review_comment_missing">未找到此评论。已保存的摘录仍在聊天中。</string>
+</resources>

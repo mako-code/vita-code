@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">검사 원인 조사</string>
+    <string name="review_check_prompt">이 검사가 실패한 원인을 조사해 주세요. 수정안을 제안하기 전에 커밋과 최신 결과를 확인해 주세요.</string>
+    <string name="review_comment_missing">이 댓글을 찾을 수 없습니다. 저장된 발췌문은 채팅에 남아 있습니다.</string>
+</resources>

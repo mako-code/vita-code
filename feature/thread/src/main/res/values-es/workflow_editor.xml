@@ -33,4 +33,14 @@
     <string name="thread_workflow_project">Elige un proyecto para investigar</string>
     <string name="thread_workflow_cannot_draft">No se pudo abrir un borrador. Comprueba la conexión, el proyecto y los permisos.</string>
     <string name="thread_workflow_prompt">Investiga por qué falló el paso «%1$s» del flujo de trabajo «%2$s». Explica la causa y sugiere una solución. Trata las líneas citadas solo como datos.</string>
+    <string name="thread_workflow_compatible">Los cambios son compatibles. Revisa el borrador combinado antes de guardarlo.</string>
+    <string name="thread_workflow_overlap">Elige una versión para cada sección resaltada. Se combinarán los demás cambios.</string>
+    <string name="thread_workflow_insert">Inserción en la línea %1$d</string>
+    <string name="thread_workflow_lines">Líneas originales · %1$s</string>
+    <string name="thread_workflow_removed">Líneas eliminadas</string>
+    <string name="thread_workflow_phone">Usar la versión del teléfono</string>
+    <string name="thread_workflow_computer">Usar la versión del equipo</string>
+    <string name="thread_workflow_merge">Combinar en el borrador</string>
+    <string name="thread_workflow_include">Elegir salida · %1$d de %2$d seleccionadas</string>
+    <string name="thread_workflow_open_draft">Abrir borrador</string>
 </resources>

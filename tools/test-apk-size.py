@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the size limit and compare the three APKs built by :app:assembleRelease."""
 
+import lzma
 import runpy
 import subprocess
 import sys
@@ -132,9 +133,12 @@ class ReleaseTest(unittest.TestCase):
                         self.assertIn(b"classes.dex", result.stdout)
 
     def test_packaged_diagram_script_matches_the_vendored_source(self):
-        source = GUARD.parents[1] / "core/src/main/assets/markdown/mermaid.min.js"
+        source = GUARD.parents[1] / "core/src/main/markdown/mermaid.min.js"
         with ZipFile(CONFIG["RELEASE"] / "app-release.apk") as apk:
-            self.assertTrue(apk.read("assets/markdown/mermaid.min.js") == source.read_bytes())
+            self.assertNotIn("assets/markdown/mermaid.min.js", apk.namelist())
+            entry = apk.getinfo("assets/markdown/mermaid.min.js.lzma")
+            self.assertEqual(entry.compress_type, ZIP_STORED)
+            self.assertTrue(lzma.decompress(apk.read(entry), format=lzma.FORMAT_ALONE) == source.read_bytes())
 
     def test_each_phone_gets_the_same_app_and_its_native_libraries(self):
         def contents(name):

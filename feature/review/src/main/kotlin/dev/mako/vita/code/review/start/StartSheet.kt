@@ -59,6 +59,7 @@ import dev.mako.vita.code.review.review
 import dev.mako.vita.code.review.say
 import dev.mako.vita.code.ui.Icons
 import dev.mako.vita.code.ui.LocalGraph
+import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.SheetBody
 import dev.mako.vita.code.ui.Skeleton
 import dev.mako.vita.code.ui.StartKind
@@ -123,6 +124,7 @@ internal class StartRowData(
     val author: Actor?,
     val updatedAt: Long,
     val state: Pair<String, Tone>?,
+    val original: Route? = null,
     val pick: suspend () -> StartPoint,
 )
 
@@ -137,6 +139,7 @@ internal fun rememberServing(kind: StartKind): List<EnvironmentConnection> {
 
 @Composable
 internal fun StartBody(kind: StartKind, environmentId: String?, projectId: String?, onPick: (StartPoint) -> Unit, close: () -> Unit) {
+    val graph = LocalGraph.current
     val serving = rememberServing(kind)
     val home = serving.find { it.id == environmentId }
     val project = projectId?.let { home?.shell?.value?.projects?.get(it) }?.takeIf { kind == StartKind.Issue && !it.isScratch || placeOf(environmentId.orEmpty(), it) != null }
@@ -155,7 +158,9 @@ internal fun StartBody(kind: StartKind, environmentId: String?, projectId: Strin
         if (busy != null) return
         busy = row.key
         scope.launch {
+            val machine = serving.find { it.id == row.environmentId }
             val start = row.pick()
+            if (machine != null && row.original != null) graph.reviewSources.keep(machine, start.record, row.original)
             onPick(start)
             close()
         }
@@ -277,6 +282,7 @@ private fun pullRows(serving: List<EnvironmentConnection>, whose: String, query:
 private fun pullRow(environmentId: String, connection: EnvironmentConnection?, entry: PullEntry, read: suspend () -> PullDetail) = StartRowData(
     "$environmentId:${entry.key}", StartKind.PullRequest, environmentId, entry.title, "${entry.repository.substringAfterLast('/')} #${entry.number}", entry.author, entry.updatedAt,
     if (entry.state == "open" && !entry.isDraft) null else pullState(entry.state, entry.isDraft) to Tone.Plain,
+    Route.PullRequest(environmentId, entry.projectId, entry.repository, entry.number, host = entry.host.ifBlank { parsePullLink(entry.url)?.host }, fromContext = true),
 ) { pullStart(environmentId, read(), connection?.preparesWorktree(entry) == true) }
 
 /** Whether a thread can work on the branch of [pull]: its project is a clone of that repository, and this phone may change it. */
@@ -303,6 +309,7 @@ private fun issueRows(serving: List<EnvironmentConnection>, whose: String, query
 
 private fun issueRow(environmentId: String, entry: IssueEntry, read: suspend () -> String) = StartRowData(
     "$environmentId:${entry.identity}", StartKind.Issue, environmentId, entry.title, entry.shownKey, entry.author, entry.updatedAt, if (entry.state.open && entry.state.name == "Open") null else entry.state.name to Tone.Plain,
+    Route.Issue(environmentId, entry.projectId, entry.tracker, entry.scope, entry.key, host = entry.host),
 ) { issueStart(environmentId, entry, read()) }
 
 internal fun issueStart(environmentId: String, entry: IssueEntry, body: String) =

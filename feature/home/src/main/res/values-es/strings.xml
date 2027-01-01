@@ -78,6 +78,9 @@
     <string name="home_unsent_check">Verificar envío</string>
     <string name="home_unsent_schedule">Programación</string>
     <string name="home_unsent_workflow">Flujo de trabajo</string>
+    <string name="home_draft_preview">Vista previa del borrador</string>
+    <string name="home_draft_changed">El borrador ha cambiado o ya no está disponible.</string>
+    <string name="home_draft_lines">Líneas del borrador · %1$d</string>
     <string name="home_unsent_failed">Sin enviar</string>
     <string name="home_unsent_waiting">Se envía al conectarse</string>
     <string name="home_new_thread">Nuevo hilo</string>

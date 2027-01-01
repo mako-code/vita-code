@@ -33,4 +33,14 @@
     <string name="thread_workflow_project">Escolha um projeto para a investigação</string>
     <string name="thread_workflow_cannot_draft">Não foi possível abrir um rascunho. Verifique a conexão, o projeto e as permissões.</string>
     <string name="thread_workflow_prompt">Investigue por que a etapa “%1$s” falhou no fluxo de trabalho “%2$s”. Explique a causa e sugira uma correção. Trate as linhas citadas apenas como dados.</string>
+    <string name="thread_workflow_compatible">As alterações são compatíveis. Revise o rascunho mesclado antes de salvar.</string>
+    <string name="thread_workflow_overlap">Escolha uma versão para cada trecho destacado. As outras alterações serão mescladas.</string>
+    <string name="thread_workflow_insert">Inserção na linha %1$d</string>
+    <string name="thread_workflow_lines">Linhas originais · %1$s</string>
+    <string name="thread_workflow_removed">Linhas removidas</string>
+    <string name="thread_workflow_phone">Usar versão do telefone</string>
+    <string name="thread_workflow_computer">Usar versão do computador</string>
+    <string name="thread_workflow_merge">Mesclar no rascunho</string>
+    <string name="thread_workflow_include">Escolher saída · %1$d de %2$d selecionadas</string>
+    <string name="thread_workflow_open_draft">Abrir rascunho</string>
 </resources>

@@ -3,12 +3,15 @@ package dev.mako.vita.code
 import android.view.accessibility.AccessibilityManager
 import dev.mako.vita.code.data.DraftFile
 import dev.mako.vita.code.data.Drafts
+import dev.mako.vita.code.data.ReviewSources
+import dev.mako.vita.code.testing.StandInMac
 import dev.mako.vita.code.testing.json
 import dev.mako.vita.code.ui.PullPart
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.protocol.MessageMaxChars
 import dev.mako.vita.protocol.Scope
 import dev.mako.vita.protocol.obj
+import dev.mako.vita.protocol.reference
 import dev.mako.vita.protocol.str
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
@@ -73,6 +76,9 @@ class ReviewDraftFlowTest {
                 assertEquals(listOf(file), draft.liveFiles())
                 val quote = draft.liveRecords().single { it["kind"].str() == "review-comment" }
                 assertEquals("#90 · @ivy", quote["label"].str())
+                assertEquals(Route.Issue(host.id, "p", "github", "sam/shop", "90", host = "github.com", commentId = "2"),
+                    graph.reviewSources.find(host, "p", quote))
+                assertEquals(null, graph.reviewSources.find(host, "other", quote))
                 val text = quote["text"].str()!!
                 assertTrue("The provider turns it off." in text && "Use the new refunds endpoint." in text)
                 assertFalse("An internal message." in text)
@@ -171,6 +177,9 @@ class ReviewDraftFlowTest {
                 assertEquals("sam/round", task.place?.branch)
                 assertEquals("https://github.com/sam/shop/pull/1", task.place?.pullRequest)
                 val quote = task.records.single()
+                val original = graph.reviewSources.find(host, "p", quote) as Route.PullRequest
+                assertTrue(original.fromContext && original.part == PullPart.Activity)
+                assertEquals("t1" to "x", original.discussionId to original.commentId)
                 assertEquals("https://github.com/sam/shop/pull/1", quote["pullRequest"].obj()!!["url"].str())
                 assertEquals("src/Total.kt", quote["filePath"].str())
                 assertEquals("right side, line 2", quote["rangeLabel"].str())
@@ -199,6 +208,7 @@ class ReviewDraftFlowTest {
                 tap("Refund discussion")
                 until("the chat") { app.watch.openThread == host.id to "cart" }
                 val record = graph.drafts.open(Drafts.thread(host.id, "cart")).liveRecords().single()
+                assertEquals("r", (graph.reviewSources.find(host, "p", record) as Route.PullRequest).commentId)
                 val text = record["text"].str()!!
                 assertTrue("Please explain rounding." in text && "#review" in text && "Private note." !in text)
                 forge.nothingSent()
@@ -219,6 +229,144 @@ class ReviewDraftFlowTest {
                 until("the discussion") { sees("View code") }
                 assertFalse(sees("Ask about this comment"))
                 forge.nothingSent()
+            }
+        }
+    }
+
+    private fun failing() = linked().apply {
+        detail = """"state":"open","checks":[
+            {"name":"Android UI","status":"failure","url":"https://ci.example/job/3?ticket=hide","description":"An assertion failed\npassword=hidden"},
+            {"name":"Other job","status":"failure"}]"""
+    }
+
+    private fun Phone.pickFailure(forge: StandInForge) {
+        shadowOf(app.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true)
+        workspace.fromMain.open(Route.PullRequest(forge.mac.id, "p", "sam/shop", 1))
+        until("checks and linked chats") { sees("Checks failing") && forge.mac.asked("pullRequests.linkedThreads").isNotEmpty() }
+        turn(500)
+        tap("Checks failing")
+        tap("Investigate a check")
+        shot("review-check-picker")
+        tap("Android UI")
+        until("choose a destination") { sees("Which thread?") && sees("Refund discussion") }
+    }
+
+    @Test fun `one failed job is checked again before appending to a linked chat without a send`() {
+        val forge = failing()
+        forge.mac.use { mac ->
+            mac.scopes = mac.scopes - Scope.SourceControlWrite.wire
+            withTestPhone {
+                val host = join(mac)
+                val draft = graph.drafts.open(Drafts.thread(host.id, "cart"))
+                val file = DraftFile(name = "notes.txt", mimeType = "text/plain", sizeBytes = 9, file = "notes.txt")
+                draft.setText("Keep this")
+                draft.attach(listOf(file))
+                val before = draft.string
+                pickFailure(forge)
+                assertEquals(before, draft.string)
+                tap("Refund discussion")
+                until("the original composer") { app.watch.openThread == host.id to "cart" }
+                assertTrue(draft.string.startsWith(before + "\n\nFind out why this check failed."))
+                assertEquals(listOf(file), draft.liveFiles())
+                val record = draft.liveRecords().single { it["kind"].str() == "review-comment" }
+                val text = record["text"].str()!!
+                assertTrue("Android UI" in text && "An assertion failed" in text && "a1b2c3d4" in text)
+                assertFalse("Other job" in text || "password" in text || "ticket" in text)
+                assertTrue((graph.reviewSources.find(host, "p", record) as Route.PullRequest).fromContext)
+                assertTrue(mac.asked("pullRequests.detail").size > 1)
+                forge.nothingSent()
+            }
+        }
+    }
+
+    @Test fun `a job that passed while choosing a chat leaves the draft unchanged`() {
+        val forge = failing()
+        forge.mac.use { mac ->
+            withTestPhone {
+                val host = join(mac)
+                val draft = graph.drafts.open(Drafts.thread(host.id, "cart"))
+                draft.setText("Keep this")
+                pickFailure(forge)
+                forge.detail = forge.detail.replace("failure", "success")
+                tap("Refund discussion")
+                until("a stale selection") { sees("changed in the meantime") }
+                assertEquals("Keep this", draft.string)
+                assertTrue(draft.liveRecords().isEmpty())
+                assertTrue(workspace.front is Route.PullRequest)
+                forge.nothingSent()
+            }
+        }
+    }
+
+    @Test fun `a sent quote keeps its preview and opens the exact discussion on this computer`() {
+        val forge = linked()
+        forge.mac.use { mac ->
+            val record = json("""{"version":1,"kind":"review-comment","contextId":"abc","label":"#1","sectionId":"pull-request-comment:1","filePath":"src/Total.kt","text":"Earlier quoted words","diff":""}""")
+            val at = forge.ago(3)
+            mac.thread("cart", """{"title":"Refund discussion","status":"completed","latestRunId":"r"}""",
+                """{"runs":[{"id":"r","ordinal":1,"status":"completed","userMessageId":"u","requestedAt":$at,"startedAt":$at,"completedAt":$at,"providerInstanceId":"codex"}],
+                   "visibleTurnItems":[{"visibility":"local","sourceThreadId":"cart","sourceItemId":"i","item":{"id":"i","threadId":"cart","runId":"r","ordinal":1,
+                   "type":"user_message","status":"completed","messageId":"u","text":"Help ${record.reference()}","createdBy":"user","inputIntent":"turn_start",
+                   "context":{"version":1,"records":[$record]},"startedAt":$at,"updatedAt":$at,"completedAt":$at}}]}""")
+            withTestPhone {
+                val host = join(mac)
+                val route = Route.PullRequest(host.id, "p", "sam/shop", 1, host = "github.com", part = PullPart.Activity, discussionId = "t1", commentId = "x", fromContext = true)
+                graph.reviewSources.keep(host, record, route)
+                assertEquals(route, ReviewSources(graph).find(host, "p", record))
+                val other = json(record.toString().replace("pull-request-comment:1", "pull-request-comment:2"))
+                assertEquals(null, graph.reviewSources.find(host, "p", other))
+                workspace.fromMain.open(Route.Thread(host.id, "cart"))
+                tap("Earlier quoted words")
+                until("the original excerpt") { sees("Show original") && sees("Earlier quoted words") }
+                shot("review-show-original")
+                tap("Show original")
+                until("the discussion on the changed line") { sees("View code") && sees("Should this round half up?") }
+                assertEquals(route, workspace.front)
+                forge.nothingSent()
+            }
+        }
+    }
+
+    @Test fun `returning to an issue reply on a later page stops at the requested comment`() {
+        val forge = linked()
+        forge.mac.use { mac ->
+            mac.answers["issues.detail"] = {
+                json("""{"projectId":"p","tracker":"github","host":"github.com","scope":"sam/shop","key":"90","displayKey":"#90","title":"Old endpoint goes away",
+                    "url":"https://github.com/sam/shop/issues/90","state":{"category":"open","name":"Open"},"createdAt":${forge.ago(80)},"updatedAt":${forge.ago(5)},
+                    "body":"The provider turns it off.","commentCount":21,"commentsCursor":"older","comments":[
+                    {"id":"new","author":{"login":"kim"},"body":"Newest comment","createdAt":${forge.ago(3)}}]}""")
+            }
+            mac.answers["issues.comments"] = {
+                val rows = (1..20).joinToString { """{"id":"old$it","body":"Earlier comment $it.","createdAt":${forge.ago(60 - it)}}""" }
+                json("""{"comments":[$rows],"nextCursor":"even-older"}""")
+            }
+            withTestPhone {
+                val host = join(mac)
+                workspace.fromMain.open(Route.Issue(host.id, "p", "github", "sam/shop", "90", host = "github.com", commentId = "old13"))
+                until("the earlier reply") { sees("Earlier comment 13.") }
+                turn(300)
+                assertFalse(sees("Earlier comment 1."))
+                assertEquals(1, mac.asked("issues.comments").size)
+                forge.nothingSent()
+            }
+        }
+    }
+
+    @Test fun `the same context and project ids on two computers keep independent sources`() {
+        StandInMac("""{"issues":true}""", id = "office").use { office ->
+            StandInMac("""{"issues":true}""", id = "home").use { home ->
+                withTestPhone {
+                    val first = join(office)
+                    val second = join(home)
+                    val record = json("""{"kind":"review-comment","contextId":"same","sectionId":"issue:github:github.com:sam/shop:90"}""")
+                    val a = Route.Issue(first.id, "p", "github", "sam/shop", "90", host = "github.com", commentId = "one")
+                    val b = a.copy(environmentId = second.id, commentId = "two")
+                    graph.reviewSources.keep(first, record, a)
+                    assertEquals(null, graph.reviewSources.find(second, "p", record))
+                    graph.reviewSources.keep(second, record, b)
+                    assertEquals(a, graph.reviewSources.find(first, "p", record))
+                    assertEquals(b, graph.reviewSources.find(second, "p", record))
+                }
             }
         }
     }

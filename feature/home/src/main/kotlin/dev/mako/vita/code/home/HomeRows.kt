@@ -62,6 +62,7 @@ internal enum class RowAction(@param:StringRes val label: Int, val icon: String)
     Unread(R.string.home_mark_unread, Icons.Unread),
     Unarchive(R.string.home_unarchive, Icons.Unarchive),
     Delete(R.string.home_delete, Icons.Trash),
+    Discard(R.string.home_discard, Icons.Trash),
 }
 
 internal object HomeIcons {
@@ -368,7 +369,7 @@ private fun swipeOf(thread: HomeThread, section: ThreadSection, machine: Machine
     return RowSwipe(resolve(context.swipes.full), resolve(context.swipes.secondary), archive, works).takeIf { it.actions.isNotEmpty() || it.across != null }
 }
 
-/** Each editor owns its discard action and any checks it must make before submitting. */
+/** Local work that reopens in a specific editor on the original pairing. */
 internal sealed interface ResumeDraft {
     val pairing: String
     data class Reply(override val pairing: String, val threadId: String) : ResumeDraft
@@ -392,7 +393,10 @@ internal data class UnsentRow(
     val state: String,
     val failed: Boolean = false,
     val resume: ResumeDraft? = null,
-)
+    val taskPairing: String? = null,
+) {
+    val checkIssue get() = resume is ResumeDraft.Issue && failed
+}
 
 @Immutable
 internal data class HeadingRow(

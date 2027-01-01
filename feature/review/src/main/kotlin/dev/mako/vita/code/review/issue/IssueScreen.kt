@@ -2,6 +2,7 @@ package dev.mako.vita.code.review.issue
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.contextmenu.builder.item
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -267,7 +270,37 @@ fun IssueScreen(route: Route.Issue) {
     }
     val older = remember(ref) { MorePages<IssueComment>() }
     val readOlder: suspend (String) -> Pair<List<IssueComment>, String?> = { at -> machine!!.ask("issues.comments", ref.json("cursor" to JsonPrimitive(at)), IssueCommentsPage.serializer()).let { it.comments to it.nextCursor } }
-    LaunchedEffect(older, machine, online, answer.fresh, issue?.commentsCursor, answer.over) { if (issue != null) attempt { older.renew(issue.commentsCursor, readOlder) } }
+    val list = rememberLazyListState()
+    val wanted = route.commentId
+    var followed by rememberSaveable(route) { mutableStateOf(wanted == null) }
+    val talk = remember(issue, older.pages) { issue?.conversation(older).orEmpty() }
+    LaunchedEffect(older, machine, online, answer.confirmed, issue?.commentsCursor, answer.over) {
+        if (issue == null || !online || !answer.confirmed) return@LaunchedEffect
+        val problem = attempt {
+            older.renew(issue.commentsCursor, readOlder)
+            if (followed) return@attempt
+            if (!issue.matches(ref) || issue.commentsUnavailable == true) {
+                followed = true
+                return@attempt navigator.toast(say(R.string.review_comment_missing))
+            }
+            if (issue.comments.none { it.id == wanted }) older.seek(readOlder) { it.id == wanted }
+            if (issue.comments.none { it.id == wanted && it.canQuote } && older.findCurrent { it.id == wanted && it.canQuote } == null) {
+                followed = true
+                navigator.toast(say(R.string.review_comment_missing))
+            }
+        }
+        if (!followed && problem != null) navigator.toast(problem)
+    }
+    // Wait until the requested page is in the composed list. The total before that still
+    // describes the shorter conversation. Activity is the final section, after labels and chats.
+    LaunchedEffect(talk, answer.confirmed, older.current) {
+        if (followed || !answer.confirmed || !older.current || issue == null || !issue.matches(ref) || issue.commentsUnavailable == true) return@LaunchedEffect
+        val at = talk.indexOfFirst { it is IssueComment && it.id == wanted && it.canQuote }
+        if (at < 0) return@LaunchedEffect
+        withFrameNanos { }
+        list.scrollToItem((list.layoutInfo.totalItemsCount - talk.size + at).coerceAtLeast(0))
+        followed = true
+    }
     var olderBusy by remember { mutableStateOf(false) }
     val title = issue?.title ?: known?.title ?: route.title.ifEmpty { route.key }
     var pulled by remember { mutableStateOf(false) }
@@ -283,10 +316,10 @@ fun IssueScreen(route: Route.Issue) {
         val read = issue ?: return
         val source = machine ?: return
         val prompt = say(if (comment == null) R.string.review_help_issue else R.string.review_help_comment)
-        chooseReviewDraft(graph, source, TaskPlace(route.environmentId, route.projectId), threads, navigator, scope, bar.menus, origin, prompt) { id ->
-            if (!answer.confirmed || answer.value != read || read.projectId != ref.projectId || read.tracker != ref.tracker ||
-                !read.scope.equals(ref.scope, true) || !read.key.equals(ref.key, true) || (ref.host != null && !read.host.equals(ref.host, true))
-            ) return@chooseReviewDraft null
+        chooseReviewDraft(graph, source, TaskPlace(route.environmentId, route.projectId), threads, navigator, scope, bar.menus, origin, prompt,
+            Route.Issue(source.id, ref.projectId, read.tracker, read.scope, read.key, host = read.host, commentId = comment?.id),
+        ) { id ->
+            if (!answer.confirmed || answer.value != read || !read.matches(ref)) return@chooseReviewDraft null
             if (comment != null) {
                 val shown = read.comments.find { it.id == comment.id } ?: older.findCurrent { it.id == comment.id }
                 if (read.commentsUnavailable == true || shown != comment || !comment.canQuote) return@chooseReviewDraft null
@@ -301,7 +334,7 @@ fun IssueScreen(route: Route.Issue) {
         ),
     )
     Refreshing(pulled, { pulled = true; force = true; answer.refresh(); threads.refresh() }) {
-        ThingPage(title, if (LocalBesideList.current(route)) null else navigator::back, menu = { issueMenu(acts, title, known?.shownKey ?: route.key, address, issue?.updatedAt ?: known?.updatedAt, navigator, context) }) {
+        ThingPage(title, if (LocalBesideList.current(route)) null else navigator::back, list, menu = { issueMenu(acts, title, known?.shownKey ?: route.key, address, issue?.updatedAt ?: known?.updatedAt, navigator, context) }) {
             item(key = "about") {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val author = (issue?.author ?: known?.author)?.login
@@ -378,18 +411,24 @@ fun IssueScreen(route: Route.Issue) {
                 }
             }
             if (issue.commentsUnavailable == true) item(key = "no-comments") { Trouble(say(R.string.review_comments_failed)) { force = true; answer.refresh() } }
-            val talk: List<Any> = ((issue.comments + older.pages.flatten()).distinctBy { it.id }.map { it.createdAt to it as Any } + issue.events.map { it.createdAt to it as Any }).sortedBy { it.first }.map { it.second }
             val places = cardPlaces(talk) { it !is IssueComment }
             itemsIndexed(talk, key = { _, it -> if (it is IssueComment) "comment:${it.id}" else "event:${(it as IssueEvent).id}" }, contentType = { _, it -> it::class }) { index, entry ->
                 if (entry is IssueComment) {
                     val askable = mayAsk && ready && issue.commentsUnavailable != true && (older.current || entry in issue.comments)
-                    CommentRow(acts, entry, place, if (askable) ({ ask(it, entry) }) else null)
+                    CommentRow(acts, entry, place, entry.id == wanted && entry.canQuote, if (askable) ({ ask(it, entry) }) else null)
                 } else EventRow(entry as IssueEvent, machine, Modifier.listCard(places[index], 32.dp, end = 32.dp))
             }
             if (talk.isEmpty() && issue.commentsUnavailable != true) item(key = "quiet") { Text(say(R.string.review_nothing_happened), Vita.type.body, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Vita.colors.muted) }
         }
     }
 }
+
+private fun IssueDetail.matches(ref: IssueRef) = projectId == ref.projectId && tracker == ref.tracker &&
+    scope.equals(ref.scope, true) && key.equals(ref.key, true) && (ref.host == null || host.equals(ref.host, true))
+
+private fun IssueDetail.conversation(older: MorePages<IssueComment>): List<Any> =
+    ((comments + older.pages.flatten()).distinctBy { it.id }.map { it.createdAt to it as Any } + events.map { it.createdAt to it as Any })
+        .sortedBy { it.first }.map { it.second }
 
 private fun IssueActs.states(issue: IssueDetail): List<Act> = issue.states.map { next ->
     Act(next.name, chosen = next.name == issue.state.name) { if (next.name != issue.state.name) change("state", "issues.setState", ref.json("state" to JsonPrimitive(next.name)), label = next.name) }
@@ -426,7 +465,9 @@ private fun IssueFacts(acts: IssueActs, state: IssueState, issue: IssueDetail?, 
 private fun IssueReactions(acts: IssueActs, subject: String?, reactions: List<dev.mako.vita.protocol.review.Reaction>?) = ReactionRow(reactions, acts.reacts) { content, on, done -> acts.react(subject, content, on, done) }
 
 @Composable
-private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace, ask: ((Origin) -> Unit)?) = Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+private fun CommentRow(acts: IssueActs, comment: IssueComment, place: ForgePlace, selected: Boolean, ask: ((Origin) -> Unit)?) = Column(
+    Modifier.fillMaxWidth().then(if (selected) Modifier.background(Vita.colors.iris.copy(alpha = 0.12f)) else Modifier).padding(horizontal = 24.dp, vertical = 12.dp),
+) {
     CommentByline(comment, ask)
     ForgeText(comment.body, place)
     IssueReactions(acts, comment.id, comment.reactions)

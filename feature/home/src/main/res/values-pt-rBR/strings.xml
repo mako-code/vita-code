@@ -78,6 +78,9 @@
     <string name="home_unsent_check">Verificar envio</string>
     <string name="home_unsent_schedule">Agendamento</string>
     <string name="home_unsent_workflow">Workflow</string>
+    <string name="home_draft_preview">Prévia do rascunho</string>
+    <string name="home_draft_changed">Este rascunho mudou ou não está mais disponível.</string>
+    <string name="home_draft_lines">Linhas no rascunho · %1$d</string>
     <string name="home_unsent_failed">Não enviada</string>
     <string name="home_unsent_waiting">Envia ao conectar</string>
     <string name="home_new_thread">Nova thread</string>

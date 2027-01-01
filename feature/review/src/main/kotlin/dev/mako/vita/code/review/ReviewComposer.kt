@@ -85,8 +85,9 @@ internal fun chooseReviewDraft(
     menus: Menus,
     origin: Origin?,
     prompt: String,
+    source: Route,
     close: () -> Unit = {},
-    record: (String) -> JsonObject?,
+    record: suspend (String) -> JsonObject?,
 ) {
     val access = machine.chatAccess.value
     val project = machine.shell.value.projects[place.projectId]
@@ -103,10 +104,19 @@ internal fun chooseReviewDraft(
     fun open(chat: LinkedThread?, read: ThreadRead? = null) {
         scope.launch {
             graph.drafts.awaitLoaded()
-            if (!ready() || !graph.drafts.whole) return@launch changed()
+            fun allowed() = ready() && graph.drafts.whole && if (chat == null) mayStart()
+                else read?.current() == true && chat in machine.destinations(place, linked)
             if (chat == null && !mayStart()) return@launch navigator.toast(say(R.string.review_work_needs_write))
-            if (chat != null && (read?.current() != true || chat !in machine.destinations(place, linked))) return@launch changed()
-            val excerpt = record(UUID.randomUUID().toString()) ?: return@launch changed()
+            if (!allowed()) return@launch changed()
+            val excerpt = try {
+                record(UUID.randomUUID().toString())
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                return@launch navigator.toast(error.said())
+            }
+            // Reading a fresh check can take time. Access and the destination must still agree.
+            if (excerpt == null || !allowed()) return@launch changed()
             val id = UUID.randomUUID().toString()
             val draft = graph.drafts.open(if (chat == null) Drafts.task(id) else Drafts.thread(machine.id, chat.id))
             if (draft.underway != null) return@launch changed()
@@ -115,6 +125,7 @@ internal fun chooseReviewDraft(
                 draft.appendExcerpts(listOf(excerpt), prompt).also { if (it && chat == null) draft.place = place }
             }
             if (!added) return@launch navigator.toast(say(R.string.review_message_full))
+            graph.reviewSources.keep(machine, excerpt, source)
             close()
             navigator.open(
                 // A branch on the route would override the draft's PR and worktree in the composer.

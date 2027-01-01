@@ -153,8 +153,8 @@ internal class MenuMaker(
             groups = listOf(
                 listOf(Act(say(R.string.home_edit), icon = Icons.Rename) { actions.openUnsent(row, null, 0f) }),
                 listOf(
-                    say(if (row.draft) R.string.home_discard else R.string.home_delete).let { word ->
-                        Ask(word, say(if (row.draft) R.string.home_discard_ask else R.string.home_unsent_delete_ask), word, icon = Icons.Trash, onAsk = { actions.holdUnsent(row, it) }) { actions.removeUnsent(row) }
+                    say(R.string.home_delete).let { word ->
+                        Ask(word, say(R.string.home_unsent_delete_ask), word, icon = Icons.Trash, onAsk = { actions.holdUnsent(row, it) }) { actions.removeUnsent(row) }
                     },
                 ),
             ),

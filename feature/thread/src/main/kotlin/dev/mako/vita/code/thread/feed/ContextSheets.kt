@@ -2,6 +2,7 @@ package dev.mako.vita.code.thread
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.ui.Button
+import dev.mako.vita.code.ui.ReviewSourceButton
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Tone
 import dev.mako.vita.code.ui.theme.Vita
@@ -63,15 +65,20 @@ internal fun ThreadHost.openContext(record: JsonObject) {
             val words = Modifier.padding(horizontal = 24.dp)
             val comment = record["comment"].str() ?: record["text"].str()
             val diff = record["diff"].str()
-            if (diff != null) {
-                if (!comment.isNullOrBlank()) SelectionContainer { BasicText(comment, words.padding(bottom = 12.dp), style = Vita.type.body.copy(color = Vita.colors.ink)) }
-                record["filePath"].str()?.let { dev.mako.vita.code.ui.Text(it, Vita.type.small, words.padding(bottom = 8.dp), color = Vita.colors.muted) }
-                CodeTile(diff, "diff", Modifier.padding(horizontal = 12.dp))
+            if (!diff.isNullOrBlank()) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    if (!comment.isNullOrBlank()) SelectionContainer { BasicText(comment, words.padding(bottom = 12.dp), style = Vita.type.body.copy(color = Vita.colors.ink)) }
+                    record["filePath"].str()?.let { dev.mako.vita.code.ui.Text(it, Vita.type.small, words.padding(bottom = 8.dp), color = Vita.colors.muted) }
+                    CodeTile(diff, "diff", Modifier.padding(horizontal = 12.dp))
+                }
             } else if (code) {
                 CodeTile(text, null, Modifier.padding(horizontal = 12.dp))
             } else {
-                SelectionContainer { BasicText(text, words.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()), style = Vita.type.body.copy(color = Vita.colors.ink)) }
+                SelectionContainer(words.fillMaxWidth().weight(1f, fill = false).heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    BasicText(text, style = Vita.type.body.copy(color = Vita.colors.ink))
+                }
             }
+            ReviewSourceButton(connection, shell?.projectId, record, close, words.padding(top = 16.dp))
             Button(say(R.string.thread_copy), Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 20.dp), Tone.Quiet) { copy(text); close() }
         }
     }

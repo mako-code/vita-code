@@ -25,6 +25,19 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
+/** Shared by the README and the moving Home example. */
+internal fun Day.storefront() {
+    mac.projects = listOf("p", "s", "w").map { id ->
+        """{"id":"$id","title":"Storefront","workspaceRoot":"/storefront/$id","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}"""
+    }
+    works("cart", "Shopping cart", "w", 6, "Checking sign-in flow", 5, 3)
+    works("coupons", "Coupon codes", "p", 3, "Running tests", 4, 1)
+    rests("theme", "Dark mode", "w", 21, "Fixed checkout contrast")
+    rests("orders", "Order emails", "s", 38, "Updated receipt layout")
+    rests("delivery", "Shipping rates", "p", 55, "All 24 tests pass")
+    rests("saved", "Wishlist", "s", 75, "Fixed a sync error")
+}
+
 /** Only the local test server supplies content. HeaderPictures supplies the phone size and insets. */
 class ReadmePictures : HeaderPictures() {
     private fun Bitmap.save(name: String) {
@@ -143,41 +156,33 @@ class ReadmePictures : HeaderPictures() {
         header(true)
         val forge = StandInForge()
         fun pull(number: Int, title: String, additions: Int, deletions: Int, minutes: Int, checks: String = "passing") =
-            """{"provider":"github","host":"github.com","projectId":"p","repository":"example/transit","number":$number,
-                "title":${JsonPrimitive(title)},"url":"https://github.com/example/transit/pull/$number","author":{"login":"mako"},
+            """{"provider":"github","host":"github.com","projectId":"p","repository":"example/storefront","number":$number,
+                "title":${JsonPrimitive(title)},"url":"https://github.com/example/storefront/pull/$number","author":{"login":"mako"},
                 "state":"open","additions":$additions,"deletions":$deletions,"checksState":"$checks",
                 "createdAt":${forge.ago(900)},"updatedAt":${forge.ago(minutes)}}"""
         forge.rows = listOf(
-            pull(128, "Keep search filters on rotation", 18, 5, 8, "pending"),
-            pull(127, "Fix offline search", 42, 16, 27),
-            pull(126, "Index station names", 87, 12, 46),
-            pull(125, "Update the route map", 31, 24, 65),
+            pull(128, "Keep cart items after sign-in", 18, 5, 8, "pending"),
+            pull(127, "Keep cart on payment failure", 42, 16, 27),
+            pull(126, "Add guest checkout", 87, 12, 46),
+            pull(125, "Fix dark mode in checkout", 31, 24, 65),
             pull(124, "Add keyboard shortcuts", 56, 7, 84),
-            pull(123, "Translate stop names", 14, 2, 103),
+            pull(123, "Translate order emails", 14, 2, 103),
         )
         Day(forge.mac).use { day ->
             val mac = day.mac
-            mac.projects = listOf("p", "s", "w").map { id ->
-                """{"id":"$id","title":"Transit","workspaceRoot":"/transit/$id","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}"""
-            }
-            day.works("routes", "Route planner", "w", 6, "Checking transfer times", 5, 3)
-            day.works("tickets", "Ticket validation", "p", 3, "Running tests", 4, 1)
-            day.rests("map", "Station map", "w", 21, "Added step-free entrances")
-            day.rests("night", "Night buses", "s", 38, "Updated the weekend timetable")
-            day.rests("help", "Fare calculator", "p", 55, "All 24 tests pass")
-            day.rests("trips", "Saved trips", "s", 75, "Fixed a sync error")
+            day.storefront()
             with(Phone()) {
                 graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
                 val host = join(mac)
-                until("Home") { sees("Station map") }
+                until("Home") { sees("Dark mode") }
                 val time = Date()
                 val home = readmeFrame(time)
-                val talk = Talk(mac, "search", "Offline search", ago = 120_000L).apply {
-                    turn("Why is offline search broken?", "Search calls the API on every keystroke.")
+                val talk = Talk(mac, "checkout", "Failed payments", ago = 120_000L).apply {
+                    turn("Why did my cart disappear?", "Checkout clears the cart even if payment fails.")
                     starts()
-                    said("Use the local index offline. Test airplane mode too.")
+                    said("Keep the cart when payment fails. Add a regression test.")
                     ran("npm test")
-                    answers("Search now works offline.\n\n**Tests**\n\n- 24 passed, including airplane mode\n- No requests while offline\n\nThe index refreshes when the connection returns.")
+                    answers("The cart now clears only after payment succeeds.\n\n**Tests**\n\n- 24 passed\n- Declined cards keep the cart\n\nReady for review.")
                     ends()
                     tell()
                 }
@@ -188,7 +193,7 @@ class ReadmePictures : HeaderPictures() {
                 back()
                 graph.prefs[AppearancePrefs.mode] = ThemeMode.Dark
                 go("Pull requests")
-                until("pull requests") { sees("Fix offline search") }
+                until("pull requests") { sees("Keep cart on payment failure") }
                 val pulls = readmeFrame(time)
                 end()
                 savePhones("phones", listOf(home, thread, pulls))

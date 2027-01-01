@@ -366,7 +366,7 @@ internal class HomeActions(
             RowAction.Read -> markRead(listOf(key))
             RowAction.Unread -> markUnread(listOf(key))
             RowAction.Delete -> delete(listOf(key))
-            RowAction.Snooze, RowAction.Unarchive -> Unit
+            RowAction.Snooze, RowAction.Unarchive, RowAction.Discard -> Unit
         }
     }
 
@@ -567,14 +567,18 @@ internal class HomeActions(
         }
     }
 
-    /** The task is held while the question is open, so a reconnect cannot send what is being deleted. */
+    fun previewDraft(row: UnsentRow, discarding: Boolean = false) {
+        navigator.previewDraft(store.graph, row, discarding) { openUnsent(row, null, 0f) }
+    }
+
+    /** A queued task is held while the question is open, so a reconnect cannot send what is being deleted. */
     fun discardUnsent(row: UnsentRow) {
-        if (row.resume != null) return
+        if (row.draft) return previewDraft(row, discarding = true)
         holdUnsent(row, true)
         navigator.ask(
-            say(if (row.draft) R.string.home_discard_ask else R.string.home_unsent_delete_ask),
-            say(if (row.draft) R.string.home_discard_about else R.string.home_unsent_delete_about, row.title),
-            say(if (row.draft) R.string.home_discard else R.string.home_delete),
+            say(R.string.home_unsent_delete_ask),
+            say(R.string.home_unsent_delete_about, row.title),
+            say(R.string.home_delete),
             onClosed = { confirmed -> if (confirmed) removeUnsent(row) else holdUnsent(row, false) },
         )
     }
@@ -584,11 +588,12 @@ internal class HomeActions(
     }
 
     fun removeUnsent(row: UnsentRow) {
+        if (row.draft) return
         val key = "unsent:${row.id}"
         store.scope.launch {
             ui.leaving[key] = Unit
             delay(LeaveMs)
-            if (row.draft) store.graph.drafts.discard(row.id) else store.graph.outbox.discard(row.id)
+            store.graph.outbox.discard(row.id)
             delay(400)
             ui.leaving.remove(key)
         }

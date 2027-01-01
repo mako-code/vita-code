@@ -25,6 +25,7 @@ KNOWN = {
 OWN_TEXT = {
     "io.github.erweixin": ("MIT License", "RaTeX-MIT.txt"),
     "org.checkerframework": ("MIT License", "CheckerFramework-MIT.txt"),
+    "org.tukaani": ("BSD Zero Clause License", "XZ-0BSD.txt"),
     "protobuf": ("BSD 3-Clause License", "Protobuf-BSD.txt"),
     # Not free software, but Google lets any app pass these parts on.
     "com.google.android.gms": ("Android Software Development Kit License", "Google-Play-services.txt"),
@@ -60,6 +61,7 @@ NAMES = {
     "org.jetbrains.kotlin": ("Kotlin", "https://github.com/JetBrains/kotlin", JETBRAINS),
     "org.jetbrains.kotlinx": ("Kotlin libraries", "https://github.com/Kotlin", JETBRAINS),
     "org.jspecify": ("JSpecify", "https://github.com/jspecify/jspecify", "Copyright The JSpecify Authors"),
+    "org.tukaani": ("XZ for Java", "https://tukaani.org/xz/java.html", "Copyright The XZ for Java authors and contributors"),
     "protobuf": ("Protocol Buffers", "https://github.com/protocolbuffers/protobuf", "Part of AndroidX DataStore and Glance."),
 }
 
@@ -198,7 +200,7 @@ def mermaid_parts(version):
     parts = []
     with tempfile.TemporaryDirectory() as work:
         subprocess.run(["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--prefix", work, f"mermaid@{version}"], check=True, stdout=subprocess.DEVNULL)
-        bundled = open(os.path.join(ROOT, "core/src/main/assets/markdown/mermaid.min.js"), "rb").read()
+        bundled = open(os.path.join(ROOT, "core/src/main/markdown/mermaid.min.js"), "rb").read()
         if open(os.path.join(work, "node_modules/mermaid/dist/mermaid.min.js"), "rb").read() != bundled:
             sys.exit(f"The bundled mermaid.min.js is not version {version}. Correct tools/licenses.json")
         for path in glob.glob(work + "/node_modules/**/package.json", recursive=True):

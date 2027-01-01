@@ -22,7 +22,7 @@ BASELINES = {
 
 
 def part(name):
-    if name.startswith("lib/") or name.endswith((".dex", ".arsc", "mermaid.min.js")):
+    if name.startswith("lib/") or name.endswith((".dex", ".arsc", "mermaid.min.js.lzma")):
         return name
     if name.endswith(".ttf"):
         return "Fonts"

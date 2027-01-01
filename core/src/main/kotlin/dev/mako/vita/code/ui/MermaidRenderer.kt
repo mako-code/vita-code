@@ -33,6 +33,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.tukaani.xz.LZMAInputStream
 
 /**
  * Draws Mermaid diagrams with the library itself, in one web view that is never on screen. The page
@@ -132,7 +133,12 @@ internal object MermaidRenderer {
                     "mermaid.min.js" -> "text/javascript"
                     else -> return WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
                 }
-                return WebResourceResponse(type, "utf-8", context.assets.open("markdown/$name"))
+                // WebView reads this stream off the UI thread. Keep only the decoder's
+                // 2 MiB dictionary in memory, and leave the browser's script URL unchanged.
+                val stream = if (name == "mermaid.min.js") {
+                    LZMAInputStream(context.assets.open("markdown/$name.lzma").buffered(), 2304)
+                } else context.assets.open("markdown/$name")
+                return WebResourceResponse(type, "utf-8", stream)
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true

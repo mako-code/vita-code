@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_show_original">Original anzeigen</string>
+    <string name="review_source_unavailable">Das Original ist nicht verfügbar. Du kannst den gespeicherten Auszug weiterhin lesen.</string>
+</resources>

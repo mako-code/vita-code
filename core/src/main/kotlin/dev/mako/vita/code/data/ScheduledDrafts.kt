@@ -89,6 +89,14 @@ sealed class PairedDrafts<T : PairedDraft>(
         change { it.pairing == pairing && it.draftId == draftId }
     }
 
+    /** Only the exact version reviewed on Home. A missing receipt is resolved in the issue editor. */
+    @Synchronized fun discardIfUnchanged(shown: T): Boolean {
+        if (shown is LocalIssue && shown.draft.unconfirmed) return false
+        if (!paired(shown.pairing) || records.value?.any { it === shown } != true) return false
+        change { it === shown }
+        return true
+    }
+
     internal suspend fun retain(pairings: Set<String>) {
         all.filterNotNull().first()
         synchronized(this) { change { it.pairing !in pairings && !paired(it.pairing) } }

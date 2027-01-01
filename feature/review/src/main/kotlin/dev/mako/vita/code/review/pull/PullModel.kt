@@ -21,11 +21,13 @@ import dev.mako.vita.code.data.Drafts
 import dev.mako.vita.code.data.EnvironmentConnection
 import dev.mako.vita.code.data.Graph
 import dev.mako.vita.code.data.Link
+import dev.mako.vita.code.data.diagnosticLines
 import dev.mako.vita.code.data.settings
 import dev.mako.vita.code.review.Answer
 import dev.mako.vita.code.review.PendingAct
 import dev.mako.vita.code.review.R
 import dev.mako.vita.code.review.ReviewStore
+import dev.mako.vita.code.review.ask
 import dev.mako.vita.code.review.attempt
 import dev.mako.vita.code.review.begin
 import dev.mako.vita.code.review.chooseReviewDraft
@@ -42,6 +44,7 @@ import dev.mako.vita.code.review.say
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
+import dev.mako.vita.code.ui.PullPart
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.WhileSeen
 import dev.mako.vita.code.ui.menu.Menus
@@ -58,6 +61,7 @@ import dev.mako.vita.protocol.review.Forge
 import dev.mako.vita.protocol.review.LinkedThread
 import dev.mako.vita.protocol.review.LinkedThreads
 import dev.mako.vita.protocol.review.PullActivity
+import dev.mako.vita.protocol.review.PullCheck
 import dev.mako.vita.protocol.review.PullChecks
 import dev.mako.vita.protocol.review.PullDetail
 import dev.mako.vita.protocol.review.PullEntry
@@ -74,7 +78,9 @@ import dev.mako.vita.protocol.review.mayEdit
 import dev.mako.vita.protocol.review.mayReact
 import dev.mako.vita.protocol.review.mergeBlock
 import dev.mako.vita.protocol.review.parsePullLink
+import dev.mako.vita.protocol.review.pullCheckRecord
 import dev.mako.vita.protocol.review.stackMerge
+import dev.mako.vita.protocol.review.stillFailed
 import dev.mako.vita.protocol.review.withChecks
 import dev.mako.vita.protocol.str
 import java.util.UUID
@@ -165,6 +171,7 @@ class PullModel(
     private val graph: Graph,
     private val navigator: Navigator,
     private val scope: CoroutineScope,
+    private val latest: () -> PullDetail? = { pull },
 ) {
     val ref: PullRef get() = target.ref
     val forge: Forge get() = Forge.of(pull?.provider ?: entry?.provider ?: connection?.shell?.value?.projects?.get(ref.projectId)?.repositoryIdentity?.provider)
@@ -192,7 +199,8 @@ class PullModel(
     val asksReviewers: Boolean get() = writes && pull?.let { it.state == "open" && it.capabilities.reviewers.request && it.viewerPermissions.requestReviewers } == true
     val labels: Boolean get() = writes && pull?.let { it.capabilities.labels == true && it.viewerPermissions.labels != false } == true
     val asksAgent: Boolean get() = !online || mayRunAgents
-    internal val asksAboutComment: Boolean get() = online && mayRunAgents && detail.confirmed && activity.confirmed &&
+    internal val asksAboutComment: Boolean get() = asksAboutCheck && activity.confirmed
+    internal val asksAboutCheck: Boolean get() = online && mayRunAgents && detail.confirmed &&
         (connection?.descriptor?.value?.capability("threadPullRequestLinkMode").str() != "multiple" || linked.confirmed || linked.failure != null)
 
     /** The merge method the project prefers, from the machine's settings. */
@@ -318,7 +326,10 @@ class PullModel(
             val id = UUID.randomUUID().toString()
             val draft = graph.drafts.open(if (thread != null) Drafts.thread(machine.id, thread.id) else Drafts.task(id))
             if (thread == null) draft.place = TaskPlace(machine.id, ref.projectId, newWorktree = true, branch = pull.headBranch, pullRequest = pull.url, branchChosen = true)
-            if (!draft.takeTask(task, pull, forge, path)) {
+            val attached = draft.takeTask(task, pull, forge, path) { record ->
+                if (pull.matchesPage()) graph.reviewSources.keep(machine, record, original())
+            }
+            if (!attached) {
                 navigator.toast(say(R.string.review_message_full))
                 return@launch
             }
@@ -329,21 +340,51 @@ class PullModel(
         }
     }
 
+    private fun PullDetail.matchesPage(): Boolean =
+        projectId == ref.projectId && repository.equals(ref.repository, true) && number == ref.number &&
+            (ref.host == null || parsePullLink(url)?.host.equals(ref.host, true))
+
+    private fun original() = Route.PullRequest(target.environmentId, ref.projectId, ref.repository, ref.number, host = host, fromContext = true)
+
+    internal fun onOriginalPage() = detail.value?.matchesPage() == true
+
+    private fun PullDetail.checkout() =
+        TaskPlace(target.environmentId, ref.projectId, newWorktree = true, branch = headBranch, pullRequest = url, branchChosen = true)
+
+    /** The picker can outlive a new push or a rerun. Check again after the user picks a chat. */
+    internal fun investigate(menus: Menus, shown: PullDetail, check: PullCheck) {
+        val machine = connection ?: return
+        fun current() = asksAboutCheck && shown.matchesPage() && latest()?.stillFailed(shown, check) == true
+        if (!current()) return navigator.toast(say(R.string.review_changed_meanwhile))
+        val source = original()
+        chooseReviewDraft(graph, machine, shown.checkout(), linked, navigator, scope, menus, null, say(R.string.review_check_prompt), source) { id ->
+            if (!current()) return@chooseReviewDraft null
+            machine.request("pullRequests.invalidate", buildJsonObject { put("reference", ref.json()) })
+            val fresh = machine.ask("pullRequests.detail", ref.json("allowStale" to JsonPrimitive(false)), PullDetail.serializer())
+            // Invalidation itself can start a background refresh, so compare values here. The
+            // direct read above is authoritative even while the screen writes the same answer.
+            if (!fresh.stillFailed(shown, check) || latest()?.stillFailed(shown, check) != true) {
+                detail.refresh()
+                return@chooseReviewDraft null
+            }
+            pullCheckRecord(fresh, id, check, diagnosticLines(check.description, 4).joinToString("\n"))
+        }
+    }
+
     internal fun askAboutComment(
         menus: Menus,
         origin: Origin,
+        commentId: String,
+        discussionId: String? = null,
         close: () -> Unit = {},
         record: (PullDetail, String) -> JsonObject?,
     ) {
         val machine = connection ?: return
         val read = detail.value ?: return
         val talk = activity.value ?: return
-        val place = TaskPlace(machine.id, ref.projectId, newWorktree = true, branch = read.headBranch, pullRequest = read.url, branchChosen = true)
-        chooseReviewDraft(graph, machine, place, linked, navigator, scope, menus, origin, say(R.string.review_help_comment), close) { id ->
-            if (!detail.confirmed || detail.value != read || !activity.confirmed || activity.value != talk ||
-                read.projectId != ref.projectId || !read.repository.equals(ref.repository, true) || read.number != ref.number ||
-                (ref.host != null && !parsePullLink(read.url)?.host.equals(ref.host, true))
-            ) null else record(read, id)
+        val source = original().copy(part = PullPart.Activity, commentId = commentId, discussionId = discussionId)
+        chooseReviewDraft(graph, machine, read.checkout(), linked, navigator, scope, menus, origin, say(R.string.review_help_comment), source, close) { id ->
+            if (!detail.confirmed || detail.value != read || !activity.confirmed || activity.value != talk || !read.matchesPage()) null else record(read, id)
         }
     }
 
@@ -438,7 +479,7 @@ fun rememberPull(target: PullTarget): PullModel {
     val running = remember(target) { store.running(ReviewStore.key(target.environmentId, target.ref)) }
     return PullModel(
         target, connection, online, connection.may(Scope.SourceControlWrite), connection.may(Scope.OrchestrationRead) && connection.may(Scope.OrchestrationOperate), detail, activity, stack, linked, pull,
-        store.pulls[ReviewStore.key(target.environmentId, target.ref)], stacks, connection.has("threadPullRequestWatch"), running, graph, navigator, scope,
+        store.pulls[ReviewStore.key(target.environmentId, target.ref)], stacks, connection.has("threadPullRequestWatch"), running, graph, navigator, scope, { detail.value?.withChecks(live) },
     )
 }
 

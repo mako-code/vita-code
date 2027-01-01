@@ -50,23 +50,25 @@ internal fun WorkflowStepSheet(
     // Quick steps open together, and a step can join them once it ends.
     val quick = rows.firstNotNullOfOrNull { row -> (row as? WorkflowRow.Quick)?.steps?.takeIf { steps -> steps.any { it.name == name } } }
     SheetBody(if (quick != null && quick.size > 1) many(R.plurals.thread_quick_steps, quick.size) else beat?.child?.title ?: name) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            when {
-                quick != null -> quick.forEach { step ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (quick.size > 1) Text(step.name, Vita.type.row)
-                        val lines = workflowResultLines(step.result)
-                        if (lines.isEmpty()) Text(say(R.string.thread_done_with_nothing_to_report), Vita.type.small, color = Vita.colors.muted) else WorkflowResult(lines)
+        val details: @Composable () -> Unit = {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                when {
+                    quick != null -> quick.forEach { step ->
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (quick.size > 1) Text(step.name, Vita.type.row)
+                            val lines = workflowResultLines(step.result)
+                            if (lines.isEmpty()) Text(say(R.string.thread_done_with_nothing_to_report), Vita.type.small, color = Vita.colors.muted) else WorkflowResult(lines)
+                        }
                     }
+                    beat == null -> Text(say(R.string.thread_this_step_is_not_in_the), Vita.type.body, color = Vita.colors.muted)
+                    else -> SelectionContainer { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Beat(beat, access.sessionId) } }
                 }
-                beat == null -> Text(say(R.string.thread_this_step_is_not_in_the), Vita.type.body, color = Vita.colors.muted)
-                else -> SelectionContainer { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { Beat(beat, access.sessionId) } }
             }
+            if (beat != null && quick == null) Ways(beat, connection, openPlace, close)
         }
-        if (beat != null && quick == null) {
-            if (beat.failed && view.node != null) Investigate(view.node.run, beat.step, connection, access, close)
-            Ways(beat, connection, openPlace, close)
-        }
+        if (beat != null && beat.failed && quick == null && view.node != null) {
+            Investigate(view.node.run, beat.step, connection, access, close, details)
+        } else details()
     }
 }
 

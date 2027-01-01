@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">Examiner une vérification</string>
+    <string name="review_check_prompt">Trouve pourquoi cette vérification a échoué. Vérifie le commit et le dernier résultat avant de proposer une correction.</string>
+    <string name="review_comment_missing">Ce commentaire est introuvable. L’extrait enregistré est toujours dans la discussion.</string>
+</resources>

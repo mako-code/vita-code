@@ -37,6 +37,7 @@ import dev.mako.vita.code.ui.Button
 import dev.mako.vita.code.ui.LocalGraph
 import dev.mako.vita.code.ui.LocalNavigator
 import dev.mako.vita.code.ui.Navigator
+import dev.mako.vita.code.ui.ReviewSourceButton
 import dev.mako.vita.code.ui.Route
 import dev.mako.vita.code.ui.Text
 import dev.mako.vita.code.ui.TextBox
@@ -299,9 +300,10 @@ private fun ChipSheet(token: ComposerToken, record: JsonObject?, catalog: ModelC
         record["payload"] != null -> stringResource(R.string.composer_this_version_cant_show_it_it_is)
         else -> null
     }
+    val selected = field("sectionId")?.let { it.startsWith("pull-request-comment:") || it.startsWith("pull-request-check:") } == true
     val body = when (token.contextKind) {
         "terminal" -> field("text")
-        "review-comment" -> listOfNotNull(field("text").takeIf { pull == null || field("sectionId")?.startsWith("pull-request-comment:") == true }, field("diff")).joinToString("\n\n").ifBlank { null }
+        "review-comment" -> listOfNotNull(field("text").takeIf { pull == null || selected }, field("diff")).joinToString("\n\n").ifBlank { null }
         "element" -> listOfNotNull(field("selector"), record?.get("source").obj()?.get("fileName").str(), field("htmlPreview"), field("styles")).joinToString("\n\n").ifBlank { null }
         "preview-annotation" -> listOfNotNull(
             field("comment"), field("targetSummary"), record?.get("styleChanges").arr()?.mapNotNull { it.str() }?.takeIf { it.isNotEmpty() }?.joinToString("\n") { "• $it" },
@@ -322,7 +324,8 @@ private fun ChipSheet(token: ComposerToken, record: JsonObject?, catalog: ModelC
         if (skill != null && place.environmentId != null && place.cwd != null && "://" !in skill.path.orEmpty()) {
             Button(stringResource(R.string.composer_view_instructions), Modifier.fillMaxWidth()) { close(); navigator.open(Route.File(place.environmentId.orEmpty(), place.cwd, skill.path.orEmpty(), place.threadId)) }
         }
-        if (pull != null) Button(stringResource(R.string.composer_open_pull_request), Modifier.fillMaxWidth()) {
+        if (selected || field("sectionId")?.startsWith("issue:") == true) ReviewSourceButton(place.connection, place.projectId, record, close)
+        else if (pull != null) Button(stringResource(R.string.composer_open_pull_request), Modifier.fillMaxWidth()) {
             close()
             val url = pull["url"].str().orEmpty()
             val repository = Regex("https?://[^/]+/(.+?)/(?:-/)?(?:pull|merge_requests)/\\d+").find(url)?.groupValues?.get(1)

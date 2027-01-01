@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_investigate_check">チェックを調査</string>
+    <string name="review_check_prompt">このチェックが失敗した原因を調べてください。修正案を出す前に、コミットと最新の結果を確認してください。</string>
+    <string name="review_comment_missing">このコメントは見つかりませんでした。保存した抜粋はチャットに残っています。</string>
+</resources>

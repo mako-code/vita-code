@@ -47,6 +47,53 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class DraftsTest {
+    @Test fun `discarding a preview respects newer live edits, attachments and chat preferences`() = runBlocking {
+        PhoneKeys.install()
+        val folder = Files.createTempDirectory("drafts").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            val store = Drafts(Vault(folder), AttachmentFiles(File(folder, "files")), scope)
+            store.awaitLoaded()
+            val key = Drafts.thread("a", "t")
+            val reply = store.open(key)
+            reply.plan = true
+            reply.runtimeMode = "approval-required"
+            reply.freshSession = true
+            reply.setText("Check totals\nToday")
+            val task = store.open(Drafts.task("one"))
+            task.setText("Keep report")
+            assertTrue(store.saveBeforeUpdate())
+            val shown = checkNotNull(store.preview(key))
+            val taskShown = checkNotNull(store.preview(task.key))
+            reply.setText("Check totals\nTomorrow")
+            assertFalse(store.discardIfUnchanged(key, shown))
+            assertTrue(store.saveBeforeUpdate())
+            val later = checkNotNull(store.preview(key))
+            reply.underway = "sending"
+            assertFalse(store.discardIfUnchanged(key, later))
+            reply.underway = null
+            reply.importing++
+            assertFalse(store.discardIfUnchanged(key, later))
+            reply.importing--
+            val photo = DraftFile(name = "photo.jpg", mimeType = "image/jpeg", sizeBytes = 40, file = "local", image = true)
+            reply.adopt(listOf(photo))
+            assertFalse(store.discardIfUnchanged(key, later))
+            assertEquals(listOf(photo), reply.liveFiles())
+            assertTrue(store.saveBeforeUpdate())
+            assertTrue(store.discardIfUnchanged(key, checkNotNull(store.preview(key))))
+            assertTrue(reply === store.open(key))
+            assertTrue(reply.blank && reply.plan == true && reply.freshSession)
+            assertEquals("approval-required", reply.runtimeMode)
+            assertEquals("Keep report", task.string)
+            assertTrue(store.discardIfUnchanged(task.key, taskShown))
+            assertFalse(store.discardIfUnchanged(task.key, taskShown))
+            assertTrue(store.open(task.key).blank)
+        } finally {
+            scope.cancel()
+            folder.deleteRecursively()
+        }
+    }
+
     @Test fun `a search appends every line together even when earlier text is selected`() {
         val draft = Draft("search", SavedDraft("Read this"))
         val chat = threadRecord("mac", "existing", "Background")

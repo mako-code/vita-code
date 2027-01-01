@@ -129,8 +129,9 @@ class PdfPagesTest {
         stage = LiveStage(mac)
         stage.show { PdfPages("${mac.url.trimEnd('/')}/report.pdf", OkHttpClient(), PaddingValues()) }
         val drawn = TwoSheets.drawn
-        stage.until("the first page") { drawn.isNotEmpty() }
-        val width = drawn[0].width
+        // The visible pieces render on IO. The long page can acquire the renderer first.
+        stage.until("the first page") { drawn.any { it.page == 0 } }
+        val width = drawn.first { it.page == 0 }.width
         val tall = Math.round(width / (612f / 14_400))
         assertEquals("a usual page is one picture", listOf(0), drawn.filter { it.page == 0 }.map { it.top }.distinct())
         assertTrue(stage.sees("1") && stage.sees("2"))

@@ -140,12 +140,15 @@ internal fun UnsentItem(row: UnsentRow, parts: HomeParts, modifier: Modifier = M
     val place = remember { Place() }
     val origin = rememberOrigin(corner = CardRound)
     val radius = with(LocalDensity.current) { CardRound.toPx() }
-    val discard = { parts.actions.discardUnsent(row) }
-    SwipeRow("unsent:${row.id}", RowSwipe(RowAction.Delete, null), parts.ui, enabled = row.resume == null && parts.ui.selected == null, onAction = { discard() }, modifier = modifier) {
+    val swipe = if (row.checkIssue) null else RowSwipe(if (row.draft) RowAction.Discard else RowAction.Delete, null)
+    SwipeRow("unsent:${row.id}", swipe, parts.ui, enabled = swipe != null && parts.ui.selected == null, onAction = { parts.actions.discardUnsent(row) }, modifier = modifier) {
         Box(
             Modifier.placed(place).touchRow(
-                label = stringResource(R.string.home_edit),
-                onLongPress = if (row.resume == null) ({ parts.menus.open(row, origin) }) else null,
+                label = stringResource(if (row.checkIssue) R.string.home_unsent_check else R.string.home_edit),
+                onLongPress = {
+                    parts.ui.openSwipe = null
+                    if (row.draft) parts.actions.previewDraft(row) else parts.menus.open(row, origin)
+                },
             ) { if (parts.ui.openSwipe != null) parts.ui.openSwipe = null else parts.actions.openUnsent(row, place.at?.takeIf { it.isAttached }?.boundsInRoot(), radius) }.menuOrigin(origin),
         ) { CompositionLocalProvider(LocalOrigin provides origin) { UnsentView(row, Modifier.cardEnds(at)) } }
     }

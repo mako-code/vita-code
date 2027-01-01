@@ -74,6 +74,9 @@
     <string name="home_unsent_check">Issue prüfen</string>
     <string name="home_unsent_schedule">Zeitplan</string>
     <string name="home_unsent_workflow">Workflow</string>
+    <string name="home_draft_preview">Entwurf ansehen</string>
+    <string name="home_draft_changed">Dieser Entwurf wurde geändert oder ist nicht mehr verfügbar.</string>
+    <string name="home_draft_lines">Zeilen im Entwurf · %1$d</string>
     <string name="home_unsent_failed">Nicht gesendet</string>
     <string name="home_unsent_waiting">Wird gesendet, sobald verbunden</string>
     <string name="home_new_thread">Neuer Thread</string>

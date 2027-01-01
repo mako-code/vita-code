@@ -82,6 +82,9 @@
     <string name="home_unsent_check">Проверить отправку</string>
     <string name="home_unsent_schedule">Расписание</string>
     <string name="home_unsent_workflow">Воркфлоу</string>
+    <string name="home_draft_preview">Просмотр черновика</string>
+    <string name="home_draft_changed">Черновик изменён или больше недоступен.</string>
+    <string name="home_draft_lines">Строк в черновике · %1$d</string>
     <string name="home_unsent_failed">Не отправлено</string>
     <string name="home_unsent_waiting">Отправится при подключении</string>
     <string name="home_new_thread">Новый тред</string>

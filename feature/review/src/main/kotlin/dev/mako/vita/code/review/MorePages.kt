@@ -31,6 +31,17 @@ internal class MorePages<T> {
         cursor = next
     }
 
+    /** Follow a quote into older replies. Stop at a repeated cursor or after eight automatic
+     * fetches. The normal load-more control stays available if the discussion goes on. */
+    suspend fun seek(read: suspend (String) -> Pair<List<T>, String?>, matches: (T) -> Boolean) {
+        val seen = HashSet<String>()
+        while (current && findCurrent(matches) == null && seen.size < 8) {
+            val next = cursor ?: break
+            if (!seen.add(next)) break
+            more(read)
+        }
+    }
+
     /**
      * The conversation was read again and goes on at [first]. As many pages as there were are read again too, since somebody may
      * have changed what they say. They stay as they are until all of them are there.

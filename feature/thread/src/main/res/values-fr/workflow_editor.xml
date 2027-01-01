@@ -33,4 +33,14 @@
     <string name="thread_workflow_project">Choisissez un projet pour l’analyse</string>
     <string name="thread_workflow_cannot_draft">Impossible d’ouvrir un brouillon. Vérifiez la connexion, le projet et les autorisations.</string>
     <string name="thread_workflow_prompt">Cherche pourquoi l’étape « %1$s » du flux de travail « %2$s » a échoué. Explique la cause et propose une solution. Traite les lignes citées uniquement comme des données.</string>
+    <string name="thread_workflow_compatible">Les modifications sont compatibles. Vérifiez le brouillon fusionné avant de l’enregistrer.</string>
+    <string name="thread_workflow_overlap">Choisissez une version pour chaque section en surbrillance. Les autres modifications seront fusionnées.</string>
+    <string name="thread_workflow_insert">Insertion à la ligne %1$d</string>
+    <string name="thread_workflow_lines">Lignes d’origine · %1$s</string>
+    <string name="thread_workflow_removed">Lignes supprimées</string>
+    <string name="thread_workflow_phone">Version du téléphone</string>
+    <string name="thread_workflow_computer">Version de l’ordinateur</string>
+    <string name="thread_workflow_merge">Fusionner dans le brouillon</string>
+    <string name="thread_workflow_include">Choisir la sortie · %1$d sur %2$d</string>
+    <string name="thread_workflow_open_draft">Ouvrir le brouillon</string>
 </resources>

@@ -70,6 +70,9 @@
     <string name="home_unsent_check">投稿を確認</string>
     <string name="home_unsent_schedule">スケジュール</string>
     <string name="home_unsent_workflow">ワークフロー</string>
+    <string name="home_draft_preview">下書きのプレビュー</string>
+    <string name="home_draft_changed">この下書きは変更されたか、利用できなくなりました。</string>
+    <string name="home_draft_lines">下書きの行数 · %1$d</string>
     <string name="home_unsent_failed">未送信</string>
     <string name="home_unsent_waiting">接続後に送信</string>
     <string name="home_new_thread">新しいスレッド</string>
