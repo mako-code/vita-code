@@ -20,7 +20,7 @@ Your pull request is ready. Your laptop is *all the way over there*. Open the ch
 
 ## From a rough idea to a reviewed fix
 
-**Hold Send to polish a prompt.** A quick note like “keep cart if payment fails. test it” becomes a clear request with a regression test. [Prompt Polish](docs/CHAT.md#polish-a-draft) leaves the rewrite in your message box. Edit it, undo it or send it when you’re ready.
+**[Prompt Polish](docs/CHAT.md#polish-a-draft)** turns “keep cart if payment fails. test it” into a clear request for a fix and a regression test. Tap **+ → Polish** to try it. The rewrite stays in your message box. Edit it, undo it or send it when you’re ready.
 
 <p align="center">
   <picture>

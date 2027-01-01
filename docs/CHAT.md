@@ -60,7 +60,9 @@ Pin frequent prompts to bring them to the top of matching results. In a saved pr
 
 ## Polish a draft
 
-Hold **Send** until the wave appears, then release. You can also open **+** and tap **Polish**. Review or edit the new words, or tap **Undo** to get your original draft back. The message waits for you to send it.
+Open **+** and tap **Polish**. Review or edit the new words, or tap **Undo** to get your original draft back. The message waits for you to send it.
+
+**If Polish is off, holding Send sends your original message.** When Polish is available for your draft, you can also hold **Send** until the ring fills and the wave starts, then release.
 
 For example, “keep cart if payment fails. test it” can become “Keep the cart when payment fails. Add a regression test.” Your attachments stay in place.
 
