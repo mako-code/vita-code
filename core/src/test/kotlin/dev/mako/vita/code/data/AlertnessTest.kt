@@ -179,10 +179,11 @@ class AlertnessTest {
         repeat(20) { says("Meanwhile $it"); delay(20) }
         until("heard, too") { phone.shell.value.threads["a"]?.latestVisibleMessage?.text == "Meanwhile 19" }
         assertEquals("words are written later", first, file.lastModified())
-        says("Before")
-        until("heard again") { phone.shell.value.threads["a"]?.latestVisibleMessage?.text == "Before" }
+        // The first save can already contain "Before". Wait for a value unique to this write.
+        says("Leaving")
+        until("heard again") { phone.shell.value.threads["a"]?.latestVisibleMessage?.text == "Leaving" }
         phone.alertness = Alertness.Listening
-        until("saved") { file.exists() && "Before" in file.readText() }
+        until("saved") { file.exists() && "Leaving" in file.readText() }
         val saved = file.lastModified()
         repeat(20) { says("After $it"); delay(20) }
         delay(500)
