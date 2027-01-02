@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.1 · 2027-01-02
+
+- Home removes archived and deleted threads from Settled across connected computers. The count and **Show more** now reflect when a computer has no more threads to send.
+
 ## 0.30.0 · 2027-01-01
 
 - Float a local preview over chat, point to an element, refresh after successful tasks and compare two views with a slider. Return to the preview from completion alerts.

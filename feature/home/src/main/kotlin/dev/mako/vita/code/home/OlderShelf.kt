@@ -32,7 +32,8 @@ internal fun threadRows(from: JsonElement?): List<ThreadShell> = from.arr().orEm
 internal class OlderShelf(private val store: HomeStore) {
     /** While its computer is [away] there is nothing more to read, and it holds the others back no longer. What was read stays. */
     class Shown(private val begins: OlderSettled?, private val read: OlderPages, val away: Boolean) {
-        val cut: OlderSettled? get() = begins.takeIf { !away }
+        // A final page is stronger evidence than the counts in an earlier snapshot or recount.
+        val cut: OlderSettled? get() = begins.takeIf { !away && read.frontier != null }
         val pages: OlderPages get() = if (away) OlderPages(read.rows, frontier = null) else read
         val rows: List<ThreadShell> get() = read.rows
 
@@ -45,6 +46,7 @@ internal class OlderShelf(private val store: HomeStore) {
     private class Reading(val cut: OlderSettled?, val projects: List<String>?, /** Not of the computer the list is narrowed to, so nothing is read. */ val outside: Boolean, var countsFor: String?, var job: Job? = null, var counting: Job? = null) {
         /** What was read is from before its computer was away. */
         var stale = false
+        var removed = cut?.removed.orEmpty()
     }
 
     val shown = MutableStateFlow<Map<String, Shown>>(emptyMap())
@@ -70,10 +72,13 @@ internal class OlderShelf(private val store: HomeStore) {
             val outside = (only != null && only != machine.id) || (projects != null && scope == null)
             val before = shown.value[machine.id]
             val back = machine.online && before?.away == true
-            if (reading == null || reading.cut?.before != cut?.before || reading.projects != scope || reading.outside && !outside || back && before?.rows.isNullOrEmpty()) {
+            if (reading == null || reading.cut?.before != cut?.before || reading.cut?.counts != cut?.counts ||
+                reading.projects != scope || reading.outside && !outside || back && before?.rows.isNullOrEmpty()
+            ) {
                 reading?.job?.cancel()
                 reading?.counting?.cancel()
-                readings[machine.id] = Reading(cut, scope, outside, cut?.let { machine.shell.olderKey(it.beforeMillis) }.orEmpty())
+                val current = cut?.takeUnless { it.restored || it.removed.isNotEmpty() }
+                readings[machine.id] = Reading(cut, scope, outside, current?.let { machine.shell.olderKey(it.beforeMillis) })
                 shown.update { it + (machine.id to Shown(cut, OlderPages(frontier = if (outside) null else cut?.let { c -> SettledCursor(c.before) }), away = !machine.online)) }
             } else {
                 if (back) {
@@ -86,7 +91,7 @@ internal class OlderShelf(private val store: HomeStore) {
                     val next = one.away(!machine.online)
                     if (next === one) all else all + (machine.id to next)
                 }
-                if (cut != null && machine.online) recount(machine, reading, cut)
+                if (cut != null && machine.online && shown.value[machine.id]?.cut != null) recount(machine, reading, cut)
             }
         }
         val gone = readings.keys - machines.mapTo(HashSet()) { it.id }
@@ -180,7 +185,8 @@ internal class OlderShelf(private val store: HomeStore) {
     /** The counts are exact until an older thread changes. Then they are asked for again, once things are quiet. */
     private fun recount(machine: Machine, reading: Reading, cut: OlderSettled) {
         val key = machine.shell.olderKey(cut.beforeMillis)
-        if (key == reading.countsFor) return
+        if (key == reading.countsFor && reading.removed == cut.removed) return
+        reading.removed = cut.removed
         reading.countsFor = key
         reading.counting?.cancel()
         reading.counting = store.scope.launch {

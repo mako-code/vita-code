@@ -535,10 +535,13 @@ internal class HomeStore private constructor(val graph: Graph) {
         val confirmed = HashMap<String, Map<String, ThreadShell>>()
         val rows = machines.map { machine ->
             val threads = Layers(machine.shell.threads)
-            world.older[machine.id]?.rows?.forEach { if (it.id !in threads.rows) threads.put(it) }
-            found.rows[machine.id]?.forEach { if (it.id !in threads.rows) threads.put(it) }
-            val reached = choices.destination.older
-            if (reached != null && reached.environmentId == machine.id && reached.id !in threads.rows) threads.put(reached.shell)
+            val removed = machine.shell.olderSettled?.removed.orEmpty()
+            fun supplement(row: ThreadShell) {
+                if (row.id !in threads.rows && row.id !in removed) threads.put(row)
+            }
+            world.older[machine.id]?.rows?.forEach(::supplement)
+            found.rows[machine.id]?.forEach(::supplement)
+            choices.destination.older?.takeIf { it.environmentId == machine.id }?.let { supplement(it.shell) }
             confirmed[machine.id] = threads.settle()
             for (entry in world.outbox + world.delivered) {
                 if (entry.environmentId != machine.id || !entry.startsThread || entry.threadId in threads.rows) continue
