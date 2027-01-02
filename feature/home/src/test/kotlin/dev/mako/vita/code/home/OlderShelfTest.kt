@@ -33,6 +33,54 @@ class OlderShelfTest {
     private fun HomeStore.elders() = state.value.items.count { it is HomeItem.Row && it.row.title.startsWith("Elder") }
 
     @Test
+    fun `a removal outside the shell refreshes the closed count without loading pages`() = mac().use { mac ->
+        mac.answers["orchestration.getOlderSettledThreads"] = { json("""{"counts":[],"threads":[]}""") }
+        HomeStage(mac) { HomePane(it) }.use { stage ->
+            val store = HomeStore.of(stage.graph)
+            fun shelf() = store.state.value.items.filterIsInstance<HomeItem.Shelf>().find { it.section == ThreadSection.Settled }
+            stage.until("the original count") { shelf()?.count == 60 }
+            mac.remove("elder1")
+            stage.until("the corrected count") { shelf() == null }
+            assertEquals(listOf(0L), mac.asked("orchestration.getOlderSettledThreads").map { it["limit"].long() })
+        }
+    }
+
+    @Test
+    fun `an empty last page overrides stale counts and removes the shelf`() = mac().use { mac ->
+        mac.answers["orchestration.getOlderSettledThreads"] = { json("""{"threads":[]}""") }
+        HomeStage(mac) { HomePane(it) }.use { stage ->
+            val store = HomeStore.of(stage.graph)
+            stage.graph.prefs[HomePrefs.openShelves] = setOf(ThreadSection.Settled)
+            stage.until("the end of the list") { store.older.shown.value[mac.id]?.let { !it.away && it.pages.frontier == null } == true && mac.asked("orchestration.getOlderSettledThreads").isNotEmpty() }
+            stage.until("no phantom count or next page") {
+                store.state.value.items.none { it is HomeItem.MoreSettled || it is HomeItem.Shelf && it.section == ThreadSection.Settled }
+            }
+        }
+    }
+
+    @Test
+    fun `remote archives and deletions remove already paged threads without reconnecting`() = mac().use { mac ->
+        val there = CopyOnWriteArrayList(listOf(1, 2, 3))
+        mac.answers["orchestration.getOlderSettledThreads"] = {
+            json("""{"counts":[{"projectId":"p","count":${there.size}}],"threads":[${there.joinToString { elder(it) }}]}""")
+        }
+        HomeStage(mac) { HomePane(it) }.use { stage ->
+            val store = HomeStore.of(stage.graph)
+            stage.graph.prefs[HomePrefs.openShelves] = setOf(ThreadSection.Settled)
+            stage.until("three threads") { store.elders() == 3 }
+            there -= 1
+            mac.remove("elder1")
+            stage.until("archive reflected") { store.elders() == 2 }
+            there -= 2
+            mac.remove("elder2", deleted = true)
+            stage.until("only the surviving thread") {
+                store.elders() == 1 && store.state.value.items.any { it is HomeItem.Row && it.row.title == "Elder 3" } &&
+                    store.state.value.items.any { it is HomeItem.Shelf && it.section == ThreadSection.Settled && it.count == 1 }
+            }
+        }
+    }
+
+    @Test
     fun `those that were read stay while the line is down, and those deleted meanwhile go after`() = mac().use { mac ->
         val pages = CopyOnWriteArrayList<Int>()
         val there = CopyOnWriteArrayList((1..60).toList())

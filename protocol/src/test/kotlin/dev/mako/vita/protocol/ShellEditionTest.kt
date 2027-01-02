@@ -40,6 +40,19 @@ class ShellEditionTest {
     private fun say(item: String) { list.apply(json(item)) }
 
     @Test
+    fun `older removals apply until a thread returns or a fresh snapshot replaces the list`() {
+        val snapshot = snapshot(more = ""","olderSettled":{"before":"$at","counts":[]}""")
+        list.replace(json(snapshot))
+        say("""{"kind":"thread.removed","sequence":6,"threadId":"unlisted"}""")
+        say("""{"kind":"thread.patched","sequence":7,"location":"archived","threadId":"a"}""")
+        assertEquals(setOf("unlisted", "a"), list.shell.olderSettled?.removed)
+        say("""{"kind":"thread.updated","sequence":8,"location":"active","thread":${row("a")}}""")
+        assertEquals(setOf("unlisted"), list.shell.olderSettled?.removed)
+        list.replace(json(snapshot))
+        assertTrue(list.shell.olderSettled!!.removed.isEmpty())
+    }
+
+    @Test
     fun `a computer that has nothing new leaves nothing to save`() {
         same("the same log") { say("""{"kind":"synchronized"}""") }
         assertTrue(list.shell.live)

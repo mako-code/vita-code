@@ -33,10 +33,11 @@ fun unloadedSettled(older: Map<String, OlderSettled?>, threads: List<HomeThread>
     var count = 0
     for ((environmentId, cut) in older) {
         if (cut == null) continue
-        count += cut.counts.filterKeys { inScope(environmentId, it) }.values.sum()
-        count -= threads.count { it.environmentId == environmentId && inScope(environmentId, it.shell.projectId) && it.shell.isOlderSettled(cut.beforeMillis) }
+        val total = cut.counts.filterKeys { inScope(environmentId, it) }.values.sum()
+        val loaded = threads.count { it.environmentId == environmentId && inScope(environmentId, it.shell.projectId) && it.shell.isOlderSettled(cut.beforeMillis) }
+        count += maxOf(0, total - loaded)
     }
-    return maxOf(0, count)
+    return count
 }
 
 /** The machines to ask for one more page while the shelf shows fewer than [wanted] rows. */

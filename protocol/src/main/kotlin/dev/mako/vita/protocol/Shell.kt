@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -314,6 +315,10 @@ data class OlderSettled(
     val before: String,
     /** How many there are in each project, including any that are listed anyway. */
     val counts: Map<String, Int>,
+    /** Removals since the snapshot also apply to older pages and search results outside the shell. */
+    val removed: Set<String> = emptySet(),
+    /** A saved cursor can be newer than the counts in its original snapshot. */
+    val restored: Boolean = false,
 ) {
     val beforeMillis: Long = Instant.parse(before).toEpochMilli()
 
@@ -502,6 +507,7 @@ class ShellReducer {
     fun restore(saved: JsonObject): Any? {
         val known = scratchPath
         replace(saved)
+        shell.olderSettled?.let { shell = shell.copy(olderSettled = it.copy(restored = true)) }
         return edition.takeIf { known == null || known == saved[ScratchFolder].str()?.let(::comparablePath) }
     }
 
@@ -637,6 +643,9 @@ class ShellReducer {
         if (!bytes.contentEquals(rows.put(id, bytes))) rowsChanged = true
         val now = shell
         val thread = decodeThread(row)
+        now.olderSettled?.let { cut ->
+            if (id in cut.removed) shell = now.copy(olderSettled = cut.copy(removed = cut.removed.toPersistentSet().removing(id)))
+        }
         val before = now.threads[id] ?: now.helpers[id]
         murmur = before != null && thread.murmursAfter(before)
         if (thread == before) return advance(sequence)
@@ -668,6 +677,9 @@ class ShellReducer {
         pending.remove(id)
         if (rows.remove(id) != null) rowsChanged = true
         val now = shell
+        now.olderSettled?.let { cut ->
+            shell = now.copy(olderSettled = cut.copy(removed = cut.removed.toPersistentSet().adding(id)))
+        }
         if (now.threads[id]?.lineage?.listed == true) untold = true
         advance(sequence, threads = now.threads.without(id), helpers = now.helpers.without(id))
     }

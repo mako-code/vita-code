@@ -293,6 +293,14 @@ class HomeListTest {
     }
 
     @Test
+    fun `a low count on one computer cannot hide remaining threads on another`() {
+        val cut = OlderSettled("1970-01-01T00:00:00.050Z", emptyMap())
+        val loaded = row("old") { copy(settledOverride = "settled", settledAt = 10) }
+        val cuts = mapOf("a" to cut, "b" to cut.copy(counts = mapOf("p" to 3)))
+        assertEquals(3, unloadedSettled(cuts, listOf(loaded)) { _, _ -> true })
+    }
+
+    @Test
     fun `the settled shelf stops where a machine may still send more`() {
         val cut = SettledCursor("1970-01-01T00:00:00.050Z")
         val pages = mapOf("a" to OlderPages(frontier = cut), "b" to OlderPages(frontier = SettledCursor("1970-01-01T00:00:00.020Z", "x")), "c" to OlderPages(frontier = null))
